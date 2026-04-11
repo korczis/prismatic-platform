@@ -57,7 +57,7 @@ defmodule PrismaticDd.Entity.Store do
   """
   @spec save(Entity.t()) :: {:ok, Entity.t()} | {:error, term()}
   def save(%Entity{} = entity) do
-    GenServer.call(__MODULE__, {:save, entity})
+    GenServer.call(__MODULE__, {:save, entity}, 15_000)
   end
 
   @doc """
@@ -65,7 +65,7 @@ defmodule PrismaticDd.Entity.Store do
   """
   @spec delete(String.t()) :: :ok | {:error, :not_found}
   def delete(id) do
-    GenServer.call(__MODULE__, {:delete, id})
+    GenServer.call(__MODULE__, {:delete, id}, 15_000)
   end
 
   @doc """
@@ -180,10 +180,9 @@ defmodule PrismaticDd.Entity.Store do
     path = entity_path(entity)
     dir = Path.dirname(path)
 
-    with :ok <- File.mkdir_p(dir),
-         json <- Jason.encode!(Entity.to_map(entity), pretty: true),
-         :ok <- File.write(path, json) do
-      :ok
+    with :ok <- File.mkdir_p(dir) do
+      json = Jason.encode!(Entity.to_map(entity), pretty: true)
+      File.write(path, json)
     end
   end
 
@@ -228,6 +227,7 @@ defmodule PrismaticDd.Entity.Store do
 
       sql_entities ->
         Logger.info("[EntityStore] Loaded #{length(sql_entities)} entities from PostgreSQL")
+
         Enum.each(sql_entities, fn entity ->
           :ets.insert(@ets_table, {entity.id, entity})
         end)

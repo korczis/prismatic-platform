@@ -67,7 +67,7 @@ defmodule PrismaticApi.Versioning.VersionRouter do
   """
   @spec register_version(version(), version_config()) :: :ok | {:error, term()}
   def register_version(version, config) do
-    GenServer.call(__MODULE__, {:register_version, version, config})
+    GenServer.call(__MODULE__, {:register_version, version, config}, 15_000)
   end
 
   @doc """
@@ -75,7 +75,7 @@ defmodule PrismaticApi.Versioning.VersionRouter do
   """
   @spec update_version(version(), map()) :: :ok | {:error, term()}
   def update_version(version, updates) do
-    GenServer.call(__MODULE__, {:update_version, version, updates})
+    GenServer.call(__MODULE__, {:update_version, version, updates}, 15_000)
   end
 
   @doc """

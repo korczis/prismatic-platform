@@ -200,7 +200,7 @@ defmodule PrismaticCrisisIntelligence.AcademyIntegration do
   @spec generate_recommendations(GenServer.server(), map()) ::
           {:ok, list(training_recommendation())}
   def generate_recommendations(server \\ __MODULE__, crisis_context) do
-    GenServer.call(server, {:generate_recommendations, crisis_context})
+    GenServer.call(server, {:generate_recommendations, crisis_context}, 15_000)
   end
 
   @doc """
@@ -242,7 +242,7 @@ defmodule PrismaticCrisisIntelligence.AcademyIntegration do
   """
   @spec create_exercise(GenServer.server(), map()) :: {:ok, map()}
   def create_exercise(server \\ __MODULE__, scenario_data) do
-    GenServer.call(server, {:create_exercise, scenario_data})
+    GenServer.call(server, {:create_exercise, scenario_data}, 15_000)
   end
 
   @doc """
@@ -270,7 +270,7 @@ defmodule PrismaticCrisisIntelligence.AcademyIntegration do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

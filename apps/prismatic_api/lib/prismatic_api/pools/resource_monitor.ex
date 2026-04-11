@@ -64,7 +64,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
   """
   @spec can_accept_work?() :: boolean()
   def can_accept_work? do
-    GenServer.call(__MODULE__, :can_accept_work?)
+    GenServer.call(__MODULE__, :can_accept_work?, 15_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
   """
   @spec circuit_state() :: circuit_state()
   def circuit_state do
-    GenServer.call(__MODULE__, :circuit_state)
+    GenServer.call(__MODULE__, :circuit_state, 15_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """

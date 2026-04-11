@@ -36,7 +36,7 @@ defmodule PrismaticNexus.Entity.Store do
   """
   @spec put(Canonical.t()) :: :ok
   def put(%Canonical{} = entity) do
-    GenServer.call(__MODULE__, {:put, entity})
+    GenServer.call(__MODULE__, {:put, entity}, 15_000)
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule PrismaticNexus.Entity.Store do
   """
   @spec delete(String.t()) :: :ok
   def delete(entity_id) when is_binary(entity_id) do
-    GenServer.call(__MODULE__, {:delete, entity_id})
+    GenServer.call(__MODULE__, {:delete, entity_id}, 15_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule PrismaticNexus.Entity.Store do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 15_000)
   end
 
   # -- GenServer Callbacks --

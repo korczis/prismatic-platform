@@ -103,7 +103,7 @@ defmodule PrismaticApi.Monitoring.AlertManager do
   """
   @spec acknowledge_alert(String.t(), String.t()) :: :ok | {:error, :not_found}
   def acknowledge_alert(alert_id, acknowledged_by) do
-    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id, acknowledged_by})
+    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id, acknowledged_by}, 15_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule PrismaticApi.Monitoring.AlertManager do
   """
   @spec resolve_alert(String.t(), String.t()) :: :ok | {:error, :not_found}
   def resolve_alert(alert_id, resolved_by) do
-    GenServer.call(__MODULE__, {:resolve_alert, alert_id, resolved_by})
+    GenServer.call(__MODULE__, {:resolve_alert, alert_id, resolved_by}, 15_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule PrismaticApi.Monitoring.AlertManager do
   """
   @spec active_alerts() :: [alert()]
   def active_alerts do
-    GenServer.call(__MODULE__, :active_alerts)
+    GenServer.call(__MODULE__, :active_alerts, 15_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule PrismaticApi.Monitoring.AlertManager do
   """
   @spec alert_history(pos_integer()) :: [alert()]
   def alert_history(limit \\ 100) do
-    GenServer.call(__MODULE__, {:alert_history, limit})
+    GenServer.call(__MODULE__, {:alert_history, limit}, 15_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule PrismaticApi.Monitoring.AlertManager do
   """
   @spec get_rules() :: [rule()]
   def get_rules do
-    GenServer.call(__MODULE__, :get_rules)
+    GenServer.call(__MODULE__, :get_rules, 15_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticApi.Monitoring.AlertManager do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server callbacks

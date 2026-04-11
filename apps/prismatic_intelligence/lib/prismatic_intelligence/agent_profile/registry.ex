@@ -39,9 +39,9 @@ defmodule PrismaticIntelligence.AgentProfile.Registry do
 
   use GenServer
 
-  require Logger
-
   alias PrismaticIntelligence.Types.Feedback
+
+  require Logger
 
   @ets_table :intelligence_agent_profiles
   @max_feedback_history 100
@@ -84,7 +84,7 @@ defmodule PrismaticIntelligence.AgentProfile.Registry do
   """
   @spec apply_feedback(Feedback.t()) :: :ok
   def apply_feedback(%Feedback{} = feedback) do
-    GenServer.call(__MODULE__, {:apply_feedback, feedback})
+    GenServer.call(__MODULE__, {:apply_feedback, feedback}, 15_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule PrismaticIntelligence.AgentProfile.Registry do
   """
   @spec record_participation(String.t(), atom(), float(), atom() | nil) :: :ok
   def record_participation(agent_id, strategy, confidence, domain \\ nil) do
-    GenServer.call(__MODULE__, {:record_participation, agent_id, strategy, confidence, domain})
+    GenServer.call(__MODULE__, {:record_participation, agent_id, strategy, confidence, domain}, 15_000)
   end
 
   @doc """
@@ -185,8 +185,8 @@ defmodule PrismaticIntelligence.AgentProfile.Registry do
 
     Logger.debug(
       "[Intelligence.AgentProfile] Updated #{agent_id}: " <>
-      "accuracy=#{Float.round(updated.accuracy, 3)}, " <>
-      "calibration=#{Float.round(updated.confidence_calibration, 3)}"
+        "accuracy=#{Float.round(updated.accuracy, 3)}, " <>
+        "calibration=#{Float.round(updated.confidence_calibration, 3)}"
     )
 
     {:reply, :ok, state}
@@ -196,23 +196,29 @@ defmodule PrismaticIntelligence.AgentProfile.Registry do
   def handle_call({:record_participation, agent_id, strategy, confidence, domain}, _from, state) do
     {:ok, profile} = get_profile(agent_id)
 
-    updated = %{profile |
-      decision_count: profile.decision_count + 1,
-      avg_confidence: update_running_average(
-        profile.avg_confidence, confidence, profile.decision_count + 1
-      ),
-      strategy_performance: Map.update(
-        profile.strategy_performance,
-        strategy,
-        %{count: 1, total_confidence: confidence},
-        fn prev -> %{prev | count: prev.count + 1, total_confidence: prev.total_confidence + confidence} end
-      ),
-      specialization_scores: if domain do
-        Map.update(profile.specialization_scores, domain, 0.1, &min(1.0, &1 + 0.01))
-      else
-        profile.specialization_scores
-      end,
-      updated_at: DateTime.utc_now()
+    updated = %{
+      profile
+      | decision_count: profile.decision_count + 1,
+        avg_confidence:
+          update_running_average(
+            profile.avg_confidence,
+            confidence,
+            profile.decision_count + 1
+          ),
+        strategy_performance:
+          Map.update(
+            profile.strategy_performance,
+            strategy,
+            %{count: 1, total_confidence: confidence},
+            fn prev -> %{prev | count: prev.count + 1, total_confidence: prev.total_confidence + confidence} end
+          ),
+        specialization_scores:
+          if domain do
+            Map.update(profile.specialization_scores, domain, 0.1, &min(1.0, &1 + 0.01))
+          else
+            profile.specialization_scores
+          end,
+        updated_at: DateTime.utc_now()
     }
 
     :ets.insert(@ets_table, {agent_id, updated})
@@ -249,8 +255,8 @@ defmodule PrismaticIntelligence.AgentProfile.Registry do
   defp apply_feedback_to_profile(profile, feedback) do
     is_pass = feedback.adjustment >= 0.0
 
-    new_pass = profile.pass_count + (if is_pass, do: 1, else: 0)
-    new_fail = profile.fail_count + (if is_pass, do: 0, else: 1)
+    new_pass = profile.pass_count + if is_pass, do: 1, else: 0
+    new_fail = profile.fail_count + if is_pass, do: 0, else: 1
     new_total = new_pass + new_fail
 
     # Update accuracy
@@ -262,16 +268,18 @@ defmodule PrismaticIntelligence.AgentProfile.Registry do
     calibration = profile.avg_confidence - accuracy
 
     # Bound feedback history
-    history = [feedback | profile.feedback_history]
-              |> Enum.take(@max_feedback_history)
+    history =
+      [feedback | profile.feedback_history]
+      |> Enum.take(@max_feedback_history)
 
-    %{profile |
-      pass_count: new_pass,
-      fail_count: new_fail,
-      accuracy: accuracy,
-      confidence_calibration: calibration,
-      feedback_history: history,
-      updated_at: DateTime.utc_now()
+    %{
+      profile
+      | pass_count: new_pass,
+        fail_count: new_fail,
+        accuracy: accuracy,
+        confidence_calibration: calibration,
+        feedback_history: history,
+        updated_at: DateTime.utc_now()
     }
   end
 

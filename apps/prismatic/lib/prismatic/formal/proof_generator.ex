@@ -245,7 +245,7 @@ defmodule Prismatic.Formal.ProofGenerator do
   """
   @spec get_proofs(keyword()) :: {:ok, [proof()]}
   def get_proofs(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_proofs, opts})
+    GenServer.call(__MODULE__, {:get_proofs, opts}, 15_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule Prismatic.Formal.ProofGenerator do
   """
   @spec get_proof(String.t()) :: {:ok, proof()} | {:error, :not_found}
   def get_proof(proof_id) do
-    GenServer.call(__MODULE__, {:get_proof, proof_id})
+    GenServer.call(__MODULE__, {:get_proof, proof_id}, 15_000)
   end
 
   @doc """

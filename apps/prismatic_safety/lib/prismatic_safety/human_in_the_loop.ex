@@ -173,7 +173,7 @@ defmodule Prismatic.Safety.HumanInTheLoop do
       {:requires_review, "review_123456"}
   """
   def require_human_review(operation) when is_map(operation) do
-    GenServer.call(__MODULE__, {:require_human_review, operation})
+    GenServer.call(__MODULE__, {:require_human_review, operation}, 15_000)
   end
 
   @doc """
@@ -187,35 +187,39 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   - `reasoning` - Human rationale for the decision
   """
   def submit_human_decision(review_id, decision, reviewer_id, reasoning) do
-    GenServer.call(__MODULE__, {:submit_decision, review_id, decision, reviewer_id, reasoning})
+    GenServer.call(
+      __MODULE__,
+      {:submit_decision, review_id, decision, reviewer_id, reasoning},
+      15_000
+    )
   end
 
   @doc """
   Gets the current status of a review.
   """
   def get_review_status(review_id) do
-    GenServer.call(__MODULE__, {:get_review_status, review_id})
+    GenServer.call(__MODULE__, {:get_review_status, review_id}, 15_000)
   end
 
   @doc """
   Escalates a review to a senior reviewer.
   """
   def escalate_review(review_id, escalation_reason) do
-    GenServer.call(__MODULE__, {:escalate_review, review_id, escalation_reason})
+    GenServer.call(__MODULE__, {:escalate_review, review_id, escalation_reason}, 15_000)
   end
 
   @doc """
   Gets pending reviews for assignment.
   """
   def get_pending_reviews do
-    GenServer.call(__MODULE__, :get_pending_reviews)
+    GenServer.call(__MODULE__, :get_pending_reviews, 15_000)
   end
 
   @doc """
   Gets comprehensive statistics about human oversight.
   """
   def get_oversight_stats do
-    GenServer.call(__MODULE__, :get_oversight_stats)
+    GenServer.call(__MODULE__, :get_oversight_stats, 15_000)
   end
 
   @doc """
@@ -225,7 +229,8 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   def emergency_override(operation, override_code, emergency_justification) do
     GenServer.call(
       __MODULE__,
-      {:emergency_override, operation, override_code, emergency_justification}
+      {:emergency_override, operation, override_code, emergency_justification},
+      15_000
     )
   end
 

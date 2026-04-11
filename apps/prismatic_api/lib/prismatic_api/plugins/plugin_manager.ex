@@ -85,7 +85,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
   """
   @spec load(module(), load_options()) :: {:ok, plugin_id()} | {:error, term()}
   def load(module, opts \\ []) do
-    GenServer.call(__MODULE__, {:load, module, opts})
+    GenServer.call(__MODULE__, {:load, module, opts}, 15_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
   """
   @spec unload(plugin_id()) :: :ok | {:error, term()}
   def unload(plugin_id) do
-    GenServer.call(__MODULE__, {:unload, plugin_id})
+    GenServer.call(__MODULE__, {:unload, plugin_id}, 15_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
   """
   @spec reload(plugin_id(), map()) :: :ok | {:error, term()}
   def reload(plugin_id, config \\ %{}) do
-    GenServer.call(__MODULE__, {:reload, plugin_id, config})
+    GenServer.call(__MODULE__, {:reload, plugin_id, config}, 15_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
   """
   @spec activate(plugin_id()) :: :ok | {:error, term()}
   def activate(plugin_id) do
-    GenServer.call(__MODULE__, {:activate, plugin_id})
+    GenServer.call(__MODULE__, {:activate, plugin_id}, 15_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
   """
   @spec pause(plugin_id()) :: :ok | {:error, term()}
   def pause(plugin_id) do
-    GenServer.call(__MODULE__, {:pause, plugin_id})
+    GenServer.call(__MODULE__, {:pause, plugin_id}, 15_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
   """
   @spec execute_hook(hook(), term()) :: {:ok, term()} | {:error, term()}
   def execute_hook(hook, data) do
-    GenServer.call(__MODULE__, {:execute_hook, hook, data})
+    GenServer.call(__MODULE__, {:execute_hook, hook, data}, 15_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
   """
   @spec execute_hook(hook(), Plug.Conn.t(), term()) :: {:ok, Plug.Conn.t()} | {:error, term()}
   def execute_hook(hook, conn, context) do
-    GenServer.call(__MODULE__, {:execute_hook_conn, hook, conn, context})
+    GenServer.call(__MODULE__, {:execute_hook_conn, hook, conn, context}, 15_000)
   end
 
   @doc """

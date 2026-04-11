@@ -69,7 +69,7 @@ defmodule AppIde.Claude.ProcessManager do
   @spec spawn_process(String.t(), String.t(), JobTypes.job_spec(), keyword()) ::
           {:ok, process_id()} | {:error, term()}
   def spawn_process(job_id, session_id, job_spec, callbacks \\ []) do
-    GenServer.call(__MODULE__, {:spawn, job_id, session_id, job_spec, callbacks})
+    GenServer.call(__MODULE__, {:spawn, job_id, session_id, job_spec, callbacks}, 15_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule AppIde.Claude.ProcessManager do
   """
   @spec kill_process(process_id()) :: :ok | {:error, :not_found}
   def kill_process(process_id) do
-    GenServer.call(__MODULE__, {:kill, process_id})
+    GenServer.call(__MODULE__, {:kill, process_id}, 15_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule AppIde.Claude.ProcessManager do
   """
   @spec kill_session_processes(String.t()) :: :ok
   def kill_session_processes(session_id) do
-    GenServer.call(__MODULE__, {:kill_session, session_id})
+    GenServer.call(__MODULE__, {:kill_session, session_id}, 15_000)
   end
 
   @doc """

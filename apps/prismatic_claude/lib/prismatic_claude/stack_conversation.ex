@@ -185,7 +185,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec push_frame(map()) :: {:ok, frame()} | {:error, term()}
   def push_frame(frame_data) do
-    GenServer.call(__MODULE__, {:push_frame, frame_data})
+    GenServer.call(__MODULE__, {:push_frame, frame_data}, 15_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec get_stack() :: {:ok, [frame()]} | {:error, term()}
   def get_stack do
-    GenServer.call(__MODULE__, :get_stack)
+    GenServer.call(__MODULE__, :get_stack, 15_000)
   end
 
   @doc """
@@ -222,7 +222,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec get_frame(frame_id()) :: {:ok, frame()} | {:error, :not_found | :popped | term()}
   def get_frame(frame_id) do
-    GenServer.call(__MODULE__, {:get_frame, frame_id})
+    GenServer.call(__MODULE__, {:get_frame, frame_id}, 15_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec pop(non_neg_integer()) :: {:ok, [frame()]} | {:error, term()}
   def pop(count \\ 1) do
-    GenServer.call(__MODULE__, {:pop, count})
+    GenServer.call(__MODULE__, {:pop, count}, 15_000)
   end
 
   @doc """
@@ -267,7 +267,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec fork(frame_id(), String.t() | nil) :: {:ok, branch()} | {:error, term()}
   def fork(frame_id, branch_name \\ nil) do
-    GenServer.call(__MODULE__, {:fork, frame_id, branch_name})
+    GenServer.call(__MODULE__, {:fork, frame_id, branch_name}, 15_000)
   end
 
   @doc """
@@ -289,7 +289,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec checkpoint(checkpoint_name(), map()) :: :ok | {:error, term()}
   def checkpoint(name, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:checkpoint, name, metadata})
+    GenServer.call(__MODULE__, {:checkpoint, name, metadata}, 15_000)
   end
 
   @doc """
@@ -309,7 +309,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec goto(checkpoint_name()) :: {:ok, [frame()]} | {:error, term()}
   def goto(name) do
-    GenServer.call(__MODULE__, {:goto, name})
+    GenServer.call(__MODULE__, {:goto, name}, 15_000)
   end
 
   @doc """
@@ -322,7 +322,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec list_checkpoints() :: {:ok, [checkpoint()]}
   def list_checkpoints do
-    GenServer.call(__MODULE__, :list_checkpoints)
+    GenServer.call(__MODULE__, :list_checkpoints, 15_000)
   end
 
   @doc """
@@ -335,7 +335,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec list_branches() :: {:ok, [branch()]}
   def list_branches do
-    GenServer.call(__MODULE__, :list_branches)
+    GenServer.call(__MODULE__, :list_branches, 15_000)
   end
 
   @doc """
@@ -353,7 +353,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec switch_branch(branch_id()) :: {:ok, [frame()]} | {:error, term()}
   def switch_branch(branch_id) do
-    GenServer.call(__MODULE__, {:switch_branch, branch_id})
+    GenServer.call(__MODULE__, {:switch_branch, branch_id}, 15_000)
   end
 
   @doc """
@@ -372,7 +372,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -386,7 +386,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec persist() :: :ok | {:error, term()}
   def persist do
-    GenServer.call(__MODULE__, :persist)
+    GenServer.call(__MODULE__, :persist, 15_000)
   end
 
   @doc """
@@ -402,7 +402,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec format_stack(keyword()) :: String.t()
   def format_stack(opts \\ []) do
-    GenServer.call(__MODULE__, {:format_stack, opts})
+    GenServer.call(__MODULE__, {:format_stack, opts}, 15_000)
   end
 
   @doc """
@@ -416,7 +416,7 @@ defmodule PrismaticClaude.StackConversation do
   """
   @spec format_frame(frame_id(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def format_frame(frame_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:format_frame, frame_id, opts})
+    GenServer.call(__MODULE__, {:format_frame, frame_id, opts}, 15_000)
   end
 
   # ============================================================================
@@ -446,8 +446,6 @@ defmodule PrismaticClaude.StackConversation do
     timer_ref =
       if auto_persist do
         schedule_auto_persist()
-      else
-        nil
       end
 
     state = %{
@@ -628,7 +626,8 @@ defmodule PrismaticClaude.StackConversation do
       frame = %{
         id: frame_id,
         user_input_summary: truncate_summary(Map.get(frame_data, :user_input, ""), @max_user_input_summary_lines),
-        assistant_output_summary: truncate_summary(Map.get(frame_data, :assistant_output, ""), @max_assistant_output_summary_lines),
+        assistant_output_summary:
+          truncate_summary(Map.get(frame_data, :assistant_output, ""), @max_assistant_output_summary_lines),
         key_assumptions: Map.get(frame_data, :assumptions, []),
         key_decisions: Map.get(frame_data, :decisions, []),
         created_at: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -999,10 +998,9 @@ defmodule PrismaticClaude.StackConversation do
 
       body =
         frames
-        |> Enum.map(fn frame ->
+        |> Enum.map_join("\n---\n\n", fn frame ->
           format_frame_text(frame, include_metadata)
         end)
-        |> Enum.join("\n---\n\n")
 
       header <> body
     end
@@ -1032,10 +1030,9 @@ defmodule PrismaticClaude.StackConversation do
 
       body =
         frames
-        |> Enum.map(fn frame ->
+        |> Enum.map_join("\n---\n\n", fn frame ->
           format_frame_markdown(frame, include_metadata)
         end)
-        |> Enum.join("\n---\n\n")
 
       header <> body
     end
@@ -1082,8 +1079,7 @@ defmodule PrismaticClaude.StackConversation do
 
   defp format_list_markdown(items) do
     items
-    |> Enum.map(fn item -> "- #{item}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn item -> "- #{item}" end)
   end
 
   defp format_datetime(dt) do

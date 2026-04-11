@@ -220,7 +220,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
   """
   @spec get_stats(benchmark_id(), keyword()) :: {:ok, stats()} | {:error, :not_found}
   def get_stats(benchmark_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_stats, benchmark_id, opts})
+    GenServer.call(__MODULE__, {:get_stats, benchmark_id, opts}, 15_000)
   end
 
   @doc """
@@ -237,7 +237,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
   """
   @spec get_all_stats(keyword()) :: %{benchmark_id() => stats()}
   def get_all_stats(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_all_stats, opts})
+    GenServer.call(__MODULE__, {:get_all_stats, opts}, 15_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
   """
   @spec reset(benchmark_id()) :: :ok
   def reset(benchmark_id) do
-    GenServer.call(__MODULE__, {:reset, benchmark_id})
+    GenServer.call(__MODULE__, {:reset, benchmark_id}, 15_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
   """
   @spec reset_all() :: :ok
   def reset_all do
-    GenServer.call(__MODULE__, :reset_all)
+    GenServer.call(__MODULE__, :reset_all, 15_000)
   end
 
   @doc """
@@ -300,7 +300,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
   """
   @spec export(benchmark_id(), String.t(), :json | :csv) :: :ok | {:error, term()}
   def export(benchmark_id, path, format \\ :json) do
-    GenServer.call(__MODULE__, {:export, benchmark_id, path, format})
+    GenServer.call(__MODULE__, {:export, benchmark_id, path, format}, 15_000)
   end
 
   # ============================================================================

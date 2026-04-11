@@ -146,7 +146,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
   """
   @spec get_prediction_models() :: {:ok, map()}
   def get_prediction_models do
-    GenServer.call(__MODULE__, :get_prediction_models)
+    GenServer.call(__MODULE__, :get_prediction_models, 15_000)
   end
 
   @doc """
@@ -162,7 +162,7 @@ defmodule PrismaticCrisisIntelligence.CrisisPredictor do
   """
   @spec get_accuracy_statistics() :: {:ok, map()}
   def get_accuracy_statistics do
-    GenServer.call(__MODULE__, :get_accuracy_statistics)
+    GenServer.call(__MODULE__, :get_accuracy_statistics, 15_000)
   end
 
   ## GenServer Implementation

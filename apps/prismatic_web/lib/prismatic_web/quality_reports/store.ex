@@ -234,7 +234,7 @@ defmodule PrismaticWeb.QualityReports.Store do
   """
   @spec import_from_json(String.t()) :: :ok | {:error, term()}
   def import_from_json(path) do
-    GenServer.call(__MODULE__, {:import_json, path})
+    GenServer.call(__MODULE__, {:import_json, path}, 15_000)
   end
 
   # -------------------------------------------------------------------

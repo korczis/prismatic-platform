@@ -264,7 +264,7 @@ defmodule PrismaticCrisisIntelligence.FeedAggregator do
   """
   @spec register_feed(GenServer.server(), String.t(), atom()) :: {:ok, feed()}
   def register_feed(server \\ __MODULE__, feed_id, source) do
-    GenServer.call(server, {:register_feed, feed_id, source})
+    GenServer.call(server, {:register_feed, feed_id, source}, 15_000)
   end
 
   @doc """
@@ -440,7 +440,7 @@ defmodule PrismaticCrisisIntelligence.FeedAggregator do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   @doc """
@@ -564,7 +564,7 @@ defmodule PrismaticCrisisIntelligence.FeedAggregator do
   """
   @spec flush_buffer(GenServer.server()) :: {:ok, list(map())}
   def flush_buffer(server \\ __MODULE__) do
-    GenServer.call(server, :flush_buffer)
+    GenServer.call(server, :flush_buffer, 15_000)
   end
 
   # Server Callbacks

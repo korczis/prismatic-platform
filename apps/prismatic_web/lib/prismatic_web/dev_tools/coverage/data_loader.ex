@@ -22,7 +22,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
   """
   @spec get_summary() :: map()
   def get_summary do
-    GenServer.call(__MODULE__, :get_summary)
+    GenServer.call(__MODULE__, :get_summary, 15_000)
   end
 
   @doc """
@@ -38,7 +38,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
   """
   @spec list_apps() :: [String.t()]
   def list_apps do
-    GenServer.call(__MODULE__, :list_apps)
+    GenServer.call(__MODULE__, :list_apps, 15_000)
   end
 
   @doc """
@@ -46,7 +46,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
   """
   @spec get_app(String.t()) :: map() | nil
   def get_app(app_name) do
-    GenServer.call(__MODULE__, {:get_app, app_name})
+    GenServer.call(__MODULE__, {:get_app, app_name}, 15_000)
   end
 
   @doc """
@@ -54,7 +54,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
   """
   @spec get_module_coverage(String.t()) :: [map()]
   def get_module_coverage(app_name) do
-    GenServer.call(__MODULE__, {:get_module_coverage, app_name})
+    GenServer.call(__MODULE__, {:get_module_coverage, app_name}, 15_000)
   end
 
   @doc """
@@ -62,7 +62,7 @@ defmodule PrismaticWeb.DevTools.Coverage.DataLoader do
   """
   @spec get_line_coverage(atom()) :: map() | nil
   def get_line_coverage(module_atom) do
-    GenServer.call(__MODULE__, {:get_line_coverage, module_atom})
+    GenServer.call(__MODULE__, {:get_line_coverage, module_atom}, 15_000)
   end
 
   ## Server Callbacks

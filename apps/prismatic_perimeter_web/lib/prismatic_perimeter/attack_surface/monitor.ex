@@ -42,15 +42,15 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
   """
 
   use GenServer
-  require Logger
 
+  alias PrismaticOsintNetwork.DNS, as: NetworkDNS
   alias PrismaticPerimeterWeb.AttackSurface.ChangeDetector
   alias PrismaticPerimeterWeb.Discovery.NetworkPipeline
   alias PrismaticPerimeterWeb.Telemetry
 
-  # DNS integration with prismatic_osint_network
-  alias PrismaticOsintNetwork.DNS, as: NetworkDNS
+  require Logger
 
+  # DNS integration with prismatic_osint_network
   @type t :: %__MODULE__{
           id: String.t(),
           domain: String.t(),
@@ -151,7 +151,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
   @spec status(String.t()) :: {:ok, map()} | {:error, term()}
   def status(monitor_id) do
     case find_monitor(monitor_id) do
-      {:ok, pid} -> GenServer.call(pid, :status)
+      {:ok, pid} -> GenServer.call(pid, :status, 15_000)
       error -> error
     end
   end
@@ -190,7 +190,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
   def get_current(domain) do
     case lookup_monitor(domain) do
       nil -> {:error, :not_monitored}
-      pid -> GenServer.call(pid, :get_surface)
+      pid -> GenServer.call(pid, :get_surface, 15_000)
     end
   end
 
@@ -631,7 +631,9 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
 
     # DNSSEC not enabled - medium risk
     indicators =
-      if not analysis.dnssec_enabled do
+      if analysis.dnssec_enabled do
+        indicators
+      else
         [
           %{
             type: :dnssec_not_enabled,
@@ -641,8 +643,6 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
           }
           | indicators
         ]
-      else
-        indicators
       end
 
     # Check for missing SPF record
@@ -652,7 +652,9 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
       end)
 
     indicators =
-      if not has_spf do
+      if has_spf do
+        indicators
+      else
         [
           %{
             type: :missing_spf,
@@ -662,8 +664,6 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
           }
           | indicators
         ]
-      else
-        indicators
       end
 
     # Check for missing DMARC record
@@ -673,7 +673,9 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
       end)
 
     indicators =
-      if not has_dmarc do
+      if has_dmarc do
+        indicators
+      else
         [
           %{
             type: :missing_dmarc,
@@ -683,8 +685,6 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
           }
           | indicators
         ]
-      else
-        indicators
       end
 
     # Check for wildcard DNS - could be legitimate but also risky
@@ -883,9 +883,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
       [_ | _] ->
         count = length(significant_changes)
 
-        Logger.info(
-          "[Monitor] #{count} significant changes detected for #{state.domain}"
-        )
+        Logger.info("[Monitor] #{count} significant changes detected for #{state.domain}")
 
         Enum.each(significant_changes, fn change ->
           Telemetry.emit_monitor_alert(state.domain, change.severity, change)

@@ -105,7 +105,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec assert(GenServer.server(), atom(), [term()]) :: :ok | {:error, term()}
   def assert(store, predicate, args) when is_atom(predicate) and is_list(args) do
-    GenServer.call(store, {:assert, predicate, args})
+    GenServer.call(store, {:assert, predicate, args}, 15_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec retract(GenServer.server(), atom(), [term()]) :: :ok | {:error, term()}
   def retract(store, predicate, args) when is_atom(predicate) and is_list(args) do
-    GenServer.call(store, {:retract, predicate, args})
+    GenServer.call(store, {:retract, predicate, args}, 15_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec get_all(GenServer.server(), atom()) :: [[term()]]
   def get_all(store, predicate) when is_atom(predicate) do
-    GenServer.call(store, {:get_all, predicate})
+    GenServer.call(store, {:get_all, predicate}, 15_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec get_by_first_arg(GenServer.server(), atom(), term()) :: [[term()]]
   def get_by_first_arg(store, predicate, first_arg) when is_atom(predicate) do
-    GenServer.call(store, {:get_by_first_arg, predicate, first_arg})
+    GenServer.call(store, {:get_by_first_arg, predicate, first_arg}, 15_000)
   end
 
   @doc """
@@ -162,7 +162,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec exists?(GenServer.server(), atom(), [term()]) :: boolean()
   def exists?(store, predicate, args) when is_atom(predicate) and is_list(args) do
-    GenServer.call(store, {:exists, predicate, args})
+    GenServer.call(store, {:exists, predicate, args}, 15_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec clear(GenServer.server()) :: :ok
   def clear(store) do
-    GenServer.call(store, :clear)
+    GenServer.call(store, :clear, 15_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec count(GenServer.server()) :: non_neg_integer()
   def count(store) do
-    GenServer.call(store, :count)
+    GenServer.call(store, :count, 15_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(store) do
-    GenServer.call(store, :stats)
+    GenServer.call(store, :stats, 15_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule Prismatic3NL.L1Logic.FactStore do
   """
   @spec export(GenServer.server()) :: String.t()
   def export(store) do
-    GenServer.call(store, :export)
+    GenServer.call(store, :export, 15_000)
   end
 
   # ===========================================================================

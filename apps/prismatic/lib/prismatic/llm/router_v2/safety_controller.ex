@@ -99,7 +99,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
   """
   @spec can_evolve?() :: boolean()
   def can_evolve? do
-    GenServer.call(__MODULE__, :can_evolve?)
+    GenServer.call(__MODULE__, :can_evolve?, 15_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
   """
   @spec record_evolution(float(), float()) :: :ok | :rollback_required
   def record_evolution(old_fitness, new_fitness) do
-    GenServer.call(__MODULE__, {:record_evolution, old_fitness, new_fitness})
+    GenServer.call(__MODULE__, {:record_evolution, old_fitness, new_fitness}, 15_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
   """
   @spec emergency_rollback(String.t()) :: :ok | {:error, term()}
   def emergency_rollback(reason) do
-    GenServer.call(__MODULE__, {:emergency_rollback, reason})
+    GenServer.call(__MODULE__, {:emergency_rollback, reason}, 15_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
   """
   @spec unlock() :: :ok | {:error, term()}
   def unlock do
-    GenServer.call(__MODULE__, :unlock)
+    GenServer.call(__MODULE__, :unlock, 15_000)
   end
 
   @doc """
@@ -187,7 +187,7 @@ defmodule Prismatic.LLM.RouterV2.SafetyController do
   """
   @spec get_mutation_rate_modifier() :: float()
   def get_mutation_rate_modifier do
-    GenServer.call(__MODULE__, :get_mutation_rate_modifier)
+    GenServer.call(__MODULE__, :get_mutation_rate_modifier, 15_000)
   end
 
   ## GenServer Callbacks

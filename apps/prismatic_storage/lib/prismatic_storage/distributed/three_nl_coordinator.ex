@@ -149,7 +149,7 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
   """
   @spec get_state() :: {:ok, t()}
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 15_000)
   end
 
   # Server Callbacks

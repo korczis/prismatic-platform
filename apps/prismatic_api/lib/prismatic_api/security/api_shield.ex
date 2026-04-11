@@ -298,7 +298,7 @@ defmodule PrismaticApi.Security.APIShield do
   """
   @spec get_config() :: shield_config()
   def get_config do
-    GenServer.call(__MODULE__, :get_config)
+    GenServer.call(__MODULE__, :get_config, 15_000)
   end
 
   @doc """
@@ -306,7 +306,7 @@ defmodule PrismaticApi.Security.APIShield do
   """
   @spec update_config(map()) :: :ok
   def update_config(updates) do
-    GenServer.call(__MODULE__, {:update_config, updates})
+    GenServer.call(__MODULE__, {:update_config, updates}, 15_000)
   end
 
   @doc """

@@ -136,7 +136,7 @@ defmodule Prismatic.GitLab.MilestoneAutomator do
   """
   @spec add_rule(rule()) :: :ok
   def add_rule(rule) do
-    GenServer.call(__MODULE__, {:add_rule, rule})
+    GenServer.call(__MODULE__, {:add_rule, rule}, 15_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.GitLab.MilestoneAutomator do
   """
   @spec list_rules() :: [rule()]
   def list_rules do
-    GenServer.call(__MODULE__, :list_rules)
+    GenServer.call(__MODULE__, :list_rules, 15_000)
   end
 
   # --- GenServer Callbacks ---

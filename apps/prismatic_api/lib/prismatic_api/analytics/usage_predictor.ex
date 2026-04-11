@@ -77,7 +77,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   """
   @spec predict(pos_integer()) :: [prediction()]
   def predict(minutes_ahead \\ 60) do
-    GenServer.call(__MODULE__, {:predict, minutes_ahead})
+    GenServer.call(__MODULE__, {:predict, minutes_ahead}, 15_000)
   end
 
   @doc """
@@ -85,7 +85,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   """
   @spec predict_capacity(Date.t()) :: map()
   def predict_capacity(date) do
-    GenServer.call(__MODULE__, {:predict_capacity, date})
+    GenServer.call(__MODULE__, {:predict_capacity, date}, 15_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   """
   @spec detect_anomalies() :: [map()]
   def detect_anomalies do
-    GenServer.call(__MODULE__, :detect_anomalies)
+    GenServer.call(__MODULE__, :detect_anomalies, 15_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   """
   @spec current_stats() :: map()
   def current_stats do
-    GenServer.call(__MODULE__, :current_stats)
+    GenServer.call(__MODULE__, :current_stats, 15_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   """
   @spec analyze_trend(atom(), pos_integer()) :: map()
   def analyze_trend(metric, window_minutes \\ 60) do
-    GenServer.call(__MODULE__, {:analyze_trend, metric, window_minutes})
+    GenServer.call(__MODULE__, {:analyze_trend, metric, window_minutes}, 15_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   """
   @spec all_metrics() :: [usage_metric()]
   def all_metrics do
-    GenServer.call(__MODULE__, :all_metrics)
+    GenServer.call(__MODULE__, :all_metrics, 15_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   """
   @spec predicted_peak_time() :: DateTime.t() | nil
   def predicted_peak_time do
-    GenServer.call(__MODULE__, :predicted_peak_time)
+    GenServer.call(__MODULE__, :predicted_peak_time, 15_000)
   end
 
   # Server Callbacks

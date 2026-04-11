@@ -285,7 +285,7 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
 
   @spec get_generation_status() :: %{status: :idle | :generating, progress: float(), current_app: String.t() | nil}
   def get_generation_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   # GenServer callbacks

@@ -76,7 +76,7 @@ defmodule AppIde.Tunnel.HealthMonitor do
   """
   @spec get_health() :: health_state()
   def get_health do
-    GenServer.call(__MODULE__, :get_health)
+    GenServer.call(__MODULE__, :get_health, 15_000)
   end
 
   @doc """
@@ -84,7 +84,7 @@ defmodule AppIde.Tunnel.HealthMonitor do
   """
   @spec status() :: health_status()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule AppIde.Tunnel.HealthMonitor do
   """
   @spec history(non_neg_integer()) :: [health_state()]
   def history(limit \\ 50) do
-    GenServer.call(__MODULE__, {:history, limit})
+    GenServer.call(__MODULE__, {:history, limit}, 15_000)
   end
 
   # ---------------------------------------------------------------------------

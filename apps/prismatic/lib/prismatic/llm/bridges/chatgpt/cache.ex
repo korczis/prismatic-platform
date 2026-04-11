@@ -134,7 +134,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Cache do
   @spec get([map()], cache_opts()) :: get_result()
   def get(messages, opts \\ []) do
     if enabled?() do
-      GenServer.call(__MODULE__, {:get, messages, opts})
+      GenServer.call(__MODULE__, {:get, messages, opts}, 15_000)
     else
       {:miss, compute_cache_key(messages, opts)}
     end
@@ -223,7 +223,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Cache do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 15_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Cache do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """

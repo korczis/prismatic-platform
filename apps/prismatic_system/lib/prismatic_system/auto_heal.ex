@@ -113,7 +113,7 @@ defmodule PrismaticSystem.AutoHeal do
   """
   @spec get_recovery_suggestions(String.t()) :: list(map())
   def get_recovery_suggestions(event_id) do
-    GenServer.call(__MODULE__, {:get_recovery_suggestions, event_id})
+    GenServer.call(__MODULE__, {:get_recovery_suggestions, event_id}, 15_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule PrismaticSystem.AutoHeal do
   """
   @spec get_available_actions(SystemEvent.classification()) :: list(map())
   def get_available_actions(classification) do
-    GenServer.call(__MODULE__, {:get_available_actions, classification})
+    GenServer.call(__MODULE__, {:get_available_actions, classification}, 15_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticSystem.AutoHeal do
   """
   @spec get_recovery_history(String.t() | nil, integer()) :: list(recovery_result())
   def get_recovery_history(event_id \\ nil, limit \\ 50) do
-    GenServer.call(__MODULE__, {:get_recovery_history, event_id, limit})
+    GenServer.call(__MODULE__, {:get_recovery_history, event_id, limit}, 15_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticSystem.AutoHeal do
   """
   @spec get_circuit_status() :: map()
   def get_circuit_status do
-    GenServer.call(__MODULE__, :get_circuit_status)
+    GenServer.call(__MODULE__, :get_circuit_status, 15_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticSystem.AutoHeal do
   """
   @spec reset_circuit_breaker(recovery_action()) :: :ok
   def reset_circuit_breaker(action) do
-    GenServer.call(__MODULE__, {:reset_circuit_breaker, action})
+    GenServer.call(__MODULE__, {:reset_circuit_breaker, action}, 15_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticSystem.AutoHeal do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PrismaticSystem.AutoHeal do
   """
   @spec validate_recovery_action(recovery_action(), term()) :: :ok | {:error, String.t()}
   def validate_recovery_action(action, target) do
-    GenServer.call(__MODULE__, {:validate_action, action, target})
+    GenServer.call(__MODULE__, {:validate_action, action, target}, 15_000)
   end
 
   # GenServer Callbacks

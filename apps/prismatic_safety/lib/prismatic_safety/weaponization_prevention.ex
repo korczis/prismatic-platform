@@ -290,7 +290,7 @@ defmodule Prismatic.Safety.WeaponizationPrevention do
   Gets statistics about blocked operations.
   """
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   ## GenServer Callbacks

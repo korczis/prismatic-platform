@@ -159,7 +159,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec publish_result(atom(), map(), keyword()) :: :ok | {:error, term()}
   def publish_result(result_type, result, opts \\ []) do
     if available?() do
-      GenServer.call(__MODULE__, {:publish_result, result_type, result, opts})
+      GenServer.call(__MODULE__, {:publish_result, result_type, result, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -222,7 +222,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec subscribe(atom()) :: :ok | {:error, term()}
   def subscribe(topic_key) do
     if available?() do
-      GenServer.call(__MODULE__, {:subscribe, topic_key})
+      GenServer.call(__MODULE__, {:subscribe, topic_key}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -234,7 +234,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec unsubscribe(atom()) :: :ok | {:error, term()}
   def unsubscribe(topic_key) do
     if available?() do
-      GenServer.call(__MODULE__, {:unsubscribe, topic_key})
+      GenServer.call(__MODULE__, {:unsubscribe, topic_key}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -270,7 +270,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec share_model(atom(), map(), keyword()) :: :ok | {:error, term()}
   def share_model(model_type, model_params, opts \\ []) do
     if available?() do
-      GenServer.call(__MODULE__, {:share_model, model_type, model_params, opts})
+      GenServer.call(__MODULE__, {:share_model, model_type, model_params, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -294,7 +294,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec get_model(atom(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_model(model_type, opts \\ []) do
     if available?() do
-      GenServer.call(__MODULE__, {:get_model, model_type, opts})
+      GenServer.call(__MODULE__, {:get_model, model_type, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -319,7 +319,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
           :ok | {:error, term()}
   def handle_request(request, handler_fn) do
     if available?() do
-      GenServer.call(__MODULE__, {:handle_request, request, handler_fn})
+      GenServer.call(__MODULE__, {:handle_request, request, handler_fn}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -347,7 +347,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec broadcast_statistics(map(), keyword()) :: :ok | {:error, term()}
   def broadcast_statistics(stats, opts \\ []) do
     if available?() do
-      GenServer.call(__MODULE__, {:broadcast_statistics, stats, opts})
+      GenServer.call(__MODULE__, {:broadcast_statistics, stats, opts}, 15_000)
     else
       {:error, :blackboard_not_available}
     end
@@ -364,7 +364,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec get_statistics() :: map()
   def get_statistics do
     if Process.whereis(__MODULE__) do
-      GenServer.call(__MODULE__, :get_statistics)
+      GenServer.call(__MODULE__, :get_statistics, 15_000)
     else
       %{adapter_running: false}
     end
@@ -396,7 +396,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
 
   """
   @spec preprocess_and_publish(
-          (() -> {:ok, term()} | {:error, term()}),
+          (-> {:ok, term()} | {:error, term()}),
           atom(),
           keyword()
         ) :: {:ok, term()} | {:error, term()}
@@ -410,11 +410,15 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
         # Publish result asynchronously
         if available?() do
           spawn(fn ->
-            publish_result(:preprocessing, %{
-              algorithm: algorithm_name,
-              result: result,
-              processing_time_us: end_time - start_time
-            }, opts)
+            publish_result(
+              :preprocessing,
+              %{
+                algorithm: algorithm_name,
+                result: result,
+                processing_time_us: end_time - start_time
+              },
+              opts
+            )
           end)
         end
 
@@ -512,12 +516,17 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
 
   @impl true
   def handle_call({:share_model, model_type, model_params, opts}, _from, state) do
-    message = build_message(:model_update, %{
-      model_type: model_type,
-      params: model_params,
-      version: Keyword.get(opts, :version, "1.0.0"),
-      ttl: Keyword.get(opts, :ttl, 3600)
-    }, opts)
+    message =
+      build_message(
+        :model_update,
+        %{
+          model_type: model_type,
+          params: model_params,
+          version: Keyword.get(opts, :version, "1.0.0"),
+          ttl: Keyword.get(opts, :ttl, 3600)
+        },
+        opts
+      )
 
     case publish_to_blackboard(@topics.models, message) do
       :ok ->
@@ -664,10 +673,11 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
             id: message.correlation_id,
             type: to_string(message.type),
             content: message.payload,
-            metadata: Map.merge(message.metadata, %{
-              source: message.source,
-              timestamp: message.timestamp
-            })
+            metadata:
+              Map.merge(message.metadata, %{
+                source: message.source,
+                timestamp: message.timestamp
+              })
           }
 
           case PrismaticBlackboard.put(PrismaticBlackboard, frame) do
@@ -686,7 +696,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec subscribe_to_blackboard(String.t()) :: :ok | {:error, term()}
   defp subscribe_to_blackboard(topic) do
     if Code.ensure_loaded?(PrismaticBlackboard) and
-       function_exported?(PrismaticBlackboard, :subscribe, 2) do
+         function_exported?(PrismaticBlackboard, :subscribe, 2) do
       try do
         apply(PrismaticBlackboard, :subscribe, [topic, self()])
       rescue
@@ -701,7 +711,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   @spec unsubscribe_from_blackboard(String.t()) :: :ok | {:error, term()}
   defp unsubscribe_from_blackboard(topic) do
     if Code.ensure_loaded?(PrismaticBlackboard) and
-       function_exported?(PrismaticBlackboard, :unsubscribe, 2) do
+         function_exported?(PrismaticBlackboard, :unsubscribe, 2) do
       try do
         apply(PrismaticBlackboard, :unsubscribe, [topic, self()])
       rescue
@@ -733,12 +743,10 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
 
   @spec handle_blackboard_message(String.t(), map()) :: :ok
   defp handle_blackboard_message(topic, message) do
-    cond do
-      topic == @topics.preprocessing_requests ->
-        handle_preprocessing_request(message)
-
-      true ->
-        :ok
+    if topic == @topics.preprocessing_requests do
+      handle_preprocessing_request(message)
+    else
+      :ok
     end
   end
 
@@ -753,11 +761,13 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
         if data do
           case Preprocessing.normalize(data, method) do
             {:ok, result} ->
-              publish_result(:preprocessing, %{
-                algorithm: :normalize,
-                result: result,
-                request_id: Map.get(request, :correlation_id)
-              }, correlation_id: Map.get(request, :correlation_id))
+              publish_result(
+                :preprocessing,
+                %{
+                  algorithm: :normalize,
+                  result: result,
+                  request_id: Map.get(request, :correlation_id)
+                }, correlation_id: Map.get(request, :correlation_id))
 
             {:error, _reason} ->
               :ok

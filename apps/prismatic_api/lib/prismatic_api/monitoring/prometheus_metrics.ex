@@ -78,7 +78,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
   """
   @spec export() :: String.t()
   def export do
-    GenServer.call(__MODULE__, :export)
+    GenServer.call(__MODULE__, :export, 15_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
   """
   @spec metrics() :: map()
   def metrics do
-    GenServer.call(__MODULE__, :metrics)
+    GenServer.call(__MODULE__, :metrics, 15_000)
   end
 
   @doc """

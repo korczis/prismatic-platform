@@ -57,14 +57,14 @@ defmodule PrismaticMycelialNx.Cache.Store do
 
   use GenServer
 
-  require Logger
-
   alias PrismaticMycelialNx.Cache.Backend.ETS, as: ETSBackend
 
+  require Logger
+
   @default_backend ETSBackend
-  @default_ttl :timer.minutes(30)
+  @default_ttl to_timeout(minute: 30)
   @default_max_size 100_000
-  @cleanup_interval :timer.minutes(1)
+  @cleanup_interval to_timeout(minute: 1)
 
   defstruct [
     :name,
@@ -135,7 +135,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec get(cache_name(), key()) :: {:ok, value()} | {:error, :not_found | :expired}
   def get(cache \\ __MODULE__, key) do
-    GenServer.call(cache, {:get, key})
+    GenServer.call(cache, {:get, key}, 15_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec put(cache_name(), key(), value(), opts()) :: :ok
   def put(cache \\ __MODULE__, key, value, opts \\ []) do
-    GenServer.call(cache, {:put, key, value, opts})
+    GenServer.call(cache, {:put, key, value, opts}, 15_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec delete(cache_name(), key()) :: :ok
   def delete(cache \\ __MODULE__, key) do
-    GenServer.call(cache, {:delete, key})
+    GenServer.call(cache, {:delete, key}, 15_000)
   end
 
   @doc """
@@ -189,7 +189,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec exists?(cache_name(), key()) :: boolean()
   def exists?(cache \\ __MODULE__, key) do
-    GenServer.call(cache, {:exists?, key})
+    GenServer.call(cache, {:exists?, key}, 15_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec clear(cache_name()) :: :ok
   def clear(cache \\ __MODULE__) do
-    GenServer.call(cache, :clear)
+    GenServer.call(cache, :clear, 15_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec get_many(cache_name(), [key()]) :: {:ok, map()}
   def get_many(cache \\ __MODULE__, keys) do
-    GenServer.call(cache, {:get_many, keys})
+    GenServer.call(cache, {:get_many, keys}, 15_000)
   end
 
   @doc """
@@ -229,7 +229,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec put_many(cache_name(), [{key(), value()}], opts()) :: :ok
   def put_many(cache \\ __MODULE__, entries, opts \\ []) do
-    GenServer.call(cache, {:put_many, entries, opts})
+    GenServer.call(cache, {:put_many, entries, opts}, 15_000)
   end
 
   @doc """
@@ -241,7 +241,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec keys(cache_name()) :: {:ok, [key()]}
   def keys(cache \\ __MODULE__) do
-    GenServer.call(cache, :keys)
+    GenServer.call(cache, :keys, 15_000)
   end
 
   @doc """
@@ -255,7 +255,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec stats(cache_name()) :: {:ok, map()}
   def stats(cache \\ __MODULE__) do
-    GenServer.call(cache, :stats)
+    GenServer.call(cache, :stats, 15_000)
   end
 
   @doc """
@@ -263,7 +263,7 @@ defmodule PrismaticMycelialNx.Cache.Store do
   """
   @spec size(cache_name()) :: non_neg_integer()
   def size(cache \\ __MODULE__) do
-    GenServer.call(cache, :size)
+    GenServer.call(cache, :size, 15_000)
   end
 
   # ============================================================================
@@ -371,10 +371,10 @@ defmodule PrismaticMycelialNx.Cache.Store do
       |> Enum.reduce(%{}, fn key, acc ->
         case state.backend.get(state.backend_state, key) do
           {:ok, entry} when not is_nil(entry) ->
-            if not expired?(entry) do
-              Map.put(acc, key, entry.value)
-            else
+            if expired?(entry) do
               acc
+            else
+              Map.put(acc, key, entry.value)
             end
 
           _ ->
@@ -470,7 +470,8 @@ defmodule PrismaticMycelialNx.Cache.Store do
 
     if current_size >= state.max_size do
       # Evict entries based on policy
-      to_evict = div(state.max_size, 10)  # Evict 10%
+      # Evict 10%
+      to_evict = div(state.max_size, 10)
       evict_entries(state, to_evict)
     else
       state

@@ -246,7 +246,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   @spec activate_emergency_brake(binary(), atom() | binary(), map()) ::
           {:brake_activated, binary()} | {:error, atom()}
   def activate_emergency_brake(operation_id, reason, context \\ %{}) do
-    GenServer.call(__MODULE__, {:activate_emergency_brake, operation_id, reason, context})
+    GenServer.call(__MODULE__, {:activate_emergency_brake, operation_id, reason, context}, 15_000)
   end
 
   @doc """
@@ -269,7 +269,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   @spec release_brake(binary(), binary(), binary()) ::
           {:brake_released, binary()} | {:error, atom()}
   def release_brake(brake_id, reviewer_id, approval_reason) do
-    GenServer.call(__MODULE__, {:release_brake, brake_id, reviewer_id, approval_reason})
+    GenServer.call(__MODULE__, {:release_brake, brake_id, reviewer_id, approval_reason}, 15_000)
   end
 
   @doc """
@@ -291,7 +291,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   """
   @spec get_brake_status() :: map()
   def get_brake_status do
-    GenServer.call(__MODULE__, :get_brake_status)
+    GenServer.call(__MODULE__, :get_brake_status, 15_000)
   end
 
   @doc """
@@ -313,7 +313,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   """
   @spec get_brake_history(atom()) :: map()
   def get_brake_history(timeframe \\ :last_24h) do
-    GenServer.call(__MODULE__, {:get_brake_history, timeframe})
+    GenServer.call(__MODULE__, {:get_brake_history, timeframe}, 15_000)
   end
 
   @doc """
@@ -340,7 +340,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   """
   @spec configure_brake(map()) :: :ok | {:error, atom()}
   def configure_brake(configuration) do
-    GenServer.call(__MODULE__, {:configure_brake, configuration})
+    GenServer.call(__MODULE__, {:configure_brake, configuration}, 15_000)
   end
 
   @doc """

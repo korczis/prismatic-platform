@@ -42,6 +42,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   """
 
   use GenServer
+
   require Logger
 
   @typedoc "Metric name"
@@ -88,7 +89,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   }
 
   # Metric retention
-  @max_metric_points 10000
+  @max_metric_points 10_000
   @aggregation_window_seconds 60
 
   # ============================================================================
@@ -346,7 +347,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec get_metrics(keyword()) :: map()
   def get_metrics(opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:get_metrics, opts})
+    GenServer.call(server, {:get_metrics, opts}, 15_000)
   end
 
   @doc """
@@ -406,7 +407,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec get_metric(metric_name(), keyword()) :: metric_stats() | nil
   def get_metric(metric, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:get_metric, metric})
+    GenServer.call(server, {:get_metric, metric}, 15_000)
   end
 
   @doc """
@@ -465,7 +466,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec set_threshold(metric_name(), number(), severity(), keyword()) :: :ok
   def set_threshold(metric, threshold, severity, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:set_threshold, metric, threshold, severity})
+    GenServer.call(server, {:set_threshold, metric, threshold, severity}, 15_000)
   end
 
   @doc """
@@ -524,7 +525,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec get_alerts(keyword()) :: [alert()]
   def get_alerts(opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, :get_alerts)
+    GenServer.call(server, :get_alerts, 15_000)
   end
 
   @doc """
@@ -572,7 +573,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec acknowledge_alert(String.t(), keyword()) :: :ok | {:error, :not_found}
   def acknowledge_alert(alert_id, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:acknowledge_alert, alert_id})
+    GenServer.call(server, {:acknowledge_alert, alert_id}, 15_000)
   end
 
   @doc """
@@ -605,7 +606,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec register_alert_callback(function(), keyword()) :: :ok
   def register_alert_callback(callback, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:register_callback, callback})
+    GenServer.call(server, {:register_callback, callback}, 15_000)
   end
 
   @doc """
@@ -663,7 +664,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec get_report(keyword()) :: map()
   def get_report(opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:get_report, opts})
+    GenServer.call(server, {:get_report, opts}, 15_000)
   end
 
   @doc """
@@ -711,7 +712,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @spec reset(keyword()) :: :ok
   def reset(opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, :reset)
+    GenServer.call(server, :reset, 15_000)
   end
 
   # ============================================================================
@@ -785,11 +786,10 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
 
     summary =
       metrics
-      |> Enum.map(fn {metric, data} ->
+      |> Map.new(fn {metric, data} ->
         stats = compute_stats(data, include_raw)
         {metric, stats}
       end)
-      |> Map.new()
 
     {:reply, summary, state}
   end
@@ -854,11 +854,10 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
 
     new_metrics =
       state.metrics
-      |> Enum.map(fn {metric, data} ->
+      |> Map.new(fn {metric, data} ->
         pruned = prune_old_data(data, now)
         {metric, pruned}
       end)
-      |> Map.new()
 
     {:noreply, %{state | metrics: new_metrics}}
   end
@@ -880,9 +879,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
     values = Enum.map(data, & &1.value)
     count = length(values)
 
-    if count == 0 do
-      nil
-    else
+    if count != 0 do
       sorted = Enum.sort(values)
 
       stats = %{
@@ -1060,7 +1057,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
     cutoff = DateTime.add(now, -3600, :second)
 
     Enum.filter(data, fn %{timestamp: ts} ->
-      DateTime.compare(ts, cutoff) == :gt
+      DateTime.after?(ts, cutoff)
     end)
     |> Enum.take(@max_metric_points)
   end
@@ -1085,8 +1082,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
       by_severity:
         state.alerts
         |> Enum.group_by(& &1.severity)
-        |> Enum.map(fn {sev, alerts} -> {sev, length(alerts)} end)
-        |> Map.new(),
+        |> Map.new(fn {sev, alerts} -> {sev, length(alerts)} end),
       acknowledged: Enum.count(state.alerts, & &1.acknowledged),
       unacknowledged: Enum.count(state.alerts, &(not &1.acknowledged))
     }
@@ -1108,7 +1104,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
     cutoff = DateTime.add(now, -seconds, :second)
 
     Enum.filter(data, fn %{timestamp: ts} ->
-      DateTime.compare(ts, cutoff) == :gt
+      DateTime.after?(ts, cutoff)
     end)
   end
 

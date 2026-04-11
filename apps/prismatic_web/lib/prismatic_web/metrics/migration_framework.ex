@@ -146,7 +146,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
   """
   @spec current_version() :: {:ok, version()}
   def current_version do
-    GenServer.call(__MODULE__, :current_version)
+    GenServer.call(__MODULE__, :current_version, 15_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
   """
   @spec list_checkpoints() :: {:ok, list(map())}
   def list_checkpoints do
-    GenServer.call(__MODULE__, :list_checkpoints)
+    GenServer.call(__MODULE__, :list_checkpoints, 15_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
   """
   @spec check_compatibility(version(), version()) :: :compatible | :forward_only | :backward_only | :incompatible
   def check_compatibility(from_version, to_version) do
-    GenServer.call(__MODULE__, {:check_compatibility, from_version, to_version})
+    GenServer.call(__MODULE__, {:check_compatibility, from_version, to_version}, 15_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
   """
   @spec validate_data(map(), version()) :: :valid | {:invalid, list()}
   def validate_data(data, version) do
-    GenServer.call(__MODULE__, {:validate_data, data, version})
+    GenServer.call(__MODULE__, {:validate_data, data, version}, 15_000)
   end
 
   @doc """
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Metrics.MigrationFramework do
   """
   @spec migration_history() :: {:ok, list(map())}
   def migration_history do
-    GenServer.call(__MODULE__, :migration_history)
+    GenServer.call(__MODULE__, :migration_history, 15_000)
   end
 
   @doc """

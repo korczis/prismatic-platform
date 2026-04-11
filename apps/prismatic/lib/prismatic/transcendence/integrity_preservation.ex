@@ -161,7 +161,7 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
       }
     }
 
-    case GenServer.call(__MODULE__, {:register_resource, resource}) do
+    case GenServer.call(__MODULE__, {:register_resource, resource}, 15_000) do
       :ok ->
         Logger.info(
           "[IntegrityPreservation] Sacred resource registered: #{resource_id} (#{protection_level})"

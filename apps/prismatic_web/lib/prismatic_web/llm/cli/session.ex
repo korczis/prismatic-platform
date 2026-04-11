@@ -73,7 +73,7 @@ defmodule PrismaticWeb.LLM.CLI.Session do
   """
   @spec get_state() :: session_state()
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 15_000)
   end
 
   @doc """

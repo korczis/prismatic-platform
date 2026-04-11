@@ -178,7 +178,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   """
   @spec activate_crisis_mode(String.t()) :: :ok | {:error, term()}
   def activate_crisis_mode(reason) do
-    GenServer.call(__MODULE__, {:activate_crisis_mode, reason})
+    GenServer.call(__MODULE__, {:activate_crisis_mode, reason}, 15_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   """
   @spec get_enhancement_status() :: map()
   def get_enhancement_status do
-    GenServer.call(__MODULE__, :get_enhancement_status)
+    GenServer.call(__MODULE__, :get_enhancement_status, 15_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   """
   @spec get_risk_assessment() :: map()
   def get_risk_assessment do
-    GenServer.call(__MODULE__, :get_risk_assessment)
+    GenServer.call(__MODULE__, :get_risk_assessment, 15_000)
   end
 
   ## GenServer Implementation

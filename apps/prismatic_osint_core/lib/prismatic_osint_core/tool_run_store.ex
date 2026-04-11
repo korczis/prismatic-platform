@@ -58,7 +58,7 @@ defmodule PrismaticOsintCore.ToolRunStore do
   """
   @spec create_run(String.t(), module(), String.t(), map(), keyword()) :: {:ok, tool_run()}
   def create_run(tool_slug, tool_module, query, params \\ %{}, opts \\ []) do
-    GenServer.call(__MODULE__, {:create_run, tool_slug, tool_module, query, params, opts})
+    GenServer.call(__MODULE__, {:create_run, tool_slug, tool_module, query, params, opts}, 15_000)
   end
 
   @doc """
@@ -69,7 +69,7 @@ defmodule PrismaticOsintCore.ToolRunStore do
   @spec update_run(String.t(), map()) ::
           {:ok, tool_run()} | {:error, :not_found | :invalid_update}
   def update_run(run_id, updates) do
-    GenServer.call(__MODULE__, {:update_run, run_id, updates})
+    GenServer.call(__MODULE__, {:update_run, run_id, updates}, 15_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule PrismaticOsintCore.ToolRunStore do
   def get_run(nil), do: {:error, :not_found}
 
   def get_run(run_id) do
-    GenServer.call(__MODULE__, {:get_run, run_id})
+    GenServer.call(__MODULE__, {:get_run, run_id}, 15_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule PrismaticOsintCore.ToolRunStore do
   """
   @spec list_runs(keyword()) :: {:ok, [tool_run()]}
   def list_runs(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_runs, opts})
+    GenServer.call(__MODULE__, {:list_runs, opts}, 15_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticOsintCore.ToolRunStore do
   """
   @spec get_history(String.t(), String.t(), keyword()) :: {:ok, [tool_run()]}
   def get_history(tool_slug, user_id, opts \\ []) when is_binary(user_id) do
-    GenServer.call(__MODULE__, {:get_history, tool_slug, user_id, opts})
+    GenServer.call(__MODULE__, {:get_history, tool_slug, user_id, opts}, 15_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule PrismaticOsintCore.ToolRunStore do
   """
   @spec list_persistent_runs(String.t(), String.t() | nil, pos_integer()) :: {:ok, [ToolRun.t()]}
   def list_persistent_runs(tool_slug, user_id \\ nil, limit \\ 20) do
-    GenServer.call(__MODULE__, {:list_persistent_runs, tool_slug, user_id, limit})
+    GenServer.call(__MODULE__, {:list_persistent_runs, tool_slug, user_id, limit}, 15_000)
   end
 
   ## GenServer Implementation

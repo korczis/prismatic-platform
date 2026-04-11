@@ -146,7 +146,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   """
   @spec get_adapter_status(atom()) :: {:ok, map()} | {:error, :not_found}
   def get_adapter_status(adapter_id) do
-    GenServer.call(__MODULE__, {:get_adapter_status, adapter_id})
+    GenServer.call(__MODULE__, {:get_adapter_status, adapter_id}, 15_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   """
   @spec get_similar_adapters(atom()) :: [atom()]
   def get_similar_adapters(adapter_id) do
-    GenServer.call(__MODULE__, {:get_similar_adapters, adapter_id})
+    GenServer.call(__MODULE__, {:get_similar_adapters, adapter_id}, 15_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   """
   @spec apply_learned_pattern(atom(), map()) :: {:ok, map()} | {:error, term()}
   def apply_learned_pattern(adapter_id, pattern) do
-    GenServer.call(__MODULE__, {:apply_learned_pattern, adapter_id, pattern})
+    GenServer.call(__MODULE__, {:apply_learned_pattern, adapter_id, pattern}, 15_000)
   end
 
   @doc """

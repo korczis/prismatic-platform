@@ -74,7 +74,7 @@ defmodule Prismatic.GitLab.TimeTracker do
   """
   @spec start_session(keyword()) :: {:ok, session()} | {:error, :session_active}
   def start_session(opts \\ []) do
-    GenServer.call(__MODULE__, {:start_session, opts})
+    GenServer.call(__MODULE__, {:start_session, opts}, 15_000)
   end
 
   @doc """
@@ -82,7 +82,7 @@ defmodule Prismatic.GitLab.TimeTracker do
   """
   @spec stop_session() :: {:ok, map()} | {:error, :no_active_session}
   def stop_session do
-    GenServer.call(__MODULE__, :stop_session)
+    GenServer.call(__MODULE__, :stop_session, 15_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule Prismatic.GitLab.TimeTracker do
   """
   @spec record_commit(map()) :: :ok | {:error, :no_active_session}
   def record_commit(commit) when is_map(commit) do
-    GenServer.call(__MODULE__, {:record_commit, commit})
+    GenServer.call(__MODULE__, {:record_commit, commit}, 15_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule Prismatic.GitLab.TimeTracker do
   """
   @spec status() :: {:ok, map()} | {:error, :no_active_session}
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule Prismatic.GitLab.TimeTracker do
   """
   @spec completed_sessions() :: [session()]
   def completed_sessions do
-    GenServer.call(__MODULE__, :completed_sessions)
+    GenServer.call(__MODULE__, :completed_sessions, 15_000)
   end
 
   # --- GenServer Callbacks ---

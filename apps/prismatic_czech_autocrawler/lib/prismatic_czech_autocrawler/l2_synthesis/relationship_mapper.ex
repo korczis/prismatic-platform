@@ -108,28 +108,28 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
   @spec discover_entity_relationships(pid(), entity()) ::
           {:ok, [relationship()]} | {:error, term()}
   def discover_entity_relationships(pid \\ __MODULE__, entity) when is_map(entity) do
-    GenServer.call(pid, {:discover_relationships, entity})
+    GenServer.call(pid, {:discover_relationships, entity}, 15_000)
   end
 
   @spec analyze_ownership_structure(pid(), entity_id()) :: {:ok, map()} | {:error, term()}
   def analyze_ownership_structure(pid \\ __MODULE__, entity_id) when is_binary(entity_id) do
-    GenServer.call(pid, {:analyze_ownership, entity_id})
+    GenServer.call(pid, {:analyze_ownership, entity_id}, 15_000)
   end
 
   @spec find_business_clusters(pid(), atom()) :: {:ok, [map()]} | {:error, term()}
   def find_business_clusters(pid \\ __MODULE__, cluster_type \\ :all) do
-    GenServer.call(pid, {:find_clusters, cluster_type})
+    GenServer.call(pid, {:find_clusters, cluster_type}, 15_000)
   end
 
   @spec get_relationship_path(pid(), entity_id(), entity_id()) ::
           {:ok, [relationship()]} | {:error, term()}
   def get_relationship_path(pid \\ __MODULE__, source_id, target_id) do
-    GenServer.call(pid, {:get_path, source_id, target_id})
+    GenServer.call(pid, {:get_path, source_id, target_id}, 15_000)
   end
 
   @spec get_mapping_stats(pid()) :: map()
   def get_mapping_stats(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_stats)
+    GenServer.call(pid, :get_stats, 15_000)
   end
 
   ## GenServer Implementation

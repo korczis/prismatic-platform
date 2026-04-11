@@ -81,7 +81,7 @@ defmodule PrismaticResilience.RateLimiter do
   @spec check(atom(), String.t(), keyword()) :: :ok | {:error, :rate_limited, non_neg_integer()}
   def check(name, key, opts \\ []) do
     cost = Keyword.get(opts, :cost, 1)
-    GenServer.call(via(name), {:check, key, cost})
+    GenServer.call(via(name), {:check, key, cost}, 15_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule PrismaticResilience.RateLimiter do
   """
   @spec get_info(atom(), String.t()) :: map()
   def get_info(name, key) do
-    GenServer.call(via(name), {:get_info, key})
+    GenServer.call(via(name), {:get_info, key}, 15_000)
   end
 
   @doc """
@@ -97,7 +97,7 @@ defmodule PrismaticResilience.RateLimiter do
   """
   @spec reset_key(atom(), String.t()) :: :ok
   def reset_key(name, key) do
-    GenServer.call(via(name), {:reset_key, key})
+    GenServer.call(via(name), {:reset_key, key}, 15_000)
   end
 
   # GenServer Callbacks

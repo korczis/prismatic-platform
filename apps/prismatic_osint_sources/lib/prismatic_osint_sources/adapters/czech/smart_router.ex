@@ -288,7 +288,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   """
   @spec recommend_source(Ecto.Query.t(), list()) :: term()
   def recommend_source(query, opts \\ []) do
-    GenServer.call(__MODULE__, {:recommend_source, query, opts})
+    GenServer.call(__MODULE__, {:recommend_source, query, opts}, 15_000)
   end
 
   @doc """
@@ -443,7 +443,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
              response_time: end_time - start_time,
              success: match?({:ok, _}, result),
              query_type: detect_query_type(query)
-           }}
+           }},
+          15_000
         )
 
         {registry, result}

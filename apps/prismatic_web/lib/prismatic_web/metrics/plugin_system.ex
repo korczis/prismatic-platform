@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec register_plugin(module(), keyword()) :: :ok | {:error, term()}
   def register_plugin(plugin_module, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_plugin, plugin_module, opts})
+    GenServer.call(__MODULE__, {:register_plugin, plugin_module, opts}, 15_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec unregister_plugin(String.t()) :: :ok | {:error, term()}
   def unregister_plugin(plugin_name) do
-    GenServer.call(__MODULE__, {:unregister_plugin, plugin_name})
+    GenServer.call(__MODULE__, {:unregister_plugin, plugin_name}, 15_000)
   end
 
   @doc """
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec list_plugins() :: {:ok, list(plugin_info())}
   def list_plugins do
-    GenServer.call(__MODULE__, :list_plugins)
+    GenServer.call(__MODULE__, :list_plugins, 15_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec get_plugin(String.t()) :: {:ok, plugin_info()} | {:error, :not_found}
   def get_plugin(plugin_name) do
-    GenServer.call(__MODULE__, {:get_plugin, plugin_name})
+    GenServer.call(__MODULE__, {:get_plugin, plugin_name}, 15_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec register_hook(hook_name(), atom(), function()) :: :ok
   def register_hook(hook_name, handler_id, handler_fn) do
-    GenServer.call(__MODULE__, {:register_hook, hook_name, handler_id, handler_fn})
+    GenServer.call(__MODULE__, {:register_hook, hook_name, handler_id, handler_fn}, 15_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec unregister_hook(hook_name(), atom()) :: :ok
   def unregister_hook(hook_name, handler_id) do
-    GenServer.call(__MODULE__, {:unregister_hook, hook_name, handler_id})
+    GenServer.call(__MODULE__, {:unregister_hook, hook_name, handler_id}, 15_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec check_compatibility(module()) :: :compatible | {:incompatible, String.t()}
   def check_compatibility(plugin_module) do
-    GenServer.call(__MODULE__, {:check_compatibility, plugin_module})
+    GenServer.call(__MODULE__, {:check_compatibility, plugin_module}, 15_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Metrics.PluginSystem do
   """
   @spec reload_plugin(String.t()) :: :ok | {:error, term()}
   def reload_plugin(plugin_name) do
-    GenServer.call(__MODULE__, {:reload_plugin, plugin_name})
+    GenServer.call(__MODULE__, {:reload_plugin, plugin_name}, 15_000)
   end
 
   ## GenServer Implementation

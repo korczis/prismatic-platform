@@ -14,32 +14,36 @@ defmodule PrismaticPerimeter.Security.Authentication do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticPerimeter.Security.{RateLimiter, InputValidator, Token}
+  alias PrismaticPerimeter.Security.{InputValidator, RateLimiter, Token}
+
+  require Logger
 
   @type auth_method :: :jwt | :api_key | :basic_auth
   @type permission :: :read | :write | :admin | :monitor
   @type role :: :viewer | :analyst | :admin | :service
 
   @type auth_context :: %{
-    user_id: String.t() | nil,
-    tenant_id: String.t(),
-    roles: [role()],
-    permissions: [permission()],
-    method: auth_method(),
-    metadata: map()
-  }
+          user_id: String.t() | nil,
+          tenant_id: String.t(),
+          roles: [role()],
+          permissions: [permission()],
+          method: auth_method(),
+          metadata: map()
+        }
 
   # JWT configuration (now handled by Token module)
-  @jwt_expiry 3600  # 1 hour
+  # 1 hour
+  @jwt_expiry 3600
 
   # API key prefix for identification
   @api_key_prefix "psp_"
 
   # Rate limiting defaults
-  @default_rate_limit 100  # requests per minute
-  @burst_limit 20          # burst allowance
+  # requests per minute
+  @default_rate_limit 100
+  # burst allowance
+  @burst_limit 20
 
   # --- Public API ---
 
@@ -114,7 +118,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   """
   @spec revoke(String.t()) :: :ok | {:error, atom()}
   def revoke(token) do
-    GenServer.call(__MODULE__, {:revoke, token})
+    GenServer.call(__MODULE__, {:revoke, token}, 15_000)
   end
 
   @doc """
@@ -141,15 +145,16 @@ defmodule PrismaticPerimeter.Security.Authentication do
     # Schedule cleanup of expired tokens
     schedule_cleanup()
 
-    {:ok, %{
-      api_keys: %{},
-      revoked_tokens: MapSet.new(),
-      stats: %{
-        auth_attempts: 0,
-        auth_successes: 0,
-        auth_failures: 0
-      }
-    }}
+    {:ok,
+     %{
+       api_keys: %{},
+       revoked_tokens: MapSet.new(),
+       stats: %{
+         auth_attempts: 0,
+         auth_successes: 0,
+         auth_failures: 0
+       }
+     }}
   end
 
   @impl true
@@ -196,6 +201,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
         else
           build_auth_context(claims, :jwt)
         end
+
       {:error, _} ->
         {:error, :invalid_token}
     end
@@ -205,6 +211,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
     case :ets.lookup(:prismatic_perimeter_api_keys, token) do
       [{^token, service_info}] ->
         build_auth_context(service_info, :api_key)
+
       [] ->
         {:error, :invalid_api_key}
     end
@@ -231,6 +238,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
       method: method,
       metadata: Map.drop(data, ["user_id", "tenant_id", "roles"])
     }
+
     {:ok, context}
   end
 
@@ -278,6 +286,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
       roles: Keyword.get(opts, :roles, ["service"]),
       tenant_id: Keyword.get(opts, :tenant_id, "default")
     }
+
     :ets.insert(:prismatic_perimeter_api_keys, {key, info})
   end
 
@@ -288,7 +297,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   end
 
   defp schedule_cleanup do
-    Process.send_after(self(), :cleanup_expired, :timer.hours(1))
+    Process.send_after(self(), :cleanup_expired, to_timeout(hour: 1))
   end
 
   defp cleanup_expired_tokens do
@@ -304,5 +313,4 @@ defmodule PrismaticPerimeter.Security.Authentication do
 
     Logger.debug("Cleaned up expired revoked tokens")
   end
-
 end

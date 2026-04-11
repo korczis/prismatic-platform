@@ -111,7 +111,7 @@ defmodule PrismaticApi.Security.OAuth2Provider do
   """
   @spec register_client(map()) :: {:ok, client()} | {:error, term()}
   def register_client(attrs) do
-    GenServer.call(__MODULE__, {:register_client, attrs})
+    GenServer.call(__MODULE__, {:register_client, attrs}, 15_000)
   end
 
   @doc """

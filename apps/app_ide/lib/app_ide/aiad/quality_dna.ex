@@ -60,7 +60,7 @@ defmodule AppIde.AIAD.QualityDNA do
   """
   @spec current_state() :: quality_state()
   def current_state do
-    GenServer.call(__MODULE__, :current_state)
+    GenServer.call(__MODULE__, :current_state, 15_000)
   end
 
   @doc """

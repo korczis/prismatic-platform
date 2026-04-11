@@ -72,9 +72,9 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
 
   use GenServer
 
-  require Logger
+  alias Prismatic3NL.L1Logic.{FactStore, PrologEngine, RuleManager}
 
-  alias Prismatic3NL.L1Logic.{PrologEngine, FactStore, RuleManager}
+  require Logger
 
   @default_timeout 5_000
   @default_max_depth 1_000
@@ -177,7 +177,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
   @spec evaluate_with_trace(GenServer.server(), atom(), [term()], keyword()) ::
           {:ok, map()} | {:error, term()}
   def evaluate_with_trace(engine, predicate, args, opts \\ []) do
-    GenServer.call(engine, {:evaluate_with_trace, predicate, args, opts})
+    GenServer.call(engine, {:evaluate_with_trace, predicate, args, opts}, 15_000)
   end
 
   @doc """
@@ -232,7 +232,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(engine) do
-    GenServer.call(engine, :stats)
+    GenServer.call(engine, :stats, 15_000)
   end
 
   # ===========================================================================
@@ -350,7 +350,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
     case PrologEngine.query(prolog_engine, predicate, args, limit: limit, timeout: timeout) do
       {:ok, solutions} ->
         execution_time_ms =
-          (System.monotonic_time(:microsecond) - start_time) / 1_000 |> Float.round(2)
+          ((System.monotonic_time(:microsecond) - start_time) / 1_000) |> Float.round(2)
 
         result = %{
           solutions: normalize_solutions(solutions),
@@ -625,7 +625,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
   defp normalize_solutions(solutions) do
     Enum.map(solutions, fn solution ->
       solution
-      |> Enum.map(fn {key, value} ->
+      |> Map.new(fn {key, value} ->
         normalized_key =
           if is_binary(key) do
             String.to_existing_atom(key)
@@ -636,7 +636,6 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
         normalized_value = normalize_value(value)
         {normalized_key, normalized_value}
       end)
-      |> Map.new()
     end)
   end
 
@@ -665,8 +664,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
 
   defp format_bindings(solution) when is_map(solution) do
     solution
-    |> Enum.map(fn {k, v} -> "#{k}=#{format_arg(v)}" end)
-    |> Enum.join(", ")
+    |> Enum.map_join(", ", fn {k, v} -> "#{k}=#{format_arg(v)}" end)
   end
 
   defp format_bindings(_), do: ""
@@ -748,6 +746,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
 
   defp get_prolog_engine(%{supervisor: sup}) when not is_nil(sup) do
     alias Prismatic3NL.L1Logic.Supervisor, as: L1Sup
+
     L1Sup.get_child(sup, PrologEngine)
   end
 
@@ -758,6 +757,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
 
   defp get_fact_store(%{supervisor: sup}) when not is_nil(sup) do
     alias Prismatic3NL.L1Logic.Supervisor, as: L1Sup
+
     L1Sup.get_child(sup, FactStore)
   end
 
@@ -768,6 +768,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngine do
 
   defp get_rule_manager(%{supervisor: sup}) when not is_nil(sup) do
     alias Prismatic3NL.L1Logic.Supervisor, as: L1Sup
+
     L1Sup.get_child(sup, RuleManager)
   end
 

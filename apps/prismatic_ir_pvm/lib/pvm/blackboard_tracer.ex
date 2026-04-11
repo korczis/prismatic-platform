@@ -75,7 +75,9 @@ defmodule PVM.BlackboardTracer do
   """
 
   use GenServer
+
   alias Prismatic.MCP.Client, as: MCPClient
+
   require Logger
 
   @vsn "1.0.0"
@@ -83,7 +85,7 @@ defmodule PVM.BlackboardTracer do
   # Configuration
   @frame "pvm_traces"
   @buffer_size 100
-  @flush_interval :timer.seconds(5)
+  @flush_interval to_timeout(second: 5)
 
   # Performance thresholds (milliseconds)
   @p50_threshold 100
@@ -100,20 +102,20 @@ defmodule PVM.BlackboardTracer do
   ]
 
   @type t :: %__MODULE__{
-    session_id: String.t(),
-    buffer: [trace_event()],
-    buffer_count: non_neg_integer(),
-    flush_timer: reference() | nil,
-    total_traces: non_neg_integer(),
-    started_at: DateTime.t()
-  }
+          session_id: String.t(),
+          buffer: [trace_event()],
+          buffer_count: non_neg_integer(),
+          flush_timer: reference() | nil,
+          total_traces: non_neg_integer(),
+          started_at: DateTime.t()
+        }
 
   @type trace_event :: %{
-    event_type: atom(),
-    data: map(),
-    timestamp: DateTime.t(),
-    duration_ms: non_neg_integer() | nil
-  }
+          event_type: atom(),
+          data: map(),
+          timestamp: DateTime.t(),
+          duration_ms: non_neg_integer() | nil
+        }
 
   # === Client API ===
 
@@ -203,6 +205,7 @@ defmodule PVM.BlackboardTracer do
           session_id: session_id,
           error: inspect(reason)
         )
+
         error
     end
   end
@@ -236,7 +239,8 @@ defmodule PVM.BlackboardTracer do
     case MCPClient.retrieve(index_key, frame: @frame) do
       {:ok, %{"trace_refs" => trace_refs}} when is_list(trace_refs) ->
         # Retrieve full traces
-        traces = trace_refs
+        traces =
+          trace_refs
           |> Enum.map(fn %{"session_id" => session_id, "trace_index" => trace_index} ->
             retrieve_trace_by_index(session_id, trace_index)
           end)
@@ -259,6 +263,7 @@ defmodule PVM.BlackboardTracer do
           percentile: percentile,
           error: inspect(reason)
         )
+
         error
     end
   end
@@ -310,6 +315,7 @@ defmodule PVM.BlackboardTracer do
           session_id: session_id,
           error: inspect(reason)
         )
+
         error
     end
   end
@@ -333,7 +339,7 @@ defmodule PVM.BlackboardTracer do
   """
   @spec flush(GenServer.server()) :: :ok
   def flush(tracer) do
-    GenServer.call(tracer, :flush)
+    GenServer.call(tracer, :flush, 15_000)
   end
 
   # === GenServer Callbacks ===
@@ -375,12 +381,13 @@ defmodule PVM.BlackboardTracer do
     updated_count = state.buffer_count + 1
 
     # Check if buffer is full
-    new_state = if updated_count >= @buffer_size do
-      # Flush immediately
-      flush_buffer(%{state | buffer: updated_buffer, buffer_count: updated_count})
-    else
-      %{state | buffer: updated_buffer, buffer_count: updated_count}
-    end
+    new_state =
+      if updated_count >= @buffer_size do
+        # Flush immediately
+        flush_buffer(%{state | buffer: updated_buffer, buffer_count: updated_count})
+      else
+        %{state | buffer: updated_buffer, buffer_count: updated_count}
+      end
 
     {:noreply, new_state}
   end
@@ -521,7 +528,8 @@ defmodule PVM.BlackboardTracer do
   @spec compute_patterns([map()]) :: map()
   defp compute_patterns(traces) do
     # Extract durations
-    durations = traces
+    durations =
+      traces
       |> Enum.map(fn trace -> Map.get(trace, "duration_ms") || Map.get(trace, :duration_ms) end)
       |> Enum.filter(& &1)
       |> Enum.sort()
@@ -537,7 +545,8 @@ defmodule PVM.BlackboardTracer do
     p99 = percentile(durations, 0.99)
 
     # Count faults
-    fault_count = traces
+    fault_count =
+      traces
       |> Enum.count(fn trace ->
         event_type = trace["event_type"] || Map.get(trace, :event_type)
         event_type == "fault_occurred" or event_type == :fault_occurred
@@ -546,7 +555,8 @@ defmodule PVM.BlackboardTracer do
     fault_rate = if total_traces > 0, do: fault_count / total_traces, else: 0.0
 
     # Top operations
-    operation_counts = traces
+    operation_counts =
+      traces
       |> Enum.map(fn trace ->
         data = Map.get(trace, "data") || Map.get(trace, :data) || %{}
         Map.get(data, "op") || Map.get(data, :op)
@@ -572,6 +582,7 @@ defmodule PVM.BlackboardTracer do
   # Compute percentile from sorted list
   @spec percentile([number()], float()) :: number()
   defp percentile([], _p), do: 0
+
   defp percentile(sorted_list, p) when p >= 0.0 and p <= 1.0 do
     index = (length(sorted_list) - 1) * p
     lower = trunc(index)

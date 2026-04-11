@@ -87,6 +87,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
 
   use GenServer
+
   require Logger
 
   # Relationship type definitions
@@ -158,7 +159,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
   @spec relationship_health(component_pair()) :: {:ok, relationship()} | {:error, :relationship_not_found}
   def relationship_health({component_a, component_b}) do
-    GenServer.call(__MODULE__, {:relationship_health, {component_a, component_b}})
+    GenServer.call(__MODULE__, {:relationship_health, {component_a, component_b}}, 15_000)
   end
 
   @doc """
@@ -174,7 +175,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
   @spec optimize_mutualism(component_pair()) :: :ok | {:error, :not_mutualistic}
   def optimize_mutualism({component_a, component_b}) do
-    GenServer.call(__MODULE__, {:optimize_mutualism, {component_a, component_b}})
+    GenServer.call(__MODULE__, {:optimize_mutualism, {component_a, component_b}}, 15_000)
   end
 
   @doc """
@@ -359,9 +360,8 @@ defmodule PrismaticClaude.Symbiosis do
   def handle_call(:ecosystem_health, _from, state) do
     # Calculate ecosystem health metrics
     health_counts =
-      Enum.reduce(state.relationships, %{healthy: 0, degraded: 0, unhealthy: 0, broken: 0}, fn {_pair,
-                                                                                                   relationship},
-                                                                                                  acc ->
+      Enum.reduce(state.relationships, %{healthy: 0, degraded: 0, unhealthy: 0, broken: 0}, fn {_pair, relationship},
+                                                                                               acc ->
         Map.update!(acc, relationship.status, &(&1 + 1))
       end)
 

@@ -108,7 +108,7 @@ defmodule PrismaticNexus.Resolution.Engine do
   """
   @spec resolve(Canonical.t()) :: {:ok, resolution_result()}
   def resolve(%Canonical{} = entity) do
-    GenServer.call(__MODULE__, {:resolve, entity})
+    GenServer.call(__MODULE__, {:resolve, entity}, 15_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule PrismaticNexus.Resolution.Engine do
   """
   @spec stats() :: engine_stats()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule PrismaticNexus.Resolution.Engine do
   """
   @spec reset_stats() :: :ok
   def reset_stats do
-    GenServer.call(__MODULE__, :reset_stats)
+    GenServer.call(__MODULE__, :reset_stats, 15_000)
   end
 
   # -- GenServer Callbacks --
@@ -305,7 +305,7 @@ defmodule PrismaticNexus.Resolution.Engine do
     # Store the merged entity
     CanonicalStore.put(merged)
 
-    action = if conflicts != [], do: :merged, else: :updated
+    action = if conflicts == [], do: :updated, else: :merged
     {merged, action}
   end
 

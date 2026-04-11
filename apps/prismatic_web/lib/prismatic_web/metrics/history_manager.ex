@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   """
   @spec record_metric(metric_name(), metric_value(), metric_context()) :: :ok | {:error, term()}
   def record_metric(metric_name, value, context \\ %{}) do
-    GenServer.call(__MODULE__, {:record_metric, metric_name, value, context})
+    GenServer.call(__MODULE__, {:record_metric, metric_name, value, context}, 15_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   @spec get_recent_history(metric_name(), keyword()) ::
           {:ok, [metric_entry()]} | {:error, :metric_not_found}
   def get_recent_history(metric_name, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_recent_history, metric_name, opts})
+    GenServer.call(__MODULE__, {:get_recent_history, metric_name, opts}, 15_000)
   end
 
   @doc """
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   """
   @spec get_all_metrics_summary() :: {:ok, map()}
   def get_all_metrics_summary do
-    GenServer.call(__MODULE__, :get_all_metrics_summary)
+    GenServer.call(__MODULE__, :get_all_metrics_summary, 15_000)
   end
 
   @doc """

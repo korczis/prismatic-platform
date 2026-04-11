@@ -332,7 +332,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   """
   @spec register_baseline(map()) :: {:ok, binary()} | {:error, atom()}
   def register_baseline(baseline_config) when is_map(baseline_config) do
-    GenServer.call(__MODULE__, {:register_baseline, baseline_config})
+    GenServer.call(__MODULE__, {:register_baseline, baseline_config}, 15_000)
   end
 
   @doc """
@@ -367,7 +367,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
           | {:drift_warning, map()}
           | {:normalization_detected, map()}
   def analyze_behavior(behavior, context \\ %{}) when is_map(behavior) do
-    GenServer.call(__MODULE__, {:analyze_behavior, behavior, context})
+    GenServer.call(__MODULE__, {:analyze_behavior, behavior, context}, 15_000)
   end
 
   @doc """
@@ -389,7 +389,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   @spec analyze_text_patterns(String.t(), map()) ::
           :no_patterns | {:patterns_detected, map()}
   def analyze_text_patterns(text, context \\ %{}) when is_binary(text) do
-    GenServer.call(__MODULE__, {:analyze_text_patterns, text, context})
+    GenServer.call(__MODULE__, {:analyze_text_patterns, text, context}, 15_000)
   end
 
   @doc """
@@ -410,7 +410,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   """
   @spec get_domain_assessment(atom()) :: map()
   def get_domain_assessment(domain) when is_atom(domain) do
-    GenServer.call(__MODULE__, {:get_domain_assessment, domain})
+    GenServer.call(__MODULE__, {:get_domain_assessment, domain}, 15_000)
   end
 
   @doc """
@@ -429,7 +429,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   @spec trigger_intervention(atom(), atom()) :: {:ok, map()} | {:error, atom()}
   def trigger_intervention(domain, intervention_type)
       when is_atom(domain) and is_atom(intervention_type) do
-    GenServer.call(__MODULE__, {:trigger_intervention, domain, intervention_type})
+    GenServer.call(__MODULE__, {:trigger_intervention, domain, intervention_type}, 15_000)
   end
 
   @doc """
@@ -437,7 +437,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   """
   @spec get_detection_status() :: map()
   def get_detection_status do
-    GenServer.call(__MODULE__, :get_detection_status)
+    GenServer.call(__MODULE__, :get_detection_status, 15_000)
   end
 
   @doc """
@@ -445,7 +445,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   """
   @spec get_behavior_history(atom(), keyword()) :: [map()]
   def get_behavior_history(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_behavior_history, domain, opts})
+    GenServer.call(__MODULE__, {:get_behavior_history, domain, opts}, 15_000)
   end
 
   @doc """
@@ -453,7 +453,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   """
   @spec update_baseline(binary(), map()) :: :ok | {:error, atom()}
   def update_baseline(baseline_id, new_metrics) do
-    GenServer.call(__MODULE__, {:update_baseline, baseline_id, new_metrics})
+    GenServer.call(__MODULE__, {:update_baseline, baseline_id, new_metrics}, 15_000)
   end
 
   @doc """
@@ -461,7 +461,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   """
   @spec configure(term()) :: :ok | {:error, atom() | {atom(), term()}}
   def configure(new_config) when is_map(new_config) do
-    GenServer.call(__MODULE__, {:configure, new_config})
+    GenServer.call(__MODULE__, {:configure, new_config}, 15_000)
   end
 
   def configure(_), do: {:error, :invalid_configuration_format}

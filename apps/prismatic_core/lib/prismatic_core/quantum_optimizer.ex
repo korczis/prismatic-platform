@@ -459,51 +459,52 @@ defmodule PrismaticCore.QuantumOptimizer do
 
   """
 
-  @vsn "8.0.0"
-
   use GenServer
-  require Logger
+
+  alias PrismaticCore.QuantumOptimizer.{
+    EntangledCoordination,
+    QuantumAnnealing,
+    QuantumState,
+    QuantumTunneling,
+    SuperpositionSearch
+  }
 
   alias PrismaticCore.Utils.Telemetry
-  alias PrismaticCore.QuantumOptimizer.{
-    SuperpositionSearch,
-    QuantumAnnealing,
-    EntangledCoordination,
-    QuantumTunneling,
-    QuantumState
-  }
 
+  require Logger
+
+  @vsn "8.0.0"
 
   @type problem :: %{
-    variables: list(atom()),
-    constraints: list(constraint()),
-    objective_function: function(),
-    search_space: map(),
-    metadata: map()
-  }
+          variables: list(atom()),
+          constraints: list(constraint()),
+          objective_function: function(),
+          search_space: map(),
+          metadata: map()
+        }
 
   @type constraint :: %{
-    type: :equality | :inequality | :bound,
-    expression: function() | {module(), atom(), list()},
-    weight: float()
-  }
+          type: :equality | :inequality | :bound,
+          expression: function() | {module(), atom(), list()},
+          weight: float()
+        }
 
   @type quantum_state :: %QuantumState{
-    amplitudes: map(),
-    phases: map(),
-    entanglements: map(),
-    coherence_time: non_neg_integer(),
-    measurement_count: non_neg_integer()
-  }
+          amplitudes: map(),
+          phases: map(),
+          entanglements: map(),
+          coherence_time: non_neg_integer(),
+          measurement_count: non_neg_integer()
+        }
 
   @type optimization_result :: %{
-    solution: map(),
-    objective_value: float(),
-    iterations: non_neg_integer(),
-    convergence_time: non_neg_integer(),
-    confidence: float(),
-    quantum_advantage: float()
-  }
+          solution: map(),
+          objective_value: float(),
+          iterations: non_neg_integer(),
+          convergence_time: non_neg_integer(),
+          confidence: float(),
+          quantum_advantage: float()
+        }
 
   # Configuration
   @default_max_iterations 10_000
@@ -760,7 +761,13 @@ defmodule PrismaticCore.QuantumOptimizer do
 
   """
   @spec superposition_search(problem(), keyword()) ::
-    {:ok, optimization_result()} | {:error, :invalid_problem | :convergence_failed | :constraint_violation | :numerical_instability | :resource_exhausted}
+          {:ok, optimization_result()}
+          | {:error,
+             :invalid_problem
+             | :convergence_failed
+             | :constraint_violation
+             | :numerical_instability
+             | :resource_exhausted}
   def superposition_search(problem, opts \\ []) do
     GenServer.call(__MODULE__, {:superposition_search, problem, opts}, :infinity)
   end
@@ -893,7 +900,7 @@ defmodule PrismaticCore.QuantumOptimizer do
   """
   @spec create_quantum_state(problem()) :: {:ok, quantum_state()} | {:error, term()}
   def create_quantum_state(problem) do
-    GenServer.call(__MODULE__, {:create_quantum_state, problem})
+    GenServer.call(__MODULE__, {:create_quantum_state, problem}, 15_000)
   end
 
   @doc """
@@ -904,7 +911,7 @@ defmodule PrismaticCore.QuantumOptimizer do
   """
   @spec evolve_quantum_state(quantum_state(), map(), float()) :: {:ok, quantum_state()} | {:error, term()}
   def evolve_quantum_state(state, hamiltonian, time_step) do
-    GenServer.call(__MODULE__, {:evolve_quantum_state, state, hamiltonian, time_step})
+    GenServer.call(__MODULE__, {:evolve_quantum_state, state, hamiltonian, time_step}, 15_000)
   end
 
   @doc """
@@ -915,7 +922,7 @@ defmodule PrismaticCore.QuantumOptimizer do
   """
   @spec measure_quantum_state(quantum_state(), atom()) :: {:ok, {map(), float()}} | {:error, term()}
   def measure_quantum_state(state, observable) do
-    GenServer.call(__MODULE__, {:measure_quantum_state, state, observable})
+    GenServer.call(__MODULE__, {:measure_quantum_state, state, observable}, 15_000)
   end
 
   @doc """
@@ -926,7 +933,7 @@ defmodule PrismaticCore.QuantumOptimizer do
   """
   @spec collapse_to_classical_solution(quantum_state()) :: {:ok, optimization_result()} | {:error, term()}
   def collapse_to_classical_solution(state) do
-    GenServer.call(__MODULE__, {:collapse_to_classical_solution, state})
+    GenServer.call(__MODULE__, {:collapse_to_classical_solution, state}, 15_000)
   end
 
   ## Convenience Functions for Common Problems
@@ -939,10 +946,11 @@ defmodule PrismaticCore.QuantumOptimizer do
   """
   @spec create_resource_allocation_problem(list(atom()), map(), list()) :: problem()
   def create_resource_allocation_problem(apps, available_resources, constraints) do
-    variables = Enum.flat_map(apps, fn app ->
-      [:cpu, :memory, :disk, :network]
-      |> Enum.map(&{app, &1})
-    end)
+    variables =
+      Enum.flat_map(apps, fn app ->
+        [:cpu, :memory, :disk, :network]
+        |> Enum.map(&{app, &1})
+      end)
 
     objective_function = fn solution ->
       # Maximize overall resource utilization while minimizing contention
@@ -953,15 +961,17 @@ defmodule PrismaticCore.QuantumOptimizer do
       utilization_score - contention_penalty + fairness_bonus
     end
 
-    search_space = apps
-    |> Enum.into(%{}, fn app ->
-      {app, %{
-        cpu: 0..available_resources.cpu,
-        memory: 0..available_resources.memory,
-        disk: 0..available_resources.disk,
-        network: 0..available_resources.network
-      }}
-    end)
+    search_space =
+      apps
+      |> Map.new(fn app ->
+        {app,
+         %{
+           cpu: 0..available_resources.cpu,
+           memory: 0..available_resources.memory,
+           disk: 0..available_resources.disk,
+           network: 0..available_resources.network
+         }}
+      end)
 
     %{
       variables: variables,
@@ -991,12 +1001,18 @@ defmodule PrismaticCore.QuantumOptimizer do
     _aggregations = extract_aggregations_from_query(query)
 
     variables = [
-      :join_order,           # Order of join operations
-      :index_selection,      # Which indexes to use
-      :database_assignment,  # Which DB to execute each part
-      :aggregation_strategy, # Push-down vs pull-up aggregation
-      :parallelization,      # Parallel execution strategy
-      :caching_strategy      # What to cache and where
+      # Order of join operations
+      :join_order,
+      # Which indexes to use
+      :index_selection,
+      # Which DB to execute each part
+      :database_assignment,
+      # Push-down vs pull-up aggregation
+      :aggregation_strategy,
+      # Parallel execution strategy
+      :parallelization,
+      # What to cache and where
+      :caching_strategy
     ]
 
     objective_function = fn solution ->
@@ -1046,9 +1062,10 @@ defmodule PrismaticCore.QuantumOptimizer do
     optimization_id = generate_optimization_id()
 
     # Start async optimization
-    task = Task.async(fn ->
-      SuperpositionSearch.optimize(problem, opts)
-    end)
+    task =
+      Task.async(fn ->
+        SuperpositionSearch.optimize(problem, opts)
+      end)
 
     updated_state = put_in(state.active_optimizations[optimization_id], {task, from, :superposition_search})
 
@@ -1060,9 +1077,10 @@ defmodule PrismaticCore.QuantumOptimizer do
     optimization_id = generate_optimization_id()
 
     # Start async optimization
-    task = Task.async(fn ->
-      QuantumAnnealing.solve(problem, cooling_schedule)
-    end)
+    task =
+      Task.async(fn ->
+        QuantumAnnealing.solve(problem, cooling_schedule)
+      end)
 
     updated_state = put_in(state.active_optimizations[optimization_id], {task, from, :quantum_annealing})
 
@@ -1074,9 +1092,10 @@ defmodule PrismaticCore.QuantumOptimizer do
     optimization_id = generate_optimization_id()
 
     # Start async coordination
-    task = Task.async(fn ->
-      EntangledCoordination.coordinate(nodes, coordination_matrix, opts)
-    end)
+    task =
+      Task.async(fn ->
+        EntangledCoordination.coordinate(nodes, coordination_matrix, opts)
+      end)
 
     updated_state = put_in(state.active_optimizations[optimization_id], {task, from, :entangled_coordination})
 
@@ -1088,9 +1107,10 @@ defmodule PrismaticCore.QuantumOptimizer do
     optimization_id = generate_optimization_id()
 
     # Start async tunneling
-    task = Task.async(fn ->
-      QuantumTunneling.escape(current_solution, problem, tunnel_params)
-    end)
+    task =
+      Task.async(fn ->
+        QuantumTunneling.escape(current_solution, problem, tunnel_params)
+      end)
 
     updated_state = put_in(state.active_optimizations[optimization_id], {task, from, :quantum_tunneling})
 
@@ -1149,13 +1169,14 @@ defmodule PrismaticCore.QuantumOptimizer do
           result: result,
           completed_at: System.system_time(:millisecond)
         }
+
         updated_history = [history_entry | state.optimization_history] |> Enum.take(1000)
 
         updated_state = %{
-          state |
-          active_optimizations: updated_optimizations,
-          optimization_history: updated_history,
-          performance_metrics: updated_metrics
+          state
+          | active_optimizations: updated_optimizations,
+            optimization_history: updated_history,
+            performance_metrics: updated_metrics
         }
 
         Logger.info("Completed #{optimization_type} optimization #{optimization_id}")
@@ -1220,16 +1241,16 @@ defmodule PrismaticCore.QuantumOptimizer do
     case result do
       {:ok, optimization_result} ->
         %{
-          type_metrics |
-          count: type_metrics.count + 1,
-          total_time: type_metrics.total_time + Map.get(optimization_result, :convergence_time, 0),
-          successes: type_metrics.successes + 1
+          type_metrics
+          | count: type_metrics.count + 1,
+            total_time: type_metrics.total_time + Map.get(optimization_result, :convergence_time, 0),
+            successes: type_metrics.successes + 1
         }
 
       {:error, _} ->
         %{
-          type_metrics |
-          count: type_metrics.count + 1
+          type_metrics
+          | count: type_metrics.count + 1
         }
     end
     |> then(&Map.put(metrics, optimization_type, &1))

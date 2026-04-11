@@ -56,9 +56,10 @@ defmodule Darwinization.DarwinEngine do
   """
 
   use GenServer
-  require Logger
 
-  alias Darwinization.{Storage, Lineage, FitnessStats, FitnessSample, Fitness, Telemetry}
+  alias Darwinization.{Fitness, FitnessSample, FitnessStats, Lineage, Storage, Telemetry}
+
+  require Logger
 
   defstruct [
     :storage,
@@ -69,12 +70,12 @@ defmodule Darwinization.DarwinEngine do
   ]
 
   @type t :: %__MODULE__{
-    storage: pid(),
-    config: map(),
-    selection_strategy: atom(),
-    experimental_traffic_pct: float(),
-    min_samples_for_promotion: integer()
-  }
+          storage: pid(),
+          config: map(),
+          selection_strategy: atom(),
+          experimental_traffic_pct: float(),
+          min_samples_for_promotion: integer()
+        }
 
   @type task_type :: String.t()
   @type lineage_id :: String.t()
@@ -82,8 +83,10 @@ defmodule Darwinization.DarwinEngine do
 
   # Default configuration
   @default_config %{
-    experimental_traffic_pct: 0.1,  # 10% for experimental lineages
-    min_samples_for_promotion: 50,  # Minimum samples before promotion
+    # 10% for experimental lineages
+    experimental_traffic_pct: 0.1,
+    # Minimum samples before promotion
+    min_samples_for_promotion: 50,
     selection_strategy: :fitness_weighted,
     min_samples_for_reliable_selection: 10,
     fallback_lineage_config: %{
@@ -145,7 +148,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec select_lineage(task_type(), selection_opts()) :: {:ok, Lineage.t()} | {:error, term()}
   def select_lineage(task_type, opts \\ []) when is_binary(task_type) do
-    GenServer.call(__MODULE__, {:select_lineage, task_type, opts})
+    GenServer.call(__MODULE__, {:select_lineage, task_type, opts}, 15_000)
   end
 
   @doc """
@@ -177,7 +180,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec record_outcome(FitnessSample.t()) :: :ok | {:error, term()}
   def record_outcome(%FitnessSample{} = sample) do
-    GenServer.call(__MODULE__, {:record_outcome, sample})
+    GenServer.call(__MODULE__, {:record_outcome, sample}, 15_000)
   end
 
   @doc """
@@ -207,7 +210,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec derive_lineage(lineage_id(), map(), String.t()) :: {:ok, Lineage.t()} | {:error, term()}
   def derive_lineage(parent_lineage_id, overrides, version) do
-    GenServer.call(__MODULE__, {:derive_lineage, parent_lineage_id, overrides, version})
+    GenServer.call(__MODULE__, {:derive_lineage, parent_lineage_id, overrides, version}, 15_000)
   end
 
   @doc """
@@ -232,7 +235,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec promote_lineage(lineage_id()) :: :ok | {:error, term()}
   def promote_lineage(lineage_id) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:promote_lineage, lineage_id})
+    GenServer.call(__MODULE__, {:promote_lineage, lineage_id}, 15_000)
   end
 
   @doc """
@@ -250,7 +253,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec deprecate_lineage(lineage_id()) :: :ok | {:error, term()}
   def deprecate_lineage(lineage_id) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:deprecate_lineage, lineage_id})
+    GenServer.call(__MODULE__, {:deprecate_lineage, lineage_id}, 15_000)
   end
 
   @doc """
@@ -275,7 +278,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec list_lineages(keyword()) :: [{Lineage.t(), FitnessStats.t()}]
   def list_lineages(filters \\ []) do
-    GenServer.call(__MODULE__, {:list_lineages, filters})
+    GenServer.call(__MODULE__, {:list_lineages, filters}, 15_000)
   end
 
   @doc """
@@ -294,7 +297,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """
@@ -315,7 +318,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec get_lineage(lineage_id()) :: {:ok, Lineage.t()} | {:error, term()}
   def get_lineage(lineage_id) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:get_lineage, lineage_id})
+    GenServer.call(__MODULE__, {:get_lineage, lineage_id}, 15_000)
   end
 
   @doc """
@@ -340,7 +343,7 @@ defmodule Darwinization.DarwinEngine do
   """
   @spec get_stats(lineage_id()) :: {:ok, map()} | {:error, term()}
   def get_stats(lineage_id) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:get_stats, lineage_id})
+    GenServer.call(__MODULE__, {:get_stats, lineage_id}, 15_000)
   end
 
   @doc """
@@ -477,7 +480,7 @@ defmodule Darwinization.DarwinEngine do
   # Test helper function - allows direct lineage storage for testing
   @impl true
   def handle_call({:put_lineage, lineage}, _from, state) do
-    result = GenServer.call(state.storage, {:put_lineage, lineage})
+    result = GenServer.call(state.storage, {:put_lineage, lineage}, 15_000)
     {:reply, result, state}
   end
 
@@ -502,6 +505,7 @@ defmodule Darwinization.DarwinEngine do
   defp do_select_lineage(task_type, opts, state) do
     # Emit telemetry start event
     start_time = System.monotonic_time()
+
     if state.config.enable_telemetry do
       Telemetry.emit_selection_start(task_type, Map.new(opts))
     end
@@ -511,21 +515,24 @@ defmodule Darwinization.DarwinEngine do
       status_filter = Keyword.get(opts, :status, [:active, :experimental])
       exclude_experimental = Keyword.get(opts, :exclude_experimental, false)
 
-      final_status_filter = if exclude_experimental do
-        [:active]
-      else
-        status_filter
-      end
+      final_status_filter =
+        if exclude_experimental do
+          [:active]
+        else
+          status_filter
+        end
 
       lineages = Storage.list_lineages(task_type: task_type, status: final_status_filter)
 
-      result = case lineages do
-        [] ->
-          # SAFETY GUARD: Fallback to default lineage when no lineages available
-          handle_no_lineages_fallback(task_type, state)
-        candidates ->
-          select_from_candidates(candidates, opts, state)
-      end
+      result =
+        case lineages do
+          [] ->
+            # SAFETY GUARD: Fallback to default lineage when no lineages available
+            handle_no_lineages_fallback(task_type, state)
+
+          candidates ->
+            select_from_candidates(candidates, opts, state)
+        end
 
       # Emit telemetry completion event
       if state.config.enable_telemetry do
@@ -538,6 +545,7 @@ defmodule Darwinization.DarwinEngine do
               fitness_score: get_lineage_fitness_score(lineage.id),
               candidate_count: length(lineages)
             }
+
             Telemetry.emit_selection_stop(task_type, lineage.id, duration_ms, metadata)
 
           {:fallback, lineage, reason} ->
@@ -553,7 +561,6 @@ defmodule Darwinization.DarwinEngine do
         {:fallback, lineage, _reason} -> {:ok, lineage}
         other -> other
       end
-
     rescue
       error ->
         Logger.error("Darwin Engine selection failed: #{inspect(error)}")
@@ -570,7 +577,9 @@ defmodule Darwinization.DarwinEngine do
   defp select_from_candidates(lineages, opts, state) do
     # Check for forced selection
     case Keyword.get(opts, :force_lineage_id) do
-      nil -> apply_selection_strategy(lineages, state)
+      nil ->
+        apply_selection_strategy(lineages, state)
+
       forced_id ->
         case Enum.find(lineages, &(&1.id == forced_id)) do
           nil -> {:error, {:forced_lineage_not_found, forced_id}}
@@ -581,12 +590,13 @@ defmodule Darwinization.DarwinEngine do
 
   defp apply_selection_strategy(lineages, %{selection_strategy: :fitness_weighted} = state) do
     # Get fitness stats for all lineages
-    lineage_stats = Enum.map(lineages, fn lineage ->
-      case Storage.get_fitness_stats(lineage.id) do
-        {:ok, stats} -> {lineage, stats}
-        {:error, :not_found} -> {lineage, FitnessStats.empty()}
-      end
-    end)
+    lineage_stats =
+      Enum.map(lineages, fn lineage ->
+        case Storage.get_fitness_stats(lineage.id) do
+          {:ok, stats} -> {lineage, stats}
+          {:error, :not_found} -> {lineage, FitnessStats.empty()}
+        end
+      end)
 
     # Rank by fitness score
     ranked = Fitness.rank_lineages(lineage_stats)
@@ -599,24 +609,30 @@ defmodule Darwinization.DarwinEngine do
     # Simple implementation: use random selection for experimental traffic
     if :rand.uniform() < state.experimental_traffic_pct do
       # Select from experimental lineages
-      experimental = Enum.filter(ranked, fn {lineage, _stats} ->
-        lineage.status == :experimental
-      end)
+      experimental =
+        Enum.filter(ranked, fn {lineage, _stats} ->
+          lineage.status == :experimental
+        end)
 
       case experimental do
-        [] -> {:ok, best_lineage}  # Fallback to best active
+        # Fallback to best active
+        [] ->
+          {:ok, best_lineage}
+
         exp_candidates ->
           {selected_lineage, _} = Enum.random(exp_candidates)
           {:ok, selected_lineage}
       end
     else
       # Select best active lineage
-      active_candidates = Enum.filter(ranked, fn {lineage, _stats} ->
-        lineage.status == :active
-      end)
+      active_candidates =
+        Enum.filter(ranked, fn {lineage, _stats} ->
+          lineage.status == :active
+        end)
 
       case active_candidates do
-        [] -> {:ok, best_lineage}  # Fallback to any lineage
+        # Fallback to any lineage
+        [] -> {:ok, best_lineage}
         [{best_active, _} | _] -> {:ok, best_active}
       end
     end
@@ -629,30 +645,38 @@ defmodule Darwinization.DarwinEngine do
   defp do_record_outcome(sample, state) do
     old_fitness_score = get_lineage_fitness_score(sample.lineage_id)
 
-    result = with :ok <- FitnessSample.validate(sample),
-                  {:ok, current_stats} <- get_or_create_fitness_stats(sample.lineage_id),
-                  {:ok, updated_stats} <- FitnessStats.update_with_sample(current_stats, sample),
-                  :ok <- Storage.put_fitness_stats(sample.lineage_id, updated_stats) do
+    result =
+      with :ok <- FitnessSample.validate(sample),
+           {:ok, current_stats} <- get_or_create_fitness_stats(sample.lineage_id),
+           {:ok, updated_stats} <- FitnessStats.update_with_sample(current_stats, sample),
+           :ok <- Storage.put_fitness_stats(sample.lineage_id, updated_stats) do
+        fitness_delta = updated_stats.fitness_score - old_fitness_score
 
-      fitness_delta = updated_stats.fitness_score - old_fitness_score
+        # Emit telemetry events
+        if state.config.enable_telemetry do
+          Telemetry.emit_outcome_recorded(sample, fitness_delta)
 
-      # Emit telemetry events
-      if state.config.enable_telemetry do
-        Telemetry.emit_outcome_recorded(sample, fitness_delta)
-        Telemetry.emit_fitness_updated(sample.lineage_id, sample.task_type, old_fitness_score, updated_stats.fitness_score)
+          Telemetry.emit_fitness_updated(
+            sample.lineage_id,
+            sample.task_type,
+            old_fitness_score,
+            updated_stats.fitness_score
+          )
+        end
+
+        Logger.debug("Recorded outcome for lineage #{sample.lineage_id}: fitness=#{updated_stats.fitness_score}")
+
+        # Check for automatic promotion if experimental
+        maybe_auto_promote(sample.lineage_id, updated_stats)
+
+        :ok
       end
-
-      Logger.debug("Recorded outcome for lineage #{sample.lineage_id}: fitness=#{updated_stats.fitness_score}")
-
-      # Check for automatic promotion if experimental
-      maybe_auto_promote(sample.lineage_id, updated_stats)
-
-      :ok
-    end
 
     # SAFETY GUARD: Log but don't fail if outcome recording has issues
     case result do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, reason} ->
         Logger.error("Failed to record outcome for lineage #{sample.lineage_id}: #{inspect(reason)}")
 
@@ -676,9 +700,8 @@ defmodule Darwinization.DarwinEngine do
   defp maybe_auto_promote(lineage_id, stats) do
     with {:ok, lineage} <- Storage.get_lineage(lineage_id) do
       if lineage.status == :experimental and
-         stats.sample_count >= @default_config.min_samples_for_promotion and
-         stats.fitness_score > 0.7 do
-
+           stats.sample_count >= @default_config.min_samples_for_promotion and
+           stats.fitness_score > 0.7 do
         Logger.info("Auto-promoting experimental lineage #{lineage_id} (fitness=#{stats.fitness_score})")
         do_promote_lineage(lineage_id, %{config: @default_config})
       end
@@ -689,7 +712,6 @@ defmodule Darwinization.DarwinEngine do
     with {:ok, parent} <- Storage.get_lineage(parent_id),
          {:ok, derived} <- Lineage.derive(parent, overrides, version),
          :ok <- Storage.put_lineage(derived) do
-
       # Emit telemetry for lineage derivation
       if state.config.enable_telemetry do
         initial_fitness = get_lineage_fitness_score(derived.id)
@@ -706,9 +728,8 @@ defmodule Darwinization.DarwinEngine do
     with {:ok, lineage} <- Storage.get_lineage(lineage_id),
          {:ok, stats} <- Storage.get_fitness_stats(lineage_id),
          :ok <- validate_promotion_criteria(stats, state),
-         promoted <- %{lineage | status: :active, updated_at: DateTime.utc_now()},
+         promoted = %{lineage | status: :active, updated_at: DateTime.utc_now()},
          :ok <- Storage.put_lineage(promoted) do
-
       # Emit telemetry for lineage promotion
       if state.config.enable_telemetry do
         Telemetry.emit_lineage_promoted(lineage_id, lineage.task_type, stats.fitness_score)
@@ -729,9 +750,8 @@ defmodule Darwinization.DarwinEngine do
 
   defp do_deprecate_lineage(lineage_id, _state) do
     with {:ok, lineage} <- Storage.get_lineage(lineage_id),
-         deprecated <- %{lineage | status: :deprecated, updated_at: DateTime.utc_now()},
+         deprecated = %{lineage | status: :deprecated, updated_at: DateTime.utc_now()},
          :ok <- Storage.put_lineage(deprecated) do
-
       Logger.info("Deprecated lineage #{lineage_id}")
       :ok
     end
@@ -760,6 +780,7 @@ defmodule Darwinization.DarwinEngine do
   end
 
   defp filter_by_min_fitness(pairs, nil), do: pairs
+
   defp filter_by_min_fitness(pairs, min_fitness) do
     Enum.filter(pairs, fn {_lineage, stats} ->
       stats.fitness_score >= min_fitness
@@ -767,6 +788,7 @@ defmodule Darwinization.DarwinEngine do
   end
 
   defp filter_by_min_samples(pairs, nil), do: pairs
+
   defp filter_by_min_samples(pairs, min_samples) do
     Enum.filter(pairs, fn {_lineage, stats} ->
       stats.sample_count >= min_samples
@@ -782,19 +804,22 @@ defmodule Darwinization.DarwinEngine do
     experimental_count = Enum.count(lineages, &(&1.status == :experimental))
     deprecated_count = Enum.count(lineages, &(&1.status == :deprecated))
 
-    total_samples = stats_list
-    |> Enum.map(fn {_id, stats} -> stats.sample_count end)
-    |> Enum.sum()
-
-    avg_fitness = if stats_list != [] do
-      total_fitness = stats_list
-      |> Enum.map(fn {_id, stats} -> stats.fitness_score end)
+    total_samples =
+      stats_list
+      |> Enum.map(fn {_id, stats} -> stats.sample_count end)
       |> Enum.sum()
 
-      total_fitness / length(stats_list)
-    else
-      0.0
-    end
+    avg_fitness =
+      if stats_list == [] do
+        0.0
+      else
+        total_fitness =
+          stats_list
+          |> Enum.map(fn {_id, stats} -> stats.fitness_score end)
+          |> Enum.sum()
+
+        total_fitness / length(stats_list)
+      end
 
     %{
       total_lineages: total_lineages,
@@ -851,6 +876,7 @@ defmodule Darwinization.DarwinEngine do
     case Storage.put_lineage(fallback_lineage) do
       :ok ->
         {:ok, fallback_lineage}
+
       {:error, reason} ->
         Logger.warning("Could not persist fallback lineage, using in-memory: #{inspect(reason)}")
         {:ok, fallback_lineage}
@@ -916,11 +942,11 @@ defmodule Darwinization.DarwinEngine do
     # Step 1: Select best parent lineage
     with {:ok, parent} <- select_best_parent(task_type, state),
          # Step 2: Get parent fitness
-         parent_fitness <- get_lineage_fitness_score(parent.id),
+         parent_fitness = get_lineage_fitness_score(parent.id),
          # Step 3: Generate new version
-         new_version <- bump_version(parent.version, version_bump),
+         new_version = bump_version(parent.version, version_bump),
          # Step 4: Apply mutation and create overrides
-         mutation_overrides <- generate_mutation_overrides(parent, mutation_strategy, overrides),
+         mutation_overrides = generate_mutation_overrides(parent, mutation_strategy, overrides),
          # Step 5: Derive child lineage
          {:ok, child} <- Lineage.derive(parent, mutation_overrides, new_version),
          # Step 6: Store child lineage
@@ -954,7 +980,9 @@ defmodule Darwinization.DarwinEngine do
   end
 
   defp bump_version(version, bump_type) do
-    case String.split(version, ".") |> Enum.map(&String.to_integer/1) do
+    String.split(version, ".")
+    |> Enum.map(&String.to_integer/1)
+    |> case do
       [major, minor, patch] ->
         case bump_type do
           :major -> "#{major + 1}.0.0"

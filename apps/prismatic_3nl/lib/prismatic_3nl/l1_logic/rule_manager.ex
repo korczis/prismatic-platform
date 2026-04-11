@@ -75,9 +75,9 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
 
   use GenServer
 
-  require Logger
-
   alias Prismatic3NL.L1Logic.PrologEngine
+
+  require Logger
 
   @type rule :: %{
           head_predicate: atom(),
@@ -89,25 +89,110 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   # Memory Safety: Whitelist of known Prolog atoms to prevent atom table exhaustion
   # Common Prolog predicates and variables for rule parsing
   @known_prolog_predicates MapSet.new([
-    :parent, :grandparent, :sibling, :ancestor, :descendant,
-    :likes, :loves, :hates, :friend, :enemy, :knows, :trusts,
-    :equals, :greater, :less, :member, :append, :reverse, :length,
-    :cat, :dog, :person, :animal, :human, :male, :female,
-    :red, :green, :blue, :big, :small, :tall, :short,
-    :happy, :sad, :angry, :calm, :excited, :tired,
-    :and, :or, :not, :if, :then, :else, :when, :where,
-    :true, :false, :nil, :error, :ok, :success, :failure,
-    :fact, :rule, :query, :goal, :clause, :term, :atom, :var,
-    # Common variable names (uppercase in Prolog)
-    :X, :Y, :Z, :A, :B, :C, :N, :M, :L, :H, :T, :R, :S, :P, :Q
-  ])
+                             :parent,
+                             :grandparent,
+                             :sibling,
+                             :ancestor,
+                             :descendant,
+                             :likes,
+                             :loves,
+                             :hates,
+                             :friend,
+                             :enemy,
+                             :knows,
+                             :trusts,
+                             :equals,
+                             :greater,
+                             :less,
+                             :member,
+                             :append,
+                             :reverse,
+                             :length,
+                             :cat,
+                             :dog,
+                             :person,
+                             :animal,
+                             :human,
+                             :male,
+                             :female,
+                             :red,
+                             :green,
+                             :blue,
+                             :big,
+                             :small,
+                             :tall,
+                             :short,
+                             :happy,
+                             :sad,
+                             :angry,
+                             :calm,
+                             :excited,
+                             :tired,
+                             :and,
+                             :or,
+                             :not,
+                             :if,
+                             :then,
+                             :else,
+                             :when,
+                             :where,
+                             true,
+                             false,
+                             nil,
+                             :error,
+                             :ok,
+                             :success,
+                             :failure,
+                             :fact,
+                             :rule,
+                             :query,
+                             :goal,
+                             :clause,
+                             :term,
+                             :atom,
+                             :var,
+                             # Common variable names (uppercase in Prolog)
+                             :X,
+                             :Y,
+                             :Z,
+                             :A,
+                             :B,
+                             :C,
+                             :N,
+                             :M,
+                             :L,
+                             :H,
+                             :T,
+                             :R,
+                             :S,
+                             :P,
+                             :Q
+                           ])
 
   # Additional safety: Common Prolog terms and constants
   @known_prolog_terms MapSet.new([
-    :nil, :empty, :zero, :one, :two, :three, :four, :five,
-    :list, :head, :tail, :first, :last, :next, :prev,
-    :start, :end, :begin, :finish, :init, :final
-  ])
+                        nil,
+                        :empty,
+                        :zero,
+                        :one,
+                        :two,
+                        :three,
+                        :four,
+                        :five,
+                        :list,
+                        :head,
+                        :tail,
+                        :first,
+                        :last,
+                        :next,
+                        :prev,
+                        :start,
+                        :end,
+                        :begin,
+                        :finish,
+                        :init,
+                        :final
+                      ])
 
   defstruct [
     :prolog_engine,
@@ -165,7 +250,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
           :ok | {:error, term()}
   def assert_rule(manager, head_predicate, head_args, body)
       when is_atom(head_predicate) and is_list(head_args) and is_list(body) do
-    GenServer.call(manager, {:assert_rule, head_predicate, head_args, body})
+    GenServer.call(manager, {:assert_rule, head_predicate, head_args, body}, 15_000)
   end
 
   @doc """
@@ -178,7 +263,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec retract_rule(GenServer.server(), atom(), non_neg_integer()) :: :ok | {:error, term()}
   def retract_rule(manager, predicate, arity) when is_atom(predicate) and is_integer(arity) do
-    GenServer.call(manager, {:retract_rule, predicate, arity})
+    GenServer.call(manager, {:retract_rule, predicate, arity}, 15_000)
   end
 
   @doc """
@@ -196,7 +281,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec load(GenServer.server(), String.t() | module()) :: :ok | {:error, term()}
   def load(manager, source) do
-    GenServer.call(manager, {:load, source})
+    GenServer.call(manager, {:load, source}, 15_000)
   end
 
   @doc """
@@ -209,7 +294,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec get_rules(GenServer.server(), atom()) :: [rule()]
   def get_rules(manager, predicate) when is_atom(predicate) do
-    GenServer.call(manager, {:get_rules, predicate})
+    GenServer.call(manager, {:get_rules, predicate}, 15_000)
   end
 
   @doc """
@@ -222,7 +307,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec get_rules(GenServer.server(), atom(), non_neg_integer()) :: [rule()]
   def get_rules(manager, predicate, arity) when is_atom(predicate) and is_integer(arity) do
-    GenServer.call(manager, {:get_rules, predicate, arity})
+    GenServer.call(manager, {:get_rules, predicate, arity}, 15_000)
   end
 
   @doc """
@@ -239,7 +324,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec list_all(GenServer.server()) :: [rule()]
   def list_all(manager) do
-    GenServer.call(manager, :list_all)
+    GenServer.call(manager, :list_all, 15_000)
   end
 
   @doc """
@@ -253,7 +338,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec export(GenServer.server()) :: String.t()
   def export(manager) do
-    GenServer.call(manager, :export)
+    GenServer.call(manager, :export, 15_000)
   end
 
   @doc """
@@ -271,7 +356,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec validate(GenServer.server()) :: {:ok, map()} | {:error, term()}
   def validate(manager) do
-    GenServer.call(manager, :validate)
+    GenServer.call(manager, :validate, 15_000)
   end
 
   @doc """
@@ -279,7 +364,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   """
   @spec clear(GenServer.server()) :: :ok
   def clear(manager) do
-    GenServer.call(manager, :clear)
+    GenServer.call(manager, :clear, 15_000)
   end
 
   # ===========================================================================
@@ -428,8 +513,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
     prolog =
       state.rules
       |> Enum.flat_map(fn {_key, rules} -> rules end)
-      |> Enum.map(&format_rule_to_prolog/1)
-      |> Enum.join("\n")
+      |> Enum.map_join("\n", &format_rule_to_prolog/1)
 
     {:reply, prolog, state}
   end
@@ -465,6 +549,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
 
       true ->
         require Logger
+
         Logger.error("RuleManager: Rejected unknown Prolog atom", input: input, type: "security_rejection")
         {:error, :unknown_atom}
     end
@@ -472,13 +557,14 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
     ArgumentError ->
       # Atom doesn't exist, check if it would be safe to create
       if safe_atom_pattern?(input) do
+        require Logger
         # Only allow limited, safe patterns
         atom_value = String.to_existing_atom(input)
-        require Logger
         Logger.warning("RuleManager: Created new Prolog atom", atom: input, type: "new_atom_created")
         {:ok, atom_value}
       else
         require Logger
+
         Logger.error("RuleManager: Rejected unsafe Prolog atom pattern", input: input, type: "pattern_rejection")
         {:error, :unsafe_pattern}
       end
@@ -494,8 +580,9 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
 
       # Lowercase alphanumeric with underscores (predicate)
       _ ->
+        # Reasonable length limit
         String.match?(input, ~r/^[a-z][a-z0-9_]*$/) and
-          String.length(input) <= 32  # Reasonable length limit
+          String.length(input) <= 32
     end
   end
 
@@ -572,11 +659,11 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
       args_str = String.trim_trailing(args_str, ")")
 
       args =
-        if args_str != "" do
+        if args_str == "" do
+          []
+        else
           String.split(args_str, ",")
           |> Enum.map(&parse_prolog_arg/1)
-        else
-          []
         end
 
       # MEMORY SAFETY: Use whitelisted atom creation
@@ -616,7 +703,9 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
       String.match?(arg, ~r/^\d/) ->
         # Number
         case Integer.parse(arg) do
-          {num, ""} -> num
+          {num, ""} ->
+            num
+
           _ ->
             # Invalid number format - MEMORY SAFETY: Use whitelisted atom creation
             case safe_prolog_atom(arg) do
@@ -726,18 +815,17 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
   end
 
   defp predicate_has_facts?(fact_store, predicate) do
-    try do
-      facts = Prismatic3NL.L1Logic.FactStore.get_all(fact_store, predicate)
-      facts != []
-    catch
-      _, _ -> false
-    end
+    facts = Prismatic3NL.L1Logic.FactStore.get_all(fact_store, predicate)
+    facts != []
+  catch
+    _, _ -> false
   end
 
   defp get_fact_store(%{fact_store: pid}) when is_pid(pid), do: pid
 
   defp get_fact_store(%{supervisor: sup}) when not is_nil(sup) do
     alias Prismatic3NL.L1Logic.Supervisor, as: L1Sup
+
     L1Sup.get_child(sup, Prismatic3NL.L1Logic.FactStore)
   end
 
@@ -809,6 +897,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
 
   defp get_prolog_engine(%{supervisor: sup}) when not is_nil(sup) do
     alias Prismatic3NL.L1Logic.Supervisor, as: L1Sup
+
     L1Sup.get_child(sup, PrologEngine)
   end
 

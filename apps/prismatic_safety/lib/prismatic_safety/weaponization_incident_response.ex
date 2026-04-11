@@ -377,7 +377,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
           | {:escalated, binary(), map()}
           | {:error, atom()}
   def report_incident(incident_data) when is_map(incident_data) do
-    GenServer.call(__MODULE__, {:report_incident, incident_data})
+    GenServer.call(__MODULE__, {:report_incident, incident_data}, 15_000)
   end
 
   def report_incident(_invalid_data) do
@@ -397,7 +397,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec get_incident_status(binary()) :: map() | {:error, :not_found}
   def get_incident_status(incident_id) do
-    GenServer.call(__MODULE__, {:get_incident_status, incident_id})
+    GenServer.call(__MODULE__, {:get_incident_status, incident_id}, 15_000)
   end
 
   @doc """
@@ -415,7 +415,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec update_incident(binary(), map()) :: :ok | {:error, atom()}
   def update_incident(incident_id, update_data) do
-    GenServer.call(__MODULE__, {:update_incident, incident_id, update_data})
+    GenServer.call(__MODULE__, {:update_incident, incident_id, update_data}, 15_000)
   end
 
   @doc """
@@ -433,7 +433,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec initiate_containment(binary(), atom() | nil) :: {:ok, map()} | {:error, atom()}
   def initiate_containment(incident_id, strategy \\ nil) do
-    GenServer.call(__MODULE__, {:initiate_containment, incident_id, strategy})
+    GenServer.call(__MODULE__, {:initiate_containment, incident_id, strategy}, 15_000)
   end
 
   @doc """
@@ -452,7 +452,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec preserve_evidence(binary(), map(), atom()) :: {:ok, binary()} | {:error, atom()}
   def preserve_evidence(incident_id, evidence_data, evidence_type \\ :general) do
-    GenServer.call(__MODULE__, {:preserve_evidence, incident_id, evidence_data, evidence_type})
+    GenServer.call(
+      __MODULE__,
+      {:preserve_evidence, incident_id, evidence_data, evidence_type},
+      15_000
+    )
   end
 
   @doc """
@@ -470,7 +474,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec escalate_incident(binary(), binary()) :: {:ok, map()} | {:error, atom()}
   def escalate_incident(incident_id, reason) do
-    GenServer.call(__MODULE__, {:escalate_incident, incident_id, reason})
+    GenServer.call(__MODULE__, {:escalate_incident, incident_id, reason}, 15_000)
   end
 
   @doc """
@@ -488,7 +492,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec initiate_recovery(binary(), map()) :: {:ok, map()} | {:error, atom()}
   def initiate_recovery(incident_id, recovery_options \\ %{}) do
-    GenServer.call(__MODULE__, {:initiate_recovery, incident_id, recovery_options})
+    GenServer.call(__MODULE__, {:initiate_recovery, incident_id, recovery_options}, 15_000)
   end
 
   @doc """
@@ -506,7 +510,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec resolve_incident(binary(), binary()) :: :ok | {:error, atom()}
   def resolve_incident(incident_id, resolution_notes \\ "") do
-    GenServer.call(__MODULE__, {:resolve_incident, incident_id, resolution_notes})
+    GenServer.call(__MODULE__, {:resolve_incident, incident_id, resolution_notes}, 15_000)
   end
 
   @doc """
@@ -524,7 +528,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec get_system_status() :: map()
   def get_system_status do
-    GenServer.call(__MODULE__, :get_system_status)
+    GenServer.call(__MODULE__, :get_system_status, 15_000)
   end
 
   @doc """
@@ -540,7 +544,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec get_incident_history(map()) :: [Incident.t()]
   def get_incident_history(filters \\ %{}) do
-    GenServer.call(__MODULE__, {:get_incident_history, filters})
+    GenServer.call(__MODULE__, {:get_incident_history, filters}, 15_000)
   end
 
   @doc """
@@ -556,7 +560,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec get_evidence(binary()) :: [Evidence.t()]
   def get_evidence(incident_id) do
-    GenServer.call(__MODULE__, {:get_evidence, incident_id})
+    GenServer.call(__MODULE__, {:get_evidence, incident_id}, 15_000)
   end
 
   @doc """
@@ -576,7 +580,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec activate_emergency_protocol(binary(), map()) :: {:ok, binary()} | {:error, atom()}
   def activate_emergency_protocol(reason, context \\ %{}) do
-    GenServer.call(__MODULE__, {:activate_emergency_protocol, reason, context})
+    GenServer.call(__MODULE__, {:activate_emergency_protocol, reason, context}, 15_000)
   end
 
   @doc """
@@ -594,7 +598,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec deactivate_emergency_protocol(binary(), binary()) :: :ok | {:error, atom()}
   def deactivate_emergency_protocol(emergency_id, authorization) do
-    GenServer.call(__MODULE__, {:deactivate_emergency_protocol, emergency_id, authorization})
+    GenServer.call(
+      __MODULE__,
+      {:deactivate_emergency_protocol, emergency_id, authorization},
+      15_000
+    )
   end
 
   @doc """
@@ -611,7 +619,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec configure(map()) :: :ok | {:error, atom()}
   def configure(config) do
-    GenServer.call(__MODULE__, {:configure, config})
+    GenServer.call(__MODULE__, {:configure, config}, 15_000)
   end
 
   @doc """

@@ -28,17 +28,20 @@ defmodule PrismaticSupervisor.HealthMonitor do
 
   use GenServer
   use PrismaticCore.InvariantAnnotation
+
   require Logger
 
-  invariant :health_check_periodic,
+  invariant(:health_check_periodic,
     level: :L1,
     description: "Health checks must execute within configured interval — no silent failures",
     verification: :metric
+  )
 
-  invariant :degraded_state_alerts,
+  invariant(:degraded_state_alerts,
     level: :L2,
     description: "Degraded health state must trigger alerts within 1 check cycle",
     verification: :test
+  )
 
   @type health_status :: :healthy | :unhealthy | :degraded | :unknown
   @type check_fn :: (-> health_status())
@@ -76,7 +79,7 @@ defmodule PrismaticSupervisor.HealthMonitor do
   """
   @spec health_check() :: %{atom() => app_health()}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 15_000)
   end
 
   @doc """
@@ -86,7 +89,7 @@ defmodule PrismaticSupervisor.HealthMonitor do
   """
   @spec app_status(atom()) :: {:ok, app_health()} | {:error, :not_found}
   def app_status(app_name) do
-    GenServer.call(__MODULE__, {:app_status, app_name})
+    GenServer.call(__MODULE__, {:app_status, app_name}, 15_000)
   end
 
   @doc """
@@ -102,7 +105,7 @@ defmodule PrismaticSupervisor.HealthMonitor do
   """
   @spec register_check(atom(), check_fn()) :: :ok
   def register_check(app_name, check_fn) when is_atom(app_name) and is_function(check_fn, 0) do
-    GenServer.call(__MODULE__, {:register_check, app_name, check_fn})
+    GenServer.call(__MODULE__, {:register_check, app_name, check_fn}, 15_000)
   end
 
   @doc """
@@ -110,7 +113,7 @@ defmodule PrismaticSupervisor.HealthMonitor do
   """
   @spec unregister_check(atom()) :: :ok
   def unregister_check(app_name) when is_atom(app_name) do
-    GenServer.call(__MODULE__, {:unregister_check, app_name})
+    GenServer.call(__MODULE__, {:unregister_check, app_name}, 15_000)
   end
 
   @doc """
@@ -126,7 +129,7 @@ defmodule PrismaticSupervisor.HealthMonitor do
           unknown: non_neg_integer()
         }
   def summary do
-    GenServer.call(__MODULE__, :summary)
+    GenServer.call(__MODULE__, :summary, 15_000)
   end
 
   # --- Server Callbacks ---
@@ -156,9 +159,7 @@ defmodule PrismaticSupervisor.HealthMonitor do
       Process.send_after(self(), :run_checks, @initial_delay)
     end
 
-    Logger.info(
-      "[HealthMonitor] Initialized (interval=#{interval}ms, enabled=#{enabled})"
-    )
+    Logger.info("[HealthMonitor] Initialized (interval=#{interval}ms, enabled=#{enabled})")
 
     {:ok, state}
   end
@@ -227,7 +228,7 @@ defmodule PrismaticSupervisor.HealthMonitor do
     # Check all started apps
     results =
       started_apps
-      |> Enum.map(fn app_name ->
+      |> Map.new(fn app_name ->
         existing = Map.get(state.app_health, app_name, new_app_health(app_name))
         status = check_app(app_name, state.custom_checks)
 
@@ -239,7 +240,6 @@ defmodule PrismaticSupervisor.HealthMonitor do
 
         {app_name, updated}
       end)
-      |> Map.new()
 
     new_state = %{
       state

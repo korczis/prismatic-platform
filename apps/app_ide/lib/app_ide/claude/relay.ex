@@ -98,7 +98,7 @@ defmodule AppIde.Claude.Relay do
   @spec submit_job(String.t(), JobTypes.job_params()) ::
           {:ok, String.t()} | {:error, term()}
   def submit_job(session_id, params) do
-    GenServer.call(__MODULE__, {:submit, session_id, params})
+    GenServer.call(__MODULE__, {:submit, session_id, params}, 15_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule AppIde.Claude.Relay do
   """
   @spec cancel_job(String.t()) :: :ok | {:error, term()}
   def cancel_job(job_id) do
-    GenServer.call(__MODULE__, {:cancel, job_id})
+    GenServer.call(__MODULE__, {:cancel, job_id}, 15_000)
   end
 
   @doc """

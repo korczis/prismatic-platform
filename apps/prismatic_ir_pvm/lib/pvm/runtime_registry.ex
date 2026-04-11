@@ -69,47 +69,51 @@ defmodule PVM.RuntimeRegistry do
     ets_table = Keyword.get(opts, :ets_table, @ets_table)
 
     # Start the Registry if not already started
-    registry_result = case Registry.start_link(keys: :unique, name: registry_name) do
-      {:ok, registry_pid} ->
-        Logger.info("Started PVM execution registry", registry_pid: registry_pid)
-        {:ok, registry_pid}
+    registry_result =
+      case Registry.start_link(keys: :unique, name: registry_name) do
+        {:ok, registry_pid} ->
+          Logger.info("Started PVM execution registry", registry_pid: registry_pid)
+          {:ok, registry_pid}
 
-      {:error, {:already_started, registry_pid}} ->
-        Logger.info("PVM execution registry already running", registry_pid: registry_pid)
-        {:ok, registry_pid}
+        {:error, {:already_started, registry_pid}} ->
+          Logger.info("PVM execution registry already running", registry_pid: registry_pid)
+          {:ok, registry_pid}
 
-      {:error, reason} ->
-        Logger.error("Failed to start PVM execution registry", reason: reason)
-        {:error, reason}
-    end
+        {:error, reason} ->
+          Logger.error("Failed to start PVM execution registry", reason: reason)
+          {:error, reason}
+      end
 
     case registry_result do
       {:ok, registry_pid} ->
         # Create ETS table for extended metadata
-        ets_result = try do
-          case :ets.new(ets_table, [:set, :protected, :named_table, {:read_concurrency, true}]) do
-            ^ets_table ->
-              Logger.info("Created PVM metadata ETS table")
+        ets_result =
+          try do
+            case :ets.new(ets_table, [:set, :protected, :named_table, {:read_concurrency, true}]) do
+              ^ets_table ->
+                Logger.info("Created PVM metadata ETS table")
+                {:ok, ets_table}
+
+              _ ->
+                {:error, :ets_creation_failed}
+            end
+          rescue
+            ArgumentError ->
+              # Table already exists
+              Logger.info("PVM metadata ETS table already exists")
               {:ok, ets_table}
-            _ ->
-              {:error, :ets_creation_failed}
           end
-        rescue
-          ArgumentError ->
-            # Table already exists
-            Logger.info("PVM metadata ETS table already exists")
-            {:ok, ets_table}
-        end
 
         case ets_result do
           {:ok, _ets_table} ->
             :telemetry.execute([:pvm, :runtime_registry, :start], %{system_time: System.system_time()}, %{})
 
-            {:ok, %{
-              registry_pid: registry_pid,
-              registry_name: registry_name,
-              ets_table: ets_table
-            }}
+            {:ok,
+             %{
+               registry_pid: registry_pid,
+               registry_name: registry_name,
+               ets_table: ets_table
+             }}
 
           {:error, reason} ->
             Logger.error("Failed to create PVM metadata ETS table", reason: reason)
@@ -144,7 +148,7 @@ defmodule PVM.RuntimeRegistry do
   """
   @spec register(String.t(), map()) :: :ok | {:error, term()}
   def register(execution_id, metadata \\ %{}) do
-    GenServer.call(@name, {:register, execution_id, metadata})
+    GenServer.call(@name, {:register, execution_id, metadata}, 15_000)
   end
 
   @doc """
@@ -157,7 +161,7 @@ defmodule PVM.RuntimeRegistry do
   """
   @spec unregister(String.t()) :: :ok
   def unregister(execution_id) do
-    GenServer.call(@name, {:unregister, execution_id})
+    GenServer.call(@name, {:unregister, execution_id}, 15_000)
   end
 
   @doc """
@@ -173,7 +177,7 @@ defmodule PVM.RuntimeRegistry do
   """
   @spec lookup(String.t()) :: {:ok, pid()} | {:error, :not_found}
   def lookup(execution_id) do
-    GenServer.call(@name, {:lookup, execution_id})
+    GenServer.call(@name, {:lookup, execution_id}, 15_000)
   end
 
   @doc """
@@ -189,7 +193,7 @@ defmodule PVM.RuntimeRegistry do
   """
   @spec get_metadata(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_metadata(execution_id) do
-    GenServer.call(@name, {:get_metadata, execution_id})
+    GenServer.call(@name, {:get_metadata, execution_id}, 15_000)
   end
 
   @doc """
@@ -208,7 +212,7 @@ defmodule PVM.RuntimeRegistry do
   """
   @spec list_executions() :: [%{id: String.t(), pid: pid(), metadata: map()}]
   def list_executions do
-    GenServer.call(@name, :list_executions)
+    GenServer.call(@name, :list_executions, 15_000)
   end
 
   @doc """
@@ -222,7 +226,7 @@ defmodule PVM.RuntimeRegistry do
   """
   @spec count() :: non_neg_integer()
   def count do
-    GenServer.call(@name, :count)
+    GenServer.call(@name, :count, 15_000)
   end
 
   @doc """
@@ -246,16 +250,15 @@ defmodule PVM.RuntimeRegistry do
           ets_size: non_neg_integer()
         }
   def health_check do
-    try do
-      GenServer.call(@name, :health_check)
-    catch
-      :exit, _ -> %{
+    GenServer.call(@name, :health_check, 15_000)
+  catch
+    :exit, _ ->
+      %{
         status: :unhealthy,
         registry_pid: nil,
         executions: 0,
         ets_size: 0
       }
-    end
   end
 
   # GenServer callbacks
@@ -280,6 +283,7 @@ defmodule PVM.RuntimeRegistry do
           pid: from_pid,
           metadata: metadata
         )
+
         {:reply, :ok, state}
 
       {:error, {:already_registered, _pid}} = error ->
@@ -291,6 +295,7 @@ defmodule PVM.RuntimeRegistry do
           execution_id: execution_id,
           reason: reason
         )
+
         {:reply, error, state}
     end
   end
@@ -316,10 +321,11 @@ defmodule PVM.RuntimeRegistry do
 
     :telemetry.execute(@lookup_event, %{count: 1}, %{execution_id: execution_id})
 
-    result = case Registry.lookup(registry_name, execution_id) do
-      [{pid, _metadata}] -> {:ok, pid}
-      [] -> {:error, :not_found}
-    end
+    result =
+      case Registry.lookup(registry_name, execution_id) do
+        [{pid, _metadata}] -> {:ok, pid}
+        [] -> {:error, :not_found}
+      end
 
     {:reply, result, state}
   end
@@ -328,10 +334,11 @@ defmodule PVM.RuntimeRegistry do
   def handle_call({:get_metadata, execution_id}, _from, state) do
     %{ets_table: ets_table} = state
 
-    result = case :ets.lookup(ets_table, execution_id) do
-      [{^execution_id, metadata}] -> {:ok, metadata}
-      [] -> {:error, :not_found}
-    end
+    result =
+      case :ets.lookup(ets_table, execution_id) do
+        [{^execution_id, metadata}] -> {:ok, metadata}
+        [] -> {:error, :not_found}
+      end
 
     {:reply, result, state}
   end
@@ -341,19 +348,21 @@ defmodule PVM.RuntimeRegistry do
   def handle_call(:list_executions, _from, state) do
     %{registry_name: registry_name, ets_table: ets_table} = state
 
-    executions = Registry.select(registry_name, [{{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2", :"$3"}}]}])
-    |> Enum.map(fn {execution_id, pid, registry_metadata} ->
-      # Get extended metadata from ETS
-      extended_metadata = case :ets.lookup(ets_table, execution_id) do
-        [{^execution_id, metadata}] -> metadata
-        [] -> %{}
-      end
+    executions =
+      Registry.select(registry_name, [{{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2", :"$3"}}]}])
+      |> Enum.map(fn {execution_id, pid, registry_metadata} ->
+        # Get extended metadata from ETS
+        extended_metadata =
+          case :ets.lookup(ets_table, execution_id) do
+            [{^execution_id, metadata}] -> metadata
+            [] -> %{}
+          end
 
-      # Merge registry metadata with extended metadata
-      full_metadata = Map.merge(registry_metadata, extended_metadata)
+        # Merge registry metadata with extended metadata
+        full_metadata = Map.merge(registry_metadata, extended_metadata)
 
-      %{id: execution_id, pid: pid, metadata: full_metadata}
-    end)
+        %{id: execution_id, pid: pid, metadata: full_metadata}
+      end)
 
     {:reply, executions, state}
   end
@@ -371,17 +380,19 @@ defmodule PVM.RuntimeRegistry do
 
     executions = Registry.count(registry_name)
 
-    ets_info = try do
-      :ets.info(ets_table, :size)
-    rescue
-      ArgumentError -> 0
-    end
+    ets_info =
+      try do
+        :ets.info(ets_table, :size)
+      rescue
+        ArgumentError -> 0
+      end
 
-    status = if Process.alive?(registry_pid) && executions >= 0 && ets_info >= 0 do
-      :healthy
-    else
-      :unhealthy
-    end
+    status =
+      if Process.alive?(registry_pid) && executions >= 0 && ets_info >= 0 do
+        :healthy
+      else
+        :unhealthy
+      end
 
     health = %{
       status: status,

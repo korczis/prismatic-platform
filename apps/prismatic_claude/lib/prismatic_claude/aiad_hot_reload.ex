@@ -26,11 +26,12 @@ defmodule PrismaticClaude.AiadHotReload do
       {:ok, %{status: :success, components_reloaded: [:aiad]}}
   """
   use GenServer
-  require Logger
 
-  alias PrismaticClaude.{McpAutoLoader, McpCircuitBreaker}
-  alias Prismatic.MCP.{Blackboard, ToolRegistry}
   alias Prismatic.Enforcement.HotReloadCoordinator
+  alias Prismatic.MCP.{Blackboard, ToolRegistry}
+  alias PrismaticClaude.{McpAutoLoader, McpCircuitBreaker}
+
+  require Logger
 
   # State preservation types
   @type preserved_state :: %{
@@ -49,9 +50,9 @@ defmodule PrismaticClaude.AiadHotReload do
         ]
 
   @type reload_result ::
-    {:ok, %{status: atom(), components_reloaded: list(), duration_ms: integer()}} |
-    {:error, {:rollback_executed, term()}} |
-    {:error, term()}
+          {:ok, %{status: atom(), components_reloaded: list(), duration_ms: integer()}}
+          | {:error, {:rollback_executed, term()}}
+          | {:error, term()}
 
   # Default options
   @default_options [
@@ -135,7 +136,7 @@ defmodule PrismaticClaude.AiadHotReload do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   # ============================================================================
@@ -159,7 +160,11 @@ defmodule PrismaticClaude.AiadHotReload do
 
   @impl true
   def handle_call({:reload_all, options}, _from, state) do
-    components = if :all in Keyword.get(options, :components, []), do: [:aiad, :mcp, :config, :trinity], else: Keyword.get(options, :components, [])
+    components =
+      if :all in Keyword.get(options, :components, []),
+        do: [:aiad, :mcp, :config, :trinity],
+        else: Keyword.get(options, :components, [])
+
     new_options = Keyword.put(options, :components, components)
 
     execute_reload(new_options, state)
@@ -180,6 +185,7 @@ defmodule PrismaticClaude.AiadHotReload do
       status: state.status,
       components_available: [:aiad, :mcp, :config, :trinity]
     }
+
     {:reply, status_info, state}
   end
 
@@ -202,12 +208,13 @@ defmodule PrismaticClaude.AiadHotReload do
       {:ok, result} ->
         duration = System.monotonic_time(:millisecond) - start_time
 
-        final_state = %{new_state |
-          reload_count: state.reload_count + 1,
-          last_reload: DateTime.utc_now(),
-          last_duration: duration,
-          status: :idle,
-          current_snapshot: nil
+        final_state = %{
+          new_state
+          | reload_count: state.reload_count + 1,
+            last_reload: DateTime.utc_now(),
+            last_duration: duration,
+            status: :idle,
+            current_snapshot: nil
         }
 
         Logger.info("AIAD hot-reload completed successfully",
@@ -221,10 +228,7 @@ defmodule PrismaticClaude.AiadHotReload do
       {:error, reason} = error ->
         Logger.error("AIAD hot-reload failed", reason: reason)
 
-        final_state = %{new_state |
-          status: :error,
-          current_snapshot: nil
-        }
+        final_state = %{new_state | status: :error, current_snapshot: nil}
 
         {:reply, error, final_state}
     end
@@ -234,7 +238,6 @@ defmodule PrismaticClaude.AiadHotReload do
     with {:ok, snapshot} <- execute_phase(:preparation, options),
          {:ok, _reload_result} <- execute_phase(:execution, options, snapshot),
          {:ok, verification_result} <- execute_phase(:verification, options, snapshot) do
-
       result = %{
         status: :success,
         components_reloaded: Keyword.get(options, :components),
@@ -250,6 +253,7 @@ defmodule PrismaticClaude.AiadHotReload do
         case execute_rollback(options) do
           :ok ->
             {:error, {:rollback_executed, {phase, reason}}}
+
           {:error, rollback_error} ->
             Logger.error("Rollback failed", error: rollback_error)
             {:error, {:rollback_failed, rollback_error}}
@@ -272,7 +276,6 @@ defmodule PrismaticClaude.AiadHotReload do
            {:ok, _} <- validate_new_configurations(options),
            :ok <- drain_active_requests(options),
            {:ok, _} <- capture_health_baseline() do
-
         Logger.info("Phase 1 completed: System snapshot created and configs validated")
         {:ok, snapshot}
       else
@@ -300,7 +303,6 @@ defmodule PrismaticClaude.AiadHotReload do
            :ok <- execute_config_reload(components),
            :ok <- refresh_blackboard_if_needed(options),
            :ok <- handle_circuit_breakers(options) do
-
         Logger.info("Phase 2 completed: All components reloaded successfully")
         {:ok, %{components_reloaded: components}}
       else
@@ -320,11 +322,11 @@ defmodule PrismaticClaude.AiadHotReload do
          {:ok, trinity_results} <- validate_trinity_bridge_compliance(),
          {:ok, tool_results} <- verify_tool_availability(),
          {:ok, agent_results} <- verify_agent_registry() do
-
-      all_passed = Map.get(health_results, :status) == :healthy and
-                   Map.get(trinity_results, :compliant) == true and
-                   Map.get(tool_results, :all_available) == true and
-                   Map.get(agent_results, :registry_valid) == true
+      all_passed =
+        Map.get(health_results, :status) == :healthy and
+          Map.get(trinity_results, :compliant) == true and
+          Map.get(tool_results, :all_available) == true and
+          Map.get(agent_results, :registry_valid) == true
 
       if all_passed do
         :ok = broadcast_reload_completion(options)
@@ -337,6 +339,7 @@ defmodule PrismaticClaude.AiadHotReload do
           tools: Map.get(tool_results, :all_available),
           agents: Map.get(agent_results, :registry_valid)
         )
+
         {:error, {:verification, :health_checks_failed}}
       end
     else
@@ -580,10 +583,11 @@ defmodule PrismaticClaude.AiadHotReload do
     Logger.debug("Running post-reload health checks")
 
     # Check if MCP service is responsive
-    mcp_healthy = case HTTPoison.get("http://localhost:4000/health", [], recv_timeout: 5_000) do
-      {:ok, %{status_code: 200}} -> true
-      _ -> false
-    end
+    mcp_healthy =
+      case HTTPoison.get("http://localhost:4000/health", [], recv_timeout: 5_000) do
+        {:ok, %{status_code: 200}} -> true
+        _ -> false
+      end
 
     {:ok, %{status: if(mcp_healthy, do: :healthy, else: :degraded)}}
   end

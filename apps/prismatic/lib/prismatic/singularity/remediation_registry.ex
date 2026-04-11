@@ -94,7 +94,7 @@ defmodule Prismatic.Singularity.RemediationRegistry do
   """
   @spec register_fix(String.t(), atom(), map(), String.t() | nil) :: :ok
   def register_fix(pattern_key, action, params \\ %{}, description \\ nil) do
-    GenServer.call(__MODULE__, {:register_fix, pattern_key, action, params, description})
+    GenServer.call(__MODULE__, {:register_fix, pattern_key, action, params, description}, 15_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule Prismatic.Singularity.RemediationRegistry do
   """
   @spec unregister_fix(String.t()) :: :ok
   def unregister_fix(pattern_key) do
-    GenServer.call(__MODULE__, {:unregister_fix, pattern_key})
+    GenServer.call(__MODULE__, {:unregister_fix, pattern_key}, 15_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule Prismatic.Singularity.RemediationRegistry do
   """
   @spec trigger(String.t()) :: {:ok, :remediated} | {:error, term()}
   def trigger(pattern_key) do
-    GenServer.call(__MODULE__, {:trigger, pattern_key})
+    GenServer.call(__MODULE__, {:trigger, pattern_key}, 15_000)
   end
 
   # GenServer Callbacks

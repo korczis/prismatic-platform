@@ -514,21 +514,23 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
 
   """
 
-  @vsn "8.0.0"
-
   use GenServer
-  require Logger
 
   alias PrismaticCore.Utils.{Logging, Telemetry}
+
   alias PrismaticCore.ZeroDowntimeEvolution.{
     ArchitectureEvolution,
-    SchemaEvolution,
-    ModuleEvolution,
-    SafetySystem,
     CheckpointManager,
     HealthMonitor,
-    RollbackSystem
+    ModuleEvolution,
+    RollbackSystem,
+    SafetySystem,
+    SchemaEvolution
   }
+
+  require Logger
+
+  @vsn "8.0.0"
 
   @type evolution_id :: String.t()
   @type system_state :: map()
@@ -549,8 +551,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
           | :rolled_back
 
   @type evolution_result ::
-    {:ok, evolution_id()}
-    | {:error, atom(), String.t()}
+          {:ok, evolution_id()}
+          | {:error, atom(), String.t()}
 
   # GenServer state
   defstruct [
@@ -877,16 +879,26 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
 
   """
   @spec evolve_architecture(keyword()) ::
-    {:ok, evolution_id()} | {:error, :capacity_exceeded | :invalid_architecture | :unsafe_transformation | :resource_constraints | :dependency_conflict, String.t()}
+          {:ok, evolution_id()}
+          | {:error,
+             :capacity_exceeded
+             | :invalid_architecture
+             | :unsafe_transformation
+             | :resource_constraints
+             | :dependency_conflict, String.t()}
   def evolve_architecture(opts) do
     evolution_id = generate_evolution_id("arch")
 
-    GenServer.call(__MODULE__, {
-      :start_evolution,
-      evolution_id,
-      :architecture,
-      opts
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :start_evolution,
+        evolution_id,
+        :architecture,
+        opts
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -925,12 +937,16 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   def hot_migrate_data(opts) do
     evolution_id = generate_evolution_id("schema")
 
-    GenServer.call(__MODULE__, {
-      :start_evolution,
-      evolution_id,
-      :schema,
-      opts
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :start_evolution,
+        evolution_id,
+        :schema,
+        opts
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -960,12 +976,16 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   def hot_load_modules(module_specs, opts \\ []) do
     evolution_id = generate_evolution_id("module")
 
-    GenServer.call(__MODULE__, {
-      :start_evolution,
-      evolution_id,
-      :module,
-      [{:modules, module_specs} | opts]
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :start_evolution,
+        evolution_id,
+        :module,
+        [{:modules, module_specs} | opts]
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -993,12 +1013,16 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   def restructure_supervision(supervisor_pid, new_spec_opts) do
     evolution_id = generate_evolution_id("supervisor")
 
-    GenServer.call(__MODULE__, {
-      :start_evolution,
-      evolution_id,
-      :supervision,
-      [{:supervisor, supervisor_pid} | new_spec_opts]
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :start_evolution,
+        evolution_id,
+        :supervision,
+        [{:supervisor, supervisor_pid} | new_spec_opts]
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -1019,10 +1043,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   def create_evolution_checkpoint do
     checkpoint_id = generate_checkpoint_id()
 
-    GenServer.call(__MODULE__, {
-      :create_checkpoint,
-      checkpoint_id
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :create_checkpoint,
+        checkpoint_id
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -1039,11 +1067,15 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   """
   @spec rollback_evolution(evolution_id(), String.t()) :: {:ok, evolution_id()} | {:error, atom(), String.t()}
   def rollback_evolution(evolution_id, reason) do
-    GenServer.call(__MODULE__, {
-      :rollback_evolution,
-      evolution_id,
-      reason
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :rollback_evolution,
+        evolution_id,
+        reason
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -1051,11 +1083,15 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   """
   @spec rollback_to_checkpoint(checkpoint_id(), String.t()) :: {:ok, evolution_id()} | {:error, atom(), String.t()}
   def rollback_to_checkpoint(checkpoint_id, reason) do
-    GenServer.call(__MODULE__, {
-      :rollback_to_checkpoint,
-      checkpoint_id,
-      reason
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :rollback_to_checkpoint,
+        checkpoint_id,
+        reason
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -1086,10 +1122,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   """
   @spec get_evolution_status(evolution_id()) :: {:ok, map()} | {:error, :not_found}
   def get_evolution_status(evolution_id) do
-    GenServer.call(__MODULE__, {
-      :get_evolution_status,
-      evolution_id
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :get_evolution_status,
+        evolution_id
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -1116,10 +1156,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   """
   @spec monitor_evolution_health(evolution_id()) :: {:ok, map()} | {:error, :not_found}
   def monitor_evolution_health(evolution_id) do
-    GenServer.call(__MODULE__, {
-      :monitor_evolution_health,
-      evolution_id
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :monitor_evolution_health,
+        evolution_id
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -1157,7 +1201,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   """
   @spec list_active_evolutions() :: {:ok, [map()]}
   def list_active_evolutions do
-    GenServer.call(__MODULE__, :list_active_evolutions)
+    GenServer.call(__MODULE__, :list_active_evolutions, 15_000)
   end
 
   @doc """
@@ -1165,7 +1209,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
   """
   @spec get_evolution_history(keyword()) :: {:ok, [map()]}
   def get_evolution_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_evolution_history, opts})
+    GenServer.call(__MODULE__, {:get_evolution_history, opts}, 15_000)
   end
 
   ## GenServer Implementation
@@ -1209,7 +1253,6 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
          {:ok, evolution} <- initialize_evolution(evolution_id, type, opts, state),
          :ok <- register_evolution(evolution, state),
          {:ok, _pid} <- start_evolution_process(evolution, state) do
-
       Telemetry.emit(
         [:prismatic, :core, :zero_downtime_evolution, :started],
         %{evolution_count: 1},
@@ -1374,10 +1417,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
         status = if result == :success, do: :completed, else: :failed
 
         updated_evolution = %{
-          evolution |
-          status: status,
-          completed_at: DateTime.utc_now(),
-          result: result
+          evolution
+          | status: status,
+            completed_at: DateTime.utc_now(),
+            result: result
         }
 
         :ets.insert(state.evolution_registry, {evolution_id, updated_evolution})
@@ -1472,7 +1515,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
         ModuleEvolution.start_link(evolution)
 
       :supervision ->
-        ArchitectureEvolution.start_link(evolution)  # Reuse architecture evolution
+        # Reuse architecture evolution
+        ArchitectureEvolution.start_link(evolution)
 
       _ ->
         {:error, :unknown_evolution_type}
@@ -1507,6 +1551,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
 
   @spec maybe_filter_by_type(list(), atom() | nil) :: list()
   defp maybe_filter_by_type(evolutions, nil), do: evolutions
+
   defp maybe_filter_by_type(evolutions, type) do
     Enum.filter(evolutions, fn {_id, evolution} -> evolution.type == type end)
   end

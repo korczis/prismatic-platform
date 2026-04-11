@@ -366,7 +366,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
           | {:rejected, atom() | {atom(), term()}}
           | {:pending_approval, binary()}
   def request_modification(modification) when is_map(modification) do
-    GenServer.call(__MODULE__, {:request_modification, modification})
+    GenServer.call(__MODULE__, {:request_modification, modification}, 15_000)
   end
 
   @doc """
@@ -377,7 +377,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec confirm_modification(binary(), map()) :: :ok | {:error, atom()}
   def confirm_modification(approval_token_id, result \\ %{}) do
-    GenServer.call(__MODULE__, {:confirm_modification, approval_token_id, result})
+    GenServer.call(__MODULE__, {:confirm_modification, approval_token_id, result}, 15_000)
   end
 
   @doc """
@@ -385,7 +385,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec report_failure(binary(), map()) :: {:ok, :rolled_back | :logged} | {:error, atom()}
   def report_failure(approval_token_id, failure_details) do
-    GenServer.call(__MODULE__, {:report_failure, approval_token_id, failure_details})
+    GenServer.call(__MODULE__, {:report_failure, approval_token_id, failure_details}, 15_000)
   end
 
   @doc """
@@ -393,7 +393,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec create_checkpoint(binary(), map()) :: {:ok, binary()} | {:error, atom()}
   def create_checkpoint(label \\ nil, state_snapshot \\ %{}) do
-    GenServer.call(__MODULE__, {:create_checkpoint, label, state_snapshot})
+    GenServer.call(__MODULE__, {:create_checkpoint, label, state_snapshot}, 15_000)
   end
 
   @doc """
@@ -401,7 +401,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec rollback_to_checkpoint(binary()) :: {:ok, map()} | {:error, atom()}
   def rollback_to_checkpoint(checkpoint_id) do
-    GenServer.call(__MODULE__, {:rollback_to_checkpoint, checkpoint_id})
+    GenServer.call(__MODULE__, {:rollback_to_checkpoint, checkpoint_id}, 15_000)
   end
 
   @doc """
@@ -409,7 +409,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec get_rate_limit_status() :: map()
   def get_rate_limit_status do
-    GenServer.call(__MODULE__, :get_rate_limit_status)
+    GenServer.call(__MODULE__, :get_rate_limit_status, 15_000)
   end
 
   @doc """
@@ -417,7 +417,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec get_pending_approvals() :: [map()]
   def get_pending_approvals do
-    GenServer.call(__MODULE__, :get_pending_approvals)
+    GenServer.call(__MODULE__, :get_pending_approvals, 15_000)
   end
 
   @doc """
@@ -426,7 +426,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @spec process_human_approval(binary(), :approved | :rejected, map()) ::
           {:ok, ApprovalToken.t()} | {:rejected, atom()} | {:error, atom()}
   def process_human_approval(ticket_id, decision, details \\ %{}) do
-    GenServer.call(__MODULE__, {:process_human_approval, ticket_id, decision, details})
+    GenServer.call(__MODULE__, {:process_human_approval, ticket_id, decision, details}, 15_000)
   end
 
   @doc """
@@ -434,7 +434,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec activate_emergency_brake(binary()) :: :ok
   def activate_emergency_brake(reason \\ "Manual activation") do
-    GenServer.call(__MODULE__, {:activate_emergency_brake, reason})
+    GenServer.call(__MODULE__, {:activate_emergency_brake, reason}, 15_000)
   end
 
   @doc """
@@ -442,7 +442,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec deactivate_emergency_brake(binary()) :: :ok | {:error, atom()}
   def deactivate_emergency_brake(authorization) do
-    GenServer.call(__MODULE__, {:deactivate_emergency_brake, authorization})
+    GenServer.call(__MODULE__, {:deactivate_emergency_brake, authorization}, 15_000)
   end
 
   @doc """
@@ -451,7 +451,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @spec get_safety_status() :: map()
   def get_safety_status do
     try do
-      GenServer.call(__MODULE__, :get_safety_status)
+      GenServer.call(__MODULE__, :get_safety_status, 15_000)
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working status instead of crashing
@@ -492,7 +492,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec get_modification_history(map()) :: [map()]
   def get_modification_history(filters \\ %{}) do
-    GenServer.call(__MODULE__, {:get_modification_history, filters})
+    GenServer.call(__MODULE__, {:get_modification_history, filters}, 15_000)
   end
 
   @doc """
@@ -500,7 +500,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec configure(map()) :: :ok | {:error, atom()}
   def configure(new_config) do
-    GenServer.call(__MODULE__, {:configure, new_config})
+    GenServer.call(__MODULE__, {:configure, new_config}, 15_000)
   end
 
   ## Additional NMND Safety Interface Functions
@@ -513,7 +513,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @spec validate_safety() :: {:ok, map()} | {:error, term()}
   def validate_safety do
     try do
-      GenServer.call(__MODULE__, :validate_nmnd_safety)
+      GenServer.call(__MODULE__, :validate_nmnd_safety, 15_000)
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
@@ -552,7 +552,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec emergency_halt() :: :ok
   def emergency_halt do
-    GenServer.call(__MODULE__, :emergency_halt)
+    GenServer.call(__MODULE__, :emergency_halt, 15_000)
   end
 
   @doc """
@@ -563,7 +563,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @spec validate_action(term()) :: {:ok, :safe | :unsafe} | {:error, term()}
   def validate_action(action) do
     try do
-      GenServer.call(__MODULE__, {:validate_action, action})
+      GenServer.call(__MODULE__, {:validate_action, action}, 15_000)
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
@@ -621,7 +621,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec health_check() :: map()
   def health_check do
-    GenServer.call(__MODULE__, :nmnd_health_check)
+    GenServer.call(__MODULE__, :nmnd_health_check, 15_000)
   end
 
   @doc """

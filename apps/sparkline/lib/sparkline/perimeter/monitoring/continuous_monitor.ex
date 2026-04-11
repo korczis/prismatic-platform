@@ -232,7 +232,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   """
   @spec start_monitoring(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
   def start_monitoring(perimeter_id, config \\ %{}) do
-    GenServer.call(__MODULE__, {:start_monitoring, perimeter_id, config})
+    GenServer.call(__MODULE__, {:start_monitoring, perimeter_id, config}, 15_000)
   end
 
   @doc """
@@ -240,7 +240,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   """
   @spec stop_monitoring(String.t()) :: :ok
   def stop_monitoring(perimeter_id) do
-    GenServer.call(__MODULE__, {:stop_monitoring, perimeter_id})
+    GenServer.call(__MODULE__, {:stop_monitoring, perimeter_id}, 15_000)
   end
 
   @doc """
@@ -248,7 +248,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   """
   @spec update_config(String.t(), map()) :: {:ok, map()} | {:error, term()}
   def update_config(perimeter_id, config) do
-    GenServer.call(__MODULE__, {:update_config, perimeter_id, config})
+    GenServer.call(__MODULE__, {:update_config, perimeter_id, config}, 15_000)
   end
 
   @doc """
@@ -256,7 +256,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   """
   @spec get_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_status(perimeter_id) do
-    GenServer.call(__MODULE__, {:get_status, perimeter_id})
+    GenServer.call(__MODULE__, {:get_status, perimeter_id}, 15_000)
   end
 
   @doc """
@@ -264,7 +264,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   """
   @spec force_check(String.t()) :: {:ok, map()} | {:error, term()}
   def force_check(perimeter_id) do
-    GenServer.call(__MODULE__, {:force_check, perimeter_id})
+    GenServer.call(__MODULE__, {:force_check, perimeter_id}, 15_000)
   end
 
   @doc """
@@ -272,7 +272,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   # Server Callbacks

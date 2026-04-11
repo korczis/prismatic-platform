@@ -38,6 +38,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   """
 
   use GenServer
+
   require Logger
 
   @max_entries 10_000
@@ -96,10 +97,17 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   """
   @spec log_network_access(String.t(), boolean(), map()) :: :ok
   def log_network_access(host, allowed?, metadata \\ %{}) when is_binary(host) and is_boolean(allowed?) do
-    entry = build_entry(:network_access, :check, if(allowed?, do: :allowed, else: :denied), %{
-      host: host,
-      allowed: allowed?
-    } |> Map.merge(metadata))
+    entry =
+      build_entry(
+        :network_access,
+        :check,
+        if(allowed?, do: :allowed, else: :denied),
+        %{
+          host: host,
+          allowed: allowed?
+        }
+        |> Map.merge(metadata)
+      )
 
     GenServer.cast(__MODULE__, {:log, entry})
     emit_telemetry(:network_access, entry)
@@ -123,10 +131,11 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   """
   @spec log_resource_check(atom(), :ok | {:error, atom()}) :: :ok
   def log_resource_check(check_type, result) when is_atom(check_type) do
-    {status, metadata} = case result do
-      :ok -> {:ok, %{}}
-      {:error, reason} -> {:error, %{reason: reason}}
-    end
+    {status, metadata} =
+      case result do
+        :ok -> {:ok, %{}}
+        {:error, reason} -> {:error, %{reason: reason}}
+      end
 
     entry = build_entry(:resource_check, check_type, status, metadata)
     GenServer.cast(__MODULE__, {:log, entry})
@@ -201,7 +210,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   """
   @spec get_audit_trail(keyword()) :: {:ok, list(audit_entry())}
   def get_audit_trail(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_audit_trail, opts})
+    GenServer.call(__MODULE__, {:get_audit_trail, opts}, 15_000)
   catch
     :exit, _ -> {:ok, []}
   end
@@ -221,7 +230,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   """
   @spec export_audit_trail(export_format(), keyword()) :: {:ok, String.t()} | {:error, atom()}
   def export_audit_trail(format, opts \\ []) when format in [:json, :csv] do
-    GenServer.call(__MODULE__, {:export_audit_trail, format, opts})
+    GenServer.call(__MODULE__, {:export_audit_trail, format, opts}, 15_000)
   catch
     :exit, _ -> {:error, :not_running}
   end
@@ -240,7 +249,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   """
   @spec clear_old_entries(DateTime.t() | non_neg_integer()) :: {:ok, non_neg_integer()}
   def clear_old_entries(older_than) do
-    GenServer.call(__MODULE__, {:clear_old_entries, older_than})
+    GenServer.call(__MODULE__, {:clear_old_entries, older_than}, 15_000)
   catch
     :exit, _ -> {:ok, 0}
   end
@@ -248,7 +257,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   @doc "Gets current audit logger statistics"
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   catch
     :exit, _ -> %{}
   end
@@ -256,7 +265,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   @doc "Resets all audit entries and statistics"
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 15_000)
   catch
     :exit, _ -> :ok
   end
@@ -315,10 +324,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
     cutoff = normalize_cutoff(older_than)
     {new_entries, removed_count} = remove_entries_before(state.entries, cutoff)
 
-    new_state = %{state |
-      entries: new_entries,
-      entry_count: state.entry_count - removed_count
-    }
+    new_state = %{state | entries: new_entries, entry_count: state.entry_count - removed_count}
 
     Logger.info("[AuditLogger] Cleared #{removed_count} entries older than #{cutoff}")
     {:reply, {:ok, removed_count}, new_state}
@@ -340,17 +346,18 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
 
   @impl true
   def handle_call(:reset, _from, state) do
-    new_state = %{state |
-      entries: :queue.new(),
-      entry_count: 0,
-      stats: %{
-        network_access_allowed: 0,
-        network_access_denied: 0,
-        resource_checks_ok: 0,
-        resource_checks_error: 0,
-        isolation_events: 0,
-        lockdowns: 0
-      }
+    new_state = %{
+      state
+      | entries: :queue.new(),
+        entry_count: 0,
+        stats: %{
+          network_access_allowed: 0,
+          network_access_denied: 0,
+          resource_checks_ok: 0,
+          resource_checks_error: 0,
+          isolation_events: 0,
+          lockdowns: 0
+        }
     }
 
     Logger.info("[AuditLogger] Reset - all entries cleared")
@@ -362,10 +369,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
     cutoff = DateTime.add(DateTime.utc_now(), -state.retention_hours, :hour)
     {new_entries, removed_count} = remove_entries_before(state.entries, cutoff)
 
-    new_state = %{state |
-      entries: new_entries,
-      entry_count: state.entry_count - removed_count
-    }
+    new_state = %{state | entries: new_entries, entry_count: state.entry_count - removed_count}
 
     if removed_count > 0 do
       Logger.debug("[AuditLogger] Periodic cleanup removed #{removed_count} entries")
@@ -410,11 +414,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
         {new_entries, new_count}
       end
 
-    %{state |
-      entries: final_entries,
-      entry_count: final_count,
-      stats: new_stats
-    }
+    %{state | entries: final_entries, entry_count: final_count, stats: new_stats}
   end
 
   defp update_stats(stats, entry) do
@@ -473,17 +473,18 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   defp matches_result?(entry, result), do: entry.result == result
 
   defp format_entries(entries, :json) do
-    json_entries = Enum.map(entries, fn entry ->
-      %{
-        id: entry.id,
-        timestamp: DateTime.to_iso8601(entry.timestamp),
-        type: Atom.to_string(entry.type),
-        action: Atom.to_string(entry.action),
-        result: Atom.to_string(entry.result),
-        metadata: stringify_metadata(entry.metadata),
-        correlation_id: entry.correlation_id
-      }
-    end)
+    json_entries =
+      Enum.map(entries, fn entry ->
+        %{
+          id: entry.id,
+          timestamp: DateTime.to_iso8601(entry.timestamp),
+          type: Atom.to_string(entry.type),
+          action: Atom.to_string(entry.action),
+          result: Atom.to_string(entry.result),
+          metadata: stringify_metadata(entry.metadata),
+          correlation_id: entry.correlation_id
+        }
+      end)
 
     case Jason.encode(json_entries, pretty: true) do
       {:ok, json} -> {:ok, json}
@@ -494,20 +495,21 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   defp format_entries(entries, :csv) do
     header = "id,timestamp,type,action,result,metadata,correlation_id\n"
 
-    rows = Enum.map(entries, fn entry ->
-      metadata_str = entry.metadata |> stringify_metadata() |> inspect()
+    rows =
+      Enum.map(entries, fn entry ->
+        metadata_str = entry.metadata |> stringify_metadata() |> inspect()
 
-      [
-        entry.id,
-        DateTime.to_iso8601(entry.timestamp),
-        Atom.to_string(entry.type),
-        Atom.to_string(entry.action),
-        Atom.to_string(entry.result),
-        "\"#{String.replace(metadata_str, "\"", "\"\"")}\"",
-        entry.correlation_id || ""
-      ]
-      |> Enum.join(",")
-    end)
+        [
+          entry.id,
+          DateTime.to_iso8601(entry.timestamp),
+          Atom.to_string(entry.type),
+          Atom.to_string(entry.action),
+          Atom.to_string(entry.result),
+          "\"#{String.replace(metadata_str, "\"", "\"\"")}\"",
+          entry.correlation_id || ""
+        ]
+        |> Enum.join(",")
+      end)
 
     {:ok, header <> Enum.join(rows, "\n")}
   end
@@ -521,22 +523,26 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLogger do
   end
 
   defp normalize_cutoff(%DateTime{} = dt), do: dt
+
   defp normalize_cutoff(hours) when is_integer(hours) and hours > 0 do
     DateTime.add(DateTime.utc_now(), -hours, :hour)
   end
 
   defp remove_entries_before(queue, cutoff) do
     list = :queue.to_list(queue)
-    filtered = Enum.filter(list, fn entry ->
-      DateTime.compare(entry.timestamp, cutoff) in [:gt, :eq]
-    end)
+
+    filtered =
+      Enum.filter(list, fn entry ->
+        DateTime.compare(entry.timestamp, cutoff) in [:gt, :eq]
+      end)
+
     removed_count = length(list) - length(filtered)
     {:queue.from_list(filtered), removed_count}
   end
 
   defp schedule_cleanup do
     # Run cleanup every hour
-    Process.send_after(self(), :cleanup, :timer.hours(1))
+    Process.send_after(self(), :cleanup, to_timeout(hour: 1))
   end
 
   defp emit_telemetry(event_type, entry) do

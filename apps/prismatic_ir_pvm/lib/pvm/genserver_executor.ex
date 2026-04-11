@@ -48,6 +48,10 @@ defmodule PVM.GenServerExecutor do
   - `:register_cache_size` - ETS cache size (default: 10_000)
   - `:execution_timeout` - Per-instruction timeout (default: 30_000ms)
   """
+  use GenServer
+  alias PVM.ExecutorPool
+  alias PVM.{Program, Runtime}
+  require Logger
 
   # Suppress warnings for instruction handlers called via case dispatch
   @compile {:nowarn_unused_function,
@@ -65,13 +69,6 @@ defmodule PVM.GenServerExecutor do
               execute_log: 3,
               execute_assert: 3
             ]}
-
-  use GenServer
-
-  alias PVM.{Program, Runtime}
-  alias PVM.ExecutorPool
-
-  require Logger
 
   # Client API
 
@@ -108,7 +105,7 @@ defmodule PVM.GenServerExecutor do
   """
   @spec stats(pid()) :: map()
   def stats(executor) do
-    GenServer.call(executor, :stats)
+    GenServer.call(executor, :stats, 15_000)
   end
 
   @doc """
@@ -137,16 +134,16 @@ defmodule PVM.GenServerExecutor do
     ]
 
     @type t :: %__MODULE__{
-      runtime: Runtime.t() | nil,
-      program: Program.t() | nil,
-      config: map(),
-      register_cache: :ets.tid() | nil,
-      instruction_queue: :queue.queue(),
-      pipeline: list(),
-      parallel_coordinators: map(),
-      execution_pool: pid() | nil,
-      stats: map()
-    }
+            runtime: Runtime.t() | nil,
+            program: Program.t() | nil,
+            config: map(),
+            register_cache: :ets.tid() | nil,
+            instruction_queue: :queue.queue(),
+            pipeline: list(),
+            parallel_coordinators: map(),
+            execution_pool: pid() | nil,
+            stats: map()
+          }
   end
 
   @impl GenServer
@@ -160,18 +157,20 @@ defmodule PVM.GenServerExecutor do
     }
 
     # Create ETS table for register caching
-    register_cache = :ets.new(:executor_registers, [
-      :set,
-      :protected,
-      {:read_concurrency, true},
-      {:write_concurrency, true}
-    ])
+    register_cache =
+      :ets.new(:executor_registers, [
+        :set,
+        :protected,
+        {:read_concurrency, true},
+        {:write_concurrency, true}
+      ])
 
     # Start execution pool for parallel operations
-    {:ok, execution_pool} = ExecutorPool.start_link([
-      size: config.max_parallel_instructions,
-      max_overflow: config.max_parallel_instructions * 2
-    ])
+    {:ok, execution_pool} =
+      ExecutorPool.start_link(
+        size: config.max_parallel_instructions,
+        max_overflow: config.max_parallel_instructions * 2
+      )
 
     initial_stats = %{
       instructions_executed: 0,
@@ -205,10 +204,11 @@ defmodule PVM.GenServerExecutor do
     runtime = Runtime.new(program) |> Runtime.start()
 
     # Initialize execution state
-    updated_state = %{state |
-      runtime: runtime,
-      program: program,
-      stats: Map.put(state.stats, :execution_start, System.monotonic_time(:millisecond))
+    updated_state = %{
+      state
+      | runtime: runtime,
+        program: program,
+        stats: Map.put(state.stats, :execution_start, System.monotonic_time(:millisecond))
     }
 
     # Preload registers into ETS cache
@@ -220,9 +220,11 @@ defmodule PVM.GenServerExecutor do
         final_runtime = Runtime.complete(final_runtime)
         stats = calculate_final_stats(updated_state, final_runtime)
 
-        Logger.info("GenServer execution completed: #{stats.instructions_executed} instructions, " <>
-                   "#{stats.execution_duration}ms, #{stats.instructions_parallel} parallel, " <>
-                   "#{stats.cache_hits} cache hits")
+        Logger.info(
+          "GenServer execution completed: #{stats.instructions_executed} instructions, " <>
+            "#{stats.execution_duration}ms, #{stats.instructions_parallel} parallel, " <>
+            "#{stats.cache_hits} cache hits"
+        )
 
         {:reply, {:ok, final_runtime}, state}
 
@@ -437,11 +439,11 @@ defmodule PVM.GenServerExecutor do
     }
 
     runtime =
-      if instruction.outputs != [] do
+      if instruction.outputs == [] do
+        runtime
+      else
         output_register = hd(instruction.outputs)
         Runtime.set_register(runtime, output_register, result)
-      else
-        runtime
       end
 
     {:ok, runtime}

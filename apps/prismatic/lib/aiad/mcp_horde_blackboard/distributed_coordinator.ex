@@ -204,7 +204,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
   """
   @spec set_human_override(boolean()) :: :ok
   def set_human_override(enabled) when is_boolean(enabled) do
-    GenServer.call(__MODULE__, {:set_human_override, enabled})
+    GenServer.call(__MODULE__, {:set_human_override, enabled}, 15_000)
   end
 
   @doc """
@@ -214,7 +214,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
   """
   @spec byzantine_status() :: {:ok, map()}
   def byzantine_status do
-    GenServer.call(__MODULE__, :byzantine_status)
+    GenServer.call(__MODULE__, :byzantine_status, 15_000)
   end
 
   @doc """

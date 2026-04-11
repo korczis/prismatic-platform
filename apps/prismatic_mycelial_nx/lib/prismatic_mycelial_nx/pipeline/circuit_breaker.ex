@@ -66,17 +66,19 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :circuit_breaker_state_bounded,
+  require Logger
+
+  invariant(:circuit_breaker_state_bounded,
     level: :L1,
     description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
     verification: :test
+  )
 
-  invariant :failure_count_non_negative,
+  invariant(:failure_count_non_negative,
     level: :L1,
     description: "Failure count is always non-negative",
     verification: :test
-
-  require Logger
+  )
 
   # ============================================================================
   # Types
@@ -113,7 +115,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   # ============================================================================
 
   @default_threshold 5
-  @default_timeout :timer.seconds(30)
+  @default_timeout to_timeout(second: 30)
   @default_half_open_max 3
 
   # ============================================================================
@@ -168,7 +170,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
         {:error, reason} -> handle_error(reason)
       end
   """
-  @spec call(GenServer.server(), (() -> term()), timeout()) :: call_result()
+  @spec call(GenServer.server(), (-> term()), timeout()) :: call_result()
   def call(breaker, fun, timeout \\ 5000) when is_function(fun, 0) do
     GenServer.call(breaker, {:call, fun}, timeout)
   end
@@ -182,7 +184,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   """
   @spec trip(GenServer.server()) :: :ok
   def trip(breaker) do
-    GenServer.call(breaker, :trip)
+    GenServer.call(breaker, :trip, 15_000)
   end
 
   @doc """
@@ -194,7 +196,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(breaker) do
-    GenServer.call(breaker, :reset)
+    GenServer.call(breaker, :reset, 15_000)
   end
 
   @doc """
@@ -212,7 +214,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   """
   @spec state(GenServer.server()) :: state_name()
   def state(breaker) do
-    GenServer.call(breaker, :state)
+    GenServer.call(breaker, :state, 15_000)
   end
 
   @doc """
@@ -225,7 +227,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(breaker) do
-    GenServer.call(breaker, :stats)
+    GenServer.call(breaker, :stats, 15_000)
   end
 
   @doc """
@@ -241,7 +243,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   """
   @spec allow?(GenServer.server()) :: boolean()
   def allow?(breaker) do
-    GenServer.call(breaker, :allow?)
+    GenServer.call(breaker, :allow?, 15_000)
   end
 
   # ============================================================================
@@ -468,9 +470,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
 
     case state.state do
       :closed when state.failure_count >= state.threshold ->
-        Logger.warning(
-          "[CircuitBreaker:#{state.name}] Threshold reached (#{state.failure_count}) -> open"
-        )
+        Logger.warning("[CircuitBreaker:#{state.name}] Threshold reached (#{state.failure_count}) -> open")
 
         state = update_in(state, [:stats, :trips], &(&1 + 1))
         transition_to(state, :open)
@@ -488,7 +488,13 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
   defp transition_to(state, new_state) do
     old_state = state.state
 
-    if old_state != new_state do
+    if old_state == new_state do
+      state
+
+      # Call callback if provided
+
+      # Schedule recovery attempt if transitioning to open
+    else
       Logger.debug("[CircuitBreaker:#{state.name}] #{old_state} -> #{new_state}")
 
       emit_telemetry(state, :state_change, %{
@@ -496,12 +502,10 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
         to: new_state
       })
 
-      # Call callback if provided
       if state.on_state_change do
         state.on_state_change.(old_state, new_state)
       end
 
-      # Schedule recovery attempt if transitioning to open
       if new_state == :open do
         Process.send_after(self(), :attempt_recovery, state.timeout)
       end
@@ -514,8 +518,6 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker do
         end
 
       Map.merge(%{state | state: new_state}, new_state_data)
-    else
-      state
     end
   end
 
@@ -569,7 +571,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker.Registry do
   """
   @spec get_or_create(atom(), keyword()) :: pid()
   def get_or_create(name, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_or_create, name, opts})
+    GenServer.call(__MODULE__, {:get_or_create, name, opts}, 15_000)
   end
 
   @doc """
@@ -577,7 +579,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker.Registry do
   """
   @spec list() :: [atom()]
   def list do
-    GenServer.call(__MODULE__, :list)
+    GenServer.call(__MODULE__, :list, 15_000)
   end
 
   @doc """
@@ -585,7 +587,7 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker.Registry do
   """
   @spec all_stats() :: map()
   def all_stats do
-    GenServer.call(__MODULE__, :all_stats)
+    GenServer.call(__MODULE__, :all_stats, 15_000)
   end
 
   @impl true
@@ -615,10 +617,9 @@ defmodule PrismaticMycelialNx.Pipeline.CircuitBreaker.Registry do
   def handle_call(:all_stats, _from, state) do
     stats =
       state.breakers
-      |> Enum.map(fn {name, pid} ->
+      |> Map.new(fn {name, pid} ->
         {name, CircuitBreaker.stats(pid)}
       end)
-      |> Map.new()
 
     {:reply, stats, state}
   end

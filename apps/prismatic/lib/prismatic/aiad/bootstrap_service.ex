@@ -59,7 +59,7 @@ defmodule Prismatic.AIAD.BootstrapService do
   def ready? do
     case Process.whereis(__MODULE__) do
       nil -> false
-      _pid -> GenServer.call(__MODULE__, :ready?)
+      _pid -> GenServer.call(__MODULE__, :ready?, 15_000)
     end
   end
 
@@ -127,7 +127,7 @@ defmodule Prismatic.AIAD.BootstrapService do
   @doc "Returns health status of the bootstrap service."
   @spec health() :: map()
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 15_000)
   rescue
     _ ->
       %{

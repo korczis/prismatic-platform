@@ -212,7 +212,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioEvolution do
   """
   @spec get_generation(GenServer.server()) :: {:ok, non_neg_integer()}
   def get_generation(server \\ __MODULE__) do
-    GenServer.call(server, :get_generation)
+    GenServer.call(server, :get_generation, 15_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioEvolution do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

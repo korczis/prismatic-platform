@@ -149,7 +149,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   """
   @spec enabled?(String.t() | nil) :: {:ok, boolean()} | {:error, term()}
   def enabled?(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(__MODULE__, {:evaluate_feature, workspace_id, :visitor_tracking, %{}})
+    GenServer.call(__MODULE__, {:evaluate_feature, workspace_id, :visitor_tracking, %{}}, 15_000)
     |> case do
       {:ok, %{enabled: enabled}} -> {:ok, enabled}
       error -> error
@@ -169,7 +169,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   """
   @spec rate_limiting_enabled?(String.t() | nil) :: {:ok, boolean()} | {:error, term()}
   def rate_limiting_enabled?(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(__MODULE__, {:evaluate_feature, workspace_id, :rate_limiting, %{}})
+    GenServer.call(__MODULE__, {:evaluate_feature, workspace_id, :rate_limiting, %{}}, 15_000)
     |> case do
       {:ok, %{enabled: enabled}} -> {:ok, enabled}
       error -> error
@@ -194,7 +194,8 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
       when is_binary(workspace_id) and is_atom(feature) do
     GenServer.call(
       __MODULE__,
-      {:evaluate_feature, workspace_id, feature, %{include_reasoning: true}}
+      {:evaluate_feature, workspace_id, feature, %{include_reasoning: true}},
+      15_000
     )
   end
 
@@ -248,7 +249,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   @spec assign_ab_variant(String.t(), String.t()) :: {:ok, ab_assignment()} | {:error, term()}
   def assign_ab_variant(workspace_id, experiment_id)
       when is_binary(workspace_id) and is_binary(experiment_id) do
-    GenServer.call(__MODULE__, {:assign_ab_variant, workspace_id, experiment_id})
+    GenServer.call(__MODULE__, {:assign_ab_variant, workspace_id, experiment_id}, 15_000)
   end
 
   @doc """
@@ -270,7 +271,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   """
   @spec get_model_metrics() :: {:ok, map()} | {:error, term()}
   def get_model_metrics do
-    GenServer.call(__MODULE__, :get_model_metrics)
+    GenServer.call(__MODULE__, :get_model_metrics, 15_000)
   end
 
   @doc """
@@ -278,7 +279,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
   """
   @spec evaluate_feature(String.t(), atom()) :: {:ok, boolean()} | {:error, term()}
   def evaluate_feature(workspace_id, feature) when is_binary(workspace_id) and is_atom(feature) do
-    GenServer.call(__MODULE__, {:evaluate_feature, workspace_id, feature, []})
+    GenServer.call(__MODULE__, {:evaluate_feature, workspace_id, feature, []}, 15_000)
   end
 
   @doc """

@@ -60,7 +60,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec get_all() :: dashboard_data()
   def get_all do
-    GenServer.call(__MODULE__, :get_all)
+    GenServer.call(__MODULE__, :get_all, 15_000)
   end
 
   @doc """
@@ -68,7 +68,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec request_metrics(time_range()) :: map()
   def request_metrics(range \\ :last_minute) do
-    GenServer.call(__MODULE__, {:request_metrics, range})
+    GenServer.call(__MODULE__, {:request_metrics, range}, 15_000)
   end
 
   @doc """
@@ -76,7 +76,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec error_metrics(time_range()) :: map()
   def error_metrics(range \\ :last_minute) do
-    GenServer.call(__MODULE__, {:error_metrics, range})
+    GenServer.call(__MODULE__, {:error_metrics, range}, 15_000)
   end
 
   @doc """
@@ -84,7 +84,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec endpoint_metrics(String.t(), String.t()) :: map()
   def endpoint_metrics(app, action) do
-    GenServer.call(__MODULE__, {:endpoint_metrics, app, action})
+    GenServer.call(__MODULE__, {:endpoint_metrics, app, action}, 15_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec health_status() :: map()
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 15_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec top_endpoints(pos_integer()) :: [map()]
   def top_endpoints(limit \\ 10) do
-    GenServer.call(__MODULE__, {:top_endpoints, limit})
+    GenServer.call(__MODULE__, {:top_endpoints, limit}, 15_000)
   end
 
   @doc """

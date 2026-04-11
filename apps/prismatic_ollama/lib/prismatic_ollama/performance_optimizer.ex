@@ -5,9 +5,10 @@ defmodule PrismaticOllama.PerformanceOptimizer do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticOllama.Telemetry
+
+  require Logger
 
   # GenServer callbacks
 
@@ -21,12 +22,13 @@ defmodule PrismaticOllama.PerformanceOptimizer do
 
     schedule_optimization_check()
 
-    {:ok, %{
-      optimizations: [],
-      last_check: DateTime.utc_now(),
-      gpu_acceleration: false,
-      warmed_models: MapSet.new()
-    }}
+    {:ok,
+     %{
+       optimizations: [],
+       last_check: DateTime.utc_now(),
+       gpu_acceleration: false,
+       warmed_models: MapSet.new()
+     }}
   end
 
   @impl true
@@ -44,7 +46,7 @@ defmodule PrismaticOllama.PerformanceOptimizer do
   @doc "Get current optimization suggestions"
   @spec get_optimizations() :: list()
   def get_optimizations do
-    GenServer.call(__MODULE__, :get_optimizations)
+    GenServer.call(__MODULE__, :get_optimizations, 15_000)
   end
 
   @doc "Run manual optimization check"
@@ -61,10 +63,12 @@ defmodule PrismaticOllama.PerformanceOptimizer do
     case PrismaticOllama.Chat.chat(prompt, opts) do
       {:ok, response} ->
         # Add performance metadata
-        enhanced_response = response
+        enhanced_response =
+          response
           |> Map.put(:cache_hit, false)
           |> Map.put(:optimization_applied, false)
           |> Map.put(:gpu_accelerated, false)
+
         {:ok, enhanced_response}
 
       {:error, reason} ->
@@ -79,11 +83,12 @@ defmodule PrismaticOllama.PerformanceOptimizer do
     # Future optimization: send a small prompt to pre-load the model
     case PrismaticOllama.list_models() do
       {:ok, models} ->
-        if Enum.any?(models, & &1.name == model_name) do
+        if Enum.any?(models, &(&1.name == model_name)) do
           :ok
         else
           {:error, "Model #{model_name} not found"}
         end
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -92,7 +97,7 @@ defmodule PrismaticOllama.PerformanceOptimizer do
   @doc "Get performance status of the optimizer"
   @spec get_performance_status() :: map()
   def get_performance_status do
-    GenServer.call(__MODULE__, :get_performance_status)
+    GenServer.call(__MODULE__, :get_performance_status, 15_000)
   end
 
   @doc "Configure GPU acceleration setting"
@@ -104,7 +109,8 @@ defmodule PrismaticOllama.PerformanceOptimizer do
   # Private implementation
 
   defp schedule_optimization_check do
-    Process.send_after(self(), :optimization_check, 60_000) # Check every minute
+    # Check every minute
+    Process.send_after(self(), :optimization_check, 60_000)
   end
 
   defp run_optimization_check do
@@ -135,6 +141,7 @@ defmodule PrismaticOllama.PerformanceOptimizer do
         optimization_applied: 0
       }
     }
+
     {:reply, status, state}
   end
 

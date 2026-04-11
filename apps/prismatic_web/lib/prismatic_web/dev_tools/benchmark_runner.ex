@@ -46,7 +46,7 @@ defmodule PrismaticWeb.DevTools.BenchmarkRunner do
 
   @spec get_benchmark_status() :: %{status: atom(), progress: float(), current_benchmark: String.t() | nil}
   def get_benchmark_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @spec get_benchmark_results() :: [benchmark_result()]

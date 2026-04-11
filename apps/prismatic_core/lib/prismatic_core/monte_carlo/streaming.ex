@@ -48,9 +48,10 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticCore.MonteCarlo
+
+  require Logger
 
   # ===========================================================================
   # Types
@@ -152,6 +153,7 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
       [{pid, _}] ->
         GenServer.stop(pid, :normal)
         :ok
+
       [] ->
         {:error, :not_found}
     end
@@ -334,17 +336,19 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   def handle_info(:run_batch, state) do
     # Check max iterations
     if state.config.max_iterations != :infinity and
-       state.iteration >= state.config.max_iterations do
+         state.iteration >= state.config.max_iterations do
       {:noreply, %{state | status: :stopped}}
     else
       # Run batch
       new_samples = run_batch(state)
-      all_samples = if state.config.collect_all_samples do
-        new_samples ++ state.samples
-      else
-        # Keep only recent samples for statistics
-        Enum.take(new_samples ++ state.samples, 10_000)
-      end
+
+      all_samples =
+        if state.config.collect_all_samples do
+          new_samples ++ state.samples
+        else
+          # Keep only recent samples for statistics
+          Enum.take(new_samples ++ state.samples, 10_000)
+        end
 
       # Compute statistics
       statistics = MonteCarlo.compute_statistics(all_samples)
@@ -357,12 +361,12 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
       new_status = if converged, do: :converged, else: :running
 
       new_state = %{
-        state |
-        samples: all_samples,
-        statistics: statistics,
-        iteration: new_iteration,
-        status: new_status,
-        last_update: DateTime.utc_now()
+        state
+        | samples: all_samples,
+          statistics: statistics,
+          iteration: new_iteration,
+          status: new_status,
+          last_update: DateTime.utc_now()
       }
 
       # Notify subscribers
@@ -399,7 +403,7 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
 
   defp call_stream(stream_id, message) do
     case Registry.lookup(@registry_name, stream_id) do
-      [{pid, _}] -> GenServer.call(pid, message)
+      [{pid, _}] -> GenServer.call(pid, message, 15_000)
       [] -> {:error, :not_found}
     end
   end
@@ -423,6 +427,7 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
 
   defp check_convergence(nil, _new_stats, _threshold), do: false
   defp check_convergence(_old_stats, _new_stats, nil), do: false
+
   defp check_convergence(old_stats, new_stats, threshold) do
     if old_stats.mean == 0 do
       false
@@ -441,6 +446,7 @@ defmodule PrismaticCore.MonteCarlo.Streaming do
   end
 
   defp broadcast_update(%{config: %{pubsub_topic: nil}}), do: :ok
+
   defp broadcast_update(state) do
     if Code.ensure_loaded?(Phoenix.PubSub) do
       update = build_update(state)

@@ -96,7 +96,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   """
   @spec store_pattern(atom(), map()) :: :ok | {:error, term()}
   def store_pattern(type, pattern_data) do
-    GenServer.call(__MODULE__, {:store_pattern, type, pattern_data})
+    GenServer.call(__MODULE__, {:store_pattern, type, pattern_data}, 15_000)
   end
 
   @doc """
@@ -113,7 +113,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   """
   @spec recall_patterns(map(), keyword()) :: {:ok, [pattern()]}
   def recall_patterns(query, opts \\ []) do
-    GenServer.call(__MODULE__, {:recall_patterns, query, opts})
+    GenServer.call(__MODULE__, {:recall_patterns, query, opts}, 15_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
   """
   @spec import_patterns(map()) :: :ok | {:error, term()}
   def import_patterns(data) do
-    GenServer.call(__MODULE__, {:import_patterns, data})
+    GenServer.call(__MODULE__, {:import_patterns, data}, 15_000)
   end
 
   # ============================================================================

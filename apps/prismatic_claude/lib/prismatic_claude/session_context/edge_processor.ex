@@ -76,9 +76,10 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   """
 
   use GenServer
-  require Logger
 
   alias Prismatic.Repo
+
+  require Logger
 
   # Types
 
@@ -148,7 +149,7 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
       {:ok, edge_node} ->
         # Route to edge processor
         via_name = {:via, Registry, {PrismaticClaude.EdgeRegistry, {edge_node.region, edge_node.zone}}}
-        GenServer.call(via_name, {:process_session, session_data})
+        GenServer.call(via_name, {:process_session, session_data}, 15_000)
 
       {:error, reason} = error ->
         Logger.error("[EdgeProcessor] Failed to select edge node: #{inspect(reason)}")
@@ -166,19 +167,20 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
     # Fetch available edge nodes from database
     import Ecto.Query
 
-    nodes = from(n in "cluster_nodes",
-      where: n.node_type == "edge",
-      where: n.status == "healthy",
-      where: is_nil(n.left_at),
-      select: %{
-        node_id: n.id,
-        region: n.region,
-        zone: n.zone,
-        current_load: n.current_load
-      },
-      limit: 1000
-    )
-    |> Repo.all()
+    nodes =
+      from(n in "cluster_nodes",
+        where: n.node_type == "edge",
+        where: n.status == "healthy",
+        where: is_nil(n.left_at),
+        select: %{
+          node_id: n.id,
+          region: n.region,
+          zone: n.zone,
+          current_load: n.current_load
+        },
+        limit: 1000
+      )
+      |> Repo.all()
 
     case nodes do
       [] ->
@@ -186,15 +188,17 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
 
       available_nodes ->
         # Calculate latency estimates
-        nodes_with_latency = Enum.map(available_nodes, fn node ->
-          latency = estimate_latency(client_location, node.region)
-          %{
-            node_id: node.node_id,
-            region: node.region,
-            zone: node.zone,
-            latency_ms: latency
-          }
-        end)
+        nodes_with_latency =
+          Enum.map(available_nodes, fn node ->
+            latency = estimate_latency(client_location, node.region)
+
+            %{
+              node_id: node.node_id,
+              region: node.region,
+              zone: node.zone,
+              latency_ms: latency
+            }
+          end)
 
         # Select node with lowest latency
         optimal_node = Enum.min_by(nodes_with_latency, & &1.latency_ms)
@@ -266,8 +270,9 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
     }
 
     # Schedule periodic sync
-    sync_interval = Application.get_env(:prismatic_claude, __MODULE__, [])
-                    |> Keyword.get(:sync_interval, :timer.minutes(5))
+    sync_interval =
+      Application.get_env(:prismatic_claude, __MODULE__, [])
+      |> Keyword.get(:sync_interval, to_timeout(minute: 5))
 
     Process.send_after(self(), :sync_to_global, sync_interval)
 
@@ -281,30 +286,32 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
     # Try edge cache first
     cache_key = Map.get(session_data, :session_id)
 
-    result = case :ets.lookup(state.edge_cache, cache_key) do
-      [{^cache_key, cached_result}] ->
-        Logger.debug("[EdgeProcessor] Cache hit for session #{cache_key}")
-        {:ok, cached_result}
+    result =
+      case :ets.lookup(state.edge_cache, cache_key) do
+        [{^cache_key, cached_result}] ->
+          Logger.debug("[EdgeProcessor] Cache hit for session #{cache_key}")
+          {:ok, cached_result}
 
-      [] ->
-        # Process and cache
-        case process_session_at_edge(session_data, state) do
-          {:ok, result} = success ->
-            # Cache result
-            cache_ttl = Application.get_env(:prismatic_claude, __MODULE__, [])
-                        |> Keyword.get(:cache_ttl, :timer.hours(1))
+        [] ->
+          # Process and cache
+          case process_session_at_edge(session_data, state) do
+            {:ok, result} = success ->
+              # Cache result
+              cache_ttl =
+                Application.get_env(:prismatic_claude, __MODULE__, [])
+                |> Keyword.get(:cache_ttl, to_timeout(hour: 1))
 
-            :ets.insert(state.edge_cache, {cache_key, result})
+              :ets.insert(state.edge_cache, {cache_key, result})
 
-            # Schedule cache expiration
-            Process.send_after(self(), {:expire_cache, cache_key}, cache_ttl)
+              # Schedule cache expiration
+              Process.send_after(self(), {:expire_cache, cache_key}, cache_ttl)
 
-            success
+              success
 
-          error ->
-            error
-        end
-    end
+            error ->
+              error
+          end
+      end
 
     # Track latency
     end_time = System.monotonic_time(:millisecond)
@@ -362,14 +369,16 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
     :ok = perform_global_sync(state.sync_queue)
 
     # Clear synced items
-    new_global_sync_state = state.sync_queue
-                            |> Enum.reduce(state.global_sync_state, fn item, acc ->
-                              Map.put(acc, item.session_id, :synced)
-                            end)
+    new_global_sync_state =
+      state.sync_queue
+      |> Enum.reduce(state.global_sync_state, fn item, acc ->
+        Map.put(acc, item.session_id, :synced)
+      end)
 
     # Schedule next sync
-    sync_interval = Application.get_env(:prismatic_claude, __MODULE__, [])
-                    |> Keyword.get(:sync_interval, :timer.minutes(5))
+    sync_interval =
+      Application.get_env(:prismatic_claude, __MODULE__, [])
+      |> Keyword.get(:sync_interval, to_timeout(minute: 5))
 
     Process.send_after(self(), :sync_to_global, sync_interval)
 
@@ -451,12 +460,13 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
 
     # PLAT-12079: Edge-specific session processing [priority:low]
     # Deferred: Implement when edge computing infrastructure is deployed
-    {:ok, %{
-      status: :completed,
-      processed_at: :edge,
-      region: state.region,
-      zone: state.zone
-    }}
+    {:ok,
+     %{
+       status: :completed,
+       processed_at: :edge,
+       region: state.region,
+       zone: state.zone
+     }}
   end
 
   @spec perform_global_sync([map()]) :: :ok | {:error, term()}
@@ -472,7 +482,8 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
 
   @spec update_latency_tracker(map(), non_neg_integer()) :: map()
   defp update_latency_tracker(tracker, latency_ms) do
-    samples = [latency_ms | tracker.samples] |> Enum.take(1000)  # Keep last 1000 samples
+    # Keep last 1000 samples
+    samples = [latency_ms | tracker.samples] |> Enum.take(1000)
 
     sorted_samples = Enum.sort(samples)
     count = length(sorted_samples)

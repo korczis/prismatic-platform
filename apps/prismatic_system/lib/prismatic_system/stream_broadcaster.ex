@@ -97,7 +97,7 @@ defmodule PrismaticSystem.StreamBroadcaster do
   """
   @spec get_recent_events(integer()) :: list(map())
   def get_recent_events(limit \\ 50) do
-    GenServer.call(__MODULE__, {:get_recent_events, limit})
+    GenServer.call(__MODULE__, {:get_recent_events, limit}, 15_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule PrismaticSystem.StreamBroadcaster do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -113,7 +113,7 @@ defmodule PrismaticSystem.StreamBroadcaster do
   """
   @spec reset_stats() :: :ok
   def reset_stats do
-    GenServer.call(__MODULE__, :reset_stats)
+    GenServer.call(__MODULE__, :reset_stats, 15_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule PrismaticSystem.StreamBroadcaster do
   """
   @spec update_config(keyword()) :: :ok
   def update_config(opts) do
-    GenServer.call(__MODULE__, {:update_config, opts})
+    GenServer.call(__MODULE__, {:update_config, opts}, 15_000)
   end
 
   # GenServer Callbacks

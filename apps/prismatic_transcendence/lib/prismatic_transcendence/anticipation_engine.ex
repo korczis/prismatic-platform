@@ -124,7 +124,7 @@ defmodule PrismaticTranscendence.AnticipationEngine do
   @doc "Get current engine status and prediction accuracy"
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc "Force comprehensive prediction analysis"
@@ -808,7 +808,7 @@ defmodule PrismaticTranscendence.AnticipationEngine do
   @impl true
   def handle_cast(:background_pattern_analysis, state) do
     # NOTE: Cannot call analyze_historical_patterns() here because it does
-    # GenServer.call(__MODULE__, :analyze_historical_patterns) which deadlocks
+    # GenServer.call(__MODULE__, :analyze_historical_patterns, 15_000) which deadlocks
     # (a GenServer cannot synchronously call itself from a callback).
     # Instead, perform inline analysis or just log and skip.
     try do

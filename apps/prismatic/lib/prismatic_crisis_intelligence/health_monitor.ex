@@ -216,7 +216,7 @@ defmodule PrismaticCrisisIntelligence.HealthMonitor do
   """
   @spec get_health(GenServer.server()) :: {:ok, map()}
   def get_health(server \\ __MODULE__) do
-    GenServer.call(server, :get_health)
+    GenServer.call(server, :get_health, 15_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule PrismaticCrisisIntelligence.HealthMonitor do
   """
   @spec check_component(GenServer.server(), atom()) :: {:ok, component_health()}
   def check_component(server \\ __MODULE__, component_name) do
-    GenServer.call(server, {:check_component, component_name})
+    GenServer.call(server, {:check_component, component_name}, 15_000)
   end
 
   @doc """
@@ -276,7 +276,7 @@ defmodule PrismaticCrisisIntelligence.HealthMonitor do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

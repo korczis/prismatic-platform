@@ -76,7 +76,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec classify(SystemEvent.t()) :: SystemEvent.t()
   def classify(%SystemEvent{} = event) do
-    GenServer.call(__MODULE__, {:classify_event, event})
+    GenServer.call(__MODULE__, {:classify_event, event}, 15_000)
   end
 
   @doc """
@@ -84,7 +84,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec analyze(SystemEvent.t()) :: pattern_match() | nil
   def analyze(%SystemEvent{} = event) do
-    GenServer.call(__MODULE__, {:analyze_event, event})
+    GenServer.call(__MODULE__, {:analyze_event, event}, 15_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec get_recovery_suggestions(String.t()) :: list(String.t())
   def get_recovery_suggestions(event_id) do
-    GenServer.call(__MODULE__, {:get_recovery_suggestions, event_id})
+    GenServer.call(__MODULE__, {:get_recovery_suggestions, event_id}, 15_000)
   end
 
   @doc """
@@ -103,7 +103,8 @@ defmodule PrismaticSystem.CrashIntelligence do
   def add_rule(name, pattern, classification, confidence, suggestions \\ []) do
     GenServer.call(
       __MODULE__,
-      {:add_rule, name, pattern, classification, confidence, suggestions}
+      {:add_rule, name, pattern, classification, confidence, suggestions},
+      15_000
     )
   end
 
@@ -112,7 +113,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec get_rules() :: list(classification_rule())
   def get_rules do
-    GenServer.call(__MODULE__, :get_rules)
+    GenServer.call(__MODULE__, :get_rules, 15_000)
   end
 
   @doc """
@@ -120,7 +121,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec remove_rule(String.t()) :: :ok | {:error, :not_found}
   def remove_rule(rule_id) do
-    GenServer.call(__MODULE__, {:remove_rule, rule_id})
+    GenServer.call(__MODULE__, {:remove_rule, rule_id}, 15_000)
   end
 
   @doc """
@@ -128,7 +129,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -136,7 +137,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec get_trending_patterns(integer()) :: list(map())
   def get_trending_patterns(hours \\ 24) do
-    GenServer.call(__MODULE__, {:get_trending_patterns, hours})
+    GenServer.call(__MODULE__, {:get_trending_patterns, hours}, 15_000)
   end
 
   @doc """
@@ -144,7 +145,7 @@ defmodule PrismaticSystem.CrashIntelligence do
   """
   @spec root_cause_analysis(String.t()) :: map()
   def root_cause_analysis(event_id) do
-    GenServer.call(__MODULE__, {:root_cause_analysis, event_id})
+    GenServer.call(__MODULE__, {:root_cause_analysis, event_id}, 15_000)
   end
 
   # GenServer Callbacks

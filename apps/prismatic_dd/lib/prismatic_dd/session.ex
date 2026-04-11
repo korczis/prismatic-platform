@@ -43,10 +43,10 @@ defmodule PrismaticDd.Session do
 
   use GenServer
 
-  require Logger
-
   alias PrismaticDd.Investigation
   alias PrismaticDd.TargetResolver
+
+  require Logger
 
   @type session_status :: :created | :running | :completed | :failed
 
@@ -95,7 +95,7 @@ defmodule PrismaticDd.Session do
   """
   @spec run(GenServer.server()) :: :ok | {:error, term()}
   def run(server) do
-    GenServer.call(server, :run)
+    GenServer.call(server, :run, 15_000)
   end
 
   @doc """
@@ -103,7 +103,7 @@ defmodule PrismaticDd.Session do
   """
   @spec get_state(GenServer.server()) :: session_state()
   def get_state(server) do
-    GenServer.call(server, :get_state)
+    GenServer.call(server, :get_state, 15_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule PrismaticDd.Session do
   """
   @spec session_id(GenServer.server()) :: String.t()
   def session_id(server) do
-    GenServer.call(server, :session_id)
+    GenServer.call(server, :session_id, 15_000)
   end
 
   @doc """
@@ -150,8 +150,7 @@ defmodule PrismaticDd.Session do
 
     source_progress =
       sources
-      |> Enum.map(fn mod -> {mod, :pending} end)
-      |> Enum.into(%{})
+      |> Map.new(fn mod -> {mod, :pending} end)
 
     state = %{
       id: session_id,
@@ -377,8 +376,7 @@ defmodule PrismaticDd.Session do
     risk_counts =
       findings
       |> Enum.group_by(& &1.risk_level)
-      |> Enum.map(fn {level, items} -> {level, length(items)} end)
-      |> Enum.into(%{})
+      |> Map.new(fn {level, items} -> {level, length(items)} end)
 
     cond do
       Map.get(risk_counts, :critical, 0) > 0 -> :critical
@@ -396,8 +394,7 @@ defmodule PrismaticDd.Session do
     risk_counts =
       findings
       |> Enum.group_by(& &1.risk_level)
-      |> Enum.map(fn {level, items} -> {level, length(items)} end)
-      |> Enum.into(%{})
+      |> Map.new(fn {level, items} -> {level, length(items)} end)
 
     [
       if(critical = Map.get(risk_counts, :critical), do: "- **Critical**: #{critical}\n", else: ""),
@@ -416,8 +413,7 @@ defmodule PrismaticDd.Session do
 
   defp identifiers_text(identifiers) do
     identifiers
-    |> Enum.map(fn {key, value} -> "- **#{key}**: #{value}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {key, value} -> "- **#{key}**: #{value}" end)
   end
 
   @spec maybe_complete(session_state()) :: session_state()

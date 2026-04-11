@@ -70,7 +70,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec enable() :: :ok
   def enable do
-    GenServer.call(__MODULE__, :enable)
+    GenServer.call(__MODULE__, :enable, 15_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec disable() :: :ok
   def disable do
-    GenServer.call(__MODULE__, :disable)
+    GenServer.call(__MODULE__, :disable, 15_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec enabled?() :: boolean()
   def enabled? do
-    GenServer.call(__MODULE__, :enabled?)
+    GenServer.call(__MODULE__, :enabled?, 15_000)
   end
 
   @doc """
@@ -103,7 +103,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec add_mock(String.t(), String.t(), map()) :: :ok
   def add_mock(app, action, config) do
-    GenServer.call(__MODULE__, {:add_mock, app, action, config})
+    GenServer.call(__MODULE__, {:add_mock, app, action, config}, 15_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec remove_mock(String.t(), String.t()) :: :ok
   def remove_mock(app, action) do
-    GenServer.call(__MODULE__, {:remove_mock, app, action})
+    GenServer.call(__MODULE__, {:remove_mock, app, action}, 15_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec clear_mocks() :: :ok
   def clear_mocks do
-    GenServer.call(__MODULE__, :clear_mocks)
+    GenServer.call(__MODULE__, :clear_mocks, 15_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   @spec get_mock_response(String.t(), String.t(), map()) ::
           {:ok, mock_config()} | {:error, :no_mock}
   def get_mock_response(app, action, _params \\ %{}) do
-    GenServer.call(__MODULE__, {:get_mock_response, app, action})
+    GenServer.call(__MODULE__, {:get_mock_response, app, action}, 15_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec start_recording() :: :ok
   def start_recording do
-    GenServer.call(__MODULE__, :start_recording)
+    GenServer.call(__MODULE__, :start_recording, 15_000)
   end
 
   @doc """
@@ -165,7 +165,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec stop_recording() :: :ok
   def stop_recording do
-    GenServer.call(__MODULE__, :stop_recording)
+    GenServer.call(__MODULE__, :stop_recording, 15_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec get_recordings() :: [map()]
   def get_recordings do
-    GenServer.call(__MODULE__, :get_recordings)
+    GenServer.call(__MODULE__, :get_recordings, 15_000)
   end
 
   @doc """
@@ -189,7 +189,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec save_recordings(String.t()) :: :ok | {:error, term()}
   def save_recordings(name) do
-    GenServer.call(__MODULE__, {:save_recordings, name})
+    GenServer.call(__MODULE__, {:save_recordings, name}, 15_000)
   end
 
   @doc """
@@ -197,7 +197,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec load_recordings(String.t()) :: :ok | {:error, term()}
   def load_recordings(name) do
-    GenServer.call(__MODULE__, {:load_recordings, name})
+    GenServer.call(__MODULE__, {:load_recordings, name}, 15_000)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server callbacks

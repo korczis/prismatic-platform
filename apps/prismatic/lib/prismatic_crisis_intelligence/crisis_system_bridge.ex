@@ -160,7 +160,7 @@ defmodule PrismaticCrisisIntelligence.CrisisSystemBridge do
   """
   @spec forward_to_crisis(GenServer.server(), atom(), map()) :: {:ok, String.t()}
   def forward_to_crisis(server \\ __MODULE__, event_type, payload) do
-    GenServer.call(server, {:forward_to_crisis, event_type, payload})
+    GenServer.call(server, {:forward_to_crisis, event_type, payload}, 15_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule PrismaticCrisisIntelligence.CrisisSystemBridge do
   """
   @spec receive_from_crisis(GenServer.server(), atom(), map()) :: {:ok, String.t()}
   def receive_from_crisis(server \\ __MODULE__, event_type, payload) do
-    GenServer.call(server, {:receive_from_crisis, event_type, payload})
+    GenServer.call(server, {:receive_from_crisis, event_type, payload}, 15_000)
   end
 
   @doc """
@@ -222,7 +222,7 @@ defmodule PrismaticCrisisIntelligence.CrisisSystemBridge do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

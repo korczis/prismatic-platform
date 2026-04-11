@@ -126,7 +126,7 @@ defmodule PrismaticApi.Enterprise.RateLimitTiers do
   """
   @spec check_rate_limit(client_id(), tier(), pos_integer()) :: rate_limit_result()
   def check_rate_limit(client_id, tier \\ :free, cost \\ 1) do
-    GenServer.call(__MODULE__, {:check_rate_limit, client_id, tier, cost})
+    GenServer.call(__MODULE__, {:check_rate_limit, client_id, tier, cost}, 15_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule PrismaticApi.Enterprise.RateLimitTiers do
   """
   @spec get_status(client_id(), tier()) :: map()
   def get_status(client_id, tier \\ :free) do
-    GenServer.call(__MODULE__, {:get_status, client_id, tier})
+    GenServer.call(__MODULE__, {:get_status, client_id, tier}, 15_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticApi.Enterprise.RateLimitTiers do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server callbacks

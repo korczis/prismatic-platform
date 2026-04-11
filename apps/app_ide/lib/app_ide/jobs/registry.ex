@@ -48,7 +48,7 @@ defmodule AppIde.Jobs.Registry do
   """
   @spec register_job(String.t(), atom(), String.t(), String.t()) :: {:ok, job_id()}
   def register_job(session_id, type, command, workspace) do
-    GenServer.call(__MODULE__, {:register, session_id, type, command, workspace})
+    GenServer.call(__MODULE__, {:register, session_id, type, command, workspace}, 15_000)
   end
 
   @doc """
@@ -56,7 +56,7 @@ defmodule AppIde.Jobs.Registry do
   """
   @spec update_status(job_id(), job_status(), map()) :: :ok | {:error, :not_found}
   def update_status(job_id, status, attrs \\ %{}) do
-    GenServer.call(__MODULE__, {:update_status, job_id, status, attrs})
+    GenServer.call(__MODULE__, {:update_status, job_id, status, attrs}, 15_000)
   end
 
   @doc """

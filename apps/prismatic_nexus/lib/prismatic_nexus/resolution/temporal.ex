@@ -60,7 +60,7 @@ defmodule PrismaticNexus.Resolution.Temporal do
   @spec record_snapshot(String.t(), map(), String.t(), map()) :: {:ok, snapshot()}
   def record_snapshot(entity_id, entity_state, trigger_source, metadata \\ %{})
       when is_binary(entity_id) and is_map(entity_state) and is_binary(trigger_source) do
-    GenServer.call(__MODULE__, {:record, entity_id, entity_state, trigger_source, metadata})
+    GenServer.call(__MODULE__, {:record, entity_id, entity_state, trigger_source, metadata}, 15_000)
   end
 
   @doc """
@@ -68,7 +68,7 @@ defmodule PrismaticNexus.Resolution.Temporal do
   """
   @spec timeline(String.t()) :: timeline()
   def timeline(entity_id) when is_binary(entity_id) do
-    GenServer.call(__MODULE__, {:timeline, entity_id})
+    GenServer.call(__MODULE__, {:timeline, entity_id}, 15_000)
   end
 
   @doc """
@@ -86,8 +86,7 @@ defmodule PrismaticNexus.Resolution.Temporal do
   Returns snapshots within a time range.
   """
   @spec snapshots_between(String.t(), DateTime.t(), DateTime.t()) :: timeline()
-  def snapshots_between(entity_id, start_time, end_time)
-      when is_binary(entity_id) do
+  def snapshots_between(entity_id, start_time, end_time) when is_binary(entity_id) do
     timeline(entity_id)
     |> Enum.filter(fn snapshot ->
       DateTime.compare(snapshot.timestamp, start_time) in [:gt, :eq] and
@@ -107,7 +106,7 @@ defmodule PrismaticNexus.Resolution.Temporal do
     cutoff = DateTime.add(DateTime.utc_now(), -window_seconds, :second)
 
     timeline(entity_id)
-    |> Enum.filter(fn s -> DateTime.compare(s.timestamp, cutoff) == :gt end)
+    |> Enum.filter(fn s -> DateTime.after?(s.timestamp, cutoff) end)
     |> Enum.flat_map(fn s -> s.changes end)
     |> Enum.group_by(fn change -> change.field end)
     |> Enum.filter(fn {_field, changes} -> length(changes) >= threshold end)
@@ -115,7 +114,9 @@ defmodule PrismaticNexus.Resolution.Temporal do
       %{
         field: field,
         change_count: length(changes),
-        latest_change: Enum.max_by(changes, fn c -> Map.get(c, :timestamp, DateTime.utc_now()) end) |> Map.get(:timestamp, DateTime.utc_now())
+        latest_change:
+          Enum.max_by(changes, fn c -> Map.get(c, :timestamp, DateTime.utc_now()) end)
+          |> Map.get(:timestamp, DateTime.utc_now())
       }
     end)
   end
@@ -125,7 +126,7 @@ defmodule PrismaticNexus.Resolution.Temporal do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """
@@ -133,7 +134,7 @@ defmodule PrismaticNexus.Resolution.Temporal do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 15_000)
   end
 
   # -- GenServer Callbacks --

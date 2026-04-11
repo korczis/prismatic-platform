@@ -58,7 +58,7 @@ defmodule PrismaticBrowser.ArtifactStore do
   """
   @spec store(String.t(), artifact_type(), binary() | map()) :: {:ok, String.t()} | {:error, term()}
   def store(task_id, type, data) when is_binary(task_id) do
-    GenServer.call(__MODULE__, {:store, task_id, type, data})
+    GenServer.call(__MODULE__, {:store, task_id, type, data}, 15_000)
   end
 
   @doc """

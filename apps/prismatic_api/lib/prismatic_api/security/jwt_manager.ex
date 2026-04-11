@@ -86,7 +86,7 @@ defmodule PrismaticApi.Security.JWTManager do
   """
   @spec generate_token(claims(), token_options()) :: {:ok, token()} | {:error, term()}
   def generate_token(claims, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_token, claims, opts})
+    GenServer.call(__MODULE__, {:generate_token, claims, opts}, 15_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule PrismaticApi.Security.JWTManager do
   """
   @spec verify_token(token(), keyword()) :: {:ok, claims()} | {:error, term()}
   def verify_token(token, opts \\ []) do
-    GenServer.call(__MODULE__, {:verify_token, token, opts})
+    GenServer.call(__MODULE__, {:verify_token, token, opts}, 15_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule PrismaticApi.Security.JWTManager do
   """
   @spec refresh_token(token()) :: {:ok, token()} | {:error, term()}
   def refresh_token(token) do
-    GenServer.call(__MODULE__, {:refresh_token, token})
+    GenServer.call(__MODULE__, {:refresh_token, token}, 15_000)
   end
 
   @doc """
@@ -118,7 +118,7 @@ defmodule PrismaticApi.Security.JWTManager do
   """
   @spec revoke_token(token()) :: :ok | {:error, term()}
   def revoke_token(token) do
-    GenServer.call(__MODULE__, {:revoke_token, token})
+    GenServer.call(__MODULE__, {:revoke_token, token}, 15_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule PrismaticApi.Security.JWTManager do
   """
   @spec rotate_key(pos_integer()) :: {:ok, String.t()} | {:error, term()}
   def rotate_key(grace_period_seconds \\ 86400) do
-    GenServer.call(__MODULE__, {:rotate_key, grace_period_seconds})
+    GenServer.call(__MODULE__, {:rotate_key, grace_period_seconds}, 15_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule PrismaticApi.Security.JWTManager do
   """
   @spec current_key_id() :: String.t()
   def current_key_id do
-    GenServer.call(__MODULE__, :current_key_id)
+    GenServer.call(__MODULE__, :current_key_id, 15_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule PrismaticApi.Security.JWTManager do
   """
   @spec jwks() :: map()
   def jwks do
-    GenServer.call(__MODULE__, :jwks)
+    GenServer.call(__MODULE__, :jwks, 15_000)
   end
 
   # Server Callbacks

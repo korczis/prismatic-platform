@@ -23,9 +23,10 @@ defmodule PrismaticSupervisor.AppRegistry do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticSupervisor.Registry.ETS, as: ETSBackend
+
+  require Logger
 
   @type app_entry :: {atom(), map()}
 
@@ -51,7 +52,7 @@ defmodule PrismaticSupervisor.AppRegistry do
   """
   @spec register(atom(), map()) :: :ok | {:error, term()}
   def register(app_name, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:register, app_name, metadata})
+    GenServer.call(__MODULE__, {:register, app_name, metadata}, 15_000)
   end
 
   @doc """
@@ -59,7 +60,7 @@ defmodule PrismaticSupervisor.AppRegistry do
   """
   @spec unregister(atom()) :: :ok
   def unregister(app_name) do
-    GenServer.call(__MODULE__, {:unregister, app_name})
+    GenServer.call(__MODULE__, {:unregister, app_name}, 15_000)
   end
 
   @doc """
@@ -102,7 +103,7 @@ defmodule PrismaticSupervisor.AppRegistry do
   """
   @spec update(atom(), map()) :: :ok | {:error, :not_found}
   def update(app_name, updates) do
-    GenServer.call(__MODULE__, {:update, app_name, updates})
+    GenServer.call(__MODULE__, {:update, app_name, updates}, 15_000)
   end
 
   @doc """
@@ -118,7 +119,7 @@ defmodule PrismaticSupervisor.AppRegistry do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 15_000)
   end
 
   # --- Server Callbacks ---

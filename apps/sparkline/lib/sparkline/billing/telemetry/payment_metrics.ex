@@ -145,7 +145,7 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetrics do
   Gets current metrics snapshot.
   """
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 15_000)
   end
 
   @doc """

@@ -105,7 +105,7 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   """
   @spec status(GenServer.server()) :: {:ok, map()}
   def status(server \\ __MODULE__) do
-    GenServer.call(server, :status)
+    GenServer.call(server, :status, 15_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   """
   @spec update_config(map() | keyword(), GenServer.server()) :: :ok | {:error, term()}
   def update_config(updates, server \\ __MODULE__) do
-    GenServer.call(server, {:update_config, updates})
+    GenServer.call(server, {:update_config, updates}, 15_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   """
   @spec pause(GenServer.server()) :: :ok
   def pause(server \\ __MODULE__) do
-    GenServer.call(server, :pause)
+    GenServer.call(server, :pause, 15_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   """
   @spec resume(GenServer.server()) :: :ok
   def resume(server \\ __MODULE__) do
-    GenServer.call(server, :resume)
+    GenServer.call(server, :resume, 15_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule Prismatic.Memory.Decay.Scheduler do
   """
   @spec metrics(GenServer.server()) :: {:ok, map()}
   def metrics(server \\ __MODULE__) do
-    GenServer.call(server, :metrics)
+    GenServer.call(server, :metrics, 15_000)
   end
 
   ## GenServer Callbacks

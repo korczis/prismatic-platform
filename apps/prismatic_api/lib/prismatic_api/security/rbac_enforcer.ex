@@ -203,7 +203,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   """
   @spec add_role(role(), map()) :: :ok | {:error, term()}
   def add_role(role_name, role_def) do
-    GenServer.call(__MODULE__, {:add_role, role_name, role_def})
+    GenServer.call(__MODULE__, {:add_role, role_name, role_def}, 15_000)
   end
 
   @doc """
@@ -211,7 +211,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   """
   @spec add_permission_to_role(role(), permission()) :: :ok | {:error, term()}
   def add_permission_to_role(role_name, permission) do
-    GenServer.call(__MODULE__, {:add_permission, role_name, permission})
+    GenServer.call(__MODULE__, {:add_permission, role_name, permission}, 15_000)
   end
 
   @doc """
@@ -219,7 +219,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   """
   @spec remove_permission_from_role(role(), permission()) :: :ok | {:error, term()}
   def remove_permission_from_role(role_name, permission) do
-    GenServer.call(__MODULE__, {:remove_permission, role_name, permission})
+    GenServer.call(__MODULE__, {:remove_permission, role_name, permission}, 15_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   @spec add_rule(atom(), (authorization_context(), resource(), action() -> authorization_result())) ::
           :ok
   def add_rule(rule_name, rule_fn) do
-    GenServer.call(__MODULE__, {:add_rule, rule_name, rule_fn})
+    GenServer.call(__MODULE__, {:add_rule, rule_name, rule_fn}, 15_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   """
   @spec endpoint_permissions() :: map()
   def endpoint_permissions do
-    GenServer.call(__MODULE__, :endpoint_permissions)
+    GenServer.call(__MODULE__, :endpoint_permissions, 15_000)
   end
 
   @doc """

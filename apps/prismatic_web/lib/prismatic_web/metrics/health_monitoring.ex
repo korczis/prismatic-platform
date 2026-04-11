@@ -146,7 +146,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec get_meta_metrics() :: {:ok, map()}
   def get_meta_metrics do
-    GenServer.call(__MODULE__, :get_meta_metrics)
+    GenServer.call(__MODULE__, :get_meta_metrics, 15_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec get_component_health(atom()) :: {:ok, component_health()} | {:error, :not_found}
   def get_component_health(component_name) do
-    GenServer.call(__MODULE__, {:get_component_health, component_name})
+    GenServer.call(__MODULE__, {:get_component_health, component_name}, 15_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec configure_alert(atom(), map()) :: :ok | {:error, term()}
   def configure_alert(alert_name, config) do
-    GenServer.call(__MODULE__, {:configure_alert, alert_name, config})
+    GenServer.call(__MODULE__, {:configure_alert, alert_name, config}, 15_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec remove_alert(atom()) :: :ok
   def remove_alert(alert_name) do
-    GenServer.call(__MODULE__, {:remove_alert, alert_name})
+    GenServer.call(__MODULE__, {:remove_alert, alert_name}, 15_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec get_alert_history(keyword()) :: {:ok, list(map())}
   def get_alert_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_alert_history, opts})
+    GenServer.call(__MODULE__, {:get_alert_history, opts}, 15_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec export_for_dashboard() :: {:ok, map()}
   def export_for_dashboard do
-    GenServer.call(__MODULE__, :export_for_dashboard)
+    GenServer.call(__MODULE__, :export_for_dashboard, 15_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Metrics.HealthMonitoring do
   """
   @spec register_health_check(atom(), function()) :: :ok
   def register_health_check(component_name, check_fn) do
-    GenServer.call(__MODULE__, {:register_health_check, component_name, check_fn})
+    GenServer.call(__MODULE__, {:register_health_check, component_name, check_fn}, 15_000)
   end
 
   ## GenServer Implementation

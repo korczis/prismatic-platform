@@ -73,7 +73,7 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
   """
   @spec deprecate(feature_id(), map()) :: :ok | {:error, term()}
   def deprecate(feature_id, opts) do
-    GenServer.call(__MODULE__, {:deprecate, feature_id, opts})
+    GenServer.call(__MODULE__, {:deprecate, feature_id, opts}, 15_000)
   end
 
   @doc """
@@ -173,7 +173,7 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
   """
   @spec update_sunset_date(feature_id(), Date.t()) :: :ok | {:error, term()}
   def update_sunset_date(feature_id, new_date) do
-    GenServer.call(__MODULE__, {:update_sunset_date, feature_id, new_date})
+    GenServer.call(__MODULE__, {:update_sunset_date, feature_id, new_date}, 15_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
   """
   @spec remove_deprecation(feature_id()) :: :ok
   def remove_deprecation(feature_id) do
-    GenServer.call(__MODULE__, {:remove_deprecation, feature_id})
+    GenServer.call(__MODULE__, {:remove_deprecation, feature_id}, 15_000)
   end
 
   @doc """

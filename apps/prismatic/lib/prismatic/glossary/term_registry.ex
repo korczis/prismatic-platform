@@ -56,7 +56,7 @@ defmodule Prismatic.Glossary.TermRegistry do
   @spec register_term(module(), map()) :: :ok | {:error, term()}
   def register_term(module, config) do
     if GenServer.whereis(__MODULE__) do
-      GenServer.call(__MODULE__, {:register_term, module, config})
+      GenServer.call(__MODULE__, {:register_term, module, config}, 15_000)
     else
       :ok
     end
@@ -66,7 +66,7 @@ defmodule Prismatic.Glossary.TermRegistry do
   @spec register_dynamic_term(map()) :: :ok | {:error, term()}
   def register_dynamic_term(config) do
     if GenServer.whereis(__MODULE__) do
-      GenServer.call(__MODULE__, {:register_dynamic_term, config})
+      GenServer.call(__MODULE__, {:register_dynamic_term, config}, 15_000)
     else
       :ok
     end
@@ -85,7 +85,7 @@ defmodule Prismatic.Glossary.TermRegistry do
   @doc "Lists all registered terms with optional category filter."
   @spec list_terms(map()) :: {:ok, [map()]}
   def list_terms(opts \\ %{}) do
-    GenServer.call(__MODULE__, {:list_terms, opts})
+    GenServer.call(__MODULE__, {:list_terms, opts}, 15_000)
   end
 
   @doc "Gets a single term by slug."
@@ -93,25 +93,25 @@ defmodule Prismatic.Glossary.TermRegistry do
   def get_term(nil), do: {:error, :not_found}
 
   def get_term(slug) when is_binary(slug) do
-    GenServer.call(__MODULE__, {:get_term, slug})
+    GenServer.call(__MODULE__, {:get_term, slug}, 15_000)
   end
 
   @doc "Searches terms by query string across title, description, category, and tags."
   @spec search_terms(String.t()) :: {:ok, [{module() | nil, map()}]}
   def search_terms(query) when is_binary(query) do
-    GenServer.call(__MODULE__, {:search_terms, query})
+    GenServer.call(__MODULE__, {:search_terms, query}, 15_000)
   end
 
   @doc "Filters terms with pagination support."
   @spec filter_terms(map(), map()) :: {:ok, map()}
   def filter_terms(filters, pagination_opts \\ %{}) do
-    GenServer.call(__MODULE__, {:filter_terms, filters, pagination_opts})
+    GenServer.call(__MODULE__, {:filter_terms, filters, pagination_opts}, 15_000)
   end
 
   @doc "Returns comprehensive statistics about the registry."
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   @doc "Returns the total count of registered terms."
@@ -127,7 +127,7 @@ defmodule Prismatic.Glossary.TermRegistry do
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
     if GenServer.whereis(__MODULE__) do
-      GenServer.call(__MODULE__, :health_check)
+      GenServer.call(__MODULE__, :health_check, 15_000)
     else
       {:error, :not_started}
     end

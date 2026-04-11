@@ -25,19 +25,21 @@ defmodule PrismaticHealth.CircuitBreaker do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :circuit_breaker_state_bounded,
-    level: :L1,
-    description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
-    verification: :test
-
-  invariant :failure_count_non_negative,
-    level: :L1,
-    description: "Failure count is always non-negative",
-    verification: :test
+  alias PrismaticHealth.Telemetry
 
   require Logger
 
-  alias PrismaticHealth.Telemetry
+  invariant(:circuit_breaker_state_bounded,
+    level: :L1,
+    description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
+    verification: :test
+  )
+
+  invariant(:failure_count_non_negative,
+    level: :L1,
+    description: "Failure count is always non-negative",
+    verification: :test
+  )
 
   @type circuit_state :: :closed | :open | :half_open
   @type circuit_key :: term()
@@ -89,6 +91,7 @@ defmodule PrismaticHealth.CircuitBreaker do
             key: key,
             state: :open
           })
+
           {:error, :circuit_open}
         end
 
@@ -110,7 +113,7 @@ defmodule PrismaticHealth.CircuitBreaker do
   """
   @spec reset(circuit_key()) :: :ok
   def reset(key) do
-    GenServer.call(__MODULE__, {:reset, key})
+    GenServer.call(__MODULE__, {:reset, key}, 15_000)
   end
 
   @doc """
@@ -204,13 +207,13 @@ defmodule PrismaticHealth.CircuitBreaker do
       duration = System.monotonic_time() - start_time
 
       record_success(key, config, duration)
+
       Telemetry.emit([:circuit_breaker, :call, :success], %{
         key: key,
         duration: duration
       })
 
       {:ok, result}
-
     catch
       :exit, {:timeout, _} ->
         duration = System.monotonic_time() - start_time
@@ -228,28 +231,21 @@ defmodule PrismaticHealth.CircuitBreaker do
     now = DateTime.utc_now()
 
     circuit = get_or_create_circuit(key)
-    new_circuit = %{circuit |
-      success_count: circuit.success_count + 1,
-      last_success: now
-    }
+    new_circuit = %{circuit | success_count: circuit.success_count + 1, last_success: now}
 
     # Handle state transitions for successful calls
-    final_circuit = case circuit.state do
-      :half_open ->
-        if new_circuit.success_count >= config.success_threshold do
-          %{new_circuit |
-            state: :closed,
-            failure_count: 0,
-            success_count: 0,
-            state_changed_at: now
-          }
-        else
-          new_circuit
-        end
+    final_circuit =
+      case circuit.state do
+        :half_open ->
+          if new_circuit.success_count >= config.success_threshold do
+            %{new_circuit | state: :closed, failure_count: 0, success_count: 0, state_changed_at: now}
+          else
+            new_circuit
+          end
 
-      _ ->
-        new_circuit
-    end
+        _ ->
+          new_circuit
+      end
 
     :ets.insert(@ets_table, {key, final_circuit})
 
@@ -267,34 +263,24 @@ defmodule PrismaticHealth.CircuitBreaker do
     now = DateTime.utc_now()
 
     circuit = get_or_create_circuit(key)
-    new_circuit = %{circuit |
-      failure_count: circuit.failure_count + 1,
-      last_failure: now
-    }
+    new_circuit = %{circuit | failure_count: circuit.failure_count + 1, last_failure: now}
 
     # Handle state transitions for failed calls
-    final_circuit = case circuit.state do
-      :closed ->
-        if new_circuit.failure_count >= config.failure_threshold do
-          %{new_circuit |
-            state: :open,
-            state_changed_at: now,
-            success_count: 0
-          }
-        else
+    final_circuit =
+      case circuit.state do
+        :closed ->
+          if new_circuit.failure_count >= config.failure_threshold do
+            %{new_circuit | state: :open, state_changed_at: now, success_count: 0}
+          else
+            new_circuit
+          end
+
+        :half_open ->
+          %{new_circuit | state: :open, state_changed_at: now, success_count: 0}
+
+        :open ->
           new_circuit
-        end
-
-      :half_open ->
-        %{new_circuit |
-          state: :open,
-          state_changed_at: now,
-          success_count: 0
-        }
-
-      :open ->
-        new_circuit
-    end
+      end
 
     :ets.insert(@ets_table, {key, final_circuit})
 
@@ -329,6 +315,7 @@ defmodule PrismaticHealth.CircuitBreaker do
           last_success: nil,
           state_changed_at: DateTime.utc_now()
         }
+
         :ets.insert(@ets_table, {key, circuit})
         circuit
     end
@@ -352,11 +339,7 @@ defmodule PrismaticHealth.CircuitBreaker do
   defp transition_to_half_open(key) do
     case :ets.lookup(@ets_table, key) do
       [{^key, circuit}] ->
-        new_circuit = %{circuit |
-          state: :half_open,
-          state_changed_at: DateTime.utc_now(),
-          success_count: 0
-        }
+        new_circuit = %{circuit | state: :half_open, state_changed_at: DateTime.utc_now(), success_count: 0}
         :ets.insert(@ets_table, {key, new_circuit})
 
         Telemetry.emit([:circuit_breaker, :state_change], %{
@@ -389,6 +372,7 @@ defmodule PrismaticHealth.CircuitBreaker do
     Enum.reduce(opts, @default_config, fn
       {key, value}, acc when is_atom(key) ->
         Map.put(acc, key, value)
+
       _, acc ->
         acc
     end)
@@ -400,14 +384,15 @@ defmodule PrismaticHealth.CircuitBreaker do
   end
 
   defp cleanup_old_circuits do
-    cutoff = DateTime.add(DateTime.utc_now(), -3600, :second)  # 1 hour ago
+    # 1 hour ago
+    cutoff = DateTime.add(DateTime.utc_now(), -3600, :second)
 
     circuits_to_remove =
       :ets.tab2list(@ets_table)
       |> Enum.filter(fn {_key, circuit} ->
         case circuit.state_changed_at do
           nil -> false
-          timestamp -> DateTime.compare(timestamp, cutoff) == :lt
+          timestamp -> DateTime.before?(timestamp, cutoff)
         end
       end)
       |> Enum.map(fn {key, _circuit} -> key end)

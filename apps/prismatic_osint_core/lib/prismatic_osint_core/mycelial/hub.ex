@@ -159,7 +159,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
   """
   @spec register_domain(domain_id(), map()) :: :ok | {:error, term()}
   def register_domain(domain_id, config) when is_atom(domain_id) and is_map(config) do
-    GenServer.call(__MODULE__, {:register_domain, domain_id, config})
+    GenServer.call(__MODULE__, {:register_domain, domain_id, config}, 15_000)
   end
 
   @doc """
@@ -302,7 +302,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
   """
   @spec learn_pattern(domain_id(), map()) :: :ok | {:error, term()}
   def learn_pattern(domain_id, pattern) when is_atom(domain_id) and is_map(pattern) do
-    GenServer.call(__MODULE__, {:learn_pattern, domain_id, pattern})
+    GenServer.call(__MODULE__, {:learn_pattern, domain_id, pattern}, 15_000)
   end
 
   @doc """
@@ -319,7 +319,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
   """
   @spec get_learned_patterns(domain_id() | :all) :: {:ok, [map()]}
   def get_learned_patterns(domain_id) when is_atom(domain_id) do
-    GenServer.call(__MODULE__, {:get_learned_patterns, domain_id})
+    GenServer.call(__MODULE__, {:get_learned_patterns, domain_id}, 15_000)
   end
 
   @doc """

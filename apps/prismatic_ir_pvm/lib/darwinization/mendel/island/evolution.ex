@@ -66,6 +66,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
   """
 
   use GenServer
+
   require Logger
 
   # Reserved for future integration
@@ -98,23 +99,23 @@ defmodule Darwinization.Mendel.Island.Evolution do
   ]
 
   @type island :: %{
-    id: non_neg_integer(),
-    population: list(),
-    best_genome: map() | nil,
-    generation: non_neg_integer(),
-    specialization: atom() | nil,
-    diversity: float(),
-    avg_fitness: float()
-  }
+          id: non_neg_integer(),
+          population: list(),
+          best_genome: map() | nil,
+          generation: non_neg_integer(),
+          specialization: atom() | nil,
+          diversity: float(),
+          avg_fitness: float()
+        }
 
   @type evolution_result :: %{
-    islands: [island()],
-    global_best: map() | nil,
-    generations_run: non_neg_integer(),
-    migrations_performed: non_neg_integer(),
-    convergence_achieved: boolean(),
-    final_diversity: float()
-  }
+          islands: [island()],
+          global_best: map() | nil,
+          generations_run: non_neg_integer(),
+          migrations_performed: non_neg_integer(),
+          convergence_achieved: boolean(),
+          final_diversity: float()
+        }
 
   # ============================================================================
   # Client API
@@ -192,7 +193,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
   """
   @spec get_global_best() :: {:ok, map() | nil}
   def get_global_best do
-    GenServer.call(__MODULE__, :get_global_best)
+    GenServer.call(__MODULE__, :get_global_best, 15_000)
   end
 
   @doc """
@@ -200,7 +201,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
   """
   @spec get_islands() :: {:ok, [island()]}
   def get_islands do
-    GenServer.call(__MODULE__, :get_islands)
+    GenServer.call(__MODULE__, :get_islands, 15_000)
   end
 
   @doc """
@@ -208,7 +209,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -221,7 +222,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
   """
   @spec set_specialization(non_neg_integer(), atom()) :: :ok | {:error, term()}
   def set_specialization(island_id, specialization) do
-    GenServer.call(__MODULE__, {:set_specialization, island_id, specialization})
+    GenServer.call(__MODULE__, {:set_specialization, island_id, specialization}, 15_000)
   end
 
   # ============================================================================
@@ -265,7 +266,10 @@ defmodule Darwinization.Mendel.Island.Evolution do
     }
 
     Logger.info("[IslandEvolution] Initialized: #{engine_id}")
-    Logger.info("[IslandEvolution] #{config.num_islands} islands, #{config.population_per_island} per island, #{config.topology} topology")
+
+    Logger.info(
+      "[IslandEvolution] #{config.num_islands} islands, #{config.population_per_island} per island, #{config.topology} topology"
+    )
 
     {:ok, state}
   end
@@ -332,15 +336,17 @@ defmodule Darwinization.Mendel.Island.Evolution do
     stats = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.diff(
+          state.started_at,
+          :second
+        ),
       config: state.config,
       num_islands: map_size(state.islands),
       topology: state.config.topology,
-      global_best_fitness: if(state.global_best, do: state.global_best.fitness, else: nil),
+      global_best_fitness: if(state.global_best, do: state.global_best.fitness),
       metrics: state.metrics,
       generation_history_length: length(state.generation_history)
     }
@@ -370,7 +376,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
   defp initialize_islands(config) do
     0..(config.num_islands - 1)
-    |> Enum.map(fn id ->
+    |> Map.new(fn id ->
       island = %{
         id: id,
         population: [],
@@ -383,7 +389,6 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
       {id, island}
     end)
-    |> Map.new()
   end
 
   defp build_topology(topology, num_islands) do
@@ -391,14 +396,14 @@ defmodule Darwinization.Mendel.Island.Evolution do
       :ring ->
         # Each island connects to its neighbors
         0..(num_islands - 1)
-        |> Enum.map(fn i ->
+        |> Map.new(fn i ->
           neighbors = [
             rem(i - 1 + num_islands, num_islands),
             rem(i + 1, num_islands)
           ]
+
           {i, neighbors}
         end)
-        |> Map.new()
 
       :star ->
         # Island 0 is the hub, all others connect to it
@@ -413,27 +418,27 @@ defmodule Darwinization.Mendel.Island.Evolution do
       :fully_connected ->
         # Every island connects to every other
         0..(num_islands - 1)
-        |> Enum.map(fn i ->
+        |> Map.new(fn i ->
           neighbors = Enum.reject(0..(num_islands - 1), &(&1 == i))
           {i, neighbors}
         end)
-        |> Map.new()
 
       :random ->
         # Random connections with minimum connectivity
         0..(num_islands - 1)
-        |> Enum.map(fn i ->
+        |> Map.new(fn i ->
           possible = Enum.reject(0..(num_islands - 1), &(&1 == i))
           num_connections = max(1, :rand.uniform(length(possible)))
           neighbors = Enum.take_random(possible, num_connections)
           {i, neighbors}
         end)
-        |> Map.new()
     end
   end
 
   defp do_evolve_all(task_type, generations, migration_interval, state) do
-    Logger.info("[IslandEvolution] Starting evolution: #{generations} generations, migration every #{migration_interval}")
+    Logger.info(
+      "[IslandEvolution] Starting evolution: #{generations} generations, migration every #{migration_interval}"
+    )
 
     # Initialize populations if empty
     state_with_populations = ensure_populations_initialized(state, task_type)
@@ -500,20 +505,19 @@ defmodule Darwinization.Mendel.Island.Evolution do
       Enum.map(state.islands, fn {id, island} ->
         if island.population == [] do
           # Initialize population for this island
-          population = generate_initial_population(
-            task_type,
-            state.config.population_per_island,
-            island.specialization
-          )
+          population =
+            generate_initial_population(
+              task_type,
+              state.config.population_per_island,
+              island.specialization
+            )
 
           best = Enum.max_by(population, & &1.fitness, fn -> nil end)
-          avg_fitness = if population == [], do: 0.0, else: Enum.sum(Enum.map(population, & &1.fitness)) / length(population)
 
-          {id, %{island |
-            population: population,
-            best_genome: best,
-            avg_fitness: avg_fitness
-          }}
+          avg_fitness =
+            if population == [], do: 0.0, else: Enum.sum(Enum.map(population, & &1.fitness)) / length(population)
+
+          {id, %{island | population: population, best_genome: best, avg_fitness: avg_fitness}}
         else
           {id, island}
         end
@@ -683,12 +687,13 @@ defmodule Darwinization.Mendel.Island.Evolution do
     avg = Enum.sum(Enum.map(new_population, & &1.fitness)) / max(1, length(new_population))
     diversity = calculate_diversity(new_population)
 
-    %{island |
-      population: new_population,
-      best_genome: best,
-      generation: island.generation + 1,
-      avg_fitness: avg,
-      diversity: diversity
+    %{
+      island
+      | population: new_population,
+        best_genome: best,
+        generation: island.generation + 1,
+        avg_fitness: avg,
+        diversity: diversity
     }
   end
 
@@ -720,16 +725,18 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
   defp uniform_crossover(parent1, parent2) do
     # Simple uniform crossover on metadata/parameters
-    child1 = %{parent1 |
-      lineage_id: generate_lineage_id(),
-      parents: [parent1.lineage_id, parent2.lineage_id],
-      fitness: 0.0
+    child1 = %{
+      parent1
+      | lineage_id: generate_lineage_id(),
+        parents: [parent1.lineage_id, parent2.lineage_id],
+        fitness: 0.0
     }
 
-    child2 = %{parent2 |
-      lineage_id: generate_lineage_id(),
-      parents: [parent1.lineage_id, parent2.lineage_id],
-      fitness: 0.0
+    child2 = %{
+      parent2
+      | lineage_id: generate_lineage_id(),
+        parents: [parent1.lineage_id, parent2.lineage_id],
+        fitness: 0.0
     }
 
     [child1, child2]
@@ -747,9 +754,11 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
   defp mutate_genome(genome) do
     # Simple mutation - perturb fitness to simulate change
-    %{genome |
-      mutations: [%{type: :parameter_tweak, timestamp: DateTime.utc_now()} | genome.mutations],
-      fitness: 0.0  # Re-evaluate after mutation
+    %{
+      genome
+      | mutations: [%{type: :parameter_tweak, timestamp: DateTime.utc_now()} | genome.mutations],
+        # Re-evaluate after mutation
+        fitness: 0.0
     }
   end
 
@@ -765,7 +774,7 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
   defp calculate_variance(values) do
     mean = Enum.sum(values) / length(values)
-    variance = Enum.sum(Enum.map(values, &(:math.pow(&1 - mean, 2)))) / length(values)
+    variance = Enum.sum(Enum.map(values, &:math.pow(&1 - mean, 2))) / length(values)
     :math.sqrt(variance)
   end
 
@@ -778,11 +787,13 @@ defmodule Darwinization.Mendel.Island.Evolution do
         # Ensure population initialized
         island =
           if island.population == [] do
-            population = generate_initial_population(
-              task_type,
-              state.config.population_per_island,
-              island.specialization
-            )
+            population =
+              generate_initial_population(
+                task_type,
+                state.config.population_per_island,
+                island.specialization
+              )
+
             %{island | population: population}
           else
             island
@@ -878,7 +889,9 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
     new_global_best =
       case all_bests do
-        [] -> state.global_best
+        [] ->
+          state.global_best
+
         bests ->
           current_best = Enum.max_by(bests, & &1.fitness)
 

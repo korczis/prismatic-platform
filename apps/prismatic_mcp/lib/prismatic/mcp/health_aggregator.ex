@@ -35,7 +35,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   """
   @spec get_health_overview() :: map()
   def get_health_overview do
-    GenServer.call(__MODULE__, :get_health_overview)
+    GenServer.call(__MODULE__, :get_health_overview, 15_000)
   end
 
   @doc """
@@ -43,7 +43,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   """
   @spec check_server_health(term()) :: {:ok, map()} | {:error, term()}
   def check_server_health(server_name) do
-    GenServer.call(__MODULE__, {:check_server_health, server_name})
+    GenServer.call(__MODULE__, {:check_server_health, server_name}, 15_000)
   end
 
   @doc """
@@ -51,7 +51,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   """
   @spec force_health_check() :: map()
   def force_health_check do
-    GenServer.call(__MODULE__, :force_health_check)
+    GenServer.call(__MODULE__, :force_health_check, 15_000)
   end
 
   @doc """
@@ -59,7 +59,7 @@ defmodule Prismatic.MCP.HealthAggregator do
   """
   @spec get_health_status() :: map()
   def get_health_status do
-    GenServer.call(__MODULE__, :get_health_status)
+    GenServer.call(__MODULE__, :get_health_status, 15_000)
   end
 
   # GenServer Callbacks

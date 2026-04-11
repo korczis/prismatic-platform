@@ -136,7 +136,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
   """
   @spec allow_request?(model()) :: allow_result()
   def allow_request?(model) do
-    GenServer.call(__MODULE__, {:allow_request, model})
+    GenServer.call(__MODULE__, {:allow_request, model}, 15_000)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
   """
   @spec get_circuit(model()) :: {:ok, circuit()} | {:error, :not_found}
   def get_circuit(model) do
-    GenServer.call(__MODULE__, {:get_circuit, model})
+    GenServer.call(__MODULE__, {:get_circuit, model}, 15_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
   """
   @spec get_all_circuits() :: %{model() => circuit()}
   def get_all_circuits do
-    GenServer.call(__MODULE__, :get_all_circuits)
+    GenServer.call(__MODULE__, :get_all_circuits, 15_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
   """
   @spec reset_circuit(model()) :: :ok
   def reset_circuit(model) do
-    GenServer.call(__MODULE__, {:reset_circuit, model})
+    GenServer.call(__MODULE__, {:reset_circuit, model}, 15_000)
   end
 
   @doc """
@@ -260,7 +260,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
   """
   @spec get_fallback(model()) :: {:ok, model()} | {:error, :no_fallback}
   def get_fallback(failed_model) do
-    GenServer.call(__MODULE__, {:get_fallback, failed_model})
+    GenServer.call(__MODULE__, {:get_fallback, failed_model}, 15_000)
   end
 
   @doc """
@@ -276,7 +276,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
   """
   @spec health_summary() :: map()
   def health_summary do
-    GenServer.call(__MODULE__, :health_summary)
+    GenServer.call(__MODULE__, :health_summary, 15_000)
   end
 
   # ============================================================================

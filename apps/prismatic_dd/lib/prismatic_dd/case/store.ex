@@ -71,7 +71,7 @@ defmodule PrismaticDd.Case.Store do
   """
   @spec save(Case.t()) :: {:ok, Case.t()} | {:error, term()}
   def save(%Case{} = case_data) do
-    GenServer.call(__MODULE__, {:save, case_data})
+    GenServer.call(__MODULE__, {:save, case_data}, 15_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule PrismaticDd.Case.Store do
   """
   @spec delete(String.t()) :: :ok | {:error, :not_found}
   def delete(id) do
-    GenServer.call(__MODULE__, {:delete, id})
+    GenServer.call(__MODULE__, {:delete, id}, 15_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticDd.Case.Store do
   """
   @spec put_readme(String.t(), String.t()) :: :ok | {:error, term()}
   def put_readme(case_id, content) do
-    GenServer.call(__MODULE__, {:put_readme, case_id, content})
+    GenServer.call(__MODULE__, {:put_readme, case_id, content}, 15_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule PrismaticDd.Case.Store do
   """
   @spec put_agents_md(String.t(), String.t()) :: :ok | {:error, term()}
   def put_agents_md(case_id, content) do
-    GenServer.call(__MODULE__, {:put_agents_md, case_id, content})
+    GenServer.call(__MODULE__, {:put_agents_md, case_id, content}, 15_000)
   end
 
   @doc """
@@ -143,15 +143,15 @@ defmodule PrismaticDd.Case.Store do
   """
   @spec put_claude_md(String.t(), String.t()) :: :ok | {:error, term()}
   def put_claude_md(case_id, content) do
-    GenServer.call(__MODULE__, {:put_claude_md, case_id, content})
+    GenServer.call(__MODULE__, {:put_claude_md, case_id, content}, 15_000)
   end
 
   @doc """
   Reloads all cases from disk into ETS table.
   """
   @spec reload() :: :ok
-  def reload() do
-    GenServer.call(__MODULE__, :reload)
+  def reload do
+    GenServer.call(__MODULE__, :reload, 15_000)
   end
 
   # Server callbacks
@@ -260,10 +260,9 @@ defmodule PrismaticDd.Case.Store do
     path = case_json_path(case_data.id)
 
     with :ok <- File.mkdir_p(dir),
-         json <- Jason.encode!(Case.to_map(case_data), pretty: true),
-         :ok <- File.write(path, json),
-         :ok <- ensure_default_files(case_data) do
-      :ok
+         json = Jason.encode!(Case.to_map(case_data), pretty: true),
+         :ok <- File.write(path, json) do
+      ensure_default_files(case_data)
     end
   end
 
@@ -273,7 +272,7 @@ defmodule PrismaticDd.Case.Store do
     # Create README.md if it doesn't exist
     readme_path = Path.join(dir, "README.md")
 
-    unless File.exists?(readme_path) do
+    if !File.exists?(readme_path) do
       readme_content = """
       # #{case_data.name}
 
@@ -299,7 +298,7 @@ defmodule PrismaticDd.Case.Store do
     # Create AGENTS.md if it doesn't exist
     agents_path = Path.join(dir, "AGENTS.md")
 
-    unless File.exists?(agents_path) do
+    if !File.exists?(agents_path) do
       agents_content = """
       # Agent Notes - #{case_data.name}
 
@@ -320,7 +319,7 @@ defmodule PrismaticDd.Case.Store do
     # Create CLAUDE.md if it doesn't exist
     claude_path = Path.join(dir, "CLAUDE.md")
 
-    unless File.exists?(claude_path) do
+    if !File.exists?(claude_path) do
       claude_content = """
       # Case Context - #{case_data.name}
 
@@ -362,9 +361,8 @@ defmodule PrismaticDd.Case.Store do
     dir = case_dir(case_id)
     path = Path.join(dir, filename)
 
-    with :ok <- File.mkdir_p(dir),
-         :ok <- File.write(path, content) do
-      :ok
+    with :ok <- File.mkdir_p(dir) do
+      File.write(path, content)
     end
   end
 
@@ -403,6 +401,7 @@ defmodule PrismaticDd.Case.Store do
 
       sql_cases ->
         Logger.info("[CaseStore] Loaded #{length(sql_cases)} cases from PostgreSQL")
+
         Enum.each(sql_cases, fn case_data ->
           :ets.insert(@ets_table, {case_data.id, case_data})
         end)

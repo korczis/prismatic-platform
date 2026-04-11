@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   """
   @spec list(String.t(), keyword()) :: {:ok, list(map())}
   def list(investigation_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list, investigation_id, opts})
+    GenServer.call(__MODULE__, {:list, investigation_id, opts}, 15_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   """
   @spec get(String.t(), String.t()) :: {:ok, map()} | {:error, :not_found}
   def get(investigation_id, execution_id) do
-    GenServer.call(__MODULE__, {:get, investigation_id, execution_id})
+    GenServer.call(__MODULE__, {:get, investigation_id, execution_id}, 15_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   """
   @spec stats(String.t()) :: {:ok, map()}
   def stats(investigation_id) do
-    GenServer.call(__MODULE__, {:stats, investigation_id})
+    GenServer.call(__MODULE__, {:stats, investigation_id}, 15_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   """
   @spec list_workflows(String.t(), keyword()) :: {:ok, list(map())}
   def list_workflows(investigation_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_workflows, investigation_id, opts})
+    GenServer.call(__MODULE__, {:list_workflows, investigation_id, opts}, 15_000)
   end
 
   @doc """

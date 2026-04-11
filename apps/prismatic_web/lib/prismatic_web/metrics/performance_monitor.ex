@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   """
   @spec get_dashboard_data() :: map()
   def get_dashboard_data do
-    GenServer.call(__MODULE__, :get_dashboard_data)
+    GenServer.call(__MODULE__, :get_dashboard_data, 15_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   """
   @spec check_health() :: {:ok, []} | {:warning, [String.t()]} | {:critical, [String.t()]}
   def check_health do
-    GenServer.call(__MODULE__, :check_health)
+    GenServer.call(__MODULE__, :check_health, 15_000)
   end
 
   @doc """
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   """
   @spec get_latency_histogram(atom()) :: map()
   def get_latency_histogram(operation) do
-    GenServer.call(__MODULE__, {:get_latency_histogram, operation})
+    GenServer.call(__MODULE__, {:get_latency_histogram, operation}, 15_000)
   end
 
   @doc """
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Metrics.PerformanceMonitor do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 15_000)
   end
 
   # ============================================================================

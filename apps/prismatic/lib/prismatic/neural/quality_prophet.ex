@@ -226,7 +226,7 @@ defmodule Prismatic.Neural.QualityProphet do
   """
   @spec get_trends(atom()) :: {:ok, map()} | {:error, term()}
   def get_trends(timeframe \\ :day) do
-    GenServer.call(__MODULE__, {:get_trends, timeframe})
+    GenServer.call(__MODULE__, {:get_trends, timeframe}, 15_000)
   end
 
   @doc """

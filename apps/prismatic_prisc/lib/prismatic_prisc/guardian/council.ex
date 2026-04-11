@@ -97,7 +97,7 @@ defmodule PrismaticPrisc.Guardian.Council do
   @spec request_pause(guardian_id(), String.t()) :: {:ok, :paused} | {:error, term()}
   def request_pause(guardian_id, reason) do
     if valid_guardian?(guardian_id) do
-      GenServer.call(__MODULE__, {:request_pause, guardian_id, reason})
+      GenServer.call(__MODULE__, {:request_pause, guardian_id, reason}, 15_000)
     else
       {:error, :invalid_guardian}
     end
@@ -114,7 +114,7 @@ defmodule PrismaticPrisc.Guardian.Council do
   @spec clear_pause(guardian_id()) :: {:ok, :cleared} | {:error, term()}
   def clear_pause(guardian_id) do
     if valid_guardian?(guardian_id) do
-      GenServer.call(__MODULE__, {:clear_pause, guardian_id})
+      GenServer.call(__MODULE__, {:clear_pause, guardian_id}, 15_000)
     else
       {:error, :invalid_guardian}
     end
@@ -142,7 +142,7 @@ defmodule PrismaticPrisc.Guardian.Council do
         {:error, :invalid_vote_type}
 
       true ->
-        GenServer.call(__MODULE__, {:vote, guardian_id, vote_type, reason})
+        GenServer.call(__MODULE__, {:vote, guardian_id, vote_type, reason}, 15_000)
     end
   end
 
@@ -151,7 +151,7 @@ defmodule PrismaticPrisc.Guardian.Council do
   """
   @spec get_pause_status() :: {:paused, map()} | :not_paused
   def get_pause_status do
-    GenServer.call(__MODULE__, :get_pause_status)
+    GenServer.call(__MODULE__, :get_pause_status, 15_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticPrisc.Guardian.Council do
   """
   @spec get_pending_votes(vote_type()) :: list(guardian_id())
   def get_pending_votes(vote_type) do
-    GenServer.call(__MODULE__, {:get_pending_votes, vote_type})
+    GenServer.call(__MODULE__, {:get_pending_votes, vote_type}, 15_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule PrismaticPrisc.Guardian.Council do
   """
   @spec get_vote_history() :: list(map())
   def get_vote_history do
-    GenServer.call(__MODULE__, :get_vote_history)
+    GenServer.call(__MODULE__, :get_vote_history, 15_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule PrismaticPrisc.Guardian.Council do
   """
   @spec get_last_activity() :: map()
   def get_last_activity do
-    GenServer.call(__MODULE__, :get_last_activity)
+    GenServer.call(__MODULE__, :get_last_activity, 15_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule PrismaticPrisc.Guardian.Council do
   """
   @spec quorum_met?(vote_type()) :: boolean()
   def quorum_met?(vote_type) do
-    GenServer.call(__MODULE__, {:quorum_met?, vote_type})
+    GenServer.call(__MODULE__, {:quorum_met?, vote_type}, 15_000)
   end
 
   @doc """

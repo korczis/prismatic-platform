@@ -37,9 +37,10 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticLogicProlog.KnowledgeBase
+
+  require Logger
 
   @type t :: pid()
   @type eigenvalue :: %{real: float(), imaginary: float()}
@@ -157,7 +158,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
   @spec classify_bifurcation(t(), [eigenvalue()]) :: classification_result()
   def classify_bifurcation(engine, eigenvalues) do
-    GenServer.call(engine, {:classify_bifurcation, eigenvalues})
+    GenServer.call(engine, {:classify_bifurcation, eigenvalues}, 15_000)
   end
 
   @doc """
@@ -184,7 +185,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
   @spec should_veto?(t(), map()) :: {:ok, boolean()} | {:error, term()}
   def should_veto?(engine, context) do
-    GenServer.call(engine, {:should_veto?, context})
+    GenServer.call(engine, {:should_veto?, context}, 15_000)
   end
 
   @doc """
@@ -211,7 +212,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
   @spec halt_optimal?(t(), map()) :: {:ok, boolean()} | {:error, term()}
   def halt_optimal?(engine, decision_state) do
-    GenServer.call(engine, {:check_halt_optimality, decision_state})
+    GenServer.call(engine, {:check_halt_optimality, decision_state}, 15_000)
   end
 
   @doc """
@@ -238,7 +239,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
   @spec validate_trinity_gate(t(), map()) :: {:ok, boolean()} | {:error, term()}
   def validate_trinity_gate(engine, context) do
-    GenServer.call(engine, {:validate_trinity_gate, context})
+    GenServer.call(engine, {:validate_trinity_gate, context}, 15_000)
   end
 
   @doc """
@@ -275,7 +276,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
   @spec check_axioms(t(), map()) :: {:ok, map()} | {:error, term()}
   def check_axioms(engine, detection) do
-    GenServer.call(engine, {:check_axioms, detection})
+    GenServer.call(engine, {:check_axioms, detection}, 15_000)
   end
 
   @doc """
@@ -289,7 +290,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
   @spec query(t(), term()) :: {:ok, [map()]} | {:error, term()}
   def query(engine, goal) do
-    GenServer.call(engine, {:query, goal})
+    GenServer.call(engine, {:query, goal}, 15_000)
   end
 
   @doc """
@@ -297,7 +298,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   """
   @spec stats(t()) :: {:ok, map()}
   def stats(engine) do
-    GenServer.call(engine, :stats)
+    GenServer.call(engine, :stats, 15_000)
   end
 
   # ---------------------------------------------------------------------------
@@ -753,11 +754,12 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
     Enum.each(eigenvalues, fn ev ->
       KnowledgeBase.assert_fact(
         kb,
-        {:compound, :eigenvalue, [
-          {:atom, eigenvalue_id},
-          {:atom, ev.real},
-          {:atom, ev.imaginary}
-        ]}
+        {:compound, :eigenvalue,
+         [
+           {:atom, eigenvalue_id},
+           {:atom, ev.real},
+           {:atom, ev.imaginary}
+         ]}
       )
     end)
 
@@ -791,11 +793,12 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
 
     case PrismaticLogicProlog.find_all(kb, goal) do
       solutions when is_list(solutions) ->
-        types = solutions
-        |> Enum.map(fn sol -> Map.get(sol, "Type") end)
-        |> Enum.map(&extract_atom/1)
-        |> Enum.reject(&is_nil/1)
-        |> Enum.uniq()
+        types =
+          solutions
+          |> Enum.map(fn sol -> Map.get(sol, "Type") end)
+          |> Enum.map(&extract_atom/1)
+          |> Enum.reject(&is_nil/1)
+          |> Enum.uniq()
 
         {:ok, types}
 
@@ -895,9 +898,10 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
     )
 
     # Check timestamps
-    all_have_ts = Enum.all?(signals, fn s ->
-      Map.has_key?(s, :timestamp) or Map.has_key?(s, :created_at)
-    end)
+    all_have_ts =
+      Enum.all?(signals, fn s ->
+        Map.has_key?(s, :timestamp) or Map.has_key?(s, :created_at)
+      end)
 
     if all_have_ts do
       KnowledgeBase.assert_fact(
@@ -907,9 +911,10 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
     end
 
     # Check provenance
-    all_have_prov = Enum.all?(signals, fn s ->
-      Map.has_key?(s, :source) or Map.has_key?(s, :provenance) or Map.has_key?(s, :origin)
-    end)
+    all_have_prov =
+      Enum.all?(signals, fn s ->
+        Map.has_key?(s, :source) or Map.has_key?(s, :provenance) or Map.has_key?(s, :origin)
+      end)
 
     if all_have_prov do
       KnowledgeBase.assert_fact(
@@ -919,7 +924,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
     end
 
     # Check unknown allowed
-    unless Map.get(detection, :force_conclusion, false) do
+    if !Map.get(detection, :force_conclusion, false) do
       KnowledgeBase.assert_fact(
         kb,
         {:compound, :allows_unknown, [{:atom, detection_id}]}
@@ -934,11 +939,12 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
     # Get individual axiom status
     axiom_status = check_individual_axioms(kb, detection_id)
 
-    {:ok, %{
-      compliant: compliant,
-      axioms: axiom_status,
-      detection_id: detection_id
-    }}
+    {:ok,
+     %{
+       compliant: compliant,
+       axioms: axiom_status,
+       detection_id: detection_id
+     }}
   rescue
     error -> {:error, {:axiom_check_failed, error}}
   end
@@ -965,9 +971,10 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
   defp has_conjugate_imaginary_pair?(eigenvalues) do
     epsilon = 1.0e-10
 
-    imaginary_evs = Enum.filter(eigenvalues, fn ev ->
-      abs(ev.real) < epsilon and abs(ev.imaginary) > epsilon
-    end)
+    imaginary_evs =
+      Enum.filter(eigenvalues, fn ev ->
+        abs(ev.real) < epsilon and abs(ev.imaginary) > epsilon
+      end)
 
     case imaginary_evs do
       [e1, e2] -> abs(e1.imaginary + e2.imaginary) < epsilon

@@ -264,7 +264,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
       {:critical_threat, %{threat_type: :identity_undermining, ...}}
   """
   def assess_operation(operation) when is_map(operation) do
-    GenServer.call(__MODULE__, {:assess_operation, operation})
+    GenServer.call(__MODULE__, {:assess_operation, operation}, 15_000)
   end
 
   @doc """
@@ -309,21 +309,21 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
   Monitors cognitive load for a specific target or session.
   """
   def monitor_cognitive_load(target_id, operation) do
-    GenServer.call(__MODULE__, {:monitor_cognitive_load, target_id, operation})
+    GenServer.call(__MODULE__, {:monitor_cognitive_load, target_id, operation}, 15_000)
   end
 
   @doc """
   Checks reality anchors for stability.
   """
   def check_reality_anchors(context) do
-    GenServer.call(__MODULE__, {:check_reality_anchors, context})
+    GenServer.call(__MODULE__, {:check_reality_anchors, context}, 15_000)
   end
 
   @doc """
   Initiates recovery protocols for epistemological damage.
   """
   def initiate_recovery(target_id, damage_assessment) do
-    GenServer.call(__MODULE__, {:initiate_recovery, target_id, damage_assessment})
+    GenServer.call(__MODULE__, {:initiate_recovery, target_id, damage_assessment}, 15_000)
   end
 
   @doc """
@@ -338,14 +338,14 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
   Gets reality anchors with their current strength.
   """
   def get_reality_anchors do
-    GenServer.call(__MODULE__, :get_reality_anchors)
+    GenServer.call(__MODULE__, :get_reality_anchors, 15_000)
   end
 
   @doc """
   Generates a recovery protocol for belief system damage.
   """
   def generate_recovery_protocol(damage_assessment) when is_map(damage_assessment) do
-    GenServer.call(__MODULE__, {:generate_recovery_protocol, damage_assessment})
+    GenServer.call(__MODULE__, {:generate_recovery_protocol, damage_assessment}, 15_000)
   end
 
   @doc """
@@ -369,7 +369,7 @@ defmodule Prismatic.Safety.EpistemologicalGuardrails do
   Gets current protection statistics.
   """
   def get_protection_stats do
-    GenServer.call(__MODULE__, :get_protection_stats)
+    GenServer.call(__MODULE__, :get_protection_stats, 15_000)
   end
 
   @doc """

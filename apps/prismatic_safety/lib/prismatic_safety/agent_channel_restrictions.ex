@@ -368,7 +368,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
           | {:blocked, atom() | {atom(), term()}}
           | {:requires_approval, binary()}
   def authorize_channel(channel_request) when is_map(channel_request) do
-    GenServer.call(__MODULE__, {:authorize_channel, channel_request})
+    GenServer.call(__MODULE__, {:authorize_channel, channel_request}, 15_000)
   end
 
   @doc """
@@ -402,7 +402,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
           | {:rejected, atom() | {atom(), term()}}
           | {:queued, binary()}
   def send_message(message) when is_map(message) do
-    GenServer.call(__MODULE__, {:send_message, message})
+    GenServer.call(__MODULE__, {:send_message, message}, 15_000)
   end
 
   @doc """
@@ -420,7 +420,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec revoke_channel(binary(), atom()) :: :ok | {:error, atom()}
   def revoke_channel(token_id, reason \\ :manual_revocation) do
-    GenServer.call(__MODULE__, {:revoke_channel, token_id, reason})
+    GenServer.call(__MODULE__, {:revoke_channel, token_id, reason}, 15_000)
   end
 
   @doc """
@@ -439,7 +439,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec block_agent(binary(), atom(), pos_integer() | nil) :: :ok | {:error, atom()}
   def block_agent(agent_id, reason, duration_minutes \\ nil) do
-    GenServer.call(__MODULE__, {:block_agent, agent_id, reason, duration_minutes})
+    GenServer.call(__MODULE__, {:block_agent, agent_id, reason, duration_minutes}, 15_000)
   end
 
   @doc """
@@ -457,7 +457,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec unblock_agent(binary(), binary()) :: :ok | {:error, atom()}
   def unblock_agent(agent_id, authorization) do
-    GenServer.call(__MODULE__, {:unblock_agent, agent_id, authorization})
+    GenServer.call(__MODULE__, {:unblock_agent, agent_id, authorization}, 15_000)
   end
 
   @doc """
@@ -473,7 +473,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec get_channel_status() :: map()
   def get_channel_status do
-    GenServer.call(__MODULE__, :get_channel_status)
+    GenServer.call(__MODULE__, :get_channel_status, 15_000)
   end
 
   @doc """
@@ -490,7 +490,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec get_audit_trail(binary(), map()) :: [map()]
   def get_audit_trail(agent_id, filters \\ %{}) do
-    GenServer.call(__MODULE__, {:get_audit_trail, agent_id, filters})
+    GenServer.call(__MODULE__, {:get_audit_trail, agent_id, filters}, 15_000)
   end
 
   @doc """
@@ -508,7 +508,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec validate_payload(term(), map()) :: {:valid, term()} | {:invalid, [map()]}
   def validate_payload(payload, context \\ %{}) do
-    GenServer.call(__MODULE__, {:validate_payload, payload, context})
+    GenServer.call(__MODULE__, {:validate_payload, payload, context}, 15_000)
   end
 
   @doc """
@@ -526,7 +526,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec get_restriction_status() :: map()
   def get_restriction_status do
-    GenServer.call(__MODULE__, :get_restriction_status)
+    GenServer.call(__MODULE__, :get_restriction_status, 15_000)
   end
 
   @doc """
@@ -543,7 +543,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec configure(map()) :: :ok | {:error, atom()}
   def configure(new_config) do
-    GenServer.call(__MODULE__, {:configure, new_config})
+    GenServer.call(__MODULE__, {:configure, new_config}, 15_000)
   end
 
   @doc """
@@ -562,7 +562,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec register_agent(binary(), atom(), atom()) :: :ok | {:error, atom()}
   def register_agent(agent_id, agent_type, authority_level) do
-    GenServer.call(__MODULE__, {:register_agent, agent_id, agent_type, authority_level})
+    GenServer.call(__MODULE__, {:register_agent, agent_id, agent_type, authority_level}, 15_000)
   end
 
   @doc """

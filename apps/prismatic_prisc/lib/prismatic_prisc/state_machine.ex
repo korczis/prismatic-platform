@@ -93,7 +93,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec get_state() :: state()
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 15_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec submit_heartbeat(map()) :: {:ok, state()} | {:error, term()}
   def submit_heartbeat(heartbeat) do
-    GenServer.call(__MODULE__, {:submit_heartbeat, heartbeat})
+    GenServer.call(__MODULE__, {:submit_heartbeat, heartbeat}, 15_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec guardian_pause(guardian_id(), String.t()) :: {:ok, :paused} | {:error, term()}
   def guardian_pause(guardian_id, reason) do
-    GenServer.call(__MODULE__, {:guardian_pause, guardian_id, reason})
+    GenServer.call(__MODULE__, {:guardian_pause, guardian_id, reason}, 15_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec guardian_vote(guardian_id(), atom()) :: {:ok, atom()} | {:error, term()}
   def guardian_vote(guardian_id, action) do
-    GenServer.call(__MODULE__, {:guardian_vote, guardian_id, action})
+    GenServer.call(__MODULE__, {:guardian_vote, guardian_id, action}, 15_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec expedite_execution() :: {:ok, :executed} | {:error, term()}
   def expedite_execution do
-    GenServer.call(__MODULE__, :expedite_execution)
+    GenServer.call(__MODULE__, :expedite_execution, 15_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec emergency_execute() :: {:ok, :executed} | {:error, term()}
   def emergency_execute do
-    GenServer.call(__MODULE__, :emergency_execute)
+    GenServer.call(__MODULE__, :emergency_execute, 15_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec submit_decision_input(map()) :: {:ok, float()} | {:error, term()}
   def submit_decision_input(input) do
-    GenServer.call(__MODULE__, {:submit_decision_input, input})
+    GenServer.call(__MODULE__, {:submit_decision_input, input}, 15_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec get_death_probability() :: float()
   def get_death_probability do
-    GenServer.call(__MODULE__, :get_death_probability)
+    GenServer.call(__MODULE__, :get_death_probability, 15_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec paused?() :: boolean()
   def paused? do
-    GenServer.call(__MODULE__, :paused?)
+    GenServer.call(__MODULE__, :paused?, 15_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule PrismaticPrisc.StateMachine do
   """
   @spec time_until_transition() :: {atom(), non_neg_integer()} | nil
   def time_until_transition do
-    GenServer.call(__MODULE__, :time_until_transition)
+    GenServer.call(__MODULE__, :time_until_transition, 15_000)
   end
 
   # Server Callbacks

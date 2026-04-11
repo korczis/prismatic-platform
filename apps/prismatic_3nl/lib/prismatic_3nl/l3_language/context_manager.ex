@@ -32,15 +32,15 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   @type context_id :: String.t()
   @type context :: map()
   @type turn :: %{
-    role: :user | :assistant | :system,
-    content: String.t(),
-    timestamp: integer(),
-    metadata: map()
-  }
+          role: :user | :assistant | :system,
+          content: String.t(),
+          timestamp: integer(),
+          metadata: map()
+        }
 
   @default_max_history 50
   @default_max_tokens 100_000
-  @context_ttl_ms :timer.hours(24)
+  @context_ttl_ms to_timeout(day: 1)
 
   # Client API
 
@@ -65,7 +65,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec create(context_id(), keyword()) :: {:ok, context()} | {:error, term()}
   def create(context_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:create, context_id, opts})
+    GenServer.call(__MODULE__, {:create, context_id, opts}, 15_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec get(context_id()) :: {:ok, context()} | {:error, :not_found}
   def get(context_id) do
-    GenServer.call(__MODULE__, {:get, context_id})
+    GenServer.call(__MODULE__, {:get, context_id}, 15_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec update(context_id(), map()) :: {:ok, context()} | {:error, term()}
   def update(context_id, updates) do
-    GenServer.call(__MODULE__, {:update, context_id, updates})
+    GenServer.call(__MODULE__, {:update, context_id, updates}, 15_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   @spec add_turn(context_id(), :user | :assistant | :system, String.t(), map()) ::
           {:ok, context()} | {:error, term()}
   def add_turn(context_id, role, content, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:add_turn, context_id, role, content, metadata})
+    GenServer.call(__MODULE__, {:add_turn, context_id, role, content, metadata}, 15_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec get_history(context_id(), keyword()) :: {:ok, list(turn())} | {:error, term()}
   def get_history(context_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, context_id, opts})
+    GenServer.call(__MODULE__, {:get_history, context_id, opts}, 15_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec store_entity(context_id(), map()) :: {:ok, context()} | {:error, term()}
   def store_entity(context_id, entity) do
-    GenServer.call(__MODULE__, {:store_entity, context_id, entity})
+    GenServer.call(__MODULE__, {:store_entity, context_id, entity}, 15_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec get_entities(context_id(), keyword()) :: {:ok, list(map())} | {:error, term()}
   def get_entities(context_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_entities, context_id, opts})
+    GenServer.call(__MODULE__, {:get_entities, context_id, opts}, 15_000)
   end
 
   @doc """
@@ -122,7 +122,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec set_user_profile(context_id(), map()) :: {:ok, context()} | {:error, term()}
   def set_user_profile(context_id, profile) do
-    GenServer.call(__MODULE__, {:set_user_profile, context_id, profile})
+    GenServer.call(__MODULE__, {:set_user_profile, context_id, profile}, 15_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec get_context_window(context_id(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def get_context_window(context_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_context_window, context_id, opts})
+    GenServer.call(__MODULE__, {:get_context_window, context_id, opts}, 15_000)
   end
 
   @doc """
@@ -140,7 +140,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec compress(context_id(), keyword()) :: {:ok, context()} | {:error, term()}
   def compress(context_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:compress, context_id, opts})
+    GenServer.call(__MODULE__, {:compress, context_id, opts}, 15_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec delete(context_id()) :: :ok | {:error, term()}
   def delete(context_id) do
-    GenServer.call(__MODULE__, {:delete, context_id})
+    GenServer.call(__MODULE__, {:delete, context_id}, 15_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec list_contexts(keyword()) :: {:ok, list(context_id())} | {:error, term()}
   def list_contexts(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_contexts, opts})
+    GenServer.call(__MODULE__, {:list_contexts, opts}, 15_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # Server Callbacks
@@ -251,14 +251,15 @@ defmodule Prismatic3NL.L3Language.ContextManager do
 
         new_token_count = Enum.sum(Enum.map(pruned_history, & &1.token_count))
 
-        updated_context = %{context |
-          history: pruned_history,
-          updated_at: System.system_time(:millisecond),
-          metadata: %{
-            token_count: new_token_count,
-            turn_count: length(pruned_history),
-            dropped_turns: Map.get(context.metadata, :dropped_turns, 0) + dropped_count
-          }
+        updated_context = %{
+          context
+          | history: pruned_history,
+            updated_at: System.system_time(:millisecond),
+            metadata: %{
+              token_count: new_token_count,
+              turn_count: length(pruned_history),
+              dropped_turns: Map.get(context.metadata, :dropped_turns, 0) + dropped_count
+            }
         }
 
         Prismatic3NL.L3Language.ContextManager.Store.put(context_id, updated_context)
@@ -278,10 +279,12 @@ defmodule Prismatic3NL.L3Language.ContextManager do
         limit = Keyword.get(opts, :limit, context.max_history)
         role_filter = Keyword.get(opts, :role)
 
-        history = context.history
-        |> Enum.take(limit)
-        |> filter_by_role(role_filter)
-        |> Enum.reverse()  # Return in chronological order
+        history =
+          context.history
+          |> Enum.take(limit)
+          |> filter_by_role(role_filter)
+          # Return in chronological order
+          |> Enum.reverse()
 
         {:reply, {:ok, history}, state}
 
@@ -297,20 +300,19 @@ defmodule Prismatic3NL.L3Language.ContextManager do
         # Add or update entity
         entity_with_timestamp = Map.put(entity, :stored_at, System.system_time(:millisecond))
 
-        existing_idx = Enum.find_index(context.entities, fn e ->
-          e.type == entity.type and e.value == entity.value
-        end)
+        existing_idx =
+          Enum.find_index(context.entities, fn e ->
+            e.type == entity.type and e.value == entity.value
+          end)
 
-        new_entities = if existing_idx do
-          List.replace_at(context.entities, existing_idx, entity_with_timestamp)
-        else
-          [entity_with_timestamp | context.entities]
-        end
+        new_entities =
+          if existing_idx do
+            List.replace_at(context.entities, existing_idx, entity_with_timestamp)
+          else
+            [entity_with_timestamp | context.entities]
+          end
 
-        updated_context = %{context |
-          entities: new_entities,
-          updated_at: System.system_time(:millisecond)
-        }
+        updated_context = %{context | entities: new_entities, updated_at: System.system_time(:millisecond)}
 
         Prismatic3NL.L3Language.ContextManager.Store.put(context_id, updated_context)
         {:reply, {:ok, updated_context}, state}
@@ -326,11 +328,12 @@ defmodule Prismatic3NL.L3Language.ContextManager do
       {:ok, context} ->
         type_filter = Keyword.get(opts, :type)
 
-        entities = if type_filter do
-          Enum.filter(context.entities, &(&1.type == type_filter))
-        else
-          context.entities
-        end
+        entities =
+          if type_filter do
+            Enum.filter(context.entities, &(&1.type == type_filter))
+          else
+            context.entities
+          end
 
         {:reply, {:ok, entities}, state}
 
@@ -343,9 +346,10 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   def handle_call({:set_user_profile, context_id, profile}, _from, state) do
     case Prismatic3NL.L3Language.ContextManager.Store.get(context_id) do
       {:ok, context} ->
-        updated_context = %{context |
-          user_profile: Map.merge(context.user_profile, profile),
-          updated_at: System.system_time(:millisecond)
+        updated_context = %{
+          context
+          | user_profile: Map.merge(context.user_profile, profile),
+            updated_at: System.system_time(:millisecond)
         }
 
         Prismatic3NL.L3Language.ContextManager.Store.put(context_id, updated_context)
@@ -433,14 +437,16 @@ defmodule Prismatic3NL.L3Language.ContextManager do
     limited = Enum.take(history, max_turns)
 
     # Then, limit by token count
-    {pruned, _total, dropped} = Enum.reduce(limited, {[], 0, 0}, fn turn, {acc, tokens, dropped} ->
-      new_total = tokens + turn.token_count
-      if new_total <= max_tokens do
-        {[turn | acc], new_total, dropped}
-      else
-        {acc, tokens, dropped + 1}
-      end
-    end)
+    {pruned, _total, dropped} =
+      Enum.reduce(limited, {[], 0, 0}, fn turn, {acc, tokens, dropped} ->
+        new_total = tokens + turn.token_count
+
+        if new_total <= max_tokens do
+          {[turn | acc], new_total, dropped}
+        else
+          {acc, tokens, dropped + 1}
+        end
+      end)
 
     {Enum.reverse(pruned), dropped}
   end
@@ -454,68 +460,73 @@ defmodule Prismatic3NL.L3Language.ContextManager do
     parts = []
 
     # System prompt
-    parts = if include_system && context.system_prompt do
-      ["[System]\n#{context.system_prompt}" | parts]
-    else
-      parts
-    end
+    parts =
+      if include_system && context.system_prompt do
+        ["[System]\n#{context.system_prompt}" | parts]
+      else
+        parts
+      end
 
     # User profile
-    parts = if include_profile && map_size(context.user_profile) > 0 do
-      profile_str = format_user_profile(context.user_profile)
-      ["[User Profile]\n#{profile_str}" | parts]
-    else
-      parts
-    end
+    parts =
+      if include_profile && map_size(context.user_profile) > 0 do
+        profile_str = format_user_profile(context.user_profile)
+        ["[User Profile]\n#{profile_str}" | parts]
+      else
+        parts
+      end
 
     # Entities
-    parts = if include_entities && context.entities != [] do
-      entities_str = format_entities(context.entities)
-      ["[Known Entities]\n#{entities_str}" | parts]
-    else
-      parts
-    end
+    parts =
+      if include_entities && context.entities != [] do
+        entities_str = format_entities(context.entities)
+        ["[Known Entities]\n#{entities_str}" | parts]
+      else
+        parts
+      end
 
     # Conversation history
     history_str = format_history(context.history, format)
-    parts = if history_str != "" do
-      ["[Conversation]\n#{history_str}" | parts]
-    else
-      parts
-    end
+
+    parts =
+      if history_str == "" do
+        parts
+      else
+        ["[Conversation]\n#{history_str}" | parts]
+      end
 
     Enum.reverse(parts) |> Enum.join("\n\n")
   end
 
   defp format_user_profile(profile) do
     profile
-    |> Enum.map(fn {key, value} -> "- #{key}: #{inspect(value)}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {key, value} -> "- #{key}: #{inspect(value)}" end)
   end
 
   defp format_entities(entities) do
     entities
-    |> Enum.take(20)  # Limit to prevent context bloat
+    # Limit to prevent context bloat
+    |> Enum.take(20)
     |> Enum.group_by(& &1.type)
-    |> Enum.map(fn {type, items} ->
+    |> Enum.map_join("\n", fn {type, items} ->
       values = Enum.map(items, & &1.value) |> Enum.uniq() |> Enum.join(", ")
       "#{type}: #{values}"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_history(history, :text) do
     history
     |> Enum.reverse()
-    |> Enum.map(fn turn ->
-      role_label = case turn.role do
-        :user -> "User"
-        :assistant -> "Assistant"
-        :system -> "System"
-      end
+    |> Enum.map_join("\n", fn turn ->
+      role_label =
+        case turn.role do
+          :user -> "User"
+          :assistant -> "Assistant"
+          :system -> "System"
+        end
+
       "#{role_label}: #{turn.content}"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_history(history, :messages) do
@@ -541,6 +552,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
 
       # Summarize older turns
       summary = summarize_turns(older)
+
       summary_turn = %{
         role: :system,
         content: "[Summary of previous conversation]: #{summary}",
@@ -552,14 +564,16 @@ defmodule Prismatic3NL.L3Language.ContextManager do
       new_history = recent ++ [summary_turn]
       new_token_count = Enum.sum(Enum.map(new_history, & &1.token_count))
 
-      %{context |
-        history: new_history,
-        updated_at: System.system_time(:millisecond),
-        metadata: Map.merge(context.metadata, %{
-          token_count: new_token_count,
-          turn_count: length(new_history),
-          compressed_at: System.system_time(:millisecond)
-        })
+      %{
+        context
+        | history: new_history,
+          updated_at: System.system_time(:millisecond),
+          metadata:
+            Map.merge(context.metadata, %{
+              token_count: new_token_count,
+              turn_count: length(new_history),
+              compressed_at: System.system_time(:millisecond)
+            })
       }
     end
   end
@@ -567,13 +581,12 @@ defmodule Prismatic3NL.L3Language.ContextManager do
   defp summarize_turns(turns) do
     # Simple extractive summary - in production, use LLM for abstractive summary
     turns
-    |> Enum.map(fn turn ->
+    |> Enum.map_join("; ", fn turn ->
       # Take first sentence or first 100 chars
       content = turn.content
       first_sentence = String.split(content, ~r/[.!?]/) |> List.first() || content
       String.slice(first_sentence, 0, 100)
     end)
-    |> Enum.join("; ")
   end
 
   defp cleanup_expired_contexts do
@@ -596,7 +609,7 @@ defmodule Prismatic3NL.L3Language.ContextManager do
 
   defp schedule_cleanup do
     # Run cleanup every hour
-    Process.send_after(self(), :cleanup, :timer.hours(1))
+    Process.send_after(self(), :cleanup, to_timeout(hour: 1))
   end
 end
 
@@ -637,13 +650,14 @@ defmodule Prismatic3NL.L3Language.ContextManager.Store do
 
   @impl true
   def init(_opts) do
-    table = :ets.new(@table_name, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    table =
+      :ets.new(@table_name, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     {:ok, %{table: table}}
   end

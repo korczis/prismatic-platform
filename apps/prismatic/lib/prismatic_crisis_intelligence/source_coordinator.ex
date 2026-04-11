@@ -459,7 +459,7 @@ defmodule PrismaticCrisisIntelligence.SourceCoordinator do
   """
   @spec register_source(GenServer.server(), String.t(), atom(), list(atom())) :: {:ok, source()}
   def register_source(server \\ __MODULE__, source_id, type, capabilities) do
-    GenServer.call(server, {:register_source, source_id, type, capabilities})
+    GenServer.call(server, {:register_source, source_id, type, capabilities}, 15_000)
   end
 
   @doc """
@@ -626,7 +626,7 @@ defmodule PrismaticCrisisIntelligence.SourceCoordinator do
   """
   @spec get_available_sources(GenServer.server(), atom()) :: {:ok, list(source())}
   def get_available_sources(server \\ __MODULE__, capability \\ :any) do
-    GenServer.call(server, {:get_available, capability})
+    GenServer.call(server, {:get_available, capability}, 15_000)
   end
 
   @doc """
@@ -1082,7 +1082,7 @@ defmodule PrismaticCrisisIntelligence.SourceCoordinator do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

@@ -130,7 +130,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution do
   """
   @spec status(GenServer.server()) :: map()
   def status(server \\ __MODULE__) do
-    GenServer.call(server, :status)
+    GenServer.call(server, :status, 15_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution do
   """
   @spec checkpoint(GenServer.server(), String.t() | nil) :: {:ok, String.t()} | {:error, term()}
   def checkpoint(server \\ __MODULE__, name \\ nil) do
-    GenServer.call(server, {:checkpoint, name})
+    GenServer.call(server, {:checkpoint, name}, 15_000)
   end
 
   @doc """
@@ -240,7 +240,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution do
   """
   @spec restore(GenServer.server(), String.t()) :: :ok | {:error, term()}
   def restore(server \\ __MODULE__, checkpoint_id) do
-    GenServer.call(server, {:restore, checkpoint_id})
+    GenServer.call(server, {:restore, checkpoint_id}, 15_000)
   end
 
   @doc """
@@ -256,7 +256,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution do
   """
   @spec history(GenServer.server(), 1..3, map()) :: {:ok, list()} | {:error, term()}
   def history(server \\ __MODULE__, level, opts \\ %{}) do
-    GenServer.call(server, {:history, level, opts})
+    GenServer.call(server, {:history, level, opts}, 15_000)
   end
 
   # GenServer Callbacks

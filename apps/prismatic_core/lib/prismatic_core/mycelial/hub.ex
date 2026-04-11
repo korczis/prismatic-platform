@@ -80,9 +80,10 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticCore.Mycelial.{Signal, SignalRouter}
+
+  require Logger
 
   @type domain :: atom()
   @type domain_type :: :osint | :core | :evolution | :infrastructure
@@ -126,8 +127,13 @@ defmodule PrismaticCore.Mycelial.Hub do
 
   @domains %{
     osint: [
-      :osint_sources, :osint_czech_legal, :osint_business, :osint_social,
-      :osint_network, :osint_monitoring, :osint_eu
+      :osint_sources,
+      :osint_czech_legal,
+      :osint_business,
+      :osint_social,
+      :osint_network,
+      :osint_monitoring,
+      :osint_eu
     ],
     core: [:bifurcation, :algorithms, :prolog, :blackboard],
     evolution: [:ir_pvm, :visitor_intelligence],
@@ -194,7 +200,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec register_domain(GenServer.server(), domain(), pid() | nil, keyword()) :: :ok
   def register_domain(hub, domain, coordinator \\ nil, opts \\ []) do
-    GenServer.call(hub, {:register_domain, domain, coordinator, opts})
+    GenServer.call(hub, {:register_domain, domain, coordinator, opts}, 15_000)
   end
 
   @doc """
@@ -206,7 +212,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec unregister_domain(GenServer.server(), domain()) :: :ok
   def unregister_domain(hub, domain) do
-    GenServer.call(hub, {:unregister_domain, domain})
+    GenServer.call(hub, {:unregister_domain, domain}, 15_000)
   end
 
   @doc """
@@ -227,7 +233,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec process_signal(GenServer.server(), Signal.t(), keyword()) :: :ok | {:error, term()}
   def process_signal(hub, %Signal{} = signal, opts \\ []) do
-    GenServer.call(hub, {:process_signal, signal, opts})
+    GenServer.call(hub, {:process_signal, signal, opts}, 15_000)
   end
 
   @doc """
@@ -253,7 +259,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec network_health(GenServer.server()) :: map()
   def network_health(hub) do
-    GenServer.call(hub, :network_health)
+    GenServer.call(hub, :network_health, 15_000)
   end
 
   @doc """
@@ -265,7 +271,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec domain_health(GenServer.server(), domain()) :: {:ok, map()} | {:error, :not_found}
   def domain_health(hub, domain) do
-    GenServer.call(hub, {:domain_health, domain})
+    GenServer.call(hub, {:domain_health, domain}, 15_000)
   end
 
   @doc """
@@ -277,7 +283,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec status(GenServer.server()) :: map()
   def status(hub) do
-    GenServer.call(hub, :status)
+    GenServer.call(hub, :status, 15_000)
   end
 
   @doc """
@@ -289,7 +295,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec learning_state(GenServer.server()) :: learning_state()
   def learning_state(hub) do
-    GenServer.call(hub, :learning_state)
+    GenServer.call(hub, :learning_state, 15_000)
   end
 
   @doc """
@@ -313,7 +319,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec find_patterns(GenServer.server(), atom(), map(), keyword()) :: {:ok, [map()]}
   def find_patterns(hub, pattern_type, query, opts \\ []) do
-    GenServer.call(hub, {:find_patterns, pattern_type, query, opts})
+    GenServer.call(hub, {:find_patterns, pattern_type, query, opts}, 15_000)
   end
 
   @doc """
@@ -325,7 +331,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec pause_propagation(GenServer.server()) :: :ok
   def pause_propagation(hub) do
-    GenServer.call(hub, :pause_propagation)
+    GenServer.call(hub, :pause_propagation, 15_000)
   end
 
   @doc """
@@ -337,7 +343,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec resume_propagation(GenServer.server()) :: :ok
   def resume_propagation(hub) do
-    GenServer.call(hub, :resume_propagation)
+    GenServer.call(hub, :resume_propagation, 15_000)
   end
 
   @doc """
@@ -349,7 +355,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec isolate_domain(GenServer.server(), domain()) :: :ok
   def isolate_domain(hub, domain) do
-    GenServer.call(hub, {:isolate_domain, domain})
+    GenServer.call(hub, {:isolate_domain, domain}, 15_000)
   end
 
   @doc """
@@ -361,7 +367,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   """
   @spec reconnect_domain(GenServer.server(), domain()) :: :ok
   def reconnect_domain(hub, domain) do
-    GenServer.call(hub, {:reconnect_domain, domain})
+    GenServer.call(hub, {:reconnect_domain, domain}, 15_000)
   end
 
   @doc """
@@ -408,8 +414,6 @@ defmodule PrismaticCore.Mycelial.Hub do
           {:ok, pid} -> pid
           _ -> nil
         end
-      else
-        nil
       end
 
     state = %{
@@ -598,9 +602,9 @@ defmodule PrismaticCore.Mycelial.Hub do
 
     # Update learning state
     new_learning = %{
-      state.learning_state |
-      patterns_learned: state.learning_state.patterns_learned + 1,
-      last_update: DateTime.utc_now() |> DateTime.truncate(:second)
+      state.learning_state
+      | patterns_learned: state.learning_state.patterns_learned + 1,
+        last_update: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:noreply, %{state | pattern_memory: new_memory, learning_state: new_learning}}
@@ -625,9 +629,9 @@ defmodule PrismaticCore.Mycelial.Hub do
     avg_confidence = compute_avg_confidence(state.pattern_memory)
 
     new_learning = %{
-      state.learning_state |
-      confidence_avg: avg_confidence,
-      last_update: DateTime.utc_now() |> DateTime.truncate(:second)
+      state.learning_state
+      | confidence_avg: avg_confidence,
+        last_update: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     schedule_learning_sync(@learning_sync_interval)
@@ -645,6 +649,7 @@ defmodule PrismaticCore.Mycelial.Hub do
     if state.signal_router do
       SignalRouter.stop(state.signal_router)
     end
+
     :ok
   end
 
@@ -673,14 +678,15 @@ defmodule PrismaticCore.Mycelial.Hub do
               new_metrics = update_metrics(state.metrics, :signal_processed)
 
               # Update learning if enabled
-              new_state = if not skip_learning do
-                maybe_update_learning(
-                  %{state | domain_registry: new_registry, metrics: new_metrics},
-                  signal
-                )
-              else
-                %{state | domain_registry: new_registry, metrics: new_metrics}
-              end
+              new_state =
+                if skip_learning do
+                  %{state | domain_registry: new_registry, metrics: new_metrics}
+                else
+                  maybe_update_learning(
+                    %{state | domain_registry: new_registry, metrics: new_metrics},
+                    signal
+                  )
+                end
 
               {:ok, new_state}
 
@@ -699,20 +705,26 @@ defmodule PrismaticCore.Mycelial.Hub do
 
   defp update_domain_signal_stats(registry, signal) do
     case Map.get(registry, signal.source_domain) do
-      nil -> registry
+      nil ->
+        registry
+
       info ->
-        updated = %{info |
-          last_signal: DateTime.utc_now() |> DateTime.truncate(:second),
-          signal_count: info.signal_count + 1,
-          status: :healthy
+        updated = %{
+          info
+          | last_signal: DateTime.utc_now() |> DateTime.truncate(:second),
+            signal_count: info.signal_count + 1,
+            status: :healthy
         }
+
         Map.put(registry, signal.source_domain, updated)
     end
   end
 
   defp update_domain_error_stats(registry, domain) do
     case Map.get(registry, domain) do
-      nil -> registry
+      nil ->
+        registry
+
       info ->
         updated = %{info | error_count: info.error_count + 1}
         Map.put(registry, domain, updated)
@@ -752,11 +764,10 @@ defmodule PrismaticCore.Mycelial.Hub do
   defp compute_network_health(registry) do
     domain_health =
       registry
-      |> Enum.map(fn {domain, info} ->
+      |> Map.new(fn {domain, info} ->
         status = compute_domain_status(info)
         {domain, status}
       end)
-      |> Enum.into(%{})
 
     healthy_count = Enum.count(domain_health, fn {_, s} -> s == :healthy end)
     total_count = map_size(domain_health)
@@ -784,13 +795,10 @@ defmodule PrismaticCore.Mycelial.Hub do
     cond do
       # No signals ever - unknown
       is_nil(info.last_signal) -> :unknown
-
       # Too many errors
       info.error_count > info.signal_count * 0.3 -> :unhealthy
-
       # No signal in 5 minutes
       DateTime.diff(now, info.last_signal, :second) > 300 -> :degraded
-
       # All good
       true -> :healthy
     end
@@ -833,19 +841,19 @@ defmodule PrismaticCore.Mycelial.Hub do
 
   defp initialize_domain_registry do
     @all_domains
-    |> Enum.map(fn domain ->
-      {domain, %{
-        domain: domain,
-        domain_type: infer_domain_type(domain),
-        coordinator: nil,
-        status: :unknown,
-        last_signal: nil,
-        signal_count: 0,
-        error_count: 0,
-        registered_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }}
+    |> Map.new(fn domain ->
+      {domain,
+       %{
+         domain: domain,
+         domain_type: infer_domain_type(domain),
+         coordinator: nil,
+         status: :unknown,
+         last_signal: nil,
+         signal_count: 0,
+         error_count: 0,
+         registered_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
     end)
-    |> Enum.into(%{})
   end
 
   defp infer_domain_type(domain) do
@@ -861,8 +869,7 @@ defmodule PrismaticCore.Mycelial.Hub do
   defp count_domains_by_type(registry) do
     registry
     |> Enum.group_by(fn {_, info} -> info.domain_type end)
-    |> Enum.map(fn {type, domains} -> {type, length(domains)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {type, domains} -> {type, length(domains)} end)
   end
 
   # ============================================================================

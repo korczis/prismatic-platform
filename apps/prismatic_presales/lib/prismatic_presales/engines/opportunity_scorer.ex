@@ -22,6 +22,7 @@ defmodule PrismaticPresales.OpportunityScorer do
   """
 
   use GenServer
+
   require Logger
 
   @client_size_map %{startup: 1, sme: 2, enterprise: 3}
@@ -104,7 +105,7 @@ defmodule PrismaticPresales.OpportunityScorer do
   """
   @spec predict_score(map()) :: {:ok, map()} | {:error, term()}
   def predict_score(opportunity_data) do
-    GenServer.call(__MODULE__, {:predict_score, opportunity_data})
+    GenServer.call(__MODULE__, {:predict_score, opportunity_data}, 15_000)
   end
 
   @doc """
@@ -258,7 +259,8 @@ defmodule PrismaticPresales.OpportunityScorer do
     score
     |> max(0)
     |> min(100)
-    |> Kernel./(1)  # Convert to float
+    # Convert to float
+    |> Kernel./(1)
   end
 
   defp assess_risk_factors(data) do

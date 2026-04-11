@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
   @spec execute_workflow(String.t(), workflow_id(), map()) ::
           {:ok, execution_id()} | {:error, String.t()}
   def execute_workflow(investigation_id, workflow_id, case_data) do
-    GenServer.call(__MODULE__, {:execute_workflow, investigation_id, workflow_id, case_data})
+    GenServer.call(__MODULE__, {:execute_workflow, investigation_id, workflow_id, case_data}, 15_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
   """
   @spec cancel_workflow(execution_id()) :: :ok | {:error, :not_found}
   def cancel_workflow(execution_id) do
-    GenServer.call(__MODULE__, {:cancel_workflow, execution_id})
+    GenServer.call(__MODULE__, {:cancel_workflow, execution_id}, 15_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
   """
   @spec get_workflow_status(execution_id()) :: {:ok, workflow_status()} | {:error, :not_found}
   def get_workflow_status(execution_id) do
-    GenServer.call(__MODULE__, {:get_workflow_status, execution_id})
+    GenServer.call(__MODULE__, {:get_workflow_status, execution_id}, 15_000)
   end
 
   @doc """

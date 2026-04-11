@@ -43,12 +43,13 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticPerimeterWeb.AttackSurface
-  alias PrismaticPerimeterWeb.ThreatIntelligence
   alias PrismaticPerimeterWeb.Compliance
   alias PrismaticPerimeterWeb.Risk.EvidenceChain
+  alias PrismaticPerimeterWeb.ThreatIntelligence
+
+  require Logger
 
   @type score :: float()
   @type risk_level :: :minimal | :low | :medium | :high | :critical
@@ -132,7 +133,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
     else
       # Basic domain format validation
       if String.match?(domain, ~r/^[a-zA-Z0-9][a-zA-Z0-9\-\.]*[a-zA-Z0-9]$/) and
-         not String.contains?(domain, "..") do
+           not String.contains?(domain, "..") do
         {:ok, String.downcase(String.trim(domain))}
       else
         {:error, :invalid_domain}
@@ -188,7 +189,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
   """
   @spec get_trend(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_trend(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_trend, domain, opts})
+    GenServer.call(__MODULE__, {:get_trend, domain, opts}, 15_000)
   end
 
   @doc """
@@ -322,11 +323,12 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
           timestamp: DateTime.utc_now()
         }
 
-        new_history = update_history(state.history, domain, %{
-          score: result.score,
-          grade: result.grade,
-          assessed_at: DateTime.utc_now()
-        })
+        new_history =
+          update_history(state.history, domain, %{
+            score: result.score,
+            grade: result.grade,
+            assessed_at: DateTime.utc_now()
+          })
 
         {:reply, {:ok, Map.put(result, :history_entry, history_entry)}, %{state | history: new_history}}
 
@@ -424,8 +426,6 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
         end
 
       {:ok, result}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -470,7 +470,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
 
   @spec service_to_evidence(map()) :: [map()]
   defp service_to_evidence(%{port: port} = service) do
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139]
 
     cond do
@@ -564,7 +564,9 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
 
     # Add DNSSEC check
     evidence_items =
-      if not Map.get(dns_data, :dnssec_enabled, false) do
+      if Map.get(dns_data, :dnssec_enabled, false) do
+        evidence_items
+      else
         [
           %{
             source: :dns_analysis,
@@ -575,8 +577,6 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
           }
           | evidence_items
         ]
-      else
-        evidence_items
       end
 
     EvidenceChain.add_evidence_batch(chain, :dns_email_security, evidence_items)
@@ -622,8 +622,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
   defp add_compliance_evidence_to_chain(chain, _), do: chain
 
   @spec add_cloud_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
-  defp add_cloud_evidence_to_chain(chain, %{assets: %{cloud_resources: resources}})
-       when is_list(resources) do
+  defp add_cloud_evidence_to_chain(chain, %{assets: %{cloud_resources: resources}}) when is_list(resources) do
     evidence_items =
       resources
       |> Enum.filter(&is_misconfigured?/1)
@@ -768,8 +767,6 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
       }
 
       {:ok, assessment}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -1015,8 +1012,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
 
   defp extract_patching_findings(_), do: []
 
-  defp extract_dns_email_findings(%{dns: dns_data, risk_indicators: risk_indicators})
-       when is_map(dns_data) do
+  defp extract_dns_email_findings(%{dns: dns_data, risk_indicators: risk_indicators}) when is_map(dns_data) do
     findings = []
 
     # Use risk indicators from DNS discovery
@@ -1112,7 +1108,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
 
   defp analyze_service_risk(%{port: port, protocol: _protocol}) do
     # High-risk ports
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139]
 
     cond do
@@ -1156,6 +1152,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
   end
 
   defp calculate_confidence([]), do: 0.5
+
   defp calculate_confidence(findings) do
     count = length(findings)
     min(1.0, 0.5 + count * 0.1)

@@ -150,7 +150,7 @@ defmodule PrismaticApi.Cache.ResponseCache do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 15_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule PrismaticApi.Cache.ResponseCache do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server callbacks

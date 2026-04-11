@@ -54,16 +54,20 @@ defmodule PVM.ExecutionCoordinator do
   """
 
   use GenServer
-  require Logger
 
-  alias PVM.{ParallelExecutor, CircuitBreaker, Program}
+  alias PVM.{CircuitBreaker, ParallelExecutor, Program}
+
+  require Logger
 
   # Default configuration
   @default_max_concurrent 10
   @default_pool_size 20
-  @default_execution_timeout 300_000  # 5 minutes
-  @default_cleanup_interval 60_000    # 1 minute
-  @default_health_check_interval 30_000  # 30 seconds
+  # 5 minutes
+  @default_execution_timeout 300_000
+  # 1 minute
+  @default_cleanup_interval 60_000
+  # 30 seconds
+  @default_health_check_interval 30_000
 
   # Telemetry events
   @execution_started_event [:pvm, :coordinator, :execution, :started]
@@ -82,58 +86,58 @@ defmodule PVM.ExecutionCoordinator do
 
   @typedoc "Execution request"
   @type execution_request :: %{
-    execution_id: String.t(),
-    program: Program.t(),
-    priority: priority(),
-    submitted_at: DateTime.t(),
-    options: keyword()
-  }
+          execution_id: String.t(),
+          program: Program.t(),
+          priority: priority(),
+          submitted_at: DateTime.t(),
+          options: keyword()
+        }
 
   @typedoc "Active execution"
   @type active_execution :: %{
-    execution_id: String.t(),
-    program: Program.t(),
-    priority: priority(),
-    status: execution_status(),
-    started_at: DateTime.t(),
-    executor_pid: pid() | nil,
-    breaker_pid: pid() | nil,
-    result: term() | nil,
-    error: term() | nil
-  }
+          execution_id: String.t(),
+          program: Program.t(),
+          priority: priority(),
+          status: execution_status(),
+          started_at: DateTime.t(),
+          executor_pid: pid() | nil,
+          breaker_pid: pid() | nil,
+          result: term() | nil,
+          error: term() | nil
+        }
 
   @typedoc "Coordinator statistics"
   @type coordinator_stats :: %{
-    total_executions: non_neg_integer(),
-    active_executions: non_neg_integer(),
-    queued_executions: non_neg_integer(),
-    completed_executions: non_neg_integer(),
-    failed_executions: non_neg_integer(),
-    timeout_executions: non_neg_integer(),
-    available_resources: non_neg_integer(),
-    allocated_resources: non_neg_integer(),
-    average_execution_time: float(),
-    success_rate: float()
-  }
+          total_executions: non_neg_integer(),
+          active_executions: non_neg_integer(),
+          queued_executions: non_neg_integer(),
+          completed_executions: non_neg_integer(),
+          failed_executions: non_neg_integer(),
+          timeout_executions: non_neg_integer(),
+          available_resources: non_neg_integer(),
+          allocated_resources: non_neg_integer(),
+          average_execution_time: float(),
+          success_rate: float()
+        }
 
   @typedoc "Internal coordinator state"
   @type coordinator_state :: %{
-    name: atom(),
-    config: map(),
-    active_executions: %{String.t() => active_execution()},
-    execution_queue: :queue.queue(execution_request()),
-    resource_pool: %{String.t() => pid()},
-    allocated_resources: MapSet.t(String.t()),
-    stats: %{
-      total: non_neg_integer(),
-      completed: non_neg_integer(),
-      failed: non_neg_integer(),
-      timeout: non_neg_integer(),
-      total_execution_time: non_neg_integer()
-    },
-    cleanup_timer: reference() | nil,
-    health_timer: reference() | nil
-  }
+          name: atom(),
+          config: map(),
+          active_executions: %{String.t() => active_execution()},
+          execution_queue: :queue.queue(execution_request()),
+          resource_pool: %{String.t() => pid()},
+          allocated_resources: MapSet.t(String.t()),
+          stats: %{
+            total: non_neg_integer(),
+            completed: non_neg_integer(),
+            failed: non_neg_integer(),
+            timeout: non_neg_integer(),
+            total_execution_time: non_neg_integer()
+          },
+          cleanup_timer: reference() | nil,
+          health_timer: reference() | nil
+        }
 
   # Public API
 
@@ -168,27 +172,27 @@ defmodule PVM.ExecutionCoordinator do
   - `:parallelism` - Maximum parallelism for execution. Default: auto
   """
   @spec submit_execution(GenServer.server(), Program.t(), keyword()) ::
-    {:ok, String.t()} | {:error, term()}
+          {:ok, String.t()} | {:error, term()}
   def submit_execution(coordinator, program, opts \\ []) do
-    GenServer.call(coordinator, {:submit_execution, program, opts})
+    GenServer.call(coordinator, {:submit_execution, program, opts}, 15_000)
   end
 
   @doc """
   Gets the current status of an execution.
   """
   @spec get_execution_status(GenServer.server(), String.t()) ::
-    {:ok, execution_status()} | {:error, :not_found}
+          {:ok, execution_status()} | {:error, :not_found}
   def get_execution_status(coordinator, execution_id) do
-    GenServer.call(coordinator, {:get_execution_status, execution_id})
+    GenServer.call(coordinator, {:get_execution_status, execution_id}, 15_000)
   end
 
   @doc """
   Gets detailed information about an execution.
   """
   @spec get_execution_info(GenServer.server(), String.t()) ::
-    {:ok, active_execution()} | {:error, :not_found}
+          {:ok, active_execution()} | {:error, :not_found}
   def get_execution_info(coordinator, execution_id) do
-    GenServer.call(coordinator, {:get_execution_info, execution_id})
+    GenServer.call(coordinator, {:get_execution_info, execution_id}, 15_000)
   end
 
   @doc """
@@ -196,7 +200,7 @@ defmodule PVM.ExecutionCoordinator do
   """
   @spec cancel_execution(GenServer.server(), String.t()) :: :ok | {:error, term()}
   def cancel_execution(coordinator, execution_id) do
-    GenServer.call(coordinator, {:cancel_execution, execution_id})
+    GenServer.call(coordinator, {:cancel_execution, execution_id}, 15_000)
   end
 
   @doc """
@@ -204,7 +208,7 @@ defmodule PVM.ExecutionCoordinator do
   """
   @spec list_executions(GenServer.server()) :: {:ok, [active_execution()]}
   def list_executions(coordinator) do
-    GenServer.call(coordinator, :list_executions)
+    GenServer.call(coordinator, :list_executions, 15_000)
   end
 
   @doc """
@@ -212,7 +216,7 @@ defmodule PVM.ExecutionCoordinator do
   """
   @spec get_stats(GenServer.server()) :: coordinator_stats()
   def get_stats(coordinator) do
-    GenServer.call(coordinator, :get_stats)
+    GenServer.call(coordinator, :get_stats, 15_000)
   end
 
   @doc """
@@ -228,7 +232,7 @@ defmodule PVM.ExecutionCoordinator do
   """
   @spec health_check(GenServer.server()) :: {:ok, map()} | {:error, term()}
   def health_check(coordinator) do
-    GenServer.call(coordinator, :health_check)
+    GenServer.call(coordinator, :health_check, 15_000)
   end
 
   @doc """
@@ -313,6 +317,7 @@ defmodule PVM.ExecutionCoordinator do
           execution_id: execution_id,
           priority: priority
         })
+
         {:reply, {:ok, execution_id}, new_state}
 
       {:queued, new_state} ->
@@ -327,11 +332,13 @@ defmodule PVM.ExecutionCoordinator do
       nil ->
         # Check if it's in the queue
         in_queue = queue_contains?(state.execution_queue, execution_id)
+
         if in_queue do
           {:reply, {:ok, :queued}, state}
         else
           {:reply, {:error, :not_found}, state}
         end
+
       execution ->
         {:reply, {:ok, execution.status}, state}
     end
@@ -385,7 +392,8 @@ defmodule PVM.ExecutionCoordinator do
       coordinator: :healthy,
       active_executions: map_size(state.active_executions),
       queued_executions: :queue.len(state.execution_queue),
-      available_resources: MapSet.size(state.resource_pool |> Map.keys() |> MapSet.new()) - MapSet.size(state.allocated_resources),
+      available_resources:
+        (state.resource_pool |> Map.keys() |> MapSet.new() |> MapSet.size()) - MapSet.size(state.allocated_resources),
       executions_health: check_executions_health(state.active_executions)
     }
 
@@ -460,11 +468,12 @@ defmodule PVM.ExecutionCoordinator do
 
   defp initialize_resource_pool(state) do
     # Pre-allocate RuntimeETS instances for the pool
-    pool = Enum.reduce(1..state.config.pool_size, %{}, fn _i, acc ->
-      resource_id = "resource_#{System.unique_integer([:positive])}"
-      # Resources will be started on-demand
-      Map.put(acc, resource_id, nil)
-    end)
+    pool =
+      Enum.reduce(1..state.config.pool_size, %{}, fn _i, acc ->
+        resource_id = "resource_#{System.unique_integer([:positive])}"
+        # Resources will be started on-demand
+        Map.put(acc, resource_id, nil)
+      end)
 
     %{state | resource_pool: pool}
   end
@@ -476,7 +485,11 @@ defmodule PVM.ExecutionCoordinator do
       case allocate_resources(request, state) do
         {:ok, resources, new_state} ->
           execution = start_execution_with_resources(request, resources, new_state)
-          new_state = %{new_state | active_executions: Map.put(new_state.active_executions, request.execution_id, execution)}
+
+          new_state = %{
+            new_state
+            | active_executions: Map.put(new_state.active_executions, request.execution_id, execution)
+          }
 
           # Update stats
           new_stats = %{new_state.stats | total: new_state.stats.total + 1}
@@ -500,11 +513,12 @@ defmodule PVM.ExecutionCoordinator do
 
   defp allocate_resources(request, state) do
     # Find an available resource
-    available = state.resource_pool
-    |> Map.keys()
-    |> Enum.find(fn resource_id ->
-      !MapSet.member?(state.allocated_resources, resource_id)
-    end)
+    available =
+      state.resource_pool
+      |> Map.keys()
+      |> Enum.find(fn resource_id ->
+        !MapSet.member?(state.allocated_resources, resource_id)
+      end)
 
     case available do
       nil ->
@@ -530,20 +544,23 @@ defmodule PVM.ExecutionCoordinator do
 
   defp start_execution_with_resources(request, _resources, _state) do
     # Start ParallelExecutor (it will manage its own RuntimeETS)
-    {:ok, executor_pid} = case ParallelExecutor.start_link(request.execution_id) do
-      {:ok, pid} -> {:ok, pid}
-      {:error, {:already_started, pid}} -> {:ok, pid}
-    end
+    {:ok, executor_pid} =
+      case ParallelExecutor.start_link(request.execution_id) do
+        {:ok, pid} -> {:ok, pid}
+        {:error, {:already_started, pid}} -> {:ok, pid}
+      end
 
     # Start CircuitBreaker for this execution (use unique name)
     breaker_name = :"breaker_#{request.execution_id}_#{System.unique_integer([:positive])}"
-    {:ok, breaker_pid} = case CircuitBreaker.start_link(
-      name: breaker_name,
-      failure_threshold: 3
-    ) do
-      {:ok, pid} -> {:ok, pid}
-      {:error, {:already_started, pid}} -> {:ok, pid}
-    end
+
+    {:ok, breaker_pid} =
+      case CircuitBreaker.start_link(
+             name: breaker_name,
+             failure_threshold: 3
+           ) do
+        {:ok, pid} -> {:ok, pid}
+        {:error, {:already_started, pid}} -> {:ok, pid}
+      end
 
     # Monitor processes (ParallelExecutor will manage RuntimeETS)
     Process.monitor(executor_pid)
@@ -551,14 +568,17 @@ defmodule PVM.ExecutionCoordinator do
 
     # Start execution asynchronously
     parent = self()
+
     Task.start(fn ->
-      result = CircuitBreaker.call(breaker_pid, fn ->
-        ParallelExecutor.execute(executor_pid, request.program)
-      end)
+      result =
+        CircuitBreaker.call(breaker_pid, fn ->
+          ParallelExecutor.execute(executor_pid, request.program)
+        end)
 
       case result do
         {:ok, exec_result} ->
           send(parent, {:execution_completed, request.execution_id, exec_result})
+
         {:error, error} ->
           send(parent, {:execution_failed, request.execution_id, error})
       end
@@ -599,7 +619,7 @@ defmodule PVM.ExecutionCoordinator do
         state
 
       execution ->
-        duration = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), execution.started_at, :millisecond)
+        duration = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(execution.started_at, :millisecond)
 
         :telemetry.execute(@execution_completed_event, %{duration_milliseconds: duration}, %{
           execution_id: execution_id,
@@ -607,22 +627,22 @@ defmodule PVM.ExecutionCoordinator do
         })
 
         # Update execution
-        updated_execution = %{execution |
-          status: :completed,
-          result: result
-        }
+        updated_execution = %{execution | status: :completed, result: result}
 
         # Update stats
-        new_stats = %{state.stats |
-          completed: state.stats.completed + 1,
-          total_execution_time: state.stats.total_execution_time + duration
+        new_stats = %{
+          state.stats
+          | completed: state.stats.completed + 1,
+            total_execution_time: state.stats.total_execution_time + duration
         }
 
         # Release resources
         new_state = release_execution_resources(execution_id, state)
-        new_state = %{new_state |
-          active_executions: Map.put(new_state.active_executions, execution_id, updated_execution),
-          stats: new_stats
+
+        new_state = %{
+          new_state
+          | active_executions: Map.put(new_state.active_executions, execution_id, updated_execution),
+            stats: new_stats
         }
 
         # Try to start queued executions
@@ -643,19 +663,18 @@ defmodule PVM.ExecutionCoordinator do
         })
 
         # Update execution
-        updated_execution = %{execution |
-          status: :failed,
-          error: error
-        }
+        updated_execution = %{execution | status: :failed, error: error}
 
         # Update stats
         new_stats = %{state.stats | failed: state.stats.failed + 1}
 
         # Release resources
         new_state = release_execution_resources(execution_id, state)
-        new_state = %{new_state |
-          active_executions: Map.put(new_state.active_executions, execution_id, updated_execution),
-          stats: new_stats
+
+        new_state = %{
+          new_state
+          | active_executions: Map.put(new_state.active_executions, execution_id, updated_execution),
+            stats: new_stats
         }
 
         # Try to start queued executions
@@ -684,13 +703,14 @@ defmodule PVM.ExecutionCoordinator do
 
   defp release_execution_resources(execution_id, state) do
     # Find the resource used by this execution
-    resource_id = state.allocated_resources
-    |> Enum.find(fn rid ->
-      case Map.get(state.resource_pool, rid) do
-        nil -> false
-        _pid -> true
-      end
-    end)
+    resource_id =
+      state.allocated_resources
+      |> Enum.find(fn rid ->
+        case Map.get(state.resource_pool, rid) do
+          nil -> false
+          _pid -> true
+        end
+      end)
 
     if resource_id do
       new_allocated = MapSet.delete(state.allocated_resources, resource_id)
@@ -734,14 +754,15 @@ defmodule PVM.ExecutionCoordinator do
 
   defp cleanup_resources(state) do
     # Remove completed/failed executions older than 1 hour
-    cutoff = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
+    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second)
 
-    new_active = state.active_executions
-    |> Enum.filter(fn {_id, execution} ->
-      execution.status in [:running, :queued] or
-      DateTime.compare(execution.started_at, cutoff) == :gt
-    end)
-    |> Map.new()
+    new_active =
+      state.active_executions
+      |> Enum.filter(fn {_id, execution} ->
+        execution.status in [:running, :queued] or
+          DateTime.after?(execution.started_at, cutoff)
+      end)
+      |> Map.new()
 
     %{state | active_executions: new_active}
   end
@@ -751,7 +772,8 @@ defmodule PVM.ExecutionCoordinator do
     Enum.each(state.active_executions, fn {_id, execution} ->
       if execution.status == :running do
         # Could add timeout checking here
-        elapsed = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), execution.started_at, :millisecond)
+        elapsed = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(execution.started_at, :millisecond)
+
         if elapsed > state.config.execution_timeout do
           send(self(), {:execution_failed, execution.execution_id, :timeout})
         end
@@ -774,9 +796,10 @@ defmodule PVM.ExecutionCoordinator do
 
   defp handle_process_down(pid, reason, state) do
     # Find execution with this pid (ParallelExecutor manages RuntimeETS)
-    execution = Enum.find(state.active_executions, fn {_id, exec} ->
-      exec.executor_pid == pid or exec.breaker_pid == pid
-    end)
+    execution =
+      Enum.find(state.active_executions, fn {_id, exec} ->
+        exec.executor_pid == pid or exec.breaker_pid == pid
+      end)
 
     case execution do
       {execution_id, _exec} ->
@@ -791,19 +814,23 @@ defmodule PVM.ExecutionCoordinator do
   defp calculate_stats(state) do
     active = map_size(state.active_executions)
     queued = :queue.len(state.execution_queue)
-    available = MapSet.size(Map.keys(state.resource_pool) |> MapSet.new()) - MapSet.size(state.allocated_resources)
 
-    avg_time = if state.stats.completed > 0 do
-      state.stats.total_execution_time / state.stats.completed
-    else
-      0.0
-    end
+    available =
+      (Map.keys(state.resource_pool) |> MapSet.new() |> MapSet.size()) - MapSet.size(state.allocated_resources)
 
-    success_rate = if state.stats.total > 0 do
-      state.stats.completed / state.stats.total * 100
-    else
-      0.0
-    end
+    avg_time =
+      if state.stats.completed > 0 do
+        state.stats.total_execution_time / state.stats.completed
+      else
+        0.0
+      end
+
+    success_rate =
+      if state.stats.total > 0 do
+        state.stats.completed / state.stats.total * 100
+      else
+        0.0
+      end
 
     %{
       total_executions: state.stats.total,

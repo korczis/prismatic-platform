@@ -237,7 +237,7 @@ defmodule PrismaticAcademy.ContentEnhancer do
   """
   @spec get_enhancement_history(String.t()) :: {:ok, [Enhancement.t()]}
   def get_enhancement_history(content_id) when is_binary(content_id) do
-    GenServer.call(@name, {:get_history, content_id})
+    GenServer.call(@name, {:get_history, content_id}, 15_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule PrismaticAcademy.ContentEnhancer do
   """
   @spec get_health_overview() :: {:ok, map()}
   def get_health_overview do
-    GenServer.call(@name, :get_health_overview)
+    GenServer.call(@name, :get_health_overview, 15_000)
   end
 
   @doc """

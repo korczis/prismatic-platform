@@ -80,7 +80,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   """
   @spec list_topics(map()) :: {:ok, [{module(), map()}]}
   def list_topics(opts \\ %{}) do
-    GenServer.call(__MODULE__, {:list_topics, opts})
+    GenServer.call(__MODULE__, {:list_topics, opts}, 15_000)
   end
 
   @doc """
@@ -88,7 +88,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   """
   @spec get_topic(String.t()) :: {:ok, {module(), map()}} | {:error, :not_found}
   def get_topic(slug) when is_binary(slug) do
-    GenServer.call(__MODULE__, {:get_topic, slug})
+    GenServer.call(__MODULE__, {:get_topic, slug}, 15_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   """
   @spec search_topics(String.t()) :: {:ok, [{module(), map()}]}
   def search_topics(query) when is_binary(query) do
-    GenServer.call(__MODULE__, {:search_topics, query})
+    GenServer.call(__MODULE__, {:search_topics, query}, 15_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   """
   @spec filter_topics(topic_filters() | map(), pagination_opts() | map()) :: {:ok, map()}
   def filter_topics(filters, pagination_opts \\ %{}) do
-    GenServer.call(__MODULE__, {:filter_topics, filters, pagination_opts})
+    GenServer.call(__MODULE__, {:filter_topics, filters, pagination_opts}, 15_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   """
   @spec get_interconnections(String.t()) :: {:ok, [{String.t(), atom(), String.t()}]}
   def get_interconnections(slug) when is_binary(slug) do
-    GenServer.call(__MODULE__, {:get_interconnections, slug})
+    GenServer.call(__MODULE__, {:get_interconnections, slug}, 15_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   @spec get_related_topics(String.t(), pos_integer()) ::
           {:ok, [{module(), map()}]} | {:error, :not_found}
   def get_related_topics(slug, limit \\ 5) when is_binary(slug) do
-    GenServer.call(__MODULE__, {:get_related_topics, slug, limit})
+    GenServer.call(__MODULE__, {:get_related_topics, slug, limit}, 15_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   """
   @spec get_filter_options() :: {:ok, map()}
   def get_filter_options do
-    GenServer.call(__MODULE__, :get_filter_options)
+    GenServer.call(__MODULE__, :get_filter_options, 15_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticAcademy.TopicRegistry do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   ## GenServer Implementation

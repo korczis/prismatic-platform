@@ -115,15 +115,16 @@ defmodule PVM.RuntimeETS do
   def put_register(execution_id, register, value) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = case get_runtime_tables(execution_id) do
-      {:ok, {registers_table, _metadata_table}} ->
-        :ets.insert(registers_table, {register, value})
-        increment_operation_count(execution_id)
-        :ok
+    result =
+      case get_runtime_tables(execution_id) do
+        {:ok, {registers_table, _metadata_table}} ->
+          :ets.insert(registers_table, {register, value})
+          increment_operation_count(execution_id)
+          :ok
 
-      {:error, :not_found} = error ->
-        error
-    end
+        {:error, :not_found} = error ->
+          error
+      end
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -150,19 +151,21 @@ defmodule PVM.RuntimeETS do
   def get_register(execution_id, register) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = case get_runtime_tables(execution_id) do
-      {:ok, {registers_table, _metadata_table}} ->
-        case :ets.lookup(registers_table, register) do
-          [{^register, value}] ->
-            increment_operation_count(execution_id)
-            {:ok, value}
-          [] ->
-            {:error, :not_found}
-        end
+    result =
+      case get_runtime_tables(execution_id) do
+        {:ok, {registers_table, _metadata_table}} ->
+          case :ets.lookup(registers_table, register) do
+            [{^register, value}] ->
+              increment_operation_count(execution_id)
+              {:ok, value}
 
-      {:error, :not_found} = error ->
-        error
-    end
+            [] ->
+              {:error, :not_found}
+          end
+
+        {:error, :not_found} = error ->
+          error
+      end
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -191,25 +194,30 @@ defmodule PVM.RuntimeETS do
   def batch_put(execution_id, register_values) when is_list(register_values) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = case get_runtime_tables(execution_id) do
-      {:ok, {registers_table, _metadata_table}} ->
-        :ets.insert(registers_table, register_values)
-        increment_operation_count(execution_id, length(register_values))
-        :ok
+    result =
+      case get_runtime_tables(execution_id) do
+        {:ok, {registers_table, _metadata_table}} ->
+          :ets.insert(registers_table, register_values)
+          increment_operation_count(execution_id, length(register_values))
+          :ok
 
-      {:error, :not_found} = error ->
-        error
-    end
+        {:error, :not_found} = error ->
+          error
+      end
 
     duration = System.monotonic_time(:microsecond) - start_time
 
-    :telemetry.execute(@batch_operation_event, %{
-      duration_microseconds: duration,
-      operation_count: length(register_values)
-    }, %{
-      execution_id: execution_id,
-      operation_type: :batch_put
-    })
+    :telemetry.execute(
+      @batch_operation_event,
+      %{
+        duration_microseconds: duration,
+        operation_count: length(register_values)
+      },
+      %{
+        execution_id: execution_id,
+        operation_type: :batch_put
+      }
+    )
 
     result
   end
@@ -226,31 +234,37 @@ defmodule PVM.RuntimeETS do
   def batch_get(execution_id, registers) when is_list(registers) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = case get_runtime_tables(execution_id) do
-      {:ok, {registers_table, _metadata_table}} ->
-        results = Enum.map(registers, fn register ->
-          case :ets.lookup(registers_table, register) do
-            [{^register, value}] -> {:ok, value}
-            [] -> {:error, :not_found}
-          end
-        end)
+    result =
+      case get_runtime_tables(execution_id) do
+        {:ok, {registers_table, _metadata_table}} ->
+          results =
+            Enum.map(registers, fn register ->
+              case :ets.lookup(registers_table, register) do
+                [{^register, value}] -> {:ok, value}
+                [] -> {:error, :not_found}
+              end
+            end)
 
-        increment_operation_count(execution_id, length(registers))
-        results
+          increment_operation_count(execution_id, length(registers))
+          results
 
-      {:error, :not_found} ->
-        Enum.map(registers, fn _register -> {:error, :not_found} end)
-    end
+        {:error, :not_found} ->
+          Enum.map(registers, fn _register -> {:error, :not_found} end)
+      end
 
     duration = System.monotonic_time(:microsecond) - start_time
 
-    :telemetry.execute(@batch_operation_event, %{
-      duration_microseconds: duration,
-      operation_count: length(registers)
-    }, %{
-      execution_id: execution_id,
-      operation_type: :batch_get
-    })
+    :telemetry.execute(
+      @batch_operation_event,
+      %{
+        duration_microseconds: duration,
+        operation_count: length(registers)
+      },
+      %{
+        execution_id: execution_id,
+        operation_type: :batch_get
+      }
+    )
 
     result
   end
@@ -273,7 +287,7 @@ defmodule PVM.RuntimeETS do
   def checkpoint(execution_id) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = GenServer.call(via_name(execution_id), :checkpoint)
+    result = GenServer.call(via_name(execution_id), :checkpoint, 15_000)
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -306,7 +320,7 @@ defmodule PVM.RuntimeETS do
   def create_checkpoint(execution_id, checkpoint_name) when is_binary(execution_id) and is_binary(checkpoint_name) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = GenServer.call(via_name(execution_id), {:create_checkpoint, checkpoint_name})
+    result = GenServer.call(via_name(execution_id), {:create_checkpoint, checkpoint_name}, 15_000)
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -333,7 +347,7 @@ defmodule PVM.RuntimeETS do
   def restore(execution_id, checkpoint) when is_map(checkpoint) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = GenServer.call(via_name(execution_id), {:restore, checkpoint})
+    result = GenServer.call(via_name(execution_id), {:restore, checkpoint}, 15_000)
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -359,7 +373,7 @@ defmodule PVM.RuntimeETS do
   def list_registers(execution_id) do
     case get_runtime_tables(execution_id) do
       {:ok, {registers_table, _metadata_table}} ->
-        :ets.tab2list(registers_table) |> Enum.into(%{})
+        :ets.tab2list(registers_table) |> Map.new()
 
       {:error, :not_found} = error ->
         error
@@ -382,11 +396,9 @@ defmodule PVM.RuntimeETS do
   """
   @spec get_stats(String.t()) :: map() | {:error, :not_found}
   def get_stats(execution_id) do
-    try do
-      GenServer.call(via_name(execution_id), :get_stats)
-    catch
-      :exit, _ -> {:error, :not_found}
-    end
+    GenServer.call(via_name(execution_id), :get_stats, 15_000)
+  catch
+    :exit, _ -> {:error, :not_found}
   end
 
   @doc """
@@ -418,18 +430,16 @@ defmodule PVM.RuntimeETS do
   """
   @spec stop(String.t()) :: :ok | {:error, :not_found}
   def stop(execution_id) when is_binary(execution_id) do
-    try do
-      case Registry.lookup(PVM.ExecutionRegistry, {:runtime_ets, execution_id}) do
-        [{pid, _}] when is_pid(pid) ->
-          GenServer.stop(pid, :normal, 5000)
-          :ok
+    case Registry.lookup(PVM.ExecutionRegistry, {:runtime_ets, execution_id}) do
+      [{pid, _}] when is_pid(pid) ->
+        GenServer.stop(pid, :normal, 5000)
+        :ok
 
-        [] ->
-          {:error, :not_found}
-      end
-    catch
-      :exit, _ -> {:error, :not_found}
+      [] ->
+        {:error, :not_found}
     end
+  catch
+    :exit, _ -> {:error, :not_found}
   end
 
   # GenServer Callbacks
@@ -448,18 +458,20 @@ defmodule PVM.RuntimeETS do
       metadata_table = :ets.new(metadata_table_name(execution_id), @default_table_opts)
       Logger.debug("Created metadata table", table_id: metadata_table)
 
-      checkpoints_table = if Keyword.get(opts, :enable_checkpoints, true) do
-        Logger.debug("Creating checkpoints table", table_name: checkpoints_table_name(execution_id))
-        table = :ets.new(checkpoints_table_name(execution_id), @default_table_opts)
-        Logger.debug("Created checkpoints table", table_id: table)
-        table
-      else
-        Logger.debug("Checkpoints disabled")
-        nil
-      end
+      checkpoints_table =
+        if Keyword.get(opts, :enable_checkpoints, true) do
+          Logger.debug("Creating checkpoints table", table_name: checkpoints_table_name(execution_id))
+          table = :ets.new(checkpoints_table_name(execution_id), @default_table_opts)
+          Logger.debug("Created checkpoints table", table_id: table)
+          table
+        else
+          Logger.debug("Checkpoints disabled")
+          nil
+        end
 
       # Initialize with any provided registers
       initial_registers = Keyword.get(opts, :initial_registers, %{})
+
       if map_size(initial_registers) > 0 do
         Logger.debug("Inserting initial registers", count: map_size(initial_registers))
         register_list = Map.to_list(initial_registers)
@@ -470,12 +482,14 @@ defmodule PVM.RuntimeETS do
       # Initialize metadata
       now = DateTime.utc_now() |> DateTime.truncate(:second)
       Logger.debug("Inserting initial metadata")
+
       :ets.insert(metadata_table, [
         {:created_at, now},
         {:last_access, now},
         {:operation_count, 0},
         {:register_count, map_size(initial_registers)}
       ])
+
       Logger.debug("Initial metadata inserted successfully")
 
       state = %__MODULE__{
@@ -505,6 +519,7 @@ defmodule PVM.RuntimeETS do
           error: inspect(error),
           stacktrace: __STACKTRACE__
         )
+
         {:error, {kind, error}}
     end
   end
@@ -515,10 +530,10 @@ defmodule PVM.RuntimeETS do
     %{registers_table: registers_table, metadata_table: metadata_table} = state
 
     # Capture all registers
-    registers = :ets.tab2list(registers_table) |> Enum.into(%{})
+    registers = :ets.tab2list(registers_table) |> Map.new()
 
     # Capture metadata
-    metadata = :ets.tab2list(metadata_table) |> Enum.into(%{})
+    metadata = :ets.tab2list(metadata_table) |> Map.new()
 
     checkpoint = %{
       registers: registers,
@@ -540,10 +555,10 @@ defmodule PVM.RuntimeETS do
     %{registers_table: registers_table, metadata_table: metadata_table} = state
 
     # Capture all registers
-    registers = :ets.tab2list(registers_table) |> Enum.into(%{})
+    registers = :ets.tab2list(registers_table) |> Map.new()
 
     # Capture metadata
-    metadata = :ets.tab2list(metadata_table) |> Enum.into(%{})
+    metadata = :ets.tab2list(metadata_table) |> Map.new()
 
     checkpoint = %{
       name: checkpoint_name,
@@ -579,7 +594,8 @@ defmodule PVM.RuntimeETS do
 
     # Restore metadata (update timestamps)
     if map_size(checkpoint_metadata) > 0 do
-      updated_metadata = checkpoint_metadata
+      updated_metadata =
+        checkpoint_metadata
         |> Map.put(:last_access, DateTime.utc_now() |> DateTime.truncate(:second))
         |> Map.put(:restored_at, DateTime.utc_now() |> DateTime.truncate(:second))
         |> Enum.to_list()
@@ -588,10 +604,11 @@ defmodule PVM.RuntimeETS do
     end
 
     # Update state
-    new_state = %{state |
-      last_access: DateTime.utc_now() |> DateTime.truncate(:second),
-      register_count: map_size(checkpoint_registers),
-      operation_count: Map.get(checkpoint_metadata, :operation_count, 0)
+    new_state = %{
+      state
+      | last_access: DateTime.utc_now() |> DateTime.truncate(:second),
+        register_count: map_size(checkpoint_registers),
+        operation_count: Map.get(checkpoint_metadata, :operation_count, 0)
     }
 
     {:reply, :ok, new_state}
@@ -607,7 +624,7 @@ defmodule PVM.RuntimeETS do
       operation_count: operation_count
     } = state
 
-    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), created_at, :second)
+    uptime_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(created_at, :second)
 
     stats = %{
       execution_id: execution_id,
@@ -637,10 +654,12 @@ defmodule PVM.RuntimeETS do
       Logger.debug("Deleting registers table", table: state.registers_table)
       :ets.delete(state.registers_table)
     end
+
     if :ets.info(state.metadata_table) != :undefined do
       Logger.debug("Deleting metadata table", table: state.metadata_table)
       :ets.delete(state.metadata_table)
     end
+
     if state.checkpoints_table && :ets.info(state.checkpoints_table) != :undefined do
       Logger.debug("Deleting checkpoints table", table: state.checkpoints_table)
       :ets.delete(state.checkpoints_table)

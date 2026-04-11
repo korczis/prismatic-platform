@@ -22,16 +22,17 @@ defmodule PrismaticMetaRegistry.MetaRegistry do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticMetaRegistry.Entity
+
+  require Logger
 
   @entities_table :meta_entities
   @capabilities_table :meta_capabilities
   @tags_table :meta_tags
   @dependencies_table :meta_dependencies
 
-  @refresh_interval :timer.minutes(5)
+  @refresh_interval to_timeout(minute: 5)
 
   ## Public API — all reads are direct ETS, no GenServer bottleneck
 
@@ -44,7 +45,7 @@ defmodule PrismaticMetaRegistry.MetaRegistry do
   @spec register_entity(module(), map()) :: :ok | {:error, term()}
   def register_entity(module, config) do
     if GenServer.whereis(__MODULE__) do
-      GenServer.call(__MODULE__, {:register_entity, module, config})
+      GenServer.call(__MODULE__, {:register_entity, module, config}, 15_000)
     else
       :ok
     end
@@ -139,13 +140,13 @@ defmodule PrismaticMetaRegistry.MetaRegistry do
   @doc "Resolve dependencies for a given entity slug."
   @spec resolve_dependencies(String.t()) :: {:ok, [Entity.t()]} | {:error, term()}
   def resolve_dependencies(slug) when is_binary(slug) do
-    GenServer.call(__MODULE__, {:resolve_dependencies, slug})
+    GenServer.call(__MODULE__, {:resolve_dependencies, slug}, 15_000)
   end
 
   @doc "Build a pipeline of entities covering the requested capability types."
   @spec create_pipeline([atom()]) :: {:ok, [Entity.t()]} | {:error, term()}
   def create_pipeline(capability_types) when is_list(capability_types) do
-    GenServer.call(__MODULE__, {:create_pipeline, capability_types})
+    GenServer.call(__MODULE__, {:create_pipeline, capability_types}, 15_000)
   end
 
   @doc "Get aggregated statistics across all registries."
@@ -168,7 +169,7 @@ defmodule PrismaticMetaRegistry.MetaRegistry do
        total: length(all),
        by_type: by_type,
        by_capability: by_capability,
-       last_refresh: GenServer.call(__MODULE__, :last_refresh)
+       last_refresh: GenServer.call(__MODULE__, :last_refresh, 15_000)
      }}
   end
 

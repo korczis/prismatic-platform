@@ -35,10 +35,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticBifurcation.Types
   alias PrismaticBifurcation.Detection
+  alias PrismaticBifurcation.Types
+
+  require Logger
 
   @typedoc "Validation level"
   @type validation_level :: :l1 | :l2 | :l3 | :l4
@@ -173,7 +174,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   def validate(detection_result, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
     level = Keyword.get(opts, :level, :l2)
-    GenServer.call(server, {:validate, detection_result, level, opts})
+    GenServer.call(server, {:validate, detection_result, level, opts}, 15_000)
   end
 
   @doc """
@@ -222,7 +223,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   def validate_batch(detection_results, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
     level = Keyword.get(opts, :level, :l2)
-    GenServer.call(server, {:validate_batch, detection_results, level, opts})
+    GenServer.call(server, {:validate_batch, detection_results, level, opts}, 15_000)
   end
 
   @doc """
@@ -272,7 +273,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   @spec get_stats(keyword()) :: map()
   def get_stats(opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 15_000)
   end
 
   @doc """
@@ -302,7 +303,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   @spec reset_stats(keyword()) :: :ok
   def reset_stats(opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, :reset_stats)
+    GenServer.call(server, :reset_stats, 15_000)
   end
 
   @doc """
@@ -340,7 +341,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   @spec register_callback(function(), keyword()) :: :ok
   def register_callback(callback_fn, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:register_callback, callback_fn})
+    GenServer.call(server, {:register_callback, callback_fn}, 15_000)
   end
 
   # ============================================================================
@@ -642,8 +643,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
             severity: :error,
             value: confidence,
             threshold: config.confidence_threshold,
-            message:
-              "Confidence #{confidence} below threshold #{config.confidence_threshold} for non-none detection"
+            message: "Confidence #{confidence} below threshold #{config.confidence_threshold} for non-none detection"
           }
           | issues
         ]
@@ -725,7 +725,9 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
 
       # Check for sudden type changes
       {issues, warnings} =
-        if not Enum.empty?(recent_types) do
+        if Enum.empty?(recent_types) do
+          {issues, warnings}
+        else
           type_counts = Enum.frequencies(recent_types)
           dominant_type = type_counts |> Enum.max_by(fn {_, c} -> c end) |> elem(0)
 
@@ -740,8 +742,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
                   current: current_type,
                   dominant: dominant_type,
                   consistency: consistency,
-                  message:
-                    "Detection type #{current_type} inconsistent with recent #{dominant_type}"
+                  message: "Detection type #{current_type} inconsistent with recent #{dominant_type}"
                 }
                 | warnings
               ]
@@ -753,8 +754,6 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
           else
             {issues, warnings}
           end
-        else
-          {issues, warnings}
         end
 
       # Check confidence trajectory
@@ -852,8 +851,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
               severity: :warning,
               changes: type_changes,
               total: length(types),
-              message:
-                "Rapid oscillation detected: #{type_changes} type changes in #{length(types)} detections"
+              message: "Rapid oscillation detected: #{type_changes} type changes in #{length(types)} detections"
             }
             | warnings
           ]
@@ -908,7 +906,9 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
           |> Map.values()
           |> Enum.filter(&is_number/1)
 
-        if not Enum.empty?(evidence_values) do
+        if Enum.empty?(evidence_values) do
+          anomalies
+        else
           max_evidence = Enum.max(evidence_values)
 
           if max_evidence > 1.0e10 do
@@ -924,8 +924,6 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
           else
             anomalies
           end
-        else
-          anomalies
         end
       else
         anomalies

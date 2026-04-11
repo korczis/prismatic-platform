@@ -86,7 +86,7 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
   @spec store(secret_type(), binary(), recipient(), release_phase(), keyword()) ::
           {:ok, secret_id()} | {:error, term()}
   def store(type, payload, recipient, release_phase, opts \\ []) do
-    GenServer.call(__MODULE__, {:store, type, payload, recipient, release_phase, opts})
+    GenServer.call(__MODULE__, {:store, type, payload, recipient, release_phase, opts}, 15_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
   """
   @spec get(secret_id()) :: {:ok, secret()} | {:error, :not_found}
   def get(secret_id) do
-    GenServer.call(__MODULE__, {:get, secret_id})
+    GenServer.call(__MODULE__, {:get, secret_id}, 15_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
   """
   @spec list_for_phase(release_phase()) :: {:ok, [secret()]}
   def list_for_phase(phase) do
-    GenServer.call(__MODULE__, {:list_for_phase, phase})
+    GenServer.call(__MODULE__, {:list_for_phase, phase}, 15_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
   """
   @spec list_for_recipient(recipient()) :: {:ok, [secret()]}
   def list_for_recipient(recipient) do
-    GenServer.call(__MODULE__, {:list_for_recipient, recipient})
+    GenServer.call(__MODULE__, {:list_for_recipient, recipient}, 15_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
   """
   @spec release_for_phase(release_phase()) :: {:ok, [map()]} | {:error, term()}
   def release_for_phase(phase) do
-    GenServer.call(__MODULE__, {:release_for_phase, phase})
+    GenServer.call(__MODULE__, {:release_for_phase, phase}, 15_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
   """
   @spec verify_integrity() :: {:ok, :verified} | {:error, [secret_id()]}
   def verify_integrity do
-    GenServer.call(__MODULE__, :verify_integrity)
+    GenServer.call(__MODULE__, :verify_integrity, 15_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticPrisc.Vault.SecretStorage do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server Callbacks

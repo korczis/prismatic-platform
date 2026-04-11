@@ -19,6 +19,7 @@ defmodule PrismaticTracking.Analytics.Engine do
   """
 
   use GenServer
+
   require Logger
 
   @doc """
@@ -61,7 +62,7 @@ defmodule PrismaticTracking.Analytics.Engine do
   Get current analytics statistics.
   """
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """

@@ -99,7 +99,7 @@ defmodule Prismatic.Evolution.InvariantEngine do
   """
   @spec evolution_allowed?() :: boolean()
   def evolution_allowed? do
-    GenServer.call(__MODULE__, :evolution_allowed?)
+    GenServer.call(__MODULE__, :evolution_allowed?, 15_000)
   catch
     # Default to allowing if engine not running
     :exit, _ -> true
@@ -133,7 +133,7 @@ defmodule Prismatic.Evolution.InvariantEngine do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   catch
     :exit, _ ->
       {:ok,
@@ -171,7 +171,7 @@ defmodule Prismatic.Evolution.InvariantEngine do
   @spec reset_kill_switch(String.t()) :: {:ok, :reset} | {:error, term()}
   def reset_kill_switch(reason) do
     Logger.info("[InvariantEngine] Kill switch reset requested: #{reason}")
-    GenServer.call(__MODULE__, {:reset_kill_switch, reason})
+    GenServer.call(__MODULE__, {:reset_kill_switch, reason}, 15_000)
   catch
     :exit, _ -> {:error, :engine_not_running}
   end

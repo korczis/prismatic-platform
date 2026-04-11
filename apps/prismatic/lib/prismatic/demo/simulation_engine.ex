@@ -52,7 +52,7 @@ defmodule Prismatic.Demo.SimulationEngine do
   """
   @spec simulate(atom(), map()) :: {:ok, map()} | {:error, term()}
   def simulate(operation, input) do
-    GenServer.call(__MODULE__, {:simulate, operation, input})
+    GenServer.call(__MODULE__, {:simulate, operation, input}, 15_000)
   end
 
   @doc """
@@ -60,7 +60,7 @@ defmodule Prismatic.Demo.SimulationEngine do
   """
   @spec list_scenarios() :: [atom()]
   def list_scenarios do
-    GenServer.call(__MODULE__, :list_scenarios)
+    GenServer.call(__MODULE__, :list_scenarios, 15_000)
   end
 
   @doc """
@@ -68,7 +68,7 @@ defmodule Prismatic.Demo.SimulationEngine do
   """
   @spec get_scenario(atom()) :: {:ok, map()} | {:error, :not_found}
   def get_scenario(operation) do
-    GenServer.call(__MODULE__, {:get_scenario, operation})
+    GenServer.call(__MODULE__, {:get_scenario, operation}, 15_000)
   end
 
   # Server Callbacks

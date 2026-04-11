@@ -154,7 +154,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec get_tenant(tenant_id()) :: {:ok, tenant()} | {:error, :not_found}
   def get_tenant(tenant_id) do
-    GenServer.call(__MODULE__, {:get_tenant, tenant_id})
+    GenServer.call(__MODULE__, {:get_tenant, tenant_id}, 15_000)
   end
 
   @doc """
@@ -162,7 +162,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec create_tenant(map()) :: {:ok, tenant()} | {:error, term()}
   def create_tenant(params) do
-    GenServer.call(__MODULE__, {:create_tenant, params})
+    GenServer.call(__MODULE__, {:create_tenant, params}, 15_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec update_tenant(tenant_id(), map()) :: {:ok, tenant()} | {:error, term()}
   def update_tenant(tenant_id, params) do
-    GenServer.call(__MODULE__, {:update_tenant, tenant_id, params})
+    GenServer.call(__MODULE__, {:update_tenant, tenant_id, params}, 15_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec suspend_tenant(tenant_id(), String.t()) :: :ok | {:error, term()}
   def suspend_tenant(tenant_id, reason) do
-    GenServer.call(__MODULE__, {:suspend_tenant, tenant_id, reason})
+    GenServer.call(__MODULE__, {:suspend_tenant, tenant_id, reason}, 15_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec activate_tenant(tenant_id()) :: :ok | {:error, term()}
   def activate_tenant(tenant_id) do
-    GenServer.call(__MODULE__, {:activate_tenant, tenant_id})
+    GenServer.call(__MODULE__, {:activate_tenant, tenant_id}, 15_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec list_tenants(keyword()) :: [tenant()]
   def list_tenants(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_tenants, opts})
+    GenServer.call(__MODULE__, {:list_tenants, opts}, 15_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec can_access?(tenant_id(), atom(), atom()) :: boolean()
   def can_access?(tenant_id, resource, action) do
-    GenServer.call(__MODULE__, {:can_access?, tenant_id, resource, action})
+    GenServer.call(__MODULE__, {:can_access?, tenant_id, resource, action}, 15_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec get_limits(tenant_id()) :: tenant_limits()
   def get_limits(tenant_id) do
-    GenServer.call(__MODULE__, {:get_limits, tenant_id})
+    GenServer.call(__MODULE__, {:get_limits, tenant_id}, 15_000)
   end
 
   @doc """
@@ -226,7 +226,7 @@ defmodule PrismaticApi.Enterprise.MultiTenant do
   """
   @spec get_usage(tenant_id()) :: map()
   def get_usage(tenant_id) do
-    GenServer.call(__MODULE__, {:get_usage, tenant_id})
+    GenServer.call(__MODULE__, {:get_usage, tenant_id}, 15_000)
   end
 
   @doc """

@@ -319,7 +319,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec register_anchor(map()) :: {:ok, binary()} | {:error, atom()}
   def register_anchor(anchor_data) when is_map(anchor_data) do
-    GenServer.call(__MODULE__, {:register_anchor, anchor_data})
+    GenServer.call(__MODULE__, {:register_anchor, anchor_data}, 15_000)
   end
 
   def register_anchor(_invalid_data) do
@@ -372,7 +372,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
           | {:potential_hallucination, list()}
           | {:high_risk_hallucination, map()}
   def check_hallucination(content, context \\ %{}) do
-    GenServer.call(__MODULE__, {:check_hallucination, content, context})
+    GenServer.call(__MODULE__, {:check_hallucination, content, context}, 15_000)
   end
 
   @doc """
@@ -383,7 +383,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec get_deviation_score() :: map()
   def get_deviation_score do
-    GenServer.call(__MODULE__, :get_deviation_score)
+    GenServer.call(__MODULE__, :get_deviation_score, 15_000)
   end
 
   @doc """
@@ -397,7 +397,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
           | {:invalid, map()}
           | {:needs_verification, list()}
   def validate_decision(decision) when is_map(decision) do
-    GenServer.call(__MODULE__, {:validate_decision, decision})
+    GenServer.call(__MODULE__, {:validate_decision, decision}, 15_000)
   end
 
   @doc """
@@ -405,7 +405,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec get_anchors(keyword()) :: list()
   def get_anchors(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_anchors, opts})
+    GenServer.call(__MODULE__, {:get_anchors, opts}, 15_000)
   end
 
   @doc """
@@ -413,7 +413,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec remove_anchor(binary()) :: :ok | {:error, atom()}
   def remove_anchor(anchor_id) do
-    GenServer.call(__MODULE__, {:remove_anchor, anchor_id})
+    GenServer.call(__MODULE__, {:remove_anchor, anchor_id}, 15_000)
   end
 
   @doc """
@@ -421,7 +421,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -429,7 +429,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec get_statistics() :: map()
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   @doc """
@@ -437,7 +437,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec refresh_external_sources() :: :ok | {:error, atom()}
   def refresh_external_sources do
-    GenServer.call(__MODULE__, :refresh_external_sources)
+    GenServer.call(__MODULE__, :refresh_external_sources, 15_000)
   end
 
   @doc """
@@ -448,7 +448,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec comprehensive_reality_check(map()) :: map()
   def comprehensive_reality_check(content) when is_map(content) do
-    GenServer.call(__MODULE__, {:comprehensive_reality_check, content})
+    GenServer.call(__MODULE__, {:comprehensive_reality_check, content}, 15_000)
   end
 
   @doc """
@@ -457,7 +457,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   @spec validate_evidence(list(), keyword()) ::
           {:valid, map()} | {:invalid, map()} | {:partial, map()}
   def validate_evidence(evidence_list, opts \\ []) when is_list(evidence_list) do
-    GenServer.call(__MODULE__, {:validate_evidence, evidence_list, opts})
+    GenServer.call(__MODULE__, {:validate_evidence, evidence_list, opts}, 15_000)
   end
 
   @doc """
@@ -465,7 +465,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec configure(map()) :: :ok | {:error, atom()}
   def configure(new_config) when is_map(new_config) do
-    GenServer.call(__MODULE__, {:configure, new_config})
+    GenServer.call(__MODULE__, {:configure, new_config}, 15_000)
   end
 
   @doc """

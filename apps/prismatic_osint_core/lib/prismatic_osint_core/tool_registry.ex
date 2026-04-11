@@ -77,7 +77,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   @spec register_tool(module(), map()) :: :ok | {:error, term()}
   def register_tool(module, config) do
     if GenServer.whereis(__MODULE__) do
-      GenServer.call(__MODULE__, {:register_tool, module, config})
+      GenServer.call(__MODULE__, {:register_tool, module, config}, 15_000)
     else
       :ok
     end
@@ -98,7 +98,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   """
   @spec list_tools(map()) :: {:ok, [{module(), map()}]}
   def list_tools(opts \\ %{}) do
-    GenServer.call(__MODULE__, {:list_tools, opts})
+    GenServer.call(__MODULE__, {:list_tools, opts}, 15_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   def get_tool(nil), do: {:error, :not_found}
 
   def get_tool(slug) when is_binary(slug) do
-    GenServer.call(__MODULE__, {:get_tool, slug})
+    GenServer.call(__MODULE__, {:get_tool, slug}, 15_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   """
   @spec search_tools(String.t()) :: {:ok, [{module(), map()}]}
   def search_tools(query) when is_binary(query) do
-    GenServer.call(__MODULE__, {:search_tools, query})
+    GenServer.call(__MODULE__, {:search_tools, query}, 15_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   """
   @spec filter_tools(map(), map()) :: {:ok, map() | [{module(), map()}]}
   def filter_tools(filters, pagination_opts \\ %{}) do
-    GenServer.call(__MODULE__, {:filter_tools, filters, pagination_opts})
+    GenServer.call(__MODULE__, {:filter_tools, filters, pagination_opts}, 15_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   """
   @spec get_categories() :: {:ok, [atom()]}
   def get_categories do
-    GenServer.call(__MODULE__, :get_categories)
+    GenServer.call(__MODULE__, :get_categories, 15_000)
   end
 
   @doc """
@@ -197,7 +197,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   """
   @spec get_category_statistics(atom()) :: {:ok, map()}
   def get_category_statistics(category) do
-    GenServer.call(__MODULE__, {:get_category_statistics, category})
+    GenServer.call(__MODULE__, {:get_category_statistics, category}, 15_000)
   end
 
   @doc """

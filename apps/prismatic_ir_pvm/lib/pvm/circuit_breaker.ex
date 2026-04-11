@@ -49,17 +49,19 @@ defmodule PVM.CircuitBreaker do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :circuit_breaker_state_bounded,
+  require Logger
+
+  invariant(:circuit_breaker_state_bounded,
     level: :L1,
     description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
     verification: :test
+  )
 
-  invariant :failure_count_non_negative,
+  invariant(:failure_count_non_negative,
     level: :L1,
     description: "Failure count is always non-negative",
     verification: :test
-
-  require Logger
+  )
 
   # Circuit breaker states
   @state_closed :closed
@@ -68,10 +70,13 @@ defmodule PVM.CircuitBreaker do
 
   # Default configuration
   @default_failure_threshold 5
-  @default_recovery_timeout 60_000  # 1 minute
+  # 1 minute
+  @default_recovery_timeout 60_000
   @default_success_threshold 3
-  @default_health_check_interval 30_000  # 30 seconds
-  @default_max_retry_delay 300_000  # 5 minutes
+  # 30 seconds
+  @default_health_check_interval 30_000
+  # 5 minutes
+  @default_max_retry_delay 300_000
 
   # Telemetry events
   @circuit_opened_event [:pvm, :circuit_breaker, :opened]
@@ -87,45 +92,45 @@ defmodule PVM.CircuitBreaker do
 
   @typedoc "Circuit breaker configuration"
   @type config :: %{
-    name: atom(),
-    failure_threshold: pos_integer(),
-    recovery_timeout: pos_integer(),
-    success_threshold: pos_integer(),
-    health_check_interval: pos_integer(),
-    max_retry_delay: pos_integer()
-  }
+          name: atom(),
+          failure_threshold: pos_integer(),
+          recovery_timeout: pos_integer(),
+          success_threshold: pos_integer(),
+          health_check_interval: pos_integer(),
+          max_retry_delay: pos_integer()
+        }
 
   @typedoc "Circuit breaker statistics"
   @type stats :: %{
-    state: state(),
-    failure_count: non_neg_integer(),
-    success_count: non_neg_integer(),
-    last_failure_time: DateTime.t() | nil,
-    last_success_time: DateTime.t() | nil,
-    total_calls: non_neg_integer(),
-    total_failures: non_neg_integer(),
-    total_rejections: non_neg_integer()
-  }
+          state: state(),
+          failure_count: non_neg_integer(),
+          success_count: non_neg_integer(),
+          last_failure_time: DateTime.t() | nil,
+          last_success_time: DateTime.t() | nil,
+          total_calls: non_neg_integer(),
+          total_failures: non_neg_integer(),
+          total_rejections: non_neg_integer()
+        }
 
   @typedoc "Internal circuit breaker state"
   @type circuit_state :: %{
-    name: atom(),
-    state: state(),
-    failure_count: non_neg_integer(),
-    success_count: non_neg_integer(),
-    last_failure_time: DateTime.t() | nil,
-    last_success_time: DateTime.t() | nil,
-    next_attempt_time: DateTime.t() | nil,
-    config: config(),
-    stats: %{
-      total_calls: non_neg_integer(),
-      total_failures: non_neg_integer(),
-      total_successes: non_neg_integer(),
-      total_rejections: non_neg_integer(),
-      state_changes: non_neg_integer()
-    },
-    health_check_timer: reference() | nil
-  }
+          name: atom(),
+          state: state(),
+          failure_count: non_neg_integer(),
+          success_count: non_neg_integer(),
+          last_failure_time: DateTime.t() | nil,
+          last_success_time: DateTime.t() | nil,
+          next_attempt_time: DateTime.t() | nil,
+          config: config(),
+          stats: %{
+            total_calls: non_neg_integer(),
+            total_failures: non_neg_integer(),
+            total_successes: non_neg_integer(),
+            total_rejections: non_neg_integer(),
+            state_changes: non_neg_integer()
+          },
+          health_check_timer: reference() | nil
+        }
 
   # Public API
 
@@ -167,7 +172,7 @@ defmodule PVM.CircuitBreaker do
   """
   @spec call(GenServer.server(), (-> any())) :: {:ok, any()} | {:error, term()}
   def call(breaker, fun) when is_function(fun, 0) do
-    GenServer.call(breaker, {:call, fun})
+    GenServer.call(breaker, {:call, fun}, 15_000)
   end
 
   @doc """
@@ -175,7 +180,7 @@ defmodule PVM.CircuitBreaker do
   """
   @spec get_state(GenServer.server()) :: state()
   def get_state(breaker) do
-    GenServer.call(breaker, :get_state)
+    GenServer.call(breaker, :get_state, 15_000)
   end
 
   @doc """
@@ -183,7 +188,7 @@ defmodule PVM.CircuitBreaker do
   """
   @spec get_stats(GenServer.server()) :: stats()
   def get_stats(breaker) do
-    GenServer.call(breaker, :get_stats)
+    GenServer.call(breaker, :get_stats, 15_000)
   end
 
   @doc """
@@ -194,7 +199,7 @@ defmodule PVM.CircuitBreaker do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(breaker) do
-    GenServer.call(breaker, :reset)
+    GenServer.call(breaker, :reset, 15_000)
   end
 
   @doc """
@@ -205,7 +210,7 @@ defmodule PVM.CircuitBreaker do
   """
   @spec open(GenServer.server()) :: :ok
   def open(breaker) do
-    GenServer.call(breaker, :open)
+    GenServer.call(breaker, :open, 15_000)
   end
 
   @doc """
@@ -283,6 +288,7 @@ defmodule PVM.CircuitBreaker do
     case can_execute?(state) do
       true ->
         execute_call(fun, state)
+
       false ->
         record_rejection(state)
     end
@@ -330,13 +336,17 @@ defmodule PVM.CircuitBreaker do
       is_healthy = health_check_fun.()
       duration = System.monotonic_time(:microsecond) - health_check_start
 
-      :telemetry.execute(@health_check_event, %{
-        duration_microseconds: duration,
-        healthy: is_healthy
-      }, %{
-        circuit_breaker: state.name,
-        state: state.state
-      })
+      :telemetry.execute(
+        @health_check_event,
+        %{
+          duration_microseconds: duration,
+          healthy: is_healthy
+        },
+        %{
+          circuit_breaker: state.name,
+          state: state.state
+        }
+      )
 
       new_state = handle_health_check_result(state, is_healthy)
       {:noreply, new_state}
@@ -344,15 +354,19 @@ defmodule PVM.CircuitBreaker do
       kind, error ->
         duration = System.monotonic_time(:microsecond) - health_check_start
 
-        :telemetry.execute(@health_check_event, %{
-          duration_microseconds: duration,
-          healthy: false,
-          error: true
-        }, %{
-          circuit_breaker: state.name,
-          state: state.state,
-          error_kind: kind
-        })
+        :telemetry.execute(
+          @health_check_event,
+          %{
+            duration_microseconds: duration,
+            healthy: false,
+            error: true
+          },
+          %{
+            circuit_breaker: state.name,
+            state: state.state,
+            error_kind: kind
+          }
+        )
 
         Logger.warning("Health check failed for circuit breaker '#{state.name}': #{inspect(error)}")
         {:noreply, state}
@@ -383,6 +397,7 @@ defmodule PVM.CircuitBreaker do
   defp can_execute?(%{state: @state_closed}), do: true
   defp can_execute?(%{state: @state_half_open}), do: true
   defp can_execute?(%{state: @state_open, next_attempt_time: nil}), do: false
+
   defp can_execute?(%{state: @state_open, next_attempt_time: next_time}) do
     # Use microsecond precision to avoid timing edge cases
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
@@ -422,16 +437,13 @@ defmodule PVM.CircuitBreaker do
     # Use microsecond precision for accurate timing calculations
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
-    new_stats = %{state.stats |
-      total_calls: state.stats.total_calls + 1,
-      total_successes: state.stats.total_successes + 1
+    new_stats = %{
+      state.stats
+      | total_calls: state.stats.total_calls + 1,
+        total_successes: state.stats.total_successes + 1
     }
 
-    state = %{state |
-      success_count: state.success_count + 1,
-      last_success_time: now,
-      stats: new_stats
-    }
+    state = %{state | success_count: state.success_count + 1, last_success_time: now, stats: new_stats}
 
     maybe_transition_to_closed(state)
   end
@@ -440,16 +452,19 @@ defmodule PVM.CircuitBreaker do
     # Use microsecond precision for accurate timing calculations
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
-    new_stats = %{state.stats |
-      total_calls: state.stats.total_calls + 1,
-      total_failures: state.stats.total_failures + 1
+    new_stats = %{
+      state.stats
+      | total_calls: state.stats.total_calls + 1,
+        total_failures: state.stats.total_failures + 1
     }
 
-    state = %{state |
-      failure_count: state.failure_count + 1,
-      success_count: 0,  # Reset success count on failure
-      last_failure_time: now,
-      stats: new_stats
+    state = %{
+      state
+      | failure_count: state.failure_count + 1,
+        # Reset success count on failure
+        success_count: 0,
+        last_failure_time: now,
+        stats: new_stats
     }
 
     maybe_transition_to_open(state)
@@ -461,9 +476,7 @@ defmodule PVM.CircuitBreaker do
       state: state.state
     })
 
-    new_stats = %{state.stats |
-      total_rejections: state.stats.total_rejections + 1
-    }
+    new_stats = %{state.stats | total_rejections: state.stats.total_rejections + 1}
 
     state = %{state | stats: new_stats}
 
@@ -480,7 +493,7 @@ defmodule PVM.CircuitBreaker do
 
   defp maybe_transition_to_closed(state) do
     if state.state == @state_half_open and
-       state.success_count >= state.config.success_threshold do
+         state.success_count >= state.config.success_threshold do
       transition_to_closed(state)
     else
       state
@@ -491,26 +504,26 @@ defmodule PVM.CircuitBreaker do
     if state.state != @state_open do
       Logger.warning("Circuit breaker '#{state.name}' opening: #{reason}")
 
-      :telemetry.execute(@circuit_opened_event, %{
-        failure_count: state.failure_count
-      }, %{
-        circuit_breaker: state.name,
-        reason: reason
-      })
+      :telemetry.execute(
+        @circuit_opened_event,
+        %{
+          failure_count: state.failure_count
+        },
+        %{
+          circuit_breaker: state.name,
+          reason: reason
+        }
+      )
     end
 
     # Calculate exponential backoff delay
     # Use microsecond precision for accurate timing calculations
     delay = calculate_recovery_delay(state.failure_count, state.config.recovery_timeout, state.config.max_retry_delay)
-    next_attempt_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:microsecond), delay, :millisecond)
+    next_attempt_time = DateTime.utc_now() |> DateTime.truncate(:microsecond) |> DateTime.add(delay, :millisecond)
 
     new_stats = %{state.stats | state_changes: state.stats.state_changes + 1}
 
-    %{state |
-      state: @state_open,
-      next_attempt_time: next_attempt_time,
-      stats: new_stats
-    }
+    %{state | state: @state_open, next_attempt_time: next_attempt_time, stats: new_stats}
   end
 
   defp transition_to_half_open(state) do
@@ -524,46 +537,33 @@ defmodule PVM.CircuitBreaker do
 
     new_stats = %{state.stats | state_changes: state.stats.state_changes + 1}
 
-    %{state |
-      state: @state_half_open,
-      success_count: 0,
-      next_attempt_time: nil,
-      stats: new_stats
-    }
+    %{state | state: @state_half_open, success_count: 0, next_attempt_time: nil, stats: new_stats}
   end
 
   defp transition_to_closed(state) do
     if state.state != @state_closed do
       Logger.info("Circuit breaker '#{state.name}' closing - service recovered")
 
-      :telemetry.execute(@circuit_closed_event, %{
-        success_count: state.success_count
-      }, %{
-        circuit_breaker: state.name
-      })
+      :telemetry.execute(
+        @circuit_closed_event,
+        %{
+          success_count: state.success_count
+        },
+        %{
+          circuit_breaker: state.name
+        }
+      )
     end
 
     new_stats = %{state.stats | state_changes: state.stats.state_changes + 1}
 
-    %{state |
-      state: @state_closed,
-      failure_count: 0,
-      success_count: 0,
-      next_attempt_time: nil,
-      stats: new_stats
-    }
+    %{state | state: @state_closed, failure_count: 0, success_count: 0, next_attempt_time: nil, stats: new_stats}
   end
 
   defp reset_circuit(state) do
     Logger.info("Circuit breaker '#{state.name}' manually reset")
 
-    %{state |
-      state: @state_closed,
-      failure_count: 0,
-      success_count: 0,
-      last_failure_time: nil,
-      next_attempt_time: nil
-    }
+    %{state | state: @state_closed, failure_count: 0, success_count: 0, last_failure_time: nil, next_attempt_time: nil}
   end
 
   defp maybe_attempt_recovery(state) do
@@ -571,12 +571,14 @@ defmodule PVM.CircuitBreaker do
       @state_open ->
         # Use microsecond precision for accurate timing calculations
         now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
         if state.next_attempt_time &&
-           DateTime.compare(now, state.next_attempt_time) != :lt do
+             DateTime.compare(now, state.next_attempt_time) != :lt do
           transition_to_half_open(state)
         else
           state
         end
+
       _ ->
         state
     end
@@ -587,9 +589,11 @@ defmodule PVM.CircuitBreaker do
       {@state_open, true} ->
         Logger.info("Circuit breaker '#{state.name}' detected service recovery via health check")
         transition_to_half_open(state)
+
       {@state_half_open, false} ->
         Logger.warning("Circuit breaker '#{state.name}' detected service failure via health check")
         transition_to_open(state, "health check failed")
+
       {_, _} ->
         state
     end

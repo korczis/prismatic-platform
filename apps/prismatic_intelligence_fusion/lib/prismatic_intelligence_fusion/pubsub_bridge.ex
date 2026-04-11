@@ -122,7 +122,7 @@ defmodule PrismaticIntelligenceFusion.PubSubBridge do
   """
   @spec get_statistics() :: {:ok, map()} | {:error, any()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   # GenServer Implementation
@@ -338,8 +338,7 @@ defmodule PrismaticIntelligenceFusion.PubSubBridge do
   end
 
   @spec extract_session_id_from_academy_metadata(map()) :: {:ok, String.t()} | {:error, :no_session_id}
-  defp extract_session_id_from_academy_metadata(%{intelligence_session_id: session_id})
-       when is_binary(session_id) do
+  defp extract_session_id_from_academy_metadata(%{intelligence_session_id: session_id}) when is_binary(session_id) do
     {:ok, session_id}
   end
 

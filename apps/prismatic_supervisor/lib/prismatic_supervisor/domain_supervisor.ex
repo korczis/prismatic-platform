@@ -38,9 +38,10 @@ defmodule PrismaticSupervisor.DomainSupervisor do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticSupervisor.AutoDiscovery
+
+  require Logger
 
   @type domain :: AutoDiscovery.domain()
   @type domain_state :: %{
@@ -78,7 +79,7 @@ defmodule PrismaticSupervisor.DomainSupervisor do
   """
   @spec start_domain(domain(), keyword()) :: {:ok, pid()} | {:error, term()}
   def start_domain(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:start_domain, domain, opts})
+    GenServer.call(__MODULE__, {:start_domain, domain, opts}, 15_000)
   end
 
   @doc """
@@ -88,7 +89,7 @@ defmodule PrismaticSupervisor.DomainSupervisor do
   """
   @spec stop_domain(domain()) :: :ok | {:error, term()}
   def stop_domain(domain) do
-    GenServer.call(__MODULE__, {:stop_domain, domain})
+    GenServer.call(__MODULE__, {:stop_domain, domain}, 15_000)
   end
 
   @doc """
@@ -98,7 +99,7 @@ defmodule PrismaticSupervisor.DomainSupervisor do
   """
   @spec domain_status(domain()) :: {:ok, domain_state()} | {:error, :not_found}
   def domain_status(domain) do
-    GenServer.call(__MODULE__, {:domain_status, domain})
+    GenServer.call(__MODULE__, {:domain_status, domain}, 15_000)
   end
 
   @doc """
@@ -108,7 +109,7 @@ defmodule PrismaticSupervisor.DomainSupervisor do
   """
   @spec list_domains() :: [{domain(), :running | :stopped}]
   def list_domains do
-    GenServer.call(__MODULE__, :list_domains)
+    GenServer.call(__MODULE__, :list_domains, 15_000)
   end
 
   @doc """

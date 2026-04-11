@@ -131,7 +131,7 @@ defmodule PrismaticHydra.Bridge.AdapterRegistry do
   """
   @spec rediscover() :: :ok
   def rediscover do
-    GenServer.call(__MODULE__, :rediscover)
+    GenServer.call(__MODULE__, :rediscover, 15_000)
   end
 
   # -- GenServer Callbacks --

@@ -88,27 +88,27 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
   @spec add_entity(pid(), entity()) :: {:ok, entity_id()} | {:error, term()}
   def add_entity(pid \\ __MODULE__, entity) when is_map(entity) do
-    GenServer.call(pid, {:add_entity, entity})
+    GenServer.call(pid, {:add_entity, entity}, 15_000)
   end
 
   @spec find_duplicates(pid(), entity()) :: {:ok, [entity()]} | {:error, term()}
   def find_duplicates(pid \\ __MODULE__, entity) when is_map(entity) do
-    GenServer.call(pid, {:find_duplicates, entity})
+    GenServer.call(pid, {:find_duplicates, entity}, 15_000)
   end
 
   @spec merge_entities(pid(), [entity()]) :: {:ok, entity()} | {:error, term()}
   def merge_entities(pid \\ __MODULE__, entities) when is_list(entities) do
-    GenServer.call(pid, {:merge_entities, entities})
+    GenServer.call(pid, {:merge_entities, entities}, 15_000)
   end
 
   @spec get_entity_relationships(pid(), entity_id()) :: {:ok, [map()]} | {:error, term()}
   def get_entity_relationships(pid \\ __MODULE__, entity_id) when is_binary(entity_id) do
-    GenServer.call(pid, {:get_relationships, entity_id})
+    GenServer.call(pid, {:get_relationships, entity_id}, 15_000)
   end
 
   @spec get_resolution_stats(pid()) :: map()
   def get_resolution_stats(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_stats)
+    GenServer.call(pid, :get_stats, 15_000)
   end
 
   ## GenServer Implementation

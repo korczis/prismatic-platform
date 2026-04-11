@@ -65,9 +65,10 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticCore.Mycelial.Signal
+
+  require Logger
 
   @type domain :: atom()
   @type route :: %{
@@ -127,15 +128,31 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   }
 
   @osint_domains [
-    :osint_sources, :osint_czech_legal, :osint_business, :osint_social,
-    :osint_network, :osint_monitoring, :osint_eu
+    :osint_sources,
+    :osint_czech_legal,
+    :osint_business,
+    :osint_social,
+    :osint_network,
+    :osint_monitoring,
+    :osint_eu
   ]
 
   @all_domains [
-    :osint_sources, :osint_czech_legal, :osint_business, :osint_social,
-    :osint_network, :osint_monitoring, :osint_eu,
-    :bifurcation, :algorithms, :prolog, :blackboard,
-    :ir_pvm, :visitor_intelligence, :hub, :trinity
+    :osint_sources,
+    :osint_czech_legal,
+    :osint_business,
+    :osint_social,
+    :osint_network,
+    :osint_monitoring,
+    :osint_eu,
+    :bifurcation,
+    :algorithms,
+    :prolog,
+    :blackboard,
+    :ir_pvm,
+    :visitor_intelligence,
+    :hub,
+    :trinity
   ]
 
   @dedup_window_ms 60_000
@@ -192,7 +209,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
   @spec route(GenServer.server(), Signal.t(), keyword()) :: :ok | {:error, term()}
   def route(router, %Signal{} = signal, opts \\ []) do
-    GenServer.call(router, {:route, signal, opts})
+    GenServer.call(router, {:route, signal, opts}, 15_000)
   end
 
   @doc """
@@ -222,7 +239,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
   @spec subscribe(GenServer.server(), Signal.signal_type(), domain()) :: :ok
   def subscribe(router, signal_type, domain) do
-    GenServer.call(router, {:subscribe, signal_type, domain})
+    GenServer.call(router, {:subscribe, signal_type, domain}, 15_000)
   end
 
   @doc """
@@ -234,7 +251,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
   @spec unsubscribe(GenServer.server(), Signal.signal_type(), domain()) :: :ok
   def unsubscribe(router, signal_type, domain) do
-    GenServer.call(router, {:unsubscribe, signal_type, domain})
+    GenServer.call(router, {:unsubscribe, signal_type, domain}, 15_000)
   end
 
   @doc """
@@ -253,7 +270,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
   @spec add_route(GenServer.server(), Signal.signal_type(), route()) :: :ok
   def add_route(router, signal_type, route) do
-    GenServer.call(router, {:add_route, signal_type, route})
+    GenServer.call(router, {:add_route, signal_type, route}, 15_000)
   end
 
   @doc """
@@ -270,7 +287,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
   @spec register_transformation(GenServer.server(), domain(), (Signal.t() -> Signal.t())) :: :ok
   def register_transformation(router, domain, transform) when is_function(transform, 1) do
-    GenServer.call(router, {:register_transformation, domain, transform})
+    GenServer.call(router, {:register_transformation, domain, transform}, 15_000)
   end
 
   @doc """
@@ -283,7 +300,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(router) do
-    GenServer.call(router, :stats)
+    GenServer.call(router, :stats, 15_000)
   end
 
   @doc """
@@ -291,7 +308,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
   """
   @spec get_routes(GenServer.server()) :: map()
   def get_routes(router) do
-    GenServer.call(router, :get_routes)
+    GenServer.call(router, :get_routes, 15_000)
   end
 
   @doc """
@@ -390,12 +407,13 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
 
   @impl true
   def handle_call(:stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      routing_rules_count: map_size(state.routing_rules),
-      subscriptions_count: count_subscriptions(state.subscriptions),
-      transformations_count: map_size(state.transformations),
-      dedup_cache_size: :ets.info(state.dedup_cache, :size)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        routing_rules_count: map_size(state.routing_rules),
+        subscriptions_count: count_subscriptions(state.subscriptions),
+        transformations_count: map_size(state.transformations),
+        dedup_cache_size: :ets.info(state.dedup_cache, :size)
+      })
 
     {:reply, stats, state}
   end
@@ -662,11 +680,13 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
 
   defp update_stats(state, {:routed, delivery_count}) do
     stats = state.stats
+
     new_stats = %{
-      stats |
-      signals_routed: stats.signals_routed + 1,
-      deliveries: stats.deliveries + delivery_count
+      stats
+      | signals_routed: stats.signals_routed + 1,
+        deliveries: stats.deliveries + delivery_count
     }
+
     %{state | stats: new_stats}
   end
 
@@ -681,8 +701,7 @@ defmodule PrismaticCore.Mycelial.SignalRouter do
 
   defp initialize_subscriptions do
     Signal.valid_types()
-    |> Enum.map(fn type -> {type, MapSet.new()} end)
-    |> Enum.into(%{})
+    |> Map.new(fn type -> {type, MapSet.new()} end)
   end
 
   defp count_subscriptions(subscriptions) do

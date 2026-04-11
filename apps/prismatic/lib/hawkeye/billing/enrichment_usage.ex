@@ -70,7 +70,11 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   @spec record_enrichment(String.t(), atom(), map()) ::
           {:ok, :recorded} | {:error, :limit_exceeded | :billing_failed}
   def record_enrichment(workspace_id, enrichment_type, metadata \\ %{}) do
-    GenServer.call(via_tuple(), {:record_enrichment, workspace_id, enrichment_type, metadata})
+    GenServer.call(
+      via_tuple(),
+      {:record_enrichment, workspace_id, enrichment_type, metadata},
+      15_000
+    )
   catch
     :exit, {:noproc, _} ->
       Logger.error("[EnrichmentUsage] Tracker not running, allowing enrichment without billing")
@@ -83,7 +87,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   """
   @spec can_enrich?(String.t()) :: boolean()
   def can_enrich?(workspace_id) do
-    GenServer.call(via_tuple(), {:can_enrich, workspace_id})
+    GenServer.call(via_tuple(), {:can_enrich, workspace_id}, 15_000)
   catch
     :exit, {:noproc, _} ->
       Logger.warning("[EnrichmentUsage] Tracker not running, allowing enrichment")
@@ -96,7 +100,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
   """
   @spec get_usage(String.t()) :: {:ok, map()} | {:error, term()}
   def get_usage(workspace_id) do
-    GenServer.call(via_tuple(), {:get_usage, workspace_id})
+    GenServer.call(via_tuple(), {:get_usage, workspace_id}, 15_000)
   catch
     :exit, {:noproc, _} ->
       {:error, :tracker_not_running}

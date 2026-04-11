@@ -84,7 +84,7 @@ defmodule PrismaticNabla.Core.Blackboard do
   @spec publish(GenServer.server(), non_neg_integer() | :infinity, atom(), term(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
   def publish(server \\ __MODULE__, level, type, content, opts \\ []) do
-    GenServer.call(server, {:publish, level, type, content, opts})
+    GenServer.call(server, {:publish, level, type, content, opts}, 15_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule PrismaticNabla.Core.Blackboard do
   """
   @spec publish_belief(GenServer.server(), Belief.t()) :: {:ok, String.t()} | {:error, term()}
   def publish_belief(server \\ __MODULE__, belief) do
-    GenServer.call(server, {:publish_belief, belief})
+    GenServer.call(server, {:publish_belief, belief}, 15_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule PrismaticNabla.Core.Blackboard do
   @spec subscribe(GenServer.server(), filter_spec(), function()) ::
           {:ok, reference()} | {:error, term()}
   def subscribe(server \\ __MODULE__, filter, callback) do
-    GenServer.call(server, {:subscribe, self(), filter, callback})
+    GenServer.call(server, {:subscribe, self(), filter, callback}, 15_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule PrismaticNabla.Core.Blackboard do
   """
   @spec query(GenServer.server(), query()) :: {:ok, [entry()]} | {:error, term()}
   def query(server \\ __MODULE__, query_spec) do
-    GenServer.call(server, {:query, query_spec})
+    GenServer.call(server, {:query, query_spec}, 15_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule PrismaticNabla.Core.Blackboard do
   """
   @spec get_level_entries(GenServer.server(), non_neg_integer() | :infinity) :: [entry()]
   def get_level_entries(server \\ __MODULE__, level) do
-    GenServer.call(server, {:get_level_entries, level})
+    GenServer.call(server, {:get_level_entries, level}, 15_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule PrismaticNabla.Core.Blackboard do
   """
   @spec get_history(GenServer.server(), DateTime.t() | nil, DateTime.t() | nil) :: [entry()]
   def get_history(server \\ __MODULE__, from_timestamp \\ nil, to_timestamp \\ nil) do
-    GenServer.call(server, {:get_history, from_timestamp, to_timestamp})
+    GenServer.call(server, {:get_history, from_timestamp, to_timestamp}, 15_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule PrismaticNabla.Core.Blackboard do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(server \\ __MODULE__) do
-    GenServer.call(server, :stats)
+    GenServer.call(server, :stats, 15_000)
   end
 
   # Server Callbacks

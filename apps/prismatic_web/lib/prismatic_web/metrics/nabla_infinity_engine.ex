@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   @spec get_confidence_intervals(metric_name(), float()) ::
           {:ok, map()} | {:error, term()}
   def get_confidence_intervals(metric_name, confidence_level \\ 0.95) do
-    GenServer.call(__MODULE__, {:get_confidence_intervals, metric_name, confidence_level})
+    GenServer.call(__MODULE__, {:get_confidence_intervals, metric_name, confidence_level}, 15_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   """
   @spec get_epistemic_state(metric_name()) :: {:ok, atom()} | {:error, term()}
   def get_epistemic_state(metric_name) do
-    GenServer.call(__MODULE__, {:get_epistemic_state, metric_name})
+    GenServer.call(__MODULE__, {:get_epistemic_state, metric_name}, 15_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   """
   @spec register_evidence(metric_name(), map()) :: :ok | {:error, term()}
   def register_evidence(metric_name, evidence) when is_map(evidence) do
-    GenServer.call(__MODULE__, {:register_evidence, metric_name, evidence})
+    GenServer.call(__MODULE__, {:register_evidence, metric_name, evidence}, 15_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   """
   @spec get_beliefs(metric_name()) :: {:ok, list(belief())} | {:error, term()}
   def get_beliefs(metric_name) do
-    GenServer.call(__MODULE__, {:get_beliefs, metric_name})
+    GenServer.call(__MODULE__, {:get_beliefs, metric_name}, 15_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   """
   @spec compute_gradient(metric_name(), keyword()) :: {:ok, map()} | {:error, term()}
   def compute_gradient(metric_name, opts \\ []) do
-    GenServer.call(__MODULE__, {:compute_gradient, metric_name, opts})
+    GenServer.call(__MODULE__, {:compute_gradient, metric_name, opts}, 15_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   """
   @spec validate_axioms(metric_name()) :: {:ok, list()} | {:error, list()}
   def validate_axioms(metric_name) do
-    GenServer.call(__MODULE__, {:validate_axioms, metric_name})
+    GenServer.call(__MODULE__, {:validate_axioms, metric_name}, 15_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   ## GenServer Implementation

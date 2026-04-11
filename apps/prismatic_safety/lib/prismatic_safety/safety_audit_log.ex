@@ -78,7 +78,7 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   """
   @spec recent(pos_integer()) :: [entry()]
   def recent(count \\ 50) when is_integer(count) and count > 0 do
-    GenServer.call(__MODULE__, {:recent, count})
+    GenServer.call(__MODULE__, {:recent, count}, 15_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   """
   @spec by_severity(severity()) :: [entry()]
   def by_severity(severity) when severity in [:info, :warning, :critical, :emergency] do
-    GenServer.call(__MODULE__, {:by_severity, severity})
+    GenServer.call(__MODULE__, {:by_severity, severity}, 15_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   """
   @spec by_category(atom()) :: [entry()]
   def by_category(category) when is_atom(category) do
-    GenServer.call(__MODULE__, {:by_category, category})
+    GenServer.call(__MODULE__, {:by_category, category}, 15_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule Prismatic.Safety.SafetyAuditLog do
   """
   @spec count() :: non_neg_integer()
   def count do
-    GenServer.call(__MODULE__, :count)
+    GenServer.call(__MODULE__, :count, 15_000)
   end
 
   # ---------------------------------------------------------------------------

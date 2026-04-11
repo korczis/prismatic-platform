@@ -187,7 +187,7 @@ defmodule PrismaticOsintCore.RateLimiter do
   """
   @spec check_rate_limit(GenServer.server()) :: {:ok, :allowed} | {:error, :rate_limited}
   def check_rate_limit(server) do
-    GenServer.call(server, :check_rate_limit)
+    GenServer.call(server, :check_rate_limit, 15_000)
   end
 
   @doc """
@@ -201,12 +201,12 @@ defmodule PrismaticOsintCore.RateLimiter do
   def get_status(source) when is_binary(source) do
     case GenServer.whereis(via_tuple(source)) do
       nil -> {:error, :rate_limiter_not_found}
-      pid -> {:ok, GenServer.call(pid, :get_status)}
+      pid -> {:ok, GenServer.call(pid, :get_status, 15_000)}
     end
   end
 
   def get_status(server) when is_pid(server) or is_atom(server) or is_tuple(server) do
-    {:ok, GenServer.call(server, :get_status)}
+    {:ok, GenServer.call(server, :get_status, 15_000)}
   end
 
   @doc """

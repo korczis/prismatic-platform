@@ -166,7 +166,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   """
   @spec detect_circular_dependencies() :: {:ok, [list()]} | {:error, term()}
   def detect_circular_dependencies do
-    GenServer.call(__MODULE__, :detect_circular_dependencies)
+    GenServer.call(__MODULE__, :detect_circular_dependencies, 15_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   """
   @spec get_coupling_hotspots() :: {:ok, [map()]} | {:error, term()}
   def get_coupling_hotspots do
-    GenServer.call(__MODULE__, :get_coupling_hotspots)
+    GenServer.call(__MODULE__, :get_coupling_hotspots, 15_000)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   """
   @spec analyze_impact(app_name()) :: {:ok, map()} | {:error, term()}
   def analyze_impact(app_name) do
-    GenServer.call(__MODULE__, {:analyze_impact, app_name})
+    GenServer.call(__MODULE__, {:analyze_impact, app_name}, 15_000)
   end
 
   @doc """
@@ -242,7 +242,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   """
   @spec get_app_dependencies(app_name()) :: {:ok, [dependency()]} | {:error, term()}
   def get_app_dependencies(app_name) do
-    GenServer.call(__MODULE__, {:get_app_dependencies, app_name})
+    GenServer.call(__MODULE__, {:get_app_dependencies, app_name}, 15_000)
   end
 
   @doc """
@@ -257,7 +257,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   """
   @spec get_app_dependents(app_name()) :: {:ok, [app_name()]} | {:error, term()}
   def get_app_dependents(app_name) do
-    GenServer.call(__MODULE__, {:get_app_dependents, app_name})
+    GenServer.call(__MODULE__, {:get_app_dependents, app_name}, 15_000)
   end
 
   @doc """
@@ -287,7 +287,7 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """

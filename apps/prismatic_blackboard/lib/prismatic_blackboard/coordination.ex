@@ -161,7 +161,7 @@ defmodule PrismaticBlackboard.Coordination do
   end
 
   def register_agent(server, agent_id, topics) when is_list(topics) do
-    GenServer.call(server, {:register_agent, agent_id, topics})
+    GenServer.call(server, {:register_agent, agent_id, topics}, 15_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticBlackboard.Coordination do
   """
   @spec unregister_agent(GenServer.server(), agent_id()) :: :ok
   def unregister_agent(server, agent_id) do
-    GenServer.call(server, {:unregister_agent, agent_id})
+    GenServer.call(server, {:unregister_agent, agent_id}, 15_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule PrismaticBlackboard.Coordination do
   @spec notify_agents(GenServer.server(), topic(), map()) ::
           {:ok, non_neg_integer()} | {:error, term()}
   def notify_agents(server, topic, payload) do
-    GenServer.call(server, {:notify_agents, topic, payload})
+    GenServer.call(server, {:notify_agents, topic, payload}, 15_000)
   end
 
   @doc """
@@ -264,7 +264,7 @@ defmodule PrismaticBlackboard.Coordination do
   @spec report_task_status(GenServer.server(), task_id(), agent_id(), task_status(), map()) ::
           :ok | {:error, term()}
   def report_task_status(server, task_id, agent_id, status, result \\ %{}) do
-    GenServer.call(server, {:report_task_status, task_id, agent_id, status, result})
+    GenServer.call(server, {:report_task_status, task_id, agent_id, status, result}, 15_000)
   end
 
   @doc """
@@ -320,7 +320,7 @@ defmodule PrismaticBlackboard.Coordination do
   @spec cast_vote(GenServer.server(), consensus_id(), agent_id(), term()) ::
           {:ok, :voted} | {:ok, :decided, term()} | {:error, term()}
   def cast_vote(server, consensus_id, agent_id, vote) do
-    GenServer.call(server, {:cast_vote, consensus_id, agent_id, vote})
+    GenServer.call(server, {:cast_vote, consensus_id, agent_id, vote}, 15_000)
   end
 
   @doc """
@@ -349,7 +349,7 @@ defmodule PrismaticBlackboard.Coordination do
   """
   @spec shared_context(GenServer.server(), String.t(), map()) :: :ok | {:error, term()}
   def shared_context(server, context_key, context_data) do
-    GenServer.call(server, {:shared_context, context_key, context_data})
+    GenServer.call(server, {:shared_context, context_key, context_data}, 15_000)
   end
 
   @doc """
@@ -367,7 +367,7 @@ defmodule PrismaticBlackboard.Coordination do
   """
   @spec get_shared_context(GenServer.server(), String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_shared_context(server, context_key) do
-    GenServer.call(server, {:get_shared_context, context_key})
+    GenServer.call(server, {:get_shared_context, context_key}, 15_000)
   end
 
   @doc """
@@ -379,7 +379,7 @@ defmodule PrismaticBlackboard.Coordination do
   """
   @spec list_agents(GenServer.server()) :: %{agent_id() => [topic()]}
   def list_agents(server) do
-    GenServer.call(server, :list_agents)
+    GenServer.call(server, :list_agents, 15_000)
   end
 
   @doc """
@@ -392,7 +392,7 @@ defmodule PrismaticBlackboard.Coordination do
   """
   @spec get_task(GenServer.server(), task_id()) :: {:ok, task_info()} | {:error, :not_found}
   def get_task(server, task_id) do
-    GenServer.call(server, {:get_task, task_id})
+    GenServer.call(server, {:get_task, task_id}, 15_000)
   end
 
   # Server Callbacks

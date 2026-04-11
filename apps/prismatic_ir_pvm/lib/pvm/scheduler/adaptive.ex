@@ -40,50 +40,55 @@ defmodule PVM.Scheduler.Adaptive do
   """
 
   use GenServer
-  require Logger
 
   alias PVM.{CostModel, Instruction, Scheduler}
   alias PVM.CostModel.Estimate
   alias PVM.Scheduler.{CostBudget, StrategySelector}
+
+  require Logger
 
   # ============================================================================
   # Types
   # ============================================================================
 
   @type strategy ::
-    :cost_optimized
-    | :time_optimized
-    | :balanced
-    | :deadline_driven
-    | :resource_aware
-    | :adaptive
+          :cost_optimized
+          | :time_optimized
+          | :balanced
+          | :deadline_driven
+          | :resource_aware
+          | :adaptive
 
   @type adaptation_config :: %{
-    strategy: strategy(),
-    cost_weight: float(),
-    time_weight: float(),
-    resource_weight: float(),
-    deadline_weight: float(),
-    adaptation_interval: pos_integer(),
-    learning_enabled: boolean()
-  }
+          strategy: strategy(),
+          cost_weight: float(),
+          time_weight: float(),
+          resource_weight: float(),
+          deadline_weight: float(),
+          adaptation_interval: pos_integer(),
+          learning_enabled: boolean()
+        }
 
   @type runtime_conditions :: %{
-    system_load: float(),        # 0.0 - 1.0
-    memory_usage: float(),       # 0.0 - 1.0
-    cpu_usage: float(),          # 0.0 - 1.0
-    network_latency: float(),    # milliseconds
-    queue_depth: non_neg_integer(),
-    active_workers: non_neg_integer()
-  }
+          # 0.0 - 1.0
+          system_load: float(),
+          # 0.0 - 1.0
+          memory_usage: float(),
+          # 0.0 - 1.0
+          cpu_usage: float(),
+          # milliseconds
+          network_latency: float(),
+          queue_depth: non_neg_integer(),
+          active_workers: non_neg_integer()
+        }
 
   @type scheduled_instruction :: %{
-    instruction: Instruction.t(),
-    estimated_cost: Estimate.t(),
-    priority_score: float(),
-    deadline: DateTime.t() | nil,
-    scheduled_at: DateTime.t()
-  }
+          instruction: Instruction.t(),
+          estimated_cost: Estimate.t(),
+          priority_score: float(),
+          deadline: DateTime.t() | nil,
+          scheduled_at: DateTime.t()
+        }
 
   defmodule State do
     @moduledoc false
@@ -103,15 +108,15 @@ defmodule PVM.Scheduler.Adaptive do
     ]
 
     @type t :: %__MODULE__{
-      adaptation_config: PVM.Scheduler.Adaptive.adaptation_config(),
-      current_strategy: PVM.Scheduler.Adaptive.strategy(),
-      base_scheduler: pid() | nil,
-      cost_queue: :queue.queue(),
-      runtime_conditions: PVM.Scheduler.Adaptive.runtime_conditions(),
-      adaptation_timer: reference() | nil,
-      stats: map(),
-      learning_data: list()
-    }
+            adaptation_config: PVM.Scheduler.Adaptive.adaptation_config(),
+            current_strategy: PVM.Scheduler.Adaptive.strategy(),
+            base_scheduler: pid() | nil,
+            cost_queue: :queue.queue(),
+            runtime_conditions: PVM.Scheduler.Adaptive.runtime_conditions(),
+            adaptation_timer: reference() | nil,
+            stats: map(),
+            learning_data: list()
+          }
   end
 
   # ============================================================================
@@ -148,7 +153,7 @@ defmodule PVM.Scheduler.Adaptive do
   """
   @spec schedule(GenServer.server(), Instruction.t(), keyword()) :: :ok | {:error, term()}
   def schedule(scheduler, instruction, opts \\ []) do
-    GenServer.call(scheduler, {:schedule, instruction, opts})
+    GenServer.call(scheduler, {:schedule, instruction, opts}, 15_000)
   end
 
   @doc """
@@ -156,7 +161,7 @@ defmodule PVM.Scheduler.Adaptive do
   """
   @spec next(GenServer.server(), String.t()) :: {:ok, Instruction.t()} | {:error, :empty}
   def next(scheduler, worker_id) do
-    GenServer.call(scheduler, {:next, worker_id})
+    GenServer.call(scheduler, {:next, worker_id}, 15_000)
   end
 
   @doc """
@@ -172,7 +177,7 @@ defmodule PVM.Scheduler.Adaptive do
   """
   @spec get_metrics(GenServer.server()) :: map()
   def get_metrics(scheduler) do
-    GenServer.call(scheduler, :get_metrics)
+    GenServer.call(scheduler, :get_metrics, 15_000)
   end
 
   @doc """
@@ -203,7 +208,7 @@ defmodule PVM.Scheduler.Adaptive do
   """
   @spec set_budget(GenServer.server(), CostBudget.budget_config()) :: :ok | {:error, term()}
   def set_budget(scheduler, budget_config) do
-    GenServer.call(scheduler, {:set_budget, budget_config})
+    GenServer.call(scheduler, {:set_budget, budget_config}, 15_000)
   end
 
   @doc """
@@ -214,7 +219,7 @@ defmodule PVM.Scheduler.Adaptive do
   """
   @spec get_budget_status(GenServer.server()) :: {:ok, map()} | {:error, :no_budget}
   def get_budget_status(scheduler) do
-    GenServer.call(scheduler, :get_budget_status)
+    GenServer.call(scheduler, :get_budget_status, 15_000)
   end
 
   @doc """
@@ -222,7 +227,7 @@ defmodule PVM.Scheduler.Adaptive do
   """
   @spec clear_budget(GenServer.server()) :: :ok
   def clear_budget(scheduler) do
-    GenServer.call(scheduler, :clear_budget)
+    GenServer.call(scheduler, :clear_budget, 15_000)
   end
 
   # ============================================================================
@@ -424,14 +429,15 @@ defmodule PVM.Scheduler.Adaptive do
 
   defp schedule_with_budget(instruction, estimated_cost, opts, state) do
     # Calculate priority score based on current strategy
-    priority_score = calculate_priority_score(
-      instruction,
-      estimated_cost,
-      state.current_strategy,
-      state.adaptation_config,
-      state.runtime_conditions,
-      opts
-    )
+    priority_score =
+      calculate_priority_score(
+        instruction,
+        estimated_cost,
+        state.current_strategy,
+        state.adaptation_config,
+        state.runtime_conditions,
+        opts
+      )
 
     # Apply budget-based priority modifier if budget exists
     final_priority = apply_budget_priority_modifier(priority_score, state.cost_budget, estimated_cost)
@@ -464,6 +470,7 @@ defmodule PVM.Scheduler.Adaptive do
   end
 
   defp check_budget_constraints(nil, _estimated_cost), do: :ok
+
   defp check_budget_constraints(budget, estimated_cost) do
     case CostBudget.check_instruction(budget, estimated_cost) do
       {:ok, :within_budget} -> :ok
@@ -473,6 +480,7 @@ defmodule PVM.Scheduler.Adaptive do
   end
 
   defp apply_budget_priority_modifier(priority, nil, _estimated_cost), do: priority
+
   defp apply_budget_priority_modifier(priority, budget, estimated_cost) do
     modifier = CostBudget.calculate_priority_modifier(budget, estimated_cost)
     priority * modifier
@@ -485,11 +493,12 @@ defmodule PVM.Scheduler.Adaptive do
         state_with_queue = %{state | cost_queue: new_queue}
 
         # Record execution start for learning and update state
-        final_state = if state.adaptation_config.learning_enabled do
-          record_execution_start(scheduled_instruction, worker_id, state_with_queue)
-        else
-          state_with_queue
-        end
+        final_state =
+          if state.adaptation_config.learning_enabled do
+            record_execution_start(scheduled_instruction, worker_id, state_with_queue)
+          else
+            state_with_queue
+          end
 
         {:ok, scheduled_instruction.instruction, final_state}
 
@@ -506,67 +515,75 @@ defmodule PVM.Scheduler.Adaptive do
   end
 
   defp calculate_priority_score(instruction, estimated_cost, strategy, config, conditions, opts) do
-    base_score = case strategy do
-      :cost_optimized ->
-        # Lower cost = higher priority
-        1.0 / max(estimated_cost.financial_usd + (estimated_cost.time_ms / 10_000), 0.001)
+    base_score =
+      case strategy do
+        :cost_optimized ->
+          # Lower cost = higher priority
+          1.0 / max(estimated_cost.financial_usd + estimated_cost.time_ms / 10_000, 0.001)
 
-      :time_optimized ->
-        # Lower time = higher priority
-        1.0 / max(estimated_cost.time_ms, 1)
+        :time_optimized ->
+          # Lower time = higher priority
+          1.0 / max(estimated_cost.time_ms, 1)
 
-      :balanced ->
-        cost_component = (1.0 / max(estimated_cost.financial_usd + 0.001, 0.001)) * config.cost_weight
-        time_component = (1.0 / max(estimated_cost.time_ms, 1)) * config.time_weight
-        cost_component + time_component
+        :balanced ->
+          cost_component = 1.0 / max(estimated_cost.financial_usd + 0.001, 0.001) * config.cost_weight
+          time_component = 1.0 / max(estimated_cost.time_ms, 1) * config.time_weight
+          cost_component + time_component
 
-      :deadline_driven ->
-        case Keyword.get(opts, :deadline) do
-          nil ->
-            0.5  # Default priority for non-deadline instructions
+        :deadline_driven ->
+          case Keyword.get(opts, :deadline) do
+            nil ->
+              # Default priority for non-deadline instructions
+              0.5
 
-          deadline ->
-            now = DateTime.utc_now()
-            time_until_deadline = DateTime.diff(deadline, now, :millisecond)
+            deadline ->
+              now = DateTime.utc_now()
+              time_until_deadline = DateTime.diff(deadline, now, :millisecond)
 
-            if time_until_deadline <= 0 do
-              1000.0  # Overdue - highest priority
-            else
-              # Higher priority as deadline approaches
-              max_deadline = 24 * 60 * 60 * 1000  # 24 hours in ms
-              urgency = (max_deadline - time_until_deadline) / max_deadline
-              urgency * 10.0
-            end
-        end
+              if time_until_deadline <= 0 do
+                # Overdue - highest priority
+                1000.0
+              else
+                # Higher priority as deadline approaches
+                # 24 hours in ms
+                max_deadline = 24 * 60 * 60 * 1000
+                urgency = (max_deadline - time_until_deadline) / max_deadline
+                urgency * 10.0
+              end
+          end
 
-      :resource_aware ->
-        # Adapt to current system load
-        load_factor = 1.0 - conditions.system_load
-        memory_factor = 1.0 - conditions.memory_usage
+        :resource_aware ->
+          # Adapt to current system load
+          load_factor = 1.0 - conditions.system_load
+          memory_factor = 1.0 - conditions.memory_usage
 
-        resource_efficiency = load_factor * memory_factor
-        base_priority = 1.0 / max(estimated_cost.time_ms, 1)
+          resource_efficiency = load_factor * memory_factor
+          base_priority = 1.0 / max(estimated_cost.time_ms, 1)
 
-        base_priority * resource_efficiency
+          base_priority * resource_efficiency
 
-      :adaptive ->
-        # Use learned weights from historical performance
-        calculate_adaptive_priority(instruction, estimated_cost, config, conditions)
-    end
+        :adaptive ->
+          # Use learned weights from historical performance
+          calculate_adaptive_priority(instruction, estimated_cost, config, conditions)
+      end
 
     # Apply deadline boost if present
-    deadline_boost = case Keyword.get(opts, :deadline) do
-      nil -> 1.0
-      deadline ->
-        now = DateTime.utc_now()
-        time_until_deadline = DateTime.diff(deadline, now, :millisecond)
-
-        if time_until_deadline <= 60_000 do  # 1 minute
-          config.deadline_weight * 2.0
-        else
+    deadline_boost =
+      case Keyword.get(opts, :deadline) do
+        nil ->
           1.0
-        end
-    end
+
+        deadline ->
+          now = DateTime.utc_now()
+          time_until_deadline = DateTime.diff(deadline, now, :millisecond)
+
+          # 1 minute
+          if time_until_deadline <= 60_000 do
+            config.deadline_weight * 2.0
+          else
+            1.0
+          end
+      end
 
     # Apply confidence boost for high-confidence estimates
     confidence_boost = 1.0 + (estimated_cost.confidence - 0.5) * 0.2
@@ -591,19 +608,22 @@ defmodule PVM.Scheduler.Adaptive do
 
     # Use StrategySelector for intelligent strategy selection
     case StrategySelector.select_strategy(
-      state.runtime_conditions,
-      current_metrics,
-      state.strategy_history
-    ) do
+           state.runtime_conditions,
+           current_metrics,
+           state.strategy_history
+         ) do
       {:ok, selection} ->
         if selection.strategy != state.current_strategy and selection.expected_improvement > 0.05 do
-          Logger.info("[PVM.Scheduler.Adaptive] Adapting strategy: #{state.current_strategy} -> #{selection.strategy} (reason: #{selection.reason}, confidence: #{Float.round(selection.confidence, 2)}, expected improvement: #{Float.round(selection.expected_improvement * 100, 1)}%)")
+          Logger.info(
+            "[PVM.Scheduler.Adaptive] Adapting strategy: #{state.current_strategy} -> #{selection.strategy} (reason: #{selection.reason}, confidence: #{Float.round(selection.confidence, 2)}, expected improvement: #{Float.round(selection.expected_improvement * 100, 1)}%)"
+          )
 
           # Update strategy history
-          new_strategy_history = StrategySelector.record_strategy_change(
-            selection.strategy,
-            state.strategy_history
-          )
+          new_strategy_history =
+            StrategySelector.record_strategy_change(
+              selection.strategy,
+              state.strategy_history
+            )
 
           # Emit telemetry for strategy change
           emit_strategy_change_telemetry(
@@ -618,11 +638,7 @@ defmodule PVM.Scheduler.Adaptive do
             | adaptations_count: state.stats.adaptations_count + 1
           }
 
-          %{state |
-            current_strategy: selection.strategy,
-            stats: new_stats,
-            strategy_history: new_strategy_history
-          }
+          %{state | current_strategy: selection.strategy, stats: new_stats, strategy_history: new_strategy_history}
         else
           # No change needed or improvement not significant
           state
@@ -634,14 +650,18 @@ defmodule PVM.Scheduler.Adaptive do
     # Calculate real performance metrics from execution history
     execution_entries = :queue.to_list(state.execution_history)
 
-    average_latency_ms = if execution_entries != [] do
-      total_latency = Enum.reduce(execution_entries, 0, fn entry, acc ->
-        acc + Map.get(entry, :latency_ms, 0)
-      end)
-      total_latency / length(execution_entries)
-    else
-      50.0  # Default latency when no history
-    end
+    average_latency_ms =
+      if execution_entries == [] do
+        # Default latency when no history
+        50.0
+      else
+        total_latency =
+          Enum.reduce(execution_entries, 0, fn entry, acc ->
+            acc + Map.get(entry, :latency_ms, 0)
+          end)
+
+        total_latency / length(execution_entries)
+      end
 
     %{
       queue_efficiency: calculate_queue_efficiency(state),
@@ -652,7 +672,6 @@ defmodule PVM.Scheduler.Adaptive do
     }
   end
 
-
   defp calculate_queue_efficiency(state) do
     # Calculate how well the queue is processing instructions
     queue_size = :queue.len(state.cost_queue)
@@ -661,7 +680,7 @@ defmodule PVM.Scheduler.Adaptive do
       1.0
     else
       # Simplified efficiency metric
-      max(0.0, 1.0 - (queue_size / 1000.0))
+      max(0.0, 1.0 - queue_size / 1000.0)
     end
   end
 
@@ -713,7 +732,8 @@ defmodule PVM.Scheduler.Adaptive do
       estimated_cost: scheduled_instruction.estimated_cost,
       priority_score: scheduled_instruction.priority_score,
       strategy_at_schedule: state.current_strategy,
-      latency_ms: 0  # Will be updated on completion
+      # Will be updated on completion
+      latency_ms: 0
     }
 
     # Add to execution history (bounded queue)
@@ -721,12 +741,14 @@ defmodule PVM.Scheduler.Adaptive do
 
     # Update stats
     new_stats = %{
-      state.stats |
-      instructions_executed: state.stats.instructions_executed + 1,
-      last_execution_time: DateTime.utc_now()
+      state.stats
+      | instructions_executed: state.stats.instructions_executed + 1,
+        last_execution_time: DateTime.utc_now()
     }
 
-    Logger.debug("[PVM.Scheduler.Adaptive] Started execution: #{scheduled_instruction.instruction.id} on worker #{worker_id}")
+    Logger.debug(
+      "[PVM.Scheduler.Adaptive] Started execution: #{scheduled_instruction.instruction.id} on worker #{worker_id}"
+    )
 
     %{state | execution_history: new_history, stats: new_stats}
   end
@@ -734,13 +756,14 @@ defmodule PVM.Scheduler.Adaptive do
   defp bounded_queue_add(queue, item, max_size) do
     current_size = :queue.len(queue)
 
-    new_queue = if current_size >= max_size do
-      # Remove oldest entry before adding new one
-      {_, trimmed_queue} = :queue.out(queue)
-      :queue.in(item, trimmed_queue)
-    else
-      :queue.in(item, queue)
-    end
+    new_queue =
+      if current_size >= max_size do
+        # Remove oldest entry before adding new one
+        {_, trimmed_queue} = :queue.out(queue)
+        :queue.in(item, trimmed_queue)
+      else
+        :queue.in(item, queue)
+      end
 
     new_queue
   end
@@ -750,6 +773,7 @@ defmodule PVM.Scheduler.Adaptive do
   end
 
   defp get_budget_status_internal(%{cost_budget: nil}), do: nil
+
   defp get_budget_status_internal(%{cost_budget: budget}) do
     CostBudget.status(budget)
   end

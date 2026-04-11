@@ -58,7 +58,7 @@ defmodule Prismatic.Auto.Coordinator do
   """
   @spec start_loop :: :ok | {:error, term()}
   def start_loop do
-    GenServer.call(__MODULE__, :start_loop)
+    GenServer.call(__MODULE__, :start_loop, 15_000)
   end
 
   @doc """
@@ -66,7 +66,7 @@ defmodule Prismatic.Auto.Coordinator do
   """
   @spec stop_loop :: :ok
   def stop_loop do
-    GenServer.call(__MODULE__, :stop_loop)
+    GenServer.call(__MODULE__, :stop_loop, 15_000)
   end
 
   @doc """
@@ -74,7 +74,7 @@ defmodule Prismatic.Auto.Coordinator do
   """
   @spec pause_loop :: :ok
   def pause_loop do
-    GenServer.call(__MODULE__, :pause_loop)
+    GenServer.call(__MODULE__, :pause_loop, 15_000)
   end
 
   @doc """
@@ -82,7 +82,7 @@ defmodule Prismatic.Auto.Coordinator do
   """
   @spec get_state :: map()
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 15_000)
   end
 
   @doc """

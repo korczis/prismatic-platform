@@ -75,7 +75,7 @@ defmodule Prismatic.Demo.Telemetry do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 15_000)
   end
 
   # Server Callbacks

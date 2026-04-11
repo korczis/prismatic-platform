@@ -142,7 +142,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   """
   @spec route_query(String.t(), keyword()) :: {:ok, list(map())}
   def route_query(query, opts \\ []) do
-    GenServer.call(__MODULE__, {:route_query, query, opts})
+    GenServer.call(__MODULE__, {:route_query, query, opts}, 15_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   """
   @spec extract_features(String.t()) :: {:ok, map()}
   def extract_features(query) do
-    GenServer.call(__MODULE__, {:extract_features, query})
+    GenServer.call(__MODULE__, {:extract_features, query}, 15_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   """
   @spec source_confidence(atom(), atom()) :: {:ok, float()}
   def source_confidence(source, query_type) do
-    GenServer.call(__MODULE__, {:source_confidence, source, query_type})
+    GenServer.call(__MODULE__, {:source_confidence, source, query_type}, 15_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   """
   @spec get_weights() :: {:ok, map()}
   def get_weights do
-    GenServer.call(__MODULE__, :get_weights)
+    GenServer.call(__MODULE__, :get_weights, 15_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   """
   @spec reset_learning() :: :ok
   def reset_learning do
-    GenServer.call(__MODULE__, :reset_learning)
+    GenServer.call(__MODULE__, :reset_learning, 15_000)
   end
 
   ## GenServer Callbacks

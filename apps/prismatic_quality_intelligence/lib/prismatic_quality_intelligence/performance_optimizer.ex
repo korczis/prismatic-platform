@@ -31,31 +31,31 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizer do
   end
 
   def optimize_component(component, options \\ %{}) do
-    GenServer.call(__MODULE__, {:optimize_component, component, options})
+    GenServer.call(__MODULE__, {:optimize_component, component, options}, 15_000)
   end
 
   def optimize_ets_caches do
-    GenServer.call(__MODULE__, :optimize_ets_caches)
+    GenServer.call(__MODULE__, :optimize_ets_caches, 15_000)
   end
 
   def optimize_database_queries do
-    GenServer.call(__MODULE__, :optimize_database_queries)
+    GenServer.call(__MODULE__, :optimize_database_queries, 15_000)
   end
 
   def optimize_redis_sessions do
-    GenServer.call(__MODULE__, :optimize_redis_sessions)
+    GenServer.call(__MODULE__, :optimize_redis_sessions, 15_000)
   end
 
   def get_optimization_status do
-    GenServer.call(__MODULE__, :get_optimization_status)
+    GenServer.call(__MODULE__, :get_optimization_status, 15_000)
   end
 
   def force_memory_cleanup do
-    GenServer.call(__MODULE__, :force_memory_cleanup)
+    GenServer.call(__MODULE__, :force_memory_cleanup, 15_000)
   end
 
   def analyze_bottlenecks do
-    GenServer.call(__MODULE__, :analyze_bottlenecks)
+    GenServer.call(__MODULE__, :analyze_bottlenecks, 15_000)
   end
 
   ## GenServer Callbacks

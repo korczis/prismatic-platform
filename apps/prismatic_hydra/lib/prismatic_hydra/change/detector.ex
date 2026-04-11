@@ -58,8 +58,7 @@ defmodule PrismaticHydra.Change.Detector do
   Returns a change record describing what changed.
   """
   @spec detect(String.t(), String.t(), term()) :: {:ok, change_record()}
-  def detect(adapter_key, entity_key, current_data)
-      when is_binary(adapter_key) and is_binary(entity_key) do
+  def detect(adapter_key, entity_key, current_data) when is_binary(adapter_key) and is_binary(entity_key) do
     current_fp = Fingerprint.generate(current_data)
     composite_key = build_key(adapter_key, entity_key)
 
@@ -67,18 +66,15 @@ defmodule PrismaticHydra.Change.Detector do
       nil ->
         store_fingerprint(composite_key, current_fp)
 
-        {:ok,
-         build_change_record(adapter_key, entity_key, :new, nil, current_fp)}
+        {:ok, build_change_record(adapter_key, entity_key, :new, nil, current_fp)}
 
       {^current_fp, _stored_at} ->
-        {:ok,
-         build_change_record(adapter_key, entity_key, :confirmed, current_fp, current_fp)}
+        {:ok, build_change_record(adapter_key, entity_key, :confirmed, current_fp, current_fp)}
 
       {previous_fp, _stored_at} ->
         store_fingerprint(composite_key, current_fp)
 
-        {:ok,
-         build_change_record(adapter_key, entity_key, :modified, previous_fp, current_fp)}
+        {:ok, build_change_record(adapter_key, entity_key, :modified, previous_fp, current_fp)}
     end
   end
 
@@ -98,8 +94,7 @@ defmodule PrismaticHydra.Change.Detector do
         nil -> nil
       end
 
-    {:ok,
-     build_change_record(adapter_key, entity_key, :error, previous_fp, nil, error_metadata)}
+    {:ok, build_change_record(adapter_key, entity_key, :error, previous_fp, nil, error_metadata)}
   end
 
   @doc """
@@ -119,8 +114,7 @@ defmodule PrismaticHydra.Change.Detector do
   Returns the stored fingerprint for a given adapter+entity combination.
   """
   @spec get_fingerprint(String.t(), String.t()) :: {:ok, String.t()} | {:error, :not_found}
-  def get_fingerprint(adapter_key, entity_key)
-      when is_binary(adapter_key) and is_binary(entity_key) do
+  def get_fingerprint(adapter_key, entity_key) when is_binary(adapter_key) and is_binary(entity_key) do
     composite_key = build_key(adapter_key, entity_key)
 
     case lookup_fingerprint(composite_key) do
@@ -146,7 +140,7 @@ defmodule PrismaticHydra.Change.Detector do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 15_000)
   end
 
   # -- GenServer Callbacks --

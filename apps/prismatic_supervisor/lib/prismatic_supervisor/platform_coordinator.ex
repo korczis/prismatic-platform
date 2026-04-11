@@ -39,20 +39,23 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
 
   use GenServer
   use PrismaticCore.InvariantAnnotation
-  require Logger
-
-  invariant :startup_order_respected,
-    level: :L0,
-    description: "Application startup must follow dependency-resolved order — no circular launches",
-    verification: :test
-
-  invariant :coordinator_singleton,
-    level: :L1,
-    description: "Only one PlatformCoordinator instance may run per node",
-    verification: :test
 
   alias PrismaticSupervisor.HealthMonitor
   alias PrismaticSupervisor.Tier2HealthChecks
+
+  require Logger
+
+  invariant(:startup_order_respected,
+    level: :L0,
+    description: "Application startup must follow dependency-resolved order — no circular launches",
+    verification: :test
+  )
+
+  invariant(:coordinator_singleton,
+    level: :L1,
+    description: "Only one PlatformCoordinator instance may run per node",
+    verification: :test
+  )
 
   @type tier :: :tier1 | :tier2 | :tier3
   @type platform_health_score :: %{
@@ -132,7 +135,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   """
   @spec platform_health_score() :: platform_health_score()
   def platform_health_score do
-    GenServer.call(__MODULE__, :platform_health_score)
+    GenServer.call(__MODULE__, :platform_health_score, 15_000)
   end
 
   @doc """
@@ -145,7 +148,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   """
   @spec tier_breakdown() :: %{tier() => [atom()]}
   def tier_breakdown do
-    GenServer.call(__MODULE__, :tier_breakdown)
+    GenServer.call(__MODULE__, :tier_breakdown, 15_000)
   end
 
   @doc """
@@ -158,7 +161,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   """
   @spec refresh_health() :: :ok
   def refresh_health do
-    GenServer.call(__MODULE__, :refresh_health)
+    GenServer.call(__MODULE__, :refresh_health, 15_000)
   end
 
   @doc """
@@ -171,7 +174,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   """
   @spec detailed_health() :: %{atom() => map()}
   def detailed_health do
-    GenServer.call(__MODULE__, :detailed_health)
+    GenServer.call(__MODULE__, :detailed_health, 15_000)
   end
 
   @doc """
@@ -184,7 +187,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   """
   @spec register_tier(tier()) :: :ok
   def register_tier(tier) do
-    GenServer.call(__MODULE__, {:register_tier, tier})
+    GenServer.call(__MODULE__, {:register_tier, tier}, 15_000)
   end
 
   # --- Server Callbacks ---
@@ -281,8 +284,8 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
       end
 
     # Schedule retry if registration failed
-    unless tier1_ok and tier2_ok do
-      Process.send_after(self(), :initialize_health_checks, :timer.seconds(30))
+    if !(tier1_ok and tier2_ok) do
+      Process.send_after(self(), :initialize_health_checks, to_timeout(second: 30))
     end
 
     new_state = %{
@@ -294,7 +297,10 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
         }
     }
 
-    Logger.info("[PlatformCoordinator] Health check registration #{if tier1_ok and tier2_ok, do: "complete", else: "partial (retry scheduled)"}")
+    Logger.info(
+      "[PlatformCoordinator] Health check registration #{if tier1_ok and tier2_ok, do: "complete", else: "partial (retry scheduled)"}"
+    )
+
     {:noreply, new_state}
   end
 
@@ -371,7 +377,7 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
     fn ->
       try do
         # Check application is started
-        unless app_started?(app), do: throw({:error, :app_not_started})
+        if !app_started?(app), do: throw({:error, :app_not_started})
 
         # App-specific Tier 1 checks
         case app do
@@ -481,9 +487,14 @@ defmodule PrismaticSupervisor.PlatformCoordinator do
   defp check_supervisor_app do
     # Check supervisor health (meta!)
     cond do
-      Code.ensure_loaded?(PrismaticSupervisor.HealthMonitor) && !process_exists?(PrismaticSupervisor.HealthMonitor) -> :unhealthy
-      !process_exists?(PrismaticSupervisor.AppRegistry) -> :unhealthy
-      true -> :healthy
+      Code.ensure_loaded?(PrismaticSupervisor.HealthMonitor) && !process_exists?(PrismaticSupervisor.HealthMonitor) ->
+        :unhealthy
+
+      !process_exists?(PrismaticSupervisor.AppRegistry) ->
+        :unhealthy
+
+      true ->
+        :healthy
     end
   end
 

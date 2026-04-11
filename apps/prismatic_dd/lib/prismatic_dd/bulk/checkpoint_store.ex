@@ -118,11 +118,10 @@ defmodule PrismaticDd.Bulk.CheckpointStore do
   """
   @spec set_status(group_name(), String.t(), entity_status()) ::
           :ok | {:error, :invalid_group | :invalid_status}
-  def set_status(group, entity_id, status)
-      when is_atom(group) and is_binary(entity_id) and is_atom(status) do
+  def set_status(group, entity_id, status) when is_atom(group) and is_binary(entity_id) and is_atom(status) do
     with :ok <- validate_group(group),
          :ok <- validate_status(status) do
-      GenServer.call(__MODULE__, {:set_status, group, entity_id, status})
+      GenServer.call(__MODULE__, {:set_status, group, entity_id, status}, 15_000)
     end
   end
 
@@ -134,11 +133,10 @@ defmodule PrismaticDd.Bulk.CheckpointStore do
   """
   @spec batch_set_status(group_name(), [{String.t(), entity_status()}]) ::
           :ok | {:error, :invalid_group | :invalid_status}
-  def batch_set_status(group, entity_status_pairs)
-      when is_atom(group) and is_list(entity_status_pairs) do
+  def batch_set_status(group, entity_status_pairs) when is_atom(group) and is_list(entity_status_pairs) do
     with :ok <- validate_group(group),
          :ok <- validate_status_pairs(entity_status_pairs) do
-      GenServer.call(__MODULE__, {:batch_set_status, group, entity_status_pairs})
+      GenServer.call(__MODULE__, {:batch_set_status, group, entity_status_pairs}, 15_000)
     end
   end
 
@@ -189,7 +187,7 @@ defmodule PrismaticDd.Bulk.CheckpointStore do
   @spec reset_group(group_name()) :: :ok | {:error, :invalid_group}
   def reset_group(group) when is_atom(group) do
     with :ok <- validate_group(group) do
-      GenServer.call(__MODULE__, {:reset_group, group})
+      GenServer.call(__MODULE__, {:reset_group, group}, 15_000)
     end
   end
 
@@ -199,7 +197,7 @@ defmodule PrismaticDd.Bulk.CheckpointStore do
   @spec persist_group(group_name()) :: :ok | {:error, :invalid_group | term()}
   def persist_group(group) when is_atom(group) do
     with :ok <- validate_group(group) do
-      GenServer.call(__MODULE__, {:persist_group, group})
+      GenServer.call(__MODULE__, {:persist_group, group}, 15_000)
     end
   end
 
@@ -369,14 +367,12 @@ defmodule PrismaticDd.Bulk.CheckpointStore do
     path = checkpoint_file_path(group, checkpoint_dir)
 
     with :ok <- File.mkdir_p(checkpoint_dir),
-         json_binary <- Jason.encode!(json_data, pretty: true),
+         json_binary = Jason.encode!(json_data, pretty: true),
          :ok <- safe_write_file(path, json_binary) do
       :ok
     else
       {:error, reason} = error ->
-        Logger.error(
-          "Failed to persist checkpoints for group #{group}: #{inspect(reason)}"
-        )
+        Logger.error("Failed to persist checkpoints for group #{group}: #{inspect(reason)}")
 
         error
     end
@@ -429,9 +425,7 @@ defmodule PrismaticDd.Bulk.CheckpointStore do
               acc + 1
 
             :error ->
-              Logger.warning(
-                "Skipping invalid checkpoint entry in #{path}: entity_id=#{entity_id}"
-              )
+              Logger.warning("Skipping invalid checkpoint entry in #{path}: entity_id=#{entity_id}")
 
               acc
           end

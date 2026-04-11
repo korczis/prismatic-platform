@@ -129,7 +129,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
   """
   @spec generate_manual_scenario(atom(), keyword()) :: {:ok, scenario_config()} | {:error, term()}
   def generate_manual_scenario(crisis_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_manual_scenario, crisis_type, opts})
+    GenServer.call(__MODULE__, {:generate_manual_scenario, crisis_type, opts}, 15_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
   """
   @spec update_scenario(String.t(), map()) :: {:ok, scenario_config()} | {:error, term()}
   def update_scenario(scenario_id, new_intelligence) do
-    GenServer.call(__MODULE__, {:update_scenario, scenario_id, new_intelligence})
+    GenServer.call(__MODULE__, {:update_scenario, scenario_id, new_intelligence}, 15_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
   """
   @spec get_active_scenarios() :: {:ok, [scenario_config()]}
   def get_active_scenarios do
-    GenServer.call(__MODULE__, :get_active_scenarios)
+    GenServer.call(__MODULE__, :get_active_scenarios, 15_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
   """
   @spec get_generation_statistics() :: {:ok, map()}
   def get_generation_statistics do
-    GenServer.call(__MODULE__, :get_generation_statistics)
+    GenServer.call(__MODULE__, :get_generation_statistics, 15_000)
   end
 
   ## GenServer Implementation

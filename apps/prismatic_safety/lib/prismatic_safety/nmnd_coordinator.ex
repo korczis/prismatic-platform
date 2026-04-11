@@ -153,7 +153,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   Get active threat registry with all currently tracked threats.
   """
   def get_active_threats do
-    GenServer.call(__MODULE__, :get_active_threats)
+    GenServer.call(__MODULE__, :get_active_threats, 15_000)
   end
 
   @doc """
@@ -174,11 +174,11 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   Get configuration status and allow runtime reconfiguration.
   """
   def get_configuration do
-    GenServer.call(__MODULE__, :get_configuration)
+    GenServer.call(__MODULE__, :get_configuration, 15_000)
   end
 
   def update_configuration(new_config) do
-    GenServer.call(__MODULE__, {:update_configuration, new_config})
+    GenServer.call(__MODULE__, {:update_configuration, new_config}, 15_000)
   end
 
   ## GenServer Implementation

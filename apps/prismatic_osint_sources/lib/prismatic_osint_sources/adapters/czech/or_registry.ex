@@ -200,7 +200,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   Get ML-powered analytics and performance insights.
   """
   def get_analytics do
-    GenServer.call(__MODULE__, :get_analytics)
+    GenServer.call(__MODULE__, :get_analytics, 15_000)
   end
 
   @doc """

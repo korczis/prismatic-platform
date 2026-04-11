@@ -40,7 +40,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         }
       }
 
-      {:ok, result} = GenServer.call(agent_pid, {:execute_task, task})
+      {:ok, result} = GenServer.call(agent_pid, {:execute_task, task}, 15_000)
 
   ## Domain-Specific Verification
 

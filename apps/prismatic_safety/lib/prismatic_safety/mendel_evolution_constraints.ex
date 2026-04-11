@@ -271,7 +271,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @spec start_safe_evolution(list(), Config.t(), binary() | nil) ::
           {:ok, binary()} | {:error, atom()}
   def start_safe_evolution(population, config \\ %Config{}, session_id \\ nil) do
-    GenServer.call(__MODULE__, {:start_safe_evolution, population, config, session_id})
+    GenServer.call(__MODULE__, {:start_safe_evolution, population, config, session_id}, 15_000)
   end
 
   @doc """
@@ -308,7 +308,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
           | {:rejected, atom(), map()}
           | {:error, atom()}
   def evaluate_mutation(mutation, context \\ %{}) do
-    GenServer.call(__MODULE__, {:evaluate_mutation, mutation, context})
+    GenServer.call(__MODULE__, {:evaluate_mutation, mutation, context}, 15_000)
   end
 
   @doc """
@@ -333,7 +333,11 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @spec constrained_fitness(map(), float() | nil, binary() | nil) ::
           {:ok, float()} | {:error, atom()}
   def constrained_fitness(individual, base_fitness \\ nil, session_id \\ nil) do
-    GenServer.call(__MODULE__, {:constrained_fitness, individual, base_fitness, session_id})
+    GenServer.call(
+      __MODULE__,
+      {:constrained_fitness, individual, base_fitness, session_id},
+      15_000
+    )
   end
 
   @doc """
@@ -353,7 +357,11 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @spec create_checkpoint(binary(), binary() | nil, map()) ::
           {:ok, binary()} | {:error, atom()}
   def create_checkpoint(session_id, checkpoint_name \\ nil, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:create_checkpoint, session_id, checkpoint_name, metadata})
+    GenServer.call(
+      __MODULE__,
+      {:create_checkpoint, session_id, checkpoint_name, metadata},
+      15_000
+    )
   end
 
   @doc """
@@ -372,7 +380,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @spec rollback_to_checkpoint(binary(), binary() | nil) ::
           {:ok, map()} | {:error, atom()}
   def rollback_to_checkpoint(checkpoint_id, session_id \\ nil) do
-    GenServer.call(__MODULE__, {:rollback_to_checkpoint, checkpoint_id, session_id})
+    GenServer.call(__MODULE__, {:rollback_to_checkpoint, checkpoint_id, session_id}, 15_000)
   end
 
   @doc """
@@ -395,7 +403,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec get_audit_trail(binary(), map()) :: map()
   def get_audit_trail(session_id, filter \\ %{}) do
-    GenServer.call(__MODULE__, {:get_audit_trail, session_id, filter})
+    GenServer.call(__MODULE__, {:get_audit_trail, session_id, filter}, 15_000)
   end
 
   @doc """
@@ -414,7 +422,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec get_constraint_status() :: map()
   def get_constraint_status do
-    GenServer.call(__MODULE__, :get_constraint_status)
+    GenServer.call(__MODULE__, :get_constraint_status, 15_000)
   end
 
   @doc """
@@ -431,7 +439,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec configure_constraints(map()) :: :ok | {:error, atom()}
   def configure_constraints(new_config) do
-    GenServer.call(__MODULE__, {:configure_constraints, new_config})
+    GenServer.call(__MODULE__, {:configure_constraints, new_config}, 15_000)
   end
 
   ## NMND Safety Interface Implementation
@@ -444,7 +452,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @spec get_safety_status() :: map()
   def get_safety_status do
     try do
-      GenServer.call(__MODULE__, :get_nmnd_safety_status)
+      GenServer.call(__MODULE__, :get_nmnd_safety_status, 15_000)
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working status instead of crashing
@@ -488,7 +496,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @spec validate_safety() :: {:ok, map()} | {:error, term()}
   def validate_safety do
     try do
-      GenServer.call(__MODULE__, :validate_nmnd_safety)
+      GenServer.call(__MODULE__, :validate_nmnd_safety, 15_000)
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
@@ -528,7 +536,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec activate_emergency_brake(map()) :: :ok | {:error, term()}
   def activate_emergency_brake(context \\ %{}) do
-    GenServer.call(__MODULE__, {:activate_emergency_brake, context})
+    GenServer.call(__MODULE__, {:activate_emergency_brake, context}, 15_000)
   end
 
   @doc """
@@ -538,7 +546,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec emergency_halt() :: :ok
   def emergency_halt do
-    GenServer.call(__MODULE__, :emergency_halt)
+    GenServer.call(__MODULE__, :emergency_halt, 15_000)
   end
 
   @doc """
@@ -549,7 +557,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   @spec validate_action(term()) :: {:ok, :safe | :unsafe} | {:error, term()}
   def validate_action(action) do
     try do
-      GenServer.call(__MODULE__, {:validate_action, action})
+      GenServer.call(__MODULE__, {:validate_action, action}, 15_000)
     catch
       :exit, {:noproc, _} ->
         # NMND DOCTRINE: Provide working validation instead of crashing
@@ -608,7 +616,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec health_check() :: map()
   def health_check do
-    GenServer.call(__MODULE__, :nmnd_health_check)
+    GenServer.call(__MODULE__, :nmnd_health_check, 15_000)
   end
 
   @doc """

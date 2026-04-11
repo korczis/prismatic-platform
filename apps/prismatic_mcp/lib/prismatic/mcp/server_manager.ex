@@ -27,7 +27,7 @@ defmodule Prismatic.MCP.ServerManager do
   """
   @spec list_servers() :: [map()]
   def list_servers do
-    GenServer.call(__MODULE__, :list_servers)
+    GenServer.call(__MODULE__, :list_servers, 15_000)
   end
 
   @doc """
@@ -35,7 +35,7 @@ defmodule Prismatic.MCP.ServerManager do
   """
   @spec get_server_status(term()) :: {:ok, map()} | {:error, term()}
   def get_server_status(server_name) do
-    GenServer.call(__MODULE__, {:get_server_status, server_name})
+    GenServer.call(__MODULE__, {:get_server_status, server_name}, 15_000)
   end
 
   @doc """
@@ -71,7 +71,7 @@ defmodule Prismatic.MCP.ServerManager do
   """
   @spec check_server_health(term()) :: {:ok, map()} | {:error, term()}
   def check_server_health(server_name) do
-    GenServer.call(__MODULE__, {:check_server_health, server_name})
+    GenServer.call(__MODULE__, {:check_server_health, server_name}, 15_000)
   end
 
   # GenServer Callbacks

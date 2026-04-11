@@ -30,9 +30,9 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
 
   use GenServer
 
-  require Logger
-
   alias Prismatic3NL.L3Language.{IntentClassifier, ResponseGenerator}
+
+  require Logger
 
   @type language :: :en | :cs | :de | :fr
   @type token :: %{text: String.t(), start: non_neg_integer(), end: non_neg_integer()}
@@ -109,7 +109,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec tokenize(String.t(), keyword()) :: {:ok, list(token())} | {:error, term()}
   def tokenize(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:tokenize, text, opts})
+    GenServer.call(__MODULE__, {:tokenize, text, opts}, 15_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec pos_tagging(String.t(), keyword()) :: {:ok, list(pos_tag())} | {:error, term()}
   def pos_tagging(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:pos_tagging, text, opts})
+    GenServer.call(__MODULE__, {:pos_tagging, text, opts}, 15_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec named_entity_recognition(String.t(), keyword()) :: {:ok, list(entity())} | {:error, term()}
   def named_entity_recognition(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:ner, text, opts})
+    GenServer.call(__MODULE__, {:ner, text, opts}, 15_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec semantic_parsing(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def semantic_parsing(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:semantic_parsing, text, opts})
+    GenServer.call(__MODULE__, {:semantic_parsing, text, opts}, 15_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec sentiment_analysis(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def sentiment_analysis(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:sentiment, text, opts})
+    GenServer.call(__MODULE__, {:sentiment, text, opts}, 15_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec detect_language(String.t()) :: {:ok, language()} | {:error, term()}
   def detect_language(text) do
-    GenServer.call(__MODULE__, {:detect_language, text})
+    GenServer.call(__MODULE__, {:detect_language, text}, 15_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec translate(String.t(), language(), language()) :: {:ok, String.t()} | {:error, term()}
   def translate(text, from, to) do
-    GenServer.call(__MODULE__, {:translate, text, from, to})
+    GenServer.call(__MODULE__, {:translate, text, from, to}, 15_000)
   end
 
   @doc """
@@ -165,7 +165,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # Server Callbacks
@@ -193,9 +193,10 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
 
     processing_time = System.monotonic_time(:millisecond) - start_time
 
-    new_state = %{state |
-      request_count: state.request_count + 1,
-      total_processing_time: state.total_processing_time + processing_time
+    new_state = %{
+      state
+      | request_count: state.request_count + 1,
+        total_processing_time: state.total_processing_time + processing_time
     }
 
     emit_process_telemetry(input, result, processing_time)
@@ -203,6 +204,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     case result do
       {:ok, response} ->
         {:reply, {:ok, Map.put(response, :processing_time_ms, processing_time)}, new_state}
+
       error ->
         {:reply, error, new_state}
     end
@@ -256,10 +258,11 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
       started_at: state.started_at,
       uptime_ms: System.system_time(:millisecond) - state.started_at,
       request_count: state.request_count,
-      avg_processing_time_ms: if(state.request_count > 0,
-        do: state.total_processing_time / state.request_count,
-        else: 0
-      ),
+      avg_processing_time_ms:
+        if(state.request_count > 0,
+          do: state.total_processing_time / state.request_count,
+          else: 0
+        ),
       supported_languages: [:en, :cs, :de, :fr],
       entity_types: @entity_types,
       cache_size: map_size(state.cache)
@@ -279,25 +282,24 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
          {:ok, intent_result} <- IntentClassifier.classify(input, opts),
          {:ok, sentiment} <- do_sentiment_analysis(input, opts),
          {:ok, semantic} <- do_semantic_parsing(input, opts) do
-
       # Update context with extracted information
-      enriched_context = enrich_context(context, %{
-        tokens: tokens,
-        entities: entities,
-        intent: intent_result,
-        sentiment: sentiment,
-        language: language
-      })
+      enriched_context =
+        enrich_context(context, %{
+          tokens: tokens,
+          entities: entities,
+          intent: intent_result,
+          sentiment: sentiment,
+          language: language
+        })
 
       # Generate response if not in analysis-only mode
-      response = if Keyword.get(opts, :analysis_only, false) do
-        nil
-      else
-        case ResponseGenerator.generate(input, enriched_context, opts) do
-          {:ok, resp} -> resp
-          {:error, _} -> nil
+      response =
+        if !Keyword.get(opts, :analysis_only, false) do
+          case ResponseGenerator.generate(input, enriched_context, opts) do
+            {:ok, resp} -> resp
+            {:error, _} -> nil
+          end
         end
-      end
 
       result = %{
         input: input,
@@ -360,14 +362,16 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     language = Keyword.get(opts, :language, :en)
 
     with {:ok, tokens} <- do_tokenize(text, opts) do
-      tags = Enum.map(tokens, fn token ->
-        tag = infer_pos_tag(token.text, language)
-        %{
-          token: token.text,
-          tag: tag,
-          confidence: calculate_pos_confidence(token.text, tag)
-        }
-      end)
+      tags =
+        Enum.map(tokens, fn token ->
+          tag = infer_pos_tag(token.text, language)
+
+          %{
+            token: token.text,
+            tag: tag,
+            confidence: calculate_pos_confidence(token.text, tag)
+          }
+        end)
 
       {:ok, tags}
     end
@@ -408,52 +412,58 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     entities = []
 
     # Email detection
-    entities = if :email in entity_types do
-      emails = extract_pattern(text, ~r/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/, :email)
-      entities ++ emails
-    else
-      entities
-    end
+    entities =
+      if :email in entity_types do
+        emails = extract_pattern(text, ~r/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/, :email)
+        entities ++ emails
+      else
+        entities
+      end
 
     # URL detection
-    entities = if :url in entity_types do
-      urls = extract_pattern(text, ~r/https?:\/\/[^\s]+/, :url)
-      entities ++ urls
-    else
-      entities
-    end
+    entities =
+      if :url in entity_types do
+        urls = extract_pattern(text, ~r/https?:\/\/[^\s]+/, :url)
+        entities ++ urls
+      else
+        entities
+      end
 
     # Phone detection
-    entities = if :phone in entity_types do
-      phones = extract_pattern(text, ~r/\+?\d{1,3}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}/, :phone)
-      entities ++ phones
-    else
-      entities
-    end
+    entities =
+      if :phone in entity_types do
+        phones = extract_pattern(text, ~r/\+?\d{1,3}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}/, :phone)
+        entities ++ phones
+      else
+        entities
+      end
 
     # Date detection
-    entities = if :date in entity_types do
-      dates = extract_dates(text)
-      entities ++ dates
-    else
-      entities
-    end
+    entities =
+      if :date in entity_types do
+        dates = extract_dates(text)
+        entities ++ dates
+      else
+        entities
+      end
 
     # Money detection
-    entities = if :money in entity_types do
-      money = extract_pattern(text, ~r/[$€£¥]\s?\d+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?\s?(?:USD|EUR|CZK|GBP)/, :money)
-      entities ++ money
-    else
-      entities
-    end
+    entities =
+      if :money in entity_types do
+        money = extract_pattern(text, ~r/[$€£¥]\s?\d+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?\s?(?:USD|EUR|CZK|GBP)/, :money)
+        entities ++ money
+      else
+        entities
+      end
 
     # Percent detection
-    entities = if :percent in entity_types do
-      percents = extract_pattern(text, ~r/\d+(?:\.\d+)?%/, :percent)
-      entities ++ percents
-    else
-      entities
-    end
+    entities =
+      if :percent in entity_types do
+        percents = extract_pattern(text, ~r/\d+(?:\.\d+)?%/, :percent)
+        entities ++ percents
+      else
+        entities
+      end
 
     # Named entity detection (persons, organizations, locations)
     entities = entities ++ extract_named_entities(text, entity_types)
@@ -528,8 +538,6 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
           end: calculate_entity_start(text, value) + String.length(value),
           confidence: 0.7
         }
-      else
-        nil
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -559,10 +567,13 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     cond do
       :person in entity_types and looks_like_person?(value) ->
         :person
+
       :organization in entity_types and looks_like_organization?(value_lower) ->
         :organization
+
       :location in entity_types and looks_like_location?(value_lower) ->
         :location
+
       true ->
         nil
     end
@@ -638,8 +649,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     pos_tags
     |> Enum.take_while(fn %{tag: tag} -> tag not in [:VB, :VBD, :VBG, :VBN, :VBP, :VBZ] end)
     |> Enum.filter(fn %{tag: tag} -> tag in [:NN, :NNS, :NNP, :NNPS, :PRP] end)
-    |> Enum.map(& &1.token)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", & &1.token)
     |> case do
       "" -> nil
       subject -> subject
@@ -655,9 +665,10 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
 
   defp extract_objects(_tokens, pos_tags) do
     # Find nouns after the verb
-    {_before_verb, after_verb} = Enum.split_while(pos_tags, fn %{tag: tag} ->
-      tag not in [:VB, :VBD, :VBG, :VBN, :VBP, :VBZ]
-    end)
+    {_before_verb, after_verb} =
+      Enum.split_while(pos_tags, fn %{tag: tag} ->
+        tag not in [:VB, :VBD, :VBG, :VBN, :VBP, :VBZ]
+      end)
 
     after_verb
     |> Enum.filter(fn %{tag: tag} -> tag in [:NN, :NNS, :NNP, :NNPS] end)
@@ -672,6 +683,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
 
   defp determine_sentence_type(text, _tokens) do
     trimmed = String.trim(text)
+
     cond do
       String.ends_with?(trimmed, "?") -> :interrogative
       String.ends_with?(trimmed, "!") -> :exclamatory
@@ -702,10 +714,13 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     cond do
       String.contains?(text_lower, ["could you", "would you"]) ->
         %{type: :indirect_request, strength: 0.8}
+
       String.contains?(text_lower, ["i think", "i believe"]) ->
         %{type: :hedge, strength: 0.6}
+
       String.contains?(text_lower, ["of course", "obviously"]) ->
         %{type: :scalar, strength: 0.7}
+
       true ->
         nil
     end
@@ -718,10 +733,13 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     cond do
       String.contains?(text_lower, "again") ->
         %{type: :repetition, trigger: "again"}
+
       String.contains?(text_lower, "stop") ->
         %{type: :state_change, trigger: "stop"}
+
       String.contains?(text_lower, "the") ->
         %{type: :existence, trigger: "the"}
+
       true ->
         nil
     end
@@ -731,8 +749,6 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     if subject && predicate do
       args = [subject | objects] |> Enum.map(&String.downcase/1)
       "#{predicate}(#{Enum.join(args, ", ")})"
-    else
-      nil
     end
   end
 
@@ -755,52 +771,62 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     intensifiers = MapSet.new(~w(very really extremely incredibly absolutely totally))
     negators = MapSet.new(~w(not never no none neither nor))
 
-    words = text
-            |> String.downcase()
-            |> String.split(~r/\W+/)
-            |> Enum.filter(&(String.length(&1) > 0))
+    words =
+      text
+      |> String.downcase()
+      |> String.split(~r/\W+/)
+      |> Enum.filter(&(String.length(&1) > 0))
 
     # Calculate sentiment with negation and intensification
-    {score, _negation_active} = Enum.reduce(words, {0.0, false}, fn word, {acc, negation} ->
-      cond do
-        MapSet.member?(negators, word) ->
-          {acc, true}
-        MapSet.member?(intensifiers, word) ->
-          {acc * 1.5, negation}
-        MapSet.member?(positive_words, word) ->
-          increment = if negation, do: -1.0, else: 1.0
-          {acc + increment, false}
-        MapSet.member?(negative_words, word) ->
-          increment = if negation, do: 1.0, else: -1.0
-          {acc + increment, false}
-        true ->
-          {acc, negation}
-      end
-    end)
+    {score, _negation_active} =
+      Enum.reduce(words, {0.0, false}, fn word, {acc, negation} ->
+        cond do
+          MapSet.member?(negators, word) ->
+            {acc, true}
+
+          MapSet.member?(intensifiers, word) ->
+            {acc * 1.5, negation}
+
+          MapSet.member?(positive_words, word) ->
+            increment = if negation, do: -1.0, else: 1.0
+            {acc + increment, false}
+
+          MapSet.member?(negative_words, word) ->
+            increment = if negation, do: 1.0, else: -1.0
+            {acc + increment, false}
+
+          true ->
+            {acc, negation}
+        end
+      end)
 
     # Normalize score to -1.0 to 1.0 range
     word_count = length(words)
-    normalized_score = if word_count > 0 do
-      max(-1.0, min(1.0, score / max(word_count / 5, 1)))
-    else
-      0.0
-    end
 
-    sentiment = cond do
-      normalized_score > 0.2 -> :positive
-      normalized_score < -0.2 -> :negative
-      true -> :neutral
-    end
+    normalized_score =
+      if word_count > 0 do
+        max(-1.0, min(1.0, score / max(word_count / 5, 1)))
+      else
+        0.0
+      end
+
+    sentiment =
+      cond do
+        normalized_score > 0.2 -> :positive
+        normalized_score < -0.2 -> :negative
+        true -> :neutral
+      end
 
     # Detect emotions
     emotions = detect_emotions(text)
 
-    {:ok, %{
-      sentiment: sentiment,
-      score: Float.round(normalized_score, 3),
-      emotions: emotions,
-      confidence: calculate_sentiment_confidence(words, positive_words, negative_words)
-    }}
+    {:ok,
+     %{
+       sentiment: sentiment,
+       score: Float.round(normalized_score, 3),
+       emotions: emotions,
+       confidence: calculate_sentiment_confidence(words, positive_words, negative_words)
+     }}
   end
 
   defp detect_emotions(text) do
@@ -819,6 +845,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
 
     Enum.reduce(emotion_patterns, %{}, fn {emotion, words}, acc ->
       matches = Enum.count(words, &String.contains?(text_lower, &1))
+
       if matches > 0 do
         Map.put(acc, emotion, min(1.0, matches * 0.3))
       else
@@ -830,9 +857,10 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
   defp calculate_sentiment_confidence([], _positive_words, _negative_words), do: 0.0
 
   defp calculate_sentiment_confidence(words, positive_words, negative_words) do
-    sentiment_words = Enum.count(words, fn word ->
-      MapSet.member?(positive_words, word) or MapSet.member?(negative_words, word)
-    end)
+    sentiment_words =
+      Enum.count(words, fn word ->
+        MapSet.member?(positive_words, word) or MapSet.member?(negative_words, word)
+      end)
 
     word_count = length(words)
     Float.round(min(1.0, sentiment_words / word_count + 0.3), 2)
@@ -840,13 +868,15 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
 
   defp do_detect_language(text) do
     # Check for language-specific patterns
-    detected = Enum.find(@language_patterns, fn {_lang, pattern} ->
-      Regex.match?(pattern, text)
-    end)
+    detected =
+      Enum.find(@language_patterns, fn {_lang, pattern} ->
+        Regex.match?(pattern, text)
+      end)
 
     case detected do
       {lang, _} -> {:ok, lang}
-      nil -> {:ok, :en}  # Default to English
+      # Default to English
+      nil -> {:ok, :en}
     end
   end
 

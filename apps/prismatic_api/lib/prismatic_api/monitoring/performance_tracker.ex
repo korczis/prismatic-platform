@@ -71,7 +71,7 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
   """
   @spec summary(window_seconds :: non_neg_integer()) :: performance_summary()
   def summary(window_seconds \\ 60) do
-    GenServer.call(__MODULE__, {:summary, window_seconds})
+    GenServer.call(__MODULE__, {:summary, window_seconds}, 15_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
   """
   @spec by_endpoint(window_seconds :: non_neg_integer()) :: map()
   def by_endpoint(window_seconds \\ 60) do
-    GenServer.call(__MODULE__, {:by_endpoint, window_seconds})
+    GenServer.call(__MODULE__, {:by_endpoint, window_seconds}, 15_000)
   end
 
   @doc """
@@ -87,7 +87,7 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
   """
   @spec slowest_endpoints(n :: non_neg_integer()) :: [map()]
   def slowest_endpoints(n \\ 10) do
-    GenServer.call(__MODULE__, {:slowest_endpoints, n})
+    GenServer.call(__MODULE__, {:slowest_endpoints, n}, 15_000)
   end
 
   @doc """

@@ -166,7 +166,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   """
   @spec record_failure(failure_event(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def record_failure(event, opts \\ []) do
-    GenServer.call(__MODULE__, {:record_failure, event, opts})
+    GenServer.call(__MODULE__, {:record_failure, event, opts}, 15_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   """
   @spec get_predictions(atom() | nil, keyword()) :: {:ok, [prediction()]} | {:error, term()}
   def get_predictions(component \\ nil, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_predictions, component, opts})
+    GenServer.call(__MODULE__, {:get_predictions, component, opts}, 15_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   """
   @spec detect_anomalies() :: {:ok, [map()]} | {:error, term()}
   def detect_anomalies do
-    GenServer.call(__MODULE__, :detect_anomalies)
+    GenServer.call(__MODULE__, :detect_anomalies, 15_000)
   end
 
   @doc """
@@ -222,7 +222,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   """
   @spec get_pattern_library() :: {:ok, [failure_pattern()]} | {:error, term()}
   def get_pattern_library do
-    GenServer.call(__MODULE__, :get_pattern_library)
+    GenServer.call(__MODULE__, :get_pattern_library, 15_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   @spec get_failure_history(non_neg_integer(), keyword()) ::
           {:ok, [failure_event()]} | {:error, term()}
   def get_failure_history(limit \\ 100, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_failure_history, limit, opts})
+    GenServer.call(__MODULE__, {:get_failure_history, limit, opts}, 15_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -256,7 +256,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   """
   @spec register_pattern(failure_pattern()) :: {:ok, String.t()} | {:error, term()}
   def register_pattern(pattern) do
-    GenServer.call(__MODULE__, {:register_pattern, pattern})
+    GenServer.call(__MODULE__, {:register_pattern, pattern}, 15_000)
   end
 
   @doc """

@@ -155,7 +155,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendence do
   @doc "Get comprehensive transcendence intelligence status"
   @spec get_transcendence_status() :: {:ok, map()} | {:error, term()}
   def get_transcendence_status do
-    GenServer.call(__MODULE__, :get_transcendence_status)
+    GenServer.call(__MODULE__, :get_transcendence_status, 15_000)
   end
 
   @doc "Execute autonomous market research beyond human analytical limits"

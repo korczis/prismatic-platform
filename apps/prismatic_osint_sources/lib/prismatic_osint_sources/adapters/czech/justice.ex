@@ -274,7 +274,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   """
   @spec get_ml_insights(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
   def get_ml_insights(company_id, _opts \\ []) do
-    GenServer.call(__MODULE__, {:get_ml_insights, company_id})
+    GenServer.call(__MODULE__, {:get_ml_insights, company_id}, 15_000)
   end
 
   @impl true

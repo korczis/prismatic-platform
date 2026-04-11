@@ -150,7 +150,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   """
   @spec add_node(node_ref(), map()) :: {:ok, node_ref()} | {:error, term()}
   def add_node(node_ref, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:add_node, node_ref, metadata})
+    GenServer.call(__MODULE__, {:add_node, node_ref, metadata}, 15_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   @spec add_hyperedge([node_ref()], map()) :: {:ok, hyperedge_id()} | {:error, term()}
   def add_hyperedge(nodes, metadata \\ %{}) do
     if Enum.count(nodes) >= 2 do
-      GenServer.call(__MODULE__, {:add_hyperedge, nodes, metadata})
+      GenServer.call(__MODULE__, {:add_hyperedge, nodes, metadata}, 15_000)
     else
       {:error, :insufficient_nodes}
     end
@@ -179,7 +179,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   """
   @spec remove_hyperedge(hyperedge_id()) :: :ok | {:error, term()}
   def remove_hyperedge(edge_id) do
-    GenServer.call(__MODULE__, {:remove_hyperedge, edge_id})
+    GenServer.call(__MODULE__, {:remove_hyperedge, edge_id}, 15_000)
   end
 
   @doc """
@@ -195,7 +195,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   """
   @spec get_incident_edges(node_ref()) :: {:ok, [hyperedge()]} | {:error, term()}
   def get_incident_edges(node_ref) do
-    GenServer.call(__MODULE__, {:get_incident_edges, node_ref})
+    GenServer.call(__MODULE__, {:get_incident_edges, node_ref}, 15_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   """
   @spec get_neighbors(node_ref(), keyword()) :: {:ok, [node_ref()]} | {:error, term()}
   def get_neighbors(node_ref, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_neighbors, node_ref, opts})
+    GenServer.call(__MODULE__, {:get_neighbors, node_ref, opts}, 15_000)
   end
 
   @doc """
@@ -301,7 +301,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   """
   @spec compute_centrality(node_ref()) :: {:ok, float()} | {:error, term()}
   def compute_centrality(node_ref) do
-    GenServer.call(__MODULE__, {:compute_centrality, node_ref})
+    GenServer.call(__MODULE__, {:compute_centrality, node_ref}, 15_000)
   end
 
   # ============================================================================

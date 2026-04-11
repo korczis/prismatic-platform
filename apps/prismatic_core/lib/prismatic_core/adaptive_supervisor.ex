@@ -431,64 +431,68 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   """
 
-  @vsn "8.0.0"
-
   use GenServer
   use PrismaticCore.InvariantAnnotation
-  require Logger
+
   alias PrismaticCore.Utils.Telemetry
 
-  invariant :child_count_bounded,
+  require Logger
+
+  @vsn "8.0.0"
+
+  invariant(:child_count_bounded,
     level: :L1,
     description: "Number of supervised children must not exceed max_children configuration",
     verification: :test
+  )
 
-  invariant :restart_rate_bounded,
+  invariant(:restart_rate_bounded,
     level: :L0,
     description: "Restart rate must not exceed max_restarts within max_seconds — triggers escalation",
     verification: :metric
+  )
 
   @type supervisor_pid :: pid()
   @type supervisor_ref :: pid() | atom() | {:global, term()} | {:via, module(), term()}
   @type restart_strategy :: :one_for_one | :one_for_all | :rest_for_one
   @type child_spec :: Supervisor.child_spec()
   @type load_pattern :: %{
-    cpu_usage: float(),
-    memory_usage: float(),
-    process_count: non_neg_integer(),
-    message_queue_lengths: [non_neg_integer()],
-    failure_rate: float(),
-    throughput: float()
-  }
+          cpu_usage: float(),
+          memory_usage: float(),
+          process_count: non_neg_integer(),
+          message_queue_lengths: [non_neg_integer()],
+          failure_rate: float(),
+          throughput: float()
+        }
   @type performance_metrics :: %{
-    avg_response_time: float(),
-    error_rate: float(),
-    queue_depth: non_neg_integer(),
-    resource_utilization: float()
-  }
+          avg_response_time: float(),
+          error_rate: float(),
+          queue_depth: non_neg_integer(),
+          resource_utilization: float()
+        }
   @type adaptation_config :: %{
-    learning_window: non_neg_integer(),
-    adaptation_threshold: float(),
-    max_workers: non_neg_integer(),
-    min_workers: non_neg_integer(),
-    scaling_factor: float(),
-    enable_learning: boolean(),
-    enable_adaptation: boolean(),
-    rollback_timeout: non_neg_integer(),
-    circuit_breaker_threshold: float()
-  }
+          learning_window: non_neg_integer(),
+          adaptation_threshold: float(),
+          max_workers: non_neg_integer(),
+          min_workers: non_neg_integer(),
+          scaling_factor: float(),
+          enable_learning: boolean(),
+          enable_adaptation: boolean(),
+          rollback_timeout: non_neg_integer(),
+          circuit_breaker_threshold: float()
+        }
 
   @type adaptation_state :: %{
-    target_supervisor: supervisor_ref(),
-    current_strategy: restart_strategy(),
-    current_children: [child_spec()],
-    metrics_history: [load_pattern()],
-    learned_patterns: map(),
-    adaptation_count: non_neg_integer(),
-    last_adaptation: integer(),
-    circuit_breaker_open: boolean(),
-    rollback_stack: [map()]
-  }
+          target_supervisor: supervisor_ref(),
+          current_strategy: restart_strategy(),
+          current_children: [child_spec()],
+          metrics_history: [load_pattern()],
+          learned_patterns: map(),
+          adaptation_count: non_neg_integer(),
+          last_adaptation: integer(),
+          circuit_breaker_open: boolean(),
+          rollback_stack: [map()]
+        }
 
   defstruct [
     :target_supervisor,
@@ -642,7 +646,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   """
   @spec get_state(supervisor_ref()) :: adaptation_state()
   def get_state(adaptive_supervisor) do
-    GenServer.call(adaptive_supervisor, :get_state)
+    GenServer.call(adaptive_supervisor, :get_state, 15_000)
   end
 
   @doc """
@@ -657,7 +661,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   """
   @spec adapt_now(supervisor_ref()) :: :ok | {:error, term()}
   def adapt_now(adaptive_supervisor) do
-    GenServer.call(adaptive_supervisor, :adapt_now)
+    GenServer.call(adaptive_supervisor, :adapt_now, 15_000)
   end
 
   @doc """
@@ -672,7 +676,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   """
   @spec update_config(supervisor_ref(), map()) :: :ok
   def update_config(adaptive_supervisor, config_updates) do
-    GenServer.call(adaptive_supervisor, {:update_config, config_updates})
+    GenServer.call(adaptive_supervisor, {:update_config, config_updates}, 15_000)
   end
 
   @doc """
@@ -687,7 +691,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   """
   @spec pause_adaptation(supervisor_ref()) :: :ok
   def pause_adaptation(adaptive_supervisor) do
-    GenServer.call(adaptive_supervisor, :pause_adaptation)
+    GenServer.call(adaptive_supervisor, :pause_adaptation, 15_000)
   end
 
   @doc """
@@ -699,7 +703,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   """
   @spec resume_adaptation(supervisor_ref()) :: :ok
   def resume_adaptation(adaptive_supervisor) do
-    GenServer.call(adaptive_supervisor, :resume_adaptation)
+    GenServer.call(adaptive_supervisor, :resume_adaptation, 15_000)
   end
 
   @doc """
@@ -711,7 +715,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   """
   @spec rollback_last_adaptation(supervisor_ref()) :: :ok | {:error, term()}
   def rollback_last_adaptation(adaptive_supervisor) do
-    GenServer.call(adaptive_supervisor, :rollback_last_adaptation)
+    GenServer.call(adaptive_supervisor, :rollback_last_adaptation, 15_000)
   end
 
   @doc """
@@ -726,7 +730,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   """
   @spec get_metrics(supervisor_ref()) :: map()
   def get_metrics(adaptive_supervisor) do
-    GenServer.call(adaptive_supervisor, :get_metrics)
+    GenServer.call(adaptive_supervisor, :get_metrics, 15_000)
   end
 
   # GenServer Implementation
@@ -818,7 +822,8 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     new_state = collect_and_analyze_metrics(state)
 
     # Schedule next collection
-    Process.send_after(self(), :collect_metrics, 5000)  # Every 5 seconds
+    # Every 5 seconds
+    Process.send_after(self(), :collect_metrics, 5000)
 
     {:noreply, new_state}
   end
@@ -826,14 +831,15 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   def handle_info(:evaluate_adaptation, state) do
     new_state =
       if state.adaptation_config.enable_adaptation and
-         not state.adaptation_state.circuit_breaker_open do
+           not state.adaptation_state.circuit_breaker_open do
         evaluate_and_adapt(state)
       else
         state
       end
 
     # Schedule next evaluation
-    Process.send_after(self(), :evaluate_adaptation, 30_000)  # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :evaluate_adaptation, 30_000)
 
     {:noreply, new_state}
   end
@@ -1007,12 +1013,12 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   """
   @spec evolve_topology(load_pattern(), performance_metrics()) ::
-    {:ok, [child_spec()]} | {:error, :insufficient_data | :optimization_failed | :safety_violation | :resource_constraints}
+          {:ok, [child_spec()]}
+          | {:error, :insufficient_data | :optimization_failed | :safety_violation | :resource_constraints}
   def evolve_topology(load_pattern, performance_metrics) do
     with {:ok, optimal_worker_count} <- calculate_optimal_worker_count(load_pattern, performance_metrics),
-         {:ok, optimal_strategy} <- calculate_optimal_restart_strategy(load_pattern, performance_metrics),
-         {:ok, child_specs} <- generate_child_specs(optimal_worker_count, optimal_strategy) do
-      {:ok, child_specs}
+         {:ok, optimal_strategy} <- calculate_optimal_restart_strategy(load_pattern, performance_metrics) do
+      generate_child_specs(optimal_worker_count, optimal_strategy)
     end
   end
 
@@ -1023,11 +1029,11 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   when scaling events will be needed.
   """
   @spec predict_scaling_needs([load_pattern()]) :: %{
-    predicted_load: float(),
-    confidence: float(),
-    recommended_action: :scale_up | :scale_down | :no_change,
-    time_to_action: non_neg_integer()
-  }
+          predicted_load: float(),
+          confidence: float(),
+          recommended_action: :scale_up | :scale_down | :no_change,
+          time_to_action: non_neg_integer()
+        }
   def predict_scaling_needs(usage_trends) when length(usage_trends) >= 3 do
     # Simple trend analysis
     recent_loads = Enum.map(usage_trends, & &1.cpu_usage)
@@ -1064,13 +1070,11 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   @spec hot_swap_strategies(supervisor_pid(), restart_strategy(), restart_strategy()) :: :ok | {:error, term()}
   def hot_swap_strategies(supervisor_pid, current_strategy, optimal_strategy)
       when current_strategy != optimal_strategy do
-
     with {:ok, current_children} <- get_supervisor_children(supervisor_pid),
          :ok <- validate_strategy_change(current_strategy, optimal_strategy),
          {:ok, _saved_backup_state} <- create_backup_state(supervisor_pid),
          :ok <- perform_strategy_swap(supervisor_pid, optimal_strategy, current_children),
          :ok <- validate_swap_success(supervisor_pid) do
-
       Logger.info("Successfully hot-swapped restart strategy",
         from: current_strategy,
         to: optimal_strategy,
@@ -1103,7 +1107,6 @@ defmodule PrismaticCore.AdaptiveSupervisor do
          {:ok, _saved_backup} <- create_supervisor_backup(supervisor_pid),
          :ok <- execute_change_plan(supervisor_pid, change_plan),
          :ok <- verify_modification_success(supervisor_pid, new_specs) do
-
       Logger.info("Successfully modified child specs",
         supervisor: supervisor_pid,
         changes: length(change_plan)
@@ -1163,12 +1166,11 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   configuration based on current state and target metrics.
   """
   @spec calculate_optimal_topology(adaptation_state(), performance_metrics()) ::
-    {:ok, %{worker_count: pos_integer(), restart_strategy: restart_strategy()}} | {:error, term()}
+          {:ok, %{worker_count: pos_integer(), restart_strategy: restart_strategy()}} | {:error, term()}
   def calculate_optimal_topology(current_state, target_metrics) do
     with {:ok, load_analysis} <- analyze_current_load(current_state),
          {:ok, bottleneck_analysis} <- identify_bottlenecks(current_state, target_metrics),
          {:ok, prediction} <- predict_optimal_configuration(load_analysis, bottleneck_analysis) do
-
       optimal_config = %{
         worker_count: clamp_worker_count(prediction.worker_count, current_state),
         restart_strategy: select_optimal_strategy(prediction, current_state)
@@ -1236,9 +1238,9 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       end
 
     adaptation_state = %{
-      state.adaptation_state |
-      metrics_history: new_history,
-      learned_patterns: new_patterns
+      state.adaptation_state
+      | metrics_history: new_history,
+        learned_patterns: new_patterns
     }
 
     %{state | adaptation_state: adaptation_state}
@@ -1265,7 +1267,9 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp evaluate_and_adapt(state) do
     if should_adapt?(state) do
       case trigger_adaptation(state) do
-        {:ok, new_state} -> new_state
+        {:ok, new_state} ->
+          new_state
+
         {:error, reason} ->
           Logger.warning("Adaptation failed", reason: reason)
           maybe_open_circuit_breaker(state, reason)
@@ -1296,13 +1300,12 @@ defmodule PrismaticCore.AdaptiveSupervisor do
          {:ok, backup} <- create_adaptation_backup(state),
          :ok <- apply_topology_changes(state.target_supervisor, optimal_topology),
          :ok <- validate_adaptation_success(state.target_supervisor, optimal_topology) do
-
       new_adaptation_state = %{
-        state.adaptation_state |
-        current_strategy: optimal_topology.restart_strategy,
-        adaptation_count: state.adaptation_state.adaptation_count + 1,
-        last_adaptation: System.system_time(:millisecond),
-        rollback_stack: [backup | state.adaptation_state.rollback_stack]
+        state.adaptation_state
+        | current_strategy: optimal_topology.restart_strategy,
+          adaptation_count: state.adaptation_state.adaptation_count + 1,
+          last_adaptation: System.system_time(:millisecond),
+          rollback_stack: [backup | state.adaptation_state.rollback_stack]
       }
 
       Telemetry.emit(
@@ -1322,9 +1325,10 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     case state.adaptation_state.rollback_stack do
       [backup | remaining_stack] ->
         restore_from_backup(state.target_supervisor, backup)
+
         new_adaptation_state = %{
-          state.adaptation_state |
-          rollback_stack: remaining_stack
+          state.adaptation_state
+          | rollback_stack: remaining_stack
         }
 
         Telemetry.emit(
@@ -1349,7 +1353,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     sum_x = n * (n - 1) / 2
     sum_y = Enum.sum(values)
     sum_xy = Enum.sum(for {y, x} <- indexed_values, do: x * y)
-    sum_x_squared = Enum.sum(for x <- 0..(n-1), do: x * x)
+    sum_x_squared = Enum.sum(for x <- 0..(n - 1), do: x * x)
 
     # Linear regression slope
     (n * sum_xy - sum_x * sum_y) / (n * sum_x_squared - sum_x * sum_x)
@@ -1369,14 +1373,17 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       # Lower variance = higher confidence
       max(0.1, min(1.0, 1.0 - variance / mean))
     else
-      0.1  # Low confidence with insufficient data
+      # Low confidence with insufficient data
+      0.1
     end
   end
 
   defp determine_scaling_action(predicted_load, confidence) when confidence > 0.7 do
     cond do
-      predicted_load > 0.8 -> {:scale_up, 30_000}    # Scale up in 30 seconds
-      predicted_load < 0.3 -> {:scale_down, 60_000}  # Scale down in 60 seconds
+      # Scale up in 30 seconds
+      predicted_load > 0.8 -> {:scale_up, 30_000}
+      # Scale down in 60 seconds
+      predicted_load < 0.3 -> {:scale_down, 60_000}
       true -> {:no_change, 0}
     end
   end
@@ -1386,42 +1393,48 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp calculate_optimal_worker_count(load_pattern, _performance_metrics) do
     base_workers = 2
 
-    scaling_factor = cond do
-      load_pattern.cpu_usage > 0.8 -> 2.0
-      load_pattern.cpu_usage > 0.6 -> 1.5
-      load_pattern.cpu_usage < 0.2 -> 0.8
-      true -> 1.0
-    end
+    scaling_factor =
+      cond do
+        load_pattern.cpu_usage > 0.8 -> 2.0
+        load_pattern.cpu_usage > 0.6 -> 1.5
+        load_pattern.cpu_usage < 0.2 -> 0.8
+        true -> 1.0
+      end
 
     optimal_count = round(base_workers * scaling_factor)
     {:ok, max(1, optimal_count)}
   end
 
   defp calculate_optimal_restart_strategy(load_pattern, performance_metrics) do
-    strategy = cond do
-      load_pattern.failure_rate > 0.1 and performance_metrics.error_rate > 0.05 ->
-        :rest_for_one  # Cascade failures suggest dependency issues
+    strategy =
+      cond do
+        load_pattern.failure_rate > 0.1 and performance_metrics.error_rate > 0.05 ->
+          # Cascade failures suggest dependency issues
+          :rest_for_one
 
-      load_pattern.failure_rate > 0.05 ->
-        :one_for_all   # High failure rate might need full restart
+        load_pattern.failure_rate > 0.05 ->
+          # High failure rate might need full restart
+          :one_for_all
 
-      true ->
-        :one_for_one   # Default for normal conditions
-    end
+        true ->
+          # Default for normal conditions
+          :one_for_one
+      end
 
     {:ok, strategy}
   end
 
   defp generate_child_specs(worker_count, _restart_strategy) do
-    specs = for i <- 1..worker_count do
-      %{
-        id: :"adaptive_worker_#{i}",
-        start: {PrismaticCore.AdaptiveSupervisor.Worker, :start_link, [i]},
-        restart: :permanent,
-        shutdown: 5000,
-        type: :worker
-      }
-    end
+    specs =
+      for i <- 1..worker_count do
+        %{
+          id: :"adaptive_worker_#{i}",
+          start: {PrismaticCore.AdaptiveSupervisor.Worker, :start_link, [i]},
+          restart: :permanent,
+          shutdown: 5000,
+          type: :worker
+        }
+      end
 
     {:ok, specs}
   end
@@ -1433,13 +1446,15 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     # In production, you'd use :cpu_sup or similar
     case :erlang.statistics(:scheduler_wall_time) do
       {active, total} -> active / total
-      _ -> 0.5  # Default if unavailable
+      # Default if unavailable
+      _ -> 0.5
     end
   end
 
   defp get_memory_usage(supervisor_pid) do
     case Process.info(supervisor_pid, :memory) do
-      {_, memory} -> memory / (1024 * 1024)  # Convert to MB
+      # Convert to MB
+      {_, memory} -> memory / (1024 * 1024)
       _ -> 0.0
     end
   end
@@ -1454,12 +1469,12 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp get_message_queue_lengths(children_info) do
     children_info
     |> Enum.map(fn {_, pid, _, _} when is_pid(pid) ->
-         case Process.info(pid, :message_queue_len) do
-           {_, len} -> len
-           _ -> 0
-         end
-       end)
-    |> Enum.filter(& &1 != nil)
+      case Process.info(pid, :message_queue_len) do
+        {_, len} -> len
+        _ -> 0
+      end
+    end)
+    |> Enum.filter(&(&1 != nil))
   end
 
   defp calculate_failure_rate(_children_info) do
@@ -1485,7 +1500,9 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       pid when is_pid(pid) ->
         Supervisor.which_children(pid)
         |> Enum.map(&convert_to_child_spec/1)
-      _ -> []
+
+      _ ->
+        []
     end
   end
 
@@ -1507,17 +1524,19 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   end
 
   defp needs_adaptation?(recent_metrics, config) do
-    avg_cpu = recent_metrics
-              |> Enum.map(& &1.cpu_usage)
-              |> Enum.sum()
-              |> Kernel./(length(recent_metrics))
+    avg_cpu =
+      recent_metrics
+      |> Enum.map(& &1.cpu_usage)
+      |> Enum.sum()
+      |> Kernel./(length(recent_metrics))
 
-    avg_cpu > config.adaptation_threshold or avg_cpu < (config.adaptation_threshold / 3)
+    avg_cpu > config.adaptation_threshold or avg_cpu < config.adaptation_threshold / 3
   end
 
   defp too_recent_adaptation?(state) do
     time_since_last = System.system_time(:millisecond) - state.adaptation_state.last_adaptation
-    time_since_last < 60_000  # Less than 1 minute
+    # Less than 1 minute
+    time_since_last < 60_000
   end
 
   defp calculate_current_performance(recent_metrics) do
@@ -1537,8 +1556,9 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   defp topology_different?(current_state, optimal_topology) do
     current_worker_count = length(current_state.current_children)
+
     optimal_topology.worker_count != current_worker_count or
-    current_state.current_strategy != optimal_topology.restart_strategy
+      current_state.current_strategy != optimal_topology.restart_strategy
   end
 
   defp create_adaptation_backup(state) do
@@ -1547,6 +1567,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       children: state.adaptation_state.current_children,
       timestamp: System.system_time(:millisecond)
     }
+
     {:ok, backup}
   end
 
@@ -1587,12 +1608,12 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp maybe_open_circuit_breaker(state, _reason) do
     # Open circuit breaker after repeated failures
     new_adaptation_state = %{
-      state.adaptation_state |
-      circuit_breaker_open: true
+      state.adaptation_state
+      | circuit_breaker_open: true
     }
 
     # Schedule circuit breaker reset
-    Process.send_after(self(), :reset_circuit_breaker, :timer.minutes(5))
+    Process.send_after(self(), :reset_circuit_breaker, to_timeout(minute: 5))
 
     %{state | adaptation_state: new_adaptation_state}
   end
@@ -1629,16 +1650,17 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   defp extract_load_features(events) do
     # Advanced feature extraction using statistical analysis and time-series decomposition
-    features = Enum.map(events, fn event ->
-      %{
-        cpu_utilization: extract_cpu_features(event),
-        memory_pressure: extract_memory_features(event),
-        queue_depth_variance: calculate_queue_variance(event),
-        error_rate_trend: calculate_error_trend(event),
-        temporal_pattern: extract_temporal_features(event),
-        load_distribution: analyze_load_distribution(event)
-      }
-    end)
+    features =
+      Enum.map(events, fn event ->
+        %{
+          cpu_utilization: extract_cpu_features(event),
+          memory_pressure: extract_memory_features(event),
+          queue_depth_variance: calculate_queue_variance(event),
+          error_rate_trend: calculate_error_trend(event),
+          temporal_pattern: extract_temporal_features(event),
+          load_distribution: analyze_load_distribution(event)
+        }
+      end)
 
     # Apply dimensionality reduction using PCA
     apply_principal_component_analysis(features)
@@ -1672,16 +1694,17 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   defp calculate_pattern_confidence(patterns) when patterns != [] do
     # Bayesian confidence estimation with uncertainty quantification
-    confidence_scores = Enum.map(patterns, fn pattern ->
-      support_count = pattern.occurrences
-      total_observations = pattern.total_samples
+    confidence_scores =
+      Enum.map(patterns, fn pattern ->
+        support_count = pattern.occurrences
+        total_observations = pattern.total_samples
 
-      # Beta-binomial confidence interval
-      alpha = support_count + 1
-      beta = total_observations - support_count + 1
+        # Beta-binomial confidence interval
+        alpha = support_count + 1
+        beta = total_observations - support_count + 1
 
-      bayesian_confidence(alpha, beta)
-    end)
+        bayesian_confidence(alpha, beta)
+      end)
 
     # Weighted average confidence with temporal decay
     calculate_weighted_confidence(confidence_scores, patterns)
@@ -1697,13 +1720,14 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     std_dev = :math.sqrt(variance)
 
     # Apply z-score normalization
-    normalized = Enum.map(values, fn value ->
-      if std_dev > 0 do
-        (value - mean) / std_dev
-      else
-        0.0
-      end
-    end)
+    normalized =
+      Enum.map(values, fn value ->
+        if std_dev > 0 do
+          (value - mean) / std_dev
+        else
+          0.0
+        end
+      end)
 
     # Detect and handle outliers using IQR method
     remove_outliers(normalized)
@@ -1721,15 +1745,16 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       sequences = sliding_window_sequences(data, window_size: 5)
 
       # Find similar sequences using DTW distance
-      pattern_groups = Enum.reduce(sequences, %{}, fn sequence, acc ->
-        best_match = find_best_sequence_match(sequence, Map.keys(acc))
+      pattern_groups =
+        Enum.reduce(sequences, %{}, fn sequence, acc ->
+          best_match = find_best_sequence_match(sequence, Map.keys(acc))
 
-        # best_match currently always returns :no_match (stub implementation)
-        case best_match do
-          :no_match ->
-            Map.put(acc, generate_pattern_key(sequence), [sequence])
-        end
-      end)
+          # best_match currently always returns :no_match (stub implementation)
+          case best_match do
+            :no_match ->
+              Map.put(acc, generate_pattern_key(sequence), [sequence])
+          end
+        end)
 
       # Filter patterns by minimum occurrence frequency
       min_occurrences = max(2, div(data_count, 20))
@@ -1810,44 +1835,48 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     # Rank bottlenecks by severity and impact
     ranked_bottlenecks = rank_bottlenecks_by_severity(bottleneck_analysis)
 
-    {:ok, %{
-      primary_bottleneck: List.first(ranked_bottlenecks),
-      all_bottlenecks: ranked_bottlenecks,
-      bottleneck_interactions: analyze_bottleneck_interactions(bottleneck_analysis)
-    }}
+    {:ok,
+     %{
+       primary_bottleneck: List.first(ranked_bottlenecks),
+       all_bottlenecks: ranked_bottlenecks,
+       bottleneck_interactions: analyze_bottleneck_interactions(bottleneck_analysis)
+     }}
   end
 
   defp predict_optimal_configuration(load_analysis, bottleneck_analysis) do
     config = get_live_config()
 
     # Multi-objective optimization considering multiple constraints
-    optimization_result = solve_optimization_problem(
-      objective_functions: [
-        &minimize_response_time/1,
-        &minimize_resource_usage/1,
-        &maximize_throughput/1,
-        &minimize_failure_rate/1
-      ],
-      constraints: [
-        worker_count_constraint(config.min_workers, config.max_workers),
-        memory_constraint(),
-        cpu_constraint(),
-        stability_constraint()
-      ],
-      current_state: %{
-        load_analysis: load_analysis,
-        bottleneck_analysis: bottleneck_analysis
-      }
-    )
+    optimization_result =
+      solve_optimization_problem(
+        objective_functions: [
+          &minimize_response_time/1,
+          &minimize_resource_usage/1,
+          &maximize_throughput/1,
+          &minimize_failure_rate/1
+        ],
+        constraints: [
+          worker_count_constraint(config.min_workers, config.max_workers),
+          memory_constraint(),
+          cpu_constraint(),
+          stability_constraint()
+        ],
+        current_state: %{
+          load_analysis: load_analysis,
+          bottleneck_analysis: bottleneck_analysis
+        }
+      )
 
     # optimization_result currently always returns {:ok, solution} (stub implementation)
     {:ok, solution} = optimization_result
-    {:ok, %{
-      worker_count: solution.optimal_workers,
-      restart_strategy: solution.optimal_strategy,
-      confidence: solution.confidence_score,
-      expected_improvement: solution.improvement_estimate
-    }}
+
+    {:ok,
+     %{
+       worker_count: solution.optimal_workers,
+       restart_strategy: solution.optimal_strategy,
+       confidence: solution.confidence_score,
+       expected_improvement: solution.improvement_estimate
+     }}
   end
 
   defp clamp_worker_count(count, _state) do
@@ -1929,6 +1958,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   # Queue Variance Analysis
   defp calculate_queue_variance(event) do
     queue_lengths = Map.get(event, :message_queue_lengths, [])
+
     if length(queue_lengths) > 1 do
       mean = Enum.sum(queue_lengths) / length(queue_lengths)
       variance = Enum.sum(for len <- queue_lengths, do: :math.pow(len - mean, 2)) / length(queue_lengths)
@@ -1990,10 +2020,11 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       max_k = min(10, div(feature_count, 3))
       k_values = 2..max_k
 
-      wcss_values = Enum.map(k_values, fn k ->
-        clusters = simple_kmeans(features, k)
-        within_cluster_sum_of_squares(clusters)
-      end)
+      wcss_values =
+        Enum.map(k_values, fn k ->
+          clusters = simple_kmeans(features, k)
+          within_cluster_sum_of_squares(clusters)
+        end)
 
       # Find elbow using second derivative
       find_elbow_point(k_values, wcss_values)
@@ -2010,9 +2041,10 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     centroids = [first_centroid]
 
     Enum.reduce(2..k, centroids, fn _i, acc_centroids ->
-      distances = Enum.map(features, fn feature ->
-        min_distance_to_centroids(feature, acc_centroids)
-      end)
+      distances =
+        Enum.map(features, fn feature ->
+          min_distance_to_centroids(feature, acc_centroids)
+        end)
 
       # Select next centroid with probability proportional to squared distance
       next_centroid = select_weighted_random(features, distances)
@@ -2047,28 +2079,30 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
   # Weighted Confidence Calculation
   defp calculate_weighted_confidence(scores, patterns) do
-    if scores != [] do
-      weights = Enum.map(patterns, fn pattern ->
-        # More recent patterns get higher weight
-        recency_weight = calculate_recency_weight(pattern.timestamp)
-        # More frequent patterns get higher weight
-        frequency_weight = :math.log(1 + pattern.occurrences)
-        recency_weight * frequency_weight
-      end)
+    if scores == [] do
+      0.0
+      # More recent patterns get higher weight
+      # More frequent patterns get higher weight
+    else
+      weights =
+        Enum.map(patterns, fn pattern ->
+          recency_weight = calculate_recency_weight(pattern.timestamp)
+          frequency_weight = :math.log(1 + pattern.occurrences)
+          recency_weight * frequency_weight
+        end)
 
       total_weight = Enum.sum(weights)
 
       if total_weight > 0 do
-        weighted_sum = Enum.zip(scores, weights)
-                      |> Enum.map(fn {score, weight} -> score * weight end)
-                      |> Enum.sum()
+        weighted_sum =
+          Enum.zip(scores, weights)
+          |> Enum.map(fn {score, weight} -> score * weight end)
+          |> Enum.sum()
 
         weighted_sum / total_weight
       else
         0.0
       end
-    else
-      0.0
     end
   end
 
@@ -2086,6 +2120,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   # Bottleneck Analysis Functions
   defp analyze_cpu_bottleneck(_state, metrics) do
     cpu_utilization = metrics.resource_utilization
+
     if cpu_utilization > 0.8 do
       %{severity: :high, cause: :cpu_bound, recommendation: :scale_up}
     else
@@ -2120,12 +2155,13 @@ defmodule PrismaticCore.AdaptiveSupervisor do
 
     best_solution = select_best_solution(evolved_population, Map.get(opts, :objective_functions))
 
-    {:ok, %{
-      optimal_workers: best_solution.worker_count,
-      optimal_strategy: best_solution.restart_strategy,
-      confidence_score: best_solution.fitness,
-      improvement_estimate: calculate_improvement_estimate(best_solution)
-    }}
+    {:ok,
+     %{
+       optimal_workers: best_solution.worker_count,
+       optimal_strategy: best_solution.restart_strategy,
+       confidence_score: best_solution.fitness,
+       improvement_estimate: calculate_improvement_estimate(best_solution)
+     }}
   end
 
   # Heuristic Fallback Prediction
@@ -2149,7 +2185,8 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp has_high_failure_correlation?(failure_rates) do
     # Check if all processes tend to fail together
     variance = calculate_sample_variance(failure_rates, Enum.sum(failure_rates) / length(failure_rates))
-    variance > 0.1  # High correlation if high variance in failure rates
+    # High correlation if high variance in failure rates
+    variance > 0.1
   end
 
   defp is_dynamic_worker_pool?(prediction) do
@@ -2169,9 +2206,11 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp find_elbow_point(k_values, _wcss), do: List.first(k_values)
   defp min_distance_to_centroids(_feature, _centroids), do: 1.0
   defp select_weighted_random(features, _distances), do: List.first(features)
+
   defp assign_points_to_clusters(features, centroids) do
     Enum.map(centroids, fn centroid -> %{points: features, centroid: centroid} end)
   end
+
   defp update_centroids(assignments), do: Enum.map(assignments, & &1.centroid)
   defp converged?(_centroids, nil), do: false
   defp converged?(_centroids, _previous), do: false
@@ -2190,11 +2229,13 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp analyze_throughput_patterns(_metrics), do: %{throughput_trend: 150.0}
   defp detect_seasonal_patterns(_metrics), do: %{has_seasonality: false}
   defp calculate_anomaly_score(_metrics), do: 0.1
+
   defp rank_bottlenecks_by_severity(analysis) do
     analysis
     |> Enum.map(fn {type, data} -> Map.put(data, :type, type) end)
     |> Enum.sort_by(fn data -> severity_to_score(data.severity) end, :desc)
   end
+
   defp analyze_bottleneck_interactions(_analysis), do: %{interactions: []}
   defp severity_to_score(:high), do: 3
   defp severity_to_score(:medium), do: 2
@@ -2203,26 +2244,36 @@ defmodule PrismaticCore.AdaptiveSupervisor do
   defp minimize_resource_usage(_solution), do: 1.0
   defp maximize_throughput(_solution), do: 1.0
   defp minimize_failure_rate(_solution), do: 1.0
-  defp worker_count_constraint(min, max), do: fn solution -> solution.worker_count >= min and solution.worker_count <= max end
+
+  defp worker_count_constraint(min, max),
+    do: fn solution -> solution.worker_count >= min and solution.worker_count <= max end
+
   defp memory_constraint, do: fn _solution -> true end
   defp cpu_constraint, do: fn _solution -> true end
   defp stability_constraint, do: fn _solution -> true end
+
   defp generate_initial_population(size, _constraints) do
     for _i <- 1..size do
       %{worker_count: Enum.random(2..50), restart_strategy: :one_for_one, fitness: 0.5}
     end
   end
+
   defp evolve_population(population, _opts, 0), do: population
+
   defp evolve_population(population, opts, generations) do
     # Simple evolution step
-    evolved = Enum.map(population, fn individual ->
-      Map.put(individual, :fitness, :rand.uniform())
-    end)
+    evolved =
+      Enum.map(population, fn individual ->
+        Map.put(individual, :fitness, :rand.uniform())
+      end)
+
     evolve_population(evolved, opts, generations - 1)
   end
+
   defp select_best_solution(population, _objectives) do
     Enum.max_by(population, & &1.fitness)
   end
+
   defp calculate_improvement_estimate(_solution), do: 0.25
 
   defp calculate_sample_variance(values, mean) do

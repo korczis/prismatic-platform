@@ -45,16 +45,16 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticBifurcation.Detection
-  alias PrismaticBifurcation.DecisionEnvelope
-
-  alias PrismaticBifurcation.Lean4.VerificationBridge
-  alias PrismaticBifurcation.Prolog.BifurcationRules
-  alias PrismaticBifurcation.Nabla.AxiomEnforcement
-  alias PrismaticBifurcation.Epistemic.VetoAuthority
   alias PrismaticBifurcation.Decision.HaltDecision
+  alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.Detection
+  alias PrismaticBifurcation.Epistemic.VetoAuthority
+  alias PrismaticBifurcation.Lean4.VerificationBridge
+  alias PrismaticBifurcation.Nabla.AxiomEnforcement
+  alias PrismaticBifurcation.Prolog.BifurcationRules
+
+  require Logger
 
   # ============================================================================
   # Types
@@ -208,7 +208,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @spec analyze(GenServer.server(), list() | map(), analysis_context()) ::
           {:ok, unified_result()} | {:error, term()}
   def analyze(engine, data, context \\ default_context()) do
-    GenServer.call(engine, {:analyze, data, context}, :timer.seconds(30))
+    GenServer.call(engine, {:analyze, data, context}, to_timeout(second: 30))
   end
 
   @doc """
@@ -234,7 +234,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @spec quick_analyze(GenServer.server(), list(), keyword()) ::
           {:ok, Detection.result()} | {:error, term()}
   def quick_analyze(engine, data, opts \\ []) do
-    GenServer.call(engine, {:quick_analyze, data, opts}, :timer.seconds(5))
+    GenServer.call(engine, {:quick_analyze, data, opts}, to_timeout(second: 5))
   end
 
   @doc """
@@ -255,7 +255,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   """
   @spec platform_status(GenServer.server()) :: map()
   def platform_status(engine) do
-    GenServer.call(engine, :platform_status)
+    GenServer.call(engine, :platform_status, 15_000)
   end
 
   @doc """
@@ -306,7 +306,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @spec check_hard_stop(GenServer.server(), map()) ::
           {:continue, map()} | {:hard_stop, String.t(), map()}
   def check_hard_stop(engine, context) do
-    GenServer.call(engine, {:check_hard_stop, context})
+    GenServer.call(engine, {:check_hard_stop, context}, 15_000)
   end
 
   @doc """
@@ -326,7 +326,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   """
   @spec evaluate_veto(GenServer.server(), map()) :: veto_result()
   def evaluate_veto(engine, decision_context) do
-    GenServer.call(engine, {:evaluate_veto, decision_context})
+    GenServer.call(engine, {:evaluate_veto, decision_context}, 15_000)
   end
 
   @doc """
@@ -346,7 +346,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   """
   @spec evaluate_halt(GenServer.server(), map()) :: halt_result()
   def evaluate_halt(engine, action_context) do
-    GenServer.call(engine, {:evaluate_halt, action_context})
+    GenServer.call(engine, {:evaluate_halt, action_context}, 15_000)
   end
 
   @doc """
@@ -384,7 +384,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @spec analyze_dil(GenServer.server(), list() | map(), analysis_context()) ::
           {:ok, DecisionEnvelope.t()} | {:error, term()}
   def analyze_dil(engine, data, context \\ default_context()) do
-    GenServer.call(engine, {:analyze_dil, data, context}, :timer.seconds(35))
+    GenServer.call(engine, {:analyze_dil, data, context}, to_timeout(second: 35))
   end
 
   @doc """
@@ -409,7 +409,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @spec quick_analyze_dil(GenServer.server(), list(), keyword()) ::
           {:ok, DecisionEnvelope.t()} | {:error, term()}
   def quick_analyze_dil(engine, data, opts \\ []) do
-    GenServer.call(engine, {:quick_analyze_dil, data, opts}, :timer.seconds(10))
+    GenServer.call(engine, {:quick_analyze_dil, data, opts}, to_timeout(second: 10))
   end
 
   @doc """
@@ -438,7 +438,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @spec trinity_gate_validate(GenServer.server(), map()) ::
           {:ok, map()} | {:error, atom(), String.t()}
   def trinity_gate_validate(engine, entity) do
-    GenServer.call(engine, {:trinity_gate_validate, entity})
+    GenServer.call(engine, {:trinity_gate_validate, entity}, 15_000)
   end
 
   # ============================================================================
@@ -796,11 +796,12 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
     # Build state for halt evaluation using proper State struct
     confidence = Map.get(detection, :confidence, 0.0)
 
-    halt_state = PrismaticBifurcation.State.new(
-      variables: %{x: confidence, y: 1.0 - confidence},
-      parameters: %{detection_threshold: 0.8},
-      timestamp: DateTime.utc_now()
-    )
+    halt_state =
+      PrismaticBifurcation.State.new(
+        variables: %{x: confidence, y: 1.0 - confidence},
+        parameters: %{detection_threshold: 0.8},
+        timestamp: DateTime.utc_now()
+      )
 
     decision_state = %{
       potential_actions: [:proceed, :halt, :investigate],
@@ -814,7 +815,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
     %{
       halt_recommended: halt_result.halt_is_optimal,
-      halt_type: if(halt_result.halt_is_optimal, do: halt_result.type, else: nil),
+      halt_type: if(halt_result.halt_is_optimal, do: halt_result.type),
       expected_value_analysis: %{
         ev_halt: halt_result.expected_value_of_halt,
         ev_action: halt_result.expected_value_of_action
@@ -897,13 +898,11 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
       # Current frame has unresolved bifurcation
       Map.get(state.registered_frames, context[:frame_id], %{})[:has_bifurcation] == true ->
-        {:hard_stop, "Unresolved bifurcation in current stack frame",
-         %{frame_id: context[:frame_id]}}
+        {:hard_stop, "Unresolved bifurcation in current stack frame", %{frame_id: context[:frame_id]}}
 
       # NABLA axiom violations in current context
       Map.get(context, :axiom_violations) && Map.get(context, :axiom_violations) != [] ->
-        {:hard_stop, "NABLA axiom violations require resolution",
-         %{violations: context[:axiom_violations]}}
+        {:hard_stop, "NABLA axiom violations require resolution", %{violations: context[:axiom_violations]}}
 
       # Normal continuation
       true ->
@@ -936,11 +935,12 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
     confidence = Map.get(action_context, :confidence, 0.5)
     uncertainty = Map.get(action_context, :uncertainty_level, 0.5)
 
-    halt_state = PrismaticBifurcation.State.new(
-      variables: %{x: confidence, y: 1.0 - confidence},
-      parameters: %{uncertainty: uncertainty, threshold: 0.5},
-      timestamp: DateTime.utc_now()
-    )
+    halt_state =
+      PrismaticBifurcation.State.new(
+        variables: %{x: confidence, y: 1.0 - confidence},
+        parameters: %{uncertainty: uncertainty, threshold: 0.5},
+        timestamp: DateTime.utc_now()
+      )
 
     decision_state = %{
       potential_actions: Map.get(action_context, :available_actions, [:proceed, :halt]),
@@ -954,7 +954,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
     %{
       halt_recommended: halt_result.halt_is_optimal,
-      halt_type: if(halt_result.halt_is_optimal, do: halt_result.type, else: nil),
+      halt_type: if(halt_result.halt_is_optimal, do: halt_result.type),
       expected_value_analysis: %{
         ev_halt: halt_result.expected_value_of_halt,
         ev_action: halt_result.expected_value_of_action
@@ -1039,12 +1039,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   defp validate_consciousness(entity, _state) do
     # Meta-cognitive validation
     # Check for self-referential consistency
-    cond do
-      Map.has_key?(entity, :self_reference) and entity.self_reference == entity ->
-        {:error, "Circular self-reference detected"}
-
-      true ->
-        :ok
+    if Map.has_key?(entity, :self_reference) and entity.self_reference == entity do
+      {:error, "Circular self-reference detected"}
+    else
+      :ok
     end
   end
 
@@ -1201,22 +1199,23 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
     uncertainty_sources = identify_unified_uncertainty_sources(result)
 
     # Create decision envelope
-    envelope = DecisionEnvelope.new(
-      decision_type: decision_type,
-      confidence: final_confidence,
-      uncertainty: final_uncertainty,
-      source: "#{__MODULE__}.analyze_dil/3",
-      payload: result,
-      evidence: evidence,
-      uncertainty_sources: uncertainty_sources,
-      metadata: %{
-        context_source: Map.get(context, :source),
-        session_id: Map.get(context, :session_id),
-        frame_id: Map.get(context, :frame_id),
-        agent_id: Map.get(context, :agent_id),
-        epistemic_level: Map.get(context, :epistemic_level)
-      }
-    )
+    envelope =
+      DecisionEnvelope.new(
+        decision_type: decision_type,
+        confidence: final_confidence,
+        uncertainty: final_uncertainty,
+        source: "#{__MODULE__}.analyze_dil/3",
+        payload: result,
+        evidence: evidence,
+        uncertainty_sources: uncertainty_sources,
+        metadata: %{
+          context_source: Map.get(context, :source),
+          session_id: Map.get(context, :session_id),
+          frame_id: Map.get(context, :frame_id),
+          agent_id: Map.get(context, :agent_id),
+          epistemic_level: Map.get(context, :epistemic_level)
+        }
+      )
 
     # Validate with L2 level
     case DecisionEnvelope.validate(envelope, level: :l2) do
@@ -1240,27 +1239,28 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
     bifurcation_type = get_bifurcation_type_from_payload(payload_data)
 
     decision_type =
-      if bifurcation_type != :none,
-        do: :bifurcation_detected,
-        else: :no_decision
+      if bifurcation_type == :none,
+        do: :no_decision,
+        else: :bifurcation_detected
 
     confidence = result.confidence
     uncertainty = result.uncertainty
 
     {final_confidence, final_uncertainty} = apply_epistemic_cap(confidence, uncertainty)
 
-    envelope = DecisionEnvelope.new(
-      decision_type: decision_type,
-      confidence: final_confidence,
-      uncertainty: final_uncertainty,
-      source: "#{__MODULE__}.quick_analyze_dil/3",
-      payload: result,
-      evidence: %{
-        bifurcation_type: bifurcation_type,
-        detector_type: Keyword.get(opts, :detector, :hopf)
-      },
-      uncertainty_sources: ["quick_analysis", "single_detector"]
-    )
+    envelope =
+      DecisionEnvelope.new(
+        decision_type: decision_type,
+        confidence: final_confidence,
+        uncertainty: final_uncertainty,
+        source: "#{__MODULE__}.quick_analyze_dil/3",
+        payload: result,
+        evidence: %{
+          bifurcation_type: bifurcation_type,
+          detector_type: Keyword.get(opts, :detector, :hopf)
+        },
+        uncertainty_sources: ["quick_analysis", "single_detector"]
+      )
 
     case DecisionEnvelope.validate(envelope, level: :l1) do
       {:ok, validated_envelope} ->
@@ -1278,7 +1278,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
         payload.bifurcation_type
 
       Map.has_key?(payload, :evidence) and is_map(payload.evidence) and
-          Map.has_key?(payload.evidence, :classification) and is_map(payload.evidence.classification) ->
+        Map.has_key?(payload.evidence, :classification) and is_map(payload.evidence.classification) ->
         # Nested in evidence.classification.type
         get_in(payload, [:evidence, :classification, :type]) || :none
 
@@ -1323,7 +1323,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
       end
 
     # Calculate weighted average
-    base_confidence = (detection_confidence * 0.6 + epistemic_confidence * 0.4)
+    base_confidence = detection_confidence * 0.6 + epistemic_confidence * 0.4
     min(1.0, base_confidence + verification_boost)
   end
 
@@ -1399,9 +1399,9 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
     # Add source for axiom violations
     sources =
-      if result.epistemic_analysis.axioms_violated != [],
-        do: ["axiom_violations" | sources],
-        else: sources
+      if result.epistemic_analysis.axioms_violated == [],
+        do: sources,
+        else: ["axiom_violations" | sources]
 
     # Add source for critical impact
     sources =

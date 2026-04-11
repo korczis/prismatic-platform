@@ -104,7 +104,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec generate_key(map()) :: {:ok, %{key: api_key(), data: api_key_data()}} | {:error, term()}
   def generate_key(params) do
-    GenServer.call(__MODULE__, {:generate_key, params})
+    GenServer.call(__MODULE__, {:generate_key, params}, 15_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec validate_key(api_key()) :: {:ok, api_key_data()} | {:error, term()}
   def validate_key(api_key) do
-    GenServer.call(__MODULE__, {:validate_key, api_key})
+    GenServer.call(__MODULE__, {:validate_key, api_key}, 15_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec get_key(key_id()) :: {:ok, api_key_data()} | {:error, :not_found}
   def get_key(key_id) do
-    GenServer.call(__MODULE__, {:get_key, key_id})
+    GenServer.call(__MODULE__, {:get_key, key_id}, 15_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec list_keys(String.t(), keyword()) :: [api_key_data()]
   def list_keys(owner_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_keys, owner_id, opts})
+    GenServer.call(__MODULE__, {:list_keys, owner_id, opts}, 15_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec revoke_key(key_id()) :: :ok | {:error, term()}
   def revoke_key(key_id) do
-    GenServer.call(__MODULE__, {:revoke_key, key_id})
+    GenServer.call(__MODULE__, {:revoke_key, key_id}, 15_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec rotate_key(key_id()) :: {:ok, %{key: api_key(), data: api_key_data()}} | {:error, term()}
   def rotate_key(key_id) do
-    GenServer.call(__MODULE__, {:rotate_key, key_id})
+    GenServer.call(__MODULE__, {:rotate_key, key_id}, 15_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec update_key(key_id(), map()) :: {:ok, api_key_data()} | {:error, term()}
   def update_key(key_id, updates) do
-    GenServer.call(__MODULE__, {:update_key, key_id, updates})
+    GenServer.call(__MODULE__, {:update_key, key_id, updates}, 15_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManager do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server callbacks

@@ -103,7 +103,7 @@ defmodule Prismatic.Formal.TrinityRouter do
   """
   @spec update_config(keyword()) :: :ok
   def update_config(config_updates) do
-    GenServer.call(__MODULE__, {:update_config, config_updates})
+    GenServer.call(__MODULE__, {:update_config, config_updates}, 15_000)
   end
 
   @doc """

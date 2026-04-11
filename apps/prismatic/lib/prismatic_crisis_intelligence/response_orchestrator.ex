@@ -98,7 +98,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
   """
   @spec initiate_manual_response(atom(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def initiate_manual_response(crisis_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:initiate_manual_response, crisis_type, opts})
+    GenServer.call(__MODULE__, {:initiate_manual_response, crisis_type, opts}, 15_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
   """
   @spec get_response_plan(String.t()) :: {:ok, response_plan()} | {:error, term()}
   def get_response_plan(response_id) do
-    GenServer.call(__MODULE__, {:get_response_plan, response_id})
+    GenServer.call(__MODULE__, {:get_response_plan, response_id}, 15_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
   """
   @spec get_response_status(String.t()) :: {:ok, map()} | {:error, term()}
   def get_response_status(response_id) do
-    GenServer.call(__MODULE__, {:get_response_status, response_id})
+    GenServer.call(__MODULE__, {:get_response_status, response_id}, 15_000)
   end
 
   @doc """
@@ -122,7 +122,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
   """
   @spec get_active_responses() :: {:ok, [response_plan()]}
   def get_active_responses do
-    GenServer.call(__MODULE__, :get_active_responses)
+    GenServer.call(__MODULE__, :get_active_responses, 15_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
   """
   @spec get_performance_metrics() :: {:ok, map()}
   def get_performance_metrics do
-    GenServer.call(__MODULE__, :get_performance_metrics)
+    GenServer.call(__MODULE__, :get_performance_metrics, 15_000)
   end
 
   ## GenServer Implementation

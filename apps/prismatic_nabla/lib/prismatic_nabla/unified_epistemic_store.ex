@@ -102,7 +102,7 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
   """
   @spec get_or_create(state_id(), keyword()) :: {:ok, EpistemicState.t()} | {:error, term()}
   def get_or_create(state_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_or_create, state_id, opts})
+    GenServer.call(__MODULE__, {:get_or_create, state_id, opts}, 15_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
   @spec update_from_subsystem(state_id(), subsystem(), (EpistemicState.t() -> EpistemicState.t())) ::
           {:ok, EpistemicState.t()} | {:error, term()}
   def update_from_subsystem(state_id, subsystem, update_fn) do
-    GenServer.call(__MODULE__, {:update_from_subsystem, state_id, subsystem, update_fn})
+    GenServer.call(__MODULE__, {:update_from_subsystem, state_id, subsystem, update_fn}, 15_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
   """
   @spec create_snapshot(state_id(), String.t()) :: {:ok, map()} | {:error, term()}
   def create_snapshot(state_id, snapshot_name) do
-    GenServer.call(__MODULE__, {:create_snapshot, state_id, snapshot_name})
+    GenServer.call(__MODULE__, {:create_snapshot, state_id, snapshot_name}, 15_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
   """
   @spec restore_snapshot(state_id(), String.t()) :: {:ok, EpistemicState.t()} | {:error, term()}
   def restore_snapshot(state_id, snapshot_name) do
-    GenServer.call(__MODULE__, {:restore_snapshot, state_id, snapshot_name})
+    GenServer.call(__MODULE__, {:restore_snapshot, state_id, snapshot_name}, 15_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
   """
   @spec get_statistics() :: map()
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule PrismaticNabla.UnifiedEpistemicStore do
   """
   @spec delete(state_id()) :: :ok | {:error, :not_found}
   def delete(state_id) do
-    GenServer.call(__MODULE__, {:delete, state_id})
+    GenServer.call(__MODULE__, {:delete, state_id}, 15_000)
   end
 
   @doc """

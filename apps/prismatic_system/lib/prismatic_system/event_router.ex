@@ -100,7 +100,7 @@ defmodule PrismaticSystem.EventRouter do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -108,7 +108,7 @@ defmodule PrismaticSystem.EventRouter do
   """
   @spec reset_stats() :: :ok
   def reset_stats do
-    GenServer.call(__MODULE__, :reset_stats)
+    GenServer.call(__MODULE__, :reset_stats, 15_000)
   end
 
   # GenServer Callbacks

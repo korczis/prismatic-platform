@@ -114,7 +114,7 @@ defmodule Prismatic.StackMode.FrameStack do
   @spec push_frame(GenServer.server(), String.t(), String.t(), keyword()) ::
           {:ok, Frame.t()} | {:error, atom()}
   def push_frame(server, user_summary, assistant_summary, opts \\ []) do
-    GenServer.call(server, {:push_frame, user_summary, assistant_summary, opts})
+    GenServer.call(server, {:push_frame, user_summary, assistant_summary, opts}, 15_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule Prismatic.StackMode.FrameStack do
   """
   @spec list_frames(GenServer.server()) :: {:ok, [Frame.t()]}
   def list_frames(server) do
-    GenServer.call(server, :list_frames)
+    GenServer.call(server, :list_frames, 15_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.StackMode.FrameStack do
   @spec get_frame(GenServer.server(), non_neg_integer()) ::
           {:ok, Frame.t()} | {:error, :frame_not_found}
   def get_frame(server, frame_id) do
-    GenServer.call(server, {:get_frame, frame_id})
+    GenServer.call(server, {:get_frame, frame_id}, 15_000)
   end
 
   @doc """
@@ -197,7 +197,7 @@ defmodule Prismatic.StackMode.FrameStack do
   @spec pop_frames(GenServer.server(), pos_integer()) ::
           {:ok, integer()} | {:error, :invalid_count}
   def pop_frames(server, count) when is_integer(count) and count > 0 do
-    GenServer.call(server, {:pop_frames, count})
+    GenServer.call(server, {:pop_frames, count}, 15_000)
   end
 
   def pop_frames(_server, _count), do: {:error, :invalid_count}
@@ -229,7 +229,7 @@ defmodule Prismatic.StackMode.FrameStack do
   @spec fork_from(GenServer.server(), non_neg_integer()) ::
           {:ok, non_neg_integer()} | {:error, :frame_not_found}
   def fork_from(server, frame_id) when is_integer(frame_id) and frame_id >= 0 do
-    GenServer.call(server, {:fork_from, frame_id})
+    GenServer.call(server, {:fork_from, frame_id}, 15_000)
   end
 
   def fork_from(_server, _frame_id), do: {:error, :invalid_frame_id}
@@ -263,7 +263,7 @@ defmodule Prismatic.StackMode.FrameStack do
   @spec checkpoint(GenServer.server(), checkpoint_name()) ::
           {:ok, non_neg_integer()} | {:ok, non_neg_integer(), :overwritten} | {:error, atom()}
   def checkpoint(server, name) when is_binary(name) and byte_size(name) > 0 do
-    GenServer.call(server, {:checkpoint, name})
+    GenServer.call(server, {:checkpoint, name}, 15_000)
   end
 
   def checkpoint(_server, _name), do: {:error, :invalid_name}
@@ -297,7 +297,7 @@ defmodule Prismatic.StackMode.FrameStack do
   @spec goto_checkpoint(GenServer.server(), checkpoint_name()) ::
           {:ok, non_neg_integer()} | {:error, :checkpoint_not_found}
   def goto_checkpoint(server, name) when is_binary(name) and byte_size(name) > 0 do
-    GenServer.call(server, {:goto_checkpoint, name})
+    GenServer.call(server, {:goto_checkpoint, name}, 15_000)
   end
 
   def goto_checkpoint(_server, _name), do: {:error, :invalid_name}
@@ -313,7 +313,7 @@ defmodule Prismatic.StackMode.FrameStack do
   """
   @spec stack_size(GenServer.server()) :: {:ok, non_neg_integer()}
   def stack_size(server) do
-    GenServer.call(server, :stack_size)
+    GenServer.call(server, :stack_size, 15_000)
   end
 
   @doc """
@@ -327,7 +327,7 @@ defmodule Prismatic.StackMode.FrameStack do
   """
   @spec list_checkpoints(GenServer.server()) :: {:ok, %{checkpoint_name() => non_neg_integer()}}
   def list_checkpoints(server) do
-    GenServer.call(server, :list_checkpoints)
+    GenServer.call(server, :list_checkpoints, 15_000)
   end
 
   @doc """
@@ -344,7 +344,7 @@ defmodule Prismatic.StackMode.FrameStack do
   """
   @spec top_frame(GenServer.server()) :: {:ok, Frame.t() | nil}
   def top_frame(server) do
-    GenServer.call(server, :top_frame)
+    GenServer.call(server, :top_frame, 15_000)
   end
 
   # ============================================================================

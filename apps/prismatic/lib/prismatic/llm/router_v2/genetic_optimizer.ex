@@ -108,7 +108,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   """
   @spec get_current_genome() :: {:ok, Genome.t()} | {:error, term()}
   def get_current_genome do
-    GenServer.call(__MODULE__, :get_current_genome)
+    GenServer.call(__MODULE__, :get_current_genome, 15_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   """
   @spec get_current_config() :: {:ok, map()} | {:error, term()}
   def get_current_config do
-    GenServer.call(__MODULE__, :get_current_config)
+    GenServer.call(__MODULE__, :get_current_config, 15_000)
   end
 
   @doc """
@@ -124,7 +124,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   """
   @spec trigger_evolution() :: :ok | {:error, term()}
   def trigger_evolution do
-    GenServer.call(__MODULE__, :trigger_evolution)
+    GenServer.call(__MODULE__, :trigger_evolution, 15_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   """
   @spec pause() :: :ok
   def pause do
-    GenServer.call(__MODULE__, :pause)
+    GenServer.call(__MODULE__, :pause, 15_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule Prismatic.LLM.RouterV2.GeneticOptimizer do
   """
   @spec resume() :: :ok
   def resume do
-    GenServer.call(__MODULE__, :resume)
+    GenServer.call(__MODULE__, :resume, 15_000)
   end
 
   ## GenServer Callbacks

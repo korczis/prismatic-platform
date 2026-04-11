@@ -567,7 +567,7 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
   @spec start_investigation(GenServer.server(), target(), investigation_opts()) ::
           {:ok, String.t()} | {:error, term()}
   def start_investigation(server, target, opts \\ []) do
-    GenServer.call(server, {:start_investigation, target, opts})
+    GenServer.call(server, {:start_investigation, target, opts}, 15_000)
   end
 
   @doc """
@@ -587,7 +587,7 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
   @spec get_result(GenServer.server(), String.t()) ::
           {:ok, execution_result()} | {:error, :not_found | :still_running}
   def get_result(server, investigation_id) do
-    GenServer.call(server, {:get_result, investigation_id})
+    GenServer.call(server, {:get_result, investigation_id}, 15_000)
   end
 
   @impl GenServer

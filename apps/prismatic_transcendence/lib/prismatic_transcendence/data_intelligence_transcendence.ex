@@ -122,11 +122,11 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendence do
   end
 
   def get_data_intelligence_status do
-    GenServer.call(__MODULE__, :get_data_intelligence_status)
+    GenServer.call(__MODULE__, :get_data_intelligence_status, 15_000)
   end
 
   def start_continuous_data_monitoring do
-    GenServer.call(__MODULE__, :start_continuous_data_monitoring)
+    GenServer.call(__MODULE__, :start_continuous_data_monitoring, 15_000)
   end
 
   # Server Implementation

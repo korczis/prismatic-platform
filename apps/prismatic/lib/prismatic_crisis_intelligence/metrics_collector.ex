@@ -241,7 +241,7 @@ defmodule PrismaticCrisisIntelligence.MetricsCollector do
   """
   @spec get_metric(GenServer.server(), String.t()) :: {:ok, list(metric_entry())}
   def get_metric(server \\ __MODULE__, name) do
-    GenServer.call(server, {:get_metric, name})
+    GenServer.call(server, {:get_metric, name}, 15_000)
   end
 
   @doc """
@@ -276,7 +276,7 @@ defmodule PrismaticCrisisIntelligence.MetricsCollector do
   """
   @spec get_summary(GenServer.server()) :: {:ok, map()}
   def get_summary(server \\ __MODULE__) do
-    GenServer.call(server, :get_summary)
+    GenServer.call(server, :get_summary, 15_000)
   end
 
   @doc """
@@ -305,7 +305,7 @@ defmodule PrismaticCrisisIntelligence.MetricsCollector do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

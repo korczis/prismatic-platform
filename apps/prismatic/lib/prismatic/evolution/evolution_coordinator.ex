@@ -959,7 +959,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   """
   @spec get_current_generation() :: non_neg_integer()
   def get_current_generation do
-    GenServer.call(__MODULE__, {:get_current_generation})
+    GenServer.call(__MODULE__, {:get_current_generation}, 15_000)
   end
 
   @doc """
@@ -967,7 +967,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   """
   @spec get_seadf_framework_status() :: map()
   def get_seadf_framework_status do
-    GenServer.call(__MODULE__, {:get_seadf_framework_status})
+    GenServer.call(__MODULE__, {:get_seadf_framework_status}, 15_000)
   end
 
   @doc """
@@ -975,7 +975,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   """
   @spec get_evolution_history(non_neg_integer(), map()) :: {:ok, list()} | {:error, term()}
   def get_evolution_history(limit, generation_range) do
-    GenServer.call(__MODULE__, {:get_evolution_history, limit, generation_range})
+    GenServer.call(__MODULE__, {:get_evolution_history, limit, generation_range}, 15_000)
   end
 
   @doc """
@@ -983,6 +983,6 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   """
   @spec get_fitness_history_for_days(non_neg_integer()) :: {:ok, list()} | {:error, term()}
   def get_fitness_history_for_days(days) do
-    GenServer.call(__MODULE__, {:get_fitness_history_for_days, days})
+    GenServer.call(__MODULE__, {:get_fitness_history_for_days, days}, 15_000)
   end
 end

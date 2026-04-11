@@ -374,7 +374,7 @@ defmodule Prismatic.Quantum.QuantumRollback do
 
       checkpoint_id ->
         # Delegate to restore
-        GenServer.call(self(), {:restore, checkpoint_id})
+        GenServer.call(self(), {:restore, checkpoint_id}, 15_000)
     end
   end
 

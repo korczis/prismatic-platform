@@ -92,7 +92,7 @@ defmodule Prismatic.FormalVerification.Engine do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """

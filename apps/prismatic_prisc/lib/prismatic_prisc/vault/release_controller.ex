@@ -91,7 +91,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
   """
   @spec delivery_status(String.t()) :: {:ok, delivery()} | {:error, :not_found}
   def delivery_status(secret_id) do
-    GenServer.call(__MODULE__, {:delivery_status, secret_id})
+    GenServer.call(__MODULE__, {:delivery_status, secret_id}, 15_000)
   end
 
   @doc """
@@ -99,7 +99,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
   """
   @spec list_deliveries() :: {:ok, [delivery()]}
   def list_deliveries do
-    GenServer.call(__MODULE__, :list_deliveries)
+    GenServer.call(__MODULE__, :list_deliveries, 15_000)
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
   """
   @spec retry_failed() :: {:ok, non_neg_integer()}
   def retry_failed do
-    GenServer.call(__MODULE__, :retry_failed)
+    GenServer.call(__MODULE__, :retry_failed, 15_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server Callbacks

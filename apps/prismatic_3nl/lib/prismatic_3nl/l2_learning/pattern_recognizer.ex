@@ -38,7 +38,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
 
   use GenServer
 
-  alias Prismatic3NL.L2Learning.Core.{Types, ModelRegistry}
+  alias Prismatic3NL.L2Learning.Core.{ModelRegistry, Types}
   alias Prismatic3NL.L2Learning.NeuralEngine
 
   require Logger
@@ -89,7 +89,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
   @spec recognize_patterns(term(), keyword()) ::
           {:ok, [Types.pattern()]} | {:error, term()}
   def recognize_patterns(data, opts \\ []) do
-    GenServer.call(__MODULE__, {:recognize_patterns, data, opts})
+    GenServer.call(__MODULE__, {:recognize_patterns, data, opts}, 15_000)
   end
 
   @doc """
@@ -108,7 +108,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
   @spec classify(Types.model_id(), term(), keyword()) ::
           {:ok, term(), float()} | {:error, term()}
   def classify(model_id, input, opts \\ []) do
-    GenServer.call(__MODULE__, {:classify, model_id, input, opts})
+    GenServer.call(__MODULE__, {:classify, model_id, input, opts}, 15_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
   @spec extract_features(Types.model_id(), term(), keyword()) ::
           {:ok, Nx.Tensor.t()} | {:error, term()}
   def extract_features(model_id, input, opts \\ []) do
-    GenServer.call(__MODULE__, {:extract_features, model_id, input, opts})
+    GenServer.call(__MODULE__, {:extract_features, model_id, input, opts}, 15_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
   @spec find_similar(Types.model_id(), term(), [term()], keyword()) ::
           {:ok, [{term(), float()}]} | {:error, term()}
   def find_similar(model_id, query, database, opts \\ []) do
-    GenServer.call(__MODULE__, {:find_similar, model_id, query, database, opts})
+    GenServer.call(__MODULE__, {:find_similar, model_id, query, database, opts}, 15_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
   @spec detect_anomalies(term(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
   def detect_anomalies(data, opts \\ []) do
-    GenServer.call(__MODULE__, {:detect_anomalies, data, opts})
+    GenServer.call(__MODULE__, {:detect_anomalies, data, opts}, 15_000)
   end
 
   @doc """
@@ -192,7 +192,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
   """
   @spec register_model(atom(), Types.model_id(), keyword()) :: :ok | {:error, term()}
   def register_model(name, model_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_model, name, model_id, opts})
+    GenServer.call(__MODULE__, {:register_model, name, model_id, opts}, 15_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule Prismatic3NL.L2Learning.PatternRecognizer do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # ============================================================================

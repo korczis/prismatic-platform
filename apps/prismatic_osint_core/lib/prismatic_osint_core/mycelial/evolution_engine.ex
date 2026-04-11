@@ -207,7 +207,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngine do
   """
   @spec select_survivors([fitness_assessment()]) :: {:ok, [map()]}
   def select_survivors(fitness_assessments) when is_list(fitness_assessments) do
-    GenServer.call(__MODULE__, {:select_survivors, fitness_assessments})
+    GenServer.call(__MODULE__, {:select_survivors, fitness_assessments}, 15_000)
   end
 
   @doc """
@@ -247,7 +247,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngine do
   """
   @spec get_config() :: {:ok, evolution_config()}
   def get_config do
-    GenServer.call(__MODULE__, :get_config)
+    GenServer.call(__MODULE__, :get_config, 15_000)
   end
 
   @doc """
@@ -255,7 +255,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngine do
   """
   @spec update_config(map()) :: :ok
   def update_config(new_config) when is_map(new_config) do
-    GenServer.call(__MODULE__, {:update_config, new_config})
+    GenServer.call(__MODULE__, {:update_config, new_config}, 15_000)
   end
 
   # ===== GenServer Implementation =====

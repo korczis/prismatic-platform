@@ -207,7 +207,7 @@ defmodule PrismaticApi.Cache.RegistryCache do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """

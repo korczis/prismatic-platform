@@ -186,28 +186,28 @@ defmodule Prismatic.Safety.AuthorizedWeaponization do
       {:authorized, %{capability: :port_scanning, constraints: [...]}}
   """
   def request_capability(request) when is_map(request) do
-    GenServer.call(__MODULE__, {:request_capability, request})
+    GenServer.call(__MODULE__, {:request_capability, request}, 15_000)
   end
 
   @doc """
   Executes an authorized capability with full logging.
   """
   def execute_authorized(capability_token, operation_details) do
-    GenServer.call(__MODULE__, {:execute_authorized, capability_token, operation_details})
+    GenServer.call(__MODULE__, {:execute_authorized, capability_token, operation_details}, 15_000)
   end
 
   @doc """
   Emergency stop for all active operations.
   """
   def emergency_stop(reason) do
-    GenServer.call(__MODULE__, {:emergency_stop, reason})
+    GenServer.call(__MODULE__, {:emergency_stop, reason}, 15_000)
   end
 
   @doc """
   Gets current authorization status and active operations.
   """
   def get_authorization_status do
-    GenServer.call(__MODULE__, :get_authorization_status)
+    GenServer.call(__MODULE__, :get_authorization_status, 15_000)
   end
 
   ## GenServer Callbacks

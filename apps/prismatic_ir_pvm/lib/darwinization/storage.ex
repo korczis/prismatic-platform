@@ -50,9 +50,10 @@ defmodule Darwinization.Storage do
   """
 
   use GenServer
-  require Logger
 
-  alias Darwinization.{Lineage, FitnessStats}
+  alias Darwinization.{FitnessStats, Lineage}
+
+  require Logger
 
   # Behavior callbacks
   @type storage_mode :: :ets | :ecto | :hybrid
@@ -62,11 +63,11 @@ defmodule Darwinization.Storage do
   defstruct [:mode, :ets_table, :repo, :initialized?]
 
   @type t :: %__MODULE__{
-    mode: storage_mode(),
-    ets_table: atom() | nil,
-    repo: atom() | nil,
-    initialized?: boolean()
-  }
+          mode: storage_mode(),
+          ets_table: atom() | nil,
+          repo: atom() | nil,
+          initialized?: boolean()
+        }
 
   @doc """
   Starts the storage GenServer.
@@ -98,7 +99,7 @@ defmodule Darwinization.Storage do
   """
   @spec put_lineage(Lineage.t()) :: :ok | {:error, term()}
   def put_lineage(%Lineage{} = lineage) do
-    GenServer.call(__MODULE__, {:put_lineage, lineage})
+    GenServer.call(__MODULE__, {:put_lineage, lineage}, 15_000)
   end
 
   @doc """
@@ -111,7 +112,7 @@ defmodule Darwinization.Storage do
   """
   @spec get_lineage(lineage_id()) :: {:ok, Lineage.t()} | {:error, term()}
   def get_lineage(lineage_id) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:get_lineage, lineage_id})
+    GenServer.call(__MODULE__, {:get_lineage, lineage_id}, 15_000)
   end
 
   @doc """
@@ -131,7 +132,7 @@ defmodule Darwinization.Storage do
   """
   @spec list_lineages(keyword()) :: [Lineage.t()]
   def list_lineages(filters \\ []) do
-    GenServer.call(__MODULE__, {:list_lineages, filters})
+    GenServer.call(__MODULE__, {:list_lineages, filters}, 15_000)
   end
 
   @doc """
@@ -143,7 +144,7 @@ defmodule Darwinization.Storage do
   """
   @spec put_fitness_stats(lineage_id(), FitnessStats.t()) :: :ok | {:error, term()}
   def put_fitness_stats(lineage_id, %FitnessStats{} = stats) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:put_fitness_stats, lineage_id, stats})
+    GenServer.call(__MODULE__, {:put_fitness_stats, lineage_id, stats}, 15_000)
   end
 
   @doc """
@@ -156,7 +157,7 @@ defmodule Darwinization.Storage do
   """
   @spec get_fitness_stats(lineage_id()) :: {:ok, FitnessStats.t()} | {:error, term()}
   def get_fitness_stats(lineage_id) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:get_fitness_stats, lineage_id})
+    GenServer.call(__MODULE__, {:get_fitness_stats, lineage_id}, 15_000)
   end
 
   @doc """
@@ -169,7 +170,7 @@ defmodule Darwinization.Storage do
   """
   @spec list_fitness_stats(keyword()) :: [{lineage_id(), FitnessStats.t()}]
   def list_fitness_stats(filters \\ []) do
-    GenServer.call(__MODULE__, {:list_fitness_stats, filters})
+    GenServer.call(__MODULE__, {:list_fitness_stats, filters}, 15_000)
   end
 
   @doc """
@@ -182,7 +183,7 @@ defmodule Darwinization.Storage do
   """
   @spec delete_lineage(lineage_id()) :: :ok | {:error, term()}
   def delete_lineage(lineage_id) when is_binary(lineage_id) do
-    GenServer.call(__MODULE__, {:delete_lineage, lineage_id})
+    GenServer.call(__MODULE__, {:delete_lineage, lineage_id}, 15_000)
   end
 
   @doc """
@@ -194,7 +195,7 @@ defmodule Darwinization.Storage do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # GenServer implementation
@@ -218,6 +219,7 @@ defmodule Darwinization.Storage do
       {:ok, new_state} ->
         Logger.info("Darwinization.Storage started in #{mode} mode")
         {:ok, new_state}
+
       {:error, reason} ->
         Logger.error("Failed to initialize storage: #{inspect(reason)}")
         {:stop, reason}
@@ -283,11 +285,14 @@ defmodule Darwinization.Storage do
 
   defp initialize_storage(%{mode: :ets} = state) do
     # Create ETS table for lineages and fitness stats
-    _table = :ets.new(state.ets_table, [
-      :set, :public, :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    _table =
+      :ets.new(state.ets_table, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     # For named tables, keep the original ets_table name
     new_state = %{state | initialized?: true}
@@ -299,6 +304,7 @@ defmodule Darwinization.Storage do
     case Code.ensure_loaded(state.repo) do
       {:module, _} ->
         {:ok, %{state | initialized?: true}}
+
       {:error, :nofile} ->
         {:error, {:repo_not_found, state.repo}}
     end
@@ -308,7 +314,6 @@ defmodule Darwinization.Storage do
     # Initialize both ETS and Ecto
     with {:ok, ets_state} <- initialize_storage(%{state | mode: :ets}),
          {:ok, _ecto_state} <- initialize_storage(%{state | mode: :ecto}) do
-
       # Load existing data from Ecto into ETS
       sync_from_ecto_to_ets(%{ets_state | mode: :hybrid})
 
@@ -341,9 +346,8 @@ defmodule Darwinization.Storage do
 
   defp do_put_lineage(lineage, %{mode: :hybrid} = state) do
     # Write to both ETS (cache) and Ecto (persistence)
-    with :ok <- do_put_lineage(lineage, %{state | mode: :ets}),
-         :ok <- do_put_lineage(lineage, %{state | mode: :ecto}) do
-      :ok
+    with :ok <- do_put_lineage(lineage, %{state | mode: :ets}) do
+      do_put_lineage(lineage, %{state | mode: :ecto})
     end
   end
 
@@ -365,14 +369,18 @@ defmodule Darwinization.Storage do
   defp do_get_lineage(lineage_id, %{mode: :hybrid} = state) do
     # Try ETS first (cache), fallback to Ecto
     case do_get_lineage(lineage_id, %{state | mode: :ets}) do
-      {:ok, lineage} -> {:ok, lineage}
+      {:ok, lineage} ->
+        {:ok, lineage}
+
       {:error, :not_found} ->
         case do_get_lineage(lineage_id, %{state | mode: :ecto}) do
           {:ok, lineage} ->
             # Cache in ETS for next time
             do_put_lineage(lineage, %{state | mode: :ets})
             {:ok, lineage}
-          {:error, reason} -> {:error, reason}
+
+          {:error, reason} ->
+            {:error, reason}
         end
     end
   end
@@ -380,9 +388,11 @@ defmodule Darwinization.Storage do
   defp do_list_lineages(filters, %{mode: :ets} = state) do
     # Get all lineage entries from ETS - entries are now {{:lineage, id}, lineage}
     pattern = {{:lineage, :_}, :_}
-    lineages = :ets.match_object(state.ets_table, pattern)
-    |> Enum.map(fn {{:lineage, _id}, lineage} -> lineage end)
-    |> apply_lineage_filters(filters)
+
+    lineages =
+      :ets.match_object(state.ets_table, pattern)
+      |> Enum.map(fn {{:lineage, _id}, lineage} -> lineage end)
+      |> apply_lineage_filters(filters)
 
     lineages
   end
@@ -414,9 +424,8 @@ defmodule Darwinization.Storage do
 
   defp do_put_fitness_stats(lineage_id, stats, %{mode: :hybrid} = state) do
     # Write to both ETS and Ecto
-    with :ok <- do_put_fitness_stats(lineage_id, stats, %{state | mode: :ets}),
-         :ok <- do_put_fitness_stats(lineage_id, stats, %{state | mode: :ecto}) do
-      :ok
+    with :ok <- do_put_fitness_stats(lineage_id, stats, %{state | mode: :ets}) do
+      do_put_fitness_stats(lineage_id, stats, %{state | mode: :ecto})
     end
   end
 
@@ -436,20 +445,25 @@ defmodule Darwinization.Storage do
   defp do_get_fitness_stats(lineage_id, %{mode: :hybrid} = state) do
     # Try ETS first, fallback to Ecto
     case do_get_fitness_stats(lineage_id, %{state | mode: :ets}) do
-      {:ok, stats} -> {:ok, stats}
+      {:ok, stats} ->
+        {:ok, stats}
+
       {:error, :not_found} ->
         case do_get_fitness_stats(lineage_id, %{state | mode: :ecto}) do
           {:ok, stats} ->
             # Cache in ETS
             do_put_fitness_stats(lineage_id, stats, %{state | mode: :ets})
             {:ok, stats}
-          {:error, reason} -> {:error, reason}
+
+          {:error, reason} ->
+            {:error, reason}
         end
     end
   end
 
   defp do_list_fitness_stats(filters, %{mode: :ets} = state) do
     pattern = {:fitness_stats, :_, :_}
+
     :ets.match_object(state.ets_table, pattern)
     |> Enum.map(fn {:fitness_stats, lineage_id, stats} -> {lineage_id, stats} end)
     |> apply_fitness_filters(filters)
@@ -483,9 +497,8 @@ defmodule Darwinization.Storage do
 
   defp do_delete_lineage(lineage_id, %{mode: :hybrid} = state) do
     # Delete from both ETS and Ecto
-    with :ok <- do_delete_lineage(lineage_id, %{state | mode: :ets}),
-         :ok <- do_delete_lineage(lineage_id, %{state | mode: :ecto}) do
-      :ok
+    with :ok <- do_delete_lineage(lineage_id, %{state | mode: :ets}) do
+      do_delete_lineage(lineage_id, %{state | mode: :ecto})
     end
   end
 
@@ -502,15 +515,15 @@ defmodule Darwinization.Storage do
 
   defp do_clear(%{mode: :hybrid} = state) do
     # Clear both ETS and Ecto
-    with :ok <- do_clear(%{state | mode: :ets}),
-         :ok <- do_clear(%{state | mode: :ecto}) do
-      :ok
+    with :ok <- do_clear(%{state | mode: :ets}) do
+      do_clear(%{state | mode: :ecto})
     end
   end
 
   # Filter helpers
 
   defp apply_lineage_filters(lineages, []), do: lineages
+
   defp apply_lineage_filters(lineages, filters) do
     lineages
     |> filter_by_task_type(Keyword.get(filters, :task_type))
@@ -519,14 +532,17 @@ defmodule Darwinization.Storage do
   end
 
   defp filter_by_task_type(lineages, nil), do: lineages
+
   defp filter_by_task_type(lineages, task_type) do
     Enum.filter(lineages, &(&1.task_type == task_type))
   end
 
   defp filter_by_status(lineages, nil), do: lineages
+
   defp filter_by_status(lineages, status) when is_list(status) do
     Enum.filter(lineages, &(&1.status in status))
   end
+
   defp filter_by_status(lineages, status) do
     Enum.filter(lineages, &(&1.status == status))
   end
@@ -534,17 +550,19 @@ defmodule Darwinization.Storage do
   defp limit_results(results, limit) when is_integer(limit) and limit > 0 do
     Enum.take(results, limit)
   end
+
   defp limit_results(results, _), do: results
 
   defp apply_fitness_filters(stats_list, []), do: stats_list
+
   defp apply_fitness_filters(stats_list, filters) do
     task_type = Keyword.get(filters, :task_type)
 
     if task_type do
       # Filter by getting lineages with matching task type
-      matching_lineages = do_list_lineages([task_type: task_type], %{mode: :ets, ets_table: :darwinization_cache})
-      |> Enum.map(&(&1.id))
-      |> MapSet.new()
+      matching_lineages =
+        do_list_lineages([task_type: task_type], %{mode: :ets, ets_table: :darwinization_cache})
+        |> MapSet.new(& &1.id)
 
       Enum.filter(stats_list, fn {lineage_id, _stats} ->
         MapSet.member?(matching_lineages, lineage_id)

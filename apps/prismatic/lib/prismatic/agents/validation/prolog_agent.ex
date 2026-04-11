@@ -42,7 +42,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         }
       }
 
-      {:ok, result} = GenServer.call(agent_pid, {:execute_task, task})
+      {:ok, result} = GenServer.call(agent_pid, {:execute_task, task}, 15_000)
   """
 
   use Prismatic.Agents.Agent

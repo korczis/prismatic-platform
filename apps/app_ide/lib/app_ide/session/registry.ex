@@ -50,7 +50,7 @@ defmodule AppIde.Session.Registry do
   """
   @spec create_session(String.t(), map()) :: {:ok, session_id()} | {:error, term()}
   def create_session(workspace, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:create, workspace, metadata})
+    GenServer.call(__MODULE__, {:create, workspace, metadata}, 15_000)
   end
 
   @doc """
@@ -58,7 +58,7 @@ defmodule AppIde.Session.Registry do
   """
   @spec touch(session_id()) :: :ok | {:error, :not_found}
   def touch(session_id) do
-    GenServer.call(__MODULE__, {:touch, session_id})
+    GenServer.call(__MODULE__, {:touch, session_id}, 15_000)
   end
 
   @doc """
@@ -66,7 +66,7 @@ defmodule AppIde.Session.Registry do
   """
   @spec destroy_session(session_id()) :: :ok
   def destroy_session(session_id) do
-    GenServer.call(__MODULE__, {:destroy, session_id})
+    GenServer.call(__MODULE__, {:destroy, session_id}, 15_000)
   end
 
   @doc """

@@ -59,7 +59,7 @@ defmodule PrismaticAudio.Session do
       {:ok, updated}
   """
   def update_config(session_id, config) do
-    GenServer.call(via_tuple(session_id), {:update_config, config})
+    GenServer.call(via_tuple(session_id), {:update_config, config}, 15_000)
   end
 
   @doc """
@@ -75,7 +75,7 @@ defmodule PrismaticAudio.Session do
       {:ok, result}
   """
   def get_stats(session_id) do
-    GenServer.call(via_tuple(session_id), :get_stats)
+    GenServer.call(via_tuple(session_id), :get_stats, 15_000)
   end
 
   @doc """

@@ -174,7 +174,7 @@ defmodule PrismaticApi.Errors.ErrorReporter do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PrismaticApi.Errors.ErrorReporter do
   """
   @spec flush() :: :ok
   def flush do
-    GenServer.call(__MODULE__, :flush)
+    GenServer.call(__MODULE__, :flush, 15_000)
   end
 
   # Server callbacks

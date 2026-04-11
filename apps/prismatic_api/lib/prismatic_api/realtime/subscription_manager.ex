@@ -65,7 +65,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
   """
   @spec subscribe(pid(), String.t(), map()) :: :ok | {:error, term()}
   def subscribe(pid, pattern, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:subscribe, pid, pattern, metadata})
+    GenServer.call(__MODULE__, {:subscribe, pid, pattern, metadata}, 15_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
   """
   @spec unsubscribe(pid(), String.t()) :: :ok
   def unsubscribe(pid, pattern) do
-    GenServer.call(__MODULE__, {:unsubscribe, pid, pattern})
+    GenServer.call(__MODULE__, {:unsubscribe, pid, pattern}, 15_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
   """
   @spec unsubscribe_all(pid()) :: :ok
   def unsubscribe_all(pid) do
-    GenServer.call(__MODULE__, {:unsubscribe_all, pid})
+    GenServer.call(__MODULE__, {:unsubscribe_all, pid}, 15_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
   """
   @spec subscribers_for(String.t()) :: [subscription()]
   def subscribers_for(topic) do
-    GenServer.call(__MODULE__, {:subscribers_for, topic})
+    GenServer.call(__MODULE__, {:subscribers_for, topic}, 15_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
   """
   @spec subscriptions_for(pid()) :: [subscription()]
   def subscriptions_for(pid) do
-    GenServer.call(__MODULE__, {:subscriptions_for, pid})
+    GenServer.call(__MODULE__, {:subscriptions_for, pid}, 15_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
   """
   @spec subscription_count() :: non_neg_integer()
   def subscription_count do
-    GenServer.call(__MODULE__, :subscription_count)
+    GenServer.call(__MODULE__, :subscription_count, 15_000)
   end
 
   @doc """
@@ -118,7 +118,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
   """
   @spec analytics() :: map()
   def analytics do
-    GenServer.call(__MODULE__, :analytics)
+    GenServer.call(__MODULE__, :analytics, 15_000)
   end
 
   @doc """

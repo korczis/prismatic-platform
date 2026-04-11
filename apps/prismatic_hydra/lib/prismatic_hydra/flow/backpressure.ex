@@ -71,7 +71,7 @@ defmodule PrismaticHydra.Flow.Backpressure do
   @spec compute_demand(atom(), keyword()) :: {:ok, non_neg_integer()} | {:error, :circuit_open}
   def compute_demand(category, opts \\ []) when is_atom(category) do
     requested = Keyword.get(opts, :requested, 10)
-    GenServer.call(__MODULE__, {:compute_demand, category, requested})
+    GenServer.call(__MODULE__, {:compute_demand, category, requested}, 15_000)
   end
 
   @doc """
@@ -95,7 +95,7 @@ defmodule PrismaticHydra.Flow.Backpressure do
   """
   @spec circuit_state(atom()) :: circuit_state()
   def circuit_state(category) when is_atom(category) do
-    GenServer.call(__MODULE__, {:circuit_state, category})
+    GenServer.call(__MODULE__, {:circuit_state, category}, 15_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule PrismaticHydra.Flow.Backpressure do
   """
   @spec reset_circuit(atom()) :: :ok
   def reset_circuit(category) when is_atom(category) do
-    GenServer.call(__MODULE__, {:reset_circuit, category})
+    GenServer.call(__MODULE__, {:reset_circuit, category}, 15_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule PrismaticHydra.Flow.Backpressure do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   # -- GenServer Callbacks --

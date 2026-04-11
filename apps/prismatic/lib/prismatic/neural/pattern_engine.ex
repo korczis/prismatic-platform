@@ -191,7 +191,7 @@ defmodule Prismatic.Neural.PatternEngine do
   """
   @spec get_embedding(String.t()) :: {:ok, [float()]} | {:error, term()}
   def get_embedding(pattern_id) do
-    GenServer.call(__MODULE__, {:get_embedding, pattern_id})
+    GenServer.call(__MODULE__, {:get_embedding, pattern_id}, 15_000)
   end
 
   @doc """

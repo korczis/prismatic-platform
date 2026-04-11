@@ -191,7 +191,7 @@ defmodule PrismaticApi.Cache.CacheManager do
   @spec clear_all() :: :ok
   def clear_all do
     clear_l1()
-    GenServer.call(__MODULE__, :clear_l2)
+    GenServer.call(__MODULE__, :clear_l2, 15_000)
     clear_l3()
     :ok
   end
@@ -201,7 +201,7 @@ defmodule PrismaticApi.Cache.CacheManager do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """

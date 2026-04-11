@@ -43,7 +43,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         }
       }
 
-      {:ok, result} = GenServer.call(agent_pid, {:execute_task, task})
+      {:ok, result} = GenServer.call(agent_pid, {:execute_task, task}, 15_000)
 
   ## Domain-Specific Confidence Scoring
 

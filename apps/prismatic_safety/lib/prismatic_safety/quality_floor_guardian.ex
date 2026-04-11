@@ -197,7 +197,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec emergency_block(String.t()) :: :ok | {:error, term()}
   def emergency_block(reason) when is_binary(reason) do
-    GenServer.call(__MODULE__, {:emergency_block, reason})
+    GenServer.call(__MODULE__, {:emergency_block, reason}, 15_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec clear_emergency() :: :ok | {:error, term()}
   def clear_emergency do
-    GenServer.call(__MODULE__, :clear_emergency)
+    GenServer.call(__MODULE__, :clear_emergency, 15_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec get_dashboard_metrics() :: map()
   def get_dashboard_metrics do
-    GenServer.call(__MODULE__, :get_dashboard_metrics)
+    GenServer.call(__MODULE__, :get_dashboard_metrics, 15_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec analyze_trend() :: {:ok, map()} | {:error, term()}
   def analyze_trend do
-    GenServer.call(__MODULE__, :analyze_trend)
+    GenServer.call(__MODULE__, :analyze_trend, 15_000)
   end
 
   @doc """
@@ -243,7 +243,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec get_domain_health() :: map()
   def get_domain_health do
-    GenServer.call(__MODULE__, :get_domain_health)
+    GenServer.call(__MODULE__, :get_domain_health, 15_000)
   end
 
   @doc """
@@ -252,7 +252,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec set_quality_ceiling(non_neg_integer()) :: :ok
   def set_quality_ceiling(ceiling) when is_integer(ceiling) and ceiling >= 0 do
-    GenServer.call(__MODULE__, {:set_quality_ceiling, ceiling})
+    GenServer.call(__MODULE__, {:set_quality_ceiling, ceiling}, 15_000)
   end
 
   ## GenServer Implementation

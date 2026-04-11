@@ -49,7 +49,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
 
   use GenServer
 
-  alias Prismatic3NL.L2Learning.Core.{Types, ModelRegistry}
+  alias Prismatic3NL.L2Learning.Core.{ModelRegistry, Types}
   alias Prismatic3NL.L2Learning.NeuralEngine
 
   require Logger
@@ -111,7 +111,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
           {:ok, Types.model_id()} | {:error, term()}
   def supervised_learning(model_type, data, labels, opts \\ []) do
     # Use 10 minute timeout for learning operations (configurable via opts)
-    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    timeout = Keyword.get(opts, :timeout, to_timeout(minute: 10))
     GenServer.call(__MODULE__, {:supervised_learning, model_type, data, labels, opts}, timeout)
   end
 
@@ -142,7 +142,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
           {:ok, map()} | {:error, term()}
   def unsupervised_learning(data, opts \\ []) do
     # Use 10 minute timeout for learning operations (configurable via opts)
-    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    timeout = Keyword.get(opts, :timeout, to_timeout(minute: 10))
     GenServer.call(__MODULE__, {:unsupervised_learning, data, opts}, timeout)
   end
 
@@ -177,7 +177,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
           {:ok, term()} | {:error, term()}
   def reinforcement_learning(environment, policy, opts \\ []) do
     # Use 30 minute timeout for RL operations (configurable via opts)
-    timeout = Keyword.get(opts, :timeout, :timer.minutes(30))
+    timeout = Keyword.get(opts, :timeout, to_timeout(minute: 30))
     GenServer.call(__MODULE__, {:reinforcement_learning, environment, policy, opts}, timeout)
   end
 
@@ -211,7 +211,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
           {:ok, Types.model_id()} | {:error, term()}
   def transfer_learning(source_model, target_domain, opts \\ []) do
     # Use 10 minute timeout for transfer learning (configurable via opts)
-    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    timeout = Keyword.get(opts, :timeout, to_timeout(minute: 10))
     GenServer.call(__MODULE__, {:transfer_learning, source_model, target_domain, opts}, timeout)
   end
 
@@ -235,7 +235,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   @spec online_update(Types.model_id(), term(), term(), keyword()) ::
           :ok | {:error, term()}
   def online_update(model_id, data, labels, opts \\ []) do
-    GenServer.call(__MODULE__, {:online_update, model_id, data, labels, opts})
+    GenServer.call(__MODULE__, {:online_update, model_id, data, labels, opts}, 15_000)
   end
 
   @doc """
@@ -243,7 +243,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   """
   @spec learning_history(Types.model_id()) :: {:ok, [map()]} | {:error, term()}
   def learning_history(model_id) do
-    GenServer.call(__MODULE__, {:learning_history, model_id})
+    GenServer.call(__MODULE__, {:learning_history, model_id}, 15_000)
   end
 
   @doc """
@@ -251,7 +251,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # ============================================================================
@@ -792,9 +792,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearner do
 
   defp train_dqn(_environment, policy, episodes, gamma, epsilon, _opts) do
     # Placeholder for DQN implementation
-    Logger.info(
-      "[AdaptiveLearner] DQN training for #{episodes} episodes with gamma=#{gamma}, epsilon=#{epsilon}"
-    )
+    Logger.info("[AdaptiveLearner] DQN training for #{episodes} episodes with gamma=#{gamma}, epsilon=#{epsilon}")
 
     {:ok,
      %{

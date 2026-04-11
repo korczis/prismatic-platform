@@ -78,7 +78,7 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
   Gets the current rate limit status.
   """
   def get_rate_limit_status do
-    GenServer.call(__MODULE__, :get_rate_limit_status)
+    GenServer.call(__MODULE__, :get_rate_limit_status, 15_000)
   end
 
   @doc """

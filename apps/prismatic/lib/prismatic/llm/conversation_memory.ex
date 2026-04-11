@@ -167,7 +167,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec store_message(session_id(), message()) :: :ok | {:error, term()}
   def store_message(session_id, message) when is_binary(session_id) and is_map(message) do
-    GenServer.call(__MODULE__, {:store_message, session_id, message})
+    GenServer.call(__MODULE__, {:store_message, session_id, message}, 15_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec get_context(session_id(), keyword()) :: {:ok, conversation_context()} | {:error, term()}
   def get_context(session_id, opts \\ []) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:get_context, session_id, opts})
+    GenServer.call(__MODULE__, {:get_context, session_id, opts}, 15_000)
   end
 
   @doc """
@@ -207,7 +207,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec get_messages(session_id()) :: {:ok, [message()]} | {:error, term()}
   def get_messages(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:get_messages, session_id})
+    GenServer.call(__MODULE__, {:get_messages, session_id}, 15_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec clear_session(session_id()) :: :ok
   def clear_session(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:clear_session, session_id})
+    GenServer.call(__MODULE__, {:clear_session, session_id}, 15_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec update_relevance(session_id(), non_neg_integer(), float()) :: :ok | {:error, term()}
   def update_relevance(session_id, message_index, score) do
-    GenServer.call(__MODULE__, {:update_relevance, session_id, message_index, score})
+    GenServer.call(__MODULE__, {:update_relevance, session_id, message_index, score}, 15_000)
   end
 
   @doc """
@@ -371,7 +371,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec list_sessions(keyword()) :: {:ok, [session_info()]}
   def list_sessions(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_sessions, opts})
+    GenServer.call(__MODULE__, {:list_sessions, opts}, 15_000)
   end
 
   @doc """
@@ -388,7 +388,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec get_session_info(session_id()) :: {:ok, session_info()} | {:error, term()}
   def get_session_info(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:get_session_info, session_id})
+    GenServer.call(__MODULE__, {:get_session_info, session_id}, 15_000)
   end
 
   @doc """
@@ -407,7 +407,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   @spec extend_session_ttl(session_id(), non_neg_integer()) :: :ok | {:error, term()}
   def extend_session_ttl(session_id, hours \\ 24)
       when is_binary(session_id) and is_integer(hours) do
-    GenServer.call(__MODULE__, {:extend_ttl, session_id, hours})
+    GenServer.call(__MODULE__, {:extend_ttl, session_id, hours}, 15_000)
   end
 
   @doc """
@@ -421,7 +421,7 @@ defmodule Prismatic.LLM.ConversationMemory do
   """
   @spec get_archival_candidates() :: {:ok, [session_id()]}
   def get_archival_candidates do
-    GenServer.call(__MODULE__, :get_archival_candidates)
+    GenServer.call(__MODULE__, :get_archival_candidates, 15_000)
   end
 
   @doc """

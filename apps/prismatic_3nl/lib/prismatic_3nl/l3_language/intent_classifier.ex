@@ -41,12 +41,12 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
   @type intent :: atom()
   @type entity :: map()
   @type classification_result :: %{
-    intent: intent(),
-    confidence: float(),
-    entities: list(entity()),
-    alternatives: list(map()),
-    slots: map()
-  }
+          intent: intent(),
+          confidence: float(),
+          entities: list(entity()),
+          alternatives: list(map()),
+          slots: map()
+        }
 
   # Intent patterns with priorities
   @intent_patterns [
@@ -108,7 +108,8 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     {~r/^(no|nope|nah|negative|not\s+really|don't|won't|can't)/i, :confirm_no, 0.9},
 
     # Clarification request
-    {~r/(what\s+do\s+you\s+mean|clarify|explain|more\s+details|could\s+you\s+elaborate)/i, :clarification_request, 0.85},
+    {~r/(what\s+do\s+you\s+mean|clarify|explain|more\s+details|could\s+you\s+elaborate)/i, :clarification_request,
+     0.85},
 
     # Repeat request
     {~r/^(repeat|say\s+again|what\s+did\s+you\s+say|pardon)/i, :repeat_request, 0.85},
@@ -179,7 +180,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
   """
   @spec classify(String.t(), keyword()) :: {:ok, classification_result()} | {:error, term()}
   def classify(input, opts \\ []) do
-    GenServer.call(__MODULE__, {:classify, input, opts})
+    GenServer.call(__MODULE__, {:classify, input, opts}, 15_000)
   end
 
   @doc """
@@ -187,7 +188,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
   """
   @spec classify_with_entities(String.t(), keyword()) :: {:ok, classification_result()} | {:error, term()}
   def classify_with_entities(input, opts \\ []) do
-    GenServer.call(__MODULE__, {:classify_with_entities, input, opts})
+    GenServer.call(__MODULE__, {:classify_with_entities, input, opts}, 15_000)
   end
 
   @doc """
@@ -206,9 +207,10 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     slots = get_slots(intent)
 
     Enum.reduce(slots, %{}, fn slot, acc ->
-      matching_entity = Enum.find(entities, fn e ->
-        entity_matches_slot?(e, slot)
-      end)
+      matching_entity =
+        Enum.find(entities, fn e ->
+          entity_matches_slot?(e, slot)
+        end)
 
       if matching_entity do
         Map.put(acc, slot, matching_entity.value)
@@ -223,7 +225,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # Server Callbacks
@@ -265,10 +267,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     entities = extract_intent_entities(input, result.intent, opts)
     slots = fill_slots(result.intent, entities)
 
-    enriched_result = %{result |
-      entities: entities,
-      slots: slots
-    }
+    enriched_result = %{result | entities: entities, slots: slots}
 
     new_state = update_stats(state, enriched_result)
 
@@ -304,11 +303,12 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     pattern_matches = classify_by_patterns(normalized)
 
     # Apply domain boost
-    pattern_matches = if domain do
-      boost_domain_intents(pattern_matches, domain)
-    else
-      pattern_matches
-    end
+    pattern_matches =
+      if domain do
+        boost_domain_intents(pattern_matches, domain)
+      else
+        pattern_matches
+      end
 
     # Apply context-based disambiguation
     pattern_matches = apply_context_disambiguation(pattern_matches, context)
@@ -320,10 +320,11 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     primary = List.first(sorted) || %{intent: :unknown, confidence: 0.0}
 
     # Get alternatives above threshold
-    alternatives = sorted
-    |> Enum.drop(1)
-    |> Enum.take(top_k - 1)
-    |> Enum.filter(&(&1.confidence >= min_confidence))
+    alternatives =
+      sorted
+      |> Enum.drop(1)
+      |> Enum.take(top_k - 1)
+      |> Enum.filter(&(&1.confidence >= min_confidence))
 
     %{
       intent: primary.intent,
@@ -351,12 +352,14 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     |> Enum.map(fn {pattern, intent, base_confidence} ->
       # Adjust confidence based on match quality
       match_result = Regex.run(pattern, input)
-      match_coverage = if match_result do
-        match = List.first(match_result)
-        String.length(match) / String.length(input)
-      else
-        0.0
-      end
+
+      match_coverage =
+        if match_result do
+          match = List.first(match_result)
+          String.length(match) / String.length(input)
+        else
+          0.0
+        end
 
       adjusted_confidence = base_confidence * (0.7 + 0.3 * match_coverage)
 
@@ -366,6 +369,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
       [] ->
         # No pattern match - classify as general statement or unknown
         [%{intent: classify_fallback(input), confidence: 0.5}]
+
       matches ->
         matches
     end
@@ -427,6 +431,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     case Regex.run(~r/to\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/i, input) do
       [_, destination] ->
         [%{type: :destination, value: destination, slot: :destination}]
+
       nil ->
         []
     end
@@ -436,6 +441,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     case Regex.run(~r/from\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/i, input) do
       [_, departure] ->
         [%{type: :departure, value: departure, slot: :departure}]
+
       nil ->
         []
     end
@@ -446,13 +452,15 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
       {~r/\b(today|tomorrow|yesterday)\b/i, :relative},
       {~r/\b(next|this)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month)\b/i, :relative},
       {~r/\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})\b/, :absolute},
-      {~r/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\b/i, :month_day}
+      {~r/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\b/i,
+       :month_day}
     ]
 
     Enum.find_value(date_patterns, [], fn {pattern, _type} ->
       case Regex.run(pattern, input) do
         [match | _] ->
           [%{type: :date, value: match, slot: :date}]
+
         nil ->
           nil
       end
@@ -463,6 +471,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     case Regex.run(~r/\b(\d{1,2}):(\d{2})(?:\s*(am|pm))?\b/i, input) do
       [match | _] ->
         [%{type: :time, value: match, slot: :time}]
+
       nil ->
         case Regex.run(~r/\b(\d{1,2})\s*(am|pm)\b/i, input) do
           [match | _] -> [%{type: :time, value: match, slot: :time}]
@@ -476,6 +485,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     case Regex.run(~r/(?:in|at|near)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/i, input) do
       [_, location] ->
         [%{type: :location, value: location, slot: :location}]
+
       nil ->
         []
     end
@@ -506,17 +516,15 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
   defp update_stats(state, result) do
     intent = result.intent
 
-    new_distribution = Map.update(
-      state.intent_distribution,
-      intent,
-      1,
-      &(&1 + 1)
-    )
+    new_distribution =
+      Map.update(
+        state.intent_distribution,
+        intent,
+        1,
+        &(&1 + 1)
+      )
 
-    %{state |
-      classification_count: state.classification_count + 1,
-      intent_distribution: new_distribution
-    }
+    %{state | classification_count: state.classification_count + 1, intent_distribution: new_distribution}
   end
 
   defp emit_classification_telemetry(input, result, duration) do

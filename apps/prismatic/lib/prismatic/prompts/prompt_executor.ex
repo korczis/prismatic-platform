@@ -49,7 +49,11 @@ defmodule Prismatic.Prompts.PromptExecutor do
   """
   @spec stats(term()) :: term()
   def stats(worker_id) do
-    GenServer.call({:via, Registry, {Prismatic.Prompts.ExecutorRegistry, worker_id}}, :stats)
+    GenServer.call(
+      {:via, Registry, {Prismatic.Prompts.ExecutorRegistry, worker_id}},
+      :stats,
+      15_000
+    )
   rescue
     _ -> {:error, :not_found}
   end

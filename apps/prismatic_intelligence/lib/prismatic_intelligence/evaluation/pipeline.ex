@@ -36,10 +36,10 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
 
   use GenServer
 
-  require Logger
-
-  alias PrismaticIntelligence.Types.{Decision, Evaluation, Feedback}
   alias PrismaticIntelligence.Decision.Coordinator
+  alias PrismaticIntelligence.Types.{Decision, Evaluation, Feedback}
+
+  require Logger
 
   @ets_table :intelligence_evaluations
   @pubsub PrismaticIntelligence.PubSub
@@ -119,7 +119,7 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
   """
   @spec statistics() :: map()
   def statistics do
-    GenServer.call(__MODULE__, :statistics)
+    GenServer.call(__MODULE__, :statistics, 15_000)
   end
 
   # Server Callbacks
@@ -142,13 +142,14 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
       %{module: __MODULE__}
     )
 
-    {:ok, %{
-      table: table,
-      evaluation_count: 0,
-      pass_count: 0,
-      fail_count: 0,
-      total_deviation: 0.0
-    }}
+    {:ok,
+     %{
+       table: table,
+       evaluation_count: 0,
+       pass_count: 0,
+       fail_count: 0,
+       total_deviation: 0.0
+     }}
   end
 
   @impl true
@@ -162,14 +163,15 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
         deviation = compute_deviation(expected, actual_outcome)
 
         # Create evaluation
-        evaluation = Evaluation.new(
-          decision_id,
-          expected,
-          actual_outcome,
-          deviation,
-          tolerance: tolerance,
-          decision_confidence: decision.confidence
-        )
+        evaluation =
+          Evaluation.new(
+            decision_id,
+            expected,
+            actual_outcome,
+            deviation,
+            tolerance: tolerance,
+            decision_confidence: decision.confidence
+          )
 
         # Store evaluation
         :ets.insert(@ets_table, {evaluation.id, evaluation})
@@ -211,16 +213,17 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
 
         Logger.info(
           "[Intelligence.Evaluation] Decision '#{decision.question}' " <>
-          "#{if evaluation.pass, do: "PASSED", else: "FAILED"} " <>
-          "(deviation=#{Float.round(deviation, 3)}, " <>
-          "class=#{evaluation.failure_class || :none})"
+            "#{if evaluation.pass, do: "PASSED", else: "FAILED"} " <>
+            "(deviation=#{Float.round(deviation, 3)}, " <>
+            "class=#{evaluation.failure_class || :none})"
         )
 
-        new_state = %{state |
-          evaluation_count: state.evaluation_count + 1,
-          pass_count: state.pass_count + (if evaluation.pass, do: 1, else: 0),
-          fail_count: state.fail_count + (if evaluation.pass, do: 0, else: 1),
-          total_deviation: state.total_deviation + deviation
+        new_state = %{
+          state
+          | evaluation_count: state.evaluation_count + 1,
+            pass_count: state.pass_count + if(evaluation.pass, do: 1, else: 0),
+            fail_count: state.fail_count + if(evaluation.pass, do: 0, else: 1),
+            total_deviation: state.total_deviation + deviation
         }
 
         {:reply, {:ok, evaluation}, new_state}
@@ -281,9 +284,7 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
     # Compare expected and actual on available fields
     expected_conf = Map.get(expected, :confidence, 0.5)
 
-    actual_conf = Map.get(actual, :confidence,
-                  Map.get(actual, :score,
-                  Map.get(actual, :risk_score, 0.5)))
+    actual_conf = Map.get(actual, :confidence, Map.get(actual, :score, Map.get(actual, :risk_score, 0.5)))
 
     conf_deviation = abs(expected_conf - actual_conf)
 
@@ -291,15 +292,16 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
     expected_label = Map.get(expected, :hypothesis_label, "")
     actual_label = Map.get(actual, :label, Map.get(actual, :outcome, ""))
 
-    label_match = if expected_label != "" and actual_label != "" do
-      if String.downcase(to_string(expected_label)) == String.downcase(to_string(actual_label)) do
-        0.0
+    label_match =
+      if expected_label != "" and actual_label != "" do
+        if String.downcase(to_string(expected_label)) == String.downcase(to_string(actual_label)) do
+          0.0
+        else
+          0.5
+        end
       else
-        0.5
+        0.0
       end
-    else
-      0.0
-    end
 
     # Combined deviation (weighted)
     min(1.0, conf_deviation * 0.6 + label_match * 0.4)
@@ -324,9 +326,7 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
   @spec determine_responsible_agent(Decision.t()) :: String.t()
   defp determine_responsible_agent(decision) do
     # Check context for agent_id, fall back to strategy name
-    Map.get(decision.context, :agent_id,
-    Map.get(decision.context, "agent_id",
-    "strategy:#{decision.strategy}"))
+    Map.get(decision.context, :agent_id, Map.get(decision.context, "agent_id", "strategy:#{decision.strategy}"))
   end
 
   @spec compute_failure_breakdown() :: map()
@@ -336,8 +336,7 @@ defmodule PrismaticIntelligence.Evaluation.Pipeline do
     |> Enum.map(fn {_id, eval} -> eval end)
     |> Enum.filter(&(not &1.pass))
     |> Enum.group_by(& &1.failure_class)
-    |> Enum.map(fn {class, evals} -> {class, length(evals)} end)
-    |> Map.new()
+    |> Map.new(fn {class, evals} -> {class, length(evals)} end)
   end
 
   @spec broadcast(String.t(), map()) :: :ok

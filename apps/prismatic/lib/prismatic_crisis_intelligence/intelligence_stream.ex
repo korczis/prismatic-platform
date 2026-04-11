@@ -118,7 +118,7 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
   """
   @spec trigger_scan(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def trigger_scan(target, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_scan, target, opts})
+    GenServer.call(__MODULE__, {:trigger_scan, target, opts}, 15_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
   """
   @spec get_threat_indicators() :: {:ok, map()}
   def get_threat_indicators do
-    GenServer.call(__MODULE__, :get_threat_indicators)
+    GenServer.call(__MODULE__, :get_threat_indicators, 15_000)
   end
 
   ## GenServer Implementation

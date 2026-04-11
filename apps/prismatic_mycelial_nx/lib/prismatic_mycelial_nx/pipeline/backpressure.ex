@@ -102,7 +102,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     @spec enqueue(GenServer.server(), term(), keyword()) :: :ok | {:error, term()}
     def enqueue(queue, item, opts \\ []) do
       priority = Keyword.get(opts, :priority, :normal)
-      GenServer.call(queue, {:enqueue, item, priority})
+      GenServer.call(queue, {:enqueue, item, priority}, 15_000)
     end
 
     @doc """
@@ -110,7 +110,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec dequeue(GenServer.server(), pos_integer()) :: [term()]
     def dequeue(queue, count \\ 1) do
-      GenServer.call(queue, {:dequeue, count})
+      GenServer.call(queue, {:dequeue, count}, 15_000)
     end
 
     @doc """
@@ -118,7 +118,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec stats(GenServer.server()) :: map()
     def stats(queue) do
-      GenServer.call(queue, :stats)
+      GenServer.call(queue, :stats, 15_000)
     end
 
     @doc """
@@ -126,7 +126,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec size(GenServer.server()) :: non_neg_integer()
     def size(queue) do
-      GenServer.call(queue, :size)
+      GenServer.call(queue, :size, 15_000)
     end
 
     @impl true
@@ -340,7 +340,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     @spec acquire(GenServer.server(), pos_integer()) ::
             :ok | {:error, :rate_limited} | {:ok, non_neg_integer()}
     def acquire(limiter, count \\ 1) do
-      GenServer.call(limiter, {:acquire, count})
+      GenServer.call(limiter, {:acquire, count}, 15_000)
     end
 
     @doc """
@@ -348,7 +348,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec check(GenServer.server(), pos_integer()) :: boolean()
     def check(limiter, count \\ 1) do
-      GenServer.call(limiter, {:check, count})
+      GenServer.call(limiter, {:check, count}, 15_000)
     end
 
     @doc """
@@ -356,7 +356,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec stats(GenServer.server()) :: map()
     def stats(limiter) do
-      GenServer.call(limiter, :stats)
+      GenServer.call(limiter, :stats, 15_000)
     end
 
     @impl true
@@ -491,8 +491,6 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
           current_tokens:
             if state.strategy == :token_bucket do
               refill_tokens(state).tokens
-            else
-              nil
             end,
           rejection_rate:
             if state.stats.total > 0 do
@@ -556,7 +554,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
             name: atom()
           ]
 
-    @default_health_check_interval :timer.seconds(10)
+    @default_health_check_interval to_timeout(second: 10)
 
     @doc """
     Starts the load balancer.
@@ -573,7 +571,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec next_worker(GenServer.server()) :: {:ok, GenServer.server()} | {:error, :no_workers}
     def next_worker(balancer) do
-      GenServer.call(balancer, :next_worker)
+      GenServer.call(balancer, :next_worker, 15_000)
     end
 
     @doc """
@@ -584,7 +582,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
       case next_worker(balancer) do
         {:ok, worker} ->
           try do
-            result = GenServer.call(worker, work)
+            result = GenServer.call(worker, work, 15_000)
             GenServer.cast(balancer, {:complete, worker, :success})
             {:ok, result}
           catch
@@ -603,7 +601,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec add_worker(GenServer.server(), GenServer.server()) :: :ok
     def add_worker(balancer, worker) do
-      GenServer.call(balancer, {:add_worker, worker})
+      GenServer.call(balancer, {:add_worker, worker}, 15_000)
     end
 
     @doc """
@@ -611,7 +609,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec remove_worker(GenServer.server(), GenServer.server()) :: :ok
     def remove_worker(balancer, worker) do
-      GenServer.call(balancer, {:remove_worker, worker})
+      GenServer.call(balancer, {:remove_worker, worker}, 15_000)
     end
 
     @doc """
@@ -619,7 +617,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     """
     @spec stats(GenServer.server()) :: map()
     def stats(balancer) do
-      GenServer.call(balancer, :stats)
+      GenServer.call(balancer, :stats, 15_000)
     end
 
     @impl true
@@ -632,7 +630,7 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
       worker_states =
         workers
         |> Enum.zip(weights)
-        |> Enum.map(fn {worker, weight} ->
+        |> Map.new(fn {worker, weight} ->
           {worker,
            %{
              weight: weight,
@@ -642,7 +640,6 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
              failures: 0
            }}
         end)
-        |> Map.new()
 
       state = %{
         workers: workers,
@@ -718,17 +715,15 @@ defmodule PrismaticMycelialNx.Pipeline.Backpressure do
     def handle_call(:stats, _from, state) do
       worker_stats =
         state.worker_states
-        |> Enum.map(fn {worker, ws} ->
+        |> Map.new(fn {worker, ws} ->
           {worker, Map.take(ws, [:load, :healthy, :total_requests, :failures])}
         end)
-        |> Map.new()
 
       stats =
         Map.merge(state.stats, %{
           strategy: state.strategy,
           total_workers: length(state.workers),
-          healthy_workers:
-            Enum.count(state.worker_states, fn {_, ws} -> ws.healthy end),
+          healthy_workers: Enum.count(state.worker_states, fn {_, ws} -> ws.healthy end),
           worker_stats: worker_stats
         })
 

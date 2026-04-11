@@ -187,7 +187,7 @@ defmodule PrismaticCrisisIntelligence.ThreatCorrelator do
   """
   @spec submit_signal(GenServer.server(), map()) :: {:ok, String.t()}
   def submit_signal(server \\ __MODULE__, signal_data) do
-    GenServer.call(server, {:submit_signal, signal_data})
+    GenServer.call(server, {:submit_signal, signal_data}, 15_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule PrismaticCrisisIntelligence.ThreatCorrelator do
   """
   @spec get_correlations(GenServer.server()) :: {:ok, list(correlation())}
   def get_correlations(server \\ __MODULE__) do
-    GenServer.call(server, :get_correlations)
+    GenServer.call(server, :get_correlations, 15_000)
   end
 
   @doc """
@@ -285,7 +285,7 @@ defmodule PrismaticCrisisIntelligence.ThreatCorrelator do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

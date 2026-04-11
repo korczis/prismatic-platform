@@ -127,7 +127,7 @@ defmodule PrismaticDd.Graph.Store do
   """
   @spec save(Relationship.t()) :: {:ok, Relationship.t()} | {:error, term()}
   def save(%Relationship{} = rel) do
-    GenServer.call(__MODULE__, {:save, rel})
+    GenServer.call(__MODULE__, {:save, rel}, 15_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule PrismaticDd.Graph.Store do
   """
   @spec delete(String.t()) :: :ok | {:error, :not_found}
   def delete(id) do
-    GenServer.call(__MODULE__, {:delete, id})
+    GenServer.call(__MODULE__, {:delete, id}, 15_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule PrismaticDd.Graph.Store do
   """
   @spec delete_for_entity(String.t()) :: :ok
   def delete_for_entity(entity_id) do
-    GenServer.call(__MODULE__, {:delete_for_entity, entity_id})
+    GenServer.call(__MODULE__, {:delete_for_entity, entity_id}, 15_000)
   end
 
   # Server callbacks
@@ -257,31 +257,29 @@ defmodule PrismaticDd.Graph.Store do
   end
 
   defp attempt_load_graph(state) do
-    try do
-      load_graph()
-      {:noreply, state}
-    rescue
-      e in [DBConnection.ConnectionError, Ecto.QueryError, RuntimeError, ArgumentError, File.Error, Jason.DecodeError] ->
-        attempts = state.load_attempts
+    load_graph()
+    {:noreply, state}
+  rescue
+    e in [DBConnection.ConnectionError, Ecto.QueryError, RuntimeError, ArgumentError, File.Error, Jason.DecodeError] ->
+      attempts = state.load_attempts
 
-        if attempts < 5 do
-          delay = (attempts + 1) * 1_000
+      if attempts < 5 do
+        delay = (attempts + 1) * 1_000
 
-          Logger.warning(
-            "[GraphStore] Repo not ready, retrying in #{delay}ms (attempt #{attempts + 1}/5): #{Exception.message(e)}"
-          )
+        Logger.warning(
+          "[GraphStore] Repo not ready, retrying in #{delay}ms (attempt #{attempts + 1}/5): #{Exception.message(e)}"
+        )
 
-          Process.send_after(self(), :retry_load_graph, delay)
-          {:noreply, %{state | load_attempts: attempts + 1}}
-        else
-          Logger.warning(
-            "[GraphStore] Failed to load from PostgreSQL after 5 attempts, falling back to disk: #{Exception.message(e)}"
-          )
+        Process.send_after(self(), :retry_load_graph, delay)
+        {:noreply, %{state | load_attempts: attempts + 1}}
+      else
+        Logger.warning(
+          "[GraphStore] Failed to load from PostgreSQL after 5 attempts, falling back to disk: #{Exception.message(e)}"
+        )
 
-          load_from_disk()
-          {:noreply, state}
-        end
-    end
+        load_from_disk()
+        {:noreply, state}
+      end
   end
 
   defp load_graph do
@@ -295,6 +293,7 @@ defmodule PrismaticDd.Graph.Store do
 
         sql_rels ->
           Logger.info("[GraphStore] Loaded #{length(sql_rels)} relationships from PostgreSQL")
+
           Enum.each(sql_rels, fn rel ->
             :ets.insert(@ets_table, {rel.id, rel})
             update_index(@ets_index_from, rel.from_id, rel.id)
@@ -341,7 +340,7 @@ defmodule PrismaticDd.Graph.Store do
   defp update_index(table, key, rel_id) do
     case :ets.lookup(table, key) do
       [{^key, ids}] ->
-        unless rel_id in ids do
+        if rel_id not in ids do
           :ets.insert(table, {key, [rel_id | ids]})
         end
 
@@ -390,8 +389,7 @@ defmodule PrismaticDd.Graph.Store do
 
   defp do_traverse([], visited, _current_depth, _max_depth), do: visited
 
-  defp do_traverse(_queue, visited, current_depth, max_depth) when current_depth >= max_depth,
-    do: visited
+  defp do_traverse(_queue, visited, current_depth, max_depth) when current_depth >= max_depth, do: visited
 
   defp do_traverse(queue, visited, current_depth, max_depth) do
     # Get all connected entities for current queue

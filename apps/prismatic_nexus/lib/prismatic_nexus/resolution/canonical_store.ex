@@ -49,7 +49,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStore do
   """
   @spec put(Canonical.t()) :: :ok
   def put(%Canonical{} = entity) do
-    GenServer.call(__MODULE__, {:put, entity})
+    GenServer.call(__MODULE__, {:put, entity}, 15_000)
   end
 
   @doc """
@@ -92,8 +92,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStore do
   For example: `find_by_identifier(:ico, "21893641")`
   """
   @spec find_by_identifier(atom(), term()) :: [Canonical.t()]
-  def find_by_identifier(identifier_key, identifier_value)
-      when is_atom(identifier_key) do
+  def find_by_identifier(identifier_key, identifier_value) when is_atom(identifier_key) do
     lookup_key = {identifier_key, normalize_identifier_value(identifier_value)}
 
     case :ets.lookup(@identifier_index, lookup_key) do
@@ -167,7 +166,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStore do
   """
   @spec delete(String.t()) :: :ok
   def delete(entity_id) when is_binary(entity_id) do
-    GenServer.call(__MODULE__, {:delete, entity_id})
+    GenServer.call(__MODULE__, {:delete, entity_id}, 15_000)
   end
 
   @doc """
@@ -195,7 +194,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStore do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 15_000)
   end
 
   # -- GenServer Callbacks --
@@ -343,7 +342,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStore do
   defp add_to_index(table, key, entity_id) do
     case :ets.lookup(table, key) do
       [{^key, ids}] ->
-        unless entity_id in ids do
+        if entity_id not in ids do
           :ets.insert(table, {key, [entity_id | ids]})
         end
 

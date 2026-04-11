@@ -52,14 +52,14 @@ defmodule Sparkline.Telemetry.VisionReporter do
   Get current metrics snapshot.
   """
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 15_000)
   end
 
   @doc """
   Check if system should trigger rollback based on error thresholds.
   """
   def should_rollback? do
-    GenServer.call(__MODULE__, :check_rollback)
+    GenServer.call(__MODULE__, :check_rollback, 15_000)
   end
 
   @doc """

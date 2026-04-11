@@ -45,10 +45,10 @@ defmodule PrismaticIntelligence.Feedback.Loop do
 
   use GenServer
 
-  require Logger
-
-  alias PrismaticIntelligence.Types.Feedback
   alias PrismaticIntelligence.AgentProfile.Registry, as: ProfileRegistry
+  alias PrismaticIntelligence.Types.Feedback
+
+  require Logger
 
   @ets_table :intelligence_feedback
   @pubsub PrismaticIntelligence.PubSub
@@ -78,7 +78,7 @@ defmodule PrismaticIntelligence.Feedback.Loop do
   """
   @spec process_feedback(Feedback.t()) :: :ok
   def process_feedback(%Feedback{} = feedback) do
-    GenServer.call(__MODULE__, {:process_feedback, feedback})
+    GenServer.call(__MODULE__, {:process_feedback, feedback}, 15_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule PrismaticIntelligence.Feedback.Loop do
   """
   @spec statistics() :: map()
   def statistics do
-    GenServer.call(__MODULE__, :statistics)
+    GenServer.call(__MODULE__, :statistics, 15_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule PrismaticIntelligence.Feedback.Loop do
   """
   @spec strategy_performance() :: map()
   def strategy_performance do
-    GenServer.call(__MODULE__, :strategy_performance)
+    GenServer.call(__MODULE__, :strategy_performance, 15_000)
   end
 
   @doc """
@@ -164,13 +164,14 @@ defmodule PrismaticIntelligence.Feedback.Loop do
       %{module: __MODULE__}
     )
 
-    {:ok, %{
-      table: table,
-      total_feedback: 0,
-      total_adjustment: 0.0,
-      recent_adjustments: [],
-      strategy_stats: %{}
-    }}
+    {:ok,
+     %{
+       table: table,
+       total_feedback: 0,
+       total_adjustment: 0.0,
+       recent_adjustments: [],
+       strategy_stats: %{}
+     }}
   end
 
   @impl true
@@ -213,11 +214,12 @@ defmodule PrismaticIntelligence.Feedback.Loop do
     recent = [bounded_adjustment | state.recent_adjustments] |> Enum.take(@trend_window)
     detect_and_report_trends(recent)
 
-    new_state = %{state |
-      total_feedback: state.total_feedback + 1,
-      total_adjustment: state.total_adjustment + bounded_adjustment,
-      recent_adjustments: recent,
-      strategy_stats: new_strategy_stats
+    new_state = %{
+      state
+      | total_feedback: state.total_feedback + 1,
+        total_adjustment: state.total_adjustment + bounded_adjustment,
+        recent_adjustments: recent,
+        strategy_stats: new_strategy_stats
     }
 
     {:reply, :ok, new_state}
@@ -273,19 +275,25 @@ defmodule PrismaticIntelligence.Feedback.Loop do
 
     is_positive = feedback.adjustment >= 0.0
 
-    Map.update(stats, strategy, %{
-      count: 1,
-      positive: if(is_positive, do: 1, else: 0),
-      negative: if(is_positive, do: 0, else: 1),
-      total_adjustment: feedback.adjustment
-    }, fn prev ->
-      %{prev |
-        count: prev.count + 1,
-        positive: prev.positive + (if is_positive, do: 1, else: 0),
-        negative: prev.negative + (if is_positive, do: 0, else: 1),
-        total_adjustment: prev.total_adjustment + feedback.adjustment
-      }
-    end)
+    Map.update(
+      stats,
+      strategy,
+      %{
+        count: 1,
+        positive: if(is_positive, do: 1, else: 0),
+        negative: if(is_positive, do: 0, else: 1),
+        total_adjustment: feedback.adjustment
+      },
+      fn prev ->
+        %{
+          prev
+          | count: prev.count + 1,
+            positive: prev.positive + if(is_positive, do: 1, else: 0),
+            negative: prev.negative + if(is_positive, do: 0, else: 1),
+            total_adjustment: prev.total_adjustment + feedback.adjustment
+        }
+      end
+    )
   end
 
   @spec compute_trend([float()]) :: atom()

@@ -79,7 +79,7 @@ defmodule PrismaticHydra.Flow.DeadLetter do
   """
   @spec enqueue(map()) :: {:ok, entry_id()} | {:error, :queue_full}
   def enqueue(params) when is_map(params) do
-    GenServer.call(__MODULE__, {:enqueue, params})
+    GenServer.call(__MODULE__, {:enqueue, params}, 15_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule PrismaticHydra.Flow.DeadLetter do
   """
   @spec mark_retry(entry_id()) :: {:ok, entry()} | {:error, :not_found} | {:error, :max_attempts}
   def mark_retry(entry_id) when is_binary(entry_id) do
-    GenServer.call(__MODULE__, {:mark_retry, entry_id})
+    GenServer.call(__MODULE__, {:mark_retry, entry_id}, 15_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule PrismaticHydra.Flow.DeadLetter do
   """
   @spec remove(entry_id()) :: :ok | {:error, :not_found}
   def remove(entry_id) when is_binary(entry_id) do
-    GenServer.call(__MODULE__, {:remove, entry_id})
+    GenServer.call(__MODULE__, {:remove, entry_id}, 15_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule PrismaticHydra.Flow.DeadLetter do
   """
   @spec purge(keyword()) :: {:ok, non_neg_integer()}
   def purge(opts \\ []) do
-    GenServer.call(__MODULE__, {:purge, opts})
+    GenServer.call(__MODULE__, {:purge, opts}, 15_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule PrismaticHydra.Flow.DeadLetter do
     entries_to_purge =
       list()
       |> Enum.filter(fn entry ->
-        DateTime.compare(entry.enqueued_at, cutoff) == :lt
+        DateTime.before?(entry.enqueued_at, cutoff)
       end)
 
     Enum.each(entries_to_purge, fn entry ->

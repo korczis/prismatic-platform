@@ -20,7 +20,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
   end
 
   def sync_workspace(workspace_id) do
-    GenServer.call(__MODULE__, {:sync_workspace, workspace_id})
+    GenServer.call(__MODULE__, {:sync_workspace, workspace_id}, 15_000)
   end
 
   @impl true

@@ -80,7 +80,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   """
   @spec generate_key(map()) :: {:ok, %{key: String.t(), id: String.t()}} | {:error, term()}
   def generate_key(params) do
-    GenServer.call(__MODULE__, {:generate_key, params})
+    GenServer.call(__MODULE__, {:generate_key, params}, 15_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   @spec rotate_key(String.t(), pos_integer()) ::
           {:ok, %{key: String.t(), id: String.t()}} | {:error, term()}
   def rotate_key(current_key, grace_period_seconds \\ 86400) do
-    GenServer.call(__MODULE__, {:rotate_key, current_key, grace_period_seconds})
+    GenServer.call(__MODULE__, {:rotate_key, current_key, grace_period_seconds}, 15_000)
   end
 
   @doc """
@@ -140,7 +140,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   """
   @spec revoke_key(String.t()) :: :ok | {:error, term()}
   def revoke_key(key) do
-    GenServer.call(__MODULE__, {:revoke_key, key})
+    GenServer.call(__MODULE__, {:revoke_key, key}, 15_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   """
   @spec list_keys(String.t(), keyword()) :: [map()]
   def list_keys(user_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_keys, user_id, opts})
+    GenServer.call(__MODULE__, {:list_keys, user_id, opts}, 15_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   """
   @spec get_usage_stats(String.t(), keyword()) :: map()
   def get_usage_stats(key, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_usage_stats, key, opts})
+    GenServer.call(__MODULE__, {:get_usage_stats, key, opts}, 15_000)
   end
 
   @doc """

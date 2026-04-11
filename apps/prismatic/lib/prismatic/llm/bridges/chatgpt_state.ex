@@ -70,7 +70,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
   """
   @spec check_circuit() :: :ok | {:error, :circuit_open}
   def check_circuit do
-    GenServer.call(__MODULE__, :check_circuit)
+    GenServer.call(__MODULE__, :check_circuit, 15_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
   """
   @spec cache_get(String.t()) :: {:ok, any()} | :miss
   def cache_get(key) do
-    GenServer.call(__MODULE__, {:cache_get, key})
+    GenServer.call(__MODULE__, {:cache_get, key}, 15_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
   """
   @spec set_budget(float()) :: :ok
   def set_budget(amount) when is_number(amount) and amount >= 0 do
-    GenServer.call(__MODULE__, {:set_budget, amount})
+    GenServer.call(__MODULE__, {:set_budget, amount}, 15_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
   """
   @spec check_budget(float()) :: {:ok, float()} | {:error, :budget_exceeded}
   def check_budget(estimated_cost \\ 0.0) do
-    GenServer.call(__MODULE__, {:check_budget, estimated_cost})
+    GenServer.call(__MODULE__, {:check_budget, estimated_cost}, 15_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 15_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
   """
   @spec reset_metrics() :: :ok
   def reset_metrics do
-    GenServer.call(__MODULE__, :reset_metrics)
+    GenServer.call(__MODULE__, :reset_metrics, 15_000)
   end
 
   @doc """

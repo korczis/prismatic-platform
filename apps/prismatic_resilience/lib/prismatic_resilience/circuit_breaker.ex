@@ -91,7 +91,7 @@ defmodule PrismaticResilience.CircuitBreaker do
   """
   @spec get_state(atom()) :: map()
   def get_state(name) do
-    GenServer.call(via(name), :get_state)
+    GenServer.call(via(name), :get_state, 15_000)
   end
 
   @doc """
@@ -99,7 +99,7 @@ defmodule PrismaticResilience.CircuitBreaker do
   """
   @spec reset(atom()) :: :ok
   def reset(name) do
-    GenServer.call(via(name), :reset)
+    GenServer.call(via(name), :reset, 15_000)
   end
 
   # GenServer Callbacks

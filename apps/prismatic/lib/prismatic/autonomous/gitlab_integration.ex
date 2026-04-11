@@ -101,7 +101,7 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
   """
   @spec available?() :: boolean()
   def available? do
-    case GenServer.call(__MODULE__, :check_availability) do
+    case GenServer.call(__MODULE__, :check_availability, 15_000) do
       {:ok, true} -> true
       _ -> false
     end
@@ -174,7 +174,7 @@ defmodule Prismatic.Autonomous.GitLabIntegration do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   catch
     :exit, _ -> {:error, :gitlab_not_available}
   end

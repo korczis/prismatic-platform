@@ -19,6 +19,7 @@ defmodule PrismaticPresales.CompetitiveIntelligence do
   """
 
   use GenServer
+
   require Logger
 
   defstruct [:competitors, :alerts, :trends, :monitoring_active]
@@ -57,7 +58,7 @@ defmodule PrismaticPresales.CompetitiveIntelligence do
   """
   @spec get_competitor(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_competitor(name) do
-    GenServer.call(__MODULE__, {:get_competitor, name})
+    GenServer.call(__MODULE__, {:get_competitor, name}, 15_000)
   end
 
   @doc """
@@ -65,7 +66,7 @@ defmodule PrismaticPresales.CompetitiveIntelligence do
   """
   @spec get_alerts(keyword()) :: {:ok, list(map())}
   def get_alerts(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_alerts, opts})
+    GenServer.call(__MODULE__, {:get_alerts, opts}, 15_000)
   end
 
   @doc """
@@ -73,7 +74,7 @@ defmodule PrismaticPresales.CompetitiveIntelligence do
   """
   @spec get_trends(keyword()) :: {:ok, list(map())}
   def get_trends(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_trends, opts})
+    GenServer.call(__MODULE__, {:get_trends, opts}, 15_000)
   end
 
   @doc """
@@ -81,7 +82,7 @@ defmodule PrismaticPresales.CompetitiveIntelligence do
   """
   @spec get_dashboard_data() :: {:ok, map()}
   def get_dashboard_data do
-    GenServer.call(__MODULE__, :get_dashboard_data)
+    GenServer.call(__MODULE__, :get_dashboard_data, 15_000)
   end
 
   # Server callbacks

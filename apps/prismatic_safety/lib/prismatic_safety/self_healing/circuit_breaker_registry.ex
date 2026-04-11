@@ -158,7 +158,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec register_circuit(atom() | String.t(), keyword()) :: {:ok, circuit()} | {:error, term()}
   def register_circuit(name, config \\ []) do
-    GenServer.call(__MODULE__, {:register_circuit, name, config})
+    GenServer.call(__MODULE__, {:register_circuit, name, config}, 15_000)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec get_circuit(atom() | String.t()) :: {:ok, circuit()} | {:error, :not_found}
   def get_circuit(name) do
-    GenServer.call(__MODULE__, {:get_circuit, name})
+    GenServer.call(__MODULE__, {:get_circuit, name}, 15_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec get_all_circuits() :: {:ok, [circuit()]} | {:error, term()}
   def get_all_circuits do
-    GenServer.call(__MODULE__, :get_all_circuits)
+    GenServer.call(__MODULE__, :get_all_circuits, 15_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec force_state(atom() | String.t(), circuit_state()) :: :ok | {:error, term()}
   def force_state(name, state) when state in [:closed, :open, :half_open] do
-    GenServer.call(__MODULE__, {:force_state, name, state})
+    GenServer.call(__MODULE__, {:force_state, name, state}, 15_000)
   end
 
   @doc """
@@ -231,7 +231,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec reset_circuit(atom() | String.t()) :: :ok | {:error, term()}
   def reset_circuit(name) do
-    GenServer.call(__MODULE__, {:reset_circuit, name})
+    GenServer.call(__MODULE__, {:reset_circuit, name}, 15_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec get_health_summary() :: {:ok, map()} | {:error, term()}
   def get_health_summary do
-    GenServer.call(__MODULE__, :get_health_summary)
+    GenServer.call(__MODULE__, :get_health_summary, 15_000)
   end
 
   @doc """
@@ -247,7 +247,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec get_metrics(atom() | String.t() | nil) :: {:ok, map()} | {:error, term()}
   def get_metrics(name \\ nil) do
-    GenServer.call(__MODULE__, {:get_metrics, name})
+    GenServer.call(__MODULE__, {:get_metrics, name}, 15_000)
   end
 
   @doc """
@@ -255,7 +255,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -263,7 +263,7 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   """
   @spec unregister_circuit(atom() | String.t()) :: :ok | {:error, term()}
   def unregister_circuit(name) do
-    GenServer.call(__MODULE__, {:unregister_circuit, name})
+    GenServer.call(__MODULE__, {:unregister_circuit, name}, 15_000)
   end
 
   # ==========================================================================

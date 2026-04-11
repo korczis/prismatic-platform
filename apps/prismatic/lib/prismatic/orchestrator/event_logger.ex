@@ -91,14 +91,18 @@ defmodule Prismatic.Orchestrator.EventLogger do
   @spec log_event(String.t(), atom(), String.t(), String.t(), map()) :: :ok
   def log_event(session_id, event_type, entity_type, entity_id, data)
       when event_type in @event_types do
-    GenServer.call(__MODULE__, {
-      :log_event,
-      session_id,
-      event_type,
-      entity_type,
-      entity_id,
-      data
-    })
+    GenServer.call(
+      __MODULE__,
+      {
+        :log_event,
+        session_id,
+        event_type,
+        entity_type,
+        entity_id,
+        data
+      },
+      15_000
+    )
   end
 
   @doc """
@@ -117,7 +121,7 @@ defmodule Prismatic.Orchestrator.EventLogger do
   """
   @spec load_events(String.t()) :: {:ok, [map()]} | {:error, term()}
   def load_events(session_id) do
-    case GenServer.call(__MODULE__, {:load_events, session_id}) do
+    case GenServer.call(__MODULE__, {:load_events, session_id}, 15_000) do
       {:ok, events} -> {:ok, events}
       {:error, reason} -> {:error, reason}
     end

@@ -104,7 +104,7 @@ defmodule PrismaticApi.Pools.WorkerPool do
   """
   @spec cast(work_fn(), keyword()) :: :ok | {:error, :queue_full}
   def cast(fun, opts \\ []) when is_function(fun, 0) do
-    GenServer.call(__MODULE__, {:cast, fun, opts})
+    GenServer.call(__MODULE__, {:cast, fun, opts}, 15_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule PrismaticApi.Pools.WorkerPool do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """

@@ -84,7 +84,7 @@ defmodule Sparkline.Services.HealthCheck do
           uptime: non_neg_integer()
         }
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """

@@ -182,7 +182,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
   """
   @spec get_job(job_id()) :: {:ok, job_entry()} | {:error, :not_found}
   def get_job(job_id) when is_binary(job_id) do
-    GenServer.call({:global, __MODULE__}, {:get_job, job_id})
+    GenServer.call({:global, __MODULE__}, {:get_job, job_id}, 15_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
   """
   @spec cancel_job(job_id()) :: :ok | {:error, term()}
   def cancel_job(job_id) when is_binary(job_id) do
-    GenServer.call({:global, __MODULE__}, {:cancel_job, job_id})
+    GenServer.call({:global, __MODULE__}, {:cancel_job, job_id}, 15_000)
   end
 
   @doc """

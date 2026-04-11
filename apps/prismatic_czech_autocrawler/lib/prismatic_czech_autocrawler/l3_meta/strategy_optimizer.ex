@@ -111,17 +111,17 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
   @spec predict_performance(pid(), optimization_strategy()) :: {:ok, map()} | {:error, term()}
   def predict_performance(pid \\ __MODULE__, strategy) when is_map(strategy) do
-    GenServer.call(pid, {:predict_performance, strategy})
+    GenServer.call(pid, {:predict_performance, strategy}, 15_000)
   end
 
   @spec detect_anomalies(pid(), crawl_stats()) :: {:ok, [map()]} | {:error, term()}
   def detect_anomalies(pid \\ __MODULE__, current_stats) when is_map(current_stats) do
-    GenServer.call(pid, {:detect_anomalies, current_stats})
+    GenServer.call(pid, {:detect_anomalies, current_stats}, 15_000)
   end
 
   @spec get_optimization_insights(pid()) :: {:ok, map()} | {:error, term()}
   def get_optimization_insights(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_insights)
+    GenServer.call(pid, :get_insights, 15_000)
   end
 
   @spec reset_learning_state(pid()) :: :ok

@@ -279,7 +279,7 @@ defmodule PrismaticCrisisIntelligence.AlertDispatcher do
   """
   @spec get_alert_status(String.t()) :: {:ok, map()} | {:error, term()}
   def get_alert_status(alert_id) do
-    GenServer.call(__MODULE__, {:get_alert_status, alert_id})
+    GenServer.call(__MODULE__, {:get_alert_status, alert_id}, 15_000)
   end
 
   @doc """
@@ -298,7 +298,7 @@ defmodule PrismaticCrisisIntelligence.AlertDispatcher do
   """
   @spec list_active_alerts(keyword()) :: {:ok, [map()]}
   def list_active_alerts(options \\ []) do
-    GenServer.call(__MODULE__, {:list_active_alerts, options})
+    GenServer.call(__MODULE__, {:list_active_alerts, options}, 15_000)
   end
 
   @doc """

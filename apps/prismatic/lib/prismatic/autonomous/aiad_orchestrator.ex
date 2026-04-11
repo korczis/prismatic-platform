@@ -111,7 +111,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   catch
     :exit, _ -> {:error, :orchestrator_not_available}
   end
@@ -171,7 +171,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
   """
   @spec get_available_agents(task_type()) :: {:ok, [String.t()]} | {:error, term()}
   def get_available_agents(task_type) do
-    GenServer.call(__MODULE__, {:get_available_agents, task_type})
+    GenServer.call(__MODULE__, {:get_available_agents, task_type}, 15_000)
   catch
     :exit, _ -> {:error, :orchestrator_not_available}
   end
@@ -181,7 +181,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
   """
   @spec get_available_commands() :: {:ok, [String.t()]} | {:error, term()}
   def get_available_commands do
-    GenServer.call(__MODULE__, :get_available_commands)
+    GenServer.call(__MODULE__, :get_available_commands, 15_000)
   catch
     :exit, _ -> {:error, :orchestrator_not_available}
   end
@@ -191,7 +191,7 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
   """
   @spec get_available_pipelines() :: {:ok, [atom()]} | {:error, term()}
   def get_available_pipelines do
-    GenServer.call(__MODULE__, :get_available_pipelines)
+    GenServer.call(__MODULE__, :get_available_pipelines, 15_000)
   catch
     :exit, _ -> {:error, :orchestrator_not_available}
   end

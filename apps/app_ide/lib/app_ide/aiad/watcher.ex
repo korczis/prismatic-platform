@@ -59,7 +59,7 @@ defmodule AppIde.AIAD.Watcher do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """

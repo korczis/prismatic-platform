@@ -51,6 +51,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
 
   use GenServer
+
   require Logger
 
   @type key :: term()
@@ -99,7 +100,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec store(key(), value(), store_opts()) :: :ok
   def store(key, value, opts \\ []) do
-    GenServer.call(__MODULE__, {:store, key, value, opts})
+    GenServer.call(__MODULE__, {:store, key, value, opts}, 15_000)
   end
 
   @doc """
@@ -111,7 +112,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec retrieve(key()) :: {:ok, value()} | {:error, :not_found | :expired}
   def retrieve(key) do
-    GenServer.call(__MODULE__, {:retrieve, key})
+    GenServer.call(__MODULE__, {:retrieve, key}, 15_000)
   end
 
   @doc """
@@ -119,7 +120,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec delete(key()) :: :ok
   def delete(key) do
-    GenServer.call(__MODULE__, {:delete, key})
+    GenServer.call(__MODULE__, {:delete, key}, 15_000)
   end
 
   @doc """
@@ -140,7 +141,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec update(key(), value()) :: :ok | {:error, :not_found}
   def update(key, new_value) do
-    GenServer.call(__MODULE__, {:update, key, new_value})
+    GenServer.call(__MODULE__, {:update, key, new_value}, 15_000)
   end
 
   @doc """
@@ -150,7 +151,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec query_by_type(record_type()) :: {:ok, [{key(), value()}]}
   def query_by_type(type) do
-    GenServer.call(__MODULE__, {:query_by_type, type})
+    GenServer.call(__MODULE__, {:query_by_type, type}, 15_000)
   end
 
   @doc """
@@ -160,7 +161,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec store_batch([{key(), value()} | {key(), value(), store_opts()}]) :: :ok
   def store_batch(entries) when is_list(entries) do
-    GenServer.call(__MODULE__, {:store_batch, entries})
+    GenServer.call(__MODULE__, {:store_batch, entries}, 15_000)
   end
 
   @doc """
@@ -171,7 +172,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec retrieve_batch([key()]) :: {:ok, map()}
   def retrieve_batch(keys) when is_list(keys) do
-    GenServer.call(__MODULE__, {:retrieve_batch, keys})
+    GenServer.call(__MODULE__, {:retrieve_batch, keys}, 15_000)
   end
 
   @doc """
@@ -179,7 +180,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -189,7 +190,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec force_cleanup() :: {:ok, non_neg_integer()}
   def force_cleanup do
-    GenServer.call(__MODULE__, :force_cleanup)
+    GenServer.call(__MODULE__, :force_cleanup, 15_000)
   end
 
   @doc """
@@ -197,7 +198,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec clear_all() :: :ok
   def clear_all do
-    GenServer.call(__MODULE__, :clear_all)
+    GenServer.call(__MODULE__, :clear_all, 15_000)
   end
 
   @doc """
@@ -205,7 +206,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec flush() :: :ok
   def flush do
-    GenServer.call(__MODULE__, :flush)
+    GenServer.call(__MODULE__, :flush, 15_000)
   end
 
   @doc """
@@ -223,7 +224,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec export() :: {:ok, [map()]}
   def export do
-    GenServer.call(__MODULE__, :export)
+    GenServer.call(__MODULE__, :export, 15_000)
   end
 
   @doc """
@@ -233,7 +234,7 @@ defmodule PrismaticTracking.Storage.Manager do
   """
   @spec import_records([map()]) :: {:ok, non_neg_integer()}
   def import_records(records) when is_list(records) do
-    GenServer.call(__MODULE__, {:import_records, records})
+    GenServer.call(__MODULE__, {:import_records, records}, 15_000)
   end
 
   # --- Server Callbacks ---
@@ -318,11 +319,13 @@ defmodule PrismaticTracking.Storage.Manager do
 
     emit_telemetry(:store, %{key: key, type: type})
 
-    {:reply, :ok, %{state |
-      dirty_keys: dirty_keys,
-      records_count: :ets.info(state.primary_table, :size),
-      records_stored_total: state.records_stored_total + 1
-    }}
+    {:reply, :ok,
+     %{
+       state
+       | dirty_keys: dirty_keys,
+         records_count: :ets.info(state.primary_table, :size),
+         records_stored_total: state.records_stored_total + 1
+     }}
   end
 
   @impl true
@@ -346,11 +349,13 @@ defmodule PrismaticTracking.Storage.Manager do
 
     emit_telemetry(:delete, %{key: key})
 
-    {:reply, :ok, %{state |
-      dirty_keys: dirty_keys,
-      records_count: :ets.info(state.primary_table, :size),
-      records_deleted_total: state.records_deleted_total + 1
-    }}
+    {:reply, :ok,
+     %{
+       state
+       | dirty_keys: dirty_keys,
+         records_count: :ets.info(state.primary_table, :size),
+         records_deleted_total: state.records_deleted_total + 1
+     }}
   end
 
   @impl true
@@ -360,10 +365,13 @@ defmodule PrismaticTracking.Storage.Manager do
         if expired?(record) do
           # Expired: clean up and return not found
           cleanup_expired_record(state, key, record)
-          {:reply, {:error, :not_found}, %{state |
-            records_count: :ets.info(state.primary_table, :size),
-            records_expired_total: state.records_expired_total + 1
-          }}
+
+          {:reply, {:error, :not_found},
+           %{
+             state
+             | records_count: :ets.info(state.primary_table, :size),
+               records_expired_total: state.records_expired_total + 1
+           }}
         else
           updated_record = %{record | value: new_value}
           :ets.insert(state.primary_table, {key, updated_record})
@@ -438,11 +446,13 @@ defmodule PrismaticTracking.Storage.Manager do
 
     emit_telemetry(:store_batch, %{count: stored_count})
 
-    {:reply, :ok, %{state |
-      dirty_keys: new_dirty,
-      records_count: :ets.info(state.primary_table, :size),
-      records_stored_total: state.records_stored_total + stored_count
-    }}
+    {:reply, :ok,
+     %{
+       state
+       | dirty_keys: new_dirty,
+         records_count: :ets.info(state.primary_table, :size),
+         records_stored_total: state.records_stored_total + stored_count
+     }}
   end
 
   @impl true
@@ -484,10 +494,8 @@ defmodule PrismaticTracking.Storage.Manager do
   def handle_call(:force_cleanup, _from, state) do
     {cleaned, new_expired_total} = do_cleanup(state)
 
-    {:reply, {:ok, cleaned}, %{state |
-      records_count: :ets.info(state.primary_table, :size),
-      records_expired_total: new_expired_total
-    }}
+    {:reply, {:ok, cleaned},
+     %{state | records_count: :ets.info(state.primary_table, :size), records_expired_total: new_expired_total}}
   end
 
   @impl true
@@ -502,10 +510,7 @@ defmodule PrismaticTracking.Storage.Manager do
 
     emit_telemetry(:clear_all, %{})
 
-    {:reply, :ok, %{state |
-      dirty_keys: MapSet.new(),
-      records_count: 0
-    }}
+    {:reply, :ok, %{state | dirty_keys: MapSet.new(), records_count: 0}}
   end
 
   @impl true
@@ -583,11 +588,13 @@ defmodule PrismaticTracking.Storage.Manager do
 
     emit_telemetry(:import, %{count: count})
 
-    {:reply, {:ok, count}, %{state |
-      dirty_keys: dirty,
-      records_count: :ets.info(state.primary_table, :size),
-      records_stored_total: state.records_stored_total + count
-    }}
+    {:reply, {:ok, count},
+     %{
+       state
+       | dirty_keys: dirty,
+         records_count: :ets.info(state.primary_table, :size),
+         records_stored_total: state.records_stored_total + count
+     }}
   end
 
   @impl true
@@ -607,10 +614,8 @@ defmodule PrismaticTracking.Storage.Manager do
 
     schedule_cleanup()
 
-    {:noreply, %{state |
-      records_count: :ets.info(state.primary_table, :size),
-      records_expired_total: new_expired_total
-    }}
+    {:noreply,
+     %{state | records_count: :ets.info(state.primary_table, :size), records_expired_total: new_expired_total}}
   end
 
   @impl true
@@ -707,9 +712,7 @@ defmodule PrismaticTracking.Storage.Manager do
 
       :dets.sync(state.dets)
 
-      Logger.debug(
-        "[PrismaticTracking.Storage.Manager] Persisted #{MapSet.size(state.dirty_keys)} records to DETS"
-      )
+      Logger.debug("[PrismaticTracking.Storage.Manager] Persisted #{MapSet.size(state.dirty_keys)} records to DETS")
 
       state
     else
@@ -766,7 +769,7 @@ defmodule PrismaticTracking.Storage.Manager do
   defp dets_record_expired?(%{expires_at: nil}, _now), do: false
 
   defp dets_record_expired?(%{expires_at: %DateTime{} = expires_at}, now) do
-    DateTime.compare(now, expires_at) == :gt
+    DateTime.after?(now, expires_at)
   end
 
   defp dets_record_expired?(_record, _now), do: false

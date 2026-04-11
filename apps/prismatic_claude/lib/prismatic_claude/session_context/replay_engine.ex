@@ -49,10 +49,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticClaude.SessionContext.{PVMStorage, IRGenerator, PVMCompiler}
+  alias PrismaticClaude.SessionContext.{IRGenerator, PVMCompiler, PVMStorage}
   alias PVM.Instruction
+
+  require Logger
 
   @type replay_mode :: :fast_forward | :realtime | :step_by_step | :breakpoint
 
@@ -124,9 +125,10 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
     to_node = Keyword.get(opts, :to_node)
     speed = Keyword.get(opts, :speed, 1.0)
 
-    with {:ok, program} <- load_program(session_id),
-         runtime <- initialize_runtime(program),
-         replay_id <- generate_replay_id() do
+    with {:ok, program} <- load_program(session_id) do
+      runtime = initialize_runtime(program)
+      replay_id = generate_replay_id()
+
       initial_state = %{
         replay_id: replay_id,
         session_id: session_id,
@@ -212,7 +214,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
         {:error, :replay_not_found}
 
       _pid ->
-        state = GenServer.call(via_tuple(replay_id), :get_state)
+        state = GenServer.call(via_tuple(replay_id), :get_state, 15_000)
         {:ok, sanitize_state(state)}
     end
   end
@@ -226,7 +228,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
   """
   @spec pause(String.t()) :: :ok | {:error, term()}
   def pause(replay_id) do
-    GenServer.call(via_tuple(replay_id), :pause)
+    GenServer.call(via_tuple(replay_id), :pause, 15_000)
   end
 
   @doc """
@@ -417,7 +419,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
           :pause -> pause_replay(new_state)
           :stop -> stop_replay(new_state)
         end
-
     end
   end
 
@@ -597,9 +598,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   defp sanitize_state(state) do
     state
-    |> Map.delete(:runtime)
-    |> Map.delete(:program)
-    |> Map.delete(:callback)
+    |> Map.drop([:runtime, :program, :callback])
   end
 
   @doc false

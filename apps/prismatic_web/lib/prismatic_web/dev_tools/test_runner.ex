@@ -63,7 +63,7 @@ defmodule PrismaticWeb.DevTools.TestRunner do
 
   @spec get_test_status() :: %{status: atom(), progress: float(), current_app: String.t() | nil}
   def get_test_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @spec get_test_results() :: [test_result()]

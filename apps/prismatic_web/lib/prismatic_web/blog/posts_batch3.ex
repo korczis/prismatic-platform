@@ -563,7 +563,7 @@ defmodule PrismaticWeb.Blog.PostsBatch3 do
       use GenServer
 
       def get_tree_health do
-        GenServer.call(__MODULE__, :tree_health)
+        GenServer.call(__MODULE__, :tree_health, 15_000)
       end
 
       def handle_call(:tree_health, _from, state) do

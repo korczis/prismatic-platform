@@ -103,12 +103,12 @@ defmodule CrisisTraining.VideoScenarioEngine do
 
   @doc "Load a video scenario and initialize playback state"
   def load_scenario(user_id, scenario_id) do
-    GenServer.call(via_tuple(user_id), {:load_scenario, scenario_id})
+    GenServer.call(via_tuple(user_id), {:load_scenario, scenario_id}, 15_000)
   end
 
   @doc "Make a decision at a decision point"
   def make_decision(user_id, option_id, confidence \\ 0.5) do
-    GenServer.call(via_tuple(user_id), {:make_decision, option_id, confidence})
+    GenServer.call(via_tuple(user_id), {:make_decision, option_id, confidence}, 15_000)
   end
 
   @doc "Handle decision timeout (use default option)"
@@ -118,12 +118,12 @@ defmodule CrisisTraining.VideoScenarioEngine do
 
   @doc "Get current scenario state"
   def get_state(user_id) do
-    GenServer.call(via_tuple(user_id), :get_state)
+    GenServer.call(via_tuple(user_id), :get_state, 15_000)
   end
 
   @doc "Get current video segment information"
   def get_current_segment(user_id) do
-    GenServer.call(via_tuple(user_id), :get_current_segment)
+    GenServer.call(via_tuple(user_id), :get_current_segment, 15_000)
   end
 
   @doc "Record video playback events for analytics"
@@ -133,7 +133,7 @@ defmodule CrisisTraining.VideoScenarioEngine do
 
   @doc "Complete the scenario and generate final assessment"
   def complete_scenario(user_id) do
-    GenServer.call(via_tuple(user_id), :complete_scenario)
+    GenServer.call(via_tuple(user_id), :complete_scenario, 15_000)
   end
 
   # Server Callbacks

@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Cache.HierarchicalCache do
   @doc "Get cache statistics"
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   # Server Implementation

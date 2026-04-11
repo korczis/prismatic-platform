@@ -96,7 +96,7 @@ defmodule PrismaticSystem.PersistentStore do
   """
   @spec query(query_opts()) :: list(map())
   def query(opts \\ []) do
-    GenServer.call(__MODULE__, {:query_events, opts})
+    GenServer.call(__MODULE__, {:query_events, opts}, 15_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticSystem.PersistentStore do
   """
   @spec get_event(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_event(id) do
-    GenServer.call(__MODULE__, {:get_event, id})
+    GenServer.call(__MODULE__, {:get_event, id}, 15_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule PrismaticSystem.PersistentStore do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """
@@ -595,7 +595,8 @@ defmodule PrismaticSystem.PersistentStore do
                 inspect(storage_key),
                 Jason.encode!(stored_event),
                 elem(storage_key, 0)
-              ]}
+              ]},
+             15_000
            )
          end) do
       {:ok, _result} -> :ok

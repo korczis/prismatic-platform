@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   """
   @spec record_metric_sync(metric_name(), metric_value(), metric_context()) :: :ok | {:error, term()}
   def record_metric_sync(metric_name, value, context \\ %{}) do
-    GenServer.call(__MODULE__, {:record_metric, metric_name, value, context})
+    GenServer.call(__MODULE__, {:record_metric, metric_name, value, context}, 15_000)
   end
 
   @doc """
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerOptimized do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 15_000)
   end
 
   @doc """

@@ -73,6 +73,7 @@ defmodule PrismaticCompliance.MonitoringContext do
   """
 
   use GenServer
+
   require Logger
 
   # Health adapter behavior
@@ -121,60 +122,65 @@ defmodule PrismaticCompliance.MonitoringContext do
             {:ok, health} ->
               response_time = System.monotonic_time(:millisecond) - start_time
 
-              status = case health.overall_status do
-                :healthy -> :healthy
-                :degraded -> :degraded
-                _ -> :unhealthy
-              end
+              status =
+                case health.overall_status do
+                  :healthy -> :healthy
+                  :degraded -> :degraded
+                  _ -> :unhealthy
+                end
 
-              {:ok, %{
-                status: status,
-                response_time_ms: response_time,
-                details: %{
-                  ir_investigations_active: get_in(health, [:components, :ir_system, :investigations_active]) || 0,
-                  pvm_workflows_running: get_in(health, [:components, :pvm_system, :workflows_running]) || 0,
-                  database_connections: get_in(health, [:components, :database, :connection_pool_available]) || 0
-                }
-              }}
+              {:ok,
+               %{
+                 status: status,
+                 response_time_ms: response_time,
+                 details: %{
+                   ir_investigations_active: get_in(health, [:components, :ir_system, :investigations_active]) || 0,
+                   pvm_workflows_running: get_in(health, [:components, :pvm_system, :workflows_running]) || 0,
+                   database_connections: get_in(health, [:components, :database, :connection_pool_available]) || 0
+                 }
+               }}
 
             {:error, _reason} ->
               # IR Context not available, return healthy mock for testing
               response_time = System.monotonic_time(:millisecond) - start_time
-              {:ok, %{
-                status: :healthy,
-                response_time_ms: response_time,
-                details: %{
-                  ir_investigations_active: 0,
-                  pvm_workflows_running: 0,
-                  database_connections: 20,
-                  note: "IR Context service not available - using mock healthy status"
-                }
-              }}
+
+              {:ok,
+               %{
+                 status: :healthy,
+                 response_time_ms: response_time,
+                 details: %{
+                   ir_investigations_active: 0,
+                   pvm_workflows_running: 0,
+                   database_connections: 20,
+                   note: "IR Context service not available - using mock healthy status"
+                 }
+               }}
           end
         rescue
           error in [RuntimeError, ErlangError] ->
             response_time = System.monotonic_time(:millisecond) - start_time
-            {:ok, %{
-              status: :unhealthy,
-              response_time_ms: response_time,
-              details: %{error: Exception.message(error)}
-            }}
+
+            {:ok,
+             %{
+               status: :unhealthy,
+               response_time_ms: response_time,
+               details: %{error: Exception.message(error)}
+             }}
         end
       end
 
+      # Check if IRContext service is available, with fallback for testing
       defp check_ir_context_availability do
-        # Check if IRContext service is available, with fallback for testing
-        try do
-          case Process.whereis(PrismaticCompliance.IRContext.InMemoryImplementation) do
-            nil ->
-              {:error, :service_not_running}
-            _pid ->
-              PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
-          end
-        rescue
-          _error in [RuntimeError, ErlangError] ->
-            {:error, :service_unavailable}
+        case Process.whereis(PrismaticCompliance.IRContext.InMemoryImplementation) do
+          nil ->
+            {:error, :service_not_running}
+
+          _pid ->
+            PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
         end
+      rescue
+        _error in [RuntimeError, ErlangError] ->
+          {:error, :service_unavailable}
       end
 
       @impl true
@@ -199,22 +205,24 @@ defmodule PrismaticCompliance.MonitoringContext do
         response_time = System.monotonic_time(:millisecond) - start_time
 
         # Simple heuristics for system health
-        status = cond do
-          process_count > 50_000 or port_count > 10_000 -> :unhealthy
-          process_count > 20_000 or port_count > 5_000 -> :degraded
-          true -> :healthy
-        end
+        status =
+          cond do
+            process_count > 50_000 or port_count > 10_000 -> :unhealthy
+            process_count > 20_000 or port_count > 5_000 -> :degraded
+            true -> :healthy
+          end
 
-        {:ok, %{
-          status: status,
-          response_time_ms: response_time,
-          details: %{
-            total_memory_bytes: total_memory,
-            process_count: process_count,
-            port_count: port_count,
-            memory_usage_mb: div(total_memory, 1024 * 1024)
-          }
-        }}
+        {:ok,
+         %{
+           status: status,
+           response_time_ms: response_time,
+           details: %{
+             total_memory_bytes: total_memory,
+             process_count: process_count,
+             port_count: port_count,
+             memory_usage_mb: div(total_memory, 1024 * 1024)
+           }
+         }}
       end
 
       @impl true
@@ -236,27 +244,31 @@ defmodule PrismaticCompliance.MonitoringContext do
 
         # Check if key applications are running
         key_apps = [:prismatic_compliance, :logger, :runtime_tools]
-        missing_apps = Enum.filter(key_apps, fn app ->
-          not Enum.any?(applications, fn {name, _, _} -> name == app end)
-        end)
+
+        missing_apps =
+          Enum.filter(key_apps, fn app ->
+            not Enum.any?(applications, fn {name, _, _} -> name == app end)
+          end)
 
         response_time = System.monotonic_time(:millisecond) - start_time
 
-        status = case missing_apps do
-          [] -> :healthy
-          [_] -> :degraded
-          _ -> :unhealthy
-        end
+        status =
+          case missing_apps do
+            [] -> :healthy
+            [_] -> :degraded
+            _ -> :unhealthy
+          end
 
-        {:ok, %{
-          status: status,
-          response_time_ms: response_time,
-          details: %{
-            total_applications: app_count,
-            missing_key_applications: missing_apps,
-            applications: Enum.map(applications, fn {name, _desc, _vsn} -> name end)
-          }
-        }}
+        {:ok,
+         %{
+           status: status,
+           response_time_ms: response_time,
+           details: %{
+             total_applications: app_count,
+             missing_key_applications: missing_apps,
+             applications: Enum.map(applications, fn {name, _desc, _vsn} -> name end)
+           }
+         }}
       end
 
       @impl true
@@ -292,7 +304,7 @@ defmodule PrismaticCompliance.MonitoringContext do
   end
 
   def register_adapter(server \\ __MODULE__, adapter_id, adapter_module) when is_atom(adapter_id) do
-    GenServer.call(server, {:register_adapter, adapter_id, adapter_module})
+    GenServer.call(server, {:register_adapter, adapter_id, adapter_module}, 15_000)
   end
 
   @doc """
@@ -308,7 +320,7 @@ defmodule PrismaticCompliance.MonitoringContext do
     result
   """
   def unregister_adapter(server \\ __MODULE__, adapter_id) when is_atom(adapter_id) do
-    GenServer.call(server, {:unregister_adapter, adapter_id})
+    GenServer.call(server, {:unregister_adapter, adapter_id}, 15_000)
   end
 
   @doc """
@@ -316,7 +328,7 @@ defmodule PrismaticCompliance.MonitoringContext do
   """
   @spec get_health(term()) :: {:ok, term()} | {:error, term()}
   def get_health(server \\ __MODULE__) do
-    GenServer.call(server, :get_health)
+    GenServer.call(server, :get_health, 15_000)
   end
 
   @doc """
@@ -328,7 +340,7 @@ defmodule PrismaticCompliance.MonitoringContext do
   """
   @spec get_health_history(term(), list()) :: {:ok, term()} | {:error, term()}
   def get_health_history(server \\ __MODULE__, opts \\ []) do
-    GenServer.call(server, {:get_health_history, opts})
+    GenServer.call(server, {:get_health_history, opts}, 15_000)
   end
 
   @doc """
@@ -336,7 +348,7 @@ defmodule PrismaticCompliance.MonitoringContext do
   """
   @spec force_health_check(term()) :: term()
   def force_health_check(server \\ __MODULE__) do
-    GenServer.call(server, :force_health_check)
+    GenServer.call(server, :force_health_check, 15_000)
   end
 
   @doc """
@@ -344,7 +356,7 @@ defmodule PrismaticCompliance.MonitoringContext do
   """
   @spec list_adapters(term()) :: list()
   def list_adapters(server \\ __MODULE__) do
-    GenServer.call(server, :list_adapters)
+    GenServer.call(server, :list_adapters, 15_000)
   end
 
   # GenServer implementation
@@ -374,29 +386,27 @@ defmodule PrismaticCompliance.MonitoringContext do
 
   @impl true
   def handle_call({:register_adapter, adapter_id, adapter_module}, _from, state) do
-    try do
-      # For test modules that may be defined inside describe blocks,
-      # try calling the functions directly instead of checking function_exported?
-      adapter_name = adapter_module.adapter_name()
-      _priority = adapter_module.adapter_priority()
+    # For test modules that may be defined inside describe blocks,
+    # try calling the functions directly instead of checking function_exported?
+    adapter_name = adapter_module.adapter_name()
+    _priority = adapter_module.adapter_priority()
 
-      # Test check_health function by calling it
-      case adapter_module.check_health([]) do
-        {:ok, _} -> :valid
-        {:error, _} -> :valid
-        _ -> :invalid
-      end
-
-      new_adapters = Map.put(state.adapters, adapter_id, adapter_module)
-      new_state = %{state | adapters: new_adapters}
-
-      Logger.info("Registered health adapter: #{adapter_id} (#{adapter_name})")
-      {:reply, :ok, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.warning("Failed to validate adapter #{adapter_module}: #{Exception.message(error)}")
-        {:reply, {:error, :invalid_adapter}, state}
+    # Test check_health function by calling it
+    case adapter_module.check_health([]) do
+      {:ok, _} -> :valid
+      {:error, _} -> :valid
+      _ -> :invalid
     end
+
+    new_adapters = Map.put(state.adapters, adapter_id, adapter_module)
+    new_state = %{state | adapters: new_adapters}
+
+    Logger.info("Registered health adapter: #{adapter_id} (#{adapter_name})")
+    {:reply, :ok, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.warning("Failed to validate adapter #{adapter_module}: #{Exception.message(error)}")
+      {:reply, {:error, :invalid_adapter}, state}
   end
 
   @impl true
@@ -422,10 +432,12 @@ defmodule PrismaticCompliance.MonitoringContext do
 
     cutoff_time = DateTime.add(DateTime.utc_now(), -hours, :hour)
 
-    history = state.health_history
-              |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff_time) == :gt))
-              |> Enum.take(limit)
-              # History is already stored newest first ([new_entry | history])
+    history =
+      state.health_history
+      |> Enum.filter(&DateTime.after?(&1.timestamp, cutoff_time))
+      |> Enum.take(limit)
+
+    # History is already stored newest first ([new_entry | history])
 
     {:reply, {:ok, history}, state}
   end
@@ -438,15 +450,16 @@ defmodule PrismaticCompliance.MonitoringContext do
 
   @impl true
   def handle_call(:list_adapters, _from, state) do
-    adapters_info = Enum.map(state.adapters, fn {id, module} ->
-      %{
-        id: id,
-        module: module,
-        name: module.adapter_name(),
-        priority: module.adapter_priority()
-      }
-    end)
-    |> Enum.sort_by(& &1.priority)
+    adapters_info =
+      Enum.map(state.adapters, fn {id, module} ->
+        %{
+          id: id,
+          module: module,
+          name: module.adapter_name(),
+          priority: module.adapter_priority()
+        }
+      end)
+      |> Enum.sort_by(& &1.priority)
 
     {:reply, {:ok, adapters_info}, state}
   end
@@ -475,18 +488,20 @@ defmodule PrismaticCompliance.MonitoringContext do
     timestamp = DateTime.utc_now()
 
     # Run all health checks in parallel with timeout
-    adapter_results = state.adapters
-                      |> Task.async_stream(
-                        fn {id, module} ->
-                          {id, run_adapter_check(module)}
-                        end,
-                        timeout: 10_000,
-                        on_timeout: :kill_task
-                      )
-                      |> Enum.reduce(%{}, fn
-                        {:ok, {id, result}}, acc -> Map.put(acc, id, result)
-                        {:exit, :timeout}, acc -> acc  # Skip timed out adapters
-                      end)
+    adapter_results =
+      state.adapters
+      |> Task.async_stream(
+        fn {id, module} ->
+          {id, run_adapter_check(module)}
+        end,
+        timeout: 10_000,
+        on_timeout: :kill_task
+      )
+      |> Enum.reduce(%{}, fn
+        {:ok, {id, result}}, acc -> Map.put(acc, id, result)
+        # Skip timed out adapters
+        {:exit, :timeout}, acc -> acc
+      end)
 
     # Calculate overall status
     overall_status = calculate_overall_status(adapter_results)
@@ -504,10 +519,7 @@ defmodule PrismaticCompliance.MonitoringContext do
     # Add to history and clean up old entries
     new_history = add_to_history(state.health_history, health_status, state.history_retention_hours)
 
-    new_state = %{state |
-      health_history: new_history,
-      last_check_time: timestamp
-    }
+    new_state = %{state | health_history: new_history, last_check_time: timestamp}
 
     {health_status, new_state}
   end
@@ -526,6 +538,7 @@ defmodule PrismaticCompliance.MonitoringContext do
 
         {:error, reason} ->
           response_time = System.monotonic_time(:millisecond) - start_time
+
           %{
             status: :unhealthy,
             response_time_ms: response_time,
@@ -539,6 +552,7 @@ defmodule PrismaticCompliance.MonitoringContext do
     rescue
       error in [RuntimeError, ErlangError] ->
         response_time = System.monotonic_time(:millisecond) - start_time
+
         %{
           status: :unhealthy,
           response_time_ms: response_time,
@@ -554,9 +568,11 @@ defmodule PrismaticCompliance.MonitoringContext do
   defp calculate_overall_status(adapter_results) do
     # Overall status is the worst status of any adapter
     # Priority order: :unhealthy > :degraded > :healthy
-    statuses = Enum.map(adapter_results, fn {_id, result} ->
-      Map.get(result, :status, :unhealthy)  # Treat malformed responses as unhealthy
-    end)
+    statuses =
+      Enum.map(adapter_results, fn {_id, result} ->
+        # Treat malformed responses as unhealthy
+        Map.get(result, :status, :unhealthy)
+      end)
 
     cond do
       :unhealthy in statuses -> :unhealthy
@@ -566,11 +582,13 @@ defmodule PrismaticCompliance.MonitoringContext do
   end
 
   defp build_status_summary(adapter_results) do
-    counts = Enum.reduce(adapter_results, %{healthy: 0, degraded: 0, unhealthy: 0}, fn
-      {_id, result}, acc ->
-        status = Map.get(result, :status, :unhealthy)  # Treat malformed responses as unhealthy
-        Map.update!(acc, status, &(&1 + 1))
-    end)
+    counts =
+      Enum.reduce(adapter_results, %{healthy: 0, degraded: 0, unhealthy: 0}, fn
+        {_id, result}, acc ->
+          # Treat malformed responses as unhealthy
+          status = Map.get(result, :status, :unhealthy)
+          Map.update!(acc, status, &(&1 + 1))
+      end)
 
     %{
       healthy_count: counts.healthy,
@@ -585,7 +603,7 @@ defmodule PrismaticCompliance.MonitoringContext do
 
     # Add new entry and filter out old entries
     [health_status | history]
-    |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff_time) == :gt))
+    |> Enum.filter(&DateTime.after?(&1.timestamp, cutoff_time))
   end
 
   defp schedule_health_check(interval) do

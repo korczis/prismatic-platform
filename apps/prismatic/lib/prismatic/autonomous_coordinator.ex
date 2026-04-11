@@ -163,7 +163,7 @@ defmodule Prismatic.AutonomousCoordinator do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   catch
     :exit, _ -> {:error, :coordinator_not_running}
   end
@@ -173,7 +173,7 @@ defmodule Prismatic.AutonomousCoordinator do
   """
   @spec pause() :: :ok | {:error, term()}
   def pause do
-    GenServer.call(__MODULE__, :pause)
+    GenServer.call(__MODULE__, :pause, 15_000)
   catch
     :exit, _ -> {:error, :coordinator_not_running}
   end
@@ -183,7 +183,7 @@ defmodule Prismatic.AutonomousCoordinator do
   """
   @spec resume() :: :ok | {:error, term()}
   def resume do
-    GenServer.call(__MODULE__, :resume)
+    GenServer.call(__MODULE__, :resume, 15_000)
   catch
     :exit, _ -> {:error, :coordinator_not_running}
   end
@@ -233,7 +233,7 @@ defmodule Prismatic.AutonomousCoordinator do
   """
   @spec configure(map()) :: :ok | {:error, term()}
   def configure(config) do
-    GenServer.call(__MODULE__, {:configure, config})
+    GenServer.call(__MODULE__, {:configure, config}, 15_000)
   catch
     :exit, _ -> {:error, :coordinator_not_running}
   end

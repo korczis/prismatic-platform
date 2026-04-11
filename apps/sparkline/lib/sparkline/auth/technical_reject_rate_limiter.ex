@@ -55,7 +55,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiter do
   Returns :ok if under limit, {:error, :rate_limited} if over.
   """
   def check(workspace_id) do
-    GenServer.call(__MODULE__, {:check, workspace_id})
+    GenServer.call(__MODULE__, {:check, workspace_id}, 15_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiter do
   Returns {count, remaining, resets_at}.
   """
   def get_status(workspace_id) do
-    GenServer.call(__MODULE__, {:get_status, workspace_id})
+    GenServer.call(__MODULE__, {:get_status, workspace_id}, 15_000)
   end
 
   @doc """

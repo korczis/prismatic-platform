@@ -88,7 +88,7 @@ defmodule PrismaticPrisc.Audit.EventStore do
   """
   @spec get_all() :: list(event())
   def get_all do
-    GenServer.call(__MODULE__, :get_all)
+    GenServer.call(__MODULE__, :get_all, 15_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticPrisc.Audit.EventStore do
   """
   @spec get_since(DateTime.t()) :: list(event())
   def get_since(timestamp) do
-    GenServer.call(__MODULE__, {:get_since, timestamp})
+    GenServer.call(__MODULE__, {:get_since, timestamp}, 15_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticPrisc.Audit.EventStore do
   """
   @spec get_recent(non_neg_integer()) :: list(event())
   def get_recent(count) do
-    GenServer.call(__MODULE__, {:get_recent, count})
+    GenServer.call(__MODULE__, {:get_recent, count}, 15_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticPrisc.Audit.EventStore do
   """
   @spec replay_from(DateTime.t()) :: {:ok, map()} | {:error, term()}
   def replay_from(timestamp) do
-    GenServer.call(__MODULE__, {:replay_from, timestamp})
+    GenServer.call(__MODULE__, {:replay_from, timestamp}, 15_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule PrismaticPrisc.Audit.EventStore do
   """
   @spec verify_integrity() :: :ok | {:error, non_neg_integer()}
   def verify_integrity do
-    GenServer.call(__MODULE__, :verify_integrity)
+    GenServer.call(__MODULE__, :verify_integrity, 15_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule PrismaticPrisc.Audit.EventStore do
   """
   @spec current_hash() :: binary() | nil
   def current_hash do
-    GenServer.call(__MODULE__, :current_hash)
+    GenServer.call(__MODULE__, :current_hash, 15_000)
   end
 
   # Server Callbacks

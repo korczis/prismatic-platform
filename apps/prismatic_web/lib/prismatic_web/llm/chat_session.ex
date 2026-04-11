@@ -65,7 +65,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   """
   @spec cancel_stream(term()) :: term()
   def cancel_stream(conversation_id) do
-    GenServer.call(via_tuple(conversation_id), :cancel_stream)
+    GenServer.call(via_tuple(conversation_id), :cancel_stream, 15_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   """
   @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(conversation_id) do
-    GenServer.call(via_tuple(conversation_id), :get_status)
+    GenServer.call(via_tuple(conversation_id), :get_status, 15_000)
   end
 
   @doc """

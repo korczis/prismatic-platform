@@ -135,7 +135,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   """
   def analyze_operation(operation, context \\ %{}) when is_map(operation) do
-    GenServer.call(__MODULE__, {:analyze_operation, operation, context})
+    GenServer.call(__MODULE__, {:analyze_operation, operation, context}, 15_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   Performs static analysis on historical data to identify loop patterns.
   """
   def detect_loop(operation_history) when is_list(operation_history) do
-    GenServer.call(__MODULE__, {:detect_loop, operation_history})
+    GenServer.call(__MODULE__, {:detect_loop, operation_history}, 15_000)
   end
 
   @doc """
@@ -162,21 +162,21 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   """
   def break_loop(loop_context, intervention_type \\ :automatic) when is_map(loop_context) do
-    GenServer.call(__MODULE__, {:break_loop, loop_context, intervention_type})
+    GenServer.call(__MODULE__, {:break_loop, loop_context, intervention_type}, 15_000)
   end
 
   @doc """
   Get current loop detection statistics and active loops.
   """
   def get_loop_status do
-    GenServer.call(__MODULE__, :get_loop_status)
+    GenServer.call(__MODULE__, :get_loop_status, 15_000)
   end
 
   @doc """
   Get historical loop detection data for analysis.
   """
   def get_loop_history(timeframe \\ :last_24h) do
-    GenServer.call(__MODULE__, {:get_loop_history, timeframe})
+    GenServer.call(__MODULE__, {:get_loop_history, timeframe}, 15_000)
   end
 
   ## GenServer Implementation

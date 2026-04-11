@@ -125,7 +125,7 @@ defmodule Prismatic.SEADF.EnhancedHealingCoordinator do
   """
   @spec set_healing_level(atom()) :: :ok | {:error, term()}
   def set_healing_level(level) when level in @healing_levels do
-    GenServer.call(__MODULE__, {:set_healing_level, level})
+    GenServer.call(__MODULE__, {:set_healing_level, level}, 15_000)
   end
 
   @doc """

@@ -34,6 +34,7 @@ defmodule Prismatic.Kernel.EventStore do
   """
 
   use GenServer
+
   require Logger
 
   # Compensate for Elixir 1.18.4 type checking behavior
@@ -165,14 +166,14 @@ defmodule Prismatic.Kernel.EventStore do
   ## Examples
 
       iex> {:ok, _pid} = Prismatic.Kernel.EventStore.start_link(name: :test_store_1)
-      iex> GenServer.call(:test_store_1, {:append, :health_check, %{score: 95}, %{}})
-      iex> {:ok, events} = GenServer.call(:test_store_1, {:get_events, :all})
+      iex> GenServer.call(:test_store_1, {:append, :health_check, %{score: 95}, %{}}, 15_000)
+      iex> {:ok, events} = GenServer.call(:test_store_1, {:get_events, :all}, 15_000)
       iex> length(events)
       1
 
       iex> {:ok, _pid} = Prismatic.Kernel.EventStore.start_link(name: :test_store_2)
-      iex> GenServer.call(:test_store_2, {:append, :healing_started, %{}, %{}})
-      iex> {:ok, events} = GenServer.call(:test_store_2, {:get_events, {:type, :healing_started}})
+      iex> GenServer.call(:test_store_2, {:append, :healing_started, %{}, %{}}, 15_000)
+      iex> {:ok, events} = GenServer.call(:test_store_2, {:get_events, {:type, :healing_started}}, 15_000)
       iex> length(events)
       1
 
@@ -207,8 +208,8 @@ defmodule Prismatic.Kernel.EventStore do
   ## Examples
 
       iex> {:ok, _pid} = Prismatic.Kernel.EventStore.start_link(name: :test_store_3)
-      iex> GenServer.call(:test_store_3, {:append, :health_check, %{score: 95}, %{}})
-      iex> stream = GenServer.call(:test_store_3, {:stream_events, :all})
+      iex> GenServer.call(:test_store_3, {:append, :health_check, %{score: 95}, %{}}, 15_000)
+      iex> stream = GenServer.call(:test_store_3, {:stream_events, :all}, 15_000)
       iex> is_function(stream)
       false
 
@@ -372,31 +373,32 @@ defmodule Prismatic.Kernel.EventStore do
 
   @impl true
   def handle_call({:stream_events, filter}, _from, state) do
-    stream = Stream.resource(
-      fn -> {state.events, filter} end,
-      fn
-        {[], _filter} ->
-          {:halt, nil}
+    stream =
+      Stream.resource(
+        fn -> {state.events, filter} end,
+        fn
+          {[], _filter} ->
+            {:halt, nil}
 
-        {[event | rest], :all} ->
-          {[event], {rest, :all}}
+          {[event | rest], :all} ->
+            {[event], {rest, :all}}
 
-        {[event | rest], {:type, event_type}} ->
-          if event.type == event_type do
-            {[event], {rest, {:type, event_type}}}
-          else
-            {[], {rest, {:type, event_type}}}
-          end
+          {[event | rest], {:type, event_type}} ->
+            if event.type == event_type do
+              {[event], {rest, {:type, event_type}}}
+            else
+              {[], {rest, {:type, event_type}}}
+            end
 
-        {[event | rest], filter_fn} when is_function(filter_fn, 1) ->
-          if filter_fn.(event) do
-            {[event], {rest, filter_fn}}
-          else
-            {[], {rest, filter_fn}}
-          end
-      end,
-      fn _ -> :ok end
-    )
+          {[event | rest], filter_fn} when is_function(filter_fn, 1) ->
+            if filter_fn.(event) do
+              {[event], {rest, filter_fn}}
+            else
+              {[], {rest, filter_fn}}
+            end
+        end,
+        fn _ -> :ok end
+      )
 
     {:reply, stream, state}
   end
@@ -457,14 +459,12 @@ defmodule Prismatic.Kernel.EventStore do
         # Rebuild indexes
         index_by_id =
           events
-          |> Enum.map(fn event -> {event.id, event} end)
-          |> Map.new()
+          |> Map.new(fn event -> {event.id, event} end)
 
         index_by_type =
           events
           |> Enum.group_by(& &1.type)
-          |> Enum.map(fn {type, evts} -> {type, Enum.map(evts, & &1.id)} end)
-          |> Map.new()
+          |> Map.new(fn {type, evts} -> {type, Enum.map(evts, & &1.id)} end)
 
         Logger.info("[EventStore] Loaded #{length(events)} persisted events")
 

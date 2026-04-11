@@ -260,7 +260,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   """
   @spec get_alert_status() :: {:ok, map()} | {:error, term()}
   def get_alert_status do
-    GenServer.call(__MODULE__, :get_alert_status)
+    GenServer.call(__MODULE__, :get_alert_status, 15_000)
   end
 
   @doc """
@@ -279,7 +279,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   """
   @spec get_prediction_history(keyword()) :: {:ok, [quality_prediction()]} | {:error, term()}
   def get_prediction_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, opts})
+    GenServer.call(__MODULE__, {:get_history, opts}, 15_000)
   end
 
   @doc """
@@ -289,7 +289,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   """
   @spec get_current_features() :: {:ok, feature_set()} | {:error, term()}
   def get_current_features do
-    GenServer.call(__MODULE__, :get_features)
+    GenServer.call(__MODULE__, :get_features, 15_000)
   end
 
   @doc """
@@ -299,7 +299,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   """
   @spec get_model_status() :: {:ok, map()} | {:error, term()}
   def get_model_status do
-    GenServer.call(__MODULE__, :get_model_status)
+    GenServer.call(__MODULE__, :get_model_status, 15_000)
   end
 
   @doc """
@@ -307,7 +307,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc """
@@ -333,14 +333,14 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   """
   @spec get_dashboard_metrics() :: {:ok, map()} | {:error, term()}
   def get_dashboard_metrics do
-    GenServer.call(__MODULE__, :get_dashboard_metrics)
+    GenServer.call(__MODULE__, :get_dashboard_metrics, 15_000)
   end
 
   @doc "Simulates quality score to see predicted alert level and recommendations."
   @spec simulate_score(float()) :: {:ok, map()} | {:error, term()}
   # REAL:DEMO_OK - demo/simulation data generator
   def simulate_score(score) when is_number(score) and score >= 0 and score <= 100 do
-    GenServer.call(__MODULE__, {:simulate_score, score})
+    GenServer.call(__MODULE__, {:simulate_score, score}, 15_000)
   end
 
   # ==========================================================================

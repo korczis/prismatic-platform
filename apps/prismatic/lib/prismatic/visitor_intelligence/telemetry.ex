@@ -191,7 +191,8 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
          workspace_id: workspace_id,
          limit_type: limit_type,
          metadata: metadata
-       }}
+       }},
+      15_000
     )
   end
 
@@ -207,7 +208,8 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
        %{
          workspace_id: workspace_id,
          behavior_data: behavior_data
-       }}
+       }},
+      15_000
     )
   end
 
@@ -216,7 +218,7 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   """
   @spec predict_system_load(map()) :: {:ok, map()} | {:error, term()}
   def predict_system_load(load_data) do
-    GenServer.call(__MODULE__, {:predict_performance, load_data})
+    GenServer.call(__MODULE__, {:predict_performance, load_data}, 15_000)
   end
 
   @doc """
@@ -233,7 +235,8 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
          method: method,
          status_code: status_code,
          metadata: request_metadata
-       }}
+       }},
+      15_000
     )
   end
 
@@ -242,7 +245,7 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   """
   @spec detect_anomalies(String.t(), map()) :: {:ok, map()} | {:error, term()}
   def detect_anomalies(workspace_id, metrics) do
-    GenServer.call(__MODULE__, {:detect_anomalies, workspace_id, metrics})
+    GenServer.call(__MODULE__, {:detect_anomalies, workspace_id, metrics}, 15_000)
   end
 
   @doc """
@@ -250,7 +253,7 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   """
   @spec get_analytics_dashboard(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_analytics_dashboard(workspace_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_dashboard, workspace_id, opts})
+    GenServer.call(__MODULE__, {:get_dashboard, workspace_id, opts}, 15_000)
   end
 
   @doc """
@@ -387,7 +390,8 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
            memory_delta: end_memory - start_memory,
            start_memory: start_memory,
            end_memory: end_memory
-         }}
+         }},
+        15_000
       )
 
     {result, analytics}
@@ -921,7 +925,7 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
   defp perform_health_check(state) do
     health_metrics = %{
       event_buffer_size: :ets.info(state.event_buffer, :size),
-      analytics_engine_status: GenServer.call(state.analytics_engine, :health_check),
+      analytics_engine_status: GenServer.call(state.analytics_engine, :health_check, 15_000),
       ml_model_health: check_ml_model_health(state.ml_models),
       memory_usage: get_memory_usage(),
       processing_latency: get_processing_latency()

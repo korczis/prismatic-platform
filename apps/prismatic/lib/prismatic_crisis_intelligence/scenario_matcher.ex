@@ -192,7 +192,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioMatcher do
   """
   @spec match_indicators(GenServer.server(), list(String.t())) :: {:ok, list(match_result())}
   def match_indicators(server \\ __MODULE__, indicators) do
-    GenServer.call(server, {:match, indicators})
+    GenServer.call(server, {:match, indicators}, 15_000)
   end
 
   @doc """
@@ -215,7 +215,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioMatcher do
   """
   @spec get_templates(GenServer.server()) :: {:ok, list(scenario_template())}
   def get_templates(server \\ __MODULE__) do
-    GenServer.call(server, :get_templates)
+    GenServer.call(server, :get_templates, 15_000)
   end
 
   @doc """
@@ -243,7 +243,7 @@ defmodule PrismaticCrisisIntelligence.ScenarioMatcher do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

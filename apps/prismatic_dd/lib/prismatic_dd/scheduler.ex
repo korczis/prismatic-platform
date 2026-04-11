@@ -72,7 +72,7 @@ defmodule PrismaticDd.Scheduler do
   """
   @spec status() :: {:ok, map()}
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule PrismaticDd.Scheduler do
   """
   @spec pause() :: :ok
   def pause do
-    GenServer.call(__MODULE__, :pause)
+    GenServer.call(__MODULE__, :pause, 15_000)
   end
 
   @doc """
@@ -88,7 +88,7 @@ defmodule PrismaticDd.Scheduler do
   """
   @spec resume() :: :ok
   def resume do
-    GenServer.call(__MODULE__, :resume)
+    GenServer.call(__MODULE__, :resume, 15_000)
   end
 
   @doc """

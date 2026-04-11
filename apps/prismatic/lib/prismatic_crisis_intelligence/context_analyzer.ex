@@ -215,7 +215,7 @@ defmodule PrismaticCrisisIntelligence.ContextAnalyzer do
   """
   @spec analyze(GenServer.server(), map()) :: {:ok, analysis_result()}
   def analyze(server \\ __MODULE__, data) do
-    GenServer.call(server, {:analyze, data})
+    GenServer.call(server, {:analyze, data}, 15_000)
   end
 
   @doc """
@@ -266,7 +266,7 @@ defmodule PrismaticCrisisIntelligence.ContextAnalyzer do
   @spec get_recent_analyses(GenServer.server(), non_neg_integer()) ::
           {:ok, list(analysis_result())}
   def get_recent_analyses(server \\ __MODULE__, limit \\ 10) do
-    GenServer.call(server, {:get_recent, limit})
+    GenServer.call(server, {:get_recent, limit}, 15_000)
   end
 
   @doc """
@@ -318,7 +318,7 @@ defmodule PrismaticCrisisIntelligence.ContextAnalyzer do
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
   def get_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 15_000)
   end
 
   # Server Callbacks

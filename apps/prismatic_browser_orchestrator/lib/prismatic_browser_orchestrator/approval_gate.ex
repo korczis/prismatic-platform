@@ -12,10 +12,10 @@ defmodule PrismaticBrowserOrchestrator.ApprovalGate do
 
   use GenServer
 
-  require Logger
-
-  alias PrismaticBrowserOrchestrator.Types.{ApprovalRequest, PolicyDecision}
   alias PrismaticBrowser.Types.Action
+  alias PrismaticBrowserOrchestrator.Types.{ApprovalRequest, PolicyDecision}
+
+  require Logger
 
   @pubsub_topic "browser:approvals"
   @default_timeout_ms 300_000
@@ -33,7 +33,7 @@ defmodule PrismaticBrowserOrchestrator.ApprovalGate do
   """
   @spec request_approval(String.t(), Action.t(), PolicyDecision.t()) :: {:ok, String.t()}
   def request_approval(task_id, %Action{} = action, %PolicyDecision{} = decision) do
-    GenServer.call(__MODULE__, {:request, task_id, action, decision})
+    GenServer.call(__MODULE__, {:request, task_id, action, decision}, 15_000)
   end
 
   @doc """
@@ -52,16 +52,15 @@ defmodule PrismaticBrowserOrchestrator.ApprovalGate do
   """
   @spec approve(String.t(), String.t()) :: :ok | {:error, :not_found}
   def approve(approval_id, approved_by) when is_binary(approval_id) and is_binary(approved_by) do
-    GenServer.call(__MODULE__, {:resolve, approval_id, :approved, approved_by, nil})
+    GenServer.call(__MODULE__, {:resolve, approval_id, :approved, approved_by, nil}, 15_000)
   end
 
   @doc """
   Deny a pending request.
   """
   @spec deny(String.t(), String.t(), String.t()) :: :ok | {:error, :not_found}
-  def deny(approval_id, denied_by, reason)
-      when is_binary(approval_id) and is_binary(denied_by) and is_binary(reason) do
-    GenServer.call(__MODULE__, {:resolve, approval_id, :denied, denied_by, reason})
+  def deny(approval_id, denied_by, reason) when is_binary(approval_id) and is_binary(denied_by) and is_binary(reason) do
+    GenServer.call(__MODULE__, {:resolve, approval_id, :denied, denied_by, reason}, 15_000)
   end
 
   @doc """
@@ -69,7 +68,7 @@ defmodule PrismaticBrowserOrchestrator.ApprovalGate do
   """
   @spec list_pending() :: [ApprovalRequest.t()]
   def list_pending do
-    GenServer.call(__MODULE__, :list_pending)
+    GenServer.call(__MODULE__, :list_pending, 15_000)
   end
 
   # Server implementation

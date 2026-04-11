@@ -102,26 +102,26 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   @doc "Get execution trail for a specific execution_id"
   @spec get_execution_trail(String.t()) :: {:ok, [CommandExecutionRecord.t()]} | {:error, term()}
   def get_execution_trail(execution_id) do
-    GenServer.call(__MODULE__, {:get_execution_trail, execution_id})
+    GenServer.call(__MODULE__, {:get_execution_trail, execution_id}, 15_000)
   end
 
   @doc "Get active executions (started but not completed/errored)"
   @spec get_active_executions() :: {:ok, [CommandExecutionRecord.t()]} | {:error, term()}
   def get_active_executions do
-    GenServer.call(__MODULE__, :get_active_executions)
+    GenServer.call(__MODULE__, :get_active_executions, 15_000)
   end
 
   @doc "Get execution statistics for dashboard"
   @spec get_execution_stats(keyword()) :: {:ok, map()} | {:error, term()}
   def get_execution_stats(opts \\ []) do
     time_range = Keyword.get(opts, :time_range, :last_24_hours)
-    GenServer.call(__MODULE__, {:get_execution_stats, time_range})
+    GenServer.call(__MODULE__, {:get_execution_stats, time_range}, 15_000)
   end
 
   @doc "Verify audit trail integrity for an execution"
   @spec verify_integrity(String.t()) :: {:ok, :valid} | {:error, :invalid | term()}
   def verify_integrity(execution_id) do
-    GenServer.call(__MODULE__, {:verify_integrity, execution_id})
+    GenServer.call(__MODULE__, {:verify_integrity, execution_id}, 15_000)
   end
 
   # GenServer Implementation
