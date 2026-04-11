@@ -96,7 +96,10 @@ defmodule Credo.Check.Regression.SuggestUnusedVariablePrefix do
        when is_list(params) and is_atom(name) do
     suggest_params = Params.get(config, :suggest_in_params, @default_params)
 
-    if suggest_params do
+    # Skip bare function heads (default arg declarations) which have no body
+    has_body = body != nil and body != []
+
+    if suggest_params and has_body do
       param_vars = extract_variables_from_params(params)
       used_vars = extract_used_variables_from_body(body)
       unused_vars = find_unused_variables(param_vars, used_vars)
@@ -147,10 +150,14 @@ defmodule Credo.Check.Regression.SuggestUnusedVariablePrefix do
     params
     |> Enum.flat_map(&extract_vars_from_pattern/1)
     |> Enum.filter(fn var_name ->
-      # Special case - conn is usually used
+      # Special cases - these are conventionally "used" even when not referenced
+      # in the function body:
+      # - conn: usually used implicitly by the framework
+      # - assigns: implicitly used by ~H sigil in LiveView/HEEx components
+      # - socket: implicitly used by LiveView event handlers
       is_binary(var_name) and
         not String.starts_with?(var_name, "_") and
-        var_name != "conn"
+        var_name not in ["conn", "assigns", "socket"]
     end)
   end
 
@@ -170,16 +177,29 @@ defmodule Credo.Check.Regression.SuggestUnusedVariablePrefix do
 
   defp extract_vars_from_pattern(_pattern), do: []
 
-  defp extract_used_variables_from_body(_body) do
-    # Simplified extraction - in practice, this would need to walk the entire AST
-    # For now, just return empty list to show concept
-    []
+  defp extract_used_variables_from_body(body) do
+    body
+    |> collect_variable_references()
+    |> MapSet.new()
   end
 
-  defp find_unused_variables(param_vars, _used_vars) do
-    # Simplified - for proof of concept, suggest all params could be prefixed
-    # In reality, would subtract used_vars from param_vars
-    param_vars
+  defp collect_variable_references(ast) do
+    {_ast, vars} =
+      Macro.prewalk(ast, [], fn
+        {var_name, _meta, nil} = node, acc when is_atom(var_name) ->
+          {node, [Atom.to_string(var_name) | acc]}
+
+        node, acc ->
+          {node, acc}
+      end)
+
+    vars
+  end
+
+  defp find_unused_variables(param_vars, used_vars) do
+    Enum.reject(param_vars, fn var_name ->
+      MapSet.member?(used_vars, var_name)
+    end)
   end
 
   defp analyze_case_clauses(_clauses, _issue_meta) do
