@@ -20,34 +20,54 @@ defmodule PrismaticWeb.DD.DashboardLive do
   @impl true
   # PrismaticDd is started via supervision tree - no need for ensure_all_started
   def mount(_params, _session, socket) do
+    # Assign safe defaults immediately for fast initial render,
+    # then load real data asynchronously to avoid blocking mount (was 7s)
     socket =
       socket
       |> assign(:page_title, "Due Diligence")
-      |> load_stats()
+      |> assign(:cases, [])
+      |> assign(:entities, [])
+      |> assign(:stats, %{
+        total_cases: 0,
+        active_cases: 0,
+        total_entities: 0,
+        persons: 0,
+        companies: 0,
+        total_relationships: 0
+      })
+      |> assign(:entity_type_counts, %{})
+      |> assign(:risk_counts, %{})
+      |> assign(:status_counts, %{})
+      |> assign(:rel_counts, %{})
+      |> assign(:recent_activity, [])
+
+    # Defer heavy DB queries to after mount
+    if connected?(socket), do: send(self(), :load_stats)
 
     {:ok, socket}
-  rescue
-    e in [RuntimeError, ArgumentError, ErlangError, KeyError, FunctionClauseError] ->
-      Logger.warning("#{__MODULE__} mount failed: #{inspect(e)}")
+  end
 
-      {:ok,
-       socket
-       |> assign(:page_title, "Due Diligence")
-       |> assign(:cases, [])
-       |> assign(:entities, [])
-       |> assign(:stats, %{
-         total_cases: 0,
-         active_cases: 0,
-         total_entities: 0,
-         persons: 0,
-         companies: 0,
-         total_relationships: 0
-       })
-       |> assign(:entity_type_counts, %{})
-       |> assign(:risk_counts, %{})
-       |> assign(:status_counts, %{})
-       |> assign(:rel_counts, %{})
-       |> assign(:recent_activity, [])}
+  @impl true
+  def handle_info(:load_stats, socket) do
+    socket =
+      try do
+        load_stats(socket)
+      rescue
+        e in [
+          RuntimeError,
+          ArgumentError,
+          ErlangError,
+          KeyError,
+          FunctionClauseError,
+          Ecto.QueryError,
+          DBConnection.ConnectionError,
+          Postgrex.Error
+        ] ->
+          Logger.warning("#{__MODULE__} load_stats failed: #{inspect(e)}")
+          socket
+      end
+
+    {:noreply, socket}
   end
 
   defp load_stats(socket) do
