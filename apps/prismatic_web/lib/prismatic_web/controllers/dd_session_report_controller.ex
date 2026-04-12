@@ -97,24 +97,19 @@ defmodule PrismaticWeb.DdSessionReportController do
         "### #{String.capitalize(category || "general")}\n\n#{items}"
       end)
 
-    # Sources used
-    sources_used = investigation.sources_queried || []
+    # Sources used - sources_queried is an integer count, not a list
+    sources_count = investigation.sources_queried || 0
     successful = investigation.successful_sources || []
     failed = investigation.failed_sources || []
+    all_sources = Enum.uniq(successful ++ failed)
 
     sources_table =
-      if sources_used == [] do
-        "_No source details available._"
+      if all_sources == [] do
+        "_#{sources_count} sources queried (details not available)._"
       else
         rows =
-          Enum.map_join(sources_used, "\n", fn src ->
-            status =
-              cond do
-                src in successful -> "OK"
-                src in failed -> "FAILED"
-                true -> "UNKNOWN"
-              end
-
+          Enum.map_join(all_sources, "\n", fn src ->
+            status = if src in failed, do: "FAILED", else: "OK"
             "| #{src} | #{status} |"
           end)
 

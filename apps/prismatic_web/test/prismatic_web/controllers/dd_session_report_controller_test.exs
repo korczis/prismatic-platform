@@ -32,10 +32,61 @@ defmodule PrismaticWeb.DdSessionReportControllerTest do
 
   describe "report format support" do
     test "supports markdown, json, and html format params" do
-      # Verify the controller handles all three format types
-      # by checking the export/2 function pattern matches
       assert {:module, PrismaticWeb.DdSessionReportController} =
                Code.ensure_loaded(PrismaticWeb.DdSessionReportController)
+    end
+  end
+
+  describe "regression: sources_queried integer field" do
+    test "report handles sources_queried as integer, not list" do
+      # Regression test for bug where sources_queried (integer) was
+      # treated as a list, causing Enumerable not implemented for Integer
+      id = Ecto.UUID.generate()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      {:ok, inv} =
+        Prismatic.Repo.insert(
+          PrismaticDd.Schemas.InvestigationRecord.changeset(
+            %PrismaticDd.Schemas.InvestigationRecord{},
+            %{
+              id: id,
+              target_type: "company",
+              target_query: "99999999",
+              target_display_name: "Test GmbH",
+              status: "completed",
+              sources_queried: 3,
+              successful_sources: ["ARES", "Justice"],
+              failed_sources: ["ISIR"],
+              total_findings: 1,
+              duration_ms: 1000,
+              started_at: now,
+              completed_at: now,
+              metadata: %{}
+            }
+          )
+        )
+
+      Prismatic.Repo.insert!(%PrismaticDd.Schemas.FindingRecord{
+        id: Ecto.UUID.generate(),
+        investigation_id: inv.id,
+        title: "Test finding",
+        snippet: "Test snippet",
+        category: "test",
+        risk_level: "low",
+        confidence: 0.5,
+        source_ref: "test"
+      })
+
+      conn =
+        build_conn()
+        |> get("/hub/dd/sessions/#{id}/report?format=markdown")
+
+      assert conn.status == 200
+      body = conn.resp_body
+      assert body =~ "Test GmbH"
+      assert body =~ "Test finding"
+      assert body =~ "ARES"
+      assert body =~ "ISIR"
     end
   end
 
