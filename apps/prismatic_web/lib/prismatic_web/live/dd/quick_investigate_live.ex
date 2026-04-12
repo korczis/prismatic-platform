@@ -68,7 +68,28 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   end
 
   @impl true
-  def handle_params(_params, _uri, socket) do
+  def handle_params(params, _uri, socket) do
+    socket =
+      case params do
+        %{"query" => query} when query != "" ->
+          forced_type =
+            case params["type"] do
+              t when t in ["company", "person", "domain", "email", "ip"] ->
+                String.to_existing_atom(t)
+
+              _ ->
+                nil
+            end
+
+          socket
+          |> assign(:input, query)
+          |> assign(:forced_type, forced_type)
+          |> resolve_input(query)
+
+        _ ->
+          socket
+      end
+
     {:noreply, socket}
   end
 

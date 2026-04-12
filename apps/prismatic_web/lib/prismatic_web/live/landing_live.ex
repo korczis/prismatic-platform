@@ -199,6 +199,26 @@ defmodule PrismaticWeb.LandingLive do
             </svg>
             Start Investigation
           </.link>
+
+          <.link
+            navigate={~p"/hub/dd/investigate"}
+            class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 rounded-2xl shadow-2xl border border-white/20 backdrop-blur-md transform hover:scale-105 transition-all duration-300"
+          >
+            <svg
+              class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            Due Diligence
+          </.link>
         </div>
         
     <!-- Quick Stats -->
