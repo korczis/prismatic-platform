@@ -472,14 +472,14 @@ defmodule Prismatic.Umbrella.MixProject do
       # Fast checks only - tests are deferred to check.ci
       # This is THE canonical pre-commit command. All other precommit aliases wrap this.
       # Usage: mix check.precommit
-      # Note: Using `credo --mute-exit-status` to report issues without blocking
-      # For strict checks, use mix check.strict
-      # ARCHER SUPREME: Coverage enforcement added to pre-commit
+      # Note: truth.validate runs LAST because it regenerates quality-dna JSON files.
+      # Running it before check.doctrines causes false-positive format failures on
+      # the regenerated JSON during subsequent commit attempts.
       "check.precommit": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
-        "truth.validate",
-        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme"
+        "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
+        "truth.validate"
       ],
 
       # Full CI-equivalent local check (~5-10min)
