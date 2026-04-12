@@ -171,18 +171,25 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   Spustit Pilot - 89,000 Kc
                 </button>
 
-                <button
-                  phx-click="open_contact_modal"
-                  class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-slate-500 rounded-lg hover:bg-slate-800 focus:ring-4 focus:ring-slate-500/50 transition-all duration-200"
+                <.link
+                  navigate={~p"/hub/dd/investigate"}
+                  class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-emerald-500/50 rounded-lg hover:bg-emerald-900/50 focus:ring-4 focus:ring-emerald-500/50 transition-all duration-200"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
                       stroke-linejoin="round"
                       stroke-width="2"
-                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                     />
                   </svg>
+                  Vyzkouset Zdarma
+                </.link>
+
+                <button
+                  phx-click="open_contact_modal"
+                  class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-slate-400 hover:text-white transition-all duration-200"
+                >
                   Sjednat Demo
                 </button>
               </div>
@@ -713,15 +720,21 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             Kompletni korporatni DD za 24 hodin misto tydne. Kontaktujte nas pro pilotni program.
           </p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <.link
+              navigate={~p"/hub/dd/investigate"}
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-emerald-700 bg-white rounded-lg hover:bg-emerald-50 transition-colors shadow-lg"
+            >
+              Vyzkouset Investigaci Zdarma
+            </.link>
             <button
               phx-click="start_pilot_checkout"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-emerald-600 bg-white/[0.03] rounded-lg hover:bg-emerald-50 transition-colors"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-white/50 rounded-lg hover:bg-white/10 transition-colors"
             >
-              Spustit M&A Pilot - 89,000 Kc
+              Spustit Pilot - 89,000 Kc
             </button>
             <button
               phx-click="open_contact_modal"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-white/50 rounded-lg hover:bg-white/10 transition-colors"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white/70 hover:text-white transition-colors"
             >
               Mam dotaz
             </button>
