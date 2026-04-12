@@ -139,6 +139,9 @@ defmodule PrismaticApi.Router do
         PrismaticApi.Controllers.DecisionController,
         :reconcile
 
+    # DD Quick Investigate - One-shot API: target → OSINT → findings
+    post "/dd/quick-investigate", PrismaticApi.Controllers.DdController, :quick_investigate
+
     # DD Cases CRUD
     get "/dd/cases", PrismaticApi.Controllers.DdController, :list_cases
     post "/dd/cases", PrismaticApi.Controllers.DdController, :create_case

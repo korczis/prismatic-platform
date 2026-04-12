@@ -90,6 +90,65 @@ defmodule PrismaticWeb.DdSessionReportControllerTest do
     end
   end
 
+  describe "PDF export" do
+    test "pdf format returns PDF or falls back to HTML when ChromicPDF available" do
+      id = Ecto.UUID.generate()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      {:ok, _inv} =
+        Prismatic.Repo.insert(
+          PrismaticDd.Schemas.InvestigationRecord.changeset(
+            %PrismaticDd.Schemas.InvestigationRecord{},
+            %{
+              id: id,
+              target_type: "company",
+              target_query: "12345678",
+              target_display_name: "PDF Test Corp",
+              status: "completed",
+              sources_queried: 2,
+              successful_sources: ["ARES"],
+              failed_sources: ["ISIR"],
+              total_findings: 1,
+              duration_ms: 500,
+              started_at: now,
+              completed_at: now,
+              metadata: %{}
+            }
+          )
+        )
+
+      Prismatic.Repo.insert!(%PrismaticDd.Schemas.FindingRecord{
+        id: Ecto.UUID.generate(),
+        investigation_id: id,
+        title: "PDF test finding",
+        snippet: "Critical risk detected",
+        category: "financial",
+        risk_level: "high",
+        confidence: 0.8,
+        source_ref: "ARES"
+      })
+
+      conn =
+        build_conn()
+        |> get("/hub/dd/sessions/#{id}/report?format=pdf")
+
+      # Should return 200 with either PDF or HTML fallback
+      assert conn.status == 200
+
+      content_type = get_resp_header(conn, "content-type") |> List.first()
+      # ChromicPDF may not be running in test env, so we accept HTML fallback
+      assert content_type =~ "application/pdf" or content_type =~ "text/html"
+
+      if content_type =~ "application/pdf" do
+        # PDF starts with %PDF-
+        assert <<"%PDF-", _rest::binary>> = conn.resp_body
+      else
+        # HTML fallback contains the report content
+        assert conn.resp_body =~ "PDF Test Corp"
+      end
+    end
+  end
+
   describe "route registration" do
     test "DD session report route is registered" do
       # Verify the route exists in the router

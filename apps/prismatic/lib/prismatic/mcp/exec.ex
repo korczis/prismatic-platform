@@ -2,6 +2,12 @@ defmodule Prismatic.MCP.Exec do
   @moduledoc """
   MCP tool execution dispatcher.
 
+  @deprecated "Use Prismatic.MCP.Executor instead. This module is retained only for
+  internal callers in apps/prismatic (connection_pool, iex_helpers, mix tasks) that
+  have not yet been migrated. All web-facing and Claude-facing execution now goes
+  through Prismatic.MCP.Executor which provides unified validation, authorization,
+  timeout, telemetry, and structured result envelopes."
+
   Routes tool execution requests to appropriate handlers based on tool name.
   Provides the main execution interface used by the MCP controller.
 

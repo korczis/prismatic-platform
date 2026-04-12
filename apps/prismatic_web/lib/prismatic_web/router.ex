@@ -486,9 +486,11 @@ defmodule PrismaticWeb.Router do
     live "/monitoring", MonitoringLive, :index
   end
 
+  # Redirect /hub root to the product entry point (DD Quick Investigate)
   # Redirect /hub/labs to /labs (Labs is in the public scope, not /hub)
   scope "/hub", PrismaticWeb do
     pipe_through :browser
+    get "/", API.RedirectController, :hub_root
     get "/labs", API.RedirectController, :labs
   end
 
@@ -1832,15 +1834,10 @@ defmodule PrismaticWeb.Router do
       get "/health", FlowbiteController, :health
     end
 
-    # MCP (Model Context Protocol) API - Claude Code introspection and control
+    # MCP (Model Context Protocol) API - subsystem health endpoints only
+    # Core MCP API (describe/state/tools/exec/events) is served by MCPProtocolController
+    # at /mcp/* and /api/mcp/* scopes below. Old McpController routes removed.
     scope "/mcp" do
-      get "/describe", McpController, :describe
-      get "/state", McpController, :state
-      get "/tools", McpController, :list_tools
-      post "/exec", McpController, :exec
-      get "/events", McpController, :events
-
-      # MCP subsystem health endpoints
       get "/agents/health", MCPAgentController, :health
       get "/storage/health", ApiController, :health
       get "/analytics/health", ApiController, :health
@@ -1881,6 +1878,7 @@ defmodule PrismaticWeb.Router do
     get "/describe", MCPProtocolController, :describe
     get "/state", MCPProtocolController, :state
     get "/tools", MCPProtocolController, :tools
+    get "/tools/:name", MCPProtocolController, :tool_detail
     post "/exec", MCPProtocolController, :exec
     get "/events", MCPProtocolController, :events
     get "/stream", MCPProtocolController, :stream
@@ -2303,6 +2301,7 @@ defmodule PrismaticWeb.Router do
       get "/describe", MCPProtocolController, :describe
       get "/state", MCPProtocolController, :state
       get "/tools", MCPProtocolController, :tools
+      get "/tools/:name", MCPProtocolController, :tool_detail
       post "/exec", MCPProtocolController, :exec
       get "/events", MCPProtocolController, :events
       post "/jsonrpc", MCPProtocolController, :jsonrpc
@@ -2340,6 +2339,7 @@ defmodule PrismaticWeb.Router do
       get "/describe", MCPProtocolController, :describe
       get "/state", MCPProtocolController, :state
       get "/tools", MCPProtocolController, :tools
+      get "/tools/:name", MCPProtocolController, :tool_detail
       post "/exec", MCPProtocolController, :exec
       get "/events", MCPProtocolController, :events
       post "/jsonrpc", MCPProtocolController, :jsonrpc

@@ -61,8 +61,8 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:add_entity_input, "")
       |> assign(:report_ready, false)
 
-    # Load past investigations
-    socket = load_past_investigations(socket)
+    # Defer past investigations loading to after mount (avoids 3.7s blocking DB query)
+    if connected?(socket), do: send(self(), :load_past_investigations)
 
     {:ok, socket}
   end
@@ -426,6 +426,10 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   end
 
   @impl true
+  def handle_info(:load_past_investigations, socket) do
+    {:noreply, load_past_investigations(socket)}
+  end
+
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   # -- Decision Bridge Integration --
@@ -831,6 +835,13 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                         />
                       </svg>
                       Download HTML Report
+                    </button>
+                    <button
+                      phx-click="download_report"
+                      phx-value-format="pdf"
+                      class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
+                    >
+                      PDF
                     </button>
                     <button
                       phx-click="download_report"

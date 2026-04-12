@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   alias Prismatic.LlmPvm.Compiler
   alias Prismatic.LlmPvm.Examples
   alias Prismatic.LlmPvm.MacroRegistry
-  alias Prismatic.MCP.Exec
+  alias Prismatic.MCP.Executor
 
   require Logger
 
@@ -274,8 +274,8 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
     if String.length(partial) >= 2 do
       task =
         Task.async(fn ->
-          case Exec.execute("pvm.macro_suggestions", %{"partial" => partial}, []) do
-            {:ok, result} -> result.suggestions
+          case Executor.execute("pvm.macro_suggestions", %{"partial" => partial}, source: :http) do
+            {:ok, %{data: result}} -> Map.get(result, :suggestions, [])
             {:error, _} -> []
           end
         end)
@@ -486,27 +486,28 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
   # MCP Tool Execution Helper Functions
 
   defp execute_mcp_tool_async(tool_id, code) do
-    case Exec.execute(tool_id, %{"code" => code}, []) do
-      {:ok, result} -> {:ok, result}
-      {:error, error} -> {:error, error}
+    case Executor.execute(tool_id, %{"code" => code}, source: :http) do
+      {:ok, %{data: result}} -> {:ok, result}
+      {:error, %{errors: [%{message: msg} | _]}} -> {:error, %{type: "execution_failed", message: msg}}
+      {:error, _envelope} -> {:error, %{type: "execution_failed", message: "Unknown error"}}
     end
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError] ->
       Logger.error("MCP tool execution failed: #{inspect(e)}")
       {:error, %{type: "execution_failed", message: Exception.message(e)}}
   end
 
   defp estimate_tokens(socket, code) do
-    case Exec.execute("pvm.tokenize", %{"text" => code}, []) do
-      {:ok, result} ->
+    case Executor.execute("pvm.tokenize", %{"text" => code}, source: :http) do
+      {:ok, %{data: result}} ->
         assign(socket, :token_estimate, result)
 
-      {:error, _error} ->
+      {:error, _envelope} ->
         # Gracefully handle tokenization failure
         socket
     end
   rescue
-    _e ->
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
       # Graceful fallback - don't crash on tokenization failure
       socket
   end

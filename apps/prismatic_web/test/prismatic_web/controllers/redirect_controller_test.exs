@@ -5,6 +5,13 @@ defmodule PrismaticWeb.API.RedirectControllerTest do
   """
   use PrismaticWeb.ConnCase
 
+  describe "hub_root/2" do
+    test "redirects /hub to /hub/dd/investigate", %{conn: conn} do
+      conn = get(conn, "/hub")
+      assert redirected_to(conn, 302) == "/hub/dd/investigate"
+    end
+  end
+
   describe "labs/2" do
     test "redirects /hub/labs to /labs", %{conn: conn} do
       conn = get(conn, "/hub/labs")

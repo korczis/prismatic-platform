@@ -1,6 +1,17 @@
 defmodule PrismaticWeb.McpController do
   @moduledoc """
-  Model Context Protocol (MCP) API controller for Claude Code introspection and control.
+  DEPRECATED: Use MCPProtocolController instead.
+
+  This controller has been superseded by `PrismaticWeb.MCPProtocolController` which
+  delegates to `Prismatic.MCP.Executor` for unified tool execution. All routes
+  previously pointing to this controller have been removed from the router.
+
+  This file is retained only because test files still reference it. It should be
+  deleted once the test files are updated.
+
+  ---
+
+  Original: Model Context Protocol (MCP) API controller for Claude Code introspection and control.
 
   This controller implements the MCP specification allowing Claude Code to:
   - Introspect the running Prismatic instance (describe, state, tools)

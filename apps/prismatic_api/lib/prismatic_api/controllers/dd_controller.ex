@@ -1079,6 +1079,162 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp maybe_update_atom(struct, _key, _value, _valid), do: struct
 
+  @doc """
+  One-shot DD investigation: submit target, get findings.
+
+  POST /api/v1/dd/quick-investigate
+
+  Takes a target query (company name, ICO, person name, email, domain, IP)
+  and runs all available OSINT sources synchronously, returning the complete
+  investigation result with findings, risk assessment, and source attribution.
+
+  ## Parameters
+
+    * `query` (required) - Target to investigate (ICO, name, email, domain, IP)
+    * `type` (optional) - Force target type: company, person, domain, email, ip
+    * `create_case` (optional) - Create a DD case for this investigation (default: false)
+
+  ## Response
+
+  Returns investigation result with findings array, source status, and
+  a session_id that can be used to export reports via
+  GET /hub/dd/sessions/:session_id/report?format=html|json|markdown|pdf
+  """
+  @spec quick_investigate(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def quick_investigate(conn, params) do
+    start_time = System.monotonic_time(:microsecond)
+    query = params["query"]
+
+    if is_nil(query) or String.trim(query) == "" do
+      conn
+      |> put_status(:bad_request)
+      |> json(%{ok: false, error: "query is required", code: "VALIDATION_ERROR"})
+    else
+      do_quick_investigate(conn, String.trim(query), params, start_time)
+    end
+  end
+
+  defp do_quick_investigate(conn, query, params, start_time) do
+    forced_type =
+      case params["type"] do
+        t when t in ["company", "person", "domain", "email", "ip"] ->
+          String.to_existing_atom(t)
+
+        _ ->
+          nil
+      end
+
+    resolve_opts = if forced_type, do: [type: forced_type], else: []
+
+    with {:resolve, {:ok, target}} <-
+           {:resolve, PrismaticDd.TargetResolver.resolve(query, resolve_opts)},
+         entity_type <- PrismaticDd.TargetResolver.entity_type_for(target.type),
+         {:entity, {:ok, entity}} <-
+           {:entity,
+            PrismaticDd.create_entity(entity_type, target.display_name, %{
+              identifiers: Map.get(target, :identifiers, %{}),
+              metadata: %{"query" => query, "api_source" => true}
+            })},
+         sources <- PrismaticDd.Investigation.available_sources(entity_type),
+         {:investigate, {:ok, result}} <-
+           {:investigate, PrismaticDd.Investigation.run_for_entity(entity.id, sources, [])} do
+      duration = System.monotonic_time(:microsecond) - start_time
+      emit_telemetry(:quick_investigate, duration, :success)
+
+      # Build the session_id for report export link
+      session_id = Map.get(result, :investigation_id)
+
+      conn
+      |> put_status(:ok)
+      |> put_resp_header("cache-control", "no-cache")
+      |> json(%{
+        ok: true,
+        data: %{
+          investigation_id: session_id,
+          entity_id: entity.id,
+          entity_name: target.display_name,
+          target_type: to_string(target.type),
+          status: to_string(Map.get(result, :status, :completed)),
+          findings_count: length(Map.get(result, :findings, [])),
+          findings:
+            Enum.map(Map.get(result, :findings, []), fn f ->
+              %{
+                title: Map.get(f, :title),
+                category: Map.get(f, :category),
+                risk_level: Map.get(f, :risk_level),
+                confidence: Map.get(f, :confidence),
+                source_ref: Map.get(f, :source_ref),
+                snippet: Map.get(f, :snippet)
+              }
+            end),
+          sources_queried: length(sources),
+          successful_sources:
+            Enum.map(Map.get(result, :successful_sources, []), &to_string/1),
+          failed_sources:
+            Enum.map(Map.get(result, :failed_sources, []), fn
+              {mod, reason} -> %{source: to_string(mod), error: inspect(reason)}
+              mod -> %{source: to_string(mod), error: "unknown"}
+            end),
+          report_url:
+            if(session_id,
+              do: "/hub/dd/sessions/#{session_id}/report?format=html",
+              else: nil
+            )
+        },
+        metadata: %{
+          endpoint: "dd/quick-investigate",
+          response_time_ms: Float.round(duration / 1000, 2),
+          timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        }
+      })
+    else
+      {:resolve, {:error, reason}} ->
+        duration = System.monotonic_time(:microsecond) - start_time
+        emit_telemetry(:quick_investigate, duration, :error)
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{
+          ok: false,
+          error: "Failed to resolve target: #{format_error(reason)}",
+          code: "RESOLVE_ERROR"
+        })
+
+      {:entity, {:error, reason}} ->
+        duration = System.monotonic_time(:microsecond) - start_time
+        emit_telemetry(:quick_investigate, duration, :error)
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          ok: false,
+          error: "Failed to create entity: #{format_error(reason)}",
+          code: "ENTITY_ERROR"
+        })
+
+      {:investigate, {:error, reason}} ->
+        duration = System.monotonic_time(:microsecond) - start_time
+        emit_telemetry(:quick_investigate, duration, :error)
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          ok: false,
+          error: "Investigation failed: #{format_error(reason)}",
+          code: "INVESTIGATION_ERROR"
+        })
+    end
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError, DBConnection.ConnectionError] ->
+      duration = System.monotonic_time(:microsecond) - start_time
+      emit_telemetry(:quick_investigate, duration, :error)
+      Logger.warning("[DdController] quick_investigate error: #{inspect(e)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{ok: false, error: "Service error", code: "SERVICE_ERROR"})
+  end
+
   defp format_error(reason) when is_binary(reason), do: reason
   defp format_error(reason) when is_atom(reason), do: Atom.to_string(reason)
   defp format_error(reason), do: inspect(reason)

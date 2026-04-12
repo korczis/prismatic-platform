@@ -23,6 +23,7 @@ defmodule PrismaticApi.Controllers.DdControllerTest do
         :entities_graph_live,
         :pipeline_status,
         :search_entities,
+        :quick_investigate,
         :list_cases,
         :create_case,
         :show_case,
@@ -58,6 +59,7 @@ defmodule PrismaticApi.Controllers.DdControllerTest do
         :entities_graph_live,
         :pipeline_status,
         :search_entities,
+        :quick_investigate,
         :list_cases,
         :create_case,
         :show_case,
@@ -100,6 +102,31 @@ defmodule PrismaticApi.Controllers.DdControllerTest do
     test "provides entity search endpoint" do
       functions = DdController.__info__(:functions) |> Enum.map(&elem(&1, 0))
       assert :search_entities in functions
+    end
+  end
+
+  describe "quick_investigate" do
+    test "provides one-shot investigation endpoint" do
+      functions = DdController.__info__(:functions) |> Enum.map(&elem(&1, 0))
+      assert :quick_investigate in functions
+    end
+
+    test "quick_investigate has arity 2" do
+      functions = DdController.__info__(:functions)
+      assert {:quick_investigate, 2} in functions
+    end
+
+    test "route is registered in router" do
+      routes = PrismaticApi.Router.__routes__()
+
+      investigate_route =
+        Enum.find(routes, fn route ->
+          route.plug == PrismaticApi.Controllers.DdController and
+            route.plug_opts == :quick_investigate
+        end)
+
+      assert investigate_route, "POST /api/v1/dd/quick-investigate route not found"
+      assert investigate_route.verb == :post
     end
   end
 end

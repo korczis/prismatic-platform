@@ -32,7 +32,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
   """
 
   alias Phoenix.LiveView.Socket
-  alias Prismatic.MCP.Exec
+  alias Prismatic.MCP.Executor
 
   require Logger
 
@@ -395,28 +395,17 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
 
   ## Private Helpers
 
-  # Execute MCP tool synchronously
-  defp execute_sync(tool_name, params, options) do
-    timeout = Map.get(options, :timeout)
-
-    try do
-      # Use Task.await for timeout control
-      task =
-        Task.async(fn ->
-          Exec.execute(tool_name, params)
-        end)
-
-      Task.await(task, timeout)
-    rescue
-      e ->
-        {:error, "Tool execution error: #{Exception.message(e)}"}
-    catch
-      :exit, {:timeout, _} ->
-        {:error, "Tool execution timed out after #{timeout}ms"}
-
-      :exit, reason ->
-        {:error, "Tool execution failed: #{inspect(reason)}"}
+  # Execute MCP tool synchronously via canonical Executor pipeline
+  defp execute_sync(tool_name, params, _options) do
+    # The Executor handles timeout, validation, authorization, and audit internally
+    case Executor.execute(tool_name, params, source: :http) do
+      {:ok, %{data: result}} -> {:ok, result}
+      {:error, %{errors: [%{message: msg} | _]}} -> {:error, msg}
+      {:error, %{errors: []}} -> {:error, "Tool execution failed"}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, "Tool execution error: #{Exception.message(e)}"}
   end
 
   # Format user-friendly error messages

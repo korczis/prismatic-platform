@@ -513,4 +513,91 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
       }
     })
   end
+
+  defmodule MCPToolMetadata do
+    @moduledoc "Extended tool metadata from canonical Executor registry"
+
+    @spec schema() :: Schema.t()
+    OpenApiSpex.schema(%{
+      title: "MCP Tool Metadata",
+      description: """
+      Extended metadata for a tool from the canonical Executor registry.
+      Includes safety classification, authorization, and audit policy.
+      """,
+      type: :object,
+      properties: %{
+        name: %Schema{type: :string, example: "platform.describe"},
+        summary: %Schema{type: :string, example: "Return platform identity and capabilities"},
+        category: %Schema{
+          type: :string,
+          enum: ["platform", "runtime", "development", "session", "agent"],
+          example: "platform"
+        },
+        read_only: %Schema{type: :boolean, example: true, description: "Whether the tool mutates state"},
+        dangerous: %Schema{type: :boolean, example: false, description: "Whether the tool can cause data loss"},
+        timeout_ms: %Schema{type: :integer, example: 30_000},
+        auth_scope: %Schema{
+          type: :string,
+          enum: ["mcp:read", "mcp:exec", "mcp:admin"],
+          example: "mcp:read"
+        },
+        audit_class: %Schema{
+          type: :string,
+          enum: ["silent", "log", "persist"],
+          example: "log"
+        },
+        tags: %Schema{
+          type: :array,
+          items: %Schema{type: :string},
+          example: ["introspection", "identity"]
+        },
+        input_schema: %Schema{type: :object, description: "JSON Schema for input validation"},
+        output_schema: %Schema{type: :object, description: "JSON Schema for output shape"}
+      },
+      required: [:name, :summary, :category, :read_only, :auth_scope]
+    })
+  end
+
+  defmodule MCPExecutorEnvelope do
+    @moduledoc "Canonical execution result envelope from MCP Executor"
+
+    @spec schema() :: Schema.t()
+    OpenApiSpex.schema(%{
+      title: "MCP Executor Envelope",
+      description: """
+      Structured result envelope from the canonical MCP Executor.
+      Every tool execution returns this shape regardless of transport.
+      """,
+      type: :object,
+      properties: %{
+        success: %Schema{type: :boolean, description: "Whether execution succeeded"},
+        tool: %Schema{type: :string, description: "Tool that was executed"},
+        data: %Schema{type: :object, description: "Execution result data (null on failure)", nullable: true},
+        errors: %Schema{
+          type: :array,
+          items: %Schema{
+            type: :object,
+            properties: %{
+              code: %Schema{type: :string, example: "TIMEOUT"},
+              message: %Schema{type: :string, example: "Execution exceeded 30000ms"}
+            }
+          }
+        },
+        warnings: %Schema{
+          type: :array,
+          items: %Schema{
+            type: :object,
+            properties: %{
+              code: %Schema{type: :string},
+              message: %Schema{type: :string}
+            }
+          }
+        },
+        audit_id: %Schema{type: :string, example: "exec_1a2b3c4d5e6f7g8h"},
+        duration_ms: %Schema{type: :integer, example: 12},
+        timestamp: %Schema{type: :string, format: :"date-time"}
+      },
+      required: [:success, :tool, :audit_id, :duration_ms, :timestamp]
+    })
+  end
 end

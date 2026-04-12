@@ -8,7 +8,7 @@ defmodule PrismaticWeb.DdSessionReportController do
   Routes:
   - GET /hub/dd/sessions/:session_id/report?format=:format
 
-  Supported formats: markdown (default), json, html
+  Supported formats: markdown (default), json, html, pdf
   """
   use PrismaticWeb, :controller
 
@@ -41,6 +41,7 @@ defmodule PrismaticWeb.DdSessionReportController do
         case format do
           "json" -> export_json(conn, investigation, findings, markdown)
           "html" -> export_html(conn, subject, markdown)
+          "pdf" -> export_pdf(conn, subject, markdown)
           _ -> export_markdown(conn, subject, markdown)
         end
 
@@ -231,7 +232,16 @@ defmodule PrismaticWeb.DdSessionReportController do
     html_body = markdown_to_html(markdown)
     risk_bar = build_risk_bar(markdown)
 
-    html = """
+    html = build_full_html(subject, html_body, risk_bar)
+
+    conn
+    |> put_resp_content_type("text/html; charset=utf-8")
+    |> put_resp_header("content-disposition", "attachment; filename=\"#{filename(subject, "html")}\"")
+    |> send_resp(200, html)
+  end
+
+  defp build_full_html(subject, html_body, risk_bar) do
+    """
     <!DOCTYPE html>
     <html lang="en">
     <head>
@@ -334,11 +344,54 @@ defmodule PrismaticWeb.DdSessionReportController do
     </body>
     </html>
     """
+  end
 
-    conn
-    |> put_resp_content_type("text/html; charset=utf-8")
-    |> put_resp_header("content-disposition", "attachment; filename=\"#{filename(subject, "html")}\"")
-    |> send_resp(200, html)
+  defp export_pdf(conn, subject, markdown) do
+    html_body = markdown_to_html(markdown)
+    risk_bar = build_risk_bar(markdown)
+
+    html = build_full_html(subject, html_body, risk_bar)
+
+    case generate_pdf(html) do
+      {:ok, pdf_binary} ->
+        conn
+        |> put_resp_content_type("application/pdf")
+        |> put_resp_header(
+          "content-disposition",
+          "attachment; filename=\"#{filename(subject, "pdf")}\""
+        )
+        |> send_resp(200, pdf_binary)
+
+      {:error, reason} ->
+        Logger.warning("[DdSessionReport] PDF generation failed: #{inspect(reason)}, falling back to HTML")
+        export_html(conn, subject, markdown)
+    end
+  end
+
+  @spec generate_pdf(String.t()) :: {:ok, binary()} | {:error, term()}
+  defp generate_pdf(html) do
+    if Code.ensure_loaded?(ChromicPDF) and chromic_pdf_running?() do
+      ChromicPDF.print_to_pdf({:html, html},
+        print_to_pdf: %{
+          paperWidth: 8.27,
+          paperHeight: 11.69,
+          marginTop: 0.6,
+          marginBottom: 0.6,
+          marginLeft: 0.5,
+          marginRight: 0.5,
+          printBackground: true
+        }
+      )
+    else
+      {:error, :chromic_pdf_not_available}
+    end
+  end
+
+  defp chromic_pdf_running? do
+    case Process.whereis(ChromicPDF) do
+      nil -> false
+      pid when is_pid(pid) -> Process.alive?(pid)
+    end
   end
 
   # Extract risk level and counts from the report markdown to build a visual risk banner

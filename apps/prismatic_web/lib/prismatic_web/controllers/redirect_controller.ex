@@ -43,6 +43,17 @@ defmodule PrismaticWeb.API.RedirectController do
   end
 
   @doc """
+  Redirects /hub to the DD Quick Investigate page - the product entry point.
+
+  This is the main product surface: Czech Due Diligence investigation.
+  Users landing at /hub are directed to start an investigation immediately.
+  """
+  @spec hub_root(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def hub_root(conn, _params) do
+    redirect(conn, to: "/hub/dd/investigate")
+  end
+
+  @doc """
   Redirects /hub/dd to actual DD dashboard at /dd.
 
   Fixes broken navbar navigation where sidebar links point to /hub/dd

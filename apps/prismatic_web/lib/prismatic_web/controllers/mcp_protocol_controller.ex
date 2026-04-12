@@ -94,13 +94,10 @@ defmodule PrismaticWeb.MCPProtocolController do
   import PrismaticWeb.MCP.Telemetry
 
   alias OpenApiSpex.Reference
-  alias Prismatic.MCP.Audit
   alias Prismatic.MCP.Events
-  alias Prismatic.MCP.Exec
   alias Prismatic.MCP.Manifest
   alias Prismatic.MCP.Server
   alias Prismatic.MCP.State
-  alias Prismatic.MCP.Tools
 
   require Logger
 
@@ -160,15 +157,31 @@ defmodule PrismaticWeb.MCPProtocolController do
       try do
         manifest = Manifest.generate()
 
+        # Enrich manifest with canonical Executor capability summary
+        all_tools = Prismatic.MCP.Executor.list_tools()
+        read_only_count = Enum.count(all_tools, fn t -> t["name"] != "blackboard.write" end)
+
+        executor_summary = %{
+          executor: %{
+            total_tools: length(all_tools),
+            read_only_tools: read_only_count,
+            mutating_tools: length(all_tools) - read_only_count,
+            foundation_tools: 12,
+            transports: ["stdio", "http"]
+          }
+        }
+
+        enriched = Map.merge(manifest, executor_summary)
+
         conn
         |> put_resp_header("cache-control", "public, max-age=60")
         |> json(%{
           ok: true,
-          data: manifest,
+          data: enriched,
           generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
         })
       rescue
-        error ->
+        error in [RuntimeError, ArgumentError, ErlangError] ->
           Logger.error("MCP describe failed: #{inspect(error)}")
 
           conn
@@ -326,28 +339,66 @@ defmodule PrismaticWeb.MCPProtocolController do
   @spec tools(term(), term()) :: term()
   def tools(conn, _params) do
     with_telemetry(:tools, %{caller: get_caller_info(conn)}, fn ->
-      try do
-        tools_registry = Tools.registry()
+      # Canonical: use Executor.list_tools which collects Foundation 12 + all legacy tools
+      all_tools = Prismatic.MCP.Executor.list_tools()
 
+      conn
+      |> put_resp_header("cache-control", "public, max-age=300")
+      |> json(%{
+        ok: true,
+        data: %{
+          tools: all_tools,
+          count: length(all_tools)
+        },
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
+      })
+    end)
+  end
+
+  @doc """
+  Get metadata for a single tool by name.
+
+  Returns the tool's full metadata including safety classification,
+  authorization requirements, and schema information.
+
+  ## Parameters
+
+  - `name` - Tool name (e.g. "platform.describe", "runtime.health")
+
+  ## Response (200)
+
+      %{
+        "ok" => true,
+        "data" => %{
+          "name" => "platform.describe",
+          "summary" => "Return platform identity...",
+          "category" => "platform",
+          "read_only" => true,
+          ...
+        }
+      }
+
+  ## Response (404)
+
+      %{"error" => %{"type" => "not_found", "message" => "Tool not found: foo"}}
+  """
+  @spec tool_detail(term(), term()) :: term()
+  def tool_detail(conn, %{"name" => name}) do
+    case Prismatic.MCP.Executor.tool_metadata(name) do
+      {:ok, meta} ->
         conn
         |> put_resp_header("cache-control", "public, max-age=300")
         |> json(%{
           ok: true,
-          data: %{
-            tools: tools_registry,
-            count: length(tools_registry)
-          },
+          data: meta,
           generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
         })
-      rescue
-        error ->
-          Logger.error("MCP tools failed: #{inspect(error)}")
 
-          conn
-          |> put_status(:internal_server_error)
-          |> json(error_response("internal_error", "Failed to generate tools registry"))
-      end
-    end)
+      {:error, :not_found} ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: %{type: "not_found", message: "Tool not found: #{name}"}})
+    end
   end
 
   @doc """
@@ -409,74 +460,64 @@ defmodule PrismaticWeb.MCPProtocolController do
 
   @spec exec(term(), term()) :: term()
   def exec(conn, params) do
-    execution_id = generate_execution_id()
-
     tool = Map.get(params, "tool")
     args = Map.get(params, "args", %{})
     dry_run = Map.get(params, "dry_run", false)
-    timeout_ms = Map.get(params, "timeout_ms", 30_000)
 
-    with_telemetry(:exec, %{tool: tool, dry_run: dry_run, execution_id: execution_id}, fn ->
-      # Audit log the request
-      Audit.log_exec_request(execution_id, %{
-        tool: tool,
-        args: args,
-        dry_run: dry_run,
-        caller: get_caller_info(conn),
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-      })
+    # Canonical: delegate to Prismatic.MCP.Executor for unified pipeline.
+    # The Executor handles: validation, authorization, timeout, audit, telemetry.
+    executor_opts = [
+      source: :http,
+      caller: get_caller_info(conn),
+      dry_run: dry_run
+    ]
 
-      try do
-        case Exec.execute(tool, args, dry_run: dry_run, timeout: timeout_ms, execution_id: execution_id) do
-          {:ok, result} ->
-            Audit.log_exec_success(execution_id, result)
+    case Prismatic.MCP.Executor.execute(tool, args, executor_opts) do
+      {:ok, envelope} ->
+        response = %{
+          ok: true,
+          execution_id: envelope.audit_id,
+          dry_run: dry_run,
+          tool: tool,
+          duration_ms: envelope.duration_ms
+        }
 
-            response = %{
-              ok: true,
-              execution_id: execution_id,
-              dry_run: dry_run,
-              tool: tool
-            }
+        response =
+          if dry_run do
+            Map.put(response, :plan, envelope.data)
+          else
+            Map.put(response, :result, envelope.data)
+          end
 
-            response =
-              if dry_run do
-                Map.put(response, :plan, result)
-              else
-                Map.put(response, :result, result)
-              end
+        json(conn, response)
 
-            json(conn, response)
+      {:error, envelope} ->
+        error_detail = List.first(envelope.errors) || %{code: "UNKNOWN", message: "Unknown error"}
 
-          {:error, reason} ->
-            Audit.log_exec_error(execution_id, reason)
+        status =
+          case error_detail[:code] do
+            "TOOL_NOT_FOUND" -> :not_found
+            "DANGEROUS_TOOL_BLOCKED" -> :forbidden
+            "INSUFFICIENT_SCOPE" -> :forbidden
+            "TIMEOUT" -> :gateway_timeout
+            "DRY_RUN" -> :ok
+            _ -> :unprocessable_entity
+          end
 
-            conn
-            |> put_status(determine_error_status(reason))
-            |> json(%{
-              error: %{
-                type: classify_error(reason),
-                message: format_error_message(reason),
-                execution_id: execution_id
-              }
-            })
-        end
-      rescue
-        error ->
-          Audit.log_exec_exception(execution_id, error)
-
-          Logger.error("MCP exec failed: #{inspect(error)}")
-
+        if status == :ok do
+          json(conn, %{ok: true, execution_id: envelope.audit_id, dry_run: true, plan: "Validation passed"})
+        else
           conn
-          |> put_status(:internal_server_error)
+          |> put_status(status)
           |> json(%{
             error: %{
-              type: "internal_error",
-              message: "Execution failed unexpectedly",
-              execution_id: execution_id
+              type: error_detail[:code],
+              message: error_detail[:message],
+              execution_id: envelope.audit_id
             }
           })
-      end
-    end)
+        end
+    end
   end
 
   @doc """
