@@ -36,10 +36,13 @@ defmodule PrismaticWeb.DdSessionReportController do
         findings = investigation.findings || []
         subject = investigation.target_display_name || investigation.target_query || "Unknown"
 
-        markdown = build_report(investigation, findings)
+        # Run DecisionEngine scoring (graceful fallback to nil)
+        decision = compute_decision(investigation, findings)
+
+        markdown = build_report(investigation, findings, decision)
 
         case format do
-          "json" -> export_json(conn, investigation, findings, markdown)
+          "json" -> export_json(conn, investigation, findings, markdown, decision)
           "html" -> export_html(conn, subject, markdown)
           "pdf" -> export_pdf(conn, subject, markdown)
           _ -> export_markdown(conn, subject, markdown)
@@ -54,9 +57,41 @@ defmodule PrismaticWeb.DdSessionReportController do
       send_resp(conn, 500, "Database error loading investigation")
   end
 
+  # -- Decision Engine Integration --
+
+  defp compute_decision(investigation, findings) do
+    case_id = investigation.case_id
+    subject = investigation.target_display_name || investigation.target_query || "Unknown"
+
+    entity_type =
+      case investigation.target_type do
+        nil -> :unknown
+        t when is_atom(t) -> t
+        t when is_binary(t) -> String.to_existing_atom(t)
+      end
+
+    sources_used =
+      Enum.uniq((investigation.successful_sources || []) ++ (investigation.failed_sources || []))
+
+    if case_id && findings != [] do
+      case Prismatic.DecisionBridge.from_dd(case_id, findings,
+             subject_name: subject,
+             entity_type: entity_type,
+             sources_used: sources_used
+           ) do
+        {:ok, decision} -> decision
+        {:error, _} -> nil
+      end
+    end
+  rescue
+    e ->
+      Logger.warning("[DdSessionReport] Decision compute failed: #{inspect(e)}")
+      nil
+  end
+
   # -- Report Builder --
 
-  defp build_report(investigation, findings) do
+  defp build_report(investigation, findings, decision \\ nil) do
     date = Date.to_iso8601(Date.utc_today())
     subject = investigation.target_display_name || investigation.target_query || "Unknown"
     entity_type = (investigation.target_type || "unknown") |> to_string() |> String.capitalize()
@@ -180,7 +215,9 @@ defmodule PrismaticWeb.DdSessionReportController do
 
     ---
 
-    ## 6. Methodology & Limitations
+    #{build_decision_section(decision)}
+
+    ## 7. Methodology & Limitations
 
     **Investigation Window**: #{started} to #{completed}
     **Methodology**: Automated multi-source OSINT scan using #{investigation.sources_queried || 0} intelligence sources.
@@ -203,6 +240,48 @@ defmodule PrismaticWeb.DdSessionReportController do
     _Report generated: #{date} by Prismatic Platform_
     _Report ID: #{investigation.id}_
     _Classification: CONFIDENTIAL - For authorized use only_
+    """
+  end
+
+  defp build_decision_section(nil) do
+    """
+    ## 6. Decision Intelligence
+
+    _Decision scoring unavailable for this investigation. Ensure the investigation has a linked case ID with sufficient evidence._
+    """
+  end
+
+  defp build_decision_section(decision) do
+    status = Map.get(decision, :status, :unknown) |> to_string() |> String.capitalize()
+    confidence = Map.get(decision, :confidence, 0.0)
+    conf_pct = Float.round(confidence * 100, 1)
+
+    selected = Map.get(decision, :selected, %{})
+    hypothesis = Map.get(selected, :label, "N/A")
+
+    evidence_summary = Map.get(decision, :evidence_summary, %{})
+    evidence_count = Map.get(evidence_summary, :total_items, 0)
+
+    conf_tier =
+      cond do
+        conf_pct >= 90 -> "HIGH"
+        conf_pct >= 70 -> "MEDIUM"
+        conf_pct >= 50 -> "LOW"
+        true -> "INSUFFICIENT"
+      end
+
+    """
+    ## 6. Decision Intelligence
+
+    | Metric | Value |
+    |--------|-------|
+    | Status | **#{status}** |
+    | Selected Assessment | #{hypothesis} |
+    | Confidence | **#{conf_pct}%** (#{conf_tier}) |
+    | Evidence Items | #{evidence_count} |
+    | Pipeline | DD Investigation |
+
+    #{if conf_pct >= 70, do: "The decision engine has **#{conf_tier}** confidence in the assessment based on #{evidence_count} evidence items.", else: "Decision confidence is **#{conf_tier}** (#{conf_pct}%). Additional evidence sources recommended before final determination."}
     """
   end
 
@@ -302,7 +381,17 @@ defmodule PrismaticWeb.DdSessionReportController do
     |> send_resp(200, markdown)
   end
 
-  defp export_json(conn, investigation, findings, markdown) do
+  defp export_json(conn, investigation, findings, markdown, decision) do
+    decision_data =
+      if decision do
+        %{
+          status: Map.get(decision, :status),
+          confidence: Map.get(decision, :confidence),
+          selected_hypothesis: get_in(decision, [:selected, :label]),
+          evidence_items: get_in(decision, [:evidence_summary, :total_items])
+        }
+      end
+
     data = %{
       investigation: %{
         id: investigation.id,
@@ -316,6 +405,7 @@ defmodule PrismaticWeb.DdSessionReportController do
         started_at: investigation.started_at,
         completed_at: investigation.completed_at
       },
+      decision: decision_data,
       findings:
         Enum.map(findings, fn f ->
           %{

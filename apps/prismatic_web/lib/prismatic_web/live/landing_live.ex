@@ -1761,6 +1761,45 @@ defmodule PrismaticWeb.LandingLive do
           },
           %{icon: "📈", label: "Business Intelligence", path: "/analytics/bi", description: "BI dashboards"}
         ]
+      },
+      %{
+        title: "Due Diligence",
+        description:
+          "One-click corporate investigations with 157 OSINT sources, deterministic risk scoring, and exportable reports in HTML, PDF, Markdown, and JSON.",
+        bg_class: "bg-gradient-to-br from-red-50 to-pink-50 from-gray-900 to-red-900",
+        border_class: "border-white/5",
+        icon_bg: "bg-gradient-to-br from-red-600 to-pink-600",
+        icon_svg: get_icon("shield-check", "w-8 h-8 text-white"),
+        link_class: "text-red-300 hover:bg-red-100 hover:bg-red-800",
+        cta_class: "text-red-400 hover:text-red-800 hover:text-red-300",
+        cta_text: "Start Investigation",
+        main_path: "/corporate-dd",
+        links: [
+          %{
+            icon: "🔍",
+            label: "Quick Investigate",
+            path: "/hub/dd/investigate",
+            description: "One-click DD"
+          },
+          %{
+            icon: "🏢",
+            label: "Entity Research",
+            path: "/hub/dd/entities",
+            description: "Company profiles"
+          },
+          %{
+            icon: "🔗",
+            label: "Relationship Graph",
+            path: "/hub/dd/graph",
+            description: "Interactive explorer"
+          },
+          %{
+            icon: "📋",
+            label: "Case Management",
+            path: "/hub/dd/cases",
+            description: "Investigation cases"
+          }
+        ]
       }
     ]
   end

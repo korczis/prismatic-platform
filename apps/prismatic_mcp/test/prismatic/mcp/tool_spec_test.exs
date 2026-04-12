@@ -21,7 +21,9 @@ defmodule Prismatic.MCP.ToolSpecTest do
       assert ToolSpec.new("platform.describe", "x", fn _ -> {:ok, %{}} end).category == :platform
       assert ToolSpec.new("runtime.health", "x", fn _ -> {:ok, %{}} end).category == :runtime
       assert ToolSpec.new("session.get", "x", fn _ -> {:ok, %{}} end).category == :session
-      assert ToolSpec.new("development.compile", "x", fn _ -> {:ok, %{}} end).category == :development
+
+      assert ToolSpec.new("development.compile", "x", fn _ -> {:ok, %{}} end).category ==
+               :development
     end
 
     test "falls back to :platform for unknown category prefix" do

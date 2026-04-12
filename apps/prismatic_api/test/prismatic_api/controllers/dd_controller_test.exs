@@ -5,9 +5,10 @@ defmodule PrismaticApi.Controllers.DdControllerTest do
   Validates module structure, action definitions, and response envelope
   patterns for all DD endpoints:
   - entities_graph_live, pipeline_status, search_entities
+  - quick_investigate (one-shot DD API)
   - CRUD: list_cases, create_case, show_case, update_case, delete_case
   """
-  use ExUnit.Case, async: true
+  use PrismaticApi.ConnCase, async: false
 
   alias PrismaticApi.Controllers.DdController
 
@@ -127,6 +128,45 @@ defmodule PrismaticApi.Controllers.DdControllerTest do
 
       assert investigate_route, "POST /api/v1/dd/quick-investigate route not found"
       assert investigate_route.verb == :post
+    end
+
+    test "POST /api/v1/dd/quick-investigate requires authentication", %{conn: conn} do
+      # Without auth headers, the authenticated pipeline rejects the request
+      conn =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/dd/quick-investigate", %{"query" => "test"})
+
+      # Auth pipeline returns 401 or 403
+      assert conn.status in [401, 403]
+    end
+
+    test "POST /api/v1/dd/quick-investigate validates empty query" do
+      # Test the controller action directly (bypassing auth pipeline)
+      conn =
+        Phoenix.ConnTest.build_conn()
+        |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApi.Endpoint)
+        |> Map.put(:params, %{})
+
+      result = DdController.quick_investigate(conn, %{})
+
+      assert result.status == 400
+      body = Jason.decode!(result.resp_body)
+      assert body["ok"] == false
+      assert body["code"] == "VALIDATION_ERROR"
+    end
+
+    test "POST /api/v1/dd/quick-investigate validates empty string query" do
+      conn =
+        Phoenix.ConnTest.build_conn()
+        |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApi.Endpoint)
+        |> Map.put(:params, %{"query" => ""})
+
+      result = DdController.quick_investigate(conn, %{"query" => ""})
+
+      assert result.status == 400
+      body = Jason.decode!(result.resp_body)
+      assert body["ok"] == false
     end
   end
 end
