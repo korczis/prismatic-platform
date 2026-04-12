@@ -118,10 +118,10 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
 
   use GenServer
 
-  require Logger
-
-  alias PrismaticMycelialNx.Cache.{Hasher, Store}
   alias PrismaticMycelialNx.Cache.ComputationalCache.{Compressor, Invalidator, Stats}
+  alias PrismaticMycelialNx.Cache.{Hasher, Store}
+
+  require Logger
 
   @type cache_key :: binary() | term()
   @type cache_value :: term()
@@ -129,7 +129,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
   @type level :: :l1 | :l2 | :l3
   @type algorithm :: :sha256 | :blake2b | :xxhash
 
-  @default_ttl :timer.minutes(30)
+  @default_ttl to_timeout(minute: 30)
   @default_algorithm :sha256
   @compression_threshold 1024
 
@@ -224,7 +224,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
         ttl: :timer.minutes(5)
       )
   """
-  @spec memoize((() -> term()), keyword()) :: {:ok, term()} | {:error, term()}
+  @spec memoize((-> term()), keyword()) :: {:ok, term()} | {:error, term()}
   def memoize(fun, opts \\ []) when is_function(fun, 0) do
     cache = Keyword.get(opts, :cache, __MODULE__)
     key = Keyword.fetch!(opts, :key)
@@ -348,7 +348,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
     levels = Keyword.get(opts, :levels, [:l1, :l2])
     cache_key = compute_cache_key(key)
 
-    GenServer.call(cache, {:put, cache_key, value, ttl, levels, opts})
+    GenServer.call(cache, {:put, cache_key, value, ttl, levels, opts}, 15_000)
   end
 
   @doc """
@@ -374,7 +374,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
     levels = Keyword.get(opts, :levels, [:l1, :l2, :l3])
     cache_key = compute_cache_key(key)
 
-    GenServer.call(cache, {:delete, cache_key, levels})
+    GenServer.call(cache, {:delete, cache_key, levels}, 15_000)
   end
 
   @doc """
@@ -398,7 +398,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
   """
   @spec invalidate_dependency(GenServer.server(), term(), keyword()) :: {:ok, non_neg_integer()}
   def invalidate_dependency(cache \\ __MODULE__, dependency_id, opts \\ []) do
-    GenServer.call(cache, {:invalidate_dependency, dependency_id, opts})
+    GenServer.call(cache, {:invalidate_dependency, dependency_id, opts}, 15_000)
   end
 
   @doc """
@@ -425,7 +425,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
   @spec warm(GenServer.server(), [{cache_key(), cache_value()} | {cache_key(), cache_value(), keyword()}], keyword()) ::
           {:ok, non_neg_integer()}
   def warm(cache \\ __MODULE__, entries, opts \\ []) do
-    GenServer.call(cache, {:warm, entries, opts}, :timer.minutes(5))
+    GenServer.call(cache, {:warm, entries, opts}, to_timeout(minute: 5))
   end
 
   @doc """
@@ -439,7 +439,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
   """
   @spec stats(GenServer.server()) :: {:ok, map()}
   def stats(cache \\ __MODULE__) do
-    GenServer.call(cache, :stats)
+    GenServer.call(cache, :stats, 15_000)
   end
 
   @doc """
@@ -463,7 +463,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
   @spec clear(GenServer.server(), keyword()) :: :ok
   def clear(cache \\ __MODULE__, opts \\ []) do
     levels = Keyword.get(opts, :levels, [:l1, :l2, :l3])
-    GenServer.call(cache, {:clear, levels})
+    GenServer.call(cache, {:clear, levels}, 15_000)
   end
 
   # ============================================================================
@@ -477,7 +477,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
     # Initialize L1 cache (ETS)
     l1_opts = Keyword.get(opts, :l1, [])
     l1_name = :"#{name}_l1"
-    {:ok, l1_cache} = Store.start_link(Keyword.merge(l1_opts, name: l1_name))
+    {:ok, l1_cache} = Store.start_link(Keyword.put(l1_opts, :name, l1_name))
 
     # L2 and L3 are optional - use config or nil
     l2_cache = init_l2_cache(name, Keyword.get(opts, :l2, []))
@@ -508,9 +508,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
       stats: Stats.new()
     }
 
-    Logger.info(
-      "[ComputationalCache] Started #{name} with L1=ETS, L2=#{inspect(l2_cache)}, L3=#{inspect(l3_cache)}"
-    )
+    Logger.info("[ComputationalCache] Started #{name} with L1=ETS, L2=#{inspect(l2_cache)}, L3=#{inspect(l3_cache)}")
 
     {:ok, state}
   end
@@ -635,7 +633,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
   end
 
   defp get_from_levels(cache, key, levels) do
-    GenServer.call(cache, {:get, key, levels})
+    GenServer.call(cache, {:get, key, levels}, 15_000)
   end
 
   defp do_get(state, key, levels) do
@@ -782,13 +780,11 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
   end
 
   defp execute_and_cache(cache, fun, key, ttl, levels, opts) do
-    try do
-      result = fun.()
-      put(cache, key, result, Keyword.merge(opts, ttl: ttl, levels: levels))
-      {:ok, result}
-    rescue
-      e -> {:error, {:computation_failed, Exception.message(e)}}
-    end
+    result = fun.()
+    put(cache, key, result, Keyword.merge(opts, ttl: ttl, levels: levels))
+    {:ok, result}
+  rescue
+    e -> {:error, {:computation_failed, Exception.message(e)}}
   end
 
   defp update_stats(state, {:ok, _value}) do

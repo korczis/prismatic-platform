@@ -74,7 +74,7 @@ defmodule Prismatic.LLM.Agent.Behaviour do
     @impl true
     @spec send_message(term(), term(), term(), term()) :: term()
     def send_message(agent_pid, conversation_id, message, opts) do
-      GenServer.call(agent_pid, {:send_message, conversation_id, message, opts})
+      GenServer.call(agent_pid, {:send_message, conversation_id, message, opts}, 15_000)
     end
 
     # ... implement other callbacks

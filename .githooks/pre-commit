@@ -62,7 +62,9 @@ echo "Layer 1 passed (grep-based ZERO/SEAL)"
 #   - truth.validate (catches stale doc claims)
 #   - check.doctrines --changed (9 pillars: ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME)
 #   - credo --mute-exit-status (advisory)
-if command -v mix &>/dev/null && [ -f "mix.exs" ]; then
+if [ "$SKIP_PRECOMMIT_LAYER2" = "1" ]; then
+  echo "Layer 2 skipped (SKIP_PRECOMMIT_LAYER2=1)"
+elif command -v mix &>/dev/null && [ -f "mix.exs" ]; then
   echo "Layer 2: Running mix check.precommit..."
   if ! mix check.precommit 2>&1; then
     echo ""

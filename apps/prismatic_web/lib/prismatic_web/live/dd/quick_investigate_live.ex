@@ -59,6 +59,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:investigated_entities, [])
       |> assign(:show_add_entity, false)
       |> assign(:add_entity_input, "")
+      |> assign(:report_ready, false)
 
     # Load past investigations
     socket = load_past_investigations(socket)
@@ -325,6 +326,20 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
     end
   end
 
+  @impl true
+  def handle_event("download_report", %{"format" => format}, socket) do
+    session_id = socket.assigns.session_id
+
+    if is_nil(session_id) do
+      {:noreply, assign(socket, :error, "No investigation session available for report")}
+    else
+      {:noreply,
+       socket
+       |> put_flash(:info, "Downloading #{String.upcase(format)} report...")
+       |> redirect(to: ~p"/hub/dd/sessions/#{session_id}/report?format=#{format}")}
+    end
+  end
+
   # -- PubSub Handlers --
 
   @impl true
@@ -371,6 +386,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:session_status, :completed)
       |> assign(:running, false)
       |> assign(:dd_case_id, case_id)
+      |> assign(:report_ready, true)
       |> load_past_investigations()
       |> produce_quick_decision()
 
@@ -795,6 +811,41 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                       </svg>
                       View DD Case — Persisted Findings & Report
                     </.link>
+                  </div>
+                <% end %>
+                
+    <!-- Download Report -->
+                <%= if @report_ready && @session_id do %>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <button
+                      phx-click="download_report"
+                      phx-value-format="html"
+                      class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600/10 text-blue-400 border border-blue-500/20 hover:bg-blue-600/20 hover:border-blue-500/30 transition-all"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                        />
+                      </svg>
+                      Download HTML Report
+                    </button>
+                    <button
+                      phx-click="download_report"
+                      phx-value-format="markdown"
+                      class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
+                    >
+                      Markdown
+                    </button>
+                    <button
+                      phx-click="download_report"
+                      phx-value-format="json"
+                      class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-gray-700/50 text-gray-300 border border-gray-600/20 hover:bg-gray-700 transition-all"
+                    >
+                      JSON
+                    </button>
                   </div>
                 <% end %>
                 

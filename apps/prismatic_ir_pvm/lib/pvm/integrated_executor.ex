@@ -35,10 +35,10 @@ defmodule PVM.IntegratedExecutor do
 
   use GenServer
 
-  require Logger
-
+  alias PVM.{ProcessPool, Scheduler, StateManager}
   alias PVM.{Program, Runtime}
-  alias PVM.{StateManager, ProcessPool, Scheduler}
+
+  require Logger
 
   defmodule State do
     @moduledoc false
@@ -56,16 +56,16 @@ defmodule PVM.IntegratedExecutor do
     ]
 
     @type t :: %__MODULE__{
-      execution_id: String.t(),
-      genserver_executor: pid() | nil,
-      state_manager: pid(),
-      process_pool: pid() | nil,
-      process_pool_name: atom() | nil,
-      scheduler: pid() | nil,
-      config: map(),
-      stats: map(),
-      started_at: DateTime.t()
-    }
+            execution_id: String.t(),
+            genserver_executor: pid() | nil,
+            state_manager: pid(),
+            process_pool: pid() | nil,
+            process_pool_name: atom() | nil,
+            scheduler: pid() | nil,
+            config: map(),
+            stats: map(),
+            started_at: DateTime.t()
+          }
   end
 
   @default_config %{
@@ -107,11 +107,11 @@ defmodule PVM.IntegratedExecutor do
   """
   @spec get_stats(pid() | String.t()) :: map()
   def get_stats(executor) when is_pid(executor) do
-    GenServer.call(executor, :get_stats)
+    GenServer.call(executor, :get_stats, 15_000)
   end
 
   def get_stats(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :get_stats)
+    GenServer.call(via_tuple(execution_id), :get_stats, 15_000)
   end
 
   @doc """
@@ -119,11 +119,11 @@ defmodule PVM.IntegratedExecutor do
   """
   @spec get_performance_breakdown(pid() | String.t()) :: map()
   def get_performance_breakdown(executor) when is_pid(executor) do
-    GenServer.call(executor, :get_performance_breakdown)
+    GenServer.call(executor, :get_performance_breakdown, 15_000)
   end
 
   def get_performance_breakdown(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :get_performance_breakdown)
+    GenServer.call(via_tuple(execution_id), :get_performance_breakdown, 15_000)
   end
 
   @doc """
@@ -150,43 +150,50 @@ defmodule PVM.IntegratedExecutor do
     Logger.info("Starting IntegratedExecutor #{execution_id} with config: #{inspect(config)}")
 
     # Initialize state manager (runtime created per execution)
-    {:ok, state_manager} = StateManager.start_link(
-      execution_id: execution_id,
-      hot_cache_size: config.hot_cache_size
-    )
+    {:ok, state_manager} =
+      StateManager.start_link(
+        execution_id: execution_id,
+        hot_cache_size: config.hot_cache_size
+      )
 
     # Initialize process pool if enabled
-    {process_pool, process_pool_name} = if config.enable_process_pool do
-      pool_name = :"IntegratedExecutor.ProcessPool.#{execution_id}"
-      {:ok, pool} = ProcessPool.start_link([
-        name: pool_name,
-        pool_size: config.pool_size,
-        max_overflow: config.max_overflow
-      ])
-      {pool, pool_name}
-    else
-      {nil, nil}
-    end
+    {process_pool, process_pool_name} =
+      if config.enable_process_pool do
+        pool_name = :"IntegratedExecutor.ProcessPool.#{execution_id}"
+
+        {:ok, pool} =
+          ProcessPool.start_link(
+            name: pool_name,
+            pool_size: config.pool_size,
+            max_overflow: config.max_overflow
+          )
+
+        {pool, pool_name}
+      else
+        {nil, nil}
+      end
 
     # Initialize scheduler if enabled
-    scheduler = if config.enable_scheduler do
-      {:ok, sched} = Scheduler.start_link([
-        name: :"IntegratedExecutor.Scheduler.#{execution_id}",
-        config: %{
-          strategy: config.scheduler_strategy,
-          quantum_ms: config.quantum_ms,
-          work_stealing_enabled: true,
-          fair_scheduling_enabled: true
-        }
-      ])
-      sched
-    else
-      nil
-    end
+    scheduler =
+      if config.enable_scheduler do
+        {:ok, sched} =
+          Scheduler.start_link(
+            name: :"IntegratedExecutor.Scheduler.#{execution_id}",
+            config: %{
+              strategy: config.scheduler_strategy,
+              quantum_ms: config.quantum_ms,
+              work_stealing_enabled: true,
+              fair_scheduling_enabled: true
+            }
+          )
+
+        sched
+      end
 
     state = %State{
       execution_id: execution_id,
-      genserver_executor: nil,  # Created on-demand
+      # Created on-demand
+      genserver_executor: nil,
       state_manager: state_manager,
       process_pool: process_pool,
       process_pool_name: process_pool_name,
@@ -286,7 +293,9 @@ defmodule PVM.IntegratedExecutor do
     # Guard against nil or empty instructions
     instructions = program.instructions || []
 
-    Logger.debug("execute_with_full_integration: program.instructions = #{inspect(program.instructions)}, length = #{length(instructions)}")
+    Logger.debug(
+      "execute_with_full_integration: program.instructions = #{inspect(program.instructions)}, length = #{length(instructions)}"
+    )
 
     if Enum.empty?(instructions) do
       Logger.warning("Program #{program.id} has no instructions")
@@ -299,14 +308,14 @@ defmodule PVM.IntegratedExecutor do
   end
 
   defp execute_full_with_instructions(state, program, instructions) do
-    try do
-      # Create runtime for this program execution
-      runtime = Runtime.new(program) |> Runtime.start()
+    # Create runtime for this program execution
+    runtime = Runtime.new(program) |> Runtime.start()
 
-      Logger.debug("execute_full_with_instructions: instructions count = #{length(instructions)}")
+    Logger.debug("execute_full_with_instructions: instructions count = #{length(instructions)}")
 
     # Register workers with scheduler
     worker_count = state.config.pool_size
+
     Enum.each(1..worker_count, fn i ->
       Scheduler.register_worker(state.scheduler, :"worker_#{i}")
     end)
@@ -325,34 +334,34 @@ defmodule PVM.IntegratedExecutor do
     Logger.debug("All instructions scheduled")
 
     # Execute instructions sequentially, threading runtime state through each execution
-    result = Enum.reduce_while(1..length(instructions), {:ok, runtime}, fn _i, {:ok, current_runtime} ->
-      # Get next instruction from scheduler
-      worker_id = select_available_worker(state)
-      {:ok, instruction} = Scheduler.next(state.scheduler, worker_id)
+    result =
+      Enum.reduce_while(1..length(instructions), {:ok, runtime}, fn _i, {:ok, current_runtime} ->
+        # Get next instruction from scheduler
+        worker_id = select_available_worker(state)
+        {:ok, instruction} = Scheduler.next(state.scheduler, worker_id)
 
-      # Execute with process pool, using current runtime state
-      case ProcessPool.execute(state.process_pool_name, current_runtime, instruction) do
-        {:ok, updated_runtime} ->
-          # Mark complete in scheduler
-          Scheduler.complete(state.scheduler, worker_id, instruction)
-          # Continue with updated runtime
-          {:cont, {:ok, updated_runtime}}
+        # Execute with process pool, using current runtime state
+        case ProcessPool.execute(state.process_pool_name, current_runtime, instruction) do
+          {:ok, updated_runtime} ->
+            # Mark complete in scheduler
+            Scheduler.complete(state.scheduler, worker_id, instruction)
+            # Continue with updated runtime
+            {:cont, {:ok, updated_runtime}}
 
-        {:error, reason} ->
-          # Mark complete but halt execution
-          Scheduler.complete(state.scheduler, worker_id, instruction)
-          {:halt, {:error, reason}}
-      end
-    end)
+          {:error, reason} ->
+            # Mark complete but halt execution
+            Scheduler.complete(state.scheduler, worker_id, instruction)
+            {:halt, {:error, reason}}
+        end
+      end)
 
     # Return final result
     result
-    rescue
-      error ->
-        Logger.error("Exception in execute_full_with_instructions: #{inspect(error)}")
-        Logger.error("Stacktrace: #{inspect(__STACKTRACE__)}")
-        {:error, error}
-    end
+  rescue
+    error ->
+      Logger.error("Exception in execute_full_with_instructions: #{inspect(error)}")
+      Logger.error("Stacktrace: #{inspect(__STACKTRACE__)}")
+      {:error, error}
   end
 
   defp execute_with_pool_and_state(state, program) do
@@ -419,12 +428,13 @@ defmodule PVM.IntegratedExecutor do
     new_executions = stats.executions + 1
     new_total_time = stats.total_execution_time_us + duration_us
 
-    updated_stats = %{stats |
-      executions: new_executions,
-      total_execution_time_us: new_total_time,
-      avg_execution_time_us: new_total_time / new_executions,
-      min_execution_time_us: min(stats.min_execution_time_us || duration_us, duration_us),
-      max_execution_time_us: max(stats.max_execution_time_us, duration_us)
+    updated_stats = %{
+      stats
+      | executions: new_executions,
+        total_execution_time_us: new_total_time,
+        avg_execution_time_us: new_total_time / new_executions,
+        min_execution_time_us: min(stats.min_execution_time_us || duration_us, duration_us),
+        max_execution_time_us: max(stats.max_execution_time_us, duration_us)
     }
 
     case result do
@@ -437,7 +447,7 @@ defmodule PVM.IntegratedExecutor do
   end
 
   defp calculate_current_stats(state) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
+    uptime_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at)
 
     %{
       execution_id: state.execution_id,
@@ -455,9 +465,9 @@ defmodule PVM.IntegratedExecutor do
 
   defp get_component_performance(state) do
     %{
-      state_manager: if(state.state_manager, do: StateManager.get_metrics(state.state_manager), else: nil),
-      process_pool: if(state.process_pool_name, do: ProcessPool.get_stats(state.process_pool_name), else: nil),
-      scheduler: if(state.scheduler, do: Scheduler.get_stats(state.scheduler), else: nil)
+      state_manager: if(state.state_manager, do: StateManager.get_metrics(state.state_manager)),
+      process_pool: if(state.process_pool_name, do: ProcessPool.get_stats(state.process_pool_name)),
+      scheduler: if(state.scheduler, do: Scheduler.get_stats(state.scheduler))
     }
   end
 

@@ -18,9 +18,11 @@ defmodule PrismaticStats.Validator do
   """
 
   use GenServer
+
   require Logger
 
-  @validation_interval 300_000  # 5 minutes
+  # 5 minutes
+  @validation_interval 300_000
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -28,12 +30,14 @@ defmodule PrismaticStats.Validator do
 
   def init(_opts) do
     # Schedule initial validation
-    Process.send_after(self(), :validate, 5_000)  # Wait 5 seconds for startup
+    # Wait 5 seconds for startup
+    Process.send_after(self(), :validate, 5_000)
 
     state = %{
       last_validation: 0,
       validation_results: %{},
-      alert_threshold: 0.1  # 10% variance threshold
+      # 10% variance threshold
+      alert_threshold: 0.1
     }
 
     Logger.info("Statistics Validator started")
@@ -53,15 +57,12 @@ defmodule PrismaticStats.Validator do
   Get the last validation results.
   """
   def get_last_validation do
-    GenServer.call(__MODULE__, :get_last_validation)
+    GenServer.call(__MODULE__, :get_last_validation, 15_000)
   end
 
   def handle_call(:validate_now, _from, state) do
     results = perform_validation()
-    new_state = %{state |
-      last_validation: System.monotonic_time(:millisecond),
-      validation_results: results
-    }
+    new_state = %{state | last_validation: System.monotonic_time(:millisecond), validation_results: results}
 
     {:reply, {:ok, results}, new_state}
   end
@@ -76,6 +77,7 @@ defmodule PrismaticStats.Validator do
 
     # Log any issues
     issues = get_validation_issues(results)
+
     if not Enum.empty?(issues) do
       Enum.each(issues, &Logger.warning("Statistics validation issue: #{&1}"))
     end
@@ -83,10 +85,7 @@ defmodule PrismaticStats.Validator do
     # Schedule next validation
     Process.send_after(self(), :validate, @validation_interval)
 
-    new_state = %{state |
-      last_validation: System.monotonic_time(:millisecond),
-      validation_results: results
-    }
+    new_state = %{state | last_validation: System.monotonic_time(:millisecond), validation_results: results}
 
     {:noreply, new_state}
   end
@@ -190,32 +189,31 @@ defmodule PrismaticStats.Validator do
   end
 
   defp validate_provider_availability do
-    try do
-      # Check if all expected providers are registered
-      providers = :ets.tab2list(:platform_stats_providers)
-      provider_count = length(providers)
+    # Check if all expected providers are registered
+    providers = :ets.tab2list(:platform_stats_providers)
+    provider_count = length(providers)
 
-      expected_providers = [
-        "PrismaticStats.Providers.AgentProvider",
-        "PrismaticStats.Providers.CodeMetricsProvider",
-        "PrismaticStats.Providers.CommandProvider"
-      ]
+    expected_providers = [
+      "PrismaticStats.Providers.AgentProvider",
+      "PrismaticStats.Providers.CodeMetricsProvider",
+      "PrismaticStats.Providers.CommandProvider"
+    ]
 
-      missing_providers = Enum.filter(expected_providers, fn expected ->
+    missing_providers =
+      Enum.filter(expected_providers, fn expected ->
         not Enum.any?(providers, fn {provider, _timestamp} ->
           to_string(provider) == expected
         end)
       end)
 
-      if Enum.empty?(missing_providers) do
-        {:ok, "All #{provider_count} expected providers available"}
-      else
-        {:error, "Missing providers: #{inspect(missing_providers)}"}
-      end
-    rescue
-      error ->
-        {:error, "Provider validation failed: #{inspect(error)}"}
+    if Enum.empty?(missing_providers) do
+      {:ok, "All #{provider_count} expected providers available"}
+    else
+      {:error, "Missing providers: #{inspect(missing_providers)}"}
     end
+  rescue
+    error ->
+      {:error, "Provider validation failed: #{inspect(error)}"}
   end
 
   defp get_validation_issues(results) do
@@ -238,7 +236,8 @@ defmodule PrismaticStats.Validator do
   def get_validation_summary do
     case get_last_validation() do
       %{timestamp: timestamp} = results when timestamp > 0 ->
-        total_checks = map_size(results) - 1  # Exclude timestamp
+        # Exclude timestamp
+        total_checks = map_size(results) - 1
         issues = get_validation_issues(results) |> length()
 
         %{

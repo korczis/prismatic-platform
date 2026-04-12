@@ -45,6 +45,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   """
 
   use GenServer
+
   require Logger
 
   # Tool configuration
@@ -108,8 +109,8 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
     reconnaissance: [:theharvester]
   }
 
-  @health_check_interval :timer.minutes(5)
-  @stealth_check_interval :timer.minutes(2)
+  @health_check_interval to_timeout(minute: 5)
+  @stealth_check_interval to_timeout(minute: 2)
 
   defstruct [
     :started_at,
@@ -144,7 +145,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   """
   @spec get_similar_tools(atom()) :: [atom()]
   def get_similar_tools(tool_id) when is_atom(tool_id) do
-    GenServer.call(__MODULE__, {:get_similar_tools, tool_id})
+    GenServer.call(__MODULE__, {:get_similar_tools, tool_id}, 15_000)
   end
 
   @doc """
@@ -182,7 +183,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   """
   @spec stealth_status() :: {:ok, map()}
   def stealth_status do
-    GenServer.call(__MODULE__, :stealth_status)
+    GenServer.call(__MODULE__, :stealth_status, 15_000)
   end
 
   @doc """
@@ -190,7 +191,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   """
   @spec get_rate_limit_status(atom() | :all) :: {:ok, map()}
   def get_rate_limit_status(tool_id \\ :all) do
-    GenServer.call(__MODULE__, {:get_rate_limit_status, tool_id})
+    GenServer.call(__MODULE__, {:get_rate_limit_status, tool_id}, 15_000)
   end
 
   @doc """
@@ -198,7 +199,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   """
   @spec can_scan?(atom()) :: {:ok, :clear} | {:error, :rate_limited | :stealth_risk}
   def can_scan?(tool_id) when is_atom(tool_id) do
-    GenServer.call(__MODULE__, {:can_scan, tool_id})
+    GenServer.call(__MODULE__, {:can_scan, tool_id}, 15_000)
   end
 
   @doc """
@@ -206,7 +207,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   """
   @spec apply_cross_domain_fix(atom(), map()) :: :ok | {:error, term()}
   def apply_cross_domain_fix(fix_type, fix_data) do
-    GenServer.call(__MODULE__, {:apply_cross_domain_fix, fix_type, fix_data})
+    GenServer.call(__MODULE__, {:apply_cross_domain_fix, fix_type, fix_data}, 15_000)
   end
 
   @doc """
@@ -226,7 +227,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   def init(_opts) do
     tool_states =
       @tools
-      |> Enum.map(fn {id, config} ->
+      |> Map.new(fn {id, config} ->
         {id,
          %{
            config: config,
@@ -241,7 +242,6 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
            last_error: nil
          }}
       end)
-      |> Enum.into(%{})
 
     state = %__MODULE__{
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -263,9 +263,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
 
     available_count = Enum.count(tool_states, fn {_, s} -> s.available end)
 
-    Logger.info(
-      "[NetworkCoordinator] Initialized with #{map_size(@tools)} tools (#{available_count} available)"
-    )
+    Logger.info("[NetworkCoordinator] Initialized with #{map_size(@tools)} tools (#{available_count} available)")
 
     {:ok, state}
   end
@@ -298,7 +296,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   def handle_call({:get_rate_limit_status, :all}, _from, state) do
     status =
       state.tool_states
-      |> Enum.map(fn {id, tool_state} ->
+      |> Map.new(fn {id, tool_state} ->
         config = Map.get(@tools, id, %{})
         rate_config = Map.get(config, :rate_limit, %{})
 
@@ -310,7 +308,6 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
            cooldown_ms: Map.get(rate_config, :cooldown_ms, 0)
          }}
       end)
-      |> Enum.into(%{})
 
     {:reply, {:ok, status}, state}
   end
@@ -346,9 +343,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
 
   @impl true
   def handle_call({:apply_cross_domain_fix, fix_type, fix_data}, _from, state) do
-    Logger.info(
-      "[NetworkCoordinator] Applying cross-domain fix: #{fix_type}"
-    )
+    Logger.info("[NetworkCoordinator] Applying cross-domain fix: #{fix_type}")
 
     new_state =
       case fix_type do
@@ -359,9 +354,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
           apply_stealth_fix(fix_data, state)
 
         _ ->
-          Logger.debug(
-            "[NetworkCoordinator] Unknown fix type: #{fix_type}, recording pattern"
-          )
+          Logger.debug("[NetworkCoordinator] Unknown fix type: #{fix_type}, recording pattern")
 
           state
       end
@@ -433,9 +426,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
     new_state = %{state | stealth_state: new_stealth_state}
 
     if stealth_assessment.overall_risk in [:high, :critical] do
-      Logger.warning(
-        "[NetworkCoordinator] Stealth risk elevated: #{stealth_assessment.overall_risk}"
-      )
+      Logger.warning("[NetworkCoordinator] Stealth risk elevated: #{stealth_assessment.overall_risk}")
 
       emit_signal("mycelial:network:events", %{
         type: :stealth_violation,
@@ -453,10 +444,9 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   def handle_info(:reset_rate_limits, state) do
     new_tool_states =
       state.tool_states
-      |> Enum.map(fn {id, tool_state} ->
+      |> Map.new(fn {id, tool_state} ->
         {id, %{tool_state | scans_this_minute: 0}}
       end)
-      |> Enum.into(%{})
 
     schedule_rate_limit_reset()
     {:noreply, %{state | tool_states: new_tool_states}}
@@ -495,7 +485,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   defp build_health_report(state) do
     tool_healths =
       state.tool_states
-      |> Enum.map(fn {id, tool_state} ->
+      |> Map.new(fn {id, tool_state} ->
         {id,
          %{
            health: tool_state.health,
@@ -507,15 +497,14 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
            last_scan: tool_state.last_scan
          }}
       end)
-      |> Enum.into(%{})
 
     scores = Enum.map(tool_healths, fn {_, h} -> h.score end)
 
     avg_score =
-      if scores != [] do
-        Float.round(Enum.sum(scores) / length(scores), 2)
-      else
+      if scores == [] do
         0.0
+      else
+        Float.round(Enum.sum(scores) / length(scores), 2)
       end
 
     overall_health =
@@ -532,10 +521,8 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
       tools: tool_healths,
       stealth_status: state.stealth_state.overall_risk,
       scan_history_count: length(state.scan_history),
-      total_scans:
-        Enum.reduce(state.tool_states, 0, fn {_, s}, acc -> acc + s.total_scans end),
-      total_findings:
-        Enum.reduce(state.tool_states, 0, fn {_, s}, acc -> acc + s.total_findings end),
+      total_scans: Enum.reduce(state.tool_states, 0, fn {_, s}, acc -> acc + s.total_scans end),
+      total_findings: Enum.reduce(state.tool_states, 0, fn {_, s}, acc -> acc + s.total_findings end),
       last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
@@ -662,7 +649,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   defp perform_health_checks(state) do
     new_tool_states =
       state.tool_states
-      |> Enum.map(fn {id, tool_state} ->
+      |> Map.new(fn {id, tool_state} ->
         config = Map.get(@tools, id, %{})
         available = check_tool_binary(config.binary)
 
@@ -702,7 +689,6 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
 
         {id, updated}
       end)
-      |> Enum.into(%{})
 
     %{state | tool_states: new_tool_states}
   end
@@ -757,10 +743,8 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   end
 
   defp broadcast_safe(fun) do
-    try do
-      fun.()
-    rescue
-      _ -> :ok
-    end
+    fun.()
+  rescue
+    _ -> :ok
   end
 end

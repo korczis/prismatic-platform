@@ -43,16 +43,18 @@ defmodule AiDrift.HrDecisionMonitor do
   """
 
   use GenServer
-  require Logger
+
+  alias AiDrift.HrDecisionMonitor.{
+    AuditTrail,
+    BiasDetector,
+    ComplianceChecker,
+    FairnessAnalyzer
+  }
 
   alias AiDrift.Policy
   alias AiDrift.Production
-  alias AiDrift.HrDecisionMonitor.{
-    BiasDetector,
-    FairnessAnalyzer,
-    ComplianceChecker,
-    AuditTrail
-  }
+
+  require Logger
 
   @decision_types [
     :hiring,
@@ -80,12 +82,18 @@ defmodule AiDrift.HrDecisionMonitor do
   ]
 
   @compliance_frameworks [
-    :eeoc,        # Equal Employment Opportunity Commission
-    :gdpr,        # General Data Protection Regulation
-    :ada,         # Americans with Disabilities Act
-    :adea,        # Age Discrimination in Employment Act
-    :title_vii,   # Civil Rights Act Title VII
-    :eu_ai_act    # EU AI Act for automated decision systems
+    # Equal Employment Opportunity Commission
+    :eeoc,
+    # General Data Protection Regulation
+    :gdpr,
+    # Americans with Disabilities Act
+    :ada,
+    # Age Discrimination in Employment Act
+    :adea,
+    # Civil Rights Act Title VII
+    :title_vii,
+    # EU AI Act for automated decision systems
+    :eu_ai_act
   ]
 
   # GenServer API
@@ -114,7 +122,7 @@ defmodule AiDrift.HrDecisionMonitor do
   """
   @spec analyze_hiring_decision(map()) :: {:ok, map()} | {:error, String.t()}
   def analyze_hiring_decision(decision_data) do
-    GenServer.call(__MODULE__, {:analyze_decision, :hiring, decision_data})
+    GenServer.call(__MODULE__, {:analyze_decision, :hiring, decision_data}, 15_000)
   end
 
   @doc """
@@ -122,7 +130,7 @@ defmodule AiDrift.HrDecisionMonitor do
   """
   @spec analyze_performance_review(map()) :: {:ok, map()} | {:error, String.t()}
   def analyze_performance_review(decision_data) do
-    GenServer.call(__MODULE__, {:analyze_decision, :performance_review, decision_data})
+    GenServer.call(__MODULE__, {:analyze_decision, :performance_review, decision_data}, 15_000)
   end
 
   @doc """
@@ -130,7 +138,7 @@ defmodule AiDrift.HrDecisionMonitor do
   """
   @spec analyze_promotion_decision(map()) :: {:ok, map()} | {:error, String.t()}
   def analyze_promotion_decision(decision_data) do
-    GenServer.call(__MODULE__, {:analyze_decision, :promotion, decision_data})
+    GenServer.call(__MODULE__, {:analyze_decision, :promotion, decision_data}, 15_000)
   end
 
   @doc """
@@ -138,7 +146,7 @@ defmodule AiDrift.HrDecisionMonitor do
   """
   @spec analyze_compensation_decision(map()) :: {:ok, map()} | {:error, String.t()}
   def analyze_compensation_decision(decision_data) do
-    GenServer.call(__MODULE__, {:analyze_decision, :compensation_adjustment, decision_data})
+    GenServer.call(__MODULE__, {:analyze_decision, :compensation_adjustment, decision_data}, 15_000)
   end
 
   @doc """
@@ -146,7 +154,7 @@ defmodule AiDrift.HrDecisionMonitor do
   """
   @spec get_hr_analytics(keyword()) :: {:ok, map()}
   def get_hr_analytics(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_hr_analytics, opts})
+    GenServer.call(__MODULE__, {:get_hr_analytics, opts}, 15_000)
   end
 
   @doc """
@@ -154,7 +162,7 @@ defmodule AiDrift.HrDecisionMonitor do
   """
   @spec generate_compliance_report(Date.t(), Date.t(), list()) :: {:ok, map()}
   def generate_compliance_report(start_date, end_date, frameworks \\ @compliance_frameworks) do
-    GenServer.call(__MODULE__, {:generate_compliance_report, start_date, end_date, frameworks})
+    GenServer.call(__MODULE__, {:generate_compliance_report, start_date, end_date, frameworks}, 15_000)
   end
 
   @doc """
@@ -162,7 +170,7 @@ defmodule AiDrift.HrDecisionMonitor do
   """
   @spec get_active_alerts() :: {:ok, list()}
   def get_active_alerts do
-    GenServer.call(__MODULE__, :get_active_alerts)
+    GenServer.call(__MODULE__, :get_active_alerts, 15_000)
   end
 
   # GenServer Implementation
@@ -197,37 +205,39 @@ defmodule AiDrift.HrDecisionMonitor do
 
   @impl true
   def handle_call({:analyze_decision, decision_type, decision_data}, _from, state) do
-    try do
-      analysis = perform_hr_decision_analysis(decision_type, decision_data, state)
+    analysis = perform_hr_decision_analysis(decision_type, decision_data, state)
 
-      # Record in audit trail
-      {:ok, _audit_id} = AuditTrail.record_decision(decision_type, decision_data, analysis)
+    # Record in audit trail
+    {:ok, _audit_id} = AuditTrail.record_decision(decision_type, decision_data, analysis)
 
-      # Check for violations and generate alerts
-      alerts = check_for_violations(analysis, state)
+    # Check for violations and generate alerts
+    alerts = check_for_violations(analysis, state)
 
-      updated_state = %{state |
-        active_alerts: alerts ++ state.active_alerts,
+    updated_state = %{
+      state
+      | active_alerts: alerts ++ state.active_alerts,
         analytics: update_analytics(decision_type, analysis, state.analytics)
-      }
+    }
 
-      # Emit telemetry
-      :telemetry.execute([:ai_drift, :hr, :decision_analyzed], %{
+    # Emit telemetry
+    :telemetry.execute(
+      [:ai_drift, :hr, :decision_analyzed],
+      %{
         decision_type: decision_type,
         bias_score: analysis.bias_score,
         fairness_score: analysis.fairness_score
-      }, %{
+      },
+      %{
         violations_detected: length(analysis.violations),
         compliance_status: analysis.compliance_status
-      })
+      }
+    )
 
-      {:reply, {:ok, analysis}, updated_state}
-
-    rescue
-      error ->
-        Logger.error("HR decision analysis failed: #{inspect(error)}")
-        {:reply, {:error, "Analysis failed: #{Exception.message(error)}"}, state}
-    end
+    {:reply, {:ok, analysis}, updated_state}
+  rescue
+    error ->
+      Logger.error("HR decision analysis failed: #{inspect(error)}")
+      {:reply, {:error, "Analysis failed: #{Exception.message(error)}"}, state}
   end
 
   @impl true
@@ -256,18 +266,24 @@ defmodule AiDrift.HrDecisionMonitor do
   defp create_hr_policy do
     Policy.new(%{
       version: "hr_1.0.0",
-      cost_fp: 1.0,    # False positive: flag fair decision as biased
-      cost_fn: 10.0,   # False negative: miss actual bias (much more costly)
-      profile: :conservative,  # Err on side of caution for HR decisions
+      # False positive: flag fair decision as biased
+      cost_fp: 1.0,
+      # False negative: miss actual bias (much more costly)
+      cost_fn: 10.0,
+      # Err on side of caution for HR decisions
+      profile: :conservative,
       tests: [:ks, :psi],
-      calibration_method: :isotonic  # Better for bounded HR metrics
+      # Better for bounded HR metrics
+      calibration_method: :isotonic
     })
   end
 
   defp hr_specific_config do
     %{
-      bias_threshold: 0.05,      # Stricter threshold for bias detection
-      fairness_threshold: 0.95,  # High bar for fairness score
+      # Stricter threshold for bias detection
+      bias_threshold: 0.05,
+      # High bar for fairness score
+      fairness_threshold: 0.95,
       protected_attributes: @protected_attributes,
       compliance_frameworks: @compliance_frameworks
     }
@@ -310,17 +326,19 @@ defmodule AiDrift.HrDecisionMonitor do
   end
 
   defp validate_decision_data(decision_type, decision_data) do
-    required_fields = case decision_type do
-      :hiring -> [:candidate_id, :position, :decision, :score]
-      :performance_review -> [:employee_id, :reviewer_id, :rating]
-      :promotion -> [:employee_id, :current_role, :proposed_role, :decision]
-      :compensation_adjustment -> [:employee_id, :current_salary, :proposed_salary, :justification]
-      _ -> [:employee_id, :decision]
-    end
+    required_fields =
+      case decision_type do
+        :hiring -> [:candidate_id, :position, :decision, :score]
+        :performance_review -> [:employee_id, :reviewer_id, :rating]
+        :promotion -> [:employee_id, :current_role, :proposed_role, :decision]
+        :compensation_adjustment -> [:employee_id, :current_salary, :proposed_salary, :justification]
+        _ -> [:employee_id, :decision]
+      end
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(decision_data, field)
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(decision_data, field)
+      end)
 
     case missing_fields do
       [] -> :ok
@@ -332,7 +350,8 @@ defmodule AiDrift.HrDecisionMonitor do
     # Use the core AI Drift system to detect if decision patterns are drifting
     # from historical baselines (e.g., hiring standards becoming more/less strict)
 
-    reference_data = get_historical_decisions(decision_type, 90) # Last 90 days
+    # Last 90 days
+    reference_data = get_historical_decisions(decision_type, 90)
     observed_data = [decision_data]
 
     # Convert HR decision data to numerical features for drift detection
@@ -364,10 +383,11 @@ defmodule AiDrift.HrDecisionMonitor do
     ]
 
     # Add protected attribute distributions (anonymized)
-    protected_features = decision_data
-    |> Map.get(:protected_attributes, %{})
-    |> Map.values()
-    |> Enum.map(&anonymize_attribute/1)
+    protected_features =
+      decision_data
+      |> Map.get(:protected_attributes, %{})
+      |> Map.values()
+      |> Enum.map(&anonymize_attribute/1)
 
     base_features ++ protected_features
   end
@@ -399,32 +419,36 @@ defmodule AiDrift.HrDecisionMonitor do
     violations = []
 
     # Check bias score threshold
-    violations = if analysis.bias_score > state.hr_specific.bias_threshold do
-      [create_alert(:bias_violation, analysis) | violations]
-    else
-      violations
-    end
+    violations =
+      if analysis.bias_score > state.hr_specific.bias_threshold do
+        [create_alert(:bias_violation, analysis) | violations]
+      else
+        violations
+      end
 
     # Check fairness score threshold
-    violations = if analysis.fairness_score < state.hr_specific.fairness_threshold do
-      [create_alert(:fairness_violation, analysis) | violations]
-    else
-      violations
-    end
+    violations =
+      if analysis.fairness_score < state.hr_specific.fairness_threshold do
+        [create_alert(:fairness_violation, analysis) | violations]
+      else
+        violations
+      end
 
     # Check compliance violations
-    violations = if analysis.compliance_status != :compliant do
-      [create_alert(:compliance_violation, analysis) | violations]
-    else
-      violations
-    end
+    violations =
+      if analysis.compliance_status == :compliant do
+        violations
+      else
+        [create_alert(:compliance_violation, analysis) | violations]
+      end
 
     # Check for drift detection
-    violations = if analysis.drift_detected do
-      [create_alert(:drift_detected, analysis) | violations]
-    else
-      violations
-    end
+    violations =
+      if analysis.drift_detected do
+        [create_alert(:drift_detected, analysis) | violations]
+      else
+        violations
+      end
 
     violations
   end
@@ -467,6 +491,7 @@ defmodule AiDrift.HrDecisionMonitor do
   end
 
   defp determine_severity(:compliance_violation, _analysis), do: :critical
+
   defp determine_severity(:drift_detected, analysis) do
     if analysis.drift_probability > 0.8, do: :high, else: :medium
   end
@@ -491,40 +516,43 @@ defmodule AiDrift.HrDecisionMonitor do
     recommendations = []
 
     # Bias-specific recommendations
-    recommendations = if bias_analysis.bias_score > 0.05 do
-      [
-        "Review decision criteria for potential bias against protected groups",
-        "Consider additional reviewer involvement in decision process",
-        "Analyze historical decisions for systematic bias patterns"
-        | recommendations
-      ]
-    else
-      recommendations
-    end
+    recommendations =
+      if bias_analysis.bias_score > 0.05 do
+        [
+          "Review decision criteria for potential bias against protected groups",
+          "Consider additional reviewer involvement in decision process",
+          "Analyze historical decisions for systematic bias patterns"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Fairness-specific recommendations
-    recommendations = if fairness_analysis.fairness_score < 0.95 do
-      [
-        "Standardize decision criteria and scoring methodology",
-        "Implement structured interview or review processes",
-        "Provide unconscious bias training for decision makers"
-        | recommendations
-      ]
-    else
-      recommendations
-    end
+    recommendations =
+      if fairness_analysis.fairness_score < 0.95 do
+        [
+          "Standardize decision criteria and scoring methodology",
+          "Implement structured interview or review processes",
+          "Provide unconscious bias training for decision makers"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Compliance-specific recommendations
-    recommendations = if compliance_analysis.status != :compliant do
-      [
-        "Ensure decision documentation meets regulatory requirements",
-        "Review decision process against EEOC guidelines",
-        "Consider legal review of decision criteria and process"
-        | recommendations
-      ]
-    else
-      recommendations
-    end
+    recommendations =
+      if compliance_analysis.status == :compliant do
+        recommendations
+      else
+        [
+          "Ensure decision documentation meets regulatory requirements",
+          "Review decision process against EEOC guidelines",
+          "Consider legal review of decision criteria and process"
+          | recommendations
+        ]
+      end
 
     Enum.uniq(recommendations)
   end
@@ -546,20 +574,24 @@ defmodule AiDrift.HrDecisionMonitor do
   defp update_analytics(decision_type, analysis, current_analytics) do
     new_count = current_analytics.total_decisions + 1
 
-    %{current_analytics |
-      total_decisions: new_count,
-      decisions_by_type: Map.update(current_analytics.decisions_by_type, decision_type, 1, &(&1 + 1)),
-      bias_violations: current_analytics.bias_violations + if(analysis.bias_score > 0.05, do: 1, else: 0),
-      fairness_violations: current_analytics.fairness_violations + if(analysis.fairness_score < 0.95, do: 1, else: 0),
-      compliance_violations: current_analytics.compliance_violations + if(analysis.compliance_status != :compliant, do: 1, else: 0),
-      drift_detections: current_analytics.drift_detections + if(analysis.drift_detected, do: 1, else: 0),
-      average_bias_score: update_average(current_analytics.average_bias_score, analysis.bias_score, new_count),
-      average_fairness_score: update_average(current_analytics.average_fairness_score, analysis.fairness_score, new_count),
-      last_updated: DateTime.utc_now()
+    %{
+      current_analytics
+      | total_decisions: new_count,
+        decisions_by_type: Map.update(current_analytics.decisions_by_type, decision_type, 1, &(&1 + 1)),
+        bias_violations: current_analytics.bias_violations + if(analysis.bias_score > 0.05, do: 1, else: 0),
+        fairness_violations: current_analytics.fairness_violations + if(analysis.fairness_score < 0.95, do: 1, else: 0),
+        compliance_violations:
+          current_analytics.compliance_violations + if(analysis.compliance_status == :compliant, do: 0, else: 1),
+        drift_detections: current_analytics.drift_detections + if(analysis.drift_detected, do: 1, else: 0),
+        average_bias_score: update_average(current_analytics.average_bias_score, analysis.bias_score, new_count),
+        average_fairness_score:
+          update_average(current_analytics.average_fairness_score, analysis.fairness_score, new_count),
+        last_updated: DateTime.utc_now()
     }
   end
 
   defp update_average(_current_avg, new_value, 1), do: new_value / 1.0
+
   defp update_average(current_avg, new_value, count) do
     (current_avg * (count - 1) + new_value) / count
   end
@@ -575,18 +607,14 @@ defmodule AiDrift.HrDecisionMonitor do
         average_fairness_score: Float.round(analytics.average_fairness_score, 3),
         time_range: time_range
       },
-
       decisions_by_type: analytics.decisions_by_type,
-
       violations: %{
         bias_violations: analytics.bias_violations,
         fairness_violations: analytics.fairness_violations,
         compliance_violations: analytics.compliance_violations,
         drift_detections: analytics.drift_detections
       },
-
       trends: generate_trend_analysis(analytics, time_range),
-
       compliance_status: %{
         frameworks: @compliance_frameworks,
         overall_status: determine_overall_compliance_status(analytics)

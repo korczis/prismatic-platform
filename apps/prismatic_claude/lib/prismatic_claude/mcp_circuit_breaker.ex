@@ -17,20 +17,23 @@ defmodule PrismaticClaude.McpCircuitBreaker do
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :circuit_breaker_state_bounded,
+  require Logger
+
+  invariant(:circuit_breaker_state_bounded,
     level: :L1,
     description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
     verification: :test
+  )
 
-  invariant :failure_count_non_negative,
+  invariant(:failure_count_non_negative,
     level: :L1,
     description: "Failure count is always non-negative",
     verification: :test
-
-  require Logger
+  )
 
   @failure_threshold 5
-  @recovery_timeout 30_000  # 30 seconds
+  # 30 seconds
+  @recovery_timeout 30_000
   @fallback_servers ["memory", "puppeteer", "docker"]
 
   defstruct [
@@ -52,13 +55,13 @@ defmodule PrismaticClaude.McpCircuitBreaker do
   @doc "Execute MCP request with circuit breaker protection"
   @spec execute_with_protection(String.t(), map()) :: {:ok, term()} | {:error, term()}
   def execute_with_protection(server_name, request) do
-    GenServer.call(__MODULE__, {:execute, server_name, request})
+    GenServer.call(__MODULE__, {:execute, server_name, request}, 15_000)
   end
 
   @doc "Get circuit breaker status for all servers"
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   end
 
   @doc "Force circuit recovery for a server"
@@ -70,7 +73,7 @@ defmodule PrismaticClaude.McpCircuitBreaker do
   @doc "Get healthy fallback servers"
   @spec get_fallback_servers() :: [String.t()]
   def get_fallback_servers do
-    GenServer.call(__MODULE__, :get_fallback_servers)
+    GenServer.call(__MODULE__, :get_fallback_servers, 15_000)
   end
 
   ## GenServer Implementation
@@ -131,11 +134,13 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
             {:error, _reason} ->
               # Recovery failed - back to open state
-              failed_circuit = %{new_circuit |
-                state: :open,
-                last_failure_time: System.monotonic_time(:millisecond),
-                next_retry_time: calculate_next_retry(new_circuit.failure_count)
+              failed_circuit = %{
+                new_circuit
+                | state: :open,
+                  last_failure_time: System.monotonic_time(:millisecond),
+                  next_retry_time: calculate_next_retry(new_circuit.failure_count)
               }
+
               final_state = put_in(new_state.circuits[server_name], failed_circuit)
 
               # Try fallback
@@ -160,12 +165,14 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
           {:error, _reason} ->
             # Test failed - back to open
-            open_circuit = %{circuit |
-              state: :open,
-              failure_count: circuit.failure_count + 1,
-              last_failure_time: System.monotonic_time(:millisecond),
-              next_retry_time: calculate_next_retry(circuit.failure_count)
+            open_circuit = %{
+              circuit
+              | state: :open,
+                failure_count: circuit.failure_count + 1,
+                last_failure_time: System.monotonic_time(:millisecond),
+                next_retry_time: calculate_next_retry(circuit.failure_count)
             }
+
             new_state = put_in(state.circuits[server_name], open_circuit)
 
             fallback_result = try_fallback(request, state.fallback_servers)
@@ -190,13 +197,15 @@ defmodule PrismaticClaude.McpCircuitBreaker do
   @impl true
   def handle_call(:get_fallback_servers, _from, state) do
     # Return only healthy fallback servers
-    healthy_fallbacks = Enum.filter(state.fallback_servers, fn server ->
-      case Map.get(state.circuits, server) do
-        nil -> true  # No circuit = assumed healthy
-        %{state: :closed} -> true
-        _ -> false
-      end
-    end)
+    healthy_fallbacks =
+      Enum.filter(state.fallback_servers, fn server ->
+        case Map.get(state.circuits, server) do
+          # No circuit = assumed healthy
+          nil -> true
+          %{state: :closed} -> true
+          _ -> false
+        end
+      end)
 
     {:reply, healthy_fallbacks, state}
   end
@@ -224,19 +233,21 @@ defmodule PrismaticClaude.McpCircuitBreaker do
     Logger.debug("[CircuitBreaker] 🔍 Performing health checks...")
 
     # Update global health based on circuit states
-    failed_count = Enum.count(state.circuits, fn {_name, circuit} ->
-      circuit.state == :open
-    end)
+    failed_count =
+      Enum.count(state.circuits, fn {_name, circuit} ->
+        circuit.state == :open
+      end)
 
     total_count = map_size(state.circuits)
     failure_rate = if total_count > 0, do: failed_count / total_count, else: 0.0
 
-    global_health = cond do
-      failure_rate > 0.5 -> :critical
-      failure_rate > 0.3 -> :degraded
-      failure_rate > 0.0 -> :partial
-      true -> :healthy
-    end
+    global_health =
+      cond do
+        failure_rate > 0.5 -> :critical
+        failure_rate > 0.3 -> :degraded
+        failure_rate > 0.0 -> :partial
+        true -> :healthy
+      end
 
     new_state = %{state | global_health: global_health}
 
@@ -264,33 +275,31 @@ defmodule PrismaticClaude.McpCircuitBreaker do
   end
 
   defp execute_request(server_name, request) do
-    try do
-      # Attempt to execute the MCP request
-      case HTTPoison.post(
-        build_server_url(server_name),
-        Jason.encode!(request),
-        [{"Content-Type", "application/json"}],
-        timeout: 5000
-      ) do
-        {:ok, %{status_code: 200} = response} ->
-          {:ok, Jason.decode!(response.body)}
+    # Attempt to execute the MCP request
+    case HTTPoison.post(
+           build_server_url(server_name),
+           Jason.encode!(request),
+           [{"Content-Type", "application/json"}],
+           timeout: 5000
+         ) do
+      {:ok, %{status_code: 200} = response} ->
+        {:ok, Jason.decode!(response.body)}
 
-        {:ok, %{status_code: status}} when status in [503, 502, 500] ->
-          {:error, {:server_error, status}}
+      {:ok, %{status_code: status}} when status in [503, 502, 500] ->
+        {:error, {:server_error, status}}
 
-        {:ok, %{status_code: status}} ->
-          {:error, {:http_error, status}}
+      {:ok, %{status_code: status}} ->
+        {:error, {:http_error, status}}
 
-        {:error, %{reason: :timeout}} ->
-          {:error, :timeout}
+      {:error, %{reason: :timeout}} ->
+        {:error, :timeout}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      error ->
-        {:error, {:exception, error}}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    error ->
+      {:error, {:exception, error}}
   end
 
   defp handle_failure(server_name, reason, circuit, state) do
@@ -299,30 +308,30 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
     Logger.warning("[CircuitBreaker] ⚠️ #{server_name} failure #{new_failure_count}: #{inspect(reason)}")
 
-    new_circuit = if new_failure_count >= @failure_threshold do
-      Logger.error("[CircuitBreaker] 🚨 Opening circuit for #{server_name} (#{new_failure_count} failures)")
+    new_circuit =
+      if new_failure_count >= @failure_threshold do
+        Logger.error("[CircuitBreaker] 🚨 Opening circuit for #{server_name} (#{new_failure_count} failures)")
 
-      %{circuit |
-        state: :open,
-        failure_count: new_failure_count,
-        last_failure_time: current_time,
-        next_retry_time: calculate_next_retry(new_failure_count)
-      }
-    else
-      %{circuit |
-        failure_count: new_failure_count,
-        last_failure_time: current_time
-      }
-    end
+        %{
+          circuit
+          | state: :open,
+            failure_count: new_failure_count,
+            last_failure_time: current_time,
+            next_retry_time: calculate_next_retry(new_failure_count)
+        }
+      else
+        %{circuit | failure_count: new_failure_count, last_failure_time: current_time}
+      end
 
     new_state = put_in(state.circuits[server_name], new_circuit)
 
     # Try fallback for open circuits
-    fallback_result = if new_circuit.state == :open do
-      try_fallback(%{server_name => reason}, state.fallback_servers)
-    else
-      {:error, reason}
-    end
+    fallback_result =
+      if new_circuit.state == :open do
+        try_fallback(%{server_name => reason}, state.fallback_servers)
+      else
+        {:error, reason}
+      end
 
     {:reply, fallback_result, new_state}
   end
@@ -359,14 +368,15 @@ defmodule PrismaticClaude.McpCircuitBreaker do
   defp build_server_url(server_name) do
     # Build URL based on server configuration
     # This would integrate with the MCP server configuration
-    base_url = case server_name do
-      "prismatic-mcp" -> "http://localhost:4000/api/mcp"
-      "prismatic-agents" -> "http://localhost:4000/api/mcp/agents"
-      "prismatic-osint" -> "http://localhost:4000/api/mcp/osint"
-      "prismatic-analytics" -> "http://localhost:4000/api/mcp/analytics"
-      "prismatic-storage" -> "http://localhost:4000/api/mcp/storage"
-      _ -> "http://localhost:4000/api/mcp/#{server_name}"
-    end
+    base_url =
+      case server_name do
+        "prismatic-mcp" -> "http://localhost:4000/api/mcp"
+        "prismatic-agents" -> "http://localhost:4000/api/mcp/agents"
+        "prismatic-osint" -> "http://localhost:4000/api/mcp/osint"
+        "prismatic-analytics" -> "http://localhost:4000/api/mcp/analytics"
+        "prismatic-storage" -> "http://localhost:4000/api/mcp/storage"
+        _ -> "http://localhost:4000/api/mcp/#{server_name}"
+      end
 
     "#{base_url}/health"
   end

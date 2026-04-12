@@ -56,6 +56,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   """
 
   use GenServer
+
   require Logger
 
   # Source configuration
@@ -92,8 +93,8 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
     :business_data
   ]
 
-  @health_check_interval :timer.minutes(5)
-  @reliability_decay_interval :timer.hours(1)
+  @health_check_interval to_timeout(minute: 5)
+  @reliability_decay_interval to_timeout(hour: 1)
 
   defstruct [
     :started_at,
@@ -180,7 +181,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   """
   @spec optimal_sources(atom(), keyword()) :: {:ok, [atom()]}
   def optimal_sources(query_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:optimal_sources, query_type, opts})
+    GenServer.call(__MODULE__, {:optimal_sources, query_type, opts}, 15_000)
   end
 
   @doc """
@@ -188,7 +189,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   """
   @spec get_source_reliability(atom() | :all) :: {:ok, map()}
   def get_source_reliability(source_id \\ :all) do
-    GenServer.call(__MODULE__, {:get_source_reliability, source_id})
+    GenServer.call(__MODULE__, {:get_source_reliability, source_id}, 15_000)
   end
 
   @doc """
@@ -198,7 +199,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   """
   @spec aggregate_confidence([float()]) :: {:ok, float()}
   def aggregate_confidence(scores) when is_list(scores) do
-    GenServer.call(__MODULE__, {:aggregate_confidence, scores})
+    GenServer.call(__MODULE__, {:aggregate_confidence, scores}, 15_000)
   end
 
   @doc """
@@ -206,7 +207,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   """
   @spec check_gdpr_constraints(map()) :: {:ok, :clear} | {:error, :gdpr_blocked, [atom()]}
   def check_gdpr_constraints(request) when is_map(request) do
-    GenServer.call(__MODULE__, {:check_gdpr_constraints, request})
+    GenServer.call(__MODULE__, {:check_gdpr_constraints, request}, 15_000)
   end
 
   @doc """
@@ -214,7 +215,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   """
   @spec apply_cross_domain_fix(atom(), map()) :: :ok | {:error, term()}
   def apply_cross_domain_fix(fix_type, fix_data) do
-    GenServer.call(__MODULE__, {:apply_cross_domain_fix, fix_type, fix_data})
+    GenServer.call(__MODULE__, {:apply_cross_domain_fix, fix_type, fix_data}, 15_000)
   end
 
   @doc """
@@ -234,7 +235,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   def init(_opts) do
     source_states =
       @sources
-      |> Enum.map(fn {id, config} ->
+      |> Map.new(fn {id, config} ->
         {id,
          %{
            config: config,
@@ -251,7 +252,6 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
            consecutive_failures: 0
          }}
       end)
-      |> Enum.into(%{})
 
     state = %__MODULE__{
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -300,7 +300,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   def handle_call({:get_source_reliability, :all}, _from, state) do
     reliability =
       state.source_states
-      |> Enum.map(fn {id, source_state} ->
+      |> Map.new(fn {id, source_state} ->
         {id,
          %{
            reliability: source_state.current_reliability,
@@ -312,7 +312,6 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
            consecutive_failures: source_state.consecutive_failures
          }}
       end)
-      |> Enum.into(%{})
 
     {:reply, {:ok, reliability}, state}
   end
@@ -353,9 +352,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
 
   @impl true
   def handle_call({:apply_cross_domain_fix, fix_type, fix_data}, _from, state) do
-    Logger.info(
-      "[VisitorCoordinator] Applying cross-domain fix: #{fix_type}"
-    )
+    Logger.info("[VisitorCoordinator] Applying cross-domain fix: #{fix_type}")
 
     new_state =
       case fix_type do
@@ -392,8 +389,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
               | total_requests: source_state.total_requests + 1,
                 successful_requests: source_state.successful_requests + 1,
                 consecutive_failures: 0,
-                current_latency_ms:
-                  exponential_moving_avg(source_state.current_latency_ms, latency_ms, 0.2),
+                current_latency_ms: exponential_moving_avg(source_state.current_latency_ms, latency_ms, 0.2),
                 total_quality_score: source_state.total_quality_score + quality_score,
                 quality_samples: source_state.quality_samples + 1,
                 last_request: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -453,7 +449,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
     # Gradually decay reliability scores toward initial values
     new_source_states =
       state.source_states
-      |> Enum.map(fn {id, source_state} ->
+      |> Map.new(fn {id, source_state} ->
         config = Map.get(@sources, id, %{})
         initial_reliability = Map.get(config, :reliability, 0.5)
 
@@ -463,7 +459,6 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
 
         {id, %{source_state | current_reliability: Float.round(decayed, 3)}}
       end)
-      |> Enum.into(%{})
 
     schedule_reliability_decay()
     {:noreply, %{state | source_states: new_source_states}}
@@ -483,14 +478,14 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
         config = Map.get(@sources, id, %{})
         Map.get(config, :category, :unknown)
       end)
-      |> Enum.map(fn {category, sources} ->
+      |> Map.new(fn {category, sources} ->
         scores = Enum.map(sources, fn {_, s} -> s.current_reliability end)
 
         avg_score =
-          if scores != [] do
-            Float.round(Enum.sum(scores) / length(scores), 3)
-          else
+          if scores == [] do
             0.0
+          else
+            Float.round(Enum.sum(scores) / length(scores), 3)
           end
 
         active = Enum.count(sources, fn {_, s} -> s.status == :active end)
@@ -503,16 +498,15 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
            degraded_count: length(sources) - active
          }}
       end)
-      |> Enum.into(%{})
 
     all_scores =
       Enum.map(state.source_states, fn {_, s} -> s.current_reliability end)
 
     overall_score =
-      if all_scores != [] do
-        Float.round(Enum.sum(all_scores) / length(all_scores), 3)
-      else
+      if all_scores == [] do
         0.0
+      else
+        Float.round(Enum.sum(all_scores) / length(all_scores), 3)
       end
 
     overall_health =
@@ -557,7 +551,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
         |> Enum.map(fn {key, value} -> {key, %{value: value, source: source}} end)
       end)
       |> Enum.group_by(fn {key, _} -> key end, fn {_, entry} -> entry end)
-      |> Enum.map(fn {key, entries} ->
+      |> Map.new(fn {key, entries} ->
         values = Enum.map(entries, & &1.value) |> Enum.uniq()
         sources = Enum.map(entries, & &1.source) |> Enum.uniq()
 
@@ -571,11 +565,11 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
           |> elem(0)
 
         agreement_ratio =
-          if entries != [] do
+          if entries == [] do
+            0.0
+          else
             matching = Enum.count(entries, &(&1.value == selected_value))
             Float.round(matching / length(entries), 2)
-          else
-            0.0
           end
 
         {key,
@@ -585,10 +579,9 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
            source_count: length(sources),
            conflict: conflict,
            agreement_ratio: agreement_ratio,
-           all_values: if(conflict, do: values, else: nil)
+           all_values: if(conflict, do: values)
          }}
       end)
-      |> Enum.into(%{})
 
     conflicts = Enum.count(merged_fields, fn {_, v} -> v.conflict end)
 
@@ -615,7 +608,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   defp compute_optimal_sources(query_type, opts, state) do
     gdpr_only = Keyword.get(opts, :gdpr_only, false)
     max_sources = Keyword.get(opts, :max_sources, 5)
-    max_latency_ms = Keyword.get(opts, :max_latency_ms, nil)
+    max_latency_ms = Keyword.get(opts, :max_latency_ms)
 
     # Map query type to source category
     category = query_type_to_category(query_type)
@@ -766,7 +759,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
 
     new_source_states =
       state.source_states
-      |> Enum.map(fn {id, source_state} ->
+      |> Map.new(fn {id, source_state} ->
         # Reset circuit-open sources after cooldown
         updated =
           if source_state.status == :circuit_open do
@@ -788,7 +781,6 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
 
         {id, updated}
       end)
-      |> Enum.into(%{})
 
     %{state | source_states: new_source_states}
   end
@@ -848,10 +840,8 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
   end
 
   defp broadcast_safe(fun) do
-    try do
-      fun.()
-    rescue
-      _ -> :ok
-    end
+    fun.()
+  rescue
+    _ -> :ok
   end
 end

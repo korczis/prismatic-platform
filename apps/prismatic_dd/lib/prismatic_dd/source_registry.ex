@@ -25,9 +25,10 @@ defmodule PrismaticDd.SourceRegistry do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticDd.Source
+
+  require Logger
 
   @sources_table :dd_sources
   @groups_table :dd_source_groups
@@ -61,7 +62,7 @@ defmodule PrismaticDd.SourceRegistry do
   """
   @spec list_sources(keyword()) :: {:ok, [{module(), map()}]}
   def list_sources(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_sources, opts})
+    GenServer.call(__MODULE__, {:list_sources, opts}, 15_000)
   end
 
   @doc """
@@ -69,7 +70,7 @@ defmodule PrismaticDd.SourceRegistry do
   """
   @spec get_source(String.t()) :: {:ok, {module(), map()}} | {:error, :not_found}
   def get_source(slug) when is_binary(slug) do
-    GenServer.call(__MODULE__, {:get_source, slug})
+    GenServer.call(__MODULE__, {:get_source, slug}, 15_000)
   end
 
   @doc """
@@ -77,7 +78,7 @@ defmodule PrismaticDd.SourceRegistry do
   """
   @spec sources_by_group(atom()) :: {:ok, [{module(), map()}]}
   def sources_by_group(group) when is_atom(group) do
-    GenServer.call(__MODULE__, {:sources_by_group, group})
+    GenServer.call(__MODULE__, {:sources_by_group, group}, 15_000)
   end
 
   @doc """
@@ -85,7 +86,7 @@ defmodule PrismaticDd.SourceRegistry do
   """
   @spec get_groups() :: {:ok, [{atom(), non_neg_integer()}]}
   def get_groups do
-    GenServer.call(__MODULE__, :get_groups)
+    GenServer.call(__MODULE__, :get_groups, 15_000)
   end
 
   @doc """
@@ -93,7 +94,7 @@ defmodule PrismaticDd.SourceRegistry do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   @doc """
@@ -101,7 +102,7 @@ defmodule PrismaticDd.SourceRegistry do
   """
   @spec search_sources(String.t()) :: {:ok, [{module(), map()}]}
   def search_sources(query) when is_binary(query) do
-    GenServer.call(__MODULE__, {:search_sources, query})
+    GenServer.call(__MODULE__, {:search_sources, query}, 15_000)
   end
 
   # -------------------------------------------------------
@@ -242,9 +243,7 @@ defmodule PrismaticDd.SourceRegistry do
         Logger.debug("[DD.SourceRegistry] Registered source: #{config.slug} (#{config.group})")
 
       {:error, reason} ->
-        Logger.warning(
-          "[DD.SourceRegistry] Failed to register source from #{inspect(module)}: #{inspect(reason)}"
-        )
+        Logger.warning("[DD.SourceRegistry] Failed to register source from #{inspect(module)}: #{inspect(reason)}")
     end
 
     {:noreply, state}
@@ -372,31 +371,29 @@ defmodule PrismaticDd.SourceRegistry do
   end
 
   defp scan_and_register_modules do
-    try do
-      # Scan all loaded modules for DD sources
-      :code.all_loaded()
-      |> Enum.filter(fn {module, _} ->
-        module_name = Atom.to_string(module)
-        String.starts_with?(module_name, "Elixir.PrismaticDd.Sources.")
-      end)
-      |> Enum.each(fn {module, _} ->
-        # Check if module implements Source behaviour and has configuration
-        if function_exported?(module, :__dd_source_config__, 0) do
-          try do
-            config = apply(module, :__dd_source_config__, [])
-            register_source_internal(module, config)
-            build_group_index(config)
-            Logger.debug("[DD.SourceRegistry] Re-registered source: #{config.slug}")
-          rescue
-            e ->
-              Logger.warning("[DD.SourceRegistry] Failed to re-register #{inspect(module)}: #{inspect(e)}")
-          end
+    # Scan all loaded modules for DD sources
+    :code.all_loaded()
+    |> Enum.filter(fn {module, _} ->
+      module_name = Atom.to_string(module)
+      String.starts_with?(module_name, "Elixir.PrismaticDd.Sources.")
+    end)
+    |> Enum.each(fn {module, _} ->
+      # Check if module implements Source behaviour and has configuration
+      if function_exported?(module, :__dd_source_config__, 0) do
+        try do
+          config = apply(module, :__dd_source_config__, [])
+          register_source_internal(module, config)
+          build_group_index(config)
+          Logger.debug("[DD.SourceRegistry] Re-registered source: #{config.slug}")
+        rescue
+          e ->
+            Logger.warning("[DD.SourceRegistry] Failed to re-register #{inspect(module)}: #{inspect(e)}")
         end
-      end)
-    rescue
-      e ->
-        Logger.warning("[DD.SourceRegistry] Module scanning failed: #{inspect(e)}")
-    end
+      end
+    end)
+  rescue
+    e ->
+      Logger.warning("[DD.SourceRegistry] Module scanning failed: #{inspect(e)}")
   end
 
   defp register_source_internal(module, config) do

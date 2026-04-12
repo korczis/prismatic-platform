@@ -54,9 +54,9 @@ defmodule PrismaticClaude.SessionLifecycle do
 
   use GenServer
 
-  require Logger
-
   alias PrismaticClaude.SessionHooks
+
+  require Logger
 
   # ETS table name for state persistence
   @ets_table :session_lifecycle_state
@@ -138,7 +138,7 @@ defmodule PrismaticClaude.SessionLifecycle do
   """
   @spec register_hook(event_type(), hook_fn(), keyword()) :: :ok | {:error, term()}
   def register_hook(event, callback, opts \\ []) when event in @event_types do
-    GenServer.call(__MODULE__, {:register_hook, event, callback, opts})
+    GenServer.call(__MODULE__, {:register_hook, event, callback, opts}, 15_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule PrismaticClaude.SessionLifecycle do
   """
   @spec unregister_hook(String.t()) :: :ok | {:error, :not_found}
   def unregister_hook(hook_id) when is_binary(hook_id) do
-    GenServer.call(__MODULE__, {:unregister_hook, hook_id})
+    GenServer.call(__MODULE__, {:unregister_hook, hook_id}, 15_000)
   end
 
   @doc """
@@ -173,7 +173,7 @@ defmodule PrismaticClaude.SessionLifecycle do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule PrismaticClaude.SessionLifecycle do
   """
   @spec list_hooks(event_type() | nil) :: [hook_entry()]
   def list_hooks(event \\ nil) do
-    GenServer.call(__MODULE__, {:list_hooks, event})
+    GenServer.call(__MODULE__, {:list_hooks, event}, 15_000)
   end
 
   @doc """
@@ -189,7 +189,7 @@ defmodule PrismaticClaude.SessionLifecycle do
   """
   @spec set_hook_enabled(String.t(), boolean()) :: :ok | {:error, :not_found}
   def set_hook_enabled(hook_id, enabled) when is_binary(hook_id) and is_boolean(enabled) do
-    GenServer.call(__MODULE__, {:set_hook_enabled, hook_id, enabled})
+    GenServer.call(__MODULE__, {:set_hook_enabled, hook_id, enabled}, 15_000)
   end
 
   @doc """
@@ -197,7 +197,7 @@ defmodule PrismaticClaude.SessionLifecycle do
   """
   @spec reset_circuit_breaker(String.t()) :: :ok | {:error, :not_found}
   def reset_circuit_breaker(hook_id) when is_binary(hook_id) do
-    GenServer.call(__MODULE__, {:reset_circuit_breaker, hook_id})
+    GenServer.call(__MODULE__, {:reset_circuit_breaker, hook_id}, 15_000)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule PrismaticClaude.SessionLifecycle do
   """
   @spec execution_history(keyword()) :: [map()]
   def execution_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:execution_history, opts})
+    GenServer.call(__MODULE__, {:execution_history, opts}, 15_000)
   end
 
   # ============================================================================
@@ -328,9 +328,7 @@ defmodule PrismaticClaude.SessionLifecycle do
 
   @impl GenServer
   def handle_call({:trigger, event, context}, _from, state) do
-    if not state.config.enabled do
-      {:reply, {:ok, [:disabled]}, state}
-    else
+    if state.config.enabled do
       hooks = Map.get(state.hooks, event, [])
       enabled_hooks = Enum.filter(hooks, & &1.enabled)
 
@@ -370,6 +368,8 @@ defmodule PrismaticClaude.SessionLifecycle do
         end
 
       {:reply, reply, final_state}
+    else
+      {:reply, {:ok, [:disabled]}, state}
     end
   end
 
@@ -392,11 +392,11 @@ defmodule PrismaticClaude.SessionLifecycle do
     recent_executions = Enum.take(state.execution_history, 10)
 
     success_rate =
-      if state.execution_history != [] do
+      if state.execution_history == [] do
+        100.0
+      else
         successes = Enum.count(state.execution_history, & &1.success)
         Float.round(successes / length(state.execution_history) * 100, 1)
-      else
-        100.0
       end
 
     status = %{
@@ -814,18 +814,16 @@ defmodule PrismaticClaude.SessionLifecycle do
   end
 
   defp persist_state(state) do
-    try do
-      serializable_state = %{
-        session_id: state.session_id,
-        started_at: state.started_at,
-        execution_history: state.execution_history,
-        config: state.config
-      }
+    serializable_state = %{
+      session_id: state.session_id,
+      started_at: state.started_at,
+      execution_history: state.execution_history,
+      config: state.config
+    }
 
-      :ets.insert(state.ets_table, {:state, serializable_state})
-    rescue
-      _ -> :ok
-    end
+    :ets.insert(state.ets_table, {:state, serializable_state})
+  rescue
+    _ -> :ok
   end
 
   defp schedule_session_detection do

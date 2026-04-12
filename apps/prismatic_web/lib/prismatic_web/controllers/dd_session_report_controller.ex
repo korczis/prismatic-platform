@@ -1,0 +1,499 @@
+defmodule PrismaticWeb.DdSessionReportController do
+  @moduledoc """
+  Export DD investigation session reports in multiple formats.
+
+  Generates comprehensive OSINT reports from a completed DD session's
+  persisted investigation record and findings.
+
+  Routes:
+  - GET /hub/dd/sessions/:session_id/report?format=:format
+
+  Supported formats: markdown (default), json, html
+  """
+  use PrismaticWeb, :controller
+
+  alias PrismaticDd.Persistence
+
+  require Logger
+
+  @spec export(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def export(conn, %{"session_id" => session_id} = params) do
+    format = Map.get(params, "format", "markdown")
+
+    # Validate UUID format before querying
+    case Ecto.UUID.cast(session_id) do
+      :error ->
+        send_resp(conn, 400, "Invalid session ID format")
+
+      {:ok, _} ->
+        export_for_session(conn, session_id, format)
+    end
+  end
+
+  defp export_for_session(conn, session_id, format) do
+    case Persistence.get_investigation(session_id) do
+      {:ok, investigation} ->
+        findings = investigation.findings || []
+        subject = investigation.target_display_name || investigation.target_query || "Unknown"
+
+        markdown = build_report(investigation, findings)
+
+        case format do
+          "json" -> export_json(conn, investigation, findings, markdown)
+          "html" -> export_html(conn, subject, markdown)
+          _ -> export_markdown(conn, subject, markdown)
+        end
+
+      {:error, :not_found} ->
+        send_resp(conn, 404, "Investigation session not found")
+    end
+  rescue
+    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
+      Logger.warning("[DdSessionReport] DB error: #{inspect(e)}")
+      send_resp(conn, 500, "Database error loading investigation")
+  end
+
+  # -- Report Builder --
+
+  defp build_report(investigation, findings) do
+    date = Date.to_iso8601(Date.utc_today())
+    subject = investigation.target_display_name || investigation.target_query || "Unknown"
+    entity_type = (investigation.target_type || "unknown") |> to_string() |> String.capitalize()
+
+    # Risk breakdown
+    risk_counts = Enum.frequencies_by(findings, & &1.risk_level)
+    critical = Map.get(risk_counts, "critical", 0)
+    high = Map.get(risk_counts, "high", 0)
+    medium = Map.get(risk_counts, "medium", 0)
+    low = Map.get(risk_counts, "low", 0)
+
+    overall_risk =
+      cond do
+        critical > 0 -> "CRITICAL"
+        high > 0 -> "HIGH"
+        medium > 0 -> "MEDIUM"
+        low > 0 -> "LOW"
+        true -> "CLEAN"
+      end
+
+    # Category breakdown
+    by_category =
+      findings
+      |> Enum.group_by(& &1.category)
+      |> Enum.sort_by(fn {cat, _} -> cat end)
+
+    category_sections =
+      Enum.map_join(by_category, "\n\n", fn {category, cat_findings} ->
+        items =
+          Enum.map_join(cat_findings, "\n", fn f ->
+            risk = (f.risk_level || "unknown") |> String.upcase()
+            conf = if f.confidence, do: " (#{Float.round(f.confidence * 100, 1)}%)", else: ""
+            title = f.title || "Untitled"
+            snippet = if f.snippet, do: "\n  > #{String.slice(f.snippet, 0, 200)}", else: ""
+            source = if f.source_ref, do: " | Source: #{f.source_ref}", else: ""
+            "- **[#{risk}]** #{title}#{conf}#{source}#{snippet}"
+          end)
+
+        "### #{String.capitalize(category || "general")}\n\n#{items}"
+      end)
+
+    # Sources used
+    sources_used = investigation.sources_queried || []
+    successful = investigation.successful_sources || []
+    failed = investigation.failed_sources || []
+
+    sources_table =
+      if sources_used == [] do
+        "_No source details available._"
+      else
+        rows =
+          Enum.map_join(sources_used, "\n", fn src ->
+            status =
+              cond do
+                src in successful -> "OK"
+                src in failed -> "FAILED"
+                true -> "UNKNOWN"
+              end
+
+            "| #{src} | #{status} |"
+          end)
+
+        """
+        | Source | Status |
+        |--------|--------|
+        #{rows}
+        """
+      end
+
+    duration =
+      if investigation.duration_ms do
+        "#{Float.round(investigation.duration_ms / 1000, 1)}s"
+      else
+        "N/A"
+      end
+
+    """
+    # Due Diligence Report - #{subject}
+
+    **Date**: #{date}
+    **Subject**: #{subject}
+    **Entity Type**: #{entity_type}
+    **Case ID**: #{investigation.case_id || "N/A"}
+    **Session ID**: #{investigation.id}
+
+    ---
+
+    ## 1. Executive Summary
+
+    Investigation of **#{subject}** completed with #{length(findings)} findings across #{length(by_category)} categories.
+
+    - **Overall Risk**: #{overall_risk}
+    - **Critical findings**: #{critical}
+    - **High findings**: #{high}
+    - **Medium findings**: #{medium}
+    - **Low findings**: #{low}
+    - **Duration**: #{duration}
+
+    ---
+
+    ## 2. Findings by Category
+
+    #{category_sections}
+
+    ---
+
+    ## 3. Sources Queried
+
+    #{sources_table}
+
+    ---
+
+    ## 4. Risk Summary
+
+    | Risk Level | Count |
+    |------------|-------|
+    | Critical | #{critical} |
+    | High | #{high} |
+    | Medium | #{medium} |
+    | Low | #{low} |
+    | Clean/Unknown | #{length(findings) - critical - high - medium - low} |
+
+    ---
+
+    _Report generated: #{date} by Prismatic Platform_
+    _Investigation ID: #{investigation.id}_
+    """
+  end
+
+  # -- Export Formats --
+
+  defp export_markdown(conn, subject, markdown) do
+    conn
+    |> put_resp_content_type("text/markdown; charset=utf-8")
+    |> put_resp_header("content-disposition", "attachment; filename=\"#{filename(subject, "md")}\"")
+    |> send_resp(200, markdown)
+  end
+
+  defp export_json(conn, investigation, findings, markdown) do
+    data = %{
+      investigation: %{
+        id: investigation.id,
+        target_query: investigation.target_query,
+        target_type: investigation.target_type,
+        target_display_name: investigation.target_display_name,
+        status: investigation.status,
+        case_id: investigation.case_id,
+        total_findings: investigation.total_findings,
+        duration_ms: investigation.duration_ms,
+        started_at: investigation.started_at,
+        completed_at: investigation.completed_at
+      },
+      findings:
+        Enum.map(findings, fn f ->
+          %{
+            title: f.title,
+            category: f.category,
+            risk_level: f.risk_level,
+            confidence: f.confidence,
+            source_ref: f.source_ref,
+            snippet: f.snippet
+          }
+        end),
+      report_markdown: markdown,
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second)
+    }
+
+    conn
+    |> put_resp_content_type("application/json; charset=utf-8")
+    |> put_resp_header(
+      "content-disposition",
+      "attachment; filename=\"#{filename(investigation.target_display_name || "report", "json")}\""
+    )
+    |> send_resp(200, Jason.encode!(data, pretty: true))
+  end
+
+  defp export_html(conn, subject, markdown) do
+    html_body = markdown_to_html(markdown)
+    risk_bar = build_risk_bar(markdown)
+
+    html = """
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>DD Report - #{escape_html(subject)}</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #d1d5db; max-width: 900px; margin: 0 auto; padding: 2rem; line-height: 1.6; }
+        h1 { font-size: 1.5rem; font-weight: 700; color: #f9fafb; margin: 1.5rem 0 0.75rem; }
+        h2 { font-size: 1.25rem; font-weight: 600; color: #e5e7eb; margin: 1.25rem 0 0.5rem; border-bottom: 1px solid #374151; padding-bottom: 0.25rem; }
+        h3 { font-size: 1rem; font-weight: 600; color: #d1d5db; margin: 1rem 0 0.375rem; }
+        p { margin: 0.5rem 0; }
+        strong { color: #e5e7eb; }
+        em { color: #9ca3af; }
+        hr { border: none; border-top: 1px solid #374151; margin: 1.5rem 0; }
+        table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
+        th { background: #1f2937; color: #f9fafb; font-weight: 600; text-align: left; padding: 0.5rem 0.75rem; border: 1px solid #374151; font-size: 0.875rem; }
+        td { padding: 0.5rem 0.75rem; border: 1px solid #374151; color: #d1d5db; font-size: 0.875rem; }
+        tr:nth-child(even) td { background: #111827; }
+        ul, ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+        li { margin: 0.25rem 0; font-size: 0.9375rem; }
+        blockquote { border-left: 3px solid #4b5563; padding: 0.5rem 0.75rem; color: #9ca3af; margin: 0.5rem 0; font-size: 0.875rem; background: #111827; border-radius: 0 0.25rem 0.25rem 0; }
+        .header { border-bottom: 2px solid #3b82f6; padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand-icon { width: 2.5rem; height: 2.5rem; background: linear-gradient(135deg, #3b82f6, #8b5cf6); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.25rem; color: white; }
+        .brand-name { font-size: 1.125rem; font-weight: 700; color: #f9fafb; letter-spacing: -0.025em; }
+        .brand-sub { font-size: 0.75rem; color: #6b7280; font-weight: 400; }
+        .header-date { font-size: 0.75rem; color: #6b7280; text-align: right; }
+        .header-date span { display: block; }
+        .risk-banner { display: flex; gap: 1rem; margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 0.5rem; }
+        .risk-banner.critical { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .risk-banner.high { background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.3); }
+        .risk-banner.medium { background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); }
+        .risk-banner.low { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); }
+        .risk-banner.clean { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); }
+        .risk-level { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .risk-level.critical { color: #ef4444; }
+        .risk-level.high { color: #f97316; }
+        .risk-level.medium { color: #eab308; }
+        .risk-level.low { color: #22c55e; }
+        .risk-level.clean { color: #22c55e; }
+        .risk-bar { display: flex; height: 0.5rem; border-radius: 999px; overflow: hidden; flex: 1; align-self: center; }
+        .risk-bar > div { height: 100%; }
+        .risk-bar .seg-critical { background: #ef4444; }
+        .risk-bar .seg-high { background: #f97316; }
+        .risk-bar .seg-medium { background: #eab308; }
+        .risk-bar .seg-low { background: #22c55e; }
+        .risk-bar .seg-clean { background: #374151; }
+        .risk-counts { display: flex; gap: 1rem; font-size: 0.75rem; color: #9ca3af; }
+        .risk-counts span { display: flex; align-items: center; gap: 0.25rem; }
+        .risk-counts .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; display: inline-block; }
+        .footer { margin-top: 2rem; padding: 1rem; border-top: 2px solid #1f2937; font-size: 0.75rem; color: #4b5563; display: flex; justify-content: space-between; }
+        .footer-legal { max-width: 60%; }
+        @media print {
+          body { background: white; color: #1f2937; max-width: 100%; padding: 1rem; }
+          th { background: #e5e7eb; color: #1f2937; }
+          td { color: #374151; border-color: #d1d5db; }
+          tr:nth-child(even) td { background: #f9fafb; }
+          strong { color: #111827; }
+          h1,h2,h3 { color: #111827; }
+          hr { border-color: #d1d5db; }
+          .brand-icon { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+          .risk-banner { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+          .risk-bar > div { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+          .risk-counts .dot { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+          blockquote { background: #f3f4f6; border-color: #9ca3af; color: #4b5563; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-icon">P</div>
+            <div>
+              <div class="brand-name">Prismatic</div>
+              <div class="brand-sub">Due Diligence Intelligence Report</div>
+            </div>
+          </div>
+          <div class="header-date">
+            <span>#{Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d")}</span>
+            <span>#{Calendar.strftime(DateTime.utc_now(), "%H:%M UTC")}</span>
+          </div>
+        </div>
+        #{risk_bar}
+      </div>
+      #{html_body}
+      <div class="footer">
+        <div class="footer-legal">
+          This report was generated by the Prismatic Platform automated DD investigation system.
+          All findings are sourced from publicly available information and should be independently verified.
+          <strong>Confidential</strong> - For authorized use only.
+        </div>
+        <div>
+          <strong>prismatic.io</strong>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+
+    conn
+    |> put_resp_content_type("text/html; charset=utf-8")
+    |> put_resp_header("content-disposition", "attachment; filename=\"#{filename(subject, "html")}\"")
+    |> send_resp(200, html)
+  end
+
+  # Extract risk level and counts from the report markdown to build a visual risk banner
+  defp build_risk_bar(markdown) do
+    risk_level =
+      case Regex.run(~r/Overall Risk\*\*: (\w+)/, markdown) do
+        [_, level] -> String.downcase(level)
+        _ -> "clean"
+      end
+
+    counts =
+      Enum.map(["critical", "high", "medium", "low"], fn level ->
+        case Regex.run(~r/#{String.capitalize(level)} findings\*\*: (\d+)/, markdown) do
+          [_, n] -> {level, String.to_integer(n)}
+          _ -> {level, 0}
+        end
+      end)
+
+    total = Enum.reduce(counts, 0, fn {_, n}, acc -> acc + n end)
+    total = max(total, 1)
+
+    segments =
+      Enum.map_join(counts, "", fn {level, n} ->
+        pct = Float.round(n / total * 100, 1)
+        if n > 0, do: "<div class=\"seg-#{level}\" style=\"width: #{pct}%\"></div>", else: ""
+      end)
+
+    remaining_pct = 100 - Enum.reduce(counts, 0.0, fn {_, n}, acc -> acc + n / total * 100 end)
+
+    clean_seg =
+      if remaining_pct > 0,
+        do: "<div class=\"seg-clean\" style=\"width: #{Float.round(remaining_pct, 1)}%\"></div>",
+        else: ""
+
+    dots =
+      Enum.map_join(counts, "", fn {level, n} ->
+        color =
+          case level do
+            "critical" -> "#ef4444"
+            "high" -> "#f97316"
+            "medium" -> "#eab308"
+            "low" -> "#22c55e"
+          end
+
+        "<span><span class=\"dot\" style=\"background: #{color}\"></span>#{String.capitalize(level)}: #{n}</span>"
+      end)
+
+    """
+    <div class="risk-banner #{risk_level}">
+      <div>
+        <div style="font-size: 0.625rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.1em;">Overall Risk</div>
+        <div class="risk-level #{risk_level}">#{String.upcase(risk_level)}</div>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 0.375rem; justify-content: center;">
+        <div class="risk-bar">#{segments}#{clean_seg}</div>
+        <div class="risk-counts">#{dots}</div>
+      </div>
+    </div>
+    """
+  end
+
+  # -- Markdown to HTML Converter --
+
+  defp markdown_to_html(markdown) do
+    markdown
+    |> String.split("\n")
+    |> Enum.reduce({[], false}, fn line, {acc, in_table} ->
+      trimmed = String.trim(line)
+
+      cond do
+        Regex.match?(~r/^\|[\s\-\|]+\|$/, trimmed) ->
+          {acc, in_table}
+
+        String.starts_with?(trimmed, "|") && String.ends_with?(trimmed, "|") ->
+          cells =
+            trimmed |> String.trim("|") |> String.split("|") |> Enum.map(&String.trim/1)
+
+          tag = if in_table, do: "td", else: "th"
+          row = "<tr>" <> Enum.map_join(cells, "", &"<#{tag}>#{inline(&1)}</#{tag}>") <> "</tr>"
+
+          if in_table do
+            {[row | acc], true}
+          else
+            {["<table>", row | acc], true}
+          end
+
+        in_table && trimmed == "" ->
+          {["</table>" | acc], false}
+
+        String.starts_with?(trimmed, "### ") ->
+          close = if in_table, do: ["</table>"], else: []
+          {["<h3>#{inline(String.trim_leading(trimmed, "### "))}</h3>" | close ++ acc], false}
+
+        String.starts_with?(trimmed, "## ") ->
+          close = if in_table, do: ["</table>"], else: []
+          {["<h2>#{inline(String.trim_leading(trimmed, "## "))}</h2>" | close ++ acc], false}
+
+        String.starts_with?(trimmed, "# ") ->
+          close = if in_table, do: ["</table>"], else: []
+          {["<h1>#{inline(String.trim_leading(trimmed, "# "))}</h1>" | close ++ acc], false}
+
+        String.starts_with?(trimmed, "- ") ->
+          close = if in_table, do: ["</table>"], else: []
+          {["<li>#{inline(String.trim_leading(trimmed, "- "))}</li>" | close ++ acc], false}
+
+        String.starts_with?(trimmed, "> ") ->
+          close = if in_table, do: ["</table>"], else: []
+          {["<blockquote>#{inline(String.trim_leading(trimmed, "> "))}</blockquote>" | close ++ acc], false}
+
+        trimmed == "---" ->
+          close = if in_table, do: ["</table>"], else: []
+          {["<hr>" | close ++ acc], false}
+
+        trimmed == "" ->
+          {acc, in_table}
+
+        true ->
+          close = if in_table, do: ["</table>"], else: []
+          {["<p>#{inline(trimmed)}</p>" | close ++ acc], false}
+      end
+    end)
+    |> then(fn {lines, in_table} ->
+      final = if in_table, do: ["</table>" | lines], else: lines
+      final |> Enum.reverse() |> Enum.join("\n")
+    end)
+  end
+
+  defp inline(text) do
+    text
+    |> escape_html()
+    |> String.replace(~r/\*\*(.+?)\*\*/, "<strong>\\1</strong>")
+    |> String.replace(~r/_(.+?)_/, "<em>\\1</em>")
+  end
+
+  defp escape_html(text) do
+    text
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+  end
+
+  defp filename(subject, ext) do
+    safe =
+      (subject || "report")
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9]+/, "-")
+      |> String.trim("-")
+      |> String.slice(0, 40)
+
+    "dd-report-#{safe}-#{Date.utc_today()}.#{ext}"
+  end
+end

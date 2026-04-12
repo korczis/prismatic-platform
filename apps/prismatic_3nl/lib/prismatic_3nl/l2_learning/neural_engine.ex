@@ -40,7 +40,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
 
   use GenServer
 
-  alias Prismatic3NL.L2Learning.Core.{Types, ModelRegistry}
+  alias Prismatic3NL.L2Learning.Core.{ModelRegistry, Types}
   alias Prismatic3NL.L2Learning.Networks
 
   require Logger
@@ -88,7 +88,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   """
   @spec build(atom(), keyword()) :: {:ok, term()} | {:error, term()}
   def build(model_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:build, model_type, opts})
+    GenServer.call(__MODULE__, {:build, model_type, opts}, 15_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
           {:ok, Types.model_id()} | {:error, term()}
   def train(model, data, labels, opts \\ []) do
     # Use 10 minute timeout for training operations (configurable via opts)
-    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    timeout = Keyword.get(opts, :timeout, to_timeout(minute: 10))
     GenServer.call(__MODULE__, {:train, model, data, labels, opts}, timeout)
   end
 
@@ -141,7 +141,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
           {:ok, Types.model_id()} | {:error, term()}
   def build_and_train(model_type, data, labels, opts \\ []) do
     # Use 10 minute timeout for build and train operations (configurable via opts)
-    timeout = Keyword.get(opts, :timeout, :timer.minutes(10))
+    timeout = Keyword.get(opts, :timeout, to_timeout(minute: 10))
     GenServer.call(__MODULE__, {:build_and_train, model_type, data, labels, opts}, timeout)
   end
 
@@ -162,7 +162,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   @spec predict(Types.model_id(), term()) ::
           {:ok, Types.prediction()} | {:error, term()}
   def predict(model_id, input) do
-    GenServer.call(__MODULE__, {:predict, model_id, input})
+    GenServer.call(__MODULE__, {:predict, model_id, input}, 15_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   @spec predict_batch(Types.model_id(), [term()], keyword()) ::
           {:ok, [Types.prediction()]} | {:error, term()}
   def predict_batch(model_id, inputs, opts \\ []) do
-    GenServer.call(__MODULE__, {:predict_batch, model_id, inputs, opts})
+    GenServer.call(__MODULE__, {:predict_batch, model_id, inputs, opts}, 15_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   """
   @spec save_model(Types.model_id(), String.t(), keyword()) :: :ok | {:error, term()}
   def save_model(model_id, path, opts \\ []) do
-    GenServer.call(__MODULE__, {:save_model, model_id, path, opts})
+    GenServer.call(__MODULE__, {:save_model, model_id, path, opts}, 15_000)
   end
 
   @doc """
@@ -237,7 +237,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   @spec load_model(String.t(), keyword()) ::
           {:ok, Types.model_id()} | {:error, term()}
   def load_model(path, opts \\ []) do
-    GenServer.call(__MODULE__, {:load_model, path, opts})
+    GenServer.call(__MODULE__, {:load_model, path, opts}, 15_000)
   end
 
   @doc """
@@ -285,7 +285,7 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   """
   @spec set_backend(atom()) :: :ok | {:error, term()}
   def set_backend(backend) do
-    GenServer.call(__MODULE__, {:set_backend, backend})
+    GenServer.call(__MODULE__, {:set_backend, backend}, 15_000)
   end
 
   # ============================================================================
@@ -632,9 +632,8 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   defp build_loss(:binary_cross_entropy), do: :binary_cross_entropy
   defp build_loss(loss), do: loss
 
-  defp maybe_add_validation(loop, _model, _val_data, val_labels, _config)
-       when val_labels == nil or val_labels == [],
-       do: loop
+  defp maybe_add_validation(loop, _model, _val_data, val_labels, _config) when val_labels == nil or val_labels == [],
+    do: loop
 
   defp maybe_add_validation(loop, model, val_data, val_labels, config) do
     # Implement proper validation using Axon.Loop.validate
@@ -691,44 +690,62 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
 
   defp compute_confidence(output) do
     rank = Nx.rank(output)
+
     cond do
-      rank == 0 -> nil
+      rank == 0 ->
+        nil
+
       rank == 1 ->
         # Single sample, single probability vector
         Nx.reduce_max(output) |> Nx.to_number()
+
       rank >= 2 ->
         # Batch of samples - return average max confidence or first sample's confidence
         Nx.reduce_max(output, axes: [-1]) |> Nx.mean() |> Nx.to_number()
-      true -> nil
+
+      true ->
+        nil
     end
   end
 
   defp compute_class(output) do
     rank = Nx.rank(output)
+
     cond do
-      rank == 0 -> nil
+      rank == 0 ->
+        nil
+
       rank == 1 ->
         # Single sample
         Nx.argmax(output) |> Nx.to_number()
+
       rank >= 2 ->
         # Batch of samples - get argmax for each sample, return first
         Nx.argmax(output, axis: -1) |> Nx.slice([0], [1]) |> Nx.squeeze() |> Nx.to_number()
-      true -> nil
+
+      true ->
+        nil
     end
   end
 
   defp compute_probabilities(output) do
     rank = Nx.rank(output)
     output_shape = Nx.shape(output) |> Tuple.to_list()
+
     cond do
-      rank == 0 -> nil
+      rank == 0 ->
+        nil
+
       rank == 1 ->
         Nx.to_flat_list(output)
+
       rank >= 2 ->
         # Return first sample's probabilities
         num_classes = List.last(output_shape)
         output |> Nx.slice([0, 0], [1, num_classes]) |> Nx.to_flat_list()
-      true -> nil
+
+      true ->
+        nil
     end
   end
 
@@ -773,20 +790,18 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   end
 
   defp do_load_model(path, _opts) do
-    try do
-      binary = File.read!(path)
-      %{model: model, params: params_binary, metadata: _} = :erlang.binary_to_term(binary, [:safe])
-      params = Nx.deserialize(params_binary)
+    binary = File.read!(path)
+    %{model: model, params: params_binary, metadata: _} = :erlang.binary_to_term(binary, [:safe])
+    params = Nx.deserialize(params_binary)
 
-      {:ok, model_id} = ModelRegistry.register(model, params, type: :loaded)
+    {:ok, model_id} = ModelRegistry.register(model, params, type: :loaded)
 
-      Logger.info("[NeuralEngine] Model loaded from #{path}")
-      {:ok, model_id}
-    rescue
-      e ->
-        Logger.error("[NeuralEngine] Load failed: #{inspect(e)}")
-        {:error, {:load_failed, e}}
-    end
+    Logger.info("[NeuralEngine] Model loaded from #{path}")
+    {:ok, model_id}
+  rescue
+    e ->
+      Logger.error("[NeuralEngine] Load failed: #{inspect(e)}")
+      {:error, {:load_failed, e}}
   end
 
   defp list_devices do

@@ -110,7 +110,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   """
   @spec assert(GenServer.server(), atom(), [term()]) :: :ok | {:error, term()}
   def assert(engine, predicate, args) when is_atom(predicate) and is_list(args) do
-    GenServer.call(engine, {:assert, predicate, args})
+    GenServer.call(engine, {:assert, predicate, args}, 15_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   @spec assert_rule(GenServer.server(), atom(), [term()], [{atom(), [term()]}]) ::
           :ok | {:error, term()}
   def assert_rule(engine, head_pred, head_args, body) do
-    GenServer.call(engine, {:assert_rule, head_pred, head_args, body})
+    GenServer.call(engine, {:assert_rule, head_pred, head_args, body}, 15_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   """
   @spec retract(GenServer.server(), atom(), [term()]) :: :ok | {:error, term()}
   def retract(engine, predicate, args) when is_atom(predicate) and is_list(args) do
-    GenServer.call(engine, {:retract, predicate, args})
+    GenServer.call(engine, {:retract, predicate, args}, 15_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   """
   @spec execute(GenServer.server(), String.t()) :: {:ok, term()} | {:error, term()}
   def execute(engine, prolog_code) when is_binary(prolog_code) do
-    GenServer.call(engine, {:execute, prolog_code})
+    GenServer.call(engine, {:execute, prolog_code}, 15_000)
   end
 
   @doc """
@@ -155,7 +155,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   """
   @spec clear(GenServer.server()) :: :ok
   def clear(engine) do
-    GenServer.call(engine, :clear)
+    GenServer.call(engine, :clear, 15_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(engine) do
-    GenServer.call(engine, :stats)
+    GenServer.call(engine, :stats, 15_000)
   end
 
   # ===========================================================================
@@ -287,8 +287,9 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   @impl true
   def handle_call(:stats, _from, state) do
     uptime =
-      DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.diff(
         state.started_at,
         :second
       )
@@ -400,40 +401,41 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
     PrismaticLogicProlog.assert(kb, term)
   end
 
+  # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
   defp do_assert(%{backend: :swi_port, prolog_kb: port}, predicate, args) do
-    # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
-    try do
-      # Convert to Prolog syntax
-      prolog_term = build_prolog_assertion(predicate, args)
+    # Convert to Prolog syntax
+    prolog_term = build_prolog_assertion(predicate, args)
 
-      # Send assertion command to SWI-Prolog port
-      Port.command(port, prolog_term <> "\n")
+    # Send assertion command to SWI-Prolog port
+    Port.command(port, prolog_term <> "\n")
 
-      # Wait for acknowledgment
-      receive do
-        {^port, {:data, {:eol, "true"}}} ->
-          :ok
-        {^port, {:data, {:eol, "false"}}} ->
-          {:error, :assertion_failed}
-        {^port, {:data, {:eol, error}}} ->
-          {:error, {:prolog_error, error}}
-      after
-        5_000 ->
-          {:error, :timeout}
-      end
-    rescue
-      error ->
-        # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
-        Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+    # Wait for acknowledgment
+    receive do
+      {^port, {:data, {:eol, "true"}}} ->
+        :ok
 
-        case PrismaticLogicProlog.start_link() do
-          {:ok, kb} ->
-            term = build_compound_term(predicate, args)
-            PrismaticLogicProlog.assert(kb, term)
-          {:error, reason} ->
-            {:error, {:fallback_failed, reason}}
-        end
+      {^port, {:data, {:eol, "false"}}} ->
+        {:error, :assertion_failed}
+
+      {^port, {:data, {:eol, error}}} ->
+        {:error, {:prolog_error, error}}
+    after
+      5_000 ->
+        {:error, :timeout}
     end
+  rescue
+    error ->
+      # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
+      Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+
+      case PrismaticLogicProlog.start_link() do
+        {:ok, kb} ->
+          term = build_compound_term(predicate, args)
+          PrismaticLogicProlog.assert(kb, term)
+
+        {:error, reason} ->
+          {:error, {:fallback_failed, reason}}
+      end
   end
 
   defp do_assert_rule(%{backend: :pure_elixir, prolog_kb: kb}, head_pred, head_args, body) do
@@ -447,41 +449,42 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
     PrismaticLogicProlog.assert_rule(kb, head_term, body_terms)
   end
 
+  # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
   defp do_assert_rule(%{backend: :swi_port, prolog_kb: port}, head_pred, head_args, body) do
-    # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
-    try do
-      # Convert to Prolog rule syntax
-      prolog_rule = build_prolog_rule(head_pred, head_args, body)
+    # Convert to Prolog rule syntax
+    prolog_rule = build_prolog_rule(head_pred, head_args, body)
 
-      # Send rule assertion command to SWI-Prolog port
-      Port.command(port, prolog_rule <> "\n")
+    # Send rule assertion command to SWI-Prolog port
+    Port.command(port, prolog_rule <> "\n")
 
-      # Wait for acknowledgment
-      receive do
-        {^port, {:data, {:eol, "true"}}} ->
-          :ok
-        {^port, {:data, {:eol, "false"}}} ->
-          {:error, :rule_assertion_failed}
-        {^port, {:data, {:eol, error}}} ->
-          {:error, {:prolog_error, error}}
-      after
-        5_000 ->
-          {:error, :timeout}
-      end
-    rescue
-      error ->
-        # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
-        Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+    # Wait for acknowledgment
+    receive do
+      {^port, {:data, {:eol, "true"}}} ->
+        :ok
 
-        case PrismaticLogicProlog.start_link() do
-          {:ok, kb} ->
-            head_term = build_compound_term(head_pred, head_args)
-            body_terms = Enum.map(body, fn {pred, args} -> build_compound_term(pred, args) end)
-            PrismaticLogicProlog.assert_rule(kb, head_term, body_terms)
-          {:error, reason} ->
-            {:error, {:fallback_failed, reason}}
-        end
+      {^port, {:data, {:eol, "false"}}} ->
+        {:error, :rule_assertion_failed}
+
+      {^port, {:data, {:eol, error}}} ->
+        {:error, {:prolog_error, error}}
+    after
+      5_000 ->
+        {:error, :timeout}
     end
+  rescue
+    error ->
+      # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
+      Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+
+      case PrismaticLogicProlog.start_link() do
+        {:ok, kb} ->
+          head_term = build_compound_term(head_pred, head_args)
+          body_terms = Enum.map(body, fn {pred, args} -> build_compound_term(pred, args) end)
+          PrismaticLogicProlog.assert_rule(kb, head_term, body_terms)
+
+        {:error, reason} ->
+          {:error, {:fallback_failed, reason}}
+      end
   end
 
   defp do_retract(%{backend: :pure_elixir, prolog_kb: kb}, predicate, args) do
@@ -489,40 +492,41 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
     PrismaticLogicProlog.retract(kb, term)
   end
 
+  # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
   defp do_retract(%{backend: :swi_port, prolog_kb: port}, predicate, args) do
-    # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
-    try do
-      # Convert to Prolog retract syntax
-      prolog_retract = build_prolog_retraction(predicate, args)
+    # Convert to Prolog retract syntax
+    prolog_retract = build_prolog_retraction(predicate, args)
 
-      # Send retraction command to SWI-Prolog port
-      Port.command(port, prolog_retract <> "\n")
+    # Send retraction command to SWI-Prolog port
+    Port.command(port, prolog_retract <> "\n")
 
-      # Wait for acknowledgment
-      receive do
-        {^port, {:data, {:eol, "true"}}} ->
-          :ok
-        {^port, {:data, {:eol, "false"}}} ->
-          {:error, :retraction_failed}
-        {^port, {:data, {:eol, error}}} ->
-          {:error, {:prolog_error, error}}
-      after
-        5_000 ->
-          {:error, :timeout}
-      end
-    rescue
-      error ->
-        # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
-        Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+    # Wait for acknowledgment
+    receive do
+      {^port, {:data, {:eol, "true"}}} ->
+        :ok
 
-        case PrismaticLogicProlog.start_link() do
-          {:ok, kb} ->
-            term = build_compound_term(predicate, args)
-            PrismaticLogicProlog.retract(kb, term)
-          {:error, reason} ->
-            {:error, {:fallback_failed, reason}}
-        end
+      {^port, {:data, {:eol, "false"}}} ->
+        {:error, :retraction_failed}
+
+      {^port, {:data, {:eol, error}}} ->
+        {:error, {:prolog_error, error}}
+    after
+      5_000 ->
+        {:error, :timeout}
     end
+  rescue
+    error ->
+      # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
+      Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+
+      case PrismaticLogicProlog.start_link() do
+        {:ok, kb} ->
+          term = build_compound_term(predicate, args)
+          PrismaticLogicProlog.retract(kb, term)
+
+        {:error, reason} ->
+          {:error, {:fallback_failed, reason}}
+      end
   end
 
   defp do_query(%{backend: :pure_elixir, prolog_kb: kb} = state, predicate, args, opts) do
@@ -548,44 +552,43 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
       {:error, error}
   end
 
+  # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
   defp do_query(%{backend: :swi_port, prolog_kb: port} = state, predicate, args, opts) do
-    # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
-    try do
-      # Convert to Prolog query syntax
-      prolog_query = build_prolog_query(predicate, args)
-      limit = Keyword.get(opts, :limit, 100)
+    # Convert to Prolog query syntax
+    prolog_query = build_prolog_query(predicate, args)
+    limit = Keyword.get(opts, :limit, 100)
 
-      # Send query command to SWI-Prolog port with findall for solution collection
-      findall_query = "findall(#{predicate}(#{format_args(args)}), #{prolog_query}, Solutions), write(Solutions)"
-      Port.command(port, findall_query <> "\n")
+    # Send query command to SWI-Prolog port with findall for solution collection
+    findall_query = "findall(#{predicate}(#{format_args(args)}), #{prolog_query}, Solutions), write(Solutions)"
+    Port.command(port, findall_query <> "\n")
 
-      # Collect solutions
-      solutions = collect_prolog_solutions(port, limit)
+    # Collect solutions
+    solutions = collect_prolog_solutions(port, limit)
 
-      {:ok, solutions}
-    rescue
-      error ->
-        # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
-        Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+    {:ok, solutions}
+  rescue
+    error ->
+      # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
+      Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
 
-        case PrismaticLogicProlog.start_link() do
-          {:ok, kb} ->
-            term = build_compound_term(predicate, args)
-            timeout = Keyword.get(opts, :timeout, state.timeout)
-            max_depth = Keyword.get(opts, :max_depth, state.max_depth)
+      case PrismaticLogicProlog.start_link() do
+        {:ok, kb} ->
+          term = build_compound_term(predicate, args)
+          timeout = Keyword.get(opts, :timeout, state.timeout)
+          max_depth = Keyword.get(opts, :max_depth, state.max_depth)
 
-            query_opts = [
-              limit: Keyword.get(opts, :limit),
-              timeout: timeout,
-              max_depth: max_depth
-            ]
+          query_opts = [
+            limit: Keyword.get(opts, :limit),
+            timeout: timeout,
+            max_depth: max_depth
+          ]
 
-            solutions = PrismaticLogicProlog.query(kb, term, query_opts) |> Enum.to_list()
-            {:ok, solutions}
-          {:error, reason} ->
-            {:error, {:fallback_failed, reason}}
-        end
-    end
+          solutions = PrismaticLogicProlog.query(kb, term, query_opts) |> Enum.to_list()
+          {:ok, solutions}
+
+        {:error, reason} ->
+          {:error, {:fallback_failed, reason}}
+      end
   end
 
   defp do_execute(%{backend: :pure_elixir}, _prolog_code) do
@@ -608,37 +611,38 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
     PrismaticLogicProlog.clear(kb)
   end
 
+  # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
   defp do_clear(%{backend: :swi_port, prolog_kb: port}) do
-    # NMND DOCTRINE: Provide functional SWI-Prolog port implementation
-    try do
-      # Send clear/abolish command to SWI-Prolog port
-      clear_command = "retractall(_), abolish(_/_)"
-      Port.command(port, clear_command <> "\n")
+    # Send clear/abolish command to SWI-Prolog port
+    clear_command = "retractall(_), abolish(_/_)"
+    Port.command(port, clear_command <> "\n")
 
-      # Wait for acknowledgment
-      receive do
-        {^port, {:data, {:eol, "true"}}} ->
-          :ok
-        {^port, {:data, {:eol, "false"}}} ->
-          {:error, :clear_failed}
-        {^port, {:data, {:eol, error}}} ->
-          {:error, {:prolog_error, error}}
-      after
-        5_000 ->
-          {:error, :timeout}
-      end
-    rescue
-      error ->
-        # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
-        Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+    # Wait for acknowledgment
+    receive do
+      {^port, {:data, {:eol, "true"}}} ->
+        :ok
 
-        case PrismaticLogicProlog.start_link() do
-          {:ok, kb} ->
-            PrismaticLogicProlog.clear(kb)
-          {:error, reason} ->
-            {:error, {:fallback_failed, reason}}
-        end
+      {^port, {:data, {:eol, "false"}}} ->
+        {:error, :clear_failed}
+
+      {^port, {:data, {:eol, error}}} ->
+        {:error, {:prolog_error, error}}
+    after
+      5_000 ->
+        {:error, :timeout}
     end
+  rescue
+    error ->
+      # NMND DOCTRINE: Graceful degradation - switch to pure Elixir backend
+      Logger.warning("[PrologEngine] SWI-Prolog port error, falling back to pure Elixir: #{inspect(error)}")
+
+      case PrismaticLogicProlog.start_link() do
+        {:ok, kb} ->
+          PrismaticLogicProlog.clear(kb)
+
+        {:error, reason} ->
+          {:error, {:fallback_failed, reason}}
+      end
   end
 
   # ===========================================================================
@@ -694,6 +698,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
 
   defp build_prolog_assertion(predicate, args) do
     formatted_args = format_args(args)
+
     if formatted_args == "" do
       "assert(#{predicate})"
     else
@@ -702,25 +707,28 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   end
 
   defp build_prolog_rule(head_pred, head_args, body) do
-    head_str = if Enum.empty?(head_args) do
-      "#{head_pred}"
-    else
-      "#{head_pred}(#{format_args(head_args)})"
-    end
-
-    body_str = Enum.map_join(body, ", ", fn {pred, args} ->
-      if Enum.empty?(args) do
-        "#{pred}"
+    head_str =
+      if Enum.empty?(head_args) do
+        "#{head_pred}"
       else
-        "#{pred}(#{format_args(args)})"
+        "#{head_pred}(#{format_args(head_args)})"
       end
-    end)
+
+    body_str =
+      Enum.map_join(body, ", ", fn {pred, args} ->
+        if Enum.empty?(args) do
+          "#{pred}"
+        else
+          "#{pred}(#{format_args(args)})"
+        end
+      end)
 
     "assert((#{head_str} :- #{body_str}))"
   end
 
   defp build_prolog_retraction(predicate, args) do
     formatted_args = format_args(args)
+
     if formatted_args == "" do
       "retract(#{predicate})"
     else
@@ -730,6 +738,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
 
   defp build_prolog_query(predicate, args) do
     formatted_args = format_args(args)
+
     if formatted_args == "" do
       "#{predicate}"
     else
@@ -738,12 +747,14 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   end
 
   defp format_args([]), do: ""
+
   defp format_args(args) when is_list(args) do
     Enum.map_join(args, ", ", &format_prolog_term/1)
   end
 
   defp format_prolog_term(arg) when is_atom(arg) do
     arg_str = Atom.to_string(arg)
+
     if String.match?(arg_str, ~r/^[A-Z_]/) do
       # Variable (starts with uppercase or underscore)
       arg_str
@@ -755,9 +766,11 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
 
   defp format_prolog_term(arg) when is_binary(arg) do
     if String.match?(arg, ~r/^[A-Z_]/) do
-      arg  # Variable
+      # Variable
+      arg
     else
-      String.downcase(arg)  # Atom
+      # Atom
+      String.downcase(arg)
     end
   end
 
@@ -770,6 +783,7 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
   defp format_prolog_term({:var, name}), do: name
   defp format_prolog_term({:atom, atom}), do: String.downcase(to_string(atom))
   defp format_prolog_term({:number, num}), do: to_string(num)
+
   defp format_prolog_term({:compound, pred, args}) do
     "#{String.downcase(to_string(pred))}(#{format_args(args)})"
   end
@@ -803,23 +817,22 @@ defmodule Prismatic3NL.L1Logic.PrologEngine do
     end
   end
 
+  # Basic parsing for simple Prolog terms - production would use proper parser
+  # This is a simplified implementation for NMND compliance
   defp parse_prolog_solution(solution_data) do
-    # Basic parsing for simple Prolog terms - production would use proper parser
-    # This is a simplified implementation for NMND compliance
-    try do
-      # Remove outer brackets and parse basic variable bindings
-      cleaned = String.trim(solution_data, "[]")
-      if cleaned == "" do
-        %{}
-      else
-        # Simple parsing for variable=value pairs
-        %{solution: cleaned, raw: solution_data}
-      end
-    rescue
-      _error ->
-        # Fallback to raw data if parsing fails
-        %{raw: solution_data, parsed: false}
+    # Remove outer brackets and parse basic variable bindings
+    cleaned = String.trim(solution_data, "[]")
+
+    if cleaned == "" do
+      %{}
+    else
+      # Simple parsing for variable=value pairs
+      %{solution: cleaned, raw: solution_data}
     end
+  rescue
+    _error ->
+      # Fallback to raw data if parsing fails
+      %{raw: solution_data, parsed: false}
   end
 
   # ===========================================================================

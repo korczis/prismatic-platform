@@ -106,7 +106,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec remember(term(), term(), term(), keyword()) :: :ok | {:error, term()}
   def remember(context_id, key, value, opts \\ []) do
-    GenServer.call(__MODULE__, {:remember, context_id, key, value, opts})
+    GenServer.call(__MODULE__, {:remember, context_id, key, value, opts}, 15_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec recall(term(), term()) :: {:ok, term(), map()} | {:error, term()}
   def recall(context_id, query) do
-    GenServer.call(__MODULE__, {:recall, context_id, query})
+    GenServer.call(__MODULE__, {:recall, context_id, query}, 15_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec get(term(), term()) :: {:ok, term()} | {:error, :not_found}
   def get(context_id, key) do
-    GenServer.call(__MODULE__, {:get, context_id, key})
+    GenServer.call(__MODULE__, {:get, context_id, key}, 15_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   @spec attend(term(), term(), term(), keyword()) ::
           {:ok, term()} | {:error, term()}
   def attend(query, keys, values, opts \\ []) do
-    GenServer.call(__MODULE__, {:attend, query, keys, values, opts})
+    GenServer.call(__MODULE__, {:attend, query, keys, values, opts}, 15_000)
   end
 
   @doc """
@@ -197,7 +197,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   @spec multi_head_attention(term(), term(), term(), keyword()) ::
           {:ok, term(), term()} | {:error, term()}
   def multi_head_attention(query, keys, values, opts \\ []) do
-    GenServer.call(__MODULE__, {:multi_head_attention, query, keys, values, opts})
+    GenServer.call(__MODULE__, {:multi_head_attention, query, keys, values, opts}, 15_000)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec forget(term()) :: :ok
   def forget(context_id) do
-    GenServer.call(__MODULE__, {:forget, context_id})
+    GenServer.call(__MODULE__, {:forget, context_id}, 15_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec forget(term(), term()) :: :ok
   def forget(context_id, key) do
-    GenServer.call(__MODULE__, {:forget, context_id, key})
+    GenServer.call(__MODULE__, {:forget, context_id, key}, 15_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec list_keys(term()) :: {:ok, [term()]} | {:error, :not_found}
   def list_keys(context_id) do
-    GenServer.call(__MODULE__, {:list_keys, context_id})
+    GenServer.call(__MODULE__, {:list_keys, context_id}, 15_000)
   end
 
   @doc """
@@ -229,7 +229,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec memory_stats(term()) :: {:ok, map()} | {:error, :not_found}
   def memory_stats(context_id) do
-    GenServer.call(__MODULE__, {:memory_stats, context_id})
+    GenServer.call(__MODULE__, {:memory_stats, context_id}, 15_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec consolidate(term(), keyword()) :: {:ok, integer()} | {:error, term()}
   def consolidate(context_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:consolidate, context_id, opts})
+    GenServer.call(__MODULE__, {:consolidate, context_id, opts}, 15_000)
   end
 
   @doc """
@@ -247,7 +247,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # ============================================================================
@@ -258,7 +258,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
   def init(opts) do
     config = %{
       max_entries_per_context: Keyword.get(opts, :max_entries, 1000),
-      default_ttl: Keyword.get(opts, :ttl, nil),
+      default_ttl: Keyword.get(opts, :ttl),
       embedding_dim: Keyword.get(opts, :embedding_dim, 256),
       attention_heads: Keyword.get(opts, :attention_heads, 8),
       decay_rate: Keyword.get(opts, :decay_rate, 0.01)
@@ -534,136 +534,131 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
         %{value: nil, attention: %{weights: []}, accessed_keys: []}
 
       [_ | _] ->
-      query_embedding = compute_embedding(query, config.embedding_dim)
+        query_embedding = compute_embedding(query, config.embedding_dim)
 
-      # Compute attention scores
-      scores =
-        Enum.map(entries, fn entry ->
-          score = cosine_similarity(query_embedding, entry.embedding)
-          {entry.key, entry.value, score}
-        end)
+        # Compute attention scores
+        scores =
+          Enum.map(entries, fn entry ->
+            score = cosine_similarity(query_embedding, entry.embedding)
+            {entry.key, entry.value, score}
+          end)
 
-      # Softmax
-      max_score = scores |> Enum.map(fn {_, _, s} -> s end) |> Enum.max()
+        # Softmax
+        max_score = scores |> Enum.map(fn {_, _, s} -> s end) |> Enum.max()
 
-      exp_scores =
-        Enum.map(scores, fn {key, value, score} ->
-          {key, value, :math.exp(score - max_score)}
-        end)
+        exp_scores =
+          Enum.map(scores, fn {key, value, score} ->
+            {key, value, :math.exp(score - max_score)}
+          end)
 
-      sum_exp = exp_scores |> Enum.map(fn {_, _, e} -> e end) |> Enum.sum()
+        sum_exp = exp_scores |> Enum.map(fn {_, _, e} -> e end) |> Enum.sum()
 
-      attention_weights =
-        Enum.map(exp_scores, fn {key, value, exp} ->
-          {key, value, exp / max(sum_exp, 0.0001)}
-        end)
+        attention_weights =
+          Enum.map(exp_scores, fn {key, value, exp} ->
+            {key, value, exp / max(sum_exp, 0.0001)}
+          end)
 
-      # Weighted retrieval
-      {best_key, best_value, _weight} =
-        Enum.max_by(attention_weights, fn {_, _, w} -> w end)
+        # Weighted retrieval
+        {best_key, best_value, _weight} =
+          Enum.max_by(attention_weights, fn {_, _, w} -> w end)
 
-      weights_map =
-        attention_weights
-        |> Enum.map(fn {k, _, w} -> {k, w} end)
-        |> Map.new()
+        weights_map =
+          attention_weights
+          |> Map.new(fn {k, _, w} -> {k, w} end)
 
-      %{
-        value: best_value,
-        attention: %{
-          weights: weights_map,
-          top_key: best_key
-        },
-        accessed_keys: [best_key]
-      }
+        %{
+          value: best_value,
+          attention: %{
+            weights: weights_map,
+            top_key: best_key
+          },
+          accessed_keys: [best_key]
+        }
     end
   end
 
   defp compute_attention(query, keys, values, opts) do
-    try do
-      query_tensor = ensure_tensor(query)
-      keys_tensor = ensure_tensor(keys)
-      values_tensor = ensure_tensor(values)
+    query_tensor = ensure_tensor(query)
+    keys_tensor = ensure_tensor(keys)
+    values_tensor = ensure_tensor(values)
 
-      # Get dimensions
-      d_k = Nx.axis_size(keys_tensor, -1)
-      scale = Keyword.get(opts, :scale, :math.sqrt(d_k))
-      mask = Keyword.get(opts, :mask)
+    # Get dimensions
+    d_k = Nx.axis_size(keys_tensor, -1)
+    scale = Keyword.get(opts, :scale, :math.sqrt(d_k))
+    mask = Keyword.get(opts, :mask)
 
-      # Compute attention scores: Q * K^T / sqrt(d_k)
-      scores = Nx.dot(query_tensor, [1], keys_tensor, [1])
-      scaled_scores = Nx.divide(scores, scale)
+    # Compute attention scores: Q * K^T / sqrt(d_k)
+    scores = Nx.dot(query_tensor, [1], keys_tensor, [1])
+    scaled_scores = Nx.divide(scores, scale)
 
-      # Apply mask if provided
-      masked_scores =
-        if mask do
-          Nx.select(mask, scaled_scores, Nx.Constants.neg_infinity())
-        else
-          scaled_scores
-        end
+    # Apply mask if provided
+    masked_scores =
+      if mask do
+        Nx.select(mask, scaled_scores, Nx.Constants.neg_infinity())
+      else
+        scaled_scores
+      end
 
-      # Softmax
-      attention_weights = Axon.Activations.softmax(masked_scores, axis: -1)
+    # Softmax
+    attention_weights = Axon.Activations.softmax(masked_scores, axis: -1)
 
-      # Apply dropout if specified
-      dropout = Keyword.get(opts, :dropout, 0.0)
+    # Apply dropout if specified
+    dropout = Keyword.get(opts, :dropout, 0.0)
 
-      attention_weights =
-        if dropout > 0.0 do
-          apply_dropout(attention_weights, dropout)
-        else
-          attention_weights
-        end
+    attention_weights =
+      if dropout > 0.0 do
+        apply_dropout(attention_weights, dropout)
+      else
+        attention_weights
+      end
 
-      # Weighted sum of values
-      output = Nx.dot(attention_weights, values_tensor)
+    # Weighted sum of values
+    output = Nx.dot(attention_weights, values_tensor)
 
-      {:ok, output}
-    rescue
-      e ->
-        Logger.error("[MemoryNetwork] Attention computation failed: #{inspect(e)}")
-        {:error, {:attention_failed, e}}
-    end
+    {:ok, output}
+  rescue
+    e ->
+      Logger.error("[MemoryNetwork] Attention computation failed: #{inspect(e)}")
+      {:error, {:attention_failed, e}}
   end
 
   defp compute_multi_head_attention(query, keys, values, opts) do
-    try do
-      num_heads = Keyword.get(opts, :num_heads, 8)
-      d_model = Keyword.get(opts, :d_model, 512)
-      d_k = div(d_model, num_heads)
+    num_heads = Keyword.get(opts, :num_heads, 8)
+    d_model = Keyword.get(opts, :d_model, 512)
+    d_k = div(d_model, num_heads)
 
-      query_tensor = ensure_tensor(query)
-      keys_tensor = ensure_tensor(keys)
-      values_tensor = ensure_tensor(values)
+    query_tensor = ensure_tensor(query)
+    keys_tensor = ensure_tensor(keys)
+    values_tensor = ensure_tensor(values)
 
-      # Split into heads
-      batch_size = Nx.axis_size(query_tensor, 0)
-      seq_len = Nx.axis_size(query_tensor, 1)
+    # Split into heads
+    batch_size = Nx.axis_size(query_tensor, 0)
+    seq_len = Nx.axis_size(query_tensor, 1)
 
-      # Reshape for multi-head attention
-      # Shape: [batch, seq_len, num_heads, d_k] -> [batch, num_heads, seq_len, d_k]
-      q_heads = reshape_for_heads(query_tensor, batch_size, seq_len, num_heads, d_k)
-      k_heads = reshape_for_heads(keys_tensor, batch_size, seq_len, num_heads, d_k)
-      v_heads = reshape_for_heads(values_tensor, batch_size, seq_len, num_heads, d_k)
+    # Reshape for multi-head attention
+    # Shape: [batch, seq_len, num_heads, d_k] -> [batch, num_heads, seq_len, d_k]
+    q_heads = reshape_for_heads(query_tensor, batch_size, seq_len, num_heads, d_k)
+    k_heads = reshape_for_heads(keys_tensor, batch_size, seq_len, num_heads, d_k)
+    v_heads = reshape_for_heads(values_tensor, batch_size, seq_len, num_heads, d_k)
 
-      # Compute attention for each head
-      scale = :math.sqrt(d_k)
-      scores = Nx.dot(q_heads, [3], k_heads, [3])
-      scaled_scores = Nx.divide(scores, scale)
-      attention_weights = Axon.Activations.softmax(scaled_scores, axis: -1)
+    # Compute attention for each head
+    scale = :math.sqrt(d_k)
+    scores = Nx.dot(q_heads, [3], k_heads, [3])
+    scaled_scores = Nx.divide(scores, scale)
+    attention_weights = Axon.Activations.softmax(scaled_scores, axis: -1)
 
-      # Apply attention
-      head_outputs = Nx.dot(attention_weights, v_heads)
+    # Apply attention
+    head_outputs = Nx.dot(attention_weights, v_heads)
 
-      # Concatenate heads
-      # Shape: [batch, num_heads, seq_len, d_k] -> [batch, seq_len, d_model]
-      output = concatenate_heads(head_outputs, batch_size, seq_len, d_model)
+    # Concatenate heads
+    # Shape: [batch, num_heads, seq_len, d_k] -> [batch, seq_len, d_model]
+    output = concatenate_heads(head_outputs, batch_size, seq_len, d_model)
 
-      {:ok, output, attention_weights}
-    rescue
-      e ->
-        Logger.error("[MemoryNetwork] Multi-head attention failed: #{inspect(e)}")
-        {:error, {:multi_head_attention_failed, e}}
-    end
+    {:ok, output, attention_weights}
+  rescue
+    e ->
+      Logger.error("[MemoryNetwork] Multi-head attention failed: #{inspect(e)}")
+      {:error, {:multi_head_attention_failed, e}}
   end
 
   defp reshape_for_heads(tensor, batch_size, seq_len, num_heads, d_k) do
@@ -769,7 +764,7 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
 
     new_stores =
       state.memory_stores
-      |> Enum.map(fn {context_id, store} ->
+      |> Map.new(fn {context_id, store} ->
         new_entries =
           store.entries
           |> Enum.reject(fn {_key, entry} ->
@@ -782,7 +777,6 @@ defmodule Prismatic3NL.L2Learning.MemoryNetwork do
 
         {context_id, %{store | entries: new_entries, access_order: new_order}}
       end)
-      |> Map.new()
 
     %{state | memory_stores: new_stores}
   end

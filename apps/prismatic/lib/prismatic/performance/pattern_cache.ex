@@ -120,7 +120,7 @@ defmodule Prismatic.Performance.PatternCache do
   @spec compile_pattern(String.t(), Regex.t(), atom(), String.t()) ::
           {:ok, compiled_pattern()} | {:error, term()}
   def compile_pattern(name, regex, severity \\ :blocking, fix_suggestion \\ "") do
-    GenServer.call(__MODULE__, {:compile_pattern, name, regex, severity, fix_suggestion})
+    GenServer.call(__MODULE__, {:compile_pattern, name, regex, severity, fix_suggestion}, 15_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule Prismatic.Performance.PatternCache do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """
@@ -248,7 +248,7 @@ defmodule Prismatic.Performance.PatternCache do
   """
   @spec clear_cache() :: :ok
   def clear_cache do
-    GenServer.call(__MODULE__, :clear_cache)
+    GenServer.call(__MODULE__, :clear_cache, 15_000)
   end
 
   @doc """

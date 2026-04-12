@@ -30,10 +30,11 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticHawkeye.Enrichment.IPInfoClient
   alias Hawkeye.Billing.EnrichmentUsage
+  alias PrismaticHawkeye.Enrichment.IPInfoClient
+
+  require Logger
 
   @registry PrismaticHawkeye.Registry
   @process_name :ipinfo_server
@@ -66,7 +67,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   @spec get_company(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_company(domain, opts \\ []) do
     workspace_id = Keyword.get(opts, :workspace_id, "system")
-    GenServer.call(via_tuple(), {:get_company, domain, workspace_id})
+    GenServer.call(via_tuple(), {:get_company, domain, workspace_id}, 15_000)
   catch
     :exit, {:noproc, _} ->
       {:error, :service_unavailable}
@@ -89,7 +90,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   @spec get_ip_info(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_ip_info(ip_address, opts \\ []) do
     workspace_id = Keyword.get(opts, :workspace_id, "system")
-    GenServer.call(via_tuple(), {:get_ip_info, ip_address, workspace_id})
+    GenServer.call(via_tuple(), {:get_ip_info, ip_address, workspace_id}, 15_000)
   catch
     :exit, {:noproc, _} ->
       {:error, :service_unavailable}
@@ -104,6 +105,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   catch
     :exit, {:timeout, _} ->
       {:error, :timeout}
+
     :exit, {:noproc, _} ->
       {:error, :not_running}
   end
@@ -113,7 +115,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(via_tuple(), :get_stats)
+    GenServer.call(via_tuple(), :get_stats, 15_000)
   catch
     :exit, {:noproc, _} ->
       %{status: :not_running}
@@ -173,6 +175,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
             Logger.warning("[IPInfoServer] Billing tracker down, allowing enrichment",
               workspace_id: workspace_id
             )
+
             result = IPInfoClient.get_company(domain)
             new_state = update_stats(state, result)
             {:reply, result, new_state}
@@ -183,6 +186,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
               workspace_id: workspace_id,
               domain: domain
             )
+
             new_state = update_stats(state, {:error, :limit_exceeded})
             {:reply, {:error, :enrichment_limit_exceeded}, new_state}
 
@@ -191,6 +195,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
             Logger.error("[IPInfoServer] Billing failed but allowing enrichment",
               workspace_id: workspace_id
             )
+
             result = IPInfoClient.get_company(domain)
             new_state = update_stats(state, result)
             {:reply, result, new_state}
@@ -201,6 +206,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
         Logger.warning("[IPInfoServer] Cannot enrich - limit exceeded",
           workspace_id: workspace_id
         )
+
         new_state = update_stats(state, {:error, :limit_exceeded})
         {:reply, {:error, :enrichment_limit_exceeded}, new_state}
     end
@@ -235,6 +241,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
             Logger.warning("[IPInfoServer] Billing tracker down, allowing enrichment",
               workspace_id: workspace_id
             )
+
             result = IPInfoClient.get_ip_info(ip_address)
             new_state = update_stats(state, result)
             {:reply, result, new_state}
@@ -245,6 +252,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
               workspace_id: workspace_id,
               ip: ip_address
             )
+
             new_state = update_stats(state, {:error, :limit_exceeded})
             {:reply, {:error, :enrichment_limit_exceeded}, new_state}
 
@@ -253,6 +261,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
             Logger.error("[IPInfoServer] Billing failed but allowing enrichment",
               workspace_id: workspace_id
             )
+
             result = IPInfoClient.get_ip_info(ip_address)
             new_state = update_stats(state, result)
             {:reply, result, new_state}
@@ -263,6 +272,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
         Logger.warning("[IPInfoServer] Cannot enrich - limit exceeded",
           workspace_id: workspace_id
         )
+
         new_state = update_stats(state, {:error, :limit_exceeded})
         {:reply, {:error, :enrichment_limit_exceeded}, new_state}
     end
@@ -275,14 +285,15 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
 
     # Perform a simple test request to verify service is working
     # Since our mock always returns {:ok, _}, we just verify it responds
-    health_status = try do
-      case IPInfoClient.get_ip_info("8.8.8.8") do
-        {:ok, _} -> :ok
-        _ -> {:error, :unhealthy}
+    health_status =
+      try do
+        case IPInfoClient.get_ip_info("8.8.8.8") do
+          {:ok, _} -> :ok
+          _ -> {:error, :unhealthy}
+        end
+      rescue
+        error -> {:error, error}
       end
-    rescue
-      error -> {:error, error}
-    end
 
     {:reply, health_status, state}
   end
@@ -326,6 +337,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
         uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
       }
     )
+
     :ok
   end
 
@@ -336,19 +348,17 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   end
 
   defp update_stats(state, result) do
-    {request_count, error_count} = case result do
-      {:ok, _} -> {state.request_count + 1, state.error_count}
-      {:error, _} -> {state.request_count + 1, state.error_count + 1}
-    end
+    {request_count, error_count} =
+      case result do
+        {:ok, _} -> {state.request_count + 1, state.error_count}
+        {:error, _} -> {state.request_count + 1, state.error_count + 1}
+      end
 
-    %{state |
-      request_count: request_count,
-      error_count: error_count,
-      last_request_at: DateTime.utc_now()
-    }
+    %{state | request_count: request_count, error_count: error_count, last_request_at: DateTime.utc_now()}
   end
 
   defp calculate_success_rate(%{request_count: 0}), do: 0.0
+
   defp calculate_success_rate(%{request_count: total, error_count: errors}) do
     success_count = total - errors
     Float.round(success_count / total * 100, 2)

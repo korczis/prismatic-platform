@@ -38,18 +38,18 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   require Logger
 
   @type response_plan :: %{
-    strategy: atom(),
-    template: String.t() | nil,
-    variables: map(),
-    llm_config: map() | nil,
-    post_processors: list(atom())
-  }
+          strategy: atom(),
+          template: String.t() | nil,
+          variables: map(),
+          llm_config: map() | nil,
+          post_processors: list(atom())
+        }
 
   @type generation_result :: %{
-    content: String.t(),
-    format: atom(),
-    metadata: map()
-  }
+          content: String.t(),
+          format: atom(),
+          metadata: map()
+        }
 
   # Template responses for common intents
   @response_templates %{
@@ -118,7 +118,8 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   # Response format templates
   @format_templates %{
     list: "Here are the results:\n{{#items}}\n- {{.}}\n{{/items}}",
-    table: "| {{#headers}}{{.}} | {{/headers}}\n|{{#headers}}---|{{/headers}}\n{{#rows}}\n| {{#.}}{{.}} | {{/.}}\n{{/rows}}",
+    table:
+      "| {{#headers}}{{.}} | {{/headers}}\n|{{#headers}}---|{{/headers}}\n{{#rows}}\n| {{#.}}{{.}} | {{/.}}\n{{/rows}}",
     card: "## {{title}}\n\n{{description}}\n\n{{#details}}\n**{{key}}**: {{value}}\n{{/details}}",
     error: "I encountered an issue: {{message}}\n\n{{#suggestion}}Try: {{suggestion}}{{/suggestion}}",
     success: "{{message}}\n\n{{#details}}Details: {{details}}{{/details}}"
@@ -158,7 +159,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   """
   @spec plan(String.t(), map(), keyword()) :: {:ok, response_plan()} | {:error, term()}
   def plan(prompt, context \\ %{}, opts \\ []) do
-    GenServer.call(__MODULE__, {:plan, prompt, context, opts})
+    GenServer.call(__MODULE__, {:plan, prompt, context, opts}, 15_000)
   end
 
   @doc """
@@ -166,7 +167,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   """
   @spec from_template(atom(), map()) :: {:ok, String.t()} | {:error, term()}
   def from_template(template_name, variables \\ %{}) do
-    GenServer.call(__MODULE__, {:from_template, template_name, variables})
+    GenServer.call(__MODULE__, {:from_template, template_name, variables}, 15_000)
   end
 
   @doc """
@@ -184,7 +185,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 15_000)
   end
 
   # Server Callbacks
@@ -212,14 +213,15 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
     cache_key = generate_cache_key(prompt, context, opts)
     cached = Map.get(state.cache, cache_key)
 
-    result = if cached && !Keyword.get(opts, :bypass_cache, false) do
-      {:ok, cached, true}
-    else
-      case do_generate(prompt, context, opts) do
-        {:ok, response} -> {:ok, response, false}
-        {:error, reason} -> {:error, reason}
+    result =
+      if cached && !Keyword.get(opts, :bypass_cache, false) do
+        {:ok, cached, true}
+      else
+        case do_generate(prompt, context, opts) do
+          {:ok, response} -> {:ok, response, false}
+          {:error, reason} -> {:error, reason}
+        end
       end
-    end
 
     duration = System.monotonic_time(:millisecond) - start_time
 
@@ -265,25 +267,23 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   # Private Implementation
 
   defp do_generate(prompt, context, opts) do
-    try do
-      # Create response plan
-      plan = create_response_plan(prompt, context, opts)
+    # Create response plan
+    plan = create_response_plan(prompt, context, opts)
 
-      # Execute plan
-      case execute_plan(plan, prompt, context, opts) do
-        {:ok, response} ->
-          # Apply post-processors
-          processed = apply_post_processors(response, plan.post_processors, opts)
-          {:ok, processed}
+    # Execute plan
+    case execute_plan(plan, prompt, context, opts) do
+      {:ok, response} ->
+        # Apply post-processors
+        processed = apply_post_processors(response, plan.post_processors, opts)
+        {:ok, processed}
 
-        error ->
-          error
-      end
-    rescue
-      e ->
-        Logger.error("[ResponseGenerator] Generation failed: #{inspect(e)}")
-        {:error, {:generation_failed, e}}
+      error ->
+        error
     end
+  rescue
+    e ->
+      Logger.error("[ResponseGenerator] Generation failed: #{inspect(e)}")
+      {:error, {:generation_failed, e}}
   end
 
   defp create_response_plan(prompt, context, opts) do
@@ -295,18 +295,20 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
     strategy = determine_strategy(intent, prompt, context)
 
     # Select template if applicable
-    template = case strategy do
-      :template -> select_template(intent, language)
-      :hybrid -> select_template(intent, language)
-      _ -> nil
-    end
+    template =
+      case strategy do
+        :template -> select_template(intent, language)
+        :hybrid -> select_template(intent, language)
+        _ -> nil
+      end
 
     # Configure LLM if needed
-    llm_config = case strategy do
-      :llm -> build_llm_config(prompt, context, opts)
-      :hybrid -> build_llm_config(prompt, context, opts)
-      _ -> nil
-    end
+    llm_config =
+      case strategy do
+        :llm -> build_llm_config(prompt, context, opts)
+        :hybrid -> build_llm_config(prompt, context, opts)
+        _ -> nil
+      end
 
     # Determine post-processors
     post_processors = determine_post_processors(format, opts)
@@ -362,20 +364,23 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
     processors = []
 
     # Format-specific processors
-    processors = case format do
-      :markdown -> [:markdown_format | processors]
-      :html -> [:html_escape, :html_format | processors]
-      :json -> [:json_encode | processors]
-      _ -> processors
-    end
+    processors =
+      case format do
+        :markdown -> [:markdown_format | processors]
+        :html -> [:html_escape, :html_format | processors]
+        :json -> [:json_encode | processors]
+        _ -> processors
+      end
 
     # Language-specific processors
     language = Keyword.get(opts, :language, :en)
-    processors = if language != :en do
-      [:localize | processors]
-    else
-      processors
-    end
+
+    processors =
+      if language == :en do
+        processors
+      else
+        [:localize | processors]
+      end
 
     Enum.reverse(processors)
   end
@@ -524,6 +529,7 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
     cond do
       String.contains?(prompt_lower, "weather") ->
         location = find_entity(entities, :location)
+
         "I'd be happy to help with weather information#{if location, do: " for #{location}", else: ""}. However, I would need to integrate with a weather service to provide accurate forecasts."
 
       String.contains?(prompt_lower, "translate") ->
@@ -531,10 +537,12 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
 
       String.contains?(prompt_lower, ["explain", "what is", "what are"]) ->
         topic = extract_topic(prompt)
+
         "Let me explain #{topic || "that"} for you. #{topic || "This"} refers to a concept that involves multiple aspects. Would you like me to go into more detail about any specific aspect?"
 
       String.contains?(prompt_lower, ["how to", "how do"]) ->
         action = extract_action(prompt)
+
         "Here's how to #{action || "accomplish that"}:\n\n1. First, identify your requirements\n2. Prepare the necessary resources\n3. Follow the standard procedure\n4. Verify the results\n\nWould you like more specific guidance?"
 
       not Enum.empty?(history) ->
@@ -546,13 +554,14 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   end
 
   defp find_entity(entities, type) when is_list(entities) do
-    entity = Enum.find(entities, fn entity ->
-      case entity do
-        %{type: entity_type} -> entity_type == type
-        %{"type" => entity_type} -> entity_type == type or to_string(entity_type) == to_string(type)
-        _ -> false
-      end
-    end)
+    entity =
+      Enum.find(entities, fn entity ->
+        case entity do
+          %{type: entity_type} -> entity_type == type
+          %{"type" => entity_type} -> entity_type == type or to_string(entity_type) == to_string(type)
+          _ -> false
+        end
+      end)
 
     case entity do
       %{value: value} -> value
@@ -564,7 +573,10 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   defp find_entity(_, _type), do: nil
 
   defp extract_topic(prompt) do
-    case Regex.run(~r/(?:what\s+(?:is|are)\s+(?:the\s+)?|explain\s+(?:the\s+)?|tell\s+me\s+about\s+(?:the\s+)?)(.+?)(?:\?|$)/i, prompt) do
+    case Regex.run(
+           ~r/(?:what\s+(?:is|are)\s+(?:the\s+)?|explain\s+(?:the\s+)?|tell\s+me\s+about\s+(?:the\s+)?)(.+?)(?:\?|$)/i,
+           prompt
+         ) do
       [_, topic] -> String.trim(topic)
       _ -> nil
     end
@@ -641,19 +653,22 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
   defp update_stats(state, response, was_cached, cache_key) do
     tokens = estimate_tokens(response)
 
-    new_cache = if !was_cached && String.length(response) < 1000 do
-      # Only cache shorter responses
-      Map.put(state.cache, cache_key, response)
-      |> prune_cache(100)  # Max 100 cached responses
-    else
-      state.cache
-    end
+    new_cache =
+      if !was_cached && String.length(response) < 1000 do
+        # Only cache shorter responses
+        Map.put(state.cache, cache_key, response)
+        # Max 100 cached responses
+        |> prune_cache(100)
+      else
+        state.cache
+      end
 
-    %{state |
-      generation_count: state.generation_count + 1,
-      total_tokens_generated: state.total_tokens_generated + tokens,
-      cache: new_cache,
-      cache_hits: if(was_cached, do: state.cache_hits + 1, else: state.cache_hits)
+    %{
+      state
+      | generation_count: state.generation_count + 1,
+        total_tokens_generated: state.total_tokens_generated + tokens,
+        cache: new_cache,
+        cache_hits: if(was_cached, do: state.cache_hits + 1, else: state.cache_hits)
     }
   end
 

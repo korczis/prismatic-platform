@@ -11,9 +11,10 @@ defmodule PrismaticClaude.ResourceRegistry do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticClaude.ResourceRegistry.Loader
+
+  require Logger
 
   # ETS table names
   @agents_table :prismatic_claude_agents
@@ -44,18 +45,18 @@ defmodule PrismaticClaude.ResourceRegistry do
   @type resource_type :: :agent | :command | :policy | :workflow | :session | :metadata
 
   @type resource_entry :: %{
-    id: String.t(),
-    type: resource_type(),
-    name: String.t(),
-    path: String.t(),
-    source: :aiad | :claude,
-    content: String.t(),
-    metadata: map(),
-    parsed_metadata: map(),
-    hash: String.t(),
-    loaded_at: DateTime.t(),
-    file_modified_at: DateTime.t()
-  }
+          id: String.t(),
+          type: resource_type(),
+          name: String.t(),
+          path: String.t(),
+          source: :aiad | :claude,
+          content: String.t(),
+          metadata: map(),
+          parsed_metadata: map(),
+          hash: String.t(),
+          loaded_at: DateTime.t(),
+          file_modified_at: DateTime.t()
+        }
 
   ## Client API
 
@@ -107,10 +108,11 @@ defmodule PrismaticClaude.ResourceRegistry do
     limit = Keyword.get(opts, :limit, :infinity)
     filter = Keyword.get(opts, :filter)
 
-    entries = :ets.tab2list(table)
-    |> Enum.map(fn {_id, entry} -> entry end)
-    |> apply_filter(filter)
-    |> apply_limit(limit)
+    entries =
+      :ets.tab2list(table)
+      |> Enum.map(fn {_id, entry} -> entry end)
+      |> apply_filter(filter)
+      |> apply_limit(limit)
 
     entries
   rescue
@@ -164,7 +166,7 @@ defmodule PrismaticClaude.ResourceRegistry do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 15_000)
   end
 
   @doc """
@@ -198,19 +200,18 @@ defmodule PrismaticClaude.ResourceRegistry do
   """
   @spec health() :: :ok | :error
   def health do
-    try do
-      tables_healthy = Enum.all?(@tables, fn table ->
+    tables_healthy =
+      Enum.all?(@tables, fn table ->
         :ets.whereis(table) != :undefined
       end)
 
-      if tables_healthy do
-        :ok
-      else
-        :error
-      end
-    rescue
-      _ -> :error
+    if tables_healthy do
+      :ok
+    else
+      :error
     end
+  rescue
+    _ -> :error
   end
 
   ## Server Callbacks
@@ -257,10 +258,11 @@ defmodule PrismaticClaude.ResourceRegistry do
 
         Logger.info("Resource scan completed: #{results.total_loaded} resources loaded in #{duration_ms}ms")
 
-        new_state = %{state |
-          scan_count: state.scan_count + 1,
-          last_scan: DateTime.utc_now(),
-          loaded_resources: results
+        new_state = %{
+          state
+          | scan_count: state.scan_count + 1,
+            last_scan: DateTime.utc_now(),
+            loaded_resources: results
         }
 
         emit_scan_telemetry(results, duration_ms)
@@ -288,10 +290,11 @@ defmodule PrismaticClaude.ResourceRegistry do
         populate_ets_tables(results)
         duration_ms = System.monotonic_time(:millisecond) - start_time
 
-        new_state = %{state |
-          scan_count: state.scan_count + 1,
-          last_scan: DateTime.utc_now(),
-          loaded_resources: results
+        new_state = %{
+          state
+          | scan_count: state.scan_count + 1,
+            last_scan: DateTime.utc_now(),
+            loaded_resources: results
         }
 
         emit_scan_telemetry(results, duration_ms)
@@ -344,11 +347,8 @@ defmodule PrismaticClaude.ResourceRegistry do
 
     with {:ok, aiad_results} <- scan_directory(@aiad_dir, :aiad),
          {:ok, claude_results} <- scan_directory(@claude_dir, :claude) do
-
       merged = merge_scan_results(results, aiad_results, claude_results)
       {:ok, merged}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -358,7 +358,19 @@ defmodule PrismaticClaude.ResourceRegistry do
       Loader.scan_directory(dir, source)
     else
       Logger.warning("Directory does not exist: #{dir}")
-      {:ok, %{agents: [], commands: [], policies: [], workflows: [], sessions: [], metadata: [], total_loaded: 0, total_errors: 0, errors: []}}
+
+      {:ok,
+       %{
+         agents: [],
+         commands: [],
+         policies: [],
+         workflows: [],
+         sessions: [],
+         metadata: [],
+         total_loaded: 0,
+         total_errors: 0,
+         errors: []
+       }}
     end
   end
 
@@ -403,11 +415,13 @@ defmodule PrismaticClaude.ResourceRegistry do
   defp type_to_table(:metadata), do: @metadata_table
 
   defp apply_filter(entries, nil), do: entries
+
   defp apply_filter(entries, filter) when is_function(filter, 1) do
     Enum.filter(entries, filter)
   end
 
   defp apply_limit(entries, :infinity), do: entries
+
   defp apply_limit(entries, limit) when is_integer(limit) and limit > 0 do
     Enum.take(entries, limit)
   end
@@ -416,11 +430,12 @@ defmodule PrismaticClaude.ResourceRegistry do
     query_lower = String.downcase(query)
 
     String.contains?(String.downcase(entry.name), query_lower) or
-    String.contains?(String.downcase(entry.content), query_lower) or
-    String.contains?(String.downcase(inspect(entry.metadata)), query_lower)
+      String.contains?(String.downcase(entry.content), query_lower) or
+      String.contains?(String.downcase(inspect(entry.metadata)), query_lower)
   end
 
   defp matches_metadata?(_entry, metadata_filter) when metadata_filter == %{}, do: true
+
   defp matches_metadata?(entry, metadata_filter) do
     Enum.all?(metadata_filter, fn {key, value} ->
       case get_in(entry.parsed_metadata, [key]) do

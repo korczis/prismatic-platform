@@ -504,6 +504,9 @@ defmodule PrismaticWeb.Router do
     get "/investigations/export/case/:id", InvestigationExportController, :export_case
     get "/investigations/export/report/:id", InvestigationExportController, :export_report
 
+    # DD session report export (one-click DD report download)
+    get "/dd/sessions/:session_id/report", DdSessionReportController, :export
+
     # Czech entity exports
     get "/czech-entities/export/csv", CzechEntitiesController, :export_csv
     get "/czech-entities/export/json", CzechEntitiesController, :export_json

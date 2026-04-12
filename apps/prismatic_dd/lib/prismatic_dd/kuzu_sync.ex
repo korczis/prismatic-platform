@@ -36,10 +36,11 @@ defmodule PrismaticDd.KuzuSync do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticDd.Entity
   alias PrismaticDd.Graph.Relationship
+
+  require Logger
 
   @type sync_result :: :ok | {:error, term()}
 
@@ -77,7 +78,7 @@ defmodule PrismaticDd.KuzuSync do
   """
   @spec sync_entity(Entity.t()) :: sync_result()
   def sync_entity(%{__struct__: Entity} = entity) do
-    GenServer.call(__MODULE__, {:sync_entity, entity})
+    GenServer.call(__MODULE__, {:sync_entity, entity}, 15_000)
   catch
     :exit, _ -> :ok
   end
@@ -93,7 +94,7 @@ defmodule PrismaticDd.KuzuSync do
   """
   @spec sync_relationship(Relationship.t()) :: sync_result()
   def sync_relationship(%{__struct__: Relationship} = rel) do
-    GenServer.call(__MODULE__, {:sync_relationship, rel})
+    GenServer.call(__MODULE__, {:sync_relationship, rel}, 15_000)
   catch
     :exit, _ -> :ok
   end
@@ -118,7 +119,7 @@ defmodule PrismaticDd.KuzuSync do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 15_000)
   catch
     :exit, _ -> {:ok, %{status: :not_running}}
   end
@@ -220,48 +221,46 @@ defmodule PrismaticDd.KuzuSync do
   # Private - Schema management
 
   defp ensure_schema(%{adapter: adapter} = state) do
-    try do
-      node_results =
-        Enum.map(@dd_node_tables, fn table ->
-          cypher = """
-          CREATE NODE TABLE IF NOT EXISTS #{table}(
-            id STRING,
-            name STRING,
-            entity_type STRING,
-            identifiers STRING,
-            attributes STRING,
-            documents STRING,
-            analysis STRING,
-            metadata STRING,
-            created_at STRING,
-            updated_at STRING,
-            PRIMARY KEY(id)
-          );
-          """
+    node_results =
+      Enum.map(@dd_node_tables, fn table ->
+        cypher = """
+        CREATE NODE TABLE IF NOT EXISTS #{table}(
+          id STRING,
+          name STRING,
+          entity_type STRING,
+          identifiers STRING,
+          attributes STRING,
+          documents STRING,
+          analysis STRING,
+          metadata STRING,
+          created_at STRING,
+          updated_at STRING,
+          PRIMARY KEY(id)
+        );
+        """
 
-          PrismaticStorageKuzudb.query(adapter, cypher)
-        end)
+        PrismaticStorageKuzudb.query(adapter, cypher)
+      end)
 
-      edge_result = create_edge_table(adapter)
+    edge_result = create_edge_table(adapter)
 
-      failed =
-        Enum.filter(node_results ++ [edge_result], fn
-          {:error, _} -> true
-          _ -> false
-        end)
+    failed =
+      Enum.filter(node_results ++ [edge_result], fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
-      if Enum.empty?(failed) do
-        Logger.debug("[DdKuzuSync] Schema initialized successfully")
-        %{state | schema_initialized: true}
-      else
-        Logger.warning("[DdKuzuSync] Some schema tables failed: #{inspect(failed)}")
-        %{state | schema_initialized: true}
-      end
-    rescue
-      error ->
-        Logger.warning("[DdKuzuSync] Schema initialization failed: #{inspect(error)}")
-        %{state | schema_initialized: true}
+    if Enum.empty?(failed) do
+      Logger.debug("[DdKuzuSync] Schema initialized successfully")
+      %{state | schema_initialized: true}
+    else
+      Logger.warning("[DdKuzuSync] Some schema tables failed: #{inspect(failed)}")
+      %{state | schema_initialized: true}
     end
+  rescue
+    error ->
+      Logger.warning("[DdKuzuSync] Schema initialization failed: #{inspect(error)}")
+      %{state | schema_initialized: true}
   end
 
   defp create_edge_table(adapter) do
@@ -290,23 +289,21 @@ defmodule PrismaticDd.KuzuSync do
   end
 
   defp do_sync_entity(%{adapter: adapter} = state, %{__struct__: Entity} = entity) do
-    try do
-      table = Map.get(@entity_type_to_table, entity.type, "DD_PERSON")
-      cypher = entity_to_cypher(table, entity)
+    table = Map.get(@entity_type_to_table, entity.type, "DD_PERSON")
+    cypher = entity_to_cypher(table, entity)
 
-      case PrismaticStorageKuzudb.query(adapter, cypher) do
-        {:ok, _} ->
-          {:ok, %{state | entities_synced: state.entities_synced + 1}}
+    case PrismaticStorageKuzudb.query(adapter, cypher) do
+      {:ok, _} ->
+        {:ok, %{state | entities_synced: state.entities_synced + 1}}
 
-        {:error, reason} ->
-          Logger.warning("[DdKuzuSync] Entity sync failed for #{entity.id}: #{inspect(reason)}")
-          {:error, reason, %{state | error_count: state.error_count + 1}}
-      end
-    rescue
-      error ->
-        Logger.warning("[DdKuzuSync] Entity sync error for #{entity.id}: #{inspect(error)}")
-        {:error, error, %{state | error_count: state.error_count + 1}}
+      {:error, reason} ->
+        Logger.warning("[DdKuzuSync] Entity sync failed for #{entity.id}: #{inspect(reason)}")
+        {:error, reason, %{state | error_count: state.error_count + 1}}
     end
+  rescue
+    error ->
+      Logger.warning("[DdKuzuSync] Entity sync error for #{entity.id}: #{inspect(error)}")
+      {:error, error, %{state | error_count: state.error_count + 1}}
   end
 
   defp entity_to_cypher(table, entity) do
@@ -343,22 +340,20 @@ defmodule PrismaticDd.KuzuSync do
   end
 
   defp do_sync_relationship(%{adapter: adapter} = state, %{__struct__: Relationship} = rel) do
-    try do
-      cypher = relationship_to_cypher(rel)
+    cypher = relationship_to_cypher(rel)
 
-      case PrismaticStorageKuzudb.query(adapter, cypher) do
-        {:ok, _} ->
-          {:ok, %{state | relationships_synced: state.relationships_synced + 1}}
+    case PrismaticStorageKuzudb.query(adapter, cypher) do
+      {:ok, _} ->
+        {:ok, %{state | relationships_synced: state.relationships_synced + 1}}
 
-        {:error, reason} ->
-          Logger.warning("[DdKuzuSync] Relationship sync failed for #{rel.id}: #{inspect(reason)}")
-          {:error, reason, %{state | error_count: state.error_count + 1}}
-      end
-    rescue
-      error ->
-        Logger.warning("[DdKuzuSync] Relationship sync error for #{rel.id}: #{inspect(error)}")
-        {:error, error, %{state | error_count: state.error_count + 1}}
+      {:error, reason} ->
+        Logger.warning("[DdKuzuSync] Relationship sync failed for #{rel.id}: #{inspect(reason)}")
+        {:error, reason, %{state | error_count: state.error_count + 1}}
     end
+  rescue
+    error ->
+      Logger.warning("[DdKuzuSync] Relationship sync error for #{rel.id}: #{inspect(error)}")
+      {:error, error, %{state | error_count: state.error_count + 1}}
   end
 
   defp relationship_to_cypher(rel) do
@@ -405,54 +400,52 @@ defmodule PrismaticDd.KuzuSync do
   end
 
   defp do_sync_all(state) do
-    try do
-      entities = PrismaticDd.Entity.Store.list()
-      relationships = PrismaticDd.Graph.Store.list()
+    entities = PrismaticDd.Entity.Store.list()
+    relationships = PrismaticDd.Graph.Store.list()
 
-      {entity_ok, entity_err} =
-        Enum.reduce(entities, {0, 0}, fn entity, {ok, err} ->
-          case do_sync_entity(state, entity) do
-            {:ok, _} -> {ok + 1, err}
-            {:error, _, _} -> {ok, err + 1}
-          end
-        end)
+    {entity_ok, entity_err} =
+      Enum.reduce(entities, {0, 0}, fn entity, {ok, err} ->
+        case do_sync_entity(state, entity) do
+          {:ok, _} -> {ok + 1, err}
+          {:error, _, _} -> {ok, err + 1}
+        end
+      end)
 
-      {rel_ok, rel_err} =
-        Enum.reduce(relationships, {0, 0}, fn rel, {ok, err} ->
-          case do_sync_relationship(state, rel) do
-            {:ok, _} -> {ok + 1, err}
-            {:error, _, _} -> {ok, err + 1}
-          end
-        end)
+    {rel_ok, rel_err} =
+      Enum.reduce(relationships, {0, 0}, fn rel, {ok, err} ->
+        case do_sync_relationship(state, rel) do
+          {:ok, _} -> {ok + 1, err}
+          {:error, _, _} -> {ok, err + 1}
+        end
+      end)
 
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      stats = %{
-        entities: entity_ok,
-        relationships: rel_ok,
-        errors: entity_err + rel_err,
-        total: entity_ok + rel_ok,
-        duration_at: DateTime.to_iso8601(now)
-      }
+    stats = %{
+      entities: entity_ok,
+      relationships: rel_ok,
+      errors: entity_err + rel_err,
+      total: entity_ok + rel_ok,
+      duration_at: DateTime.to_iso8601(now)
+    }
 
-      new_state = %{
-        state
-        | entities_synced: state.entities_synced + entity_ok,
-          relationships_synced: state.relationships_synced + rel_ok,
-          error_count: state.error_count + entity_err + rel_err,
-          last_sync: now
-      }
+    new_state = %{
+      state
+      | entities_synced: state.entities_synced + entity_ok,
+        relationships_synced: state.relationships_synced + rel_ok,
+        error_count: state.error_count + entity_err + rel_err,
+        last_sync: now
+    }
 
-      Logger.info(
-        "[DdKuzuSync] Batch sync complete: #{entity_ok} entities, #{rel_ok} relationships, #{entity_err + rel_err} errors"
-      )
+    Logger.info(
+      "[DdKuzuSync] Batch sync complete: #{entity_ok} entities, #{rel_ok} relationships, #{entity_err + rel_err} errors"
+    )
 
-      {:ok, stats, new_state}
-    rescue
-      error ->
-        Logger.error("[DdKuzuSync] Batch sync failed: #{inspect(error)}")
-        {:error, error, %{state | error_count: state.error_count + 1}}
-    end
+    {:ok, stats, new_state}
+  rescue
+    error ->
+      Logger.error("[DdKuzuSync] Batch sync failed: #{inspect(error)}")
+      {:error, error, %{state | error_count: state.error_count + 1}}
   end
 
   # Private - Cypher helpers

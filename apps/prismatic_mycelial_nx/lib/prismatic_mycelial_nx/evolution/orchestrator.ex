@@ -82,19 +82,21 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   use GenServer
   use PrismaticMycelialNx.Evolution.DSL
 
-  require Logger
-
-  alias PrismaticMycelialNx.DependencyGraph
-  alias PrismaticMycelialNx.Graph.DAG
   alias PrismaticMycelialNx.Cache.ComputationalCache
-  alias PrismaticMycelialNx.Sync.Coordinator, as: SyncCoordinator
+  alias PrismaticMycelialNx.DependencyGraph
+
   alias PrismaticMycelialNx.Evolution.{
-    Strategy,
-    SafetyGate,
+    Metrics,
     QualityValidator,
     Rollback,
-    Metrics
+    SafetyGate,
+    Strategy
   }
+
+  alias PrismaticMycelialNx.Graph.DAG
+  alias PrismaticMycelialNx.Sync.Coordinator, as: SyncCoordinator
+
+  require Logger
 
   @type evolution_strategy ::
           :performance_optimization
@@ -136,7 +138,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
     quality_floor: 95,
     parallel_evolutions: 4,
     evolution_timeout_ms: 300_000,
-    cache_ttl_ms: :timer.minutes(30),
+    cache_ttl_ms: to_timeout(minute: 30),
     checkpoint_frequency: 10,
     max_rollback_depth: 5,
     trinity_gate_enabled: true,
@@ -216,7 +218,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   """
   @spec evolve_platform(keyword()) :: {:ok, evolution_result()} | {:error, term()}
   def evolve_platform(opts \\ []) do
-    GenServer.call(__MODULE__, {:evolve_platform, opts}, :timer.minutes(10))
+    GenServer.call(__MODULE__, {:evolve_platform, opts}, to_timeout(minute: 10))
   end
 
   @doc """
@@ -241,7 +243,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   """
   @spec evolve_module(module(), keyword()) :: {:ok, evolution_result()} | {:error, term()}
   def evolve_module(module, opts \\ []) do
-    GenServer.call(__MODULE__, {:evolve_module, module, opts}, :timer.minutes(5))
+    GenServer.call(__MODULE__, {:evolve_module, module, opts}, to_timeout(minute: 5))
   end
 
   @doc """
@@ -262,7 +264,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   """
   @spec analyze_evolution_opportunities(keyword()) :: {:ok, map()} | {:error, term()}
   def analyze_evolution_opportunities(opts \\ []) do
-    GenServer.call(__MODULE__, {:analyze_opportunities, opts}, :timer.minutes(5))
+    GenServer.call(__MODULE__, {:analyze_opportunities, opts}, to_timeout(minute: 5))
   end
 
   @doc """
@@ -284,7 +286,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   """
   @spec rollback(non_neg_integer()) :: {:ok, map()} | {:error, term()}
   def rollback(n \\ 1) do
-    GenServer.call(__MODULE__, {:rollback, n}, :timer.minutes(5))
+    GenServer.call(__MODULE__, {:rollback, n}, to_timeout(minute: 5))
   end
 
   @doc """
@@ -305,7 +307,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -327,7 +329,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   """
   @spec checkpoint(String.t() | nil) :: {:ok, String.t()} | {:error, term()}
   def checkpoint(name \\ nil) do
-    GenServer.call(__MODULE__, {:checkpoint, name})
+    GenServer.call(__MODULE__, {:checkpoint, name}, 15_000)
   end
 
   @doc """
@@ -348,7 +350,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   """
   @spec restore(String.t()) :: :ok | {:error, term()}
   def restore(checkpoint_id) do
-    GenServer.call(__MODULE__, {:restore, checkpoint_id}, :timer.minutes(5))
+    GenServer.call(__MODULE__, {:restore, checkpoint_id}, to_timeout(minute: 5))
   end
 
   # ============================================================================
@@ -453,18 +455,16 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
 
   @impl true
   def handle_call({:analyze_opportunities, opts}, _from, state) do
-    try do
-      with {:ok, state} <- ensure_subsystems_ready(state),
-           {:ok, analysis} <- perform_opportunity_analysis(state, opts) do
-        {:reply, {:ok, analysis}, state}
-      else
-        {:error, _reason} = error ->
-          {:reply, error, state}
-      end
-    rescue
-      e ->
-        {:reply, {:error, {:crashed, Exception.message(e)}}, state}
+    with {:ok, state} <- ensure_subsystems_ready(state),
+         {:ok, analysis} <- perform_opportunity_analysis(state, opts) do
+      {:reply, {:ok, analysis}, state}
+    else
+      {:error, _reason} = error ->
+        {:reply, error, state}
     end
+  rescue
+    e ->
+      {:reply, {:error, {:crashed, Exception.message(e)}}, state}
   end
 
   @impl true
@@ -530,9 +530,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
       case perform_opportunity_analysis(state, depth: :shallow) do
         {:ok, analysis} ->
           if analysis.urgent_issues > 0 do
-            Logger.warning(
-              "[EvolutionOrchestrator] #{analysis.urgent_issues} urgent evolution opportunities detected"
-            )
+            Logger.warning("[EvolutionOrchestrator] #{analysis.urgent_issues} urgent evolution opportunities detected")
 
             # Broadcast for dashboard/alerting
             Phoenix.PubSub.broadcast(
@@ -591,15 +589,13 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   end
 
   defp ensure_subsystems_ready(state) do
-    cond do
-      state.dependency_graph == nil ->
-        case DependencyGraph.analyze_project() do
-          {:ok, dag} -> {:ok, %{state | dependency_graph: dag}}
-          {:error, reason} -> {:error, {:dependency_graph_failed, reason}}
-        end
-
-      true ->
-        {:ok, state}
+    if state.dependency_graph == nil do
+      case DependencyGraph.analyze_project() do
+        {:ok, dag} -> {:ok, %{state | dependency_graph: dag}}
+        {:error, reason} -> {:error, {:dependency_graph_failed, reason}}
+      end
+    else
+      {:ok, state}
     end
   end
 
@@ -726,14 +722,12 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   end
 
   defp apply_single_change(change, _state) do
-    try do
-      case Strategy.apply_change(change) do
-        :ok -> {:ok, change}
-        {:error, _reason} -> {:error, change}
-      end
-    rescue
-      _e -> {:error, change}
+    case Strategy.apply_change(change) do
+      :ok -> {:ok, change}
+      {:error, _reason} -> {:error, change}
     end
+  rescue
+    _e -> {:error, change}
   end
 
   defp validate_post_evolution(state, result, _opts) do
@@ -898,8 +892,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
             [
               %{
                 type: :add_test,
-                description:
-                  "Leaf module #{inspect(node_id)} has no associated test file",
+                description: "Leaf module #{inspect(node_id)} has no associated test file",
                 impact: :medium,
                 module: node_id
               }
@@ -983,8 +976,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
         outgoing_count: outgoing,
         centrality: Float.round(centrality, 3),
         impact: impact,
-        suggestion:
-          "Consider introducing an interface/behaviour to decouple dependents"
+        suggestion: "Consider introducing an interface/behaviour to decouple dependents"
       }
     end)
   end
@@ -1015,8 +1007,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
                 %{root_count: length(group), roots: Enum.take(group, 5)}
               end),
             impact: :high,
-            suggestion:
-              "Use Flow partitioning to process independent subgraphs concurrently"
+            suggestion: "Use Flow partitioning to process independent subgraphs concurrently"
           }
         ]
 
@@ -1138,8 +1129,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
             "#{length(shared_deps)} modules - consider extracting a common " <>
             "facade or behaviour",
         impact: :medium,
-        suggestion:
-          "Extract shared dependencies into a facade module to reduce coupling"
+        suggestion: "Extract shared dependencies into a facade module to reduce coupling"
       }
     end)
   end
@@ -1177,8 +1167,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
                 "Circular dependency between #{inspect(node_id)} and " <>
                   "#{inspect(dep_id)} - breaks clean architecture layering",
               impact: :high,
-              suggestion:
-                "Introduce a shared protocol or behaviour to break the cycle"
+              suggestion: "Introduce a shared protocol or behaviour to break the cycle"
             }
           ]
         else
@@ -1419,7 +1408,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
 
   defp schedule_periodic_analysis(config) do
     # Every 5 minutes
-    interval = Map.get(config, :analysis_interval_ms, :timer.minutes(5))
+    interval = Map.get(config, :analysis_interval_ms, to_timeout(minute: 5))
     Process.send_after(self(), :periodic_analysis, interval)
   end
 

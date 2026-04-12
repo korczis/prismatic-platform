@@ -48,7 +48,7 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
   """
   @spec register_session(String.t(), pid()) :: :ok | {:error, :already_exists}
   def register_session(session_id, pid) do
-    GenServer.call(__MODULE__, {:register_session, session_id, pid})
+    GenServer.call(__MODULE__, {:register_session, session_id, pid}, 15_000)
   end
 
   @doc """
@@ -62,7 +62,7 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
   """
   @spec unregister_session(String.t()) :: :ok
   def unregister_session(session_id) do
-    GenServer.call(__MODULE__, {:unregister_session, session_id})
+    GenServer.call(__MODULE__, {:unregister_session, session_id}, 15_000)
   end
 
   @doc """
@@ -108,29 +108,27 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
   """
   @spec list_sessions() :: {:ok, [map()]} | {:error, any()}
   def list_sessions do
-    try do
-      sessions =
-        @table_name
-        |> :ets.tab2list()
-        |> Enum.map(fn {session_id, pid, metadata} ->
-          case get_session_summary(pid) do
-            {:ok, summary} ->
-              Map.merge(summary, %{session_id: session_id, metadata: metadata})
+    sessions =
+      @table_name
+      |> :ets.tab2list()
+      |> Enum.map(fn {session_id, pid, metadata} ->
+        case get_session_summary(pid) do
+          {:ok, summary} ->
+            Map.merge(summary, %{session_id: session_id, metadata: metadata})
 
-            {:error, _reason} ->
-              # Process might be dead, clean it up
-              :ets.delete(@table_name, session_id)
-              nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+          {:error, _reason} ->
+            # Process might be dead, clean it up
+            :ets.delete(@table_name, session_id)
+            nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
-      {:ok, sessions}
-    rescue
-      error ->
-        Logger.error("Error listing sessions: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, sessions}
+  rescue
+    error ->
+      Logger.error("Error listing sessions: #{inspect(error)}")
+      {:error, error}
   end
 
   @doc """
@@ -151,7 +149,7 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
   """
   @spec get_statistics() :: {:ok, map()} | {:error, any()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 15_000)
   end
 
   @doc """
@@ -245,71 +243,67 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
 
   @impl true
   def handle_call(:get_statistics, _from, state) do
-    try do
-      active_sessions = :ets.info(@table_name, :size) || 0
+    active_sessions = :ets.info(@table_name, :size) || 0
 
-      # Collect detailed statistics
-      sessions = :ets.tab2list(@table_name)
-      {sessions_by_status, sessions_by_entity_type} = analyze_active_sessions(sessions)
+    # Collect detailed statistics
+    sessions = :ets.tab2list(@table_name)
+    {sessions_by_status, sessions_by_entity_type} = analyze_active_sessions(sessions)
 
-      uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
 
-      stats = %{
-        active_sessions: active_sessions,
-        total_sessions: state.total_sessions,
-        sessions_by_status: sessions_by_status,
-        sessions_by_entity_type: sessions_by_entity_type,
-        average_completion_time: get_stat(:average_completion_time, 0),
-        success_rate: calculate_success_rate(state.total_sessions, active_sessions),
-        uptime_seconds: uptime_seconds
-      }
+    stats = %{
+      active_sessions: active_sessions,
+      total_sessions: state.total_sessions,
+      sessions_by_status: sessions_by_status,
+      sessions_by_entity_type: sessions_by_entity_type,
+      average_completion_time: get_stat(:average_completion_time, 0),
+      success_rate: calculate_success_rate(state.total_sessions, active_sessions),
+      uptime_seconds: uptime_seconds
+    }
 
-      {:reply, {:ok, stats}, state}
-    rescue
-      error ->
-        Logger.error("Error getting statistics: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    {:reply, {:ok, stats}, state}
+  rescue
+    error ->
+      Logger.error("Error getting statistics: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl true
   def handle_call(:health_check, _from, state) do
-    try do
-      sessions = :ets.tab2list(@table_name)
+    sessions = :ets.tab2list(@table_name)
 
-      {healthy, unhealthy, cleaned} =
-        Enum.reduce(sessions, {0, 0, 0}, fn {session_id, pid, _metadata}, {h, u, c} ->
-          cond do
-            not Process.alive?(pid) ->
-              :ets.delete(@table_name, session_id)
-              {h, u, c + 1}
+    {healthy, unhealthy, cleaned} =
+      Enum.reduce(sessions, {0, 0, 0}, fn {session_id, pid, _metadata}, {h, u, c} ->
+        cond do
+          not Process.alive?(pid) ->
+            :ets.delete(@table_name, session_id)
+            {h, u, c + 1}
 
-            responsive?(pid) ->
-              {h + 1, u, c}
+          responsive?(pid) ->
+            {h + 1, u, c}
 
-            true ->
-              {h, u + 1, c}
-          end
-        end)
+          true ->
+            {h, u + 1, c}
+        end
+      end)
 
-      if cleaned > 0 do
-        # Update active sessions count
-        set_stat(:active_sessions, :ets.info(@table_name, :size))
-      end
-
-      health_report = %{
-        healthy_sessions: healthy,
-        unhealthy_sessions: unhealthy,
-        dead_sessions_cleaned: cleaned,
-        timestamp: DateTime.utc_now()
-      }
-
-      {:reply, {:ok, health_report}, state}
-    rescue
-      error ->
-        Logger.error("Error during health check: #{inspect(error)}")
-        {:reply, {:error, error}, state}
+    if cleaned > 0 do
+      # Update active sessions count
+      set_stat(:active_sessions, :ets.info(@table_name, :size))
     end
+
+    health_report = %{
+      healthy_sessions: healthy,
+      unhealthy_sessions: unhealthy,
+      dead_sessions_cleaned: cleaned,
+      timestamp: DateTime.utc_now()
+    }
+
+    {:reply, {:ok, health_report}, state}
+  rescue
+    error ->
+      Logger.error("Error during health check: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl true
@@ -341,13 +335,11 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
 
       {healthy, unhealthy, cleaned} =
         Enum.reduce(sessions, {0, 0, 0}, fn {session_id, pid, _metadata}, {h, u, c} ->
-          cond do
-            not Process.alive?(pid) ->
-              :ets.delete(@table_name, session_id)
-              {h, u, c + 1}
-
-            true ->
-              {h + 1, u, c}
+          if Process.alive?(pid) do
+            {h + 1, u, c}
+          else
+            :ets.delete(@table_name, session_id)
+            {h, u, c + 1}
           end
         end)
 
@@ -480,8 +472,8 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
     completed_sessions = get_stat(:completed_sessions, 0)
     failed_sessions = get_stat(:failed_sessions, 0)
 
-    if (completed_sessions + failed_sessions) > 0 do
-      (completed_sessions / (completed_sessions + failed_sessions)) * 100.0
+    if completed_sessions + failed_sessions > 0 do
+      completed_sessions / (completed_sessions + failed_sessions) * 100.0
     else
       0.0
     end
@@ -491,13 +483,11 @@ defmodule PrismaticIntelligenceFusion.SessionRegistry do
 
   @spec responsive?(pid()) :: boolean()
   defp responsive?(pid) do
-    try do
-      GenServer.call(pid, :get_state, 1000)
-      true
-    catch
-      :exit, _reason ->
-        false
-    end
+    GenServer.call(pid, :get_state, 1000)
+    true
+  catch
+    :exit, _reason ->
+      false
   end
 
   @spec schedule_health_check() :: reference()

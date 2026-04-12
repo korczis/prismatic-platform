@@ -84,12 +84,14 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   """
 
   use GenServer
-  require Logger
 
-  # Service aliases for production integrations
   alias PrismaticPerimeter.AttackSurface.{ChangeDetector, RealScanner}
   alias PrismaticPerimeter.Risk.UnifiedScorer
   alias PrismaticPerimeter.ThreatIntelligence.Aggregator
+
+  require Logger
+
+  # Service aliases for production integrations
 
   # =============================================================================
   # Types
@@ -165,7 +167,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
       last_run: nil
     }
 
-    GenServer.call(__MODULE__, {:schedule_monitoring, config})
+    GenServer.call(__MODULE__, {:schedule_monitoring, config}, 15_000)
   end
 
   @doc """
@@ -173,7 +175,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   """
   @spec get_status(workspace_id()) :: {:ok, monitoring_status()} | {:error, term()}
   def get_status(workspace_id) do
-    GenServer.call(__MODULE__, {:get_status, workspace_id})
+    GenServer.call(__MODULE__, {:get_status, workspace_id}, 15_000)
   end
 
   @doc """
@@ -190,7 +192,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   @spec get_deltas(workspace_id(), keyword()) :: {:ok, [delta_finding()]} | {:error, term()}
   def get_deltas(workspace_id, opts \\ []) do
     since = Keyword.get(opts, :since, DateTime.add(DateTime.utc_now(), -24 * 60 * 60, :second))
-    GenServer.call(__MODULE__, {:get_deltas, workspace_id, since})
+    GenServer.call(__MODULE__, {:get_deltas, workspace_id, since}, 15_000)
   end
 
   @doc """
@@ -198,7 +200,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   """
   @spec update_config(workspace_id(), keyword()) :: :ok | {:error, term()}
   def update_config(workspace_id, updates) do
-    GenServer.call(__MODULE__, {:update_config, workspace_id, updates})
+    GenServer.call(__MODULE__, {:update_config, workspace_id, updates}, 15_000)
   end
 
   @doc """
@@ -214,7 +216,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   """
   @spec get_supply_chain_risk(workspace_id()) :: {:ok, map()} | {:error, term()}
   def get_supply_chain_risk(workspace_id) do
-    GenServer.call(__MODULE__, {:get_supply_chain_risk, workspace_id})
+    GenServer.call(__MODULE__, {:get_supply_chain_risk, workspace_id}, 15_000)
   end
 
   # =============================================================================
@@ -243,12 +245,13 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     workspace_id = config.workspace_id
     monitor_id = generate_id("monitor")
 
-    new_monitors = Map.put(state.monitors, workspace_id, %{
-      id: monitor_id,
-      config: config,
-      created_at: DateTime.utc_now(),
-      last_check: nil
-    })
+    new_monitors =
+      Map.put(state.monitors, workspace_id, %{
+        id: monitor_id,
+        config: config,
+        created_at: DateTime.utc_now(),
+        last_check: nil
+      })
 
     Logger.info("[Monitor] Scheduled #{config.schedule} monitoring for workspace #{workspace_id}")
 
@@ -296,7 +299,8 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
         }
 
         workspace_history = Map.get(state.scan_history, workspace_id, [])
-        new_history = [history_entry | Enum.take(workspace_history, 99)]  # Keep last 100
+        # Keep last 100
+        new_history = [history_entry | Enum.take(workspace_history, 99)]
         new_scan_history = Map.put(state.scan_history, workspace_id, new_history)
 
         # Update monitor last_run
@@ -388,11 +392,13 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
             # Add scan to history
             history_entry = %{
               scan_type: monitor.config.scan_type,
-              duration: 0,  # Filled in real implementation
+              # Filled in real implementation
+              duration: 0,
               timestamp: now,
               forced: false,
               result: result
             }
+
             workspace_history = Map.get(history_acc, workspace_id, [])
             new_workspace_history = [history_entry | Enum.take(workspace_history, 99)]
             new_history = Map.put(history_acc, workspace_id, new_workspace_history)
@@ -401,7 +407,8 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
             case result do
               {:ok, %{deltas: [_ | _] = deltas}} ->
                 workspace_deltas = Map.get(deltas_acc, workspace_id, [])
-                new_workspace_deltas = deltas ++ workspace_deltas |> Enum.take(500)  # Keep last 500
+                # Keep last 500
+                new_workspace_deltas = (deltas ++ workspace_deltas) |> Enum.take(500)
                 new_deltas = Map.put(deltas_acc, workspace_id, new_workspace_deltas)
                 {new_monitors, new_deltas, new_history}
 
@@ -422,79 +429,81 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   # =============================================================================
 
   defp perform_scan(workspace_id, scan_type, config) do
-    try do
-      # 1. Discover current attack surface
-      {:ok, current_surface} = discover_attack_surface(workspace_id, scan_type)
+    # 1. Discover current attack surface
+    {:ok, current_surface} = discover_attack_surface(workspace_id, scan_type)
 
-      # Save current surface for future delta detection
-      Process.put({:previous_surface, workspace_id}, current_surface)
+    # Save current surface for future delta detection
+    Process.put({:previous_surface, workspace_id}, current_surface)
 
-      # 2. Compare with previous scan if incremental
-      deltas =
-        if scan_type == :incremental do
-          detect_deltas(workspace_id, current_surface)
-        else
-          []
-        end
+    # 2. Compare with previous scan if incremental
+    deltas =
+      if scan_type == :incremental do
+        detect_deltas(workspace_id, current_surface)
+      else
+        []
+      end
 
-      # 3. Threat intelligence correlation
-      {:ok, threats} = correlate_threats(current_surface)
+    # 3. Threat intelligence correlation
+    {:ok, threats} = correlate_threats(current_surface)
 
-      # 4. Risk scoring
-      {:ok, risk_assessment} = score_risks(current_surface, threats)
+    # 4. Risk scoring
+    {:ok, risk_assessment} = score_risks(current_surface, threats)
 
-      # 5. Supply chain analysis if enabled
-      supply_chain_risks =
-        if config.vendor_monitoring do
-          analyze_supply_chain(workspace_id, current_surface, config.supply_chain_depth)
-        else
-          []
-        end
+    # 5. Supply chain analysis if enabled
+    supply_chain_risks =
+      if config.vendor_monitoring do
+        analyze_supply_chain(workspace_id, current_surface, config.supply_chain_depth)
+      else
+        []
+      end
 
-      # 6. Generate alerts based on conservative thresholds
-      alerts = generate_conservative_alerts(deltas, threats, risk_assessment, config.alert_threshold)
+    # 6. Generate alerts based on conservative thresholds
+    alerts = generate_conservative_alerts(deltas, threats, risk_assessment, config.alert_threshold)
 
-      emit_telemetry(:scan_completed, %{
-        workspace_id: workspace_id,
-        scan_type: scan_type,
-        assets_discovered: length(current_surface),
-        deltas_detected: length(deltas),
-        threats_found: length(threats),
-        alerts_generated: length(alerts)
-      })
+    emit_telemetry(:scan_completed, %{
+      workspace_id: workspace_id,
+      scan_type: scan_type,
+      assets_discovered: length(current_surface),
+      deltas_detected: length(deltas),
+      threats_found: length(threats),
+      alerts_generated: length(alerts)
+    })
 
-      {:ok, %{
-        assets: current_surface,
-        deltas: deltas,
-        threats: threats,
-        risk_assessment: risk_assessment,
-        supply_chain_risks: supply_chain_risks,
-        alerts: alerts,
-        scan_completed_at: DateTime.utc_now()
-      }}
-
-    rescue
-      e ->
-        Logger.error("[Monitor] Scan failed for workspace #{workspace_id}: #{inspect(e)}")
-        {:error, :scan_failed}
-    end
+    {:ok,
+     %{
+       assets: current_surface,
+       deltas: deltas,
+       threats: threats,
+       risk_assessment: risk_assessment,
+       supply_chain_risks: supply_chain_risks,
+       alerts: alerts,
+       scan_completed_at: DateTime.utc_now()
+     }}
+  rescue
+    e ->
+      Logger.error("[Monitor] Scan failed for workspace #{workspace_id}: #{inspect(e)}")
+      {:error, :scan_failed}
   end
 
   defp discover_attack_surface(_workspace_id, :incremental) do
     # Incremental discovery - focus on new/changed assets
-    {:ok, [
-      %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()}, # REAL:DOCTEST_OK - documentation/test example
-      %{id: "asset-2", type: :ip_address, value: "192.0.2.100", discovered_at: DateTime.utc_now()}
-    ]}
+    {:ok,
+     [
+       # REAL:DOCTEST_OK - documentation/test example
+       %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()},
+       %{id: "asset-2", type: :ip_address, value: "192.0.2.100", discovered_at: DateTime.utc_now()}
+     ]}
   end
 
   defp discover_attack_surface(_workspace_id, :full) do
     # Full discovery - comprehensive asset enumeration
-    {:ok, [
-      %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()}, # REAL:DOCTEST_OK - documentation/test example
-      %{id: "asset-2", type: :ip_address, value: "192.0.2.100", discovered_at: DateTime.utc_now()},
-      %{id: "asset-3", type: :subdomain, value: "api.example.com", discovered_at: DateTime.utc_now()}
-    ]}
+    {:ok,
+     [
+       # REAL:DOCTEST_OK - documentation/test example
+       %{id: "asset-1", type: :domain, value: "example.com", discovered_at: DateTime.utc_now()},
+       %{id: "asset-2", type: :ip_address, value: "192.0.2.100", discovered_at: DateTime.utc_now()},
+       %{id: "asset-3", type: :subdomain, value: "api.example.com", discovered_at: DateTime.utc_now()}
+     ]}
   end
 
   defp detect_deltas(workspace_id, current_surface) do
@@ -606,9 +615,9 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
 
   defp should_require_action(%{severity: severity, type: type}) do
     # Critical changes always require action
-    severity == :critical or
     # Certain types always require review
-    type in [:cert_expired, :new_vulnerability, :cloud_misconfiguration]
+    severity == :critical or
+      type in [:cert_expired, :new_vulnerability, :cloud_misconfiguration]
   end
 
   defp correlate_threats(assets) do
@@ -619,7 +628,8 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
         domain_assets =
           assets
           |> Enum.filter(fn asset -> asset.type in [:domain, :subdomain] end)
-          |> Enum.take(3)  # Limit to avoid overwhelming the service
+          # Limit to avoid overwhelming the service
+          |> Enum.take(3)
 
         threats =
           domain_assets
@@ -671,7 +681,8 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     iocs = Map.get(intel, :iocs, [])
 
     iocs
-    |> Enum.take(2)  # Limit threats per asset
+    # Limit threats per asset
+    |> Enum.take(2)
     |> Enum.map(fn ioc ->
       %{
         asset_id: "asset-#{:erlang.unique_integer([:positive])}",
@@ -715,8 +726,6 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     end)
   end
 
-
-
   defp score_risks(assets, threats) do
     # Use real UnifiedScorer for risk assessment if available
     if GenServer.whereis(UnifiedScorer) do
@@ -734,12 +743,14 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
         case UnifiedScorer.assess(primary_domain, include_trends: true) do
           {:ok, assessment} ->
             # Convert assessment to expected format
-            {:ok, %{
-              overall_risk_score: assessment.score * 10,  # Convert 0-1 to 0-10 scale
-              risk_level: assessment.level,
-              asset_risk_breakdown: build_risk_breakdown(assets, assessment),
-              trend: assessment.trend
-            }}
+            {:ok,
+             %{
+               # Convert 0-1 to 0-10 scale
+               overall_risk_score: assessment.score * 10,
+               risk_level: assessment.level,
+               asset_risk_breakdown: build_risk_breakdown(assets, assessment),
+               trend: assessment.trend
+             }}
 
           {:error, reason} ->
             Logger.warning("[Monitor] Risk scoring failed: #{inspect(reason)}")
@@ -766,22 +777,24 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     overall = min(base_score + asset_score + threat_score, 10.0)
 
     # Determine risk level
-    risk_level = cond do
-      overall >= 8.0 -> :critical
-      overall >= 6.5 -> :high
-      overall >= 4.5 -> :medium
-      overall >= 2.5 -> :low
-      true -> :minimal
-    end
+    risk_level =
+      cond do
+        overall >= 8.0 -> :critical
+        overall >= 6.5 -> :high
+        overall >= 4.5 -> :medium
+        overall >= 2.5 -> :low
+        true -> :minimal
+      end
 
     # Basic breakdown
-    breakdown = case risk_level do
-      :critical -> %{critical: 1, high: 1, medium: 1, low: 0}
-      :high -> %{critical: 0, high: 1, medium: 1, low: 1}
-      :medium -> %{critical: 0, high: 0, medium: 1, low: 1}
-      :low -> %{critical: 0, high: 0, medium: 0, low: 1}
-      _ -> %{critical: 0, high: 0, medium: 0, low: 0}
-    end
+    breakdown =
+      case risk_level do
+        :critical -> %{critical: 1, high: 1, medium: 1, low: 0}
+        :high -> %{critical: 0, high: 1, medium: 1, low: 1}
+        :medium -> %{critical: 0, high: 0, medium: 1, low: 1}
+        :low -> %{critical: 0, high: 0, medium: 0, low: 1}
+        _ -> %{critical: 0, high: 0, medium: 0, low: 0}
+      end
 
     %{
       overall_risk_score: Float.round(overall, 1),
@@ -810,55 +823,54 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
   defp score_to_severity(score) when score >= 0.4, do: :medium
   defp score_to_severity(_), do: :low
 
+  # Use RealScanner for supply chain discovery if available
   defp analyze_supply_chain(workspace_id, assets, depth) do
-    # Use RealScanner for supply chain discovery if available
-    try do
-      # Find vendor/third-party domains in assets
-      vendor_domains =
-        assets
-        |> Enum.filter(fn asset ->
-          asset.type in [:domain, :subdomain] and is_vendor_domain(asset.value)
-        end)
-        |> Enum.map(& &1.value)
+    # Find vendor/third-party domains in assets
+    vendor_domains =
+      assets
+      |> Enum.filter(fn asset ->
+        asset.type in [:domain, :subdomain] and is_vendor_domain(asset.value)
+      end)
+      |> Enum.map(& &1.value)
 
-      # Check if we can perform real scanning
-      use_real_scanner = function_exported?(RealScanner, :scan_domain, 2)
+    # Check if we can perform real scanning
+    use_real_scanner = function_exported?(RealScanner, :scan_domain, 2)
 
-      # Scan each vendor domain for risk assessment
-      vendor_risks =
-        vendor_domains
-        |> Enum.take(depth)  # Limit by depth parameter
-        |> Enum.map(fn domain ->
-          if use_real_scanner do
-            case RealScanner.scan_domain(domain, depth: :basic, timeout: 10_000) do
-              {:ok, surface} ->
-                # Calculate vendor risk based on surface findings
-                %{
-                  vendor: extract_vendor_name(domain),
-                  risk_score: calculate_vendor_risk_score(surface),
-                  risk_level: calculate_vendor_risk_level(surface),
-                  assets: extract_vendor_assets(surface),
-                  findings: extract_vendor_findings(surface)
-                }
+    # Scan each vendor domain for risk assessment
+    vendor_risks =
+      vendor_domains
+      # Limit by depth parameter
+      |> Enum.take(depth)
+      |> Enum.map(fn domain ->
+        if use_real_scanner do
+          case RealScanner.scan_domain(domain, depth: :basic, timeout: 10_000) do
+            {:ok, surface} ->
+              # Calculate vendor risk based on surface findings
+              %{
+                vendor: extract_vendor_name(domain),
+                risk_score: calculate_vendor_risk_score(surface),
+                risk_level: calculate_vendor_risk_level(surface),
+                assets: extract_vendor_assets(surface),
+                findings: extract_vendor_findings(surface)
+              }
 
-              {:error, _} ->
-                # Default vendor risk if scan fails
-                generate_fallback_vendor_risk(domain)
-            end
-          else
-            # Fallback when RealScanner is not available
-            generate_fallback_vendor_risk(domain)
+            {:error, _} ->
+              # Default vendor risk if scan fails
+              generate_fallback_vendor_risk(domain)
           end
-        end)
+        else
+          # Fallback when RealScanner is not available
+          generate_fallback_vendor_risk(domain)
+        end
+      end)
 
-      # Add supply chain metadata
-      Logger.info("[Monitor] Analyzed #{length(vendor_risks)} vendor(s) for workspace #{workspace_id}")
-      vendor_risks
-    rescue
-      error ->
-        Logger.error("[Monitor] Supply chain analysis error: #{inspect(error)}")
-        []
-    end
+    # Add supply chain metadata
+    Logger.info("[Monitor] Analyzed #{length(vendor_risks)} vendor(s) for workspace #{workspace_id}")
+    vendor_risks
+  rescue
+    error ->
+      Logger.error("[Monitor] Supply chain analysis error: #{inspect(error)}")
+      []
   end
 
   defp generate_fallback_vendor_risk(domain) do
@@ -951,7 +963,8 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     domains = Map.get(surface, :domains, []) |> Enum.map(& &1.value)
     ips = Map.get(surface, :ips, []) |> Enum.map(& &1.value)
 
-    (domains ++ ips) |> Enum.take(5)  # Limit to top 5 assets
+    # Limit to top 5 assets
+    (domains ++ ips) |> Enum.take(5)
   end
 
   defp extract_vendor_findings(surface) do
@@ -975,9 +988,12 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     # Check for certificate issues
     findings =
       case Map.get(surface, :certificates, []) do
-        [] -> findings
+        [] ->
+          findings
+
         certs ->
           expired = Enum.count(certs, fn c -> Map.get(c, :expired, false) end)
+
           if expired > 0 do
             ["#{expired} expired certificates" | findings]
           else
@@ -990,12 +1006,13 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
 
   defp generate_conservative_alerts(deltas, threats, risk_assessment, alert_threshold) do
     # Conservative alerting - only critical findings by default
-    severity_threshold = case alert_threshold do
-      :critical -> [:critical]
-      :high -> [:critical, :high]
-      :medium -> [:critical, :high, :medium]
-      :low -> [:critical, :high, :medium, :low]
-    end
+    severity_threshold =
+      case alert_threshold do
+        :critical -> [:critical]
+        :high -> [:critical, :high]
+        :medium -> [:critical, :high, :medium]
+        :low -> [:critical, :high, :medium, :low]
+      end
 
     # Filter deltas
     critical_deltas =
@@ -1007,17 +1024,20 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     critical_threats =
       threats
       |> Enum.filter(&(&1.severity in severity_threshold))
-      |> Enum.filter(&(&1.confidence >= 0.8))  # High confidence only
+      # High confidence only
+      |> Enum.filter(&(&1.confidence >= 0.8))
 
     # Risk score delta alerts (> 1.0 increase)
     risk_alerts =
       if risk_assessment.overall_risk_score > 8.0 do
-        [%{
-          type: :risk_increase,
-          severity: :critical,
-          description: "Overall risk score increased to #{risk_assessment.overall_risk_score}",
-          requires_action: true
-        }]
+        [
+          %{
+            type: :risk_increase,
+            severity: :critical,
+            description: "Overall risk score increased to #{risk_assessment.overall_risk_score}",
+            requires_action: true
+          }
+        ]
       else
         []
       end
@@ -1051,7 +1071,7 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
     workspace_history = Map.get(state.scan_history, workspace_id, [])
     workspace_deltas = Map.get(state.deltas, workspace_id, [])
 
-    last_scan = Enum.find(workspace_history, &(&1.timestamp))
+    last_scan = Enum.find(workspace_history, & &1.timestamp)
 
     %{
       workspace_id: workspace_id,
@@ -1059,7 +1079,8 @@ defmodule PrismaticPerimeter.Monitoring.ContinuousMonitor do
       next_run: monitor.config.next_run,
       last_run: monitor.config.last_run,
       last_scan_duration: last_scan && last_scan.duration,
-      total_assets: 3,  # Mock data
+      # Mock data
+      total_assets: 3,
       new_assets_24h: Enum.count(workspace_deltas, &(&1.type == :new_asset)),
       critical_findings: Enum.count(workspace_deltas, &(&1.severity == :critical)),
       pending_alerts: 0

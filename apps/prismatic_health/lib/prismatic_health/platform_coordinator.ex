@@ -40,52 +40,76 @@ defmodule PrismaticHealth.PlatformCoordinator do
       PrismaticHealth.PlatformCoordinator.coordinate_recovery(app, issue)
   """
 
+  @behaviour PrismaticHealth.Checker
+
   use GenServer
   use PrismaticCore.InvariantAnnotation
 
-  invariant :state_consistency,
+  require Logger
+
+  invariant(:state_consistency,
     level: :L1,
     description: "Internal state remains consistent across operations",
     verification: :test
-
-  require Logger
+  )
 
   # Module aliases - conditional loading for optional dependencies
   # Note: PrismaticSupervisor.HealthMonitor and PrismaticSystem.AutoHeal
   # are loaded conditionally at runtime to avoid compilation warnings
 
   # Implement HealthCheckProvider behaviour
-  @behaviour PrismaticHealth.Checker
 
   # Tier 1: Critical Infrastructure (P0 - IMMEDIATE)
   @tier_1_apps [
     # API & Gateway Layer
-    :prismatic_api, :prismatic, :prismatic_web, :prismatic_system,
+    :prismatic_api,
+    :prismatic,
+    :prismatic_web,
+    :prismatic_system,
     # Supervision & Control
-    :prismatic_supervisor, :prismatic_core, :prismatic_kernel,
+    :prismatic_supervisor,
+    :prismatic_core,
+    :prismatic_kernel,
     # Authentication & Security
-    :prismatic_auth, :prismatic_security, :prismatic_safety,
+    :prismatic_auth,
+    :prismatic_security,
+    :prismatic_safety,
     # Storage Foundation
-    :prismatic_storage_core, :prismatic_storage_ecto, :prismatic_storage_ets,
-    :prismatic_storage_kuzudb, :prismatic_storage_meilisearch,
-    :prismatic_storage_duckdb, :prismatic_storage_redis
+    :prismatic_storage_core,
+    :prismatic_storage_ecto,
+    :prismatic_storage_ets,
+    :prismatic_storage_kuzudb,
+    :prismatic_storage_meilisearch,
+    :prismatic_storage_duckdb,
+    :prismatic_storage_redis
   ]
 
   # Tier 2: Critical Services (P1 - NEXT PHASE)
   @tier_2_apps [
     # Intelligence & OSINT
-    :prismatic_osint_core, :prismatic_osint_sources, :prismatic_osint_monitoring,
-    :prismatic_osint_czech_legal, :prismatic_osint_business_financial,
-    :prismatic_osint_network, :prismatic_osint_social_media,
+    :prismatic_osint_core,
+    :prismatic_osint_sources,
+    :prismatic_osint_monitoring,
+    :prismatic_osint_czech_legal,
+    :prismatic_osint_business_financial,
+    :prismatic_osint_network,
+    :prismatic_osint_social_media,
     :prismatic_osint_eu_institutions,
     # Feature Applications
-    :prismatic_perimeter, :prismatic_perimeter_web, :prismatic_hawkeye,
-    :prismatic_hawkeye_web, :prismatic_competitive_intelligence,
+    :prismatic_perimeter,
+    :prismatic_perimeter_web,
+    :prismatic_hawkeye,
+    :prismatic_hawkeye_web,
+    :prismatic_competitive_intelligence,
     :prismatic_visitor_intelligence,
     # Platform Services
-    :prismatic_agents, :prismatic_claude, :prismatic_telemetry,
-    :prismatic_mcp, :prismatic_ollama,
-    :prismatic_tracking, :prismatic_audit
+    :prismatic_agents,
+    :prismatic_claude,
+    :prismatic_telemetry,
+    :prismatic_mcp,
+    :prismatic_ollama,
+    :prismatic_tracking,
+    :prismatic_audit
   ]
 
   @type tier_level :: 1..5
@@ -184,7 +208,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
   """
   @spec tier_health(tier_level()) :: {:ok, tier_health()} | {:error, term()}
   def tier_health(tier) when tier in 1..5 do
-    GenServer.call(__MODULE__, {:tier_health, tier})
+    GenServer.call(__MODULE__, {:tier_health, tier}, 15_000)
   end
 
   @doc """
@@ -210,7 +234,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
   """
   @spec get_recovery_options(atom()) :: {:ok, recovery_coordination()} | {:error, term()}
   def get_recovery_options(app) do
-    GenServer.call(__MODULE__, {:get_recovery_options, app})
+    GenServer.call(__MODULE__, {:get_recovery_options, app}, 15_000)
   end
 
   @doc """
@@ -225,7 +249,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
   """
   @spec register_app_health_check(atom(), function()) :: :ok | {:error, term()}
   def register_app_health_check(app, check_fn) when is_atom(app) and is_function(check_fn, 0) do
-    GenServer.call(__MODULE__, {:register_app_health_check, app, check_fn})
+    GenServer.call(__MODULE__, {:register_app_health_check, app, check_fn}, 15_000)
   end
 
   ## Health Check Provider Implementation
@@ -456,9 +480,15 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :prismatic_web ->
           check_prismatic_web()
 
-        app when app in [:prismatic_storage_ets, :prismatic_storage_ecto,
-                         :prismatic_storage_kuzudb, :prismatic_storage_meilisearch,
-                         :prismatic_storage_duckdb, :prismatic_storage_redis] ->
+        app
+        when app in [
+               :prismatic_storage_ets,
+               :prismatic_storage_ecto,
+               :prismatic_storage_kuzudb,
+               :prismatic_storage_meilisearch,
+               :prismatic_storage_duckdb,
+               :prismatic_storage_redis
+             ] ->
           check_storage_adapter(app)
 
         app when app in [:prismatic_auth, :prismatic_security, :prismatic_safety] ->
@@ -505,7 +535,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
   defp check_prismatic_api do
     # Check if API application is running and responding
     case Application.get_application(__MODULE__) do
-      nil -> :unhealthy
+      nil ->
+        :unhealthy
+
       app when is_atom(app) ->
         case Application.started_applications() do
           apps when is_list(apps) ->
@@ -514,7 +546,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
             else
               :unhealthy
             end
-          _ -> :unknown
+
+          _ ->
+            :unknown
         end
     end
   rescue
@@ -529,7 +563,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         else
           :unhealthy
         end
-      _ -> :unknown
+
+      _ ->
+        :unknown
     end
   rescue
     _ -> :unhealthy
@@ -543,7 +579,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         else
           :unhealthy
         end
-      _ -> :unknown
+
+      _ ->
+        :unknown
     end
   rescue
     _ -> :unhealthy
@@ -557,7 +595,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         else
           :unhealthy
         end
-      _ -> :unknown
+
+      _ ->
+        :unknown
     end
   rescue
     _ -> :unhealthy
@@ -571,7 +611,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         else
           :unhealthy
         end
-      _ -> :unknown
+
+      _ ->
+        :unknown
     end
   rescue
     _ -> :unhealthy
@@ -580,40 +622,37 @@ defmodule PrismaticHealth.PlatformCoordinator do
   # Platform Health Computation
 
   defp compute_platform_health(state) do
-    try do
-      tier_health_results =
-        1..5
-        |> Enum.map(fn tier ->
-          {tier, compute_tier_health(tier, state)}
-        end)
-        |> Enum.into(%{})
+    tier_health_results =
+      1..5
+      |> Map.new(fn tier ->
+        {tier, compute_tier_health(tier, state)}
+      end)
 
-      case extract_tier_health_data(tier_health_results) do
-        {:ok, tier_data} ->
-          overall_score = calculate_weighted_platform_score(tier_data)
-          critical_failures = identify_critical_failures(tier_data)
-          degraded_services = identify_degraded_services(tier_data)
+    case extract_tier_health_data(tier_health_results) do
+      {:ok, tier_data} ->
+        overall_score = calculate_weighted_platform_score(tier_data)
+        critical_failures = identify_critical_failures(tier_data)
+        degraded_services = identify_degraded_services(tier_data)
 
-          platform_health = %{
-            tier_1: tier_data[1],
-            tier_2: tier_data[2],
-            tier_3: tier_data[3],
-            tier_4: tier_data[4],
-            tier_5: tier_data[5],
-            overall_score: overall_score,
-            critical_failures: critical_failures,
-            degraded_services: degraded_services,
-            recovery_actions_available: count_available_recovery_actions()
-          }
+        platform_health = %{
+          tier_1: tier_data[1],
+          tier_2: tier_data[2],
+          tier_3: tier_data[3],
+          tier_4: tier_data[4],
+          tier_5: tier_data[5],
+          overall_score: overall_score,
+          critical_failures: critical_failures,
+          degraded_services: degraded_services,
+          recovery_actions_available: count_available_recovery_actions()
+        }
 
-          {:ok, platform_health}
+        {:ok, platform_health}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      error -> {:error, {:computation_failed, error}}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    error -> {:error, {:computation_failed, error}}
   end
 
   defp compute_tier_health(tier, state) do
@@ -636,7 +675,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
         # Calculate tier score (weighted by health status)
         score =
-          (healthy * 1.0 + degraded * 0.6 + unknown * 0.3) / total
+          ((healthy * 1.0 + degraded * 0.6 + unknown * 0.3) / total)
           |> Float.round(3)
 
         tier_health = %{
@@ -671,18 +710,16 @@ defmodule PrismaticHealth.PlatformCoordinator do
   end
 
   defp extract_tier_health_data(tier_results) do
-    try do
-      tier_data =
-        tier_results
-        |> Enum.into(%{}, fn
-          {tier, {:ok, health}} -> {tier, health}
-          {tier, {:error, _reason}} -> {tier, error_tier_health()}
-        end)
+    tier_data =
+      tier_results
+      |> Map.new(fn
+        {tier, {:ok, health}} -> {tier, health}
+        {tier, {:error, _reason}} -> {tier, error_tier_health()}
+      end)
 
-      {:ok, tier_data}
-    rescue
-      error -> {:error, {:extraction_failed, error}}
-    end
+    {:ok, tier_data}
+  rescue
+    error -> {:error, {:extraction_failed, error}}
   end
 
   defp error_tier_health do
@@ -698,7 +735,7 @@ defmodule PrismaticHealth.PlatformCoordinator do
       |> Enum.reduce(0.0, fn tier, acc ->
         tier_score = Map.get(tier_data[tier], :score, 0.0)
         weight = weights[tier]
-        acc + (tier_score * weight)
+        acc + tier_score * weight
       end)
 
     Float.round(weighted_score, 3)
@@ -774,22 +811,24 @@ defmodule PrismaticHealth.PlatformCoordinator do
     }
 
     # Get recovery actions from AutoHeal if available
-    recovery_actions = if autoheal_available?() do
-      try do
-        PrismaticSystem.AutoHeal.get_available_actions(:generic) || []
-      rescue
-        _ -> []
-      catch
-        :exit, _ -> []
+    recovery_actions =
+      if autoheal_available?() do
+        try do
+          PrismaticSystem.AutoHeal.get_available_actions(:generic) || []
+        rescue
+          _ -> []
+        catch
+          :exit, _ -> []
+        end
+      else
+        []
       end
-    else
-      []
-    end
 
-    recovery_options = Map.merge(base_options, %{
-      recovery_actions: recovery_actions,
-      issue_type: :generic
-    })
+    recovery_options =
+      Map.merge(base_options, %{
+        recovery_actions: recovery_actions,
+        issue_type: :generic
+      })
 
     {:ok, recovery_options}
   rescue
@@ -811,7 +850,13 @@ defmodule PrismaticHealth.PlatformCoordinator do
   defp execute_recovery_action(app, action) do
     if autoheal_available?() do
       try do
-        PrismaticSystem.AutoHeal.recover("health_check", action, app, "platform_coordinator", "Health monitoring detected issue")
+        PrismaticSystem.AutoHeal.recover(
+          "health_check",
+          action,
+          app,
+          "platform_coordinator",
+          "Health monitoring detected issue"
+        )
       rescue
         error -> {:error, {:execution_failed, error}}
       catch
@@ -828,7 +873,8 @@ defmodule PrismaticHealth.PlatformCoordinator do
     cond do
       app in @tier_1_apps -> 1
       app in @tier_2_apps -> 2
-      true -> 3  # Default to tier 3 for unknown apps
+      # Default to tier 3 for unknown apps
+      true -> 3
     end
   end
 
@@ -861,17 +907,21 @@ defmodule PrismaticHealth.PlatformCoordinator do
 
   defp register_app_health_check_internal(app, check_fn, state) do
     # Register with HealthMonitor if available, otherwise just store locally
-    registration_result = if supervisor_health_monitor_available?() do
-      try do
-        PrismaticSupervisor.HealthMonitor.register_check(app, check_fn)
-      rescue
-        _ -> :ok  # Fallback to local registration
-      catch
-        :exit, _ -> :ok  # Fallback to local registration
+    registration_result =
+      if supervisor_health_monitor_available?() do
+        try do
+          PrismaticSupervisor.HealthMonitor.register_check(app, check_fn)
+        rescue
+          # Fallback to local registration
+          _ -> :ok
+        catch
+          # Fallback to local registration
+          :exit, _ -> :ok
+        end
+      else
+        # HealthMonitor not available, store locally only
+        :ok
       end
-    else
-      :ok  # HealthMonitor not available, store locally only
-    end
 
     case registration_result do
       :ok ->
@@ -886,17 +936,17 @@ defmodule PrismaticHealth.PlatformCoordinator do
   end
 
   defp perform_coordinator_health_check(state) do
-    try do
-      # Check if monitoring is enabled and functioning
-      monitoring_health =
-        if state.monitoring_enabled do
-          :healthy
-        else
-          :degraded
-        end
+    # Check if monitoring is enabled and functioning
+    monitoring_health =
+      if state.monitoring_enabled do
+        :healthy
+      else
+        :degraded
+      end
 
-      # Check PrismaticSupervisor integration
-      supervisor_health = if supervisor_health_monitor_available?() do
+    # Check PrismaticSupervisor integration
+    supervisor_health =
+      if supervisor_health_monitor_available?() do
         try do
           case PrismaticSupervisor.HealthMonitor.summary() do
             %{total: total} when total > 0 -> :healthy
@@ -911,8 +961,9 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :unknown
       end
 
-      # Check AutoHeal integration
-      autoheal_health = if autoheal_available?() do
+    # Check AutoHeal integration
+    autoheal_health =
+      if autoheal_available?() do
         try do
           case PrismaticSystem.AutoHeal.get_stats() do
             stats when is_map(stats) -> :healthy
@@ -927,31 +978,30 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :unknown
       end
 
-      # Aggregate health status
-      health_checks = [monitoring_health, supervisor_health, autoheal_health]
-      unhealthy_count = Enum.count(health_checks, &(&1 == :unhealthy))
-      degraded_count = Enum.count(health_checks, &(&1 == :degraded))
+    # Aggregate health status
+    health_checks = [monitoring_health, supervisor_health, autoheal_health]
+    unhealthy_count = Enum.count(health_checks, &(&1 == :unhealthy))
+    degraded_count = Enum.count(health_checks, &(&1 == :degraded))
 
-      overall_status =
-        cond do
-          unhealthy_count > 0 -> :unhealthy
-          degraded_count > 0 -> :degraded
-          true -> :healthy
-        end
+    overall_status =
+      cond do
+        unhealthy_count > 0 -> :unhealthy
+        degraded_count > 0 -> :degraded
+        true -> :healthy
+      end
 
-      health_data = %{
-        monitoring_enabled: state.monitoring_enabled,
-        registered_checks: map_size(state.registered_checks),
-        supervisor_integration: supervisor_health,
-        autoheal_integration: autoheal_health,
-        last_check: DateTime.utc_now(),
-        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
-      }
+    health_data = %{
+      monitoring_enabled: state.monitoring_enabled,
+      registered_checks: map_size(state.registered_checks),
+      supervisor_integration: supervisor_health,
+      autoheal_integration: autoheal_health,
+      last_check: DateTime.utc_now(),
+      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
+    }
 
-      {overall_status, health_data}
-    rescue
-      error -> {:error, {:health_check_failed, error}}
-    end
+    {overall_status, health_data}
+  rescue
+    error -> {:error, {:health_check_failed, error}}
   end
 
   defp schedule_next_health_check(state) do
@@ -963,18 +1013,34 @@ defmodule PrismaticHealth.PlatformCoordinator do
   defp get_tier_3_apps do
     [
       # Academy & Learning
-      :prismatic_academy, :prismatic_labs,
+      :prismatic_academy,
+      :prismatic_labs,
       # Investigation & Reporting
-      :prismatic_ir_pvm, :prismatic_ir_pvm_web, :prismatic_dd, :prismatic_cer,
+      :prismatic_ir_pvm,
+      :prismatic_ir_pvm_web,
+      :prismatic_dd,
+      :prismatic_cer,
       # Content & Data
-      :prismatic_crawler, :prismatic_crawler_core, :prismatic_3nl,
-      :prismatic_czech_autocrawler, :prismatic_czech_courts, :prismatic_narrative,
-      :prismatic_compression, :prismatic_deduction,
+      :prismatic_crawler,
+      :prismatic_crawler_core,
+      :prismatic_3nl,
+      :prismatic_czech_autocrawler,
+      :prismatic_czech_courts,
+      :prismatic_narrative,
+      :prismatic_compression,
+      :prismatic_deduction,
       # Advanced Features
-      :prismatic_nexus, :prismatic_hydra, :prismatic_hydra_nexus,
-      :prismatic_power_graph, :prismatic_algorithms, :prismatic_analytics,
-      :prismatic_embodiment, :prismatic_modalities, :prismatic_signals,
-      :prismatic_detection_engine, :prismatic_property_intelligence,
+      :prismatic_nexus,
+      :prismatic_hydra,
+      :prismatic_hydra_nexus,
+      :prismatic_power_graph,
+      :prismatic_algorithms,
+      :prismatic_analytics,
+      :prismatic_embodiment,
+      :prismatic_modalities,
+      :prismatic_signals,
+      :prismatic_detection_engine,
+      :prismatic_property_intelligence,
       :prismatic_quality_intelligence
     ]
   end
@@ -982,33 +1048,67 @@ defmodule PrismaticHealth.PlatformCoordinator do
   defp get_tier_4_apps do
     [
       # AI Applications
-      :app_ai_evo_monitor, :app_ai_interpretability, :app_ai_metacognitive,
-      :app_ai_safety, :app_ai_transparency, :app_ai_value_align,
-      :ai_compliance_audit, :ai_drift,
+      :app_ai_evo_monitor,
+      :app_ai_interpretability,
+      :app_ai_metacognitive,
+      :app_ai_safety,
+      :app_ai_transparency,
+      :app_ai_value_align,
+      :ai_compliance_audit,
+      :ai_drift,
       # Research & Development
-      :prismatic_lean, :prismatic_lean4, :prismatic_logic_prolog,
-      :prismatic_monte_carlo, :prismatic_mycelial_nx, :prismatic_nabla,
-      :prismatic_singularity, :prismatic_transcendence, :prismatic_trinity_nexus,
-      :prismatic_bifurcation, :prismatic_convergence, :prismatic_annihilation,
-      :prismatic_override, :prismatic_suppression
+      :prismatic_lean,
+      :prismatic_lean4,
+      :prismatic_logic_prolog,
+      :prismatic_monte_carlo,
+      :prismatic_mycelial_nx,
+      :prismatic_nabla,
+      :prismatic_singularity,
+      :prismatic_transcendence,
+      :prismatic_trinity_nexus,
+      :prismatic_bifurcation,
+      :prismatic_convergence,
+      :prismatic_annihilation,
+      :prismatic_override,
+      :prismatic_suppression
     ]
   end
 
   defp get_tier_5_apps do
     [
       # Development & Tools
-      :prismatic_credo, :prismatic_tooling, :prismatic_release_management,
-      :prismatic_release_web, :prismatic_test_versioning, :prismatic_browser,
-      :prismatic_audio, :app_ide, :social_test_support,
-      :social_ui, :social_vault, :sparkline,
+      :prismatic_credo,
+      :prismatic_tooling,
+      :prismatic_release_management,
+      :prismatic_release_web,
+      :prismatic_test_versioning,
+      :prismatic_browser,
+      :prismatic_audio,
+      :app_ide,
+      :social_test_support,
+      :social_ui,
+      :social_vault,
+      :sparkline,
       # Social & Experimental
-      :app_social_agents, :app_social_driver, :app_social_fb,
-      :prismatic_social_core, :prismatic_dark, :prismatic_evil,
+      :app_social_agents,
+      :app_social_driver,
+      :app_social_fb,
+      :prismatic_social_core,
+      :prismatic_dark,
+      :prismatic_evil,
       # Legacy & Misc
-      :prismatic_ai_alignment_core, :prismatic_blackboard, :prismatic_compliance,
-      :prismatic_customer_success, :prismatic_global, :prismatic_influence,
-      :prismatic_manipulation, :prismatic_presales, :prismatic_prisc,
-      :prismatic_storage, :prismatic_tidewave, :prismatic_traits
+      :prismatic_ai_alignment_core,
+      :prismatic_blackboard,
+      :prismatic_compliance,
+      :prismatic_customer_success,
+      :prismatic_global,
+      :prismatic_influence,
+      :prismatic_manipulation,
+      :prismatic_presales,
+      :prismatic_prisc,
+      :prismatic_storage,
+      :prismatic_tidewave,
+      :prismatic_traits
     ]
   end
 
@@ -1029,5 +1129,4 @@ defmodule PrismaticHealth.PlatformCoordinator do
         :ok
     end
   end
-
 end

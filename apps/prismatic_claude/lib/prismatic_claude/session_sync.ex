@@ -44,12 +44,13 @@ defmodule PrismaticClaude.SessionSync do
 
   use GenServer
 
-  require Logger
-
   alias PrismaticClaude.SessionContextGenerator
 
+  require Logger
+
   # Default configuration
-  @default_interval_ms 1_800_000  # 30 minutes
+  # 30 minutes
+  @default_interval_ms 1_800_000
   @default_session_dir ".claude/session-context"
   @default_compress_after_days 7
   @lock_file ".session.lock"
@@ -113,7 +114,7 @@ defmodule PrismaticClaude.SessionSync do
   """
   @spec force_save(String.t() | nil) :: {:ok, String.t()} | {:error, term()}
   def force_save(description \\ nil) do
-    GenServer.call(__MODULE__, {:force_save, description})
+    GenServer.call(__MODULE__, {:force_save, description}, 15_000)
   end
 
   @doc """
@@ -133,7 +134,7 @@ defmodule PrismaticClaude.SessionSync do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 15_000)
   end
 
   @doc """
@@ -147,7 +148,7 @@ defmodule PrismaticClaude.SessionSync do
   """
   @spec list_sessions(keyword()) :: {:ok, [map()]} | {:error, term()}
   def list_sessions(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_sessions, opts})
+    GenServer.call(__MODULE__, {:list_sessions, opts}, 15_000)
   end
 
   @doc """
@@ -197,7 +198,10 @@ defmodule PrismaticClaude.SessionSync do
   def init(opts) do
     session_dir = Keyword.get(opts, :session_dir, get_config(:session_dir, @default_session_dir))
     interval_ms = Keyword.get(opts, :interval_ms, get_config(:interval_ms, @default_interval_ms))
-    compress_after_days = Keyword.get(opts, :compress_after_days, get_config(:compress_after_days, @default_compress_after_days))
+
+    compress_after_days =
+      Keyword.get(opts, :compress_after_days, get_config(:compress_after_days, @default_compress_after_days))
+
     description = Keyword.get(opts, :description)
 
     # Ensure session directory exists
@@ -283,8 +287,6 @@ defmodule PrismaticClaude.SessionSync do
           false -> nil
           ms -> DateTime.add(now, div(ms, 1000), :second)
         end
-      else
-        nil
       end
 
     status = %{
@@ -473,18 +475,17 @@ defmodule PrismaticClaude.SessionSync do
   end
 
   defp do_save_session(state, description) do
-    unless state.active do
-      {:error, :inactive_session}
-    else
+    if state.active do
       # Generate session context
-      context = SessionContextGenerator.generate(%{
-        session_id: state.session_id,
-        description: description,
-        modified_files: MapSet.to_list(state.modified_files),
-        git_commits: state.git_commits,
-        started_at: state.started_at,
-        previous_session: find_previous_session(state.session_dir)
-      })
+      context =
+        SessionContextGenerator.generate(%{
+          session_id: state.session_id,
+          description: description,
+          modified_files: MapSet.to_list(state.modified_files),
+          git_commits: state.git_commits,
+          started_at: state.started_at,
+          previous_session: find_previous_session(state.session_dir)
+        })
 
       # Generate file path
       date_str = Date.utc_today() |> Date.to_iso8601()
@@ -498,9 +499,10 @@ defmodule PrismaticClaude.SessionSync do
           # Update LATEST_SESSION.md symlink
           update_latest_symlink(state.session_dir, file_name)
 
-          new_state = %{state |
-            last_save: DateTime.utc_now() |> DateTime.truncate(:second),
-            save_count: state.save_count + 1
+          new_state = %{
+            state
+            | last_save: DateTime.utc_now() |> DateTime.truncate(:second),
+              save_count: state.save_count + 1
           }
 
           Logger.info("[SessionSync] Saved session to #{file_path}")
@@ -511,6 +513,8 @@ defmodule PrismaticClaude.SessionSync do
           Logger.error("[SessionSync] Failed to save session: #{inspect(reason)}")
           {:error, reason}
       end
+    else
+      {:error, :inactive_session}
     end
   end
 
@@ -546,11 +550,12 @@ defmodule PrismaticClaude.SessionSync do
   end
 
   defp list_session_files(session_dir, limit, include_compressed) do
-    pattern = if include_compressed do
-      "*.{md,md.gz}"
-    else
-      "*-session.md"
-    end
+    pattern =
+      if include_compressed do
+        "*.{md,md.gz}"
+      else
+        "*-session.md"
+      end
 
     try do
       # Session context files are dynamic, user-specific, and not git-tracked
@@ -562,6 +567,7 @@ defmodule PrismaticClaude.SessionSync do
         |> Enum.filter(&(not String.contains?(&1, "README")))
         |> Enum.map(fn path ->
           stat = File.stat!(path)
+
           %{
             file_path: path,
             file_name: Path.basename(path),
@@ -591,10 +597,13 @@ defmodule PrismaticClaude.SessionSync do
         |> Path.wildcard()
         |> Enum.filter(fn path ->
           # Extract date from filename (YYYY-MM-DD-*)
-          case Path.basename(path) |> String.split("-") |> Enum.take(3) do
+          Path.basename(path)
+          |> String.split("-")
+          |> Enum.take(3)
+          |> case do
             [year, month, day | _] ->
               case Date.from_iso8601("#{year}-#{month}-#{day}") do
-                {:ok, file_date} -> Date.compare(file_date, threshold_date) == :lt
+                {:ok, file_date} -> Date.before?(file_date, threshold_date)
                 _ -> false
               end
 
@@ -605,7 +614,7 @@ defmodule PrismaticClaude.SessionSync do
         |> Enum.map(fn path ->
           compress_file(path)
         end)
-        |> Enum.count(& &1 == :ok)
+        |> Enum.count(&(&1 == :ok))
 
       {:ok, compressed_count}
     rescue
@@ -615,16 +624,14 @@ defmodule PrismaticClaude.SessionSync do
   end
 
   defp compress_file(path) do
-    try do
-      content = File.read!(path)
-      compressed = :zlib.gzip(content)
-      compressed_path = path <> ".gz"
-      File.write!(compressed_path, compressed)
-      File.rm!(path)
-      :ok
-    rescue
-      _ -> :error
-    end
+    content = File.read!(path)
+    compressed = :zlib.gzip(content)
+    compressed_path = path <> ".gz"
+    File.write!(compressed_path, compressed)
+    File.rm!(path)
+    :ok
+  rescue
+    _ -> :error
   end
 
   defp should_trigger_save?(modified_files, state) do
