@@ -77,7 +77,10 @@ defmodule PrismaticWeb.DdSessionReportController do
         true -> "CLEAN"
       end
 
-    # Category breakdown
+    # Confidence tiers
+    {high_conf, med_conf, low_conf, unverified} = confidence_tiers(findings)
+
+    # Category breakdown with risk-sorted findings
     by_category =
       findings
       |> Enum.group_by(& &1.category)
@@ -85,41 +88,25 @@ defmodule PrismaticWeb.DdSessionReportController do
 
     category_sections =
       Enum.map_join(by_category, "\n\n", fn {category, cat_findings} ->
+        sorted = Enum.sort_by(cat_findings, &risk_sort_key/1, :desc)
+
         items =
-          Enum.map_join(cat_findings, "\n", fn f ->
+          Enum.map_join(sorted, "\n", fn f ->
             risk = (f.risk_level || "unknown") |> String.upcase()
-            conf = if f.confidence, do: " (#{Float.round(f.confidence * 100, 1)}%)", else: ""
+            conf_pct = if f.confidence, do: Float.round(f.confidence * 100, 1)
+            conf_label = confidence_label(conf_pct)
             title = f.title || "Untitled"
             snippet = if f.snippet, do: "\n  > #{String.slice(f.snippet, 0, 200)}", else: ""
             source = if f.source_ref, do: " | Source: #{f.source_ref}", else: ""
-            "- **[#{risk}]** #{title}#{conf}#{source}#{snippet}"
+            conf_str = if conf_pct, do: " [#{conf_label} #{conf_pct}%]", else: ""
+            "- **[#{risk}]** #{title}#{conf_str}#{source}#{snippet}"
           end)
 
         "### #{String.capitalize(category || "general")}\n\n#{items}"
       end)
 
-    # Sources used - sources_queried is an integer count, not a list
-    sources_count = investigation.sources_queried || 0
-    successful = investigation.successful_sources || []
-    failed = investigation.failed_sources || []
-    all_sources = Enum.uniq(successful ++ failed)
-
-    sources_table =
-      if all_sources == [] do
-        "_#{sources_count} sources queried (details not available)._"
-      else
-        rows =
-          Enum.map_join(all_sources, "\n", fn src ->
-            status = if src in failed, do: "FAILED", else: "OK"
-            "| #{src} | #{status} |"
-          end)
-
-        """
-        | Source | Status |
-        |--------|--------|
-        #{rows}
-        """
-      end
+    # Enhanced sources table with findings count per source
+    sources_table = build_sources_table(investigation, findings)
 
     duration =
       if investigation.duration_ms do
@@ -128,6 +115,9 @@ defmodule PrismaticWeb.DdSessionReportController do
         "N/A"
       end
 
+    started = format_datetime(investigation.started_at)
+    completed = format_datetime(investigation.completed_at)
+
     """
     # Due Diligence Report - #{subject}
 
@@ -135,51 +125,173 @@ defmodule PrismaticWeb.DdSessionReportController do
     **Subject**: #{subject}
     **Entity Type**: #{entity_type}
     **Case ID**: #{investigation.case_id || "N/A"}
-    **Session ID**: #{investigation.id}
+    **Report ID**: #{investigation.id}
 
     ---
 
     ## 1. Executive Summary
 
-    Investigation of **#{subject}** completed with #{length(findings)} findings across #{length(by_category)} categories.
+    Automated due diligence investigation of **#{subject}** completed with **#{length(findings)} findings** across **#{length(by_category)} categories**.
 
-    - **Overall Risk**: #{overall_risk}
-    - **Critical findings**: #{critical}
-    - **High findings**: #{high}
-    - **Medium findings**: #{medium}
-    - **Low findings**: #{low}
-    - **Duration**: #{duration}
+    | Metric | Value |
+    |--------|-------|
+    | Overall Risk | **#{overall_risk}** |
+    | Critical Findings | #{critical} |
+    | High Risk Findings | #{high} |
+    | Medium Risk Findings | #{medium} |
+    | Low Risk Findings | #{low} |
+    | Investigation Duration | #{duration} |
+    | Sources Queried | #{investigation.sources_queried || length(Enum.uniq((investigation.successful_sources || []) ++ (investigation.failed_sources || [])))} |
 
     ---
 
-    ## 2. Findings by Category
+    ## 2. Confidence Assessment
+
+    | Tier | Range | Count | Description |
+    |------|-------|-------|-------------|
+    | High | 90-100% | #{high_conf} | Strong evidence from authoritative sources |
+    | Medium | 70-89% | #{med_conf} | Good evidence, minor verification gaps |
+    | Low | 50-69% | #{low_conf} | Preliminary evidence, requires verification |
+    | Unverified | <50% | #{unverified} | Requires manual validation |
+
+    ---
+
+    ## 3. Findings by Category
 
     #{category_sections}
 
     ---
 
-    ## 3. Sources Queried
+    ## 4. Sources & Coverage
 
     #{sources_table}
 
     ---
 
-    ## 4. Risk Summary
+    ## 5. Risk Matrix
 
-    | Risk Level | Count |
-    |------------|-------|
-    | Critical | #{critical} |
-    | High | #{high} |
-    | Medium | #{medium} |
-    | Low | #{low} |
-    | Clean/Unknown | #{length(findings) - critical - high - medium - low} |
+    | Risk Level | Count | Action Required |
+    |------------|-------|-----------------|
+    | Critical | #{critical} | Immediate review required |
+    | High | #{high} | Review before proceeding |
+    | Medium | #{medium} | Monitor and document |
+    | Low | #{low} | No immediate action |
+    | Clean/Unknown | #{length(findings) - critical - high - medium - low} | Informational |
+
+    ---
+
+    ## 6. Methodology & Limitations
+
+    **Investigation Window**: #{started} to #{completed}
+    **Methodology**: Automated multi-source OSINT scan using #{investigation.sources_queried || 0} intelligence sources.
+    All findings are sourced from publicly available databases and registries.
+
+    **Known Limitations**:
+    - Some sources may require manual authentication for full data access
+    - Data freshness varies by source (typically 0-90 days)
+    - International sources may have jurisdiction-specific delays
+    - Sanctions and PEP lists are updated periodically; this is a point-in-time snapshot
+
+    **Recommended Follow-Up**:
+    - Verify high-risk findings with primary sources
+    - Confirm beneficial ownership independently
+    - Review any court cases or insolvency records in detail
+    - Check latest sanctions lists for time-sensitive compliance
 
     ---
 
     _Report generated: #{date} by Prismatic Platform_
-    _Investigation ID: #{investigation.id}_
+    _Report ID: #{investigation.id}_
+    _Classification: CONFIDENTIAL - For authorized use only_
     """
   end
+
+  defp build_sources_table(investigation, findings) do
+    successful = investigation.successful_sources || []
+    failed = investigation.failed_sources || []
+    all_sources = Enum.uniq(successful ++ failed)
+
+    if all_sources == [] do
+      "_#{investigation.sources_queried || 0} sources queried (source-level details not recorded)._"
+    else
+      # Count findings per source
+      findings_by_source =
+        findings
+        |> Enum.group_by(fn f -> f.source_ref || f.source_module || "unknown" end)
+
+      rows =
+        Enum.map_join(all_sources, "\n", fn src ->
+          status = if src in failed, do: "FAILED", else: "OK"
+          # Match source name against finding source_ref or source_module
+          count = find_source_findings_count(src, findings_by_source)
+          "| #{src} | #{status} | #{count} |"
+        end)
+
+      """
+      | Source | Status | Findings |
+      |--------|--------|----------|
+      #{rows}
+      """
+    end
+  end
+
+  defp find_source_findings_count(source_name, findings_by_source) do
+    # Try exact match first, then partial match
+    case Map.get(findings_by_source, source_name) do
+      nil ->
+        # Try partial matching (source_ref might contain the source name)
+        downcased = String.downcase(source_name)
+
+        Enum.reduce(findings_by_source, 0, fn {key, findings_list}, acc ->
+          if String.contains?(String.downcase(key || ""), downcased) do
+            acc + length(findings_list)
+          else
+            acc
+          end
+        end)
+
+      findings_list ->
+        length(findings_list)
+    end
+  end
+
+  defp confidence_tiers(findings) do
+    Enum.reduce(findings, {0, 0, 0, 0}, fn f, {h, m, l, u} ->
+      case f.confidence do
+        c when is_number(c) and c >= 0.9 -> {h + 1, m, l, u}
+        c when is_number(c) and c >= 0.7 -> {h, m + 1, l, u}
+        c when is_number(c) and c >= 0.5 -> {h, m, l + 1, u}
+        _ -> {h, m, l, u + 1}
+      end
+    end)
+  end
+
+  defp confidence_label(nil), do: ""
+  defp confidence_label(pct) when pct >= 90, do: "HIGH"
+  defp confidence_label(pct) when pct >= 70, do: "MED"
+  defp confidence_label(pct) when pct >= 50, do: "LOW"
+  defp confidence_label(_), do: "UNVERIFIED"
+
+  defp risk_sort_key(%{risk_level: "critical"}), do: 4
+  defp risk_sort_key(%{risk_level: "high"}), do: 3
+  defp risk_sort_key(%{risk_level: "medium"}), do: 2
+  defp risk_sort_key(%{risk_level: "low"}), do: 1
+  defp risk_sort_key(_), do: 0
+
+  defp format_datetime(nil), do: "N/A"
+
+  defp format_datetime(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%Y-%m-%d %H:%M UTC")
+  end
+
+  defp format_datetime(%NaiveDateTime{} = ndt) do
+    case DateTime.from_naive(ndt, "Etc/UTC") do
+      {:ok, dt} -> format_datetime(dt)
+      _ -> "N/A"
+    end
+  end
+
+  defp format_datetime(_), do: "N/A"
 
   # -- Export Formats --
 
