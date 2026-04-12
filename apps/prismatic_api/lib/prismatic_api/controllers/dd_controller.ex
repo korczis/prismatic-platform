@@ -1168,8 +1168,7 @@ defmodule PrismaticApi.Controllers.DdController do
               }
             end),
           sources_queried: length(sources),
-          successful_sources:
-            Enum.map(Map.get(result, :successful_sources, []), &to_string/1),
+          successful_sources: Enum.map(Map.get(result, :successful_sources, []), &to_string/1),
           failed_sources:
             Enum.map(Map.get(result, :failed_sources, []), fn
               {mod, reason} -> %{source: to_string(mod), error: inspect(reason)}
@@ -1237,6 +1236,20 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp format_error(reason) when is_binary(reason), do: reason
   defp format_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+
+  @doc """
+  Export DD session investigation report.
+
+  GET /api/v1/dd/sessions/:session_id/report?format=:format
+
+  Supported formats: markdown (default), json, html, pdf
+  Delegates to the canonical DdSessionReportController.
+  """
+  @spec session_report(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def session_report(conn, params) do
+    PrismaticWeb.DdSessionReportController.export(conn, params)
+  end
+
   defp format_error(reason), do: inspect(reason)
 
   defp emit_telemetry(endpoint, duration, status) do

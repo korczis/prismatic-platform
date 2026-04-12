@@ -11,6 +11,7 @@
     # JSON files (markdown disabled due to compatibility issues with complex MD)
     "*.json",
     ".claude/**/*.json",
+    "!.claude/session-context/**/*.json",
     ".aiad/**/*.json",
     "priv/repo/**/*.json",
     "priv/static/**/*.json",

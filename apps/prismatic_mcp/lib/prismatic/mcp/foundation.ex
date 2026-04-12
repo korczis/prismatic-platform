@@ -568,10 +568,22 @@ defmodule Prismatic.MCP.Foundation do
          GenServer.whereis(Prismatic.MCP.Blackboard) != nil do
       case Prismatic.MCP.Blackboard.put(frame, key, value) do
         :ok ->
-          {:ok, %{frame: frame, key: key, written: true, timestamp: DateTime.utc_now() |> DateTime.to_iso8601()}}
+          {:ok,
+           %{
+             frame: frame,
+             key: key,
+             written: true,
+             timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+           }}
 
         {:ok, _entry} ->
-          {:ok, %{frame: frame, key: key, written: true, timestamp: DateTime.utc_now() |> DateTime.to_iso8601()}}
+          {:ok,
+           %{
+             frame: frame,
+             key: key,
+             written: true,
+             timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+           }}
 
         {:error, reason} ->
           {:error, "Blackboard write failed: #{inspect(reason)}"}
@@ -713,11 +725,11 @@ defmodule Prismatic.MCP.Foundation do
   end
 
   @umbrella_root (
-    # Resolve at compile time so tests and runtime always agree
-    build_path = Mix.Project.build_path()
-    # build_path is like /path/to/umbrella/_build/dev
-    Path.dirname(Path.dirname(build_path))
-  )
+                   # Resolve at compile time so tests and runtime always agree
+                   build_path = Mix.Project.build_path()
+                   # build_path is like /path/to/umbrella/_build/dev
+                   Path.dirname(Path.dirname(build_path))
+                 )
 
   defp umbrella_root, do: @umbrella_root
 

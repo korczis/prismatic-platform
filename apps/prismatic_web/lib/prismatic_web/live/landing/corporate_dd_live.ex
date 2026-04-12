@@ -893,7 +893,17 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
   end
 
   # Memory Safety: Known lead form field atoms - exhaustive whitelist
-  @known_lead_fields MapSet.new([:name, :email, :company, :position, :phone, :message, :requirements, :timeline])
+  @known_lead_fields MapSet.new([
+                       :name,
+                       :email,
+                       :company,
+                       :position,
+                       :phone,
+                       :message,
+                       :requirements,
+                       :timeline,
+                       :use_case
+                     ])
 
   defp safe_to_lead_field_atom(field_str) when is_binary(field_str) do
     field_atom =

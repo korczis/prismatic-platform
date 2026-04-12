@@ -169,6 +169,15 @@ defmodule PrismaticApi.Router do
     get "/evolution/components", PrismaticApi.Controllers.EvolutionController, :components
   end
 
+  # DD report export API (explicit route for external integrations)
+  scope "/api/v1/dd" do
+    pipe_through [:api]
+
+    get "/sessions/:session_id/report",
+        PrismaticApi.Controllers.DdController,
+        :session_report
+  end
+
   # Auto-discovered endpoints (auth required)
   scope "/api/v1" do
     pipe_through [:api, :authenticated]

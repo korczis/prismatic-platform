@@ -90,42 +90,40 @@ defmodule Mix.Tasks.Mcp.Exec do
     IO.puts("Timeout:  #{timeout}ms")
     IO.puts("")
 
-    # Execute
-    exec_opts = [dry_run: dry_run, timeout: timeout]
+    # Execute via canonical Executor pipeline
+    executor_opts = [source: :internal, dry_run: dry_run]
 
-    case Prismatic.MCP.Exec.execute(tool_name, args, exec_opts) do
-      {:ok, result} ->
-        print_success_result(result, dry_run)
+    case Prismatic.MCP.Executor.execute(tool_name, args, executor_opts) do
+      {:ok, envelope} ->
+        print_success_result(envelope, dry_run)
 
-      {:error, reason} ->
-        print_error_result(reason)
+      {:error, envelope} ->
+        error_msg =
+          case envelope do
+            %{errors: [%{message: msg} | _]} -> msg
+            _ -> "Unknown error"
+          end
+
+        print_error_result(error_msg)
         exit({:shutdown, 1})
     end
   end
 
-  defp print_success_result(result, dry_run) do
+  defp print_success_result(envelope, dry_run) do
     IO.puts(IO.ANSI.green() <> "✓ Success" <> IO.ANSI.reset() <> "\n")
 
     if dry_run do
-      IO.puts(IO.ANSI.yellow() <> "Execution Plan:" <> IO.ANSI.reset())
-      IO.puts("  Tool:            #{result.tool}")
-      IO.puts("  Description:     #{result.description}")
-      IO.puts("  Category:        #{result.category}")
-      IO.puts("  Requires Auth:   #{result.requires_auth}")
-      IO.puts("  Requires Exec:   #{result.requires_exec_permission}")
-      IO.puts("  Estimated Steps: #{result.estimated_steps}")
-      IO.puts("  Est. Duration:   #{result.estimated_duration_ms}ms")
-      IO.puts("")
-      IO.puts("Arguments:")
-      # credo:disable-for-next-line Credo.Check.Warning.IoInspect
-      IO.inspect(result.args, pretty: true, width: 80)
+      IO.puts(IO.ANSI.yellow() <> "Dry Run — validation passed" <> IO.ANSI.reset())
+      IO.puts("  Tool:      #{envelope.tool}")
+      IO.puts("  Audit ID:  #{envelope.audit_id}")
     else
-      IO.puts("Execution Time:  #{result.execution_time_ms}ms")
-      IO.puts("Execution ID:    #{result.execution_id}")
+      IO.puts("Duration:    #{envelope.duration_ms}ms")
+      IO.puts("Audit ID:    #{envelope.audit_id}")
+      IO.puts("Tool:        #{envelope.tool}")
       IO.puts("")
       IO.puts(IO.ANSI.yellow() <> "Result:" <> IO.ANSI.reset())
       # credo:disable-for-next-line Credo.Check.Warning.IoInspect
-      IO.inspect(result.data, pretty: true, width: 80, limit: :infinity)
+      IO.inspect(envelope.data, pretty: true, width: 80, limit: :infinity)
     end
 
     IO.puts("")

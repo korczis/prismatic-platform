@@ -42,6 +42,27 @@ defmodule PrismaticWeb.SocialMeta do
           "feedback, and influence platform development direction.",
       type: "website"
     },
+    "/corporate-dd" => %{
+      title: "Corporate Due Diligence - DD za 24 hodin | Prismatic",
+      description:
+        "Kompletni korporatni due diligence pro M&A transakce. Automatizovany screening " <>
+          "vlastnickych struktur, red flags a rizik z 25+ ceskych registru. Report za minuty, ne dny.",
+      type: "website"
+    },
+    "/osint-dossier" => %{
+      title: "OSINT Deep Dossier - Intelligence Report | Prismatic",
+      description:
+        "Comprehensive OSINT intelligence dossier on any entity. 128 sources, risk scoring, " <>
+          "network analysis, and downloadable report with confidence assessment.",
+      type: "website"
+    },
+    "/hr-screening" => %{
+      title: "HR Screening - Employee Background Check | Prismatic",
+      description:
+        "Automated employee background screening with Czech registry integration. " <>
+          "Court records, insolvency, sanctions, PEP checks. CER-compliant reports.",
+      type: "website"
+    },
     "/hub/agents" => %{
       title: "Agent Registry - 530+ Specialized Agents - Prismatic",
       description:
