@@ -1236,6 +1236,7 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp format_error(reason) when is_binary(reason), do: reason
   defp format_error(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp format_error(reason), do: inspect(reason)
 
   @doc """
   Export DD session investigation report.
@@ -1249,8 +1250,6 @@ defmodule PrismaticApi.Controllers.DdController do
   def session_report(conn, params) do
     PrismaticWeb.DdSessionReportController.export(conn, params)
   end
-
-  defp format_error(reason), do: inspect(reason)
 
   defp emit_telemetry(endpoint, duration, status) do
     :telemetry.execute(

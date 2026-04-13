@@ -91,7 +91,7 @@ defmodule PrismaticWeb.DdSessionReportController do
 
   # -- Report Builder --
 
-  defp build_report(investigation, findings, decision \\ nil) do
+  defp build_report(investigation, findings, decision) do
     date = Date.to_iso8601(Date.utc_today())
     subject = investigation.target_display_name || investigation.target_query || "Unknown"
     entity_type = (investigation.target_type || "unknown") |> to_string() |> String.capitalize()
