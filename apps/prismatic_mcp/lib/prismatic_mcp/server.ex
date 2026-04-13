@@ -1,6 +1,5 @@
 # TACH:EXEMPT - Server module with existing test coverage
 # DOCS:NO_DOC_OK - MCP protocol handlers with clear JSON-RPC semantics
-# DOCS:NO_SPEC_OK - Protocol handler specs defined by JSON-RPC contract
 # DOCS:NO_DOCTEST_OK - Server functions require running MCP infrastructure
 defmodule Prismatic.MCP.Server do
   @moduledoc """
@@ -36,12 +35,8 @@ defmodule Prismatic.MCP.Server do
   @doc """
   Starts the MCP server linked to the current process.
 
-  ## Examples
-
-      iex> {:ok, pid} = Prismatic.MCP.Server.start_link([])
-      iex> is_pid(pid)
-      true
-
+  Registers with name `Prismatic.MCP.Server`. Returns `{:error, {:already_started, pid}}`
+  if already running in the supervision tree.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
@@ -55,6 +50,9 @@ defmodule Prismatic.MCP.Server do
   def init(opts) do
     {:ok, opts}
   end
+
+  @impl true
+  def handle_info(_msg, state), do: {:noreply, state}
 
   @doc """
   Handle a JSON-RPC 2.0 request.
@@ -165,16 +163,28 @@ defmodule Prismatic.MCP.Server do
 
       "tools/call" ->
         # Canonical: delegate to Executor for unified execution pipeline
-        tool_name = get_in(request, ["params", "name"])
-        tool_params = get_in(request, ["params", "arguments"]) || %{}
+        params = request["params"]
 
-        case Prismatic.MCP.Executor.execute(tool_name, tool_params, source: :stdio) do
-          {:ok, envelope} ->
-            success_response(id, envelope.data)
+        tool_name = if is_map(params), do: params["name"], else: nil
 
-          {:error, envelope} ->
-            error_msg = envelope.errors |> List.first() |> Map.get(:message, "Unknown error")
-            error_response(id, -32000, "Tool execution failed", error_msg)
+        if is_nil(tool_name) do
+          error_response(id, -32602, "Invalid params", "Missing required parameter: name")
+        else
+          tool_params = if(is_map(params), do: params["arguments"], else: nil) || %{}
+
+          case Prismatic.MCP.Executor.execute(tool_name, tool_params, source: :stdio) do
+            {:ok, envelope} ->
+              success_response(id, envelope.data)
+
+            {:error, envelope} ->
+              error_msg =
+                case envelope.errors do
+                  [%{message: msg} | _] -> msg
+                  _ -> "Unknown error"
+                end
+
+              error_response(id, -32000, "Tool execution failed", error_msg)
+          end
         end
 
       _ ->

@@ -463,8 +463,8 @@ defmodule PrismaticDd.Scheduler do
     |> LoadRun.changeset(attrs)
     |> PrismaticDd.Repo.repo().insert!(on_conflict: :replace_all, conflict_target: [:source_group, :phase])
   rescue
-    _ ->
-      # Non-critical failure, continue without persistence
+    e in [Ecto.InvalidChangesetError, DBConnection.ConnectionError, Postgrex.Error] ->
+      Logger.warning("[DD.Scheduler] LoadRun persistence failed: #{Exception.message(e)}")
       :ok
   end
 end
