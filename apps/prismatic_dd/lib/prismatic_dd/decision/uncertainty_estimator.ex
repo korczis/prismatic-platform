@@ -27,6 +27,15 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
 
   alias PrismaticDd.Decision.ScoringEngine
 
+  # Evidence quantity considered "sufficient" for full coverage
+  @sufficient_evidence_count 15
+  # Minimum evidence count before flagging as insufficient
+  @min_evidence_threshold 5
+  # Number of source types considered "fully diverse"
+  @full_diversity_sources 4
+  # Minimum source types before flagging low diversity
+  @min_diversity_threshold 3
+
   @type uncertainty_estimate :: %{
           epistemic: float(),
           aleatoric: float(),
@@ -219,7 +228,7 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
     coverage_gap = 1.0 - coverage
 
     # Quantity gap: fewer items = more uncertain
-    quantity_gap = 1.0 - min(total / 15.0, 1.0)
+    quantity_gap = 1.0 - min(total / (@sufficient_evidence_count * 1.0), 1.0)
 
     # Source diversity gap
     source_types =
@@ -228,7 +237,7 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
       |> Enum.uniq()
       |> length()
 
-    diversity_gap = 1.0 - min(source_types / 4.0, 1.0)
+    diversity_gap = 1.0 - min(source_types / (@full_diversity_sources * 1.0), 1.0)
 
     # Reliability gap: low average reliability increases epistemic uncertainty
     avg_reliability =
@@ -380,7 +389,7 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
       end
 
     factors =
-      if total < 5 do
+      if total < @min_evidence_threshold do
         [
           %{
             factor: :insufficient_quantity,
@@ -416,11 +425,11 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
       |> length()
 
     factors =
-      if source_types < 3 and total > 0 do
+      if source_types < @min_diversity_threshold and total > 0 do
         [
           %{
             factor: :low_source_diversity,
-            severity: Float.round(1.0 - source_types / 4.0, 3),
+            severity: Float.round(1.0 - source_types / (@full_diversity_sources * 1.0), 3),
             description: "Only #{source_types} unique source type(s)",
             remediation: "Add evidence from different source types (OSINT, documents, interviews)"
           }

@@ -32,6 +32,8 @@ defmodule PrismaticDd.Core.Scorer do
   All scores are clamped to [0.0, 1.0].
   """
 
+  require Logger
+
   @engine_version "1.1.0"
 
   @weight_profiles %{
@@ -134,7 +136,16 @@ defmodule PrismaticDd.Core.Scorer do
   def evaluate(%{} = hypothesis, %{} = input, opts \\ []) do
     calibration_adj = Keyword.get(opts, :calibration_adjustment, 0.0)
     profile_name = Keyword.get(opts, :profile, "default")
-    profile = Map.get(@weight_profiles, profile_name, @weight_profiles["default"])
+
+    profile =
+      case Map.get(@weight_profiles, profile_name) do
+        nil ->
+          Logger.warning("[Scorer] Unknown profile #{inspect(profile_name)}, using default")
+          @weight_profiles["default"]
+
+        p ->
+          p
+      end
 
     supporting = Map.get(hypothesis, :supporting_signals, []) || []
     contradicting = Map.get(hypothesis, :contradictory_signals, []) || []
@@ -149,19 +160,32 @@ defmodule PrismaticDd.Core.Scorer do
 
     # Confidence: base from support, penalized by contradictions and missing data
     base_support = min(1.0, profile.base_support + support_count * profile.support_increment)
+
+    # 0.15 per contradiction: standard penalty per contradicting signal (conservative: one contradiction ~= removing one support)
+    # 0.4 cap: prevents score collapse from many weak contradictions
     contradiction_penalty = min(0.4, contradiction_count * 0.15)
+    # 0.15 base penalty for having fewer than 2 structured data fields
+    # 0.1/0.01 decay: diminishing returns on missing data penalty beyond base
     missing_data_penalty = if data_field_count < 2, do: 0.15, else: max(0.0, 0.1 - data_field_count * 0.01)
     raw_confidence = base_support - contradiction_penalty - missing_data_penalty + calibration_adj
     confidence = clamp(raw_confidence)
 
     # Uncertainty: more assumptions + fewer data fields + conflicts = more uncertainty
+    # 0.08 per assumption: each assumption adds ~8% ambiguity (assumptions are unverified)
+    # 0.4 cap: prevents uncertainty explosion from many assumptions
     ambiguity = min(0.4, assumption_count * 0.08)
+    # 0.4/0.3/0.05 tiered incompleteness: no data (40%), partial (30% base minus 5% per field), minor gaps floor (5%)
     incompleteness = if data_field_count == 0, do: 0.4, else: max(0.05, 0.3 - data_field_count * 0.05)
+    # 0.1 per contradiction: contradiction index scaled by presence of contrary signals
+    # 0.3 cap: prevents conflict level from dominating uncertainty
     conflict_level = if contradiction_count > 0, do: min(0.3, contradiction_count * 0.1), else: 0.0
     uncertainty = clamp(ambiguity + incompleteness + conflict_level)
 
     # Risk: higher for contrary hypotheses, higher with constraints
+    # 0.6/0.3 base risk: high base risk (60%) when contradictions dominate, moderate (30%) otherwise
     base_risk = if contradiction_count > support_count, do: 0.6, else: 0.3
+    # 0.05 per constraint: additional risk from active constraints, linear scaling
+    # 0.2 cap: constraints alone cannot push risk above 20% additional
     constraint_risk = min(0.2, map_size(constraints) * 0.05)
     risk = clamp(base_risk + constraint_risk)
 
@@ -232,7 +256,16 @@ defmodule PrismaticDd.Core.Scorer do
   @spec decision_score(float(), float(), float(), keyword()) :: float()
   def decision_score(confidence, risk, uncertainty, opts) do
     profile_name = Keyword.get(opts, :profile, "default")
-    profile = Map.get(@weight_profiles, profile_name, @weight_profiles["default"])
+
+    profile =
+      case Map.get(@weight_profiles, profile_name) do
+        nil ->
+          Logger.warning("[Scorer] Unknown profile #{inspect(profile_name)}, using default")
+          @weight_profiles["default"]
+
+        p ->
+          p
+      end
 
     raw = confidence - risk * profile.risk_penalty - uncertainty * profile.uncertainty_penalty
     Float.round(clamp(raw), 4)
@@ -299,6 +332,7 @@ defmodule PrismaticDd.Core.Scorer do
     margin = decision_score - threshold
     flip_probability = estimate_flip_probability(decision_score, threshold, noise_std)
 
+    # Stability classification: <5% flip prob = very stable, <15% = stable, <30% = marginal
     stability_level =
       cond do
         abs(margin) > 0.3 -> :very_stable
@@ -333,7 +367,7 @@ defmodule PrismaticDd.Core.Scorer do
 
     y =
       1.0 -
-        (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t +
+        ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t +
            0.254829592) * t * :math.exp(-x * x)
 
     if x >= 0, do: y, else: -y
@@ -364,7 +398,7 @@ defmodule PrismaticDd.Core.Scorer do
     assumptions = Map.get(hypothesis, :assumptions, []) || []
     constraints = Map.get(input, :constraints, %{}) || %{}
 
-    factors = if contradicting != [], do: ["Contradictory signals present" | factors], else: factors
+    factors = if contradicting == [], do: factors, else: ["Contradictory signals present" | factors]
     assumption_count = length(assumptions)
     factors = if assumption_count > 2, do: ["High assumption count (#{assumption_count})" | factors], else: factors
     factors = if map_size(constraints) > 0, do: ["Active constraints may limit options" | factors], else: factors
