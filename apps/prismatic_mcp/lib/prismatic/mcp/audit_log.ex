@@ -58,8 +58,12 @@ defmodule Prismatic.MCP.AuditLog do
   Record an execution in the audit log.
 
   This is a cast (async) to avoid slowing down the execution pipeline.
+  Also available as `log_execution/1` for backward compatibility.
   """
   @spec record(map()) :: :ok
+  @spec log_execution(map()) :: :ok
+  def log_execution(entry), do: record(entry)
+
   def record(entry) when is_map(entry) do
     if GenServer.whereis(__MODULE__) do
       GenServer.cast(__MODULE__, {:record, entry})
@@ -107,15 +111,18 @@ defmodule Prismatic.MCP.AuditLog do
   Returns total count, success/failure breakdown, and top tools by invocation count.
   """
   @spec stats() :: map()
+  @spec get_stats() :: map()
+  def get_stats, do: stats()
+
   def stats do
     if :ets.whereis(@table_name) != :undefined do
       entries = :ets.tab2list(@table_name) |> Enum.map(fn {_id, entry} -> entry end)
       total = length(entries)
-      successes = Enum.count(entries, & &1.success)
+      successes = Enum.count(entries, &(Map.get(&1, :success, false) == true))
 
       top_tools =
         entries
-        |> Enum.frequencies_by(& &1.tool)
+        |> Enum.frequencies_by(&Map.get(&1, :tool, "unknown"))
         |> Enum.sort_by(fn {_tool, count} -> count end, :desc)
         |> Enum.take(10)
         |> Map.new()

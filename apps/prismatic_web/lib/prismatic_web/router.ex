@@ -2333,37 +2333,8 @@ defmodule PrismaticWeb.Router do
       get "/health", MCPDiagnosticsController, :health
     end
 
-    # MCP v1 API with versioning support
-    scope "/mcp/v1" do
-      # MCP Core API - refactored to MCPProtocolController
-      get "/describe", MCPProtocolController, :describe
-      get "/state", MCPProtocolController, :state
-      get "/tools", MCPProtocolController, :tools
-      get "/tools/:name", MCPProtocolController, :tool_detail
-      post "/exec", MCPProtocolController, :exec
-      get "/events", MCPProtocolController, :events
-      post "/jsonrpc", MCPProtocolController, :jsonrpc
-
-      # Inter-instance communication endpoints - refactored to MCPPubSubController
-      post "/handshake", MCPPubSubController, :handshake
-      post "/pub", MCPPubSubController, :pub
-      post "/sub", MCPPubSubController, :sub
-      post "/unsub", MCPPubSubController, :unsub
-      get "/resources", MCPPubSubController, :resources
-
-      # Blackboard endpoints - refactored to MCPBlackboardController
-      post "/blackboard/put", MCPBlackboardController, :blackboard_put
-      get "/blackboard/get", MCPBlackboardController, :blackboard_get
-      post "/blackboard/query", MCPBlackboardController, :blackboard_query
-
-      # Agent endpoints - Specialized agent invocation - refactored to MCPAgentController
-      post "/agent/invoke", MCPAgentController, :agent_invoke
-      get "/agent/list", MCPAgentController, :agent_list
-      get "/agent/get", MCPAgentController, :agent_get
-
-      # Chat endpoints - UI transparency - refactored to MCPChatController
-      post "/chat/post", MCPChatController, :chat_post
-    end
+    # MCP v1 scope removed — zero production callers, was exact duplicate of /api/mcp/*.
+    # Use /mcp/* (dev/tooling) or /api/mcp/* (production API) instead.
 
     # AIAD API routes - AI-Assisted Development operations
     scope "/aiad", API do

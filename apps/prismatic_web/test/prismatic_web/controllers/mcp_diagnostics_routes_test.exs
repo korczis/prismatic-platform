@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.McpControllerRoutesTest do
+defmodule PrismaticWeb.McpDiagnosticsRoutesTest do
   use PrismaticWeb.ConnCase, async: true
 
   describe "POST /mcp/diag/routes_snapshot" do

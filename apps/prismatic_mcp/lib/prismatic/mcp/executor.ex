@@ -482,6 +482,17 @@ defmodule Prismatic.MCP.Executor do
       source: source,
       caller: inspect(caller)
     )
+
+    # Persist to ETS audit log for runtime introspection
+    Prismatic.MCP.AuditLog.record(%{
+      audit_id: envelope.audit_id,
+      tool: envelope.tool,
+      success: envelope.success,
+      duration_ms: envelope.duration_ms,
+      source: source,
+      caller: caller,
+      timestamp: envelope.timestamp
+    })
   end
 
   defp generate_audit_id do

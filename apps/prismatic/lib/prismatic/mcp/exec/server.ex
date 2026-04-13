@@ -30,7 +30,7 @@ defmodule Prismatic.MCP.Exec.Server do
 
   @vsn "1.0.0"
 
-  alias Prismatic.MCP.{Exec, Tools}
+  alias Prismatic.MCP.Tools
 
   @type execution_request :: %{
           tool_name: String.t(),
@@ -385,11 +385,12 @@ defmodule Prismatic.MCP.Exec.Server do
         _task_ref = make_ref()
 
         execute_task = fn ->
-          Exec.execute(
-            request.tool_name,
-            request.args,
-            request.opts
-          )
+          # Canonical: delegate to Executor pipeline
+          case Prismatic.MCP.Executor.execute(request.tool_name, request.args, source: :internal) do
+            {:ok, %{data: data}} -> {:ok, data}
+            {:error, %{errors: [%{message: msg} | _]}} -> {:error, msg}
+            {:error, _} -> {:error, "execution failed"}
+          end
         end
 
         # Execute with timeout
@@ -460,10 +461,11 @@ defmodule Prismatic.MCP.Exec.Server do
   end
 
   defp validate_tool(tool_name) do
-    if Exec.tool_whitelisted?(tool_name) do
+    # Canonical: use Executor registry-based check instead of prefix whitelist
+    if Prismatic.MCP.Executor.tool_allowed?(tool_name) do
       :ok
     else
-      Logger.warning("Tool not whitelisted: #{tool_name}")
+      Logger.warning("Tool not in registry: #{tool_name}")
       {:error, :invalid_tool}
     end
   end

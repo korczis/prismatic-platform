@@ -79,6 +79,9 @@ defmodule Prismatic.MCP.Application do
     children =
       pubsub_spec ++
         [
+          # Audit Log - ETS-backed bounded execution record store
+          {Prismatic.MCP.AuditLog, []},
+
           # MCP Server - JSON-RPC 2.0 endpoint for agent coordination
           {Prismatic.MCP.Server, []},
 

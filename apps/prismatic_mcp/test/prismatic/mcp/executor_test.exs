@@ -81,6 +81,16 @@ defmodule Prismatic.MCP.ExecutorTest do
       assert {:error, :not_found} = Executor.tool_metadata("nonexistent.tool")
     end
 
+    test "tool_allowed? returns true for known tools" do
+      assert Executor.tool_allowed?("platform.describe") == true
+      assert Executor.tool_allowed?("runtime.health") == true
+      assert Executor.tool_allowed?("blackboard.write") == true
+    end
+
+    test "tool_allowed? returns false for unknown tools" do
+      assert Executor.tool_allowed?("nonexistent.tool") == false
+    end
+
     test "blackboard.write is classified as mutating" do
       {:ok, meta} = Executor.tool_metadata("blackboard.write")
 

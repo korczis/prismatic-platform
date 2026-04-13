@@ -721,21 +721,28 @@ defmodule Prismatic.MCP.ConnectionPool do
     result =
       case request do
         %{type: :batch, requests: requests} ->
-          # Execute batch of requests
+          # Execute batch of requests via canonical Executor
           results =
             Enum.map(requests, fn req ->
-              Prismatic.MCP.Exec.execute(
-                req.tool_name || req["tool_name"],
-                req.args || req["args"] || %{},
-                []
-              )
+              tool_name = req.tool_name || req["tool_name"]
+              args = req.args || req["args"] || %{}
+
+              case Prismatic.MCP.Executor.execute(tool_name, args, source: :internal) do
+                {:ok, %{data: data}} -> {:ok, data}
+                {:error, %{errors: [%{message: msg} | _]}} -> {:error, msg}
+                {:error, _} -> {:error, "execution failed"}
+              end
             end)
 
           {:ok, results}
 
         _ ->
-          # Execute single request
-          Prismatic.MCP.Exec.execute(request.tool_name, request.args, [])
+          # Execute single request via canonical Executor
+          case Prismatic.MCP.Executor.execute(request.tool_name, request.args, source: :internal) do
+            {:ok, %{data: data}} -> {:ok, data}
+            {:error, %{errors: [%{message: msg} | _]}} -> {:error, msg}
+            {:error, _} -> {:error, "execution failed"}
+          end
       end
 
     duration_ms =
