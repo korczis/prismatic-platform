@@ -423,7 +423,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
         {:error, :missing_signature}
 
       received_token ->
-        if received_token == state.webhook_secret do
+        if Plug.Crypto.secure_compare(received_token, state.webhook_secret) do
           :ok
         else
           Logger.warning("Invalid webhook token")

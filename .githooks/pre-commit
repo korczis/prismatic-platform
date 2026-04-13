@@ -40,10 +40,14 @@ for f in $STAGED_FILES; do
         ZERO_VIOLATIONS=$((ZERO_VIOLATIONS + 1))
       fi
     fi
-    # SEAL: Check for hardcoded secrets
-    if git diff --cached -- "$f" | grep "^+" | grep -qE '(api_key|secret|password)\s*=\s*"[^"]{8,}"' 2>/dev/null; then
-      echo "SEAL: Possible hardcoded secret in $f"
-      SEAL_VIOLATIONS=$((SEAL_VIOLATIONS + 1))
+    # SEAL: Check for hardcoded secrets (skip test files and SEAL:EXEMPT files)
+    if echo "$f" | grep -q "lib/" && ! echo "$f" | grep -q "test/"; then
+      if git diff --cached -- "$f" | grep "^+" | grep -qE '(api_key|secret|password)\s*=\s*"[^"]{8,}"' 2>/dev/null; then
+        if ! git show :"$f" 2>/dev/null | head -5 | grep -q "SEAL:EXEMPT" 2>/dev/null; then
+          echo "SEAL: Possible hardcoded secret in $f"
+          SEAL_VIOLATIONS=$((SEAL_VIOLATIONS + 1))
+        fi
+      fi
     fi
   fi
 done

@@ -184,6 +184,6 @@ defmodule PrismaticVisitorIntelligence.GDPR.API do
   @spec valid_admin_token?(String.t()) :: boolean()
   defp valid_admin_token?(token) do
     admin_token = Application.get_env(:prismatic_visitor_intelligence, :admin_token)
-    admin_token && token == admin_token
+    admin_token && Plug.Crypto.secure_compare(token, admin_token)
   end
 end

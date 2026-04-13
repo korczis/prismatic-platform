@@ -3,12 +3,48 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
   @moduledoc """
   SEAL (Security Enforcement Absolute Lock) doctrine enforcement.
 
-  Detects: SQL injection, hardcoded secrets, code eval, command injection,
-  sensitive data in logs, open redirects.
+  Version 3.0.0 — 17 security checks covering OWASP Top 10 for Elixir/Phoenix.
+
+  ## Check Categories
+
+  ### Injection (OWASP A03)
+  - `SQL_INJECTION` — String interpolation in SQL queries or Ecto fragments
+  - `CODE_INJECTION` — Dynamic code evaluation via Code.eval_*/compile_string
+  - `COMMAND_INJECTION` — OS command execution with interpolated user input
+
+  ### Broken Access Control (OWASP A01)
+  - `OPEN_REDIRECT` — Redirect using user-supplied URL without validation
+  - `PATH_TRAVERSAL` — File operations with unsanitized user-controlled paths
+  - `MASS_ASSIGNMENT` — Passing raw conn.params directly to Ecto changeset
+
+  ### Sensitive Data Exposure (OWASP A02)
+  - `HARDCODED_SECRET` — Credentials, API keys, tokens hardcoded in source
+  - `LOG_SENSITIVE` — Passwords, tokens, secrets written to log output
+  - `IO_INSPECT_PROD` — Debug output (IO.inspect/dbg) left in production code
+
+  ### Cryptographic Failures (OWASP A02)
+  - `TIMING_ATTACK` — Secret/token compared with `==` instead of constant-time compare
+  - `WEAK_CRYPTO` — MD5/SHA-1 used for password hashing or token generation
+  - `INSECURE_RANDOM` — `:rand.uniform` for security-sensitive values
+
+  ### Insecure Deserialization (OWASP A08)
+  - `UNSAFE_DESERIALIZATION` — `:erlang.binary_to_term` without `:safe` option
+  - `UNSAFE_INPUT` — User params piped directly to File/System/Code/:os
+  - `JSON_ATOM_KEYS` — `Jason.decode` with `keys: :atoms` on untrusted input
+
+  ### Security Misconfiguration (OWASP A05)
+  - `SSRF` — HTTP requests using user-controlled URLs without allowlist validation
+  - `PERMISSIVE_CORS` — Wildcard `*` in Access-Control-Allow-Origin header
+
+  ## Bypass Markers
+
+  Each check has a corresponding `# SEAL:<MARKER>` comment that suppresses the check
+  for that file. Use `# SEAL:EXEMPT` to exempt an entire file from all SEAL checks.
   """
 
   alias Mix.Tasks.Check.Doctrines.Helpers
 
+  # --- Core injection checks (OWASP A03) ---
   @checks [
     {:sql_injection, ~r/Repo\.query.*".*#\{|fragment\(".*#\{|Ecto\.Adapters\.SQL\.query.*".*#\{/,
      "SQL_INJECTION",
@@ -20,12 +56,65 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
     {:command_injection, ~r/(System\.cmd|:os\.cmd)\(.*#\{/, "COMMAND_INJECTION",
      "System.cmd with interpolated input. Use explicit arg list.", "SEAL:SYSTEM_CMD_OK"},
     {:open_redirect, ~r/redirect\(.*conn\.params\[|redirect\(.*params\["/, "OPEN_REDIRECT",
-     "Redirect using user-supplied URL. Validate against allowed paths.", "SEAL:REDIRECT_OK"}
+     "Redirect using user-supplied URL. Validate against allowed paths.", "SEAL:REDIRECT_OK"},
+    # --- v2.0 checks (Broken Access Control) ---
+    {:path_traversal,
+     ~r/File\.(read|write|read!|write!|stream!|rm|rm!|cp|cp!|mkdir|mkdir_p)\(.*#\{.*params|File\.(read|write|read!|write!|stream!|rm|rm!|cp|cp!|mkdir|mkdir_p)\(.*conn\./,
+     "PATH_TRAVERSAL",
+     "File operation with user-controlled path. Validate and sandbox path first.",
+     "SEAL:PATH_TRAVERSAL_OK"},
+    {:unsafe_deserialization, ~r/:erlang\.binary_to_term\([^)]*\)\s*(?!.*\[:safe\])/,
+     "UNSAFE_DESERIALIZATION",
+     ":erlang.binary_to_term without :safe option. Use :erlang.binary_to_term(data, [:safe]).",
+     "SEAL:DESERIALIZE_OK"},
+    {:mass_assignment, ~r/changeset\(.*conn\.params|changeset\(.*params\[|cast\(.*conn\.params/,
+     "MASS_ASSIGNMENT",
+     "Raw conn.params passed to changeset. Filter with Map.take/2 or dedicated params module.",
+     "SEAL:MASS_ASSIGN_OK"},
+    {:insecure_random, ~r/:rand\.(uniform|bytes)\(|:crypto\.rand_bytes\(/, "INSECURE_RANDOM",
+     "Insecure PRNG for security context. Use :crypto.strong_rand_bytes/1 or Enum.random/1.",
+     "SEAL:INSECURE_RANDOM_OK"},
+    {:ssrf,
+     ~r/(HTTPoison|Finch|Req|Tesla)\.(get|post|put|patch|delete|request|build)\(.*#\{.*params|HTTPoison\.(get|post)\(.*conn\./,
+     "SSRF", "HTTP request with user-controlled URL (SSRF risk). Validate against URL allowlist.",
+     "SEAL:SSRF_OK"},
+    # --- v3.0 checks (STEROIDS) ---
+    {:timing_attack,
+     ~r/(token|secret|password|api_key|webhook_secret|admin_token)\s*==\s*[^=]|==\s*(token|secret|password|api_key|webhook_secret|admin_token)/,
+     "TIMING_ATTACK",
+     "Secret compared with == (timing attack). Use Plug.Crypto.secure_compare/2.",
+     "SEAL:TIMING_OK"},
+    {:io_inspect_prod, ~r/IO\.inspect\(|dbg\(/, "IO_INSPECT_PROD",
+     "IO.inspect/dbg in production code. Remove debug output before committing.",
+     "SEAL:IO_INSPECT_OK"},
+    {:json_atom_keys, ~r/Jason\.decode.*keys:\s*:atoms/, "JSON_ATOM_KEYS",
+     "Jason.decode with keys: :atoms on potentially untrusted input. Atoms are not GC'd. Use keys: :strings.",
+     "SEAL:ATOM_KEYS_OK"},
+    {:permissive_cors,
+     ~r/access-control-allow-origin.*"\*"|put_resp_header.*"access-control-allow-origin".*"\*"/,
+     "PERMISSIVE_CORS", "CORS wildcard (*) allows any origin. Use explicit origin allowlist.",
+     "SEAL:CORS_OK"},
+    {:weak_crypto_password,
+     ~r/:crypto\.hash\(:md5.*password|:crypto\.hash\(:sha[^2].*password|:crypto\.hash\(:md5.*token|Comeonin\.Bcrypt.*rounds:\s*[1-9][^0-9]/,
+     "WEAK_CRYPTO",
+     "Weak hash for security-sensitive value. Use Bcrypt/Argon2 for passwords, SHA-256+ for tokens.",
+     "SEAL:WEAK_CRYPTO_OK"}
   ]
 
-  @secret_pattern ~r/(password|secret|api_key|token|credential)\s*[:=]\s*"[^"]{8,}/i
-  @log_sensitive ~r/Logger\.(info|debug|warn|warning|error)\(.*(?:password|secret|token|api_key)/i
+  # --- Sensitive data patterns ---
+  @secret_pattern ~r/(password|secret|api_key|token|credential|private_key|signing_key)\s*[:=]\s*"[^"]{8,}/i
+  @log_sensitive ~r/Logger\.(info|debug|warn|warning|error)\(.*(?:password|secret|token|api_key|private_key|credential)/i
 
+  @doc """
+  Run all SEAL checks against the given files.
+
+  Returns `:ok` if no violations found, or `{:violations, list}` with details.
+
+  ## Options
+
+  - `:changed` — Only scan newly-added lines (git diff), avoids false positives
+    from pre-existing code. Default: `false`.
+  """
   @spec check([String.t()], keyword()) :: Helpers.check_result()
   def check(files, opts) do
     files
@@ -34,6 +123,7 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
     |> Helpers.to_result()
   end
 
+  @spec check_file(String.t(), keyword()) :: [Helpers.violation()]
   defp check_file(file, opts) do
     full_content = Helpers.read_file(file)
 

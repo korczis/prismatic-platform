@@ -405,8 +405,15 @@ defmodule PrismaticWeb.McpApiController do
 
     if token do
       case get_req_header(conn, "authorization") do
-        ["Bearer " <> provided_token] when provided_token == token ->
-          conn
+        ["Bearer " <> provided_token] when byte_size(provided_token) > 0 ->
+          if Plug.Crypto.secure_compare(provided_token, token) do
+            conn
+          else
+            conn
+            |> put_status(401)
+            |> render_error("Unauthorized", 401)
+            |> halt()
+          end
 
         _ ->
           conn

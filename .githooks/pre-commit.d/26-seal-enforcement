@@ -122,7 +122,7 @@ for file in $STAGED_FILES; do
     fi
 
     # CHECK 6: Sending sensitive data in logs
-    log_sensitive=$(echo "$new_lines" | grep -cE '^\+.*Logger\.(info|debug|warn)\(.*password|secret|token|api_key' 2>/dev/null || true)
+    log_sensitive=$(echo "$new_lines" | grep -cE '^\+.*Logger\.(info|debug|warn|warning|error)\(.*password|secret|token|api_key|private_key|credential' 2>/dev/null || true)
     if [[ "$log_sensitive" -gt 0 ]]; then
         if ! echo "$staged_content" | grep -q "# SEAL:LOG_SENSITIVE_OK" 2>/dev/null; then
             add_violation "$file" "LOG_SENSITIVE" \
@@ -138,6 +138,98 @@ for file in $STAGED_FILES; do
                 "Redirect using user-supplied URL (open redirect). Validate against allowed paths."
         fi
     fi
+
+    # CHECK 8: Path traversal — File ops with user-controlled paths
+    path_trav=$(echo "$new_lines" | grep -cE '^\+.*File\.(read|write|read!|write!|stream!|rm|rm!|cp|cp!)\(.*#\{.*params' 2>/dev/null || true)
+    if [[ "$path_trav" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:PATH_TRAVERSAL_OK" 2>/dev/null; then
+            add_violation "$file" "PATH_TRAVERSAL" \
+                "File operation with user-controlled path. Validate and sandbox path first."
+        fi
+    fi
+
+    # CHECK 9: Unsafe deserialization — binary_to_term without :safe
+    unsafe_deser=$(echo "$new_lines" | grep -cE '^\+.*:erlang\.binary_to_term\(' 2>/dev/null || true)
+    safe_deser=$(echo "$new_lines" | grep -cE '^\+.*:erlang\.binary_to_term\(.*\[:safe\]' 2>/dev/null || true)
+    if [[ $((unsafe_deser - safe_deser)) -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:DESERIALIZE_OK" 2>/dev/null; then
+            add_violation "$file" "UNSAFE_DESERIALIZATION" \
+                ":erlang.binary_to_term without [:safe]. Use binary_to_term(data, [:safe])."
+        fi
+    fi
+
+    # CHECK 10: Mass assignment — raw params to changeset
+    mass_assign=$(echo "$new_lines" | grep -cE '^\+.*changeset\(.*conn\.params|cast\(.*conn\.params' 2>/dev/null || true)
+    if [[ "$mass_assign" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:MASS_ASSIGN_OK" 2>/dev/null; then
+            add_violation "$file" "MASS_ASSIGNMENT" \
+                "Raw conn.params passed to changeset. Filter with Map.take/2 first."
+        fi
+    fi
+
+    # CHECK 11: Insecure random — :rand.uniform for security
+    insecure_rand=$(echo "$new_lines" | grep -cE '^\+.*:rand\.(uniform|bytes)\(' 2>/dev/null || true)
+    if [[ "$insecure_rand" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:INSECURE_RANDOM_OK" 2>/dev/null; then
+            add_violation "$file" "INSECURE_RANDOM" \
+                "Insecure PRNG. Use :crypto.strong_rand_bytes/1 for security-sensitive values."
+        fi
+    fi
+
+    # CHECK 12: SSRF — HTTP requests with user-controlled URLs
+    ssrf=$(echo "$new_lines" | grep -cE '^\+.*(HTTPoison|Finch|Req|Tesla)\.(get|post|put|patch|delete|request)\(.*#\{.*params' 2>/dev/null || true)
+    if [[ "$ssrf" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:SSRF_OK" 2>/dev/null; then
+            add_violation "$file" "SSRF" \
+                "HTTP request with user-controlled URL (SSRF risk). Validate against URL allowlist."
+        fi
+    fi
+
+    # CHECK 13: Timing attack — secret compared with ==
+    timing=$(echo "$new_lines" | grep -cE '^\+.*(token|secret|password|api_key|webhook_secret|admin_token)\s*==' 2>/dev/null || true)
+    timing2=$(echo "$new_lines" | grep -cE '^\+.*==\s*(token|secret|password|api_key|webhook_secret|admin_token)' 2>/dev/null || true)
+    if [[ $((timing + timing2)) -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:TIMING_OK" 2>/dev/null; then
+            add_violation "$file" "TIMING_ATTACK" \
+                "Secret compared with == (timing attack). Use Plug.Crypto.secure_compare/2."
+        fi
+    fi
+
+    # CHECK 14: IO.inspect/dbg in production code
+    io_inspect=$(echo "$new_lines" | grep -cE '^\+.*IO\.inspect\(|^\+.*dbg\(' 2>/dev/null || true)
+    if [[ "$io_inspect" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:IO_INSPECT_OK" 2>/dev/null; then
+            add_violation "$file" "IO_INSPECT_PROD" \
+                "IO.inspect/dbg in production code. Remove debug output before committing."
+        fi
+    fi
+
+    # CHECK 15: JSON atom keys — Jason.decode with keys: :atoms
+    atom_keys=$(echo "$new_lines" | grep -cE '^\+.*Jason\.decode.*keys:\s*:atoms' 2>/dev/null || true)
+    if [[ "$atom_keys" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:ATOM_KEYS_OK" 2>/dev/null; then
+            add_violation "$file" "JSON_ATOM_KEYS" \
+                "Jason.decode with keys: :atoms. Atoms are not GC'd. Use keys: :strings."
+        fi
+    fi
+
+    # CHECK 16: Permissive CORS — wildcard origin
+    cors_star=$(echo "$new_lines" | grep -cE '^\+.*access-control-allow-origin.*"\*"' 2>/dev/null || true)
+    if [[ "$cors_star" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:CORS_OK" 2>/dev/null; then
+            add_violation "$file" "PERMISSIVE_CORS" \
+                "CORS wildcard (*) allows any origin. Use explicit origin allowlist."
+        fi
+    fi
+
+    # CHECK 17: Weak crypto for passwords — MD5/SHA1 for auth
+    weak_crypto=$(echo "$new_lines" | grep -cE '^\+.*:crypto\.hash\(:md5.*password|:crypto\.hash\(:sha[^2].*password' 2>/dev/null || true)
+    if [[ "$weak_crypto" -gt 0 ]]; then
+        if ! echo "$staged_content" | grep -q "# SEAL:WEAK_CRYPTO_OK" 2>/dev/null; then
+            add_violation "$file" "WEAK_CRYPTO" \
+                "Weak hash for password/token. Use Bcrypt/Argon2 for passwords, SHA-256+ for tokens."
+        fi
+    fi
 done
 
 if [[ $VIOLATIONS -gt 0 ]]; then
@@ -146,13 +238,25 @@ if [[ $VIOLATIONS -gt 0 ]]; then
     echo -e "${RED}🚨 SEAL DOCTRINE VIOLATIONS: $VIOLATIONS issue(s)${NC}"
     echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo -e "$VIOLATION_DETAILS"
-    echo -e "${YELLOW}🔧 SEAL Compliance Markers:${NC}"
-    echo -e "   # SEAL:EXEMPT          - Exempt from all SEAL checks"
-    echo -e "   # SEAL:RAW_SQL_OK      - Allow raw SQL (sanitized manually)"
-    echo -e "   # SEAL:HARDCODED_OK    - Allow hardcoded value (not a real secret)"
-    echo -e "   # SEAL:CODE_EVAL_OK    - Allow Code.eval (sandboxed/trusted input)"
-    echo -e "   # SEAL:SYSTEM_CMD_OK   - Allow System.cmd (input validated)"
-    echo -e "   # SEAL:LOG_SENSITIVE_OK - Allow sensitive data in logs (redacted)"
+    echo -e "${YELLOW}🔧 SEAL Compliance Markers (v3.0 — 17 checks):${NC}"
+    echo -e "   # SEAL:EXEMPT              - Exempt from all SEAL checks"
+    echo -e "   # SEAL:RAW_SQL_OK          - Allow raw SQL (sanitized manually)"
+    echo -e "   # SEAL:HARDCODED_OK        - Allow hardcoded value (not a real secret)"
+    echo -e "   # SEAL:CODE_EVAL_OK        - Allow Code.eval (sandboxed/trusted input)"
+    echo -e "   # SEAL:SYSTEM_CMD_OK       - Allow System.cmd (input validated)"
+    echo -e "   # SEAL:UNSAFE_INPUT_OK     - Allow user input to system ops (validated)"
+    echo -e "   # SEAL:LOG_SENSITIVE_OK    - Allow sensitive data in logs (redacted)"
+    echo -e "   # SEAL:REDIRECT_OK         - Allow redirect from params (validated)"
+    echo -e "   # SEAL:PATH_TRAVERSAL_OK   - Allow file ops with user path (sandboxed)"
+    echo -e "   # SEAL:DESERIALIZE_OK      - Allow binary_to_term (trusted source)"
+    echo -e "   # SEAL:MASS_ASSIGN_OK      - Allow raw params to changeset (filtered)"
+    echo -e "   # SEAL:INSECURE_RANDOM_OK  - Allow :rand (non-security context)"
+    echo -e "   # SEAL:SSRF_OK             - Allow user-controlled URL (allowlisted)"
+    echo -e "   # SEAL:TIMING_OK           - Allow == for non-secret comparison"
+    echo -e "   # SEAL:IO_INSPECT_OK       - Allow IO.inspect (diagnostic tool)"
+    echo -e "   # SEAL:ATOM_KEYS_OK        - Allow :atoms keys (internal data only)"
+    echo -e "   # SEAL:CORS_OK             - Allow wildcard CORS (intentional)"
+    echo -e "   # SEAL:WEAK_CRYPTO_OK      - Allow weak hash (non-auth use case)"
     echo ""
     exit 1
 fi
