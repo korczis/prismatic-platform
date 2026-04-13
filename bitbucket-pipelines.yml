@@ -1,0 +1,330 @@
+# =============================================================================
+# Bitbucket Pipelines - Prismatic Platform
+# =============================================================================
+#
+# UNIFIED DEVELOPER WORKFLOW
+#   Local                  Bitbucket
+#   ─────                  ─────────
+#   just precommit    →    quality step (mix check.precommit)
+#   just ci           →    full pipeline (mix check.ci)
+#
+# ARCHITECTURE
+# Mirrors GitLab CI and GitHub Actions pipelines using the same
+# canonical mix aliases. Bitbucket-specific: uses services for
+# PostgreSQL/Meilisearch and caches for deps/_build.
+#
+# REQUIREMENTS
+#   - Elixir 1.17+ / OTP 27 (Docker image: hexpm/elixir)
+#   - PostgreSQL 17 with TimescaleDB
+#   - Meilisearch 1.5
+#
+# =============================================================================
+
+definitions:
+  # ---------------------------------------------------------------------------
+  # Services (sidecar containers)
+  # ---------------------------------------------------------------------------
+  services:
+    postgres:
+      image: timescale/timescaledb:latest-pg17
+      environment:
+        POSTGRES_DB: prismatic_test
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: postgres
+      memory: 1024
+
+    meilisearch:
+      image: getmeili/meilisearch:v1.5
+      environment:
+        MEILI_MASTER_KEY: test-master-key
+      memory: 512
+
+  # ---------------------------------------------------------------------------
+  # Caches
+  # ---------------------------------------------------------------------------
+  caches:
+    mix-deps:
+      key:
+        files:
+          - mix.lock
+      path: deps
+
+    mix-build:
+      key:
+        files:
+          - mix.lock
+          - mix.exs
+      path: _build
+
+    hex:
+      key:
+        files:
+          - mix.lock
+      path: ~/.hex
+
+    rebar:
+      key:
+        files:
+          - mix.lock
+      path: ~/.cache/rebar3
+
+  # ---------------------------------------------------------------------------
+  # Reusable steps
+  # ---------------------------------------------------------------------------
+  steps:
+    - step: &setup-elixir
+        name: Setup & Compile
+        image: hexpm/elixir:1.17.3-erlang-27.2-debian-bookworm-20240904-slim
+        caches:
+          - mix-deps
+          - mix-build
+          - hex
+          - rebar
+        script:
+          - apt-get update && apt-get install -y git build-essential
+          - mix local.hex --force --if-missing
+          - mix local.rebar --force --if-missing
+          - mix deps.get
+          - MIX_ENV=test mix deps.compile
+          - MIX_ENV=test mix compile
+        artifacts:
+          - deps/**
+          - _build/**
+
+    - step: &quality-check
+        name: Quality Checks
+        image: hexpm/elixir:1.17.3-erlang-27.2-debian-bookworm-20240904-slim
+        caches:
+          - mix-deps
+          - mix-build
+          - hex
+          - rebar
+        script:
+          - apt-get update && apt-get install -y git
+          - mix local.hex --force --if-missing
+          - mix local.rebar --force --if-missing
+          - echo "--- Quality checks (mix check.precommit) ---"
+          - mix check.precommit
+
+    - step: &test-suite
+        name: Tests
+        image: hexpm/elixir:1.17.3-erlang-27.2-debian-bookworm-20240904-slim
+        caches:
+          - mix-deps
+          - mix-build
+          - hex
+          - rebar
+        services:
+          - postgres
+          - meilisearch
+        size: 2x
+        script:
+          - apt-get update && apt-get install -y git postgresql-client
+          - mix local.hex --force --if-missing
+          - mix local.rebar --force --if-missing
+          # Wait for PostgreSQL
+          - |
+            for i in $(seq 1 30); do
+              pg_isready -h localhost -p 5432 -U postgres && break
+              echo "Waiting for PostgreSQL... ($i/30)"
+              sleep 2
+            done
+          - MIX_ENV=test mix ecto.create
+          - MIX_ENV=test mix ecto.migrate
+          - echo "--- Running test suite ---"
+          - mix test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external
+        artifacts:
+          - cover/**
+
+    - step: &security-audit
+        name: Security Audit
+        image: hexpm/elixir:1.17.3-erlang-27.2-debian-bookworm-20240904-slim
+        caches:
+          - mix-deps
+          - mix-build
+          - hex
+          - rebar
+        script:
+          - apt-get update && apt-get install -y git
+          - mix local.hex --force --if-missing
+          - mix local.rebar --force --if-missing
+          - echo "--- Hex audit ---"
+          - mix hex.audit
+          - echo "--- Deps audit ---"
+          - mix deps.audit
+          - echo "--- Sobelow security scan ---"
+          - mix sobelow --config || true
+
+    - step: &full-ci
+        name: Full CI Check
+        image: hexpm/elixir:1.17.3-erlang-27.2-debian-bookworm-20240904-slim
+        caches:
+          - mix-deps
+          - mix-build
+          - hex
+          - rebar
+        services:
+          - postgres
+        size: 2x
+        script:
+          - apt-get update && apt-get install -y git postgresql-client
+          - mix local.hex --force --if-missing
+          - mix local.rebar --force --if-missing
+          - |
+            for i in $(seq 1 30); do
+              pg_isready -h localhost -p 5432 -U postgres && break
+              echo "Waiting for PostgreSQL... ($i/30)"
+              sleep 2
+            done
+          - MIX_ENV=test mix ecto.create
+          - MIX_ENV=test mix ecto.migrate
+          - echo "--- Full CI checks (mix check.ci) ---"
+          - mix check.ci
+
+    - step: &docker-build
+        name: Docker Build
+        image: atlassian/default-image:4
+        services:
+          - docker
+        caches:
+          - docker
+        size: 2x
+        script:
+          - export IMAGE_NAME="${BITBUCKET_REPO_FULL_NAME}"
+          - export IMAGE_TAG="${BITBUCKET_COMMIT:0:7}"
+          - >
+            docker build
+            --build-arg VERSION=0.6.0
+            --build-arg GIT_COMMIT=${BITBUCKET_COMMIT}
+            --build-arg GIT_BRANCH=${BITBUCKET_BRANCH}
+            --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            -t ${IMAGE_NAME}:${IMAGE_TAG}
+            -t ${IMAGE_NAME}:latest
+            .
+          - docker save ${IMAGE_NAME}:${IMAGE_TAG} -o image.tar
+        artifacts:
+          - image.tar
+
+# =============================================================================
+# Pipeline Definitions
+# =============================================================================
+
+pipelines:
+  # ---------------------------------------------------------------------------
+  # Default: runs on every push to every branch
+  # ---------------------------------------------------------------------------
+  default:
+    - step: *setup-elixir
+    - parallel:
+        - step: *quality-check
+        - step: *security-audit
+    - step: *test-suite
+
+  # ---------------------------------------------------------------------------
+  # Branch-specific pipelines
+  # ---------------------------------------------------------------------------
+  branches:
+    main:
+      - step: *setup-elixir
+      - parallel:
+          - step: *quality-check
+          - step: *security-audit
+      - step: *test-suite
+      - step: *full-ci
+      - step: *docker-build
+      - step:
+          name: Deploy to Staging
+          deployment: staging
+          trigger: manual
+          image: atlassian/default-image:4
+          script:
+            - echo "--- Deploy to staging ---"
+            - echo "Load Docker image and push to registry, then deploy via Fly.io"
+            - echo "Configure FLYCTL_ACCESS_TOKEN in Bitbucket repository variables"
+            # Uncomment when Fly.io deployment is configured:
+            # - curl -L https://fly.io/install.sh | sh
+            # - export FLYCTL_INSTALL="/root/.fly"
+            # - export PATH="$FLYCTL_INSTALL/bin:$PATH"
+            # - docker load -i image.tar
+            # - flyctl deploy --config fly.staging.toml --image ${BITBUCKET_REPO_FULL_NAME}:${BITBUCKET_COMMIT:0:7}
+
+    develop:
+      - step: *setup-elixir
+      - parallel:
+          - step: *quality-check
+          - step: *security-audit
+      - step: *test-suite
+      - step: *full-ci
+
+  # ---------------------------------------------------------------------------
+  # Pull Request pipelines
+  # ---------------------------------------------------------------------------
+  pull-requests:
+    '**':
+      - step: *setup-elixir
+      - parallel:
+          - step: *quality-check
+          - step: *security-audit
+      - step: *test-suite
+
+  # ---------------------------------------------------------------------------
+  # Tag pipelines (releases)
+  # ---------------------------------------------------------------------------
+  tags:
+    'v*':
+      - step: *setup-elixir
+      - parallel:
+          - step: *quality-check
+          - step: *security-audit
+      - step: *test-suite
+      - step: *full-ci
+      - step: *docker-build
+      - step:
+          name: Deploy to Production
+          deployment: production
+          trigger: manual
+          image: atlassian/default-image:4
+          script:
+            - echo "--- Production deployment for tag ${BITBUCKET_TAG} ---"
+            # Uncomment when Fly.io deployment is configured:
+            # - curl -L https://fly.io/install.sh | sh
+            # - export FLYCTL_INSTALL="/root/.fly"
+            # - export PATH="$FLYCTL_INSTALL/bin:$PATH"
+            # - docker load -i image.tar
+            # - flyctl deploy --image ${BITBUCKET_REPO_FULL_NAME}:${BITBUCKET_COMMIT:0:7}
+
+  # ---------------------------------------------------------------------------
+  # Custom pipelines (triggered manually or via API)
+  # ---------------------------------------------------------------------------
+  custom:
+    full-validation:
+      - step: *setup-elixir
+      - parallel:
+          - step: *quality-check
+          - step: *security-audit
+      - step: *test-suite
+      - step: *full-ci
+
+    docker-only:
+      - step: *setup-elixir
+      - step: *docker-build
+
+    security-only:
+      - step: *setup-elixir
+      - step: *security-audit
+
+# =============================================================================
+# Environment variables required in Bitbucket Repository Settings:
+#
+#   MIX_ENV=test
+#   DATABASE_URL=ecto://postgres:postgres@localhost/prismatic_test
+#   MEILISEARCH_HOST=http://localhost:7700
+#   MEILISEARCH_API_KEY=test-master-key
+#   SECRET_KEY_BASE=<generate with mix phx.gen.secret>
+#
+# For deployment:
+#   FLYCTL_ACCESS_TOKEN=<your Fly.io token>
+#   DOCKER_USERNAME=<registry username>
+#   DOCKER_PASSWORD=<registry password>
+#
+# =============================================================================
