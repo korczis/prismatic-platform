@@ -65,6 +65,10 @@ defmodule PrismaticDd.SourceRegistry do
     GenServer.call(__MODULE__, {:list_sources, opts}, 15_000)
   end
 
+  @doc "Alias for list_sources/0 — returns all registered sources."
+  @spec all_sources() :: {:ok, [{module(), map()}]}
+  def all_sources, do: list_sources()
+
   @doc """
   Get a specific source by slug.
   """

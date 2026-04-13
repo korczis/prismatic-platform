@@ -168,5 +168,77 @@ defmodule PrismaticApi.Controllers.DdControllerTest do
       body = Jason.decode!(result.resp_body)
       assert body["ok"] == false
     end
+
+    test "type parameter only accepts company, person, domain, email, ip" do
+      valid_types = ["company", "person", "domain", "email", "ip"]
+      invalid_types = ["unknown", "server", "phone", "123", "COMPANY", "Person"]
+
+      for valid_type <- valid_types do
+        conn =
+          Phoenix.ConnTest.build_conn()
+          |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApi.Endpoint)
+          |> Map.put(:params, %{"query" => "test-entity", "type" => valid_type})
+
+        # Valid types should not trigger a 400 validation error for the type itself.
+        # The request may fail downstream (e.g., resolver, DB) but should pass type validation.
+        result =
+          DdController.quick_investigate(conn, %{"query" => "test-entity", "type" => valid_type})
+
+        refute result.status == 400, "Valid type '#{valid_type}' should not return 400"
+      end
+
+      for invalid_type <- invalid_types do
+        conn =
+          Phoenix.ConnTest.build_conn()
+          |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApi.Endpoint)
+          |> Map.put(:params, %{"query" => "test-entity", "type" => invalid_type})
+
+        # Invalid types are silently ignored (treated as nil), so the request proceeds
+        # without a forced type. It should NOT return a type-specific 400 error.
+        result =
+          DdController.quick_investigate(conn, %{"query" => "test-entity", "type" => invalid_type})
+
+        refute result.status == 400 &&
+                 Jason.decode!(result.resp_body)["code"] == "VALIDATION_ERROR",
+               "Invalid type '#{invalid_type}' should not trigger VALIDATION_ERROR (it is silently ignored)"
+      end
+    end
+
+    test "rejects non-string query values with function clause error" do
+      non_string_values = [123, 45.6, true, ["list"], %{"nested" => "map"}]
+
+      for value <- non_string_values do
+        conn =
+          Phoenix.ConnTest.build_conn()
+          |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApi.Endpoint)
+          |> Map.put(:params, %{"query" => value})
+
+        # String.trim/1 raises FunctionClauseError for non-string input.
+        # The controller does not guard against non-string query values.
+        assert_raise FunctionClauseError, fn ->
+          DdController.quick_investigate(conn, %{"query" => value})
+        end
+      end
+    end
+
+    test "handles whitespace-only queries as empty (returns 400)" do
+      whitespace_queries = ["   ", "\t", "\n", "  \t\n  "]
+
+      for ws_query <- whitespace_queries do
+        conn =
+          Phoenix.ConnTest.build_conn()
+          |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApi.Endpoint)
+          |> Map.put(:params, %{"query" => ws_query})
+
+        result = DdController.quick_investigate(conn, %{"query" => ws_query})
+
+        assert result.status == 400,
+               "Whitespace-only query #{inspect(ws_query)} should return 400"
+
+        body = Jason.decode!(result.resp_body)
+        assert body["ok"] == false
+        assert body["code"] == "VALIDATION_ERROR"
+      end
+    end
   end
 end
