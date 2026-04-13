@@ -10,6 +10,8 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
   """
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Flowbite.CircularProgress
+  import PrismaticWeb.Components.Flowbite.StatusBadge
   import PrismaticWeb.DD.DDLayout
 
   require Logger
@@ -120,7 +122,24 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
   def render(assigns) do
     ~H"""
     <.dd_layout current_tab="entities">
-      <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen" x-data="entityProfile()">
+      <div
+        class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen"
+        x-data="{
+          showHypotheses: true,
+          showTraits: true,
+          showActions: true,
+          showSignal: true,
+          showSources: true,
+          showOutcomes: true,
+          showCalibration: true,
+          refreshing: false,
+          async refresh() {
+            this.refreshing = true;
+            $dispatch('phx:refresh-profile');
+            setTimeout(() => this.refreshing = false, 2000);
+          }
+        }"
+      >
         <%= if @loading do %>
           <.loading_skeleton />
         <% else %>
@@ -131,16 +150,65 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
               <div class="lg:col-span-2 space-y-4">
-                <.hypotheses_panel pipeline={@pipeline} />
-                <.trait_vector pipeline={@pipeline} />
-                <.recommended_actions pipeline={@pipeline} />
+                <div
+                  x-show="showHypotheses"
+                  x-transition:enter="transition ease-out duration-300"
+                  x-transition:enter-start="opacity-0 -translate-y-2"
+                  x-transition:enter-end="opacity-100 translate-y-0"
+                >
+                  <.hypotheses_panel pipeline={@pipeline} />
+                </div>
+                <div
+                  x-show="showTraits"
+                  x-transition:enter="transition ease-out duration-300 delay-100"
+                  x-transition:enter-start="opacity-0 -translate-y-2"
+                  x-transition:enter-end="opacity-100 translate-y-0"
+                >
+                  <.trait_vector pipeline={@pipeline} />
+                </div>
+                <div
+                  x-show="showActions"
+                  x-transition:enter="transition ease-out duration-300 delay-200"
+                  x-transition:enter-start="opacity-0 -translate-y-2"
+                  x-transition:enter-end="opacity-100 translate-y-0"
+                >
+                  <.recommended_actions pipeline={@pipeline} />
+                </div>
               </div>
 
               <div class="space-y-4">
-                <.signal_panel pipeline={@pipeline} />
-                <.data_sources findings={@findings} pipeline={@pipeline} />
-                <.expected_outcomes pipeline={@pipeline} />
-                <.calibration_panel pipeline={@pipeline} />
+                <div
+                  x-show="showSignal"
+                  x-transition:enter="transition ease-out duration-300 delay-100"
+                  x-transition:enter-start="opacity-0 translate-x-2"
+                  x-transition:enter-end="opacity-100 translate-x-0"
+                >
+                  <.signal_panel pipeline={@pipeline} />
+                </div>
+                <div
+                  x-show="showSources"
+                  x-transition:enter="transition ease-out duration-300 delay-200"
+                  x-transition:enter-start="opacity-0 translate-x-2"
+                  x-transition:enter-end="opacity-100 translate-x-0"
+                >
+                  <.data_sources findings={@findings} pipeline={@pipeline} />
+                </div>
+                <div
+                  x-show="showOutcomes"
+                  x-transition:enter="transition ease-out duration-300 delay-300"
+                  x-transition:enter-start="opacity-0 translate-x-2"
+                  x-transition:enter-end="opacity-100 translate-x-0"
+                >
+                  <.expected_outcomes pipeline={@pipeline} />
+                </div>
+                <div
+                  x-show="showCalibration"
+                  x-transition:enter="transition ease-out duration-300 delay-[400ms]"
+                  x-transition:enter-start="opacity-0 translate-x-2"
+                  x-transition:enter-end="opacity-100 translate-x-0"
+                >
+                  <.calibration_panel pipeline={@pipeline} />
+                </div>
               </div>
             </div>
           <% end %>
@@ -220,14 +288,17 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
           </p>
         </div>
 
-        <div class="text-right">
+        <div class="text-right flex items-center gap-4">
           <%= if @confidence do %>
-            <div class="text-3xl font-bold text-white">
-              {Float.round(@confidence * 100, 0)}%
-            </div>
-            <div class="text-xs text-gray-500 uppercase tracking-wider">Signal Confidence</div>
+            <.circular_progress
+              value={round(@confidence * 100)}
+              size="md"
+              color={confidence_progress_color(@confidence)}
+              label="Confidence"
+              animate={true}
+            />
           <% else %>
-            <div class="text-lg text-gray-500">No pipeline data</div>
+            <.status_badge status={:idle} label="No pipeline data" />
           <% end %>
         </div>
       </div>
@@ -350,30 +421,42 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
         Signal Analysis
       </h3>
 
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-300">Signal Confidence</span>
-          <span class="text-lg font-mono font-bold text-emerald-400">
-            {Float.round(@confidence_val, 2)}
-          </span>
+      <div class="flex items-center justify-center gap-6 py-2">
+        <.circular_progress
+          value={round(@confidence_val * 100)}
+          size="sm"
+          color="green"
+          label="Signal"
+          animate={true}
+        />
+        <.circular_progress
+          value={round(@noise_val * 100)}
+          size="sm"
+          color="red"
+          label="Noise"
+          animate={true}
+        />
+      </div>
+
+      <div class="space-y-2 mt-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-gray-500">Confidence</span>
+          <span class="font-mono text-emerald-400">{Float.round(@confidence_val, 2)}</span>
         </div>
-        <div class="w-full bg-gray-800 rounded-full h-2">
+        <div class="w-full bg-gray-800 rounded-full h-1.5">
           <div
-            class="h-2 rounded-full bg-emerald-500 transition-all duration-700"
+            class="h-1.5 rounded-full bg-emerald-500 transition-all duration-700"
             style={"width: #{Float.round(@confidence_val * 100, 1)}%"}
           >
           </div>
         </div>
-
-        <div class="flex items-center justify-between mt-2">
-          <span class="text-sm text-gray-300">Noise</span>
-          <span class="text-lg font-mono font-bold text-red-400">
-            {Float.round(@noise_val, 2)}
-          </span>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-gray-500">Noise</span>
+          <span class="font-mono text-red-400">{Float.round(@noise_val, 2)}</span>
         </div>
-        <div class="w-full bg-gray-800 rounded-full h-2">
+        <div class="w-full bg-gray-800 rounded-full h-1.5">
           <div
-            class="h-2 rounded-full bg-red-500/70 transition-all duration-700"
+            class="h-1.5 rounded-full bg-red-500/70 transition-all duration-700"
             style={"width: #{Float.round(@noise_val * 100, 1)}%"}
           >
           </div>
@@ -541,13 +624,19 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
           <span class="text-gray-400">Model Calibration</span>
           <span class="font-mono text-white font-semibold">{@calibration}</span>
         </div>
-        <div class="flex justify-between">
+        <div class="flex items-center justify-between">
           <span class="text-gray-400">Drift</span>
-          <span class={"font-mono font-semibold #{drift_color(@drift)}"}>{@drift}</span>
+          <.status_badge
+            status={drift_status(@drift)}
+            label={@drift}
+          />
         </div>
-        <div class="flex justify-between">
+        <div class="flex items-center justify-between">
           <span class="text-gray-400">Bias Detected</span>
-          <span class={"font-mono font-semibold #{bias_color(@bias)}"}>{@bias}</span>
+          <.status_badge
+            status={bias_status(@bias)}
+            label={@bias}
+          />
         </div>
 
         <div class="border-t border-white/5 pt-2 mt-2">
@@ -580,6 +669,10 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
 
   defp get_in_safe(_other, _path), do: nil
 
+  defp confidence_progress_color(c) when c >= 0.7, do: "green"
+  defp confidence_progress_color(c) when c >= 0.4, do: "yellow"
+  defp confidence_progress_color(_c), do: "red"
+
   defp confidence_color(c) when c >= 0.7, do: "text-emerald-400"
   defp confidence_color(c) when c >= 0.4, do: "text-amber-400"
   defp confidence_color(_c), do: "text-red-400"
@@ -593,14 +686,14 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
   defp outcome_color("neutral"), do: "bg-gray-500"
   defp outcome_color(_), do: "bg-blue-500"
 
-  defp drift_color("LOW"), do: "text-emerald-400"
-  defp drift_color("MODERATE"), do: "text-amber-400"
-  defp drift_color("HIGH"), do: "text-red-400"
-  defp drift_color(_), do: "text-gray-400"
+  defp drift_status("LOW"), do: :completed
+  defp drift_status("MODERATE"), do: :warning
+  defp drift_status("HIGH"), do: :error
+  defp drift_status(_), do: :idle
 
-  defp bias_color("minimal"), do: "text-emerald-400"
-  defp bias_color("detected"), do: "text-red-400"
-  defp bias_color(_), do: "text-gray-400"
+  defp bias_status("minimal"), do: :completed
+  defp bias_status("detected"), do: :error
+  defp bias_status(_), do: :idle
 
   defp verdict_class("proceed"), do: "bg-emerald-500/20 text-emerald-300"
   defp verdict_class("proceed_with_conditions"), do: "bg-amber-500/20 text-amber-300"

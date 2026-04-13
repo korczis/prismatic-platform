@@ -114,26 +114,86 @@
       "prismatic_3nl": 67
     },
     "top_largest_files": [
-      {"path": ".aiad/agents/registry.jsonl", "size_bytes": 564832},
-      {"path": ".aiad/trinity-bridge-enforcement-report.json", "size_bytes": 368298},
-      {"path": "docs/architecture/PRISMATIC_AI_INTERFACE_IMPLEMENTATION_ARCHITECTURE.md", "size_bytes": 288819},
-      {"path": "apps/prismatic_web/lib/prismatic_web/live/dd/cases_live_new.ex", "size_bytes": 202240},
-      {"path": "apps/prismatic/lib/prismatic_crisis/crisis.ex", "size_bytes": 193894},
-      {"path": ".aiad/knowledge-chunks/github-repositories.chunk.yaml", "size_bytes": 157653},
-      {"path": ".aiad/tamper_guard/contract_digest.json", "size_bytes": 153541},
-      {"path": "apps/prismatic_algorithms/lib/prismatic_algorithms/attribution.ex", "size_bytes": 145017},
-      {"path": "apps/prismatic_web/lib/prismatic_web/live/osint_analyze_live.ex", "size_bytes": 141475},
-      {"path": "apps/prismatic_web/lib/prismatic_web/live/cer/cer_dashboard_live.ex", "size_bytes": 139428},
-      {"path": "justfile", "size_bytes": 139301},
-      {"path": "apps/prismatic_detection_engine/lib/prismatic_detection_engine/threat_analyzer.ex", "size_bytes": 129191},
-      {"path": "apps/prismatic_algorithms/lib/prismatic_algorithms/uncertainty.ex", "size_bytes": 124576},
-      {"path": "apps/prismatic/lib/prismatic/social/traits_registry.ex", "size_bytes": 121737},
-      {"path": "apps/prismatic_web/lib/prismatic_web/live/due_diligence_live.ex", "size_bytes": 121129},
-      {"path": ".aiad/commands/registry.jsonl", "size_bytes": 117552},
-      {"path": "docs/nlp/metaphorical-communication.md", "size_bytes": 117173},
-      {"path": "apps/prismatic_algorithms/lib/prismatic_algorithms/calibration.ex", "size_bytes": 114675},
-      {"path": "apps/prismatic_web/lib/prismatic_web/router.ex", "size_bytes": 111368},
-      {"path": "apps/prismatic_claude/lib/prismatic_claude/auto_healing/healing_engine.ex", "size_bytes": 111318}
+      {
+        "path": ".aiad/agents/registry.jsonl",
+        "size_bytes": 564832
+      },
+      {
+        "path": ".aiad/trinity-bridge-enforcement-report.json",
+        "size_bytes": 368298
+      },
+      {
+        "path": "docs/architecture/PRISMATIC_AI_INTERFACE_IMPLEMENTATION_ARCHITECTURE.md",
+        "size_bytes": 288819
+      },
+      {
+        "path": "apps/prismatic_web/lib/prismatic_web/live/dd/cases_live_new.ex",
+        "size_bytes": 202240
+      },
+      {
+        "path": "apps/prismatic/lib/prismatic_crisis/crisis.ex",
+        "size_bytes": 193894
+      },
+      {
+        "path": ".aiad/knowledge-chunks/github-repositories.chunk.yaml",
+        "size_bytes": 157653
+      },
+      {
+        "path": ".aiad/tamper_guard/contract_digest.json",
+        "size_bytes": 153541
+      },
+      {
+        "path": "apps/prismatic_algorithms/lib/prismatic_algorithms/attribution.ex",
+        "size_bytes": 145017
+      },
+      {
+        "path": "apps/prismatic_web/lib/prismatic_web/live/osint_analyze_live.ex",
+        "size_bytes": 141475
+      },
+      {
+        "path": "apps/prismatic_web/lib/prismatic_web/live/cer/cer_dashboard_live.ex",
+        "size_bytes": 139428
+      },
+      {
+        "path": "justfile",
+        "size_bytes": 139301
+      },
+      {
+        "path": "apps/prismatic_detection_engine/lib/prismatic_detection_engine/threat_analyzer.ex",
+        "size_bytes": 129191
+      },
+      {
+        "path": "apps/prismatic_algorithms/lib/prismatic_algorithms/uncertainty.ex",
+        "size_bytes": 124576
+      },
+      {
+        "path": "apps/prismatic/lib/prismatic/social/traits_registry.ex",
+        "size_bytes": 121737
+      },
+      {
+        "path": "apps/prismatic_web/lib/prismatic_web/live/due_diligence_live.ex",
+        "size_bytes": 121129
+      },
+      {
+        "path": ".aiad/commands/registry.jsonl",
+        "size_bytes": 117552
+      },
+      {
+        "path": "docs/nlp/metaphorical-communication.md",
+        "size_bytes": 117173
+      },
+      {
+        "path": "apps/prismatic_algorithms/lib/prismatic_algorithms/calibration.ex",
+        "size_bytes": 114675
+      },
+      {
+        "path": "apps/prismatic_web/lib/prismatic_web/router.ex",
+        "size_bytes": 111368
+      },
+      {
+        "path": "apps/prismatic_claude/lib/prismatic_claude/auto_healing/healing_engine.ex",
+        "size_bytes": 111318
+      }
     ]
   },
   "analysis": {

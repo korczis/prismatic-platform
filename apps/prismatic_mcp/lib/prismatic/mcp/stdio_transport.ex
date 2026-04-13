@@ -94,7 +94,11 @@ defmodule Prismatic.MCP.StdioTransport do
 
   @spec configure_stderr_logging() :: :ok
   defp configure_stderr_logging do
-    Logger.configure(level: :info)
+    # Redirect Logger to stderr so log output doesn't pollute the JSON-RPC
+    # protocol on stdout. Without this, any Logger.info/warning/error call
+    # would inject non-JSON text into stdout, breaking the MCP protocol.
+    :logger.update_handler_config(:default, :config, %{type: :standard_error})
+    Logger.configure(level: :warning)
     :ok
   end
 end

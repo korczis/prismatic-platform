@@ -107,16 +107,25 @@ defmodule Prismatic.MCP.Server do
         success_response(id, "pong")
 
       "initialize" ->
+        version =
+          case :application.get_key(:prismatic_mcp, :vsn) do
+            {:ok, vsn} -> to_string(vsn)
+            _ -> "0.1.0"
+          end
+
+        tool_count = length(Prismatic.MCP.Executor.list_tools())
+
         success_response(id, %{
           "protocolVersion" => "2024-11-05",
           "capabilities" => %{
-            "tools" => %{},
+            "tools" => %{"listChanged" => true},
             "resources" => %{},
             "prompts" => %{}
           },
           "serverInfo" => %{
             "name" => "prismatic-mcp-server",
-            "version" => "0.1.0"
+            "version" => version,
+            "toolCount" => tool_count
           }
         })
 
