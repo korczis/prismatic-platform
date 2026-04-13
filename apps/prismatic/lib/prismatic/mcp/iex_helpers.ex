@@ -44,7 +44,7 @@ if Mix.env() == :dev do
         iex> mcp_exec_dry("blackboard.list", %{limit: 10})
     """
 
-    alias Prismatic.MCP.{Manifest, State, Tools, Exec, RateLimiter}
+    alias Prismatic.MCP.{Manifest, State, Tools, Executor, RateLimiter}
 
     @doc """
     Show MCP configuration.
@@ -191,20 +191,26 @@ if Mix.env() == :dev do
       IO.puts("\n#{IO.ANSI.cyan()}Executing: #{tool_name}#{IO.ANSI.reset()}")
       IO.puts("Args: #{inspect(args)}\n")
 
-      case Exec.execute(tool_name, args) do
-        {:ok, result} ->
+      case Executor.execute(tool_name, args, source: :internal) do
+        {:ok, envelope} ->
           IO.puts("#{IO.ANSI.green()}✓ Success#{IO.ANSI.reset()}")
-          IO.puts("Execution Time: #{result.execution_time_ms}ms")
-          IO.puts("Execution ID: #{result.execution_id}\n")
+          IO.puts("Duration: #{envelope.duration_ms}ms")
+          IO.puts("Audit ID: #{envelope.audit_id}\n")
           IO.puts("Result:")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
-          IO.inspect(result.data, pretty: true, width: 80, limit: :infinity)
+          IO.inspect(envelope.data, pretty: true, width: 80, limit: :infinity)
           IO.puts("")
-          result
+          envelope
 
-        {:error, reason} ->
-          IO.puts("#{IO.ANSI.red()}✗ Error: #{inspect(reason)}#{IO.ANSI.reset()}")
-          {:error, reason}
+        {:error, envelope} ->
+          msg =
+            case envelope do
+              %{errors: [%{message: m} | _]} -> m
+              _ -> inspect(envelope)
+            end
+
+          IO.puts("#{IO.ANSI.red()}✗ Error: #{msg}#{IO.ANSI.reset()}")
+          {:error, envelope}
       end
     end
 
@@ -220,17 +226,23 @@ if Mix.env() == :dev do
       IO.puts("\n#{IO.ANSI.cyan()}Dry Run: #{tool_name}#{IO.ANSI.reset()}")
       IO.puts("Args: #{inspect(args)}\n")
 
-      case Exec.execute(tool_name, args, dry_run: true) do
-        {:ok, plan} ->
-          IO.puts("#{IO.ANSI.yellow()}Execution Plan:#{IO.ANSI.reset()}")
+      case Executor.execute(tool_name, args, source: :internal, dry_run: true) do
+        {:ok, envelope} ->
+          IO.puts("#{IO.ANSI.yellow()}Dry run passed:#{IO.ANSI.reset()}")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
-          IO.inspect(plan, pretty: true, width: 80, limit: :infinity)
+          IO.inspect(envelope, pretty: true, width: 80, limit: :infinity)
           IO.puts("")
-          plan
+          envelope
 
-        {:error, reason} ->
-          IO.puts("#{IO.ANSI.red()}✗ Error: #{inspect(reason)}#{IO.ANSI.reset()}")
-          {:error, reason}
+        {:error, envelope} ->
+          msg =
+            case envelope do
+              %{errors: [%{message: m} | _]} -> m
+              _ -> inspect(envelope)
+            end
+
+          IO.puts("#{IO.ANSI.red()}✗ Error: #{msg}#{IO.ANSI.reset()}")
+          {:error, envelope}
       end
     end
 

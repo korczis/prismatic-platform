@@ -10,8 +10,13 @@
     "config/*.exs",
     # JSON files (markdown disabled due to compatibility issues with complex MD)
     "*.json",
-    ".claude/**/*.json",
-    "!.claude/session-context/**/*.json",
+    # Exclude .claude/session-context/ (large auto-generated metrics files)
+    ".claude/*.json",
+    ".claude/agents/**/*.json",
+    ".claude/graphs/**/*.json",
+    ".claude/modules/**/*.json",
+    ".claude/quality-dna/**/*.json",
+    ".claude/workflows/**/*.json",
     ".aiad/**/*.json",
     "priv/repo/**/*.json",
     "priv/static/**/*.json",

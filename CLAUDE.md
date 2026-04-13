@@ -2,7 +2,7 @@
 
 **Version**: 18.4.0
 **Last Updated**: 2026-03-26
-**Platform Statistics**: 552 AIAD agents | 228 AIAD commands | 94 apps | 14,978 source files | 6,330 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
+**Platform Statistics**: 552 AIAD agents | 228 AIAD commands | 92 apps | 15,334 source files | 6,501 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
 **Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE** - 18-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene
 
 ---

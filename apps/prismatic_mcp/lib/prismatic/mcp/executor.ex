@@ -169,6 +169,26 @@ defmodule Prismatic.MCP.Executor do
     end
   end
 
+  @doc """
+  Check if a tool name is registered and allowed for execution.
+
+  Replaces the old `Prismatic.MCP.Exec.tool_whitelisted?/1` prefix-based check
+  with a registry-based lookup — a tool is allowed if it exists in the registry.
+
+  ## Examples
+
+      iex> Prismatic.MCP.Executor.tool_allowed?("platform.describe")
+      true
+
+      iex> Prismatic.MCP.Executor.tool_allowed?("nonexistent.tool")
+      false
+
+  """
+  @spec tool_allowed?(String.t()) :: boolean()
+  def tool_allowed?(tool_name) do
+    Map.has_key?(registry(), tool_name)
+  end
+
   # ---------------------------------------------------------------------------
   # Registry — single source of truth
   # ---------------------------------------------------------------------------
@@ -325,7 +345,12 @@ defmodule Prismatic.MCP.Executor do
 
   defp check_dry_run(opts) do
     if Keyword.get(opts, :dry_run, false) do
-      {:error, %{code: "DRY_RUN", message: "Dry run: validation passed, execution skipped", severity: :info}}
+      {:error,
+       %{
+         code: "DRY_RUN",
+         message: "Dry run: validation passed, execution skipped",
+         severity: :info
+       }}
     else
       :ok
     end
@@ -366,8 +391,7 @@ defmodule Prismatic.MCP.Executor do
           tool: spec.name
         )
 
-        {:error,
-         %{code: "TOOL_CRASH", message: "Tool execution crashed", severity: :error}}
+        {:error, %{code: "TOOL_CRASH", message: "Tool execution crashed", severity: :error}}
     end
   end
 

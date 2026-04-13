@@ -169,7 +169,8 @@ defmodule Prismatic.MCP.FoundationTest do
 
   describe "agent_route/1" do
     test "routes task to domain" do
-      {:ok, data} = Foundation.agent_route(%{"task" => "investigate company", "domain" => "osint"})
+      {:ok, data} =
+        Foundation.agent_route(%{"task" => "investigate company", "domain" => "osint"})
 
       assert data.suggested_domain == "osint"
       assert data.confidence == "high"
