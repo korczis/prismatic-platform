@@ -14,7 +14,7 @@ defmodule PrismaticDd.DecisionEngine do
       → score/1
       → recommend/1
       → record_decision/2 (human records their actual decision)
-      → record_outcome/2 (later: what actually happened)
+      → record_outcome/2 (actual outcome + auto-reconciliation)
 
   ## Design Principles
 

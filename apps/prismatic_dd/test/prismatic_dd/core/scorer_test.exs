@@ -48,15 +48,17 @@ defmodule PrismaticDd.Core.ScorerTest do
     test "more supporting signals increases confidence" do
       input = %{structured_data: %{"a" => 1, "b" => 2, "c" => 3}, constraints: %{}}
 
-      low = Scorer.evaluate(
-        %{supporting_signals: [], contradictory_signals: [], assumptions: []},
-        input
-      )
+      low =
+        Scorer.evaluate(
+          %{supporting_signals: [], contradictory_signals: [], assumptions: []},
+          input
+        )
 
-      high = Scorer.evaluate(
-        %{supporting_signals: ["a", "b", "c", "d"], contradictory_signals: [], assumptions: []},
-        input
-      )
+      high =
+        Scorer.evaluate(
+          %{supporting_signals: ["a", "b", "c", "d"], contradictory_signals: [], assumptions: []},
+          input
+        )
 
       assert high.confidence_score > low.confidence_score
     end
@@ -64,15 +66,17 @@ defmodule PrismaticDd.Core.ScorerTest do
     test "contradictory signals reduce confidence" do
       input = %{structured_data: %{"a" => 1}, constraints: %{}}
 
-      no_contra = Scorer.evaluate(
-        %{supporting_signals: ["a"], contradictory_signals: [], assumptions: []},
-        input
-      )
+      no_contra =
+        Scorer.evaluate(
+          %{supporting_signals: ["a"], contradictory_signals: [], assumptions: []},
+          input
+        )
 
-      with_contra = Scorer.evaluate(
-        %{supporting_signals: ["a"], contradictory_signals: ["b", "c"], assumptions: []},
-        input
-      )
+      with_contra =
+        Scorer.evaluate(
+          %{supporting_signals: ["a"], contradictory_signals: ["b", "c"], assumptions: []},
+          input
+        )
 
       assert with_contra.confidence_score < no_contra.confidence_score
     end
@@ -307,6 +311,118 @@ defmodule PrismaticDd.Core.ScorerTest do
       fp_finance = Scorer.fingerprint(input, profile: "finance")
 
       assert fp_default != fp_finance
+    end
+  end
+
+  describe "evaluate/3 edge cases" do
+    test "with nil values in hypothesis fields" do
+      hypothesis = %{
+        supporting_signals: nil,
+        contradicting_signals: nil,
+        assumptions: nil
+      }
+
+      input = %{structured_data: %{"k" => 1}, constraints: %{}}
+      result = Scorer.evaluate(hypothesis, input)
+
+      # nil fields fall back to [] via `|| []` guard
+      assert result.confidence_score >= 0.0 and result.confidence_score <= 1.0
+      assert result.uncertainty_score >= 0.0 and result.uncertainty_score <= 1.0
+      assert result.risk_score >= 0.0 and result.risk_score <= 1.0
+      assert result.evaluation_trace["support_count"] == 0
+      assert result.evaluation_trace["contradiction_count"] == 0
+      assert result.evaluation_trace["assumption_count"] == 0
+    end
+
+    test "with empty hypothesis map" do
+      hypothesis = %{}
+      input = %{structured_data: %{"k" => 1}, constraints: %{}}
+      result = Scorer.evaluate(hypothesis, input)
+
+      # All signal lists default to [] when keys are missing
+      assert result.confidence_score >= 0.0 and result.confidence_score <= 1.0
+      assert result.uncertainty_score >= 0.0 and result.uncertainty_score <= 1.0
+      assert result.risk_score >= 0.0 and result.risk_score <= 1.0
+      assert result.evaluation_trace["support_count"] == 0
+      assert result.evaluation_trace["contradiction_count"] == 0
+      assert result.evaluation_trace["assumption_count"] == 0
+    end
+
+    test "with negative calibration_adjustment clamps confidence to >= 0" do
+      hypothesis = %{supporting_signals: [], contradictory_signals: [], assumptions: []}
+      input = %{structured_data: %{}, constraints: %{}}
+
+      result = Scorer.evaluate(hypothesis, input, calibration_adjustment: -0.5)
+
+      # base_support 0.4, missing_data_penalty 0.15, calibration -0.5
+      # raw_confidence = 0.4 - 0.15 - 0.5 = -0.25, clamped to 0.0
+      assert result.confidence_score >= 0.0
+      assert result.confidence_score == 0.0
+    end
+
+    test "with very large calibration_adjustment clamps confidence to <= 1.0" do
+      hypothesis = %{
+        supporting_signals: List.duplicate("s", 10),
+        contradictory_signals: [],
+        assumptions: []
+      }
+
+      input = %{structured_data: %{"a" => 1, "b" => 2, "c" => 3}, constraints: %{}}
+
+      result = Scorer.evaluate(hypothesis, input, calibration_adjustment: 100.0)
+
+      assert result.confidence_score <= 1.0
+      assert result.confidence_score == 1.0
+    end
+
+    test "with contradictions > supports, risk is elevated" do
+      input = %{structured_data: %{"k" => 1}, constraints: %{}}
+
+      few_contra =
+        Scorer.evaluate(
+          %{supporting_signals: ["a", "b", "c"], contradictory_signals: ["x"], assumptions: []},
+          input
+        )
+
+      many_contra =
+        Scorer.evaluate(
+          %{supporting_signals: ["a"], contradictory_signals: ["x", "y", "z", "w"], assumptions: []},
+          input
+        )
+
+      # When contradictions > supports, base_risk jumps from 0.3 to 0.6
+      assert many_contra.risk_score > few_contra.risk_score
+      assert many_contra.evaluation_trace["base_risk"] == 0.6
+      assert few_contra.evaluation_trace["base_risk"] == 0.3
+    end
+
+    test "with atom profile name falls back to default" do
+      hypothesis = %{supporting_signals: ["a"], contradictory_signals: [], assumptions: []}
+      input = %{structured_data: %{"k" => 1}, constraints: %{}}
+
+      # Atom :finance won't match string key "finance" in @weight_profiles
+      default_result = Scorer.evaluate(hypothesis, input)
+      atom_result = Scorer.evaluate(hypothesis, input, profile: :finance)
+
+      assert atom_result.confidence_score == default_result.confidence_score
+      assert atom_result.uncertainty_score == default_result.uncertainty_score
+      assert atom_result.risk_score == default_result.risk_score
+    end
+  end
+
+  describe "decision_score/3 boundary values" do
+    test "worst case: confidence=0, uncertainty=1, risk=1 clamps to 0.0" do
+      score = Scorer.decision_score(0.0, 1.0, 1.0)
+
+      # raw = 0.0 - 1.0*0.4 - 1.0*0.3 = -0.7, clamped to 0.0
+      assert score == 0.0
+    end
+
+    test "best case: confidence=1, uncertainty=0, risk=0 clamps to 1.0" do
+      score = Scorer.decision_score(1.0, 0.0, 0.0)
+
+      # raw = 1.0 - 0 - 0 = 1.0
+      assert score == 1.0
     end
   end
 

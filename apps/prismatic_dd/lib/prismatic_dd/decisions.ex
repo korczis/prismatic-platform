@@ -8,7 +8,7 @@ defmodule PrismaticDd.Decisions do
       → generate_hypotheses/1
       → evaluate_hypotheses/1
       → select_decision/1
-      → (later) attach_outcome/2
+      → attach_outcome/2
       → compute_calibration/1
 
   Or use `run_pipeline/1` for the full INPUT→DECISION flow in one call.
@@ -149,7 +149,10 @@ defmodule PrismaticDd.Decisions do
   """
   @spec create_decision_input(map()) :: {:ok, DecisionInput.t()} | {:error, Ecto.Changeset.t()}
   def create_decision_input(attrs) do
-    case %DecisionInput{} |> DecisionInput.changeset(attrs) |> repo().insert() do
+    %DecisionInput{}
+    |> DecisionInput.changeset(attrs)
+    |> repo().insert()
+    |> case do
       {:ok, input} = result ->
         :telemetry.execute(
           [:prismatic, :decision_core, :input, :created],
@@ -240,8 +243,7 @@ defmodule PrismaticDd.Decisions do
   """
   @spec evaluate_hypotheses(DecisionInput.t(), [Hypothesis.t()], keyword()) ::
           {:ok, [Evaluation.t()]} | {:error, term()}
-  def evaluate_hypotheses(%DecisionInput{} = input, hypotheses, opts \\ [])
-      when is_list(hypotheses) do
+  def evaluate_hypotheses(%DecisionInput{} = input, hypotheses, opts \\ []) when is_list(hypotheses) do
     profile = Keyword.get(opts, :profile, "default")
     calibration_events = list_calibration_events()
     input_map = Map.from_struct(input)
@@ -317,11 +319,9 @@ defmodule PrismaticDd.Decisions do
 
         {eval, score, ordinal}
       end)
-      |> Enum.sort_by(
-        fn {eval, score, ordinal} ->
-          {-score, eval.risk_score, eval.uncertainty_score, ordinal}
-        end
-      )
+      |> Enum.sort_by(fn {eval, score, ordinal} ->
+        {-score, eval.risk_score, eval.uncertainty_score, ordinal}
+      end)
 
     case scored do
       [] ->
@@ -375,7 +375,10 @@ defmodule PrismaticDd.Decisions do
           deterministic_fingerprint: fingerprint
         }
 
-        case %Decision{} |> Decision.changeset(decision_attrs) |> repo().insert() do
+        %Decision{}
+        |> Decision.changeset(decision_attrs)
+        |> repo().insert()
+        |> case do
           {:ok, decision} = result ->
             # Update input status
             input |> DecisionInput.changeset(%{status: "decided"}) |> repo().update()
@@ -464,7 +467,10 @@ defmodule PrismaticDd.Decisions do
       )
       |> Map.put(:decision_id, decision.id)
 
-    case %CalibrationEvent{} |> CalibrationEvent.changeset(event_attrs) |> repo().insert() do
+    %CalibrationEvent{}
+    |> CalibrationEvent.changeset(event_attrs)
+    |> repo().insert()
+    |> case do
       {:ok, event} = result ->
         :telemetry.execute(
           [:prismatic, :decision_core, :calibration, :computed],
