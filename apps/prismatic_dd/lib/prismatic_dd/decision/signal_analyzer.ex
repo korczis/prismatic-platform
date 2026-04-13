@@ -181,10 +181,7 @@ defmodule PrismaticDd.Decision.SignalAnalyzer do
       }
 
       Logger.debug(
-        "SignalAnalyzer: S=#{Float.round(result.signal_strength, 3)} " <>
-          "NC=#{Float.round(result.noise_contamination, 3)} " <>
-          "C=#{Float.round(result.narrative_coherence, 3)} " <>
-          "M=#{Float.round(result.manipulation_probability, 3)}"
+        "SignalAnalyzer: S=#{Float.round(result.signal_strength, 3)} NC=#{Float.round(result.noise_contamination, 3)} C=#{Float.round(result.narrative_coherence, 3)} M=#{Float.round(result.manipulation_probability, 3)}"
       )
 
       {:ok, result}

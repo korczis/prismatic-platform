@@ -137,8 +137,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
       summary = build_summary(all_anomalies, anomaly_score, length(amplifiers))
 
       Logger.debug(
-        "AnomalyIntegration: detected #{length(all_anomalies)} anomalies, " <>
-          "score=#{Float.round(anomaly_score, 3)}, amplifiers=#{length(amplifiers)}"
+        "AnomalyIntegration: detected #{length(all_anomalies)} anomalies, score=#{Float.round(anomaly_score, 3)}, amplifiers=#{length(amplifiers)}"
       )
 
       {:ok,
@@ -235,8 +234,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
                 type: :pattern_deviation,
                 source_id: to_string(source_id),
                 description:
-                  "Value #{value} in dimension '#{dim}' deviates #{Float.round(z_score, 2)} sigma " <>
-                    "from mean #{Float.round(mean, 4)} (sigma=#{Float.round(sigma, 4)})",
+                  "Value #{value} in dimension '#{dim}' deviates #{Float.round(z_score, 2)} sigma from mean #{Float.round(mean, 4)} (sigma=#{Float.round(sigma, 4)})",
                 score: Float.round(deviation_score, 4),
                 evidence_refs: [to_string(item_id)],
                 expected: Float.round(mean, 4),
@@ -439,9 +437,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
               type: :cross_source_conflict,
               source_id: "multi",
               description:
-                "Cross-source conflict on '#{topic}': " <>
-                  "sources #{inspect(positive_sources)} report positive, " <>
-                  "sources #{inspect(negative_sources)} report negative",
+                "Cross-source conflict on '#{topic}': sources #{inspect(positive_sources)} report positive, sources #{inspect(negative_sources)} report negative",
               score: conflict_score,
               evidence_refs: all_ids,
               expected: :consensus,
@@ -583,9 +579,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
       |> Enum.map(fn {type, items} -> "#{length(items)} #{type}" end)
       |> Enum.join(", ")
 
-    "Detected #{length(anomalies)} anomalies (#{type_counts}). " <>
-      "Aggregate anomaly score: #{Float.round(score * 100, 1)}%. " <>
-      "#{amplifier_count} evidence items amplified for deeper investigation."
+    "Detected #{length(anomalies)} anomalies (#{type_counts}). Aggregate anomaly score: #{Float.round(score * 100, 1)}%. #{amplifier_count} evidence items amplified for deeper investigation."
   end
 
   defp compute_gaps(timestamped) do
@@ -622,8 +616,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
               type: :temporal_anomaly,
               source_id: source1,
               description:
-                "Temporal clustering: #{gap}s gap between events when median gap is " <>
-                  "#{round(median_gap)}s (#{Float.round(median_gap / 3600, 1)} hours)",
+                "Temporal clustering: #{gap}s gap between events when median gap is #{round(median_gap)}s (#{Float.round(median_gap / 3600, 1)} hours)",
               score: Float.round(temporal_score, 4),
               evidence_refs: [id1, id2],
               expected: round(median_gap),
@@ -664,8 +657,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
               type: :temporal_anomaly,
               source_id: source_id,
               description:
-                "Large temporal gap: #{round(gap / 3600)} hours between events " <>
-                  "(#{Float.round(gap_ratio, 1)}x median gap), suggesting missing data",
+                "Large temporal gap: #{round(gap / 3600)} hours between events (#{Float.round(gap_ratio, 1)}x median gap), suggesting missing data",
               score: Float.round(temporal_score, 4),
               evidence_refs: [id_before, id_after],
               expected: round(median_gap),
