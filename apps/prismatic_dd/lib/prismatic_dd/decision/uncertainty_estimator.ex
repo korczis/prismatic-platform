@@ -70,14 +70,20 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
     sensitivity = compute_category_sensitivity(evidence_items, scorecard)
     limiting_factors = identify_limiting_factors(evidence_items, scorecard, epistemic, aleatoric)
 
-    half_width = total * 0.5
-    ci_lower = clamp(confidence - half_width, 0.0, 1.0)
-    ci_upper = clamp(confidence + half_width, 0.0, 1.0)
+    # Heuristic uncertainty band (NOT a statistical confidence interval).
+    # Width proportional to total uncertainty, centered on confidence score.
+    # This is a rule-of-thumb margin, not derived from a quantile function.
+    band_half_width = total * 0.5
+    ci_lower = clamp(confidence - band_half_width, 0.0, 1.0)
+    ci_upper = clamp(confidence + band_half_width, 0.0, 1.0)
 
     %{
       epistemic: Float.round(epistemic, 4),
       aleatoric: Float.round(aleatoric, 4),
       total: Float.round(total, 4),
+      # NOTE: This is a heuristic band, not a statistical confidence interval
+      uncertainty_band: {Float.round(ci_lower, 4), Float.round(ci_upper, 4)},
+      # Keep old key for backwards compatibility during migration
       confidence_interval: {Float.round(ci_lower, 4), Float.round(ci_upper, 4)},
       evidence_stability: Float.round(stability, 4),
       reducibility: Float.round(reducibility(epistemic, total), 4),
@@ -120,18 +126,26 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
       %{mean: 50.0, std_dev: 0.0, percentile_5: 50.0, percentile_95: 50.0, scores: [50]}
     else
       # Deterministic seeding: same evidence -> same bootstrap distribution.
-      # This makes the moduledoc's "deterministic" claim actually true.
-      seed_state = derive_rng_seed(opts, evidence_items)
-      :rand.seed(:exsplus, seed_state)
+      # Uses :rand.seed_s/2 to avoid mutating process-global RNG state,
+      # making this safe for concurrent use in GenServers/LiveViews/Tasks.
+      rng_state = derive_rng_seed(opts, evidence_items) |> then(&:rand.seed_s(:exsplus, &1))
 
-      scores =
-        1..iterations
-        |> Enum.map(fn _i ->
-          sampled = Enum.map(1..n, fn _ -> Enum.at(evidence_items, :rand.uniform(n) - 1) end)
+      # Convert to tuple for O(1) random access (Enum.at is O(n) on lists)
+      evidence_tuple = List.to_tuple(evidence_items)
+
+      {scores, _final_rng} =
+        Enum.map_reduce(1..iterations, rng_state, fn _i, rng ->
+          {sampled, rng2} =
+            Enum.map_reduce(1..n, rng, fn _, r ->
+              {idx, r2} = :rand.uniform_s(n, r)
+              {elem(evidence_tuple, idx - 1), r2}
+            end)
+
           scorecard = ScoringEngine.compute(sampled)
-          scorecard.overall_score
+          {scorecard.overall_score, rng2}
         end)
-        |> Enum.sort()
+
+      scores = Enum.sort(scores)
 
       mean = Enum.sum(scores) / iterations
       variance = Enum.reduce(scores, 0.0, fn s, acc -> acc + (s - mean) * (s - mean) end) / iterations
@@ -231,7 +245,9 @@ defmodule PrismaticDd.Decision.UncertaintyEstimator do
     # Contradiction adds epistemic uncertainty (indicates conflicting information)
     contradiction_penalty = contradiction * 0.5
 
-    # Weighted combination
+    # Heuristic weighted combination (NOT Bayesian epistemic/aleatoric decomposition).
+    # These weights are engineering estimates, not calibrated from outcome data.
+    # Treat as ordinal indicators of evidence completeness, not precise probabilities.
     epistemic =
       coverage_gap * 0.30 +
         quantity_gap * 0.20 +
