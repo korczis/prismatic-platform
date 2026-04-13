@@ -171,12 +171,12 @@ defmodule Prismatic.MCP.StdioTransportTest do
       assert response["error"]["message"] == "Parse error"
     end
 
-    test "returns invalid request error for missing id" do
-      request = %{"jsonrpc" => "2.0", "method" => "ping"}
+    test "handles notification (no id) without error per JSON-RPC 2.0" do
+      # JSON-RPC 2.0 notifications are valid requests without id, no response sent
+      request = %{"jsonrpc" => "2.0", "method" => "notifications/initialized"}
       response = Prismatic.MCP.Server.handle_request(request)
 
-      assert response["error"]["code"] == -32600
-      assert response["error"]["message"] == "Invalid Request"
+      assert response == nil
     end
 
     test "returns method not found for unknown method" do

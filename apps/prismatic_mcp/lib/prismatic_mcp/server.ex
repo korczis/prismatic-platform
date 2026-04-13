@@ -81,7 +81,8 @@ defmodule Prismatic.MCP.Server do
 
   defp validate_request(%{"jsonrpc" => "2.0", "method" => _method} = request) do
     case request["id"] do
-      nil -> {:error, "Missing id"}
+      # JSON-RPC 2.0 notifications have no id — this is valid per spec
+      nil -> :ok
       id when is_binary(id) or is_number(id) -> :ok
       _ -> {:error, "Invalid id type"}
     end
@@ -89,6 +90,15 @@ defmodule Prismatic.MCP.Server do
 
   defp validate_request(_) do
     {:error, "Invalid JSON-RPC 2.0 request"}
+  end
+
+  # Handle notifications (no id) — per JSON-RPC 2.0, notifications get no response
+  defp process_request(%{"method" => method} = request) when not is_map_key(request, "id") do
+    case method do
+      "notifications/initialized" -> nil
+      "notifications/cancelled" -> nil
+      _ -> nil
+    end
   end
 
   defp process_request(%{"method" => method, "id" => id} = request) do

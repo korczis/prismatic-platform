@@ -156,13 +156,17 @@ defmodule Mix.Tasks.Mcp.Exec do
     Available tools:
     """)
 
-    tools = Prismatic.MCP.Tools.registry()
+    # Canonical: use Executor.list_tools which includes Foundation 12 + all legacy tools
+    tools = Prismatic.MCP.Executor.list_tools()
 
-    for tool <- Enum.sort_by(tools, & &1.name) do
-      auth = if tool.requires_auth, do: "🔒", else: "  "
-      IO.puts("  #{auth} #{tool.name}")
+    for tool <- tools do
+      name = tool["name"] || ""
+      desc = tool["description"] || ""
+      truncated = if String.length(desc) > 50, do: String.slice(desc, 0, 47) <> "...", else: desc
+      IO.puts("  #{name}")
+      IO.puts("    #{truncated}")
     end
 
-    IO.puts("\nRun 'mix mcp.info' for detailed tool information.")
+    IO.puts("\nRun 'mix mcp.tools' for detailed tool information.")
   end
 end

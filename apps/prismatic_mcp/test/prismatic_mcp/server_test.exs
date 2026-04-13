@@ -37,10 +37,12 @@ defmodule PrismaticMcp.ServerTest do
       assert result["error"]["message"] == "Method not found"
     end
 
-    test "returns error for missing id" do
-      request = %{"jsonrpc" => "2.0", "method" => "ping"}
+    test "handles notification (no id) per JSON-RPC 2.0 spec" do
+      # Notifications are valid JSON-RPC 2.0 requests without an id
+      # They should return nil (no response sent)
+      request = %{"jsonrpc" => "2.0", "method" => "notifications/initialized"}
       result = Server.handle_request(request)
-      assert result["error"]["code"] == -32600
+      assert result == nil
     end
 
     test "returns parse error for non-map input" do
