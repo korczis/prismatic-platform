@@ -84,8 +84,9 @@ defmodule PrismaticWeb.DdSessionReportController do
       end
     end
   rescue
-    e ->
-      Logger.warning("[DdSessionReport] Decision compute failed: #{inspect(e)}")
+    # ZERO:BOUNDARY - Report generation boundary catches specific exception types
+    e in [RuntimeError, Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, KeyError] ->
+      Logger.warning("[DdSessionReport] Decision compute failed: #{Exception.message(e)}")
       nil
   end
 
@@ -597,16 +598,19 @@ defmodule PrismaticWeb.DdSessionReportController do
   end
 
   # Extract risk level and counts from the report markdown to build a visual risk banner
+  # Matches table format: | Overall Risk | **CRITICAL** | and | Critical Findings | 3 |
   defp build_risk_bar(markdown) do
     risk_level =
-      case Regex.run(~r/Overall Risk\*\*: (\w+)/, markdown) do
+      case Regex.run(~r/Overall Risk\s*\|\s*\*\*(\w+)\*\*/, markdown) do
         [_, level] -> String.downcase(level)
         _ -> "clean"
       end
 
     counts =
       Enum.map(["critical", "high", "medium", "low"], fn level ->
-        case Regex.run(~r/#{String.capitalize(level)} findings\*\*: (\d+)/, markdown) do
+        pattern = ~r/#{String.capitalize(level)}[^|]*\|\s*(\d+)\s*\|/
+
+        case Regex.run(pattern, markdown) do
           [_, n] -> {level, String.to_integer(n)}
           _ -> {level, 0}
         end
@@ -729,11 +733,13 @@ defmodule PrismaticWeb.DdSessionReportController do
   end
 
   defp escape_html(text) do
+    # OWASP-compliant: escape all 5 dangerous characters
     text
     |> String.replace("&", "&amp;")
     |> String.replace("<", "&lt;")
     |> String.replace(">", "&gt;")
     |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&#39;")
   end
 
   defp filename(subject, ext) do

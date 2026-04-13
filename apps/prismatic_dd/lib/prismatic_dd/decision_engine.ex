@@ -34,6 +34,7 @@ defmodule PrismaticDd.DecisionEngine do
   alias PrismaticDd.Decision.Pipeline
   alias PrismaticDd.Decision.RecommendationEngine
   alias PrismaticDd.Decision.Reconciliation
+  alias PrismaticDd.Decision.RuntimePipeline
   alias PrismaticDd.Decision.ScoringEngine
   alias PrismaticDd.Decision.UncertaintyEstimator
   alias PrismaticDd.Decision.WeightUpdater
@@ -685,6 +686,59 @@ defmodule PrismaticDd.DecisionEngine do
           {:ok, Map.put(pipeline_result, :envelope, envelope)}
         end
     end
+  end
+
+  @doc """
+  Runs the 10-stage Decision Engine runtime pipeline on raw multi-source input.
+
+  Unlike `run_full_pipeline/2` which requires a persisted `DecisionCase` with DB-stored
+  evidence, this function accepts raw inputs directly — text, OSINT signals, structured
+  data — and processes them through the full pipeline:
+
+  normalize → signals → sources → anomalies → actors → score → uncertainty →
+  hypotheses → recommend → explain
+
+  ## Parameters
+
+    * `input` - Map with `:raw_inputs`, `:actors`, `:case_metadata`, `:options`
+    * `opts` - Keyword options forwarded to `RuntimePipeline.run/2`
+
+  ## Examples
+
+      input = %{
+        raw_inputs: [
+          %{type: :text, content: "Company faces regulatory investigation."},
+          %{type: :structured, content: %{"revenue" => 50_000_000}}
+        ],
+        actors: [%{id: "a1", name: "CEO", type: "executive"}],
+        case_metadata: %{subject_type: "company", subject_id: "xyz"},
+        options: []
+      }
+
+      {:ok, output} = DecisionEngine.run_runtime_pipeline(input)
+      output.recommendation.verdict  # "caution"
+      output.decision_confidence     # 0.1573
+
+  """
+  @spec run_runtime_pipeline(RuntimePipeline.pipeline_input(), keyword()) ::
+          {:ok, RuntimePipeline.pipeline_output()} | {:error, {atom(), term()}}
+  def run_runtime_pipeline(input, opts \\ []) do
+    # Inject adaptive weights from the current active profile
+    opts =
+      if Keyword.has_key?(opts, :scoring_opts) do
+        opts
+      else
+        profile = Keyword.get(opts, :weight_profile, "default")
+        Keyword.put(opts, :scoring_opts, current_weights(profile))
+      end
+
+    :telemetry.execute(
+      [:prismatic, :dd, :decision, :runtime_pipeline, :start],
+      %{system_time: System.system_time()},
+      %{subject_type: get_in(input, [:case_metadata, :subject_type]) || "unknown"}
+    )
+
+    RuntimePipeline.run(input, opts)
   end
 
   @doc """
