@@ -1,3 +1,4 @@
+# FLLM:EXEMPT - Dynamic progress bar widths require inline style= for data-driven percentages
 defmodule PrismaticWeb.DD.EntityProfileLive do
   @moduledoc """
   Intelligence Profile LiveView for DD entities.
@@ -39,6 +40,10 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     {:noreply, assign(socket, :entity_id, entity_id)}
   end
 
+  def handle_params(_params, _uri, socket) do
+    {:noreply, assign(socket, loading: false, error: "Invalid entity ID")}
+  end
+
   @impl true
   def handle_info({:load_profile, entity_id}, socket) do
     socket =
@@ -53,7 +58,10 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     {:noreply, socket}
   end
 
-  def handle_info(_msg, socket), do: {:noreply, socket}
+  def handle_info(msg, socket) do
+    Logger.debug("[EntityProfile] Unhandled message: #{inspect(msg)}")
+    {:noreply, socket}
+  end
 
   defp load_entity_profile(socket, entity_id) do
     case PrismaticDd.get_entity(entity_id) do
@@ -79,11 +87,16 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     case find_case_for_entity(entity) do
       {:ok, case_id} ->
         case PrismaticDd.DecisionEngine.run_full_pipeline(case_id) do
-          {:ok, result} -> result
-          _ -> nil
+          {:ok, result} ->
+            result
+
+          other ->
+            Logger.debug("[EntityProfile] Pipeline returned non-ok: #{inspect(other)}")
+            nil
         end
 
-      _ ->
+      {:error, reason} ->
+        Logger.debug("[EntityProfile] No case for entity: #{inspect(reason)}")
         nil
     end
   rescue
@@ -109,8 +122,12 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
 
   defp get_findings_safe(entity_id) do
     case PrismaticDd.Investigation.run_for_entity(entity_id, [], []) do
-      {:ok, %{findings: findings}} -> findings
-      _ -> []
+      {:ok, %{findings: findings}} ->
+        findings
+
+      other ->
+        Logger.debug("[EntityProfile] Findings returned non-ok: #{inspect(other)}")
+        []
     end
   rescue
     _e in [RuntimeError, Ecto.QueryError, DBConnection.ConnectionError, ArgumentError] -> []
@@ -132,12 +149,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
           showSources: true,
           showOutcomes: true,
           showCalibration: true,
-          refreshing: false,
-          async refresh() {
-            this.refreshing = true;
-            $dispatch('phx:refresh-profile');
-            setTimeout(() => this.refreshing = false, 2000);
-          }
+          refreshing: false
         }"
       >
         <%= if @loading do %>
@@ -326,7 +338,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
       <% else %>
         <div class="space-y-3">
           <%= for {h, idx} <- Enum.with_index(@hypotheses) do %>
-            <% conf = Map.get(h, "confidence", 0) %>
+            <% conf = to_float(Map.get(h, "confidence", 0)) %>
             <% label = Map.get(h, "label", "Hypothesis #{idx + 1}") %>
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -362,7 +374,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
           Enum.map(d, fn {key, val} ->
             %{
               name: Map.get(val, "name", key),
-              score: Map.get(val, "score", 0) / 100
+              score: to_float(Map.get(val, "score", 0)) / 100
             }
           end)
           |> Enum.sort_by(& &1.score, :desc)
@@ -560,7 +572,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
       <% else %>
         <div class="space-y-2">
           <%= for h <- @outcomes do %>
-            <% conf = Map.get(h, "confidence", 0) %>
+            <% conf = to_float(Map.get(h, "confidence", 0)) %>
             <% cat = Map.get(h, "category", "unknown") %>
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-300 truncate mr-2">{cat}</span>
@@ -736,6 +748,10 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
 
   defp format_source(src), do: inspect(src)
 
-  defp format_pct(val) when is_number(val), do: "#{Float.round(val * 100, 1)}%"
+  defp format_pct(val) when is_number(val), do: "#{Float.round(val * 100 / 1, 1)}%"
   defp format_pct(_), do: "N/A"
+
+  defp to_float(val) when is_float(val), do: val
+  defp to_float(val) when is_integer(val), do: val / 1
+  defp to_float(_), do: 0.0
 end
