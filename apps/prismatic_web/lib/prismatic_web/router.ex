@@ -1192,6 +1192,7 @@ defmodule PrismaticWeb.Router do
       live "/dd/entities", DD.EntitiesLive, :index
       live "/dd/entities/new", DD.EntitiesLive, :new
       live "/dd/entities/:id", DD.EntitiesLive, :show
+      live "/dd/entities/:id/profile", DD.EntityProfileLive, :show
 
       # DD Graph - Interactive relationship explorer
       live "/dd/graph", DD.GraphLive, :index
