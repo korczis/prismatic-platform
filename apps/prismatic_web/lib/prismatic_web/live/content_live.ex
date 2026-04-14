@@ -57,6 +57,10 @@ defmodule PrismaticWeb.ContentLive do
     {:noreply, socket}
   end
 
+  # FLLM:CSS_OK — one-line override to hide the Flowbite drawer toggle button
+  # on a page that intentionally has no sidebar. Cannot be expressed as a
+  # Tailwind utility since the selector targets a data attribute on an element
+  # rendered by the parent layout.
   @impl true
   def render(assigns) do
     ~H"""

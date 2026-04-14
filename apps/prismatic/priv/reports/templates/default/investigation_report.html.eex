@@ -1,3 +1,4 @@
+<!-- # FLLM:EXEMPT — PDF export template (investigation report). Renders to standalone PDF via pdf_generator; inline CSS is required for the headless wkhtmltopdf pipeline (no Tailwind JIT at render time). -->
 <!DOCTYPE html>
 <html lang="en">
 <head>

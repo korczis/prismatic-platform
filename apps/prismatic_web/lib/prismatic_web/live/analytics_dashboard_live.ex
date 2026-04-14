@@ -570,6 +570,9 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     agents = Map.get(assigns, :agents, %{})
     quality_debt = Map.get(assigns, :quality_debt, %{})
 
+    # FLLM:CSS_OK — inline <style> is part of a standalone HTML analytics
+    # report served as a download. The HTML is self-contained and rendered
+    # outside the platform layout, so Tailwind utilities aren't available.
     """
     <!DOCTYPE html>
     <html lang="en">

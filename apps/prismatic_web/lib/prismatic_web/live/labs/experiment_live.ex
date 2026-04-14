@@ -1054,6 +1054,9 @@ defmodule PrismaticWeb.Labs.ExperimentLive do
   defp generate_report_html(results, experiment) do
     timestamp = DateTime.to_iso8601(DateTime.utc_now())
 
+    # FLLM:CSS_OK — standalone HTML lab report served as a download. The
+    # output is rendered outside the platform layout (no Tailwind available),
+    # so inline <style> is required for self-contained export.
     """
     <!DOCTYPE html>
     <html>

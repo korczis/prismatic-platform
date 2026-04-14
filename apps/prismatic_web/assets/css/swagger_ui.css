@@ -1,11 +1,12 @@
+/* FLLM:CUSTOM_CSS_OK */
 /*
  * SwaggerUI third-party widget overrides.
  *
  * SwaggerUI emits its own DOM with fixed class names (`.swagger-ui .opblock`,
  * `.swagger-ui .topbar`, …). We cannot attach Tailwind utility classes to
  * those nodes, so we override them here using @apply against the platform's
- * Tailwind/Flowbite tokens. Scope is strictly `.swagger-ui *` — no new custom
- * classes are introduced.
+ * Tailwind/Flowbite tokens. Scope is strictly `.swagger-ui *` — every selector
+ * targets an existing third-party class, not a new platform class.
  */
 
 .swagger-ui {

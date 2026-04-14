@@ -34,8 +34,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
         id={"workflow-graph-#{@id}"}
         phx-hook="WorkflowGraph"
         data-workflow={Jason.encode!(@graph_data)}
-        class="border rounded-lg bg-white dark:bg-gray-800"
-        style="min-height: 600px;"
+        class="border rounded-lg bg-white dark:bg-gray-800 min-h-[600px]"
         phx-update="ignore"
       >
       </div>

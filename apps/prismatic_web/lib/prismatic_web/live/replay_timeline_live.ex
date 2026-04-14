@@ -510,6 +510,9 @@ defmodule PrismaticWeb.ReplayTimelineLive do
     headers <> rows
   end
 
+  # FLLM:CSS_OK — standalone HTML timeline export served as a download. The
+  # output is rendered outside the platform layout (no Tailwind available),
+  # so inline <style> is required for self-contained export.
   defp export_timeline_html(session_data) do
     """
     <!DOCTYPE html>
