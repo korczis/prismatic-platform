@@ -227,7 +227,8 @@ defmodule Prismatic.MCP.Executor do
       {Prismatic.MCP.Tools.IRPipeline, :tool_definitions, :development, true},
       {Prismatic.MCP.Tools.ThreeNL, :tool_definitions, :runtime, true},
       {Prismatic.MCP.Tools.ClaudeServices, :list_tools, :platform, true},
-      {Prismatic.MCP.ClaudeClient, :tool_definitions, :platform, true}
+      {Prismatic.MCP.ClaudeClient, :tool_definitions, :platform, true},
+      {Prismatic.MCP.Tools.OsintBridge, :tool_definitions, :osint, true}
     ]
 
     for {mod, fun, category, read_only} <- providers,

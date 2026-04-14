@@ -1,0 +1,195 @@
+/*
+ * SwaggerUI third-party widget overrides.
+ *
+ * SwaggerUI emits its own DOM with fixed class names (`.swagger-ui .opblock`,
+ * `.swagger-ui .topbar`, …). We cannot attach Tailwind utility classes to
+ * those nodes, so we override them here using @apply against the platform's
+ * Tailwind/Flowbite tokens. Scope is strictly `.swagger-ui *` — no new custom
+ * classes are introduced.
+ */
+
+.swagger-ui {
+  font-family: inherit !important;
+  @apply text-gray-100;
+}
+
+.swagger-ui .topbar {
+  display: none !important;
+}
+
+.swagger-ui .info {
+  @apply bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 mb-6;
+}
+
+.swagger-ui .info .title,
+.swagger-ui .info h1,
+.swagger-ui .info h2 {
+  @apply text-3xl font-bold text-white mb-4;
+}
+
+.swagger-ui .info .description,
+.swagger-ui .info .markdown p {
+  @apply text-gray-300;
+}
+
+.swagger-ui .scheme-container {
+  @apply bg-white/[0.03] border border-white/5 rounded-lg shadow-none;
+}
+
+.swagger-ui .opblock-tag {
+  @apply text-lg font-semibold text-gray-200 border-white/10;
+}
+
+.swagger-ui .opblock-tag-section {
+  @apply bg-white/[0.03] rounded-lg shadow-sm border border-white/5 mb-6 overflow-hidden;
+}
+
+.swagger-ui .opblock {
+  @apply rounded-lg shadow-sm border border-white/5 mb-4 overflow-hidden bg-gray-900;
+}
+
+.swagger-ui .opblock.opblock-get {
+  border-left: 4px solid theme('colors.green.500') !important;
+}
+
+.swagger-ui .opblock.opblock-post {
+  border-left: 4px solid theme('colors.blue.500') !important;
+}
+
+.swagger-ui .opblock.opblock-put {
+  border-left: 4px solid theme('colors.amber.500') !important;
+}
+
+.swagger-ui .opblock.opblock-patch {
+  border-left: 4px solid theme('colors.cyan.500') !important;
+}
+
+.swagger-ui .opblock.opblock-delete {
+  border-left: 4px solid theme('colors.red.500') !important;
+}
+
+.swagger-ui .opblock-summary {
+  @apply px-4 py-3 bg-white/[0.03] border-white/5;
+}
+
+.swagger-ui .opblock-summary-method {
+  @apply px-3 py-1 rounded-md font-medium text-sm;
+}
+
+.swagger-ui .opblock-summary-path,
+.swagger-ui .opblock-summary-path__deprecated {
+  @apply text-gray-100;
+}
+
+.swagger-ui .opblock-summary-description {
+  @apply text-gray-400;
+}
+
+.swagger-ui .opblock-body,
+.swagger-ui .opblock-section-header {
+  @apply bg-gray-900 text-gray-200;
+}
+
+.swagger-ui .opblock-section-header h4,
+.swagger-ui .opblock-description-wrapper p,
+.swagger-ui .opblock-external-docs-wrapper p,
+.swagger-ui .opblock-title_normal p {
+  @apply text-gray-300;
+}
+
+.swagger-ui .responses-wrapper {
+  @apply bg-white/[0.03] rounded-lg p-4;
+}
+
+.swagger-ui .response-col_status,
+.swagger-ui .response-col_description {
+  @apply text-gray-300;
+}
+
+.swagger-ui table thead tr th,
+.swagger-ui table thead tr td {
+  @apply text-gray-300 border-white/10;
+}
+
+.swagger-ui table tbody tr td {
+  @apply text-gray-200 border-white/5;
+}
+
+.swagger-ui .parameter__name,
+.swagger-ui .parameter__type,
+.swagger-ui .parameter__deprecated,
+.swagger-ui .parameter__in {
+  @apply text-gray-300;
+}
+
+.swagger-ui .btn {
+  @apply rounded-lg font-medium transition-colors;
+}
+
+.swagger-ui .btn.try-out__btn {
+  @apply bg-blue-600 hover:bg-blue-700 text-white py-2 px-4;
+}
+
+.swagger-ui .btn.execute {
+  @apply bg-green-600 hover:bg-green-700 text-white py-2 px-4;
+}
+
+.swagger-ui .btn.cancel {
+  @apply bg-gray-700 hover:bg-gray-600 text-white py-2 px-4;
+}
+
+.swagger-ui .btn.authorize {
+  @apply bg-indigo-600 hover:bg-indigo-700 text-white border-0;
+}
+
+.swagger-ui .opblock-summary-control:focus,
+.swagger-ui .btn:focus {
+  outline: none;
+  @apply ring-4 ring-indigo-500/40;
+}
+
+.swagger-ui select,
+.swagger-ui input[type='text'],
+.swagger-ui input[type='email'],
+.swagger-ui input[type='password'],
+.swagger-ui input[type='search'],
+.swagger-ui input[type='url'],
+.swagger-ui textarea {
+  @apply bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/40 focus:outline-none;
+}
+
+.swagger-ui .model-box,
+.swagger-ui section.models {
+  @apply bg-white/[0.03] border border-white/5 rounded-lg;
+}
+
+.swagger-ui section.models h4,
+.swagger-ui .model-title,
+.swagger-ui .model {
+  @apply text-gray-200;
+}
+
+.swagger-ui .prop-type {
+  @apply text-cyan-400;
+}
+
+.swagger-ui .prop-format {
+  @apply text-gray-500;
+}
+
+.swagger-ui .markdown code,
+.swagger-ui .renderedMarkdown code {
+  @apply bg-gray-800 text-cyan-300 px-1.5 py-0.5 rounded;
+}
+
+.swagger-ui .highlight-code {
+  @apply bg-gray-950 rounded-lg;
+}
+
+.swagger-ui .response-control-media-type__accept-message {
+  @apply text-green-400;
+}
+
+.swagger-ui .errors-wrapper {
+  @apply bg-red-500/10 border border-red-500/30 text-red-200 rounded-lg;
+}

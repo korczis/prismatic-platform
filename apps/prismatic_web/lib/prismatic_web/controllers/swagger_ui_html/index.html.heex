@@ -1,203 +1,52 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="dark h-full scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <title>{@page_title} - Prismatic Platform</title>
+    <title>{@page_title} · Prismatic Platform</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-<!-- Flowbite CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css"
-      rel="stylesheet"
-    />
-    
-<!-- Swagger UI CSS -->
+    <meta name="csrf-token" content={Plug.CSRFProtection.get_csrf_token()} />
+
     <link
       rel="stylesheet"
       type="text/css"
       href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.css"
     />
-    
-<!-- Custom Prismatic Theming -->
-    <style>
-      :root {
-        /* Prismatic Platform Colors */
-        --prismatic-primary: #3B82F6;
-        --prismatic-secondary: #1E40AF;
-        --prismatic-accent: #06B6D4;
-        --prismatic-success: #10B981;
-        --prismatic-warning: #F59E0B;
-        --prismatic-error: #EF4444;
-        --prismatic-dark: #1F2937;
-        --prismatic-light: #F9FAFB;
-      }
 
-      /* Flowbite Integration */
-      body {
-        @apply bg-gray-950;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      }
-
-      /* Custom Header Styling */
-      .prismatic-header {
-        @apply bg-white/[0.03] shadow-lg border-b border-white/5;
-      }
-
-      .prismatic-logo {
-        @apply text-2xl font-bold text-white;
-        background: linear-gradient(135deg, var(--prismatic-primary), var(--prismatic-accent));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-
-      /* Swagger UI Customizations */
-      .swagger-ui {
-        font-family: inherit !important;
-      }
-
-      .swagger-ui .topbar {
-        display: none !important;
-      }
-
-      .swagger-ui .info {
-        @apply bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 mb-6;
-      }
-
-      .swagger-ui .info .title {
-        @apply text-3xl font-bold text-white mb-4;
-      }
-
-      .swagger-ui .info .description {
-        @apply text-gray-300 prose prose-blue prose-invert max-w-none;
-      }
-
-      /* Operation Styling */
-      .swagger-ui .opblock {
-        @apply rounded-lg shadow-sm border border-white/5 mb-4 overflow-hidden;
-        background: white !important;
-      }
-
-      .swagger-ui .opblock.opblock-get {
-        border-left: 4px solid var(--prismatic-success) !important;
-      }
-
-      .swagger-ui .opblock.opblock-post {
-        border-left: 4px solid var(--prismatic-primary) !important;
-      }
-
-      .swagger-ui .opblock.opblock-put {
-        border-left: 4px solid var(--prismatic-warning) !important;
-      }
-
-      .swagger-ui .opblock.opblock-delete {
-        border-left: 4px solid var(--prismatic-error) !important;
-      }
-
-      .swagger-ui .opblock-summary {
-        @apply px-4 py-3 bg-white/[0.03];
-      }
-
-      .swagger-ui .opblock-summary-method {
-        @apply px-3 py-1 rounded-md font-medium text-sm;
-      }
-
-      .swagger-ui .opblock-tag {
-        @apply text-lg font-semibold text-gray-200 mb-4;
-      }
-
-      /* Tags Styling */
-      .swagger-ui .opblock-tag-section {
-        @apply bg-white/[0.03] rounded-lg shadow-sm border border-white/5 mb-6 overflow-hidden;
-      }
-
-      /* Response Styling */
-      .swagger-ui .responses-wrapper {
-        @apply bg-white/[0.03] rounded-lg p-4;
-      }
-
-      /* Try it out button */
-      .swagger-ui .btn.try-out__btn {
-        @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors;
-      }
-
-      .swagger-ui .btn.execute {
-        @apply bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors;
-      }
-
-      /* Dark mode adjustments */
-      .dark .swagger-ui {
-        color: #F3F4F6;
-      }
-
-      .dark .swagger-ui .opblock {
-        background: #374151 !important;
-      }
-
-      .dark .swagger-ui .opblock-summary {
-        background: #4B5563 !important;
-      }
-
-      /* Breadcrumb styling */
-      .prismatic-breadcrumb {
-        @apply text-sm text-gray-400 mb-6;
-      }
-
-      .prismatic-breadcrumb a {
-        @apply text-blue-400 hover:text-blue-800 hover:text-blue-300 transition-colors;
-      }
-
-      /* Custom scrollbar */
-      ::-webkit-scrollbar {
-        width: 8px;
-      }
-
-      ::-webkit-scrollbar-track {
-        @apply bg-white/[0.03];
-      }
-
-      ::-webkit-scrollbar-thumb {
-        @apply bg-white/10 rounded-full;
-      }
-
-      ::-webkit-scrollbar-thumb:hover {
-        @apply bg-gray-400 bg-gray-500;
-      }
-    </style>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script defer phx-track-static src={~p"/assets/app.js"}>
+    </script>
   </head>
-  <body class="h-full">
-    <!-- Prismatic Header -->
-    <header class="prismatic-header">
+  <body class="bg-gray-950 text-white antialiased min-h-full">
+    <header class="bg-white/[0.03] shadow-lg border-b border-white/5">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
-          <!-- Logo and Title -->
           <div class="flex items-center space-x-4">
             <div class="flex items-center space-x-2">
-              <!-- Crystal Logo -->
               <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center shadow-lg">
                 <svg
                   class="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
                     d="M13 10V3L4 14h7v7l9-11h-7z"
-                  >
-                  </path>
+                  />
                 </svg>
               </div>
-              <span class="prismatic-logo">Prismatic</span>
+              <span class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
+                Prismatic
+              </span>
             </div>
-            <span class="text-gray-300 text-gray-500">|</span>
+            <span class="text-gray-500" aria-hidden="true">|</span>
             <h1 class="text-xl font-semibold text-white">API Documentation</h1>
           </div>
-          
-<!-- Navigation Links -->
-          <div class="flex items-center space-x-6">
+
+          <nav class="flex items-center space-x-6" aria-label="Primary">
             <a
               href="/"
               class="text-gray-300 hover:text-white font-medium transition-colors"
@@ -205,85 +54,77 @@
               Dashboard
             </a>
             <a
-              href="/adapters"
+              href="/hub"
               class="text-gray-300 hover:text-white font-medium transition-colors"
             >
               Platform
             </a>
-            <!-- Dark mode toggle -->
-            <button
-              type="button"
-              id="theme-toggle"
-              class="text-gray-400 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-gray-200 focus:ring-white/10 rounded-lg text-sm p-2.5"
+            <a
+              href="/api/openapi"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors focus:outline-none focus:ring-4 focus:ring-indigo-500/40"
             >
               <svg
-                id="theme-toggle-dark-icon"
-                class="hidden w-5 h-5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"
+                />
               </svg>
-              <svg
-                id="theme-toggle-light-icon"
-                class="hidden w-5 h-5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path d="M10 2L13.09 8.26L20 9L14 14.74L15.18 21.02L10 17.77L4.82 21.02L6 14.74L0 9L6.91 8.26L10 2Z">
-                </path>
-              </svg>
-            </button>
-          </div>
+              OpenAPI Spec
+            </a>
+          </nav>
         </div>
       </div>
     </header>
-    
-<!-- Main Content -->
+
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <!-- Breadcrumb -->
-      <nav class="prismatic-breadcrumb" aria-label="Breadcrumb">
+      <nav class="text-sm text-gray-400 mb-6" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
-            <a href="/" class="inline-flex items-center">
-              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z">
-                </path>
+            <a href="/" class="inline-flex items-center text-blue-400 hover:text-blue-300 transition-colors">
+              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
               </svg>
               Home
             </a>
           </li>
           <li>
             <div class="flex items-center">
-              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+              <svg class="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path
                   fill-rule="evenodd"
                   d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                   clip-rule="evenodd"
-                >
-                </path>
+                />
               </svg>
-              <a href="/adapters" class="ml-1 md:ml-2">Platform</a>
+              <a href="/hub" class="ml-1 md:ml-2 text-blue-400 hover:text-blue-300 transition-colors">
+                Platform
+              </a>
             </div>
           </li>
           <li aria-current="page">
             <div class="flex items-center">
-              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+              <svg class="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path
                   fill-rule="evenodd"
                   d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                   clip-rule="evenodd"
-                >
-                </path>
+                />
               </svg>
               <span class="ml-1 md:ml-2 text-gray-400">API Documentation</span>
             </div>
           </li>
         </ol>
       </nav>
-      
-<!-- API Description Banner -->
-      <div class="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-lg shadow-lg p-6 mb-8 text-white">
+
+      <section class="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-lg shadow-lg p-6 mb-8 text-white">
         <div class="flex items-center space-x-4">
           <div class="flex-shrink-0">
             <svg
@@ -291,14 +132,14 @@
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="2"
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              >
-              </path>
+              />
             </svg>
           </div>
           <div>
@@ -309,189 +150,165 @@
             </p>
           </div>
         </div>
-      </div>
-      
-<!-- Quick Links -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <a
-          href="/hub/mcp"
-          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 hover:bg-white/[0.06] hover:border-green-500/30 transition-all duration-200 group"
-        >
-          <div class="flex items-center space-x-3 mb-3">
-            <div class="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center group-hover:bg-green-500/20 transition-colors">
-              <svg
-                class="w-6 h-6 text-green-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                >
-                </path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-white group-hover:text-green-400 transition-colors">
-              MCP Integration
-            </h3>
-          </div>
-          <p class="text-gray-300 text-sm">
-            Claude Code introspection, tool execution, and real-time event streaming for development workflows.
-          </p>
-        </a>
+      </section>
 
-        <a
-          href="/osint/toolbox"
-          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 hover:bg-white/[0.06] hover:border-blue-500/30 transition-all duration-200 group"
+      <div
+        x-data="{ open: true }"
+        class="mb-8"
+      >
+        <button
+          type="button"
+          @click="open = !open"
+          class="inline-flex items-center gap-2 mb-3 text-sm text-gray-400 hover:text-white transition-colors"
+          x-bind:aria-expanded="open ? 'true' : 'false'"
         >
-          <div class="flex items-center space-x-3 mb-3">
-            <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-              <svg
-                class="w-6 h-6 text-blue-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          <svg
+            class="w-4 h-4 transition-transform"
+            x-bind:class="{ 'rotate-90': open }"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+          <span x-text="open ? 'Hide quick links' : 'Show quick links'">Hide quick links</span>
+        </button>
+        <div x-show="open" x-transition class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <a
+            href="/hub/mcp"
+            class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 hover:bg-white/[0.06] hover:border-green-500/30 transition-all duration-200 group focus:outline-none focus:ring-4 focus:ring-green-500/40"
+          >
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center group-hover:bg-green-500/20 transition-colors">
+                <svg
+                  class="w-6 h-6 text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
-                </path>
-              </svg>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-white group-hover:text-green-400 transition-colors">
+                MCP Integration
+              </h3>
             </div>
-            <h3 class="text-lg font-semibold text-white group-hover:text-blue-400 transition-colors">
-              OSINT Operations
-            </h3>
-          </div>
-          <p class="text-gray-300 text-sm">
-            27,000+ EU data sources, real-time analysis, and comprehensive intelligence gathering workflows.
-          </p>
-        </a>
+            <p class="text-gray-300 text-sm">
+              Claude Code introspection, tool execution, and real-time event streaming for development workflows.
+            </p>
+            <p :if={@platform_stats.mcp_tools > 0} class="mt-3 text-xs text-green-400/80">
+              {@platform_stats.mcp_tools} MCP tools registered
+            </p>
+          </a>
 
-        <a
-          href="/hub/agents"
-          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 hover:bg-white/[0.06] hover:border-purple-500/30 transition-all duration-200 group"
-        >
-          <div class="flex items-center space-x-3 mb-3">
-            <div class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
-              <svg
-                class="w-6 h-6 text-purple-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+          <a
+            href="/osint/toolbox"
+            class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 hover:bg-white/[0.06] hover:border-blue-500/30 transition-all duration-200 group focus:outline-none focus:ring-4 focus:ring-blue-500/40"
+          >
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
+                <svg
+                  class="w-6 h-6 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
-                </path>
-              </svg>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-white group-hover:text-blue-400 transition-colors">
+                OSINT Operations
+              </h3>
             </div>
-            <h3 class="text-lg font-semibold text-white group-hover:text-purple-400 transition-colors">
-              Agent Coordination
-            </h3>
-          </div>
-          <p class="text-gray-300 text-sm">
-            550+ specialized AI agents for intelligence gathering, analysis, and automated workflows.
-          </p>
-        </a>
+            <p class="text-gray-300 text-sm">
+              Self-registering OSINT adapter catalog with EU/CZ data sources and real-time analysis workflows.
+            </p>
+            <p :if={@platform_stats.osint_tools > 0} class="mt-3 text-xs text-blue-400/80">
+              {@platform_stats.osint_tools} OSINT adapters registered
+            </p>
+          </a>
+
+          <a
+            href="/hub/agents"
+            class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 hover:bg-white/[0.06] hover:border-purple-500/30 transition-all duration-200 group focus:outline-none focus:ring-4 focus:ring-purple-500/40"
+          >
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
+                <svg
+                  class="w-6 h-6 text-purple-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                  />
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-white group-hover:text-purple-400 transition-colors">
+                Agent Coordination
+              </h3>
+            </div>
+            <p class="text-gray-300 text-sm">
+              Specialized AI agent registry for intelligence gathering, analysis, and automated workflows.
+            </p>
+            <p :if={@platform_stats.agents > 0} class="mt-3 text-xs text-purple-400/80">
+              {@platform_stats.agents} agents registered
+            </p>
+          </a>
+        </div>
       </div>
-      
-<!-- Swagger UI Container -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+
+      <section
+        class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden"
+        aria-label="Interactive API explorer"
+      >
         <div id="swagger-ui"></div>
-      </div>
+      </section>
     </main>
-    
-<!-- Swagger UI JavaScript -->
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.js">
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-standalone-preset.js">
     </script>
-    
-<!-- Flowbite JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js">
-    </script>
-    
-<!-- Custom JavaScript -->
+
     <script>
-      // Initialize Swagger UI
-      window.ui = SwaggerUIBundle({
-        url: '<%= @spec_url %>',
-        dom_id: '#swagger-ui',
-        presets: [
-          SwaggerUIBundle.presets.apis,
-          SwaggerUIStandalonePreset
-        ],
-        plugins: [
-          SwaggerUIBundle.plugins.DownloadUrl
-        ],
-        layout: "StandaloneLayout",
-        deepLinking: true,
-        defaultModelsExpandDepth: 3,
-        defaultModelExpandDepth: 3,
-        docExpansion: 'list',
-        filter: true,
-        tryItOutEnabled: true,
-        requestInterceptor: function(request) {
-          // Add custom headers if needed
-          return request;
-        },
-        responseInterceptor: function(response) {
-          return response;
-        }
-      });
-
-      // Dark mode toggle functionality
-      const themeToggleBtn = document.getElementById('theme-toggle');
-      const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-      const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-
-      // Check for saved theme preference or default to light mode
-      if (localStorage.getItem('color-theme') === 'dark' || (!localStorage.getItem('color-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-        themeToggleLightIcon.classList.remove('hidden');
-      } else {
-        themeToggleDarkIcon.classList.remove('hidden');
-      }
-
-      themeToggleBtn.addEventListener('click', function() {
-        // Toggle icons
-        themeToggleDarkIcon.classList.toggle('hidden');
-        themeToggleLightIcon.classList.toggle('hidden');
-
-        // Toggle dark mode
-        if (document.documentElement.classList.contains('dark')) {
-          document.documentElement.classList.remove('dark');
-          localStorage.setItem('color-theme', 'light');
-        } else {
-          document.documentElement.classList.add('dark');
-          localStorage.setItem('color-theme', 'dark');
-        }
-      });
-
-      // Add custom styling after Swagger UI loads
-      window.addEventListener('load', function() {
-        setTimeout(function() {
-          // Hide the default Swagger topbar if it exists
-          const topbar = document.querySelector('.swagger-ui .topbar');
-          if (topbar) {
-            topbar.style.display = 'none';
-          }
-
-          // Add custom styling to operation blocks
-          const operations = document.querySelectorAll('.swagger-ui .opblock');
-          operations.forEach(function(operation) {
-            operation.style.marginBottom = '1rem';
-          });
-        }, 1000);
+      window.addEventListener('load', function () {
+        window.ui = SwaggerUIBundle({
+          url: '<%= @spec_url %>',
+          dom_id: '#swagger-ui',
+          presets: [
+            SwaggerUIBundle.presets.apis,
+            SwaggerUIStandalonePreset
+          ],
+          plugins: [
+            SwaggerUIBundle.plugins.DownloadUrl
+          ],
+          layout: 'StandaloneLayout',
+          deepLinking: true,
+          defaultModelsExpandDepth: 3,
+          defaultModelExpandDepth: 3,
+          docExpansion: 'list',
+          filter: true,
+          tryItOutEnabled: true
+        });
       });
     </script>
   </body>

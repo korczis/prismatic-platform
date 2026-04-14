@@ -458,11 +458,13 @@ defmodule PrismaticWeb.ApiSpec do
       # OpenAPI documentation endpoints
       "/api/openapi",
 
-      # MCP endpoints
+      # MCP endpoints (protocol + v1 API)
       "/api/mcp",
+      "/api/v1/mcp",
 
-      # OSINT endpoints
+      # OSINT endpoints (direct + v1 auto-dispatch for all 131 self-registered tools)
       "/api/osint",
+      "/api/v1/osint",
 
       # Investigation endpoints
       "/api/investigations",

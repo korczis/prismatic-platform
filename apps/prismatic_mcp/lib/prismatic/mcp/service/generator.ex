@@ -72,7 +72,7 @@ defmodule Prismatic.MCP.Service.Generator do
       home: System.user_home!(),
       path: build_path(),
       user: System.get_env("USER") || System.get_env("USERNAME") || "nobody",
-      mix_env: to_string(Mix.env())
+      mix_env: if(function_exported?(Mix, :env, 0), do: to_string(Mix.env()), else: "prod")
     }
   end
 

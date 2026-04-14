@@ -207,13 +207,23 @@ defmodule PrismaticWeb.DD.DecisionsLive do
                     · {dc.subject_type} · {Calendar.strftime(dc.inserted_at, "%Y-%m-%d %H:%M")}
                   </p>
                 </div>
-                <%= if recommendation = latest_recommendation(dc) do %>
-                  <span class={"inline-flex px-3 py-1 rounded-lg text-xs font-bold #{verdict_class(recommendation.verdict)}"}>
-                    {PrismaticDd.Schemas.Recommendation.verdict_label(recommendation.verdict)}
-                  </span>
-                <% end %>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <%= if recommendation = latest_recommendation(dc) do %>
+                    <span class={"inline-flex px-3 py-1 rounded-lg text-xs font-bold #{verdict_class(recommendation.verdict)}"}>
+                      {PrismaticDd.Schemas.Recommendation.verdict_label(recommendation.verdict)}
+                    </span>
+                  <% end %>
+                </div>
               </div>
             </.link>
+            <div class="flex justify-end -mt-1 mb-2 px-4">
+              <.link
+                navigate={~p"/hub/dd/decisions/#{dc.id}/report"}
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-600/10 transition-colors"
+              >
+                <span class="hero-document-text h-3 w-3" /> NBS Report
+              </.link>
+            </div>
           <% end %>
         </div>
       </div>

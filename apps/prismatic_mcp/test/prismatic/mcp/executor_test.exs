@@ -281,4 +281,38 @@ defmodule Prismatic.MCP.ExecutorTest do
       assert is_binary(env.audit_id)
     end
   end
+
+  describe "execute/3 edge cases" do
+    test "non-map params returns INVALID_INPUT error" do
+      {:error, env} = Executor.execute("platform.describe", "not_a_map")
+      assert env.success == false
+      [error | _] = env.errors
+      assert error.code == "INVALID_INPUT"
+    end
+
+    test "dry_run option returns DRY_RUN without executing" do
+      {:error, env} = Executor.execute("platform.describe", %{}, dry_run: true)
+      assert env.success == false
+      [error | _] = env.errors
+      assert error.code == "DRY_RUN"
+      assert is_integer(env.duration_ms)
+    end
+
+    test "envelope always contains audit_id and timestamp" do
+      {:ok, env} = Executor.execute("runtime.health", %{})
+      assert is_binary(env.audit_id)
+      assert String.length(env.audit_id) > 0
+      assert %DateTime{} = env.timestamp
+      assert is_integer(env.duration_ms)
+      assert env.duration_ms >= 0
+    end
+
+    test "unknown tool returns TOOL_NOT_FOUND with structured error" do
+      {:error, env} = Executor.execute("totally.fake.tool", %{})
+      [error | _] = env.errors
+      assert error.code == "TOOL_NOT_FOUND"
+      assert is_binary(error.message)
+      assert error.message =~ "totally.fake.tool"
+    end
+  end
 end

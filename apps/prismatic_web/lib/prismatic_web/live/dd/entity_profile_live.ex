@@ -419,8 +419,8 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
   end
 
   defp signal_panel(assigns) do
-    confidence = get_in_safe(assigns.pipeline, [:recommendation, :confidence]) || 0
-    noise = get_in_safe(assigns.pipeline, [:uncertainty, :total]) || 0
+    confidence = to_float(get_in_safe(assigns.pipeline, [:recommendation, :confidence]) || 0)
+    noise = to_float(get_in_safe(assigns.pipeline, [:uncertainty, :total]) || 0)
 
     assigns =
       assigns
@@ -597,10 +597,10 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
   end
 
   defp calibration_panel(assigns) do
-    stability = get_in_safe(assigns.pipeline, [:uncertainty, :evidence_stability]) || 0
-    epistemic = get_in_safe(assigns.pipeline, [:uncertainty, :epistemic]) || 0
-    aleatoric = get_in_safe(assigns.pipeline, [:uncertainty, :aleatoric]) || 0
-    reducibility = get_in_safe(assigns.pipeline, [:uncertainty, :reducibility]) || 0
+    stability = to_float(get_in_safe(assigns.pipeline, [:uncertainty, :evidence_stability]) || 0)
+    epistemic = to_float(get_in_safe(assigns.pipeline, [:uncertainty, :epistemic]) || 0)
+    aleatoric = to_float(get_in_safe(assigns.pipeline, [:uncertainty, :aleatoric]) || 0)
+    reducibility = to_float(get_in_safe(assigns.pipeline, [:uncertainty, :reducibility]) || 0)
 
     drift =
       cond do
