@@ -133,6 +133,42 @@ main() {
         exit 0
     fi
 
+    # Read stdin once — git sends one line per ref being pushed.
+    local stdin_data
+    stdin_data=$(cat)
+
+    # Batch-size guard: if the push is a large catch-up (e.g. stale mirror
+    # remote that's thousands of commits behind), running AI review on every
+    # commit is impractical (~8s/commit timeout × N commits). Skip with a
+    # warning in that case. Threshold configurable via env var.
+    local max_commits="${AI_REVIEW_MAX_COMMITS:-50}"
+    local total_to_review=0
+    while IFS= read -r line; do
+        [[ -z "$line" ]] && continue
+        # shellcheck disable=SC2086
+        set -- $line
+        local local_ref="$1" local_sha="$2" remote_ref="$3" remote_sha="$4"
+        [[ "$local_sha" == "0000000000000000000000000000000000000000" ]] && continue
+
+        local remote_branch="${remote_ref#refs/heads/}"
+        local tracking="${remote}/${remote_branch}"
+        local count
+        if git rev-parse --verify "$tracking" >/dev/null 2>&1; then
+            count=$(git rev-list --count "${tracking}..${local_sha}" 2>/dev/null || echo 0)
+        else
+            count=1
+        fi
+        total_to_review=$((total_to_review + count))
+    done <<< "$stdin_data"
+
+    if [[ $total_to_review -gt $max_commits ]]; then
+        warn "Batch too large for AI review: $total_to_review commits (threshold: $max_commits)"
+        warn "This happens on catch-up pushes to stale mirrors. Skipping AI review."
+        warn "Override: set AI_REVIEW_MAX_COMMITS higher, or AI_REVIEW_BYPASS=1."
+        echo -e "${YELLOW}⏭️  AI review skipped ($total_to_review commits > $max_commits threshold)${NC}"
+        exit 0
+    fi
+
     # Read push details from stdin
     local failed_reviews=0
     local total_commits=0
@@ -163,7 +199,7 @@ main() {
                 fi
             fi
         done <<< "$commits"
-    done
+    done <<< "$stdin_data"
 
     # Final decision
     if [[ $failed_reviews -eq 0 ]]; then
