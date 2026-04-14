@@ -12,42 +12,63 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
+  alias PrismaticOsintNetwork.Discovery.{HardcoreScanner, Masscan, Nmap}
 
   @moduletag :real_world
   @moduletag :czech_targets
-  @moduletag timeout: 300_000  # 5 minutes for real network scans
+  # 5 minutes for real network scans
+  @moduletag timeout: 300_000
 
   # TOP 10 CZECH WEBSITES (most visited .cz domains)
   @czech_targets [
-    "seznam.cz",      # #1 Czech search engine & portal
-    "novinky.cz",     # News portal
-    "idnes.cz",       # News media
-    "irozhlas.cz",    # Czech Radio
-    "aktualne.cz",    # News
-    "csfd.cz",        # Czech-Slovak Film Database
-    "heureka.cz",     # Price comparison
-    "alza.cz",        # E-commerce
-    "mall.cz",        # E-commerce
-    "lupa.cz"         # Tech news
+    # #1 Czech search engine & portal
+    "seznam.cz",
+    # News portal
+    "novinky.cz",
+    # News media
+    "idnes.cz",
+    # Czech Radio
+    "irozhlas.cz",
+    # News
+    "aktualne.cz",
+    # Czech-Slovak Film Database
+    "csfd.cz",
+    # Price comparison
+    "heureka.cz",
+    # E-commerce
+    "alza.cz",
+    # E-commerce
+    "mall.cz",
+    # Tech news
+    "lupa.cz"
   ]
 
   # Czech government and institutional sites
   @czech_gov_targets [
-    "gov.cz",           # Government portal
-    "mvcr.cz",          # Ministry of Interior
-    "justice.cz",       # Justice system
-    "cuzk.cz",          # Cadastral office
-    "czechpoint.cz"     # Citizen services
+    # Government portal
+    "gov.cz",
+    # Ministry of Interior
+    "mvcr.cz",
+    # Justice system
+    "justice.cz",
+    # Cadastral office
+    "cuzk.cz",
+    # Citizen services
+    "czechpoint.cz"
   ]
 
   # Czech banks and financial
   @czech_finance_targets [
-    "csob.cz",          # ČSOB Bank
-    "kb.cz",            # Komerční banka
-    "csas.cz",          # Česká spořitelna
-    "moneta.cz",        # Moneta
-    "fio.cz"            # Fio banka
+    # ČSOB Bank
+    "csob.cz",
+    # Komerční banka
+    "kb.cz",
+    # Česká spořitelna
+    "csas.cz",
+    # Moneta
+    "moneta.cz",
+    # Fio banka
+    "fio.cz"
   ]
 
   @web_ports [80, 443]
@@ -63,14 +84,18 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
     IO.puts("   Nmap:    #{if tools.nmap, do: "✅ Available", else: "❌ Not available"}")
     IO.puts("")
     IO.puts("🎯 Czech Commercial Targets:")
+
     Enum.each(@czech_targets, fn target ->
       IO.puts("   • #{target}")
     end)
+
     IO.puts("")
     IO.puts("🏛️  Czech Government Targets:")
+
     Enum.each(@czech_gov_targets, fn target ->
       IO.puts("   • #{target}")
     end)
+
     IO.puts(String.duplicate("=", 80) <> "\n")
 
     if tools.masscan or tools.nmap do
@@ -86,12 +111,13 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
       IO.puts("\n🔍 Scanning seznam.cz (Czech #1 Portal)...")
 
-      {duration, result} = :timer.tc(fn ->
-        HardcoreScanner.comprehensive_scan("seznam.cz",
-          ports: @web_ports,
-          timeout: 60_000
-        )
-      end)
+      {duration, result} =
+        :timer.tc(fn ->
+          HardcoreScanner.comprehensive_scan("seznam.cz",
+            ports: @web_ports,
+            timeout: 60_000
+          )
+        end)
 
       duration_sec = Float.round(duration / 1_000_000, 2)
 
@@ -121,28 +147,30 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
       IO.puts("\n🔍 Scanning ALL Top 10 Czech websites...")
       IO.puts(String.duplicate("-", 60))
 
-      results = Enum.map(@czech_targets, fn target ->
-        IO.puts("   🎯 #{target}...")
+      results =
+        Enum.map(@czech_targets, fn target ->
+          IO.puts("   🎯 #{target}...")
 
-        {duration, result} = :timer.tc(fn ->
-          HardcoreScanner.fast_discovery(target,
-            ports: @web_ports,
-            timeout: 30_000
-          )
+          {duration, result} =
+            :timer.tc(fn ->
+              HardcoreScanner.fast_discovery(target,
+                ports: @web_ports,
+                timeout: 30_000
+              )
+            end)
+
+          duration_ms = div(duration, 1000)
+
+          case result do
+            {:ok, data} ->
+              IO.puts("      ✅ #{data.summary.hosts_up} hosts, #{data.summary.open_ports} ports (#{duration_ms}ms)")
+              {:ok, target, data, duration_ms}
+
+            {:error, reason} ->
+              IO.puts("      ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
+              {:error, target, reason, duration_ms}
+          end
         end)
-
-        duration_ms = div(duration, 1000)
-
-        case result do
-          {:ok, data} ->
-            IO.puts("      ✅ #{data.summary.hosts_up} hosts, #{data.summary.open_ports} ports (#{duration_ms}ms)")
-            {:ok, target, data, duration_ms}
-
-          {:error, reason} ->
-            IO.puts("      ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
-            {:error, target, reason, duration_ms}
-        end
-      end)
 
       successful = Enum.count(results, &match?({:ok, _, _, _}, &1))
       total_time = results |> Enum.map(&elem(&1, 3)) |> Enum.sum()
@@ -160,12 +188,13 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
       IO.puts("\n🔍 Service detection on alza.cz (Czech E-commerce)...")
 
-      result = Nmap.scan("alza.cz",
-        ports: [80, 443],
-        service_detection: true,
-        timing: :aggressive,
-        timeout: 60_000
-      )
+      result =
+        Nmap.scan("alza.cz",
+          ports: [80, 443],
+          service_detection: true,
+          timing: :aggressive,
+          timeout: 60_000
+        )
 
       case result do
         {:ok, results} ->
@@ -173,6 +202,7 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
           Enum.each(results, fn host ->
             IO.puts("   Host: #{host.ip}")
+
             Enum.each(host.ports, fn port ->
               svc = port.service || "unknown"
               ver = port.version || ""
@@ -193,12 +223,13 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
       IO.puts("\n🔍 SSL analysis on csfd.cz (Czech Film Database)...")
 
-      result = Nmap.scan("csfd.cz",
-        ports: [443],
-        scripts: ["ssl-cert"],
-        timing: :aggressive,
-        timeout: 60_000
-      )
+      result =
+        Nmap.scan("csfd.cz",
+          ports: [443],
+          scripts: ["ssl-cert"],
+          timing: :aggressive,
+          timeout: 60_000
+        )
 
       case result do
         {:ok, results} ->
@@ -206,6 +237,7 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
           Enum.each(results, fn host ->
             IO.puts("   Host: #{host.ip}")
+
             if host.scripts do
               IO.puts("   🔐 SSL Certificate info available")
             end
@@ -226,12 +258,13 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
       IO.puts("\n🏛️  Scanning gov.cz (Czech Government Portal)...")
 
-      {duration, result} = :timer.tc(fn ->
-        HardcoreScanner.comprehensive_scan("gov.cz",
-          ports: @web_ports,
-          timeout: 60_000
-        )
-      end)
+      {duration, result} =
+        :timer.tc(fn ->
+          HardcoreScanner.comprehensive_scan("gov.cz",
+            ports: @web_ports,
+            timeout: 60_000
+          )
+        end)
 
       duration_sec = Float.round(duration / 1_000_000, 2)
 
@@ -257,19 +290,23 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
       IO.puts("\n⚖️  Scanning justice.cz (Czech Justice System)...")
 
-      result = Nmap.scan("justice.cz",
-        ports: [80, 443],
-        service_detection: true,
-        timing: :normal,  # Be respectful to government servers
-        timeout: 60_000
-      )
+      result =
+        Nmap.scan("justice.cz",
+          ports: [80, 443],
+          service_detection: true,
+          # Be respectful to government servers
+          timing: :normal,
+          timeout: 60_000
+        )
 
       case result do
         {:ok, results} ->
           IO.puts("   ✅ SUCCESS")
+
           Enum.each(results, fn host ->
             IO.puts("   Host: #{host.ip}, Ports: #{length(host.ports)}")
           end)
+
           assert is_list(results)
 
         {:error, reason} ->
@@ -284,28 +321,30 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
       IO.puts("\n🏛️  Scanning Czech Government Infrastructure...")
       IO.puts(String.duplicate("-", 60))
 
-      results = Enum.map(@czech_gov_targets, fn target ->
-        IO.puts("   🎯 #{target}...")
+      results =
+        Enum.map(@czech_gov_targets, fn target ->
+          IO.puts("   🎯 #{target}...")
 
-        {duration, result} = :timer.tc(fn ->
-          HardcoreScanner.fast_discovery(target,
-            ports: @web_ports,
-            timeout: 30_000
-          )
+          {duration, result} =
+            :timer.tc(fn ->
+              HardcoreScanner.fast_discovery(target,
+                ports: @web_ports,
+                timeout: 30_000
+              )
+            end)
+
+          duration_ms = div(duration, 1000)
+
+          case result do
+            {:ok, data} ->
+              IO.puts("      ✅ #{data.summary.hosts_up} hosts (#{duration_ms}ms)")
+              {:ok, target, data, duration_ms}
+
+            {:error, reason} ->
+              IO.puts("      ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
+              {:error, target, reason, duration_ms}
+          end
         end)
-
-        duration_ms = div(duration, 1000)
-
-        case result do
-          {:ok, data} ->
-            IO.puts("      ✅ #{data.summary.hosts_up} hosts (#{duration_ms}ms)")
-            {:ok, target, data, duration_ms}
-
-          {:error, reason} ->
-            IO.puts("      ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
-            {:error, target, reason, duration_ms}
-        end
-      end)
 
       successful = Enum.count(results, &match?({:ok, _, _, _}, &1))
 
@@ -324,30 +363,33 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
       IO.puts("\n🏦 Scanning Czech Banking Infrastructure...")
       IO.puts(String.duplicate("-", 60))
 
-      results = Enum.map(@czech_finance_targets, fn target ->
-        IO.puts("   💰 #{target}...")
+      results =
+        Enum.map(@czech_finance_targets, fn target ->
+          IO.puts("   💰 #{target}...")
 
-        {duration, result} = :timer.tc(fn ->
-          Nmap.scan(target,
-            ports: [80, 443],
-            timing: :normal,  # Be respectful to banking servers
-            timeout: 45_000
-          )
+          {duration, result} =
+            :timer.tc(fn ->
+              Nmap.scan(target,
+                ports: [80, 443],
+                # Be respectful to banking servers
+                timing: :normal,
+                timeout: 45_000
+              )
+            end)
+
+          duration_ms = div(duration, 1000)
+
+          case result do
+            {:ok, data} ->
+              port_count = data |> Enum.flat_map(& &1.ports) |> length()
+              IO.puts("      ✅ #{length(data)} hosts, #{port_count} ports (#{duration_ms}ms)")
+              {:ok, target, data, duration_ms}
+
+            {:error, reason} ->
+              IO.puts("      ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
+              {:error, target, reason, duration_ms}
+          end
         end)
-
-        duration_ms = div(duration, 1000)
-
-        case result do
-          {:ok, data} ->
-            port_count = data |> Enum.flat_map(& &1.ports) |> length()
-            IO.puts("      ✅ #{length(data)} hosts, #{port_count} ports (#{duration_ms}ms)")
-            {:ok, target, data, duration_ms}
-
-          {:error, reason} ->
-            IO.puts("      ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
-            {:error, target, reason, duration_ms}
-        end
-      end)
 
       successful = Enum.count(results, &match?({:ok, _, _, _}, &1))
 
@@ -363,12 +405,13 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
       IO.puts("\n🔐 SSL Security Check: csob.cz (ČSOB Bank)...")
 
-      result = Nmap.scan("csob.cz",
-        ports: [443],
-        scripts: ["ssl-cert", "ssl-enum-ciphers"],
-        timing: :normal,
-        timeout: 60_000
-      )
+      result =
+        Nmap.scan("csob.cz",
+          ports: [443],
+          scripts: ["ssl-cert", "ssl-enum-ciphers"],
+          timing: :normal,
+          timeout: 60_000
+        )
 
       case result do
         {:ok, results} ->
@@ -389,7 +432,8 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
   end
 
   describe "CZECH COMPLETE ASSESSMENT - Triple Check" do
-    @tag timeout: 600_000  # 10 minutes
+    # 10 minutes
+    @tag timeout: 600_000
 
     test "TRIPLE CHECK: All Czech targets comprehensive scan", context do
       skip_unless_tools(context)
@@ -401,28 +445,30 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
       IO.puts("🇨🇿 TRIPLE CHECK: ALL CZECH TARGETS (#{total_count} sites)")
       IO.puts(String.duplicate("=", 80))
 
-      results = Enum.map(all_targets, fn target ->
-        IO.puts("\n🎯 #{target}")
+      results =
+        Enum.map(all_targets, fn target ->
+          IO.puts("\n🎯 #{target}")
 
-        {duration, result} = :timer.tc(fn ->
-          HardcoreScanner.fast_discovery(target,
-            ports: @web_ports,
-            timeout: 30_000
-          )
+          {duration, result} =
+            :timer.tc(fn ->
+              HardcoreScanner.fast_discovery(target,
+                ports: @web_ports,
+                timeout: 30_000
+              )
+            end)
+
+          duration_ms = div(duration, 1000)
+
+          case result do
+            {:ok, data} ->
+              IO.puts("   ✅ #{data.summary.hosts_up} hosts, #{data.summary.open_ports} ports (#{duration_ms}ms)")
+              {:ok, target, data, duration_ms}
+
+            {:error, reason} ->
+              IO.puts("   ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
+              {:error, target, reason, duration_ms}
+          end
         end)
-
-        duration_ms = div(duration, 1000)
-
-        case result do
-          {:ok, data} ->
-            IO.puts("   ✅ #{data.summary.hosts_up} hosts, #{data.summary.open_ports} ports (#{duration_ms}ms)")
-            {:ok, target, data, duration_ms}
-
-          {:error, reason} ->
-            IO.puts("   ⚠️  #{inspect(reason)} (#{duration_ms}ms)")
-            {:error, target, reason, duration_ms}
-        end
-      end)
 
       # Summary
       successful = Enum.count(results, &match?({:ok, _, _, _}, &1))
@@ -449,7 +495,7 @@ defmodule PrismaticOsintNetwork.Discovery.CzechTargetsTest do
 
   # Helper function
   defp skip_unless_tools(context) do
-    unless context[:tools] && (context[:tools].masscan || context[:tools].nmap) do
+    if !(context[:tools] && (context[:tools].masscan || context[:tools].nmap)) do
       raise ExUnit.AssertionError, message: "Tools not available"
     end
   end

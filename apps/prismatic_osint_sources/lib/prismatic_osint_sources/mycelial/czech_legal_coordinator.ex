@@ -484,7 +484,15 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
             try do
               module.health_check()
             rescue
-              e ->
+              e in [
+                UndefinedFunctionError,
+                FunctionClauseError,
+                ArgumentError,
+                RuntimeError,
+                MatchError,
+                KeyError,
+                ErlangError
+              ] ->
                 Logger.debug(
                   "[CzechLegalCoordinator] Health check failed for #{adapter_id}: #{inspect(e)}"
                 )
@@ -789,7 +797,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
     try do
       Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, signal)
     rescue
-      _ -> :ok
+      _ in [ArgumentError, RuntimeError] -> :ok
     end
   end
 end

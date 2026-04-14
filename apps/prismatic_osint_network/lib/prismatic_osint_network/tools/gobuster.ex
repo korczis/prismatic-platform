@@ -108,16 +108,17 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
 
           {:ok, results} = parse_output(output)
 
-          {:ok, %{
-            tool: :gobuster,
-            mode: :dir,
-            target: url,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: results,
-            metadata: %{wordlist: wordlist, options: opts}
-          }}
+          {:ok,
+           %{
+             tool: :gobuster,
+             mode: :dir,
+             target: url,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: results,
+             metadata: %{wordlist: wordlist, options: opts}
+           }}
 
         error ->
           error
@@ -151,16 +152,17 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
 
           {:ok, results} = parse_dns_output(output)
 
-          {:ok, %{
-            tool: :gobuster,
-            mode: :dns,
-            target: domain,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: results,
-            metadata: %{wordlist: wordlist, options: opts}
-          }}
+          {:ok,
+           %{
+             tool: :gobuster,
+             mode: :dns,
+             target: domain,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: results,
+             metadata: %{wordlist: wordlist, options: opts}
+           }}
 
         error ->
           error
@@ -184,16 +186,17 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
 
           {:ok, results} = parse_output(output)
 
-          {:ok, %{
-            tool: :gobuster,
-            mode: :vhost,
-            target: url,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: results,
-            metadata: %{wordlist: wordlist, options: opts}
-          }}
+          {:ok,
+           %{
+             tool: :gobuster,
+             mode: :vhost,
+             target: url,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: results,
+             metadata: %{wordlist: wordlist, options: opts}
+           }}
 
         error ->
           error
@@ -210,10 +213,11 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
       |> Enum.map(&parse_dir_line/1)
       |> Enum.reject(&is_nil/1)
 
-    {:ok, %{
-      entries: entries,
-      count: length(entries)
-    }}
+    {:ok,
+     %{
+       entries: entries,
+       count: length(entries)
+     }}
   end
 
   defp parse_dns_output(output) when is_binary(output) do
@@ -223,10 +227,11 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
       |> Enum.map(&parse_dns_line/1)
       |> Enum.reject(&is_nil/1)
 
-    {:ok, %{
-      subdomains: entries,
-      count: length(entries)
-    }}
+    {:ok,
+     %{
+       subdomains: entries,
+       count: length(entries)
+     }}
   end
 
   @impl true
@@ -293,20 +298,23 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
   defp build_dir_args(url, wordlist, opts) do
     args = ["dir", "-u", url, "-w", wordlist, "-q", "--no-progress"]
 
-    args = case Keyword.get(opts, :extensions) do
-      nil -> args
-      exts -> args ++ ["-x", Enum.join(exts, ",")]
-    end
+    args =
+      case Keyword.get(opts, :extensions) do
+        nil -> args
+        exts -> args ++ ["-x", Enum.join(exts, ",")]
+      end
 
-    args = case Keyword.get(opts, :threads) do
-      nil -> args
-      t -> args ++ ["-t", to_string(t)]
-    end
+    args =
+      case Keyword.get(opts, :threads) do
+        nil -> args
+        t -> args ++ ["-t", to_string(t)]
+      end
 
-    args = case Keyword.get(opts, :status_codes) do
-      nil -> args
-      codes -> args ++ ["-s", Enum.map_join(codes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :status_codes) do
+        nil -> args
+        codes -> args ++ ["-s", Enum.map_join(codes, ",", &to_string/1)]
+      end
 
     args
   end
@@ -351,18 +359,22 @@ defmodule PrismaticOsintNetwork.Tools.Gobuster do
       _ ->
         # Simple path format
         path = String.trim(line)
-        if String.starts_with?(path, "/"), do: %{path: path, status: 200, size: 0}, else: nil
+        if String.starts_with?(path, "/"), do: %{path: path, status: 200, size: 0}
     end
   end
 
   defp parse_dns_line(line) do
     # Format: Found: subdomain.domain.com [IP: 1.2.3.4]
     case Regex.run(~r/Found:\s*([^\s\[]+)(?:\s*\[([^\]]+)\])?/, line) do
-      [_, subdomain, ip] -> %{subdomain: subdomain, ip: ip}
-      [_, subdomain] -> %{subdomain: subdomain, ip: nil}
+      [_, subdomain, ip] ->
+        %{subdomain: subdomain, ip: ip}
+
+      [_, subdomain] ->
+        %{subdomain: subdomain, ip: nil}
+
       _ ->
         trimmed = String.trim(line)
-        if String.contains?(trimmed, "."), do: %{subdomain: trimmed, ip: nil}, else: nil
+        if String.contains?(trimmed, "."), do: %{subdomain: trimmed, ip: nil}
     end
   end
 

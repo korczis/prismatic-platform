@@ -22,55 +22,55 @@ defmodule PrismaticOsintNetwork.Tools.InstallerPropertyTest do
 
   @tag :property
   property "get_tool/1 satisfies properties" do
-    check all name <- non_empty_string() do
+    check all(name <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.Installer.get_tool(name)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "check/1 satisfies properties" do
-    check all name <- non_empty_string() do
+    check all(name <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.Installer.check(name)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "install_command/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            name <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.Installer.install_command(name, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "install/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            name <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.Installer.install(name, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_install_script/2 satisfies properties" do
-    check all tools <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            tools <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.Installer.generate_install_script(tools, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

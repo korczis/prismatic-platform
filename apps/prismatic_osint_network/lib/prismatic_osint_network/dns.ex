@@ -334,7 +334,7 @@ defmodule PrismaticOsintNetwork.DNS do
         {:ok, []}
     end
   rescue
-    _ -> {:ok, []}
+    _ in [Req.TransportError, Jason.DecodeError, ArgumentError, RuntimeError, MatchError, ErlangError] -> {:ok, []}
   end
 
   defp fetch_api_subdomains(domain) do

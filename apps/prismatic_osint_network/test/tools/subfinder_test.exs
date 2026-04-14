@@ -97,6 +97,7 @@ defmodule PrismaticOsintNetwork.Tools.SubfinderTest do
       blog.example.com
       cdn.example.com
       """
+
       {:ok, result} = Subfinder.parse_output(output)
       assert result.count == 4
     end
@@ -114,6 +115,7 @@ defmodule PrismaticOsintNetwork.Tools.SubfinderTest do
       api.example.com
       www.example.com
       """
+
       {:ok, result} = Subfinder.parse_output(output)
       # Should deduplicate - subdomains are strings
       assert result.count == 2
@@ -128,6 +130,7 @@ defmodule PrismaticOsintNetwork.Tools.SubfinderTest do
       rest-api.example.com
       www.example.com
       """
+
       {:ok, result} = Subfinder.parse_output(output)
       # Subdomains are strings
       api_subs = Enum.filter(result.subdomains, &String.contains?(&1, "api"))
@@ -141,13 +144,16 @@ defmodule PrismaticOsintNetwork.Tools.SubfinderTest do
       test.example.com
       prod.example.com
       """
+
       {:ok, result} = Subfinder.parse_output(output)
       # Subdomains are strings
-      dev_subs = Enum.filter(result.subdomains, fn s ->
-        String.contains?(s, "dev") or
-        String.contains?(s, "staging") or
-        String.contains?(s, "test")
-      end)
+      dev_subs =
+        Enum.filter(result.subdomains, fn s ->
+          String.contains?(s, "dev") or
+            String.contains?(s, "staging") or
+            String.contains?(s, "test")
+        end)
+
       assert length(dev_subs) == 3
     end
   end
@@ -241,7 +247,7 @@ defmodule PrismaticOsintNetwork.Tools.SubfinderTest do
         "\n\n",
         "garbage data",
         "{invalid json}",
-        String.duplicate("x", 50000),
+        String.duplicate("x", 50_000),
         "🔥💀🚀",
         "\x00\x01binary"
       ]
@@ -268,14 +274,18 @@ defmodule PrismaticOsintNetwork.Tools.SubfinderTest do
 
     args = if Keyword.get(opts, :recursive), do: args ++ ["-recursive"], else: args
     args = if Keyword.get(opts, :all), do: args ++ ["-all"], else: args
-    args = case Keyword.get(opts, :sources) do
-      nil -> args
-      sources -> args ++ ["-sources", Enum.join(sources, ",")]
-    end
-    args = case Keyword.get(opts, :output) do
-      nil -> args
-      out -> args ++ ["-o", out]
-    end
+
+    args =
+      case Keyword.get(opts, :sources) do
+        nil -> args
+        sources -> args ++ ["-sources", Enum.join(sources, ",")]
+      end
+
+    args =
+      case Keyword.get(opts, :output) do
+        nil -> args
+        out -> args ++ ["-o", out]
+      end
 
     args
   end

@@ -95,15 +95,16 @@ defmodule PrismaticOsintNetwork.Tools.Subfinder do
 
           {:ok, results} = parse_output(output)
 
-          {:ok, %{
-            tool: :subfinder,
-            target: domain,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: results,
-            metadata: %{options: opts}
-          }}
+          {:ok,
+           %{
+             tool: :subfinder,
+             target: domain,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: results,
+             metadata: %{options: opts}
+           }}
 
         error ->
           error
@@ -133,10 +134,11 @@ defmodule PrismaticOsintNetwork.Tools.Subfinder do
       |> Enum.uniq()
       |> Enum.sort()
 
-    {:ok, %{
-      subdomains: subdomains,
-      count: length(subdomains)
-    }}
+    {:ok,
+     %{
+       subdomains: subdomains,
+       count: length(subdomains)
+     }}
   end
 
   @impl true
@@ -181,15 +183,17 @@ defmodule PrismaticOsintNetwork.Tools.Subfinder do
   defp build_args(domain, opts) do
     args = ["-d", domain, "-silent"]
 
-    args = case Keyword.get(opts, :sources) do
-      nil -> args
-      sources -> args ++ ["-sources", Enum.join(sources, ",")]
-    end
+    args =
+      case Keyword.get(opts, :sources) do
+        nil -> args
+        sources -> args ++ ["-sources", Enum.join(sources, ",")]
+      end
 
-    args = case Keyword.get(opts, :rate_limit) do
-      nil -> args
-      rate -> args ++ ["-rate-limit", to_string(rate)]
-    end
+    args =
+      case Keyword.get(opts, :rate_limit) do
+        nil -> args
+        rate -> args ++ ["-rate-limit", to_string(rate)]
+      end
 
     args
   end
@@ -203,19 +207,20 @@ defmodule PrismaticOsintNetwork.Tools.Subfinder do
 
   defp valid_subdomain?(line) do
     trimmed = String.trim(line)
+
     String.length(trimmed) > 3 and
       String.contains?(trimmed, ".") and
       Regex.match?(~r/^[a-zA-Z0-9][a-zA-Z0-9\-\.]+$/, trimmed)
   end
 
   defp format_list(items) when length(items) <= 50 do
-    items |> Enum.map(&("- `#{&1}`")) |> Enum.join("\n")
+    items |> Enum.map_join("\n", &"- `#{&1}`")
   end
 
   defp format_list(items) do
     shown = Enum.take(items, 50)
     remaining = length(items) - 50
-    formatted = shown |> Enum.map(&("- `#{&1}`")) |> Enum.join("\n")
+    formatted = shown |> Enum.map_join("\n", &"- `#{&1}`")
     formatted <> "\n\n_... and #{remaining} more_"
   end
 end

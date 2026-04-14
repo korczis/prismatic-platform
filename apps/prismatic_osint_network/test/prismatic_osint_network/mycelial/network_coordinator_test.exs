@@ -165,12 +165,16 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
 
   describe "record_scan/2" do
     test "records a scan in history", %{name: name} do
-      GenServer.cast(name, {:record_scan, :nmap, %{
-        target: "192.168.1.0/24",
-        findings_count: 15,
-        duration_ms: 5000,
-        status: :completed
-      }})
+      GenServer.cast(
+        name,
+        {:record_scan, :nmap,
+         %{
+           target: "192.168.1.0/24",
+           findings_count: 15,
+           duration_ms: 5000,
+           status: :completed
+         }}
+      )
 
       # Give cast time to process
       Process.sleep(50)
@@ -257,28 +261,43 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
 
   describe "apply_cross_domain_fix/2" do
     test "applies rate limit adjustment fix", %{name: name} do
-      result = GenServer.call(name, {:apply_cross_domain_fix, :rate_limit_adjustment, %{
-        origin_domain: :czech_legal,
-        strategy: :exponential_backoff,
-        parameters: %{base_delay_ms: 2000}
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:apply_cross_domain_fix, :rate_limit_adjustment,
+           %{
+             origin_domain: :czech_legal,
+             strategy: :exponential_backoff,
+             parameters: %{base_delay_ms: 2000}
+           }}
+        )
 
       assert result == :ok
     end
 
     test "applies stealth mode update fix", %{name: name} do
-      result = GenServer.call(name, {:apply_cross_domain_fix, :stealth_mode_update, %{
-        origin_domain: :visitor,
-        recommended_risk_level: :moderate
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:apply_cross_domain_fix, :stealth_mode_update,
+           %{
+             origin_domain: :visitor,
+             recommended_risk_level: :moderate
+           }}
+        )
 
       assert result == :ok
     end
 
     test "handles unknown fix types gracefully", %{name: name} do
-      result = GenServer.call(name, {:apply_cross_domain_fix, :unknown_fix, %{
-        origin_domain: :network
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:apply_cross_domain_fix, :unknown_fix,
+           %{
+             origin_domain: :network
+           }}
+        )
 
       assert result == :ok
     end

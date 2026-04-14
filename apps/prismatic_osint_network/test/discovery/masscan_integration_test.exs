@@ -19,22 +19,23 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
   @moduletag timeout: 60_000
 
   setup_all do
-    unless Masscan.available?() do
+    if Masscan.available?() do
+      :ok
+    else
       IO.puts("⚠️  Masscan not available - install: brew install masscan")
       {:skip, "Masscan not installed"}
-    else
-      :ok
     end
   end
 
   describe "real masscan execution" do
     test "scans localhost with real masscan tool" do
       # Real scan of localhost common ports
-      {:ok, results} = Masscan.scan("127.0.0.1",
-        ports: [22, 80, 443, 8080],
-        rate: 100,
-        timeout: 10_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.1",
+          ports: [22, 80, 443, 8080],
+          rate: 100,
+          timeout: 10_000
+        )
 
       # Verify results structure
       assert is_list(results)
@@ -42,12 +43,12 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
       # Each result should have proper structure
       Enum.each(results, fn result ->
         assert %{
-          ip: ip,
-          port: port,
-          protocol: protocol,
-          state: state,
-          timestamp: timestamp
-        } = result
+                 ip: ip,
+                 port: port,
+                 protocol: protocol,
+                 state: state,
+                 timestamp: timestamp
+               } = result
 
         assert is_binary(ip)
         assert is_integer(port)
@@ -59,28 +60,31 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
 
     test "real CIDR scanning with multiple targets" do
       # Scan small local network range
-      {:ok, results} = Masscan.scan("127.0.0.1/32",
-        ports: [22],
-        rate: 50,
-        timeout: 15_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.1/32",
+          ports: [22],
+          rate: 50,
+          timeout: 15_000
+        )
 
       assert is_list(results)
     end
 
     test "banner grabbing with real data" do
       # Test banner grabbing on common ports
-      {:ok, results} = Masscan.scan("127.0.0.1",
-        ports: [22, 80],
-        banners: true,
-        rate: 50,
-        timeout: 20_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.1",
+          ports: [22, 80],
+          banners: true,
+          rate: 50,
+          timeout: 20_000
+        )
 
       assert is_list(results)
 
       # Check if any banners were captured
       banner_results = Enum.filter(results, &(&1.banner != nil))
+
       if not Enum.empty?(banner_results) do
         Enum.each(banner_results, fn result ->
           assert is_binary(result.banner)
@@ -91,12 +95,13 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
 
     test "real UDP scanning" do
       # UDP scan on DNS port
-      {:ok, results} = Masscan.scan("127.0.0.1",
-        ports: [53],
-        protocol: :udp,
-        rate: 50,
-        timeout: 15_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.1",
+          ports: [53],
+          protocol: :udp,
+          rate: 50,
+          timeout: 15_000
+        )
 
       assert is_list(results)
     end
@@ -104,18 +109,20 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
     test "performance benchmark - 1000 ports" do
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, results} = Masscan.scan("127.0.0.1",
-        ports: 1..1000,
-        rate: 1000,
-        timeout: 30_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.1",
+          ports: 1..1000,
+          rate: 1000,
+          timeout: 30_000
+        )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
 
       # Benchmark assertions
       assert is_list(results)
-      assert duration < 30_000  # Should complete within 30 seconds
+      # Should complete within 30 seconds
+      assert duration < 30_000
 
       IO.puts("🚀 Masscan 1000 ports scan completed in #{duration}ms")
     end
@@ -127,11 +134,12 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
       for rate <- rates do
         start_time = System.monotonic_time(:millisecond)
 
-        {:ok, results} = Masscan.scan("127.0.0.1",
-          ports: [22, 80, 443],
-          rate: rate,
-          timeout: 20_000
-        )
+        {:ok, results} =
+          Masscan.scan("127.0.0.1",
+            ports: [22, 80, 443],
+            rate: rate,
+            timeout: 20_000
+          )
 
         end_time = System.monotonic_time(:millisecond)
         duration = end_time - start_time
@@ -143,12 +151,13 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
     end
 
     test "exclude targets functionality" do
-      {:ok, results} = Masscan.scan("127.0.0.0/29",
-        ports: [22],
-        exclude: ["127.0.0.1", "127.0.0.2"],
-        rate: 100,
-        timeout: 15_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.0/29",
+          ports: [22],
+          exclude: ["127.0.0.1", "127.0.0.2"],
+          rate: 100,
+          timeout: 15_000
+        )
 
       assert is_list(results)
 
@@ -159,11 +168,12 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
     end
 
     test "async scanning with real data" do
-      {:ok, ref} = Masscan.scan_async("127.0.0.1",
-        ports: [22, 80, 443],
-        rate: 200,
-        timeout: 15_000
-      )
+      {:ok, ref} =
+        Masscan.scan_async("127.0.0.1",
+          ports: [22, 80, 443],
+          rate: 200,
+          timeout: 15_000
+        )
 
       assert is_reference(ref)
 
@@ -175,9 +185,9 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
         {^ref, {:error, reason}} ->
           # Accept error as async can fail
           assert is_atom(reason) or is_binary(reason)
-
-      after 20_000 ->
-        flunk("Async scan timed out")
+      after
+        20_000 ->
+          flunk("Async scan timed out")
       end
     end
   end
@@ -185,25 +195,30 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
   describe "real error scenarios" do
     test "invalid target handling" do
       assert {:error, :invalid_hostname} =
-        Masscan.scan("invalid!@#host", ports: [80])
+               Masscan.scan("invalid!@#host", ports: [80])
     end
 
     test "invalid CIDR handling" do
       assert {:error, :invalid_cidr} =
-        Masscan.scan("192.168.1.0/33", ports: [80])
+               Masscan.scan("192.168.1.0/33", ports: [80])
     end
 
     test "timeout handling with real scan" do
       # Very short timeout should cause timeout
-      result = Masscan.scan("127.0.0.1",
-        ports: 1..1000,
-        timeout: 100  # Very short timeout
-      )
+      result =
+        Masscan.scan("127.0.0.1",
+          ports: 1..1000,
+          # Very short timeout
+          timeout: 100
+        )
 
       case result do
-        {:ok, _} -> :ok  # Might complete very fast
-        {:error, :timeout} -> :ok  # Expected timeout
-        {:error, _} -> :ok  # Other error acceptable
+        # Might complete very fast
+        {:ok, _} -> :ok
+        # Expected timeout
+        {:error, :timeout} -> :ok
+        # Other error acceptable
+        {:error, _} -> :ok
       end
     end
 
@@ -215,11 +230,12 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
 
   describe "output format validation" do
     test "JSON output structure verification" do
-      {:ok, results} = Masscan.scan("127.0.0.1",
-        ports: [22, 80],
-        rate: 100,
-        timeout: 15_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.1",
+          ports: [22, 80],
+          rate: 100,
+          timeout: 15_000
+        )
 
       assert is_list(results)
 
@@ -247,11 +263,12 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
     end
 
     test "IPv4 address validation in results" do
-      {:ok, results} = Masscan.scan("127.0.0.1",
-        ports: [80],
-        rate: 100,
-        timeout: 10_000
-      )
+      {:ok, results} =
+        Masscan.scan("127.0.0.1",
+          ports: [80],
+          rate: 100,
+          timeout: 10_000
+        )
 
       Enum.each(results, fn result ->
         # Verify IP format
@@ -270,11 +287,12 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanIntegrationTest do
     test "scan multiple targets with real execution" do
       targets = ["127.0.0.1", "localhost"]
 
-      {:ok, results} = Masscan.scan_multiple(targets,
-        ports: [80],
-        rate: 100,
-        timeout: 20_000
-      )
+      {:ok, results} =
+        Masscan.scan_multiple(targets,
+          ports: [80],
+          rate: 100,
+          timeout: 20_000
+        )
 
       assert is_map(results)
 

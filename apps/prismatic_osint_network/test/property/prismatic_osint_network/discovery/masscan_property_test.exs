@@ -22,35 +22,37 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanPropertyTest do
 
   @tag :property
   property "scan/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Masscan.scan(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "scan_async/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Masscan.scan_async(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "scan_multiple/2 satisfies properties" do
-    check all targets <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            targets <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Masscan.scan_multiple(targets, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -21,7 +21,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
       {:ok, central} = NetworkGraph.find_central_nodes(graph)
   """
 
-  alias PrismaticOsintNetwork.{DNS, IP, Certificate}
+  alias PrismaticOsintNetwork.{Certificate, DNS, IP}
 
   require Logger
 
@@ -179,8 +179,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
     {nodes, edges}
   end
 
-  defp traverse_graph(node, _depth, _visited, nodes, edges, _include, max_nodes)
-       when length(nodes) >= max_nodes do
+  defp traverse_graph(node, _depth, _visited, nodes, edges, _include, max_nodes) when length(nodes) >= max_nodes do
     {[node | nodes], edges}
   end
 
@@ -439,7 +438,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
       edge_count: length(edges),
       node_types: count_node_types(nodes),
       relationship_types: count_relationship_types(edges),
-      average_degree: if(nodes != [], do: length(edges) * 2 / length(nodes), else: 0.0),
+      average_degree: if(nodes == [], do: 0.0, else: length(edges) * 2 / length(nodes)),
       density: calculate_graph_density(nodes, edges)
     }
   end
@@ -447,15 +446,13 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
   defp count_node_types(nodes) do
     nodes
     |> Enum.group_by(& &1.type)
-    |> Enum.map(fn {type, nodes_of_type} -> {type, length(nodes_of_type)} end)
-    |> Map.new()
+    |> Map.new(fn {type, nodes_of_type} -> {type, length(nodes_of_type)} end)
   end
 
   defp count_relationship_types(edges) do
     edges
     |> Enum.group_by(& &1.relationship)
-    |> Enum.map(fn {rel, edges_of_type} -> {rel, length(edges_of_type)} end)
-    |> Map.new()
+    |> Map.new(fn {rel, edges_of_type} -> {rel, length(edges_of_type)} end)
   end
 
   defp calculate_graph_density(nodes, edges) do

@@ -22,45 +22,46 @@ defmodule PrismaticOsintNetwork.Discovery.MethodologyPropertyTest do
 
   @tag :property
   property "discover/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Methodology.discover(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "passive_dns_enum/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            domain <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Methodology.passive_dns_enum(domain, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "fingerprint_services/2 satisfies properties" do
-    check all hosts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            hosts <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Methodology.fingerprint_services(hosts, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "calculate_attack_surface/1 satisfies properties" do
-    check all discovery_result <- StreamData.term() do
+    check all(discovery_result <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Methodology.calculate_attack_surface(discovery_result)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

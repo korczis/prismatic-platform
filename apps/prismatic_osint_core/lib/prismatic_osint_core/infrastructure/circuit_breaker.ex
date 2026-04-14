@@ -652,7 +652,15 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
           :ok
       end
     rescue
-      error ->
+      error in [
+        ArgumentError,
+        RuntimeError,
+        UndefinedFunctionError,
+        FunctionClauseError,
+        MatchError,
+        KeyError,
+        ErlangError
+      ] ->
         Logger.debug(
           "[CircuitBreaker:#{state.service_name}] Redis persist error: #{inspect(error)}"
         )
@@ -691,7 +699,15 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
           state
       end
     rescue
-      _error ->
+      _error in [
+        ArgumentError,
+        RuntimeError,
+        UndefinedFunctionError,
+        FunctionClauseError,
+        MatchError,
+        KeyError,
+        ErlangError
+      ] ->
         state
     end
   end
@@ -752,7 +768,8 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
           adapter = PrismaticStorageRedis.new()
           {:ok, adapter}
         rescue
-          _ -> {:error, :unavailable}
+          _ in [ArgumentError, RuntimeError, UndefinedFunctionError, ErlangError] ->
+            {:error, :unavailable}
         end
 
       adapter ->

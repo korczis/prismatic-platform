@@ -20,20 +20,21 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
   @moduletag timeout: 120_000
 
   setup_all do
-    unless Nmap.available?() do
+    if Nmap.available?() do
+      :ok
+    else
       IO.puts("⚠️  Nmap not available - install: brew install nmap")
       {:skip, "Nmap not installed"}
-    else
-      :ok
     end
   end
 
   describe "real nmap execution" do
     test "basic TCP scan with real nmap" do
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: [22, 80, 443],
-        timeout: 30_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80, 443],
+          timeout: 30_000
+        )
 
       assert is_list(results)
       assert length(results) >= 1
@@ -41,12 +42,12 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
       # Check host structure
       Enum.each(results, fn host ->
         assert %{
-          ip: ip,
-          hostname: hostname,
-          state: state,
-          ports: ports,
-          scan_time: scan_time
-        } = host
+                 ip: ip,
+                 hostname: hostname,
+                 state: state,
+                 ports: ports,
+                 scan_time: scan_time
+               } = host
 
         assert is_binary(ip)
         assert is_nil(hostname) or is_binary(hostname)
@@ -57,20 +58,22 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
     end
 
     test "service detection with real data" do
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: [22, 80],
-        service_detection: true,
-        timeout: 60_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80],
+          service_detection: true,
+          timeout: 60_000
+        )
 
       assert is_list(results)
 
       # Find hosts with detected services
-      service_hosts = Enum.filter(results, fn host ->
-        Enum.any?(host.ports, fn port ->
-          port.service != nil and port.service != ""
+      service_hosts =
+        Enum.filter(results, fn host ->
+          Enum.any?(host.ports, fn port ->
+            port.service != nil and port.service != ""
+          end)
         end)
-      end)
 
       if not Enum.empty?(service_hosts) do
         Enum.each(service_hosts, fn host ->
@@ -78,13 +81,13 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
 
           Enum.each(service_ports, fn port ->
             assert %{
-              port: port_num,
-              protocol: protocol,
-              state: state,
-              service: service,
-              product: product,
-              version: version
-            } = port
+                     port: port_num,
+                     protocol: protocol,
+                     state: state,
+                     service: service,
+                     product: product,
+                     version: version
+                   } = port
 
             assert is_integer(port_num)
             assert protocol in [:tcp, :udp]
@@ -101,11 +104,12 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
 
     test "OS detection with real fingerprinting" do
       # OS detection requires root privileges, so we expect it might fail
-      result = Nmap.scan("127.0.0.1",
-        ports: [22, 80],
-        os_detection: true,
-        timeout: 60_000
-      )
+      result =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80],
+          os_detection: true,
+          timeout: 60_000
+        )
 
       case result do
         {:ok, results} ->
@@ -113,14 +117,15 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
 
           # Check if OS info was detected
           os_hosts = Enum.filter(results, &(&1.os != nil))
+
           if not Enum.empty?(os_hosts) do
             Enum.each(os_hosts, fn host ->
               assert %{
-                name: name,
-                accuracy: accuracy,
-                family: family,
-                cpe: cpe
-              } = host.os
+                       name: name,
+                       accuracy: accuracy,
+                       family: family,
+                       cpe: cpe
+                     } = host.os
 
               assert is_binary(name)
               assert is_integer(accuracy)
@@ -139,31 +144,33 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
     end
 
     test "NSE script execution with real scripts" do
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: [22, 80],
-        scripts: ["banner", "http-headers"],
-        timeout: 60_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80],
+          scripts: ["banner", "http-headers"],
+          timeout: 60_000
+        )
 
       assert is_list(results)
 
       # Check for script results
-      script_hosts = Enum.filter(results, fn host ->
-        not Enum.empty?(host.scripts) or
-        Enum.any?(host.ports, fn port ->
-          not Enum.empty?(port.scripts)
+      script_hosts =
+        Enum.filter(results, fn host ->
+          not Enum.empty?(host.scripts) or
+            Enum.any?(host.ports, fn port ->
+              not Enum.empty?(port.scripts)
+            end)
         end)
-      end)
 
       if not Enum.empty?(script_hosts) do
         Enum.each(script_hosts, fn host ->
           # Check host-level scripts
           Enum.each(host.scripts, fn script ->
             assert %{
-              id: id,
-              output: output,
-              elements: elements
-            } = script
+                     id: id,
+                     output: output,
+                     elements: elements
+                   } = script
 
             assert is_binary(id)
             assert is_nil(output) or is_binary(output)
@@ -184,22 +191,24 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
     end
 
     test "aggressive scan mode" do
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: [22, 80],
-        aggressive: true,
-        timeout: 90_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80],
+          aggressive: true,
+          timeout: 90_000
+        )
 
       assert is_list(results)
     end
 
     test "stealth SYN scan" do
       # SYN scan might require root privileges
-      result = Nmap.scan("127.0.0.1",
-        ports: [22, 80],
-        scan_type: :syn,
-        timeout: 30_000
-      )
+      result =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80],
+          scan_type: :syn,
+          timeout: 30_000
+        )
 
       case result do
         {:ok, results} ->
@@ -214,11 +223,13 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
     end
 
     test "UDP port scanning" do
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: [53, 123],  # DNS and NTP ports
-        scan_type: :udp,
-        timeout: 60_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          # DNS and NTP ports
+          ports: [53, 123],
+          scan_type: :udp,
+          timeout: 60_000
+        )
 
       assert is_list(results)
     end
@@ -227,11 +238,12 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
       timing_templates = [:paranoid, :sneaky, :polite, :normal, :aggressive]
 
       for timing <- timing_templates do
-        {:ok, results} = Nmap.scan("127.0.0.1",
-          ports: [80],
-          timing: timing,
-          timeout: 30_000
-        )
+        {:ok, results} =
+          Nmap.scan("127.0.0.1",
+            ports: [80],
+            timing: timing,
+            timeout: 30_000
+          )
 
         assert is_list(results)
         IO.puts("⏱️  Timing #{timing}: OK")
@@ -257,7 +269,8 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
 
       case result do
         {:ok, results} -> assert is_list(results)
-        {:error, _} -> :ok  # Might fail without privileges
+        # Might fail without privileges
+        {:error, _} -> :ok
       end
     end
 
@@ -272,11 +285,12 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
     test "scan speed benchmark - 100 ports" do
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: 1..100,
-        timing: :aggressive,
-        timeout: 60_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          ports: 1..100,
+          timing: :aggressive,
+          timeout: 60_000
+        )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -290,11 +304,12 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
     test "service detection performance" do
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: [22, 80, 443],
-        service_detection: true,
-        timeout: 60_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80, 443],
+          service_detection: true,
+          timeout: 60_000
+        )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -309,10 +324,11 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
     test "scan_multiple with real targets" do
       targets = ["127.0.0.1", "localhost"]
 
-      {:ok, results} = Nmap.scan_multiple(targets,
-        ports: [80],
-        timeout: 60_000
-      )
+      {:ok, results} =
+        Nmap.scan_multiple(targets,
+          ports: [80],
+          timeout: 60_000
+        )
 
       assert is_map(results)
 
@@ -335,29 +351,35 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
   describe "error handling" do
     test "invalid hostname handling" do
       assert {:error, :invalid_hostname} =
-        Nmap.scan("invalid!@#host", ports: [80])
+               Nmap.scan("invalid!@#host", ports: [80])
     end
 
     test "timeout handling" do
-      result = Nmap.scan("127.0.0.1",
-        ports: 1..1000,
-        timeout: 100  # Very short timeout
-      )
+      result =
+        Nmap.scan("127.0.0.1",
+          ports: 1..1000,
+          # Very short timeout
+          timeout: 100
+        )
 
       case result do
-        {:ok, _} -> :ok  # Might complete fast
-        {:error, :timeout} -> :ok  # Expected
-        {:error, _} -> :ok  # Other error OK
+        # Might complete fast
+        {:ok, _} -> :ok
+        # Expected
+        {:error, :timeout} -> :ok
+        # Other error OK
+        {:error, _} -> :ok
       end
     end
   end
 
   describe "XML parsing verification" do
     test "XML output structure validation" do
-      {:ok, results} = Nmap.scan("127.0.0.1",
-        ports: [22, 80],
-        timeout: 30_000
-      )
+      {:ok, results} =
+        Nmap.scan("127.0.0.1",
+          ports: [22, 80],
+          timeout: 30_000
+        )
 
       assert is_list(results)
 

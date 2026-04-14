@@ -1148,7 +1148,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinator do
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         })
       rescue
-        _ -> :ok
+        _ in [ArgumentError, RuntimeError] -> :ok
       end
     end
   end

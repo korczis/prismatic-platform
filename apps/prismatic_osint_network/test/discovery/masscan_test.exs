@@ -193,7 +193,7 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanTest do
     end
 
     test "returns empty list for no results" do
-      result = Masscan.scan("127.0.0.1", ports: [65534], timeout: 5000)
+      result = Masscan.scan("127.0.0.1", ports: [65_534], timeout: 5000)
 
       case result do
         {:ok, results} -> assert is_list(results)
@@ -237,7 +237,7 @@ defmodule PrismaticOsintNetwork.Discovery.MasscanTest do
 
   describe "error handling" do
     test "returns error for masscan not installed" do
-      unless Masscan.available?() do
+      if !Masscan.available?() do
         assert {:error, :masscan_not_installed} = Masscan.scan("example.com")
       end
     end

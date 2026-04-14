@@ -42,10 +42,10 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
   ```
   """
 
-  require Logger
-
   alias PrismaticOsintNetwork.Discovery.Masscan
   alias PrismaticOsintNetwork.Discovery.Nmap
+
+  require Logger
 
   @type unified_result :: %{
           target: String.t(),
@@ -230,9 +230,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
   """
   @spec fast_discovery(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def fast_discovery(target, opts \\ []) do
-    unless Masscan.available?() do
-      {:error, :masscan_not_available}
-    else
+    if Masscan.available?() do
       ports = Keyword.get(opts, :ports, common_ports())
       rate = Keyword.get(opts, :rate, 1000)
       banners = Keyword.get(opts, :banners, true)
@@ -242,6 +240,8 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
         rate: rate,
         banners: banners
       )
+    else
+      {:error, :masscan_not_available}
     end
   end
 
@@ -272,9 +272,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
   """
   @spec deep_analysis(String.t(), keyword()) :: {:ok, [Nmap.host_result()]} | {:error, term()}
   def deep_analysis(target, opts \\ []) do
-    unless Nmap.available?() do
-      {:error, :nmap_not_available}
-    else
+    if Nmap.available?() do
       timing = Keyword.get(opts, :timing, :normal)
       service_detection = Keyword.get(opts, :service_detection, true)
       os_detection = Keyword.get(opts, :os_detection, true)
@@ -292,6 +290,8 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
         |> Keyword.put(:scripts, scripts)
 
       Nmap.scan(target, nmap_opts)
+    else
+      {:error, :nmap_not_available}
     end
   end
 
@@ -423,8 +423,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
 
   defp group_nmap_by_ip(results) when is_list(results) do
     results
-    |> Enum.map(fn host -> {host.ip, host} end)
-    |> Map.new()
+    |> Map.new(fn host -> {host.ip, host} end)
   end
 
   defp group_nmap_by_ip(_), do: %{}
@@ -461,13 +460,11 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
   defp merge_ports(masscan_ports, nmap_ports) do
     masscan_map =
       masscan_ports
-      |> Enum.map(fn p -> {p.port, p} end)
-      |> Map.new()
+      |> Map.new(fn p -> {p.port, p} end)
 
     nmap_map =
       nmap_ports
-      |> Enum.map(fn p -> {p.port, p} end)
-      |> Map.new()
+      |> Map.new(fn p -> {p.port, p} end)
 
     all_ports = Map.keys(masscan_map) ++ Map.keys(nmap_map)
     all_ports = Enum.uniq(all_ports)
@@ -552,7 +549,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
   end
 
   defp high_risk_port?(port) do
-    Map.get(port, :port) in [21, 23, 3389, 5900, 6379, 27017, 445]
+    Map.get(port, :port) in [21, 23, 3389, 5900, 6379, 27_017, 445]
   end
 
   defp vuln_severity_score(%{severity: :critical}), do: 0.4
@@ -624,7 +621,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
       6379,
       8080,
       8443,
-      27017
+      27_017
     ]
   end
 

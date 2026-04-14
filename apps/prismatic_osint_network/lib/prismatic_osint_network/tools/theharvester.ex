@@ -70,12 +70,42 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvester do
 
   @default_sources [:google, :bing, :crtsh, :dnsdumpster]
   @all_sources [
-    :anubis, :baidu, :bing, :bingapi, :bufferoverun, :censys, :certspotter,
-    :crtsh, :dnsdumpster, :duckduckgo, :fullhunt, :github_code, :google,
-    :hackertarget, :hunter, :intelx, :linkedin, :linkedin_links, :netlas,
-    :omnisint, :otx, :pentesttools, :projectdiscovery, :qwant, :rapiddns,
-    :rocketreach, :securitytrails, :shodan, :sitedossier, :sublist3r,
-    :threatcrowd, :threatminer, :urlscan, :virustotal, :yahoo, :zoomeye
+    :anubis,
+    :baidu,
+    :bing,
+    :bingapi,
+    :bufferoverun,
+    :censys,
+    :certspotter,
+    :crtsh,
+    :dnsdumpster,
+    :duckduckgo,
+    :fullhunt,
+    :github_code,
+    :google,
+    :hackertarget,
+    :hunter,
+    :intelx,
+    :linkedin,
+    :linkedin_links,
+    :netlas,
+    :omnisint,
+    :otx,
+    :pentesttools,
+    :projectdiscovery,
+    :qwant,
+    :rapiddns,
+    :rocketreach,
+    :securitytrails,
+    :shodan,
+    :sitedossier,
+    :sublist3r,
+    :threatcrowd,
+    :threatminer,
+    :urlscan,
+    :virustotal,
+    :yahoo,
+    :zoomeye
   ]
 
   @type source :: atom()
@@ -337,15 +367,19 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvester do
   end
 
   defp build_args(domain, sources, opts) do
-    source_str = sources |> Enum.map(&to_string/1) |> Enum.join(",")
+    source_str = sources |> Enum.map_join(",", &to_string/1)
     limit = Keyword.get(opts, :limit, 500)
     start = Keyword.get(opts, :start, 0)
 
     args = [
-      "-d", domain,
-      "-b", source_str,
-      "-l", to_string(limit),
-      "-S", to_string(start)
+      "-d",
+      domain,
+      "-b",
+      source_str,
+      "-l",
+      to_string(limit),
+      "-S",
+      to_string(start)
     ]
 
     args = if Keyword.get(opts, :dns_lookup, false), do: args ++ ["-n"], else: args
@@ -474,8 +508,7 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvester do
 
   defp format_list(items, _default) when length(items) <= 20 do
     items
-    |> Enum.map(&("- `#{&1}`"))
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", &"- `#{&1}`")
   end
 
   defp format_list(items, _default) do
@@ -484,8 +517,7 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvester do
 
     formatted =
       shown
-      |> Enum.map(&("- `#{&1}`"))
-      |> Enum.join("\n")
+      |> Enum.map_join("\n", &"- `#{&1}`")
 
     formatted <> "\n\n_... and #{remaining} more_"
   end
@@ -497,8 +529,7 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvester do
   defp format_source_stats(stats) do
     stats
     |> Enum.sort_by(fn {_, count} -> -count end)
-    |> Enum.map(fn {source, count} -> "- **#{source}**: #{count} results" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {source, count} -> "- **#{source}**: #{count} results" end)
   end
 
   defp generate_intelligence_summary(results) do

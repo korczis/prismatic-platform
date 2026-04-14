@@ -124,6 +124,7 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
       /secret (Status: 403) [Size: 456]
       /backup (Status: 301) [Size: 178]
       """
+
       {:ok, result} = Gobuster.parse_output(output)
       assert result.count == 4
     end
@@ -134,6 +135,7 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
       /css
       /js
       """
+
       {:ok, result} = Gobuster.parse_output(output)
       assert result.count == 3
       paths = Enum.map(result.entries, & &1.path)
@@ -168,6 +170,7 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
       Found: api.example.com [IP: 1.2.3.5]
       Found: mail.example.com [IP: 1.2.3.6]
       """
+
       {:ok, result} = Gobuster.parse_output(output)
       assert is_map(result)
     end
@@ -180,6 +183,7 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
       /page2 (Status: 200) [Size: 200]
       /page3 (Status: 404) [Size: 50]
       """
+
       {:ok, result} = Gobuster.parse_output(output)
       success = Enum.filter(result.entries, &(&1.status == 200))
       assert length(success) == 2
@@ -191,6 +195,7 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
       /moved (Status: 302) [Size: 178]
       /temp (Status: 307) [Size: 178]
       """
+
       {:ok, result} = Gobuster.parse_output(output)
       redirects = Enum.filter(result.entries, &(&1.status in [301, 302, 307]))
       assert length(redirects) == 3
@@ -201,6 +206,7 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
       /admin (Status: 403) [Size: 456]
       /secret (Status: 403) [Size: 456]
       """
+
       {:ok, result} = Gobuster.parse_output(output)
       forbidden = Enum.filter(result.entries, &(&1.status == 403))
       assert length(forbidden) == 2
@@ -362,6 +368,7 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
       /b (Status: 200) [Size: 200]
       /c (Status: 200) [Size: 300]
       """
+
       {:ok, result} = Gobuster.parse_output(output)
       assert result.count == length(result.entries)
     end
@@ -374,20 +381,23 @@ defmodule PrismaticOsintNetwork.Tools.GobusterTest do
   defp build_dir_args(url, wordlist, opts) do
     args = ["dir", "-u", url, "-w", wordlist, "-q", "--no-progress"]
 
-    args = case Keyword.get(opts, :extensions) do
-      nil -> args
-      exts -> args ++ ["-x", Enum.join(exts, ",")]
-    end
+    args =
+      case Keyword.get(opts, :extensions) do
+        nil -> args
+        exts -> args ++ ["-x", Enum.join(exts, ",")]
+      end
 
-    args = case Keyword.get(opts, :threads) do
-      nil -> args
-      t -> args ++ ["-t", to_string(t)]
-    end
+    args =
+      case Keyword.get(opts, :threads) do
+        nil -> args
+        t -> args ++ ["-t", to_string(t)]
+      end
 
-    args = case Keyword.get(opts, :status_codes) do
-      nil -> args
-      codes -> args ++ ["-s", Enum.map_join(codes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :status_codes) do
+        nil -> args
+        codes -> args ++ ["-s", Enum.map_join(codes, ",", &to_string/1)]
+      end
 
     args
   end

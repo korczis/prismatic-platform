@@ -22,45 +22,46 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapperPropertyTest do
 
   @tag :property
   property "map_perimeter/2 satisfies properties" do
-    check all organization <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            organization <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.PerimeterMapper.map_perimeter(organization, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_current_map/1 satisfies properties" do
-    check all organization <- StreamData.term() do
+    check all(organization <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.PerimeterMapper.get_current_map(organization)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "compare_maps/2 satisfies properties" do
-    check all old_map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()),
-            new_map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
+    check all(
+            old_map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()),
+            new_map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.PerimeterMapper.compare_maps(old_map, new_map)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "export_map/2 satisfies properties" do
-    check all perimeter_map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()),
-            format <- StreamData.term() do
+    check all(
+            perimeter_map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()),
+            format <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.PerimeterMapper.export_map(perimeter_map, format)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

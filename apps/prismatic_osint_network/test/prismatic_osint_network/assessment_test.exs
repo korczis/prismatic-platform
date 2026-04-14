@@ -161,7 +161,7 @@ defmodule PrismaticOsintNetwork.AssessmentTest do
       recommendations = Assessment.generate_recommendations(domain_analysis, ip_analyses)
 
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      refute Enum.empty?(recommendations)
 
       # Should include DNSSEC recommendation
       assert Enum.any?(recommendations, &String.contains?(&1, "DNSSEC"))
@@ -222,7 +222,7 @@ defmodule PrismaticOsintNetwork.AssessmentTest do
       recommendations = Assessment.generate_ip_recommendations(ip_analysis)
 
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      refute Enum.empty?(recommendations)
 
       # Should include blacklist warning
       assert Enum.any?(recommendations, &String.contains?(&1, "blacklisted"))
@@ -251,7 +251,7 @@ defmodule PrismaticOsintNetwork.AssessmentTest do
       factors = Assessment.extract_ip_risk_factors(ip_analysis)
 
       assert is_list(factors)
-      assert length(factors) > 0
+      refute Enum.empty?(factors)
 
       Enum.each(factors, fn factor ->
         assert Map.has_key?(factor, :category)

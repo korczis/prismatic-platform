@@ -763,7 +763,15 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
               try do
                 module.apply_cross_domain_fix(fix_type, fix_data)
               rescue
-                e ->
+                e in [
+                  UndefinedFunctionError,
+                  FunctionClauseError,
+                  ArgumentError,
+                  RuntimeError,
+                  MatchError,
+                  KeyError,
+                  ErlangError
+                ] ->
                   Logger.warning(
                     "[Mycelial.Hub] Fix application failed for #{domain_id}: #{inspect(e)}"
                   )
@@ -937,7 +945,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
     try do
       fun.()
     rescue
-      _ -> :ok
+      _ in [ArgumentError, RuntimeError] -> :ok
     end
   end
 end

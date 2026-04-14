@@ -341,7 +341,7 @@ defmodule PrismaticOsintNetwork.Tools.ScannerTest do
       {:ok, result} = Scanner.scan("example.com", timeout: 30_000)
 
       # Should have at least http_probe results
-      assert Map.has_key?(result.results, :http_probe) or length(result.errors) > 0
+      assert Map.has_key?(result.results, :http_probe) or not Enum.empty?(result.errors)
     end
   end
 

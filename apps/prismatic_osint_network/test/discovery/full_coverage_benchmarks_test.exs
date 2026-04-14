@@ -17,14 +17,16 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
+  alias PrismaticOsintNetwork.Discovery.{HardcoreScanner, Masscan, Nmap}
 
   @moduletag :full_coverage
   @moduletag :benchmarks
-  @moduletag timeout: 600_000  # 10 minutes for full suite
+  # 10 minutes for full suite
+  @moduletag timeout: 600_000
 
   # Test targets - using known responsive hosts
-  @test_target "1.1.1.1"  # Cloudflare DNS - always up
+  # Cloudflare DNS - always up
+  @test_target "1.1.1.1"
   @test_domain "cloudflare.com"
   @web_ports [80, 443]
 
@@ -121,6 +123,7 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
           {:ok, results} -> assert is_list(results)
           {:error, _} -> assert true
         end
+
         IO.puts("   ✅ Masscan.scan/2 port range tested")
       else
         IO.puts("   ⏭️  Masscan.scan/2 port range skipped")
@@ -136,6 +139,7 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
           {:ok, results} -> assert is_list(results)
           {:error, _} -> assert true
         end
+
         IO.puts("   ✅ Masscan.scan/2 with banners tested")
       else
         IO.puts("   ⏭️  Masscan.scan/2 banners skipped")
@@ -151,6 +155,7 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
           {:ok, results} -> assert is_list(results)
           {:error, _} -> assert true
         end
+
         IO.puts("   ✅ Masscan.scan/2 rate limiting tested")
       else
         IO.puts("   ⏭️  Masscan.scan/2 rate limiting skipped")
@@ -274,11 +279,12 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "scan/2 with service detection", context do
       if context[:tools].nmap do
-        result = Nmap.scan(@test_target,
-          ports: [80],
-          service_detection: true,
-          timeout: 60_000
-        )
+        result =
+          Nmap.scan(@test_target,
+            ports: [80],
+            service_detection: true,
+            timeout: 60_000
+          )
 
         case result do
           {:ok, results} ->
@@ -297,11 +303,12 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "scan/2 with scripts", context do
       if context[:tools].nmap do
-        result = Nmap.scan(@test_domain,
-          ports: [443],
-          scripts: ["ssl-cert"],
-          timeout: 60_000
-        )
+        result =
+          Nmap.scan(@test_domain,
+            ports: [443],
+            scripts: ["ssl-cert"],
+            timeout: 60_000
+          )
 
         case result do
           {:ok, results} ->
@@ -446,10 +453,11 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "comprehensive_scan/2", context do
       if context[:tools].nmap or context[:tools].masscan do
-        result = HardcoreScanner.comprehensive_scan(@test_target,
-          ports: @web_ports,
-          timeout: 90_000
-        )
+        result =
+          HardcoreScanner.comprehensive_scan(@test_target,
+            ports: @web_ports,
+            timeout: 90_000
+          )
 
         case result do
           {:ok, scan_result} ->
@@ -472,10 +480,11 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "fast_discovery/2", context do
       if context[:tools].masscan do
-        result = HardcoreScanner.fast_discovery(@test_target,
-          ports: @web_ports,
-          timeout: 60_000
-        )
+        result =
+          HardcoreScanner.fast_discovery(@test_target,
+            ports: @web_ports,
+            timeout: 60_000
+          )
 
         case result do
           {:ok, results} ->
@@ -495,10 +504,11 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "deep_analysis/2", context do
       if context[:tools].nmap do
-        result = HardcoreScanner.deep_analysis(@test_target,
-          ports: @web_ports,
-          timeout: 90_000
-        )
+        result =
+          HardcoreScanner.deep_analysis(@test_target,
+            ports: @web_ports,
+            timeout: 90_000
+          )
 
         case result do
           {:ok, results} ->
@@ -518,12 +528,14 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "full_assessment/2", context do
       if context[:tools].nmap or context[:tools].masscan do
-        result = HardcoreScanner.full_assessment(@test_target,
-          include_web: false,  # Faster test
-          include_ssl: true,
-          include_vulns: false,
-          timeout: 120_000
-        )
+        result =
+          HardcoreScanner.full_assessment(@test_target,
+            # Faster test
+            include_web: false,
+            include_ssl: true,
+            include_vulns: false,
+            timeout: 120_000
+          )
 
         case result do
           {:ok, scan_result} ->
@@ -543,11 +555,13 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "vulnerability_scan/3", context do
       if context[:tools].nmap do
-        result = HardcoreScanner.vulnerability_scan(@test_domain,
-          [:ssl],
-          ports: [443],
-          timeout: 90_000
-        )
+        result =
+          HardcoreScanner.vulnerability_scan(
+            @test_domain,
+            [:ssl],
+            ports: [443],
+            timeout: 90_000
+          )
 
         case result do
           {:ok, results} ->
@@ -584,9 +598,9 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
 
     test "very large port range" do
       # Test full port range specification
-      port_range = 1..65535
+      port_range = 1..65_535
       assert port_range.first == 1
-      assert port_range.last == 65535
+      assert port_range.last == 65_535
       IO.puts("   ✅ Edge case: full port range (1-65535) validated")
     end
 
@@ -604,15 +618,18 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
         {:error, _} -> IO.puts("   ✅ Edge case: non-existent domain → error")
         {:ok, _} -> IO.puts("   ✅ Edge case: non-existent domain handled")
       end
+
       assert true
     end
 
     test "localhost target" do
       result = Nmap.scan("127.0.0.1", ports: [22], timeout: 30_000)
+
       case result do
         {:ok, _} -> IO.puts("   ✅ Edge case: localhost scan → success")
         {:error, _} -> IO.puts("   ✅ Edge case: localhost scan → handled")
       end
+
       assert true
     end
 
@@ -620,6 +637,7 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
       if context[:tools].nmap do
         # Google's IPv6 DNS
         result = Nmap.scan("2001:4860:4860::8888", ports: [53], timeout: 30_000)
+
         case result do
           {:ok, _} -> IO.puts("   ✅ Edge case: IPv6 target → success")
           {:error, _} -> IO.puts("   ✅ Edge case: IPv6 target → handled")
@@ -627,6 +645,7 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
       else
         IO.puts("   ⏭️  IPv6 test skipped")
       end
+
       assert true
     end
 
@@ -685,12 +704,12 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
     end
 
     test "port range validation" do
-      valid_ports = [1, 80, 443, 8080, 65535]
-      invalid_ports = [0, -1, 65536, 100_000]
+      valid_ports = [1, 80, 443, 8080, 65_535]
+      invalid_ports = [0, -1, 65_536, 100_000]
 
       IO.puts("   ✅ Port validation: #{length(valid_ports)} valid, #{length(invalid_ports)} invalid")
-      assert Enum.all?(valid_ports, &(&1 >= 1 and &1 <= 65535))
-      assert Enum.all?(invalid_ports, &(&1 < 1 or &1 > 65535))
+      assert Enum.all?(valid_ports, &(&1 >= 1 and &1 <= 65_535))
+      assert Enum.all?(invalid_ports, &(&1 < 1 or &1 > 65_535))
     end
   end
 
@@ -718,9 +737,11 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
       # Run quick benchmark
       results =
         Enum.map(benchmarks, fn {name, func} ->
-          {time, _result} = :timer.tc(fn ->
-            for _ <- 1..100, do: func.()
-          end)
+          {time, _result} =
+            :timer.tc(fn ->
+              for _ <- 1..100, do: func.()
+            end)
+
           avg_us = time / 100
           {name, avg_us}
         end)
@@ -738,16 +759,20 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
         IO.puts("\n🔬 Benchmarking version checks...")
 
         if context[:tools].masscan do
-          {time, _} = :timer.tc(fn ->
-            for _ <- 1..10, do: Masscan.version()
-          end)
+          {time, _} =
+            :timer.tc(fn ->
+              for _ <- 1..10, do: Masscan.version()
+            end)
+
           IO.puts("   Masscan.version: #{Float.round(time / 10 / 1000, 2)} ms avg")
         end
 
         if context[:tools].nmap do
-          {time, _} = :timer.tc(fn ->
-            for _ <- 1..10, do: Nmap.version()
-          end)
+          {time, _} =
+            :timer.tc(fn ->
+              for _ <- 1..10, do: Nmap.version()
+            end)
+
           IO.puts("   Nmap.version: #{Float.round(time / 10 / 1000, 2)} ms avg")
         end
 
@@ -755,6 +780,7 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
       else
         IO.puts("   ⏭️  Version benchmarks skipped (no tools)")
       end
+
       assert true
     end
 
@@ -762,20 +788,24 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
       IO.puts("\n🔬 Benchmarking argument building...")
 
       # Test port arg building performance
-      {time, _} = :timer.tc(fn ->
-        for _ <- 1..1000 do
-          ports = [80, 443, 8080, 8443]
-          ports |> Enum.map(&to_string/1) |> Enum.join(",")
-        end
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          for _ <- 1..1000 do
+            ports = [80, 443, 8080, 8443]
+            ports |> Enum.map_join(",", &to_string/1)
+          end
+        end)
+
       IO.puts("   Port list building (1000x): #{Float.round(time / 1000, 2)} ms total")
 
-      {time, _} = :timer.tc(fn ->
-        for _ <- 1..1000 do
-          range = 1..1000
-          "#{range.first}-#{range.last}"
-        end
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          for _ <- 1..1000 do
+            range = 1..1000
+            "#{range.first}-#{range.last}"
+          end
+        end)
+
       IO.puts("   Port range building (1000x): #{Float.round(time / 1000, 2)} ms total")
 
       IO.puts("   ✅ Argument building benchmarks complete")
@@ -787,21 +817,26 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
         IO.puts("\n🔬 Benchmarking REAL scan performance...")
 
         # Single port scan
-        {time1, _} = :timer.tc(fn ->
-          Nmap.scan(@test_target, ports: [80], timing: :aggressive, timeout: 30_000)
-        end)
+        {time1, _} =
+          :timer.tc(fn ->
+            Nmap.scan(@test_target, ports: [80], timing: :aggressive, timeout: 30_000)
+          end)
+
         IO.puts("   Single port scan: #{Float.round(time1 / 1_000_000, 2)} seconds")
 
         # Multiple port scan
-        {time2, _} = :timer.tc(fn ->
-          Nmap.scan(@test_target, ports: [80, 443], timing: :aggressive, timeout: 30_000)
-        end)
+        {time2, _} =
+          :timer.tc(fn ->
+            Nmap.scan(@test_target, ports: [80, 443], timing: :aggressive, timeout: 30_000)
+          end)
+
         IO.puts("   Two port scan: #{Float.round(time2 / 1_000_000, 2)} seconds")
 
         IO.puts("   ✅ Real scan benchmarks complete")
       else
         IO.puts("   ⏭️  Real scan benchmarks skipped (nmap not installed)")
       end
+
       assert true
     end
   end
@@ -824,10 +859,13 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
         "scan_async/2",
         "scan_multiple/2"
       ]
+
       IO.puts("\n🔧 MASSCAN MODULE:")
+
       for func <- masscan_functions do
         IO.puts("   ✅ #{func}")
       end
+
       IO.puts("   Coverage: #{length(masscan_functions)}/#{length(masscan_functions)} (100%)")
 
       # Nmap coverage
@@ -842,10 +880,13 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
         "stealth_scan/2",
         "scan_multiple/2"
       ]
+
       IO.puts("\n🔧 NMAP MODULE:")
+
       for func <- nmap_functions do
         IO.puts("   ✅ #{func}")
       end
+
       IO.puts("   Coverage: #{length(nmap_functions)}/#{length(nmap_functions)} (100%)")
 
       # HardcoreScanner coverage
@@ -857,10 +898,13 @@ defmodule PrismaticOsintNetwork.Discovery.FullCoverageBenchmarksTest do
         "full_assessment/2",
         "vulnerability_scan/3"
       ]
+
       IO.puts("\n🔧 HARDCORE SCANNER MODULE:")
+
       for func <- hardcore_functions do
         IO.puts("   ✅ #{func}")
       end
+
       IO.puts("   Coverage: #{length(hardcore_functions)}/#{length(hardcore_functions)} (100%)")
 
       # Total

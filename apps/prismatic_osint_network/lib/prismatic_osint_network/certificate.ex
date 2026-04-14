@@ -132,7 +132,8 @@ defmodule PrismaticOsintNetwork.Certificate do
       iex> Certificate.check_expiry("example.com", warn_days: 30)
       {:ok, :valid}  # or {:warning, days_left} or {:expired, days_ago}
   """
-  @spec check_expiry(String.t(), keyword()) :: {:ok, atom()} | {:warning, integer()} | {:expired, integer()} | {:error, term()}
+  @spec check_expiry(String.t(), keyword()) ::
+          {:ok, atom()} | {:warning, integer()} | {:expired, integer()} | {:error, term()}
   def check_expiry(domain, opts \\ []) when is_binary(domain) do
     warn_days = Keyword.get(opts, :warn_days, 30)
 
@@ -191,41 +192,39 @@ defmodule PrismaticOsintNetwork.Certificate do
         {:error, reason}
     end
   rescue
-    e -> {:error, {:exception, e}}
+    e in [ErlangError, ArgumentError, MatchError, FunctionClauseError] -> {:error, {:exception, e}}
   end
 
   defp parse_certificate(cert_der, domain) do
-    try do
-      cert = :public_key.pkix_decode_cert(cert_der, :otp)
-      tbs_cert = elem(cert, 4)
+    cert = :public_key.pkix_decode_cert(cert_der, :otp)
+    tbs_cert = elem(cert, 4)
 
-      subject = extract_subject(tbs_cert)
-      issuer = extract_issuer(tbs_cert)
-      {valid_from, valid_to} = extract_validity(tbs_cert)
-      serial_number = extract_serial_number(tbs_cert)
-      san = extract_san_from_cert(tbs_cert, domain)
+    subject = extract_subject(tbs_cert)
+    issuer = extract_issuer(tbs_cert)
+    {valid_from, valid_to} = extract_validity(tbs_cert)
+    serial_number = extract_serial_number(tbs_cert)
+    san = extract_san_from_cert(tbs_cert, domain)
 
-      now = DateTime.utc_now()
-      days_until_expiry = DateTime.diff(valid_to, now, :day)
-      is_expired = DateTime.compare(valid_to, now) == :lt
+    now = DateTime.utc_now()
+    days_until_expiry = DateTime.diff(valid_to, now, :day)
+    is_expired = DateTime.before?(valid_to, now)
 
-      cert_info = %{
-        subject: subject,
-        issuer: issuer,
-        san: san,
-        valid_from: valid_from,
-        valid_to: valid_to,
-        serial_number: serial_number,
-        fingerprint_sha256: compute_sha256_fingerprint(cert_der),
-        is_expired: is_expired,
-        days_until_expiry: days_until_expiry,
-        certificate_transparency: false
-      }
+    cert_info = %{
+      subject: subject,
+      issuer: issuer,
+      san: san,
+      valid_from: valid_from,
+      valid_to: valid_to,
+      serial_number: serial_number,
+      fingerprint_sha256: compute_sha256_fingerprint(cert_der),
+      is_expired: is_expired,
+      days_until_expiry: days_until_expiry,
+      certificate_transparency: false
+    }
 
-      {:ok, cert_info}
-    rescue
-      e -> {:error, {:parse_error, e}}
-    end
+    {:ok, cert_info}
+  rescue
+    e in [ArgumentError, ErlangError, MatchError, FunctionClauseError] -> {:error, {:parse_error, e}}
   end
 
   defp extract_subject(tbs_cert) do
@@ -233,14 +232,13 @@ defmodule PrismaticOsintNetwork.Certificate do
     rdnseq = elem(subject, 1)
 
     rdnseq
-    |> Enum.map(fn rdn_list ->
+    |> Enum.map_join(", ", fn rdn_list ->
       Enum.map(rdn_list, fn attr_type_and_value ->
         {_oid, attr_type, value} = attr_type_and_value
         "#{attr_name(attr_type)}=#{format_value(value)}"
       end)
       |> Enum.join(", ")
     end)
-    |> Enum.join(", ")
   end
 
   defp extract_issuer(tbs_cert) do
@@ -248,14 +246,13 @@ defmodule PrismaticOsintNetwork.Certificate do
     rdnseq = elem(issuer, 1)
 
     rdnseq
-    |> Enum.map(fn rdn_list ->
+    |> Enum.map_join(", ", fn rdn_list ->
       Enum.map(rdn_list, fn attr_type_and_value ->
         {_oid, attr_type, value} = attr_type_and_value
         "#{attr_name(attr_type)}=#{format_value(value)}"
       end)
       |> Enum.join(", ")
     end)
-    |> Enum.join(", ")
   end
 
   defp extract_validity(tbs_cert) do
@@ -300,19 +297,17 @@ defmodule PrismaticOsintNetwork.Certificate do
   end
 
   defp parse_san_extension(value) when is_binary(value) do
-    try do
-      {:ok, general_names} = :public_key.der_decode(:SubjectAltName, value)
+    {:ok, general_names} = :public_key.der_decode(:SubjectAltName, value)
 
-      general_names
-      |> Enum.map(fn
-        {:dNSName, dns_name} -> to_string(dns_name)
-        _ -> nil
-      end)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.uniq()
-    rescue
-      _ -> []
-    end
+    general_names
+    |> Enum.map(fn
+      {:dNSName, dns_name} -> to_string(dns_name)
+      _ -> nil
+    end)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+  rescue
+    _ in [ArgumentError, ErlangError, MatchError, FunctionClauseError] -> []
   end
 
   defp parse_san_extension(_), do: []
@@ -327,8 +322,8 @@ defmodule PrismaticOsintNetwork.Certificate do
 
   defp parse_utc_time(time_str) do
     # Format: YYMMDDHHMMSSZ
-    <<year::binary-size(2), month::binary-size(2), day::binary-size(2), hour::binary-size(2),
-      minute::binary-size(2), second::binary-size(2), "Z">> = time_str
+    <<year::binary-size(2), month::binary-size(2), day::binary-size(2), hour::binary-size(2), minute::binary-size(2),
+      second::binary-size(2), "Z">> = time_str
 
     year_int = String.to_integer(year)
     full_year = if year_int < 50, do: 2000 + year_int, else: 1900 + year_int
@@ -344,8 +339,8 @@ defmodule PrismaticOsintNetwork.Certificate do
 
   defp parse_general_time(time_str) do
     # Format: YYYYMMDDHHMMSSZ
-    <<year::binary-size(4), month::binary-size(2), day::binary-size(2), hour::binary-size(2),
-      minute::binary-size(2), second::binary-size(2), "Z">> = time_str
+    <<year::binary-size(4), month::binary-size(2), day::binary-size(2), hour::binary-size(2), minute::binary-size(2),
+      second::binary-size(2), "Z">> = time_str
 
     {:ok, datetime} =
       DateTime.new(
@@ -399,7 +394,8 @@ defmodule PrismaticOsintNetwork.Certificate do
         {:error, :request_failed}
     end
   rescue
-    _ -> {:error, :exception}
+    _ in [Req.TransportError, Jason.DecodeError, ArgumentError, RuntimeError, MatchError, ErlangError] ->
+      {:error, :exception}
   end
 
   defp parse_ct_log_entry(entry) do
@@ -412,7 +408,7 @@ defmodule PrismaticOsintNetwork.Certificate do
       logged_at: parse_ct_date(Map.get(entry, "entry_timestamp"))
     }
   rescue
-    _ -> nil
+    _ in [ArgumentError, KeyError, MatchError, FunctionClauseError] -> nil
   end
 
   defp parse_ct_date(nil), do: nil

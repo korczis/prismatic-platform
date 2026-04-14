@@ -475,7 +475,15 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
       try do
         apply(module, function, args)
       rescue
-        e ->
+        e in [
+          UndefinedFunctionError,
+          FunctionClauseError,
+          ArgumentError,
+          RuntimeError,
+          MatchError,
+          KeyError,
+          ErlangError
+        ] ->
           Logger.warning("Query failed for #{module}.#{function}: #{inspect(e)}")
           {:error, :exception}
       end
@@ -489,7 +497,16 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
       try do
         module.health_check()
       rescue
-        _ -> {:error, :exception}
+        _ in [
+          UndefinedFunctionError,
+          FunctionClauseError,
+          ArgumentError,
+          RuntimeError,
+          MatchError,
+          KeyError,
+          ErlangError
+        ] ->
+          {:error, :exception}
       end
     else
       {:error, :not_loaded}

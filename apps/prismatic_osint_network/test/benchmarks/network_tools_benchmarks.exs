@@ -10,8 +10,8 @@ defmodule PrismaticOsintNetwork.Benchmarks.NetworkToolsBenchmarks do
 
   use ExUnit.Case
 
-  alias PrismaticOsintNetwork.Tools.{Scanner, Dig, Whois, Traceroute, HttpProbe}
-  alias PrismaticOsintNetwork.Discovery.{Nmap, Masscan}
+  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap}
+  alias PrismaticOsintNetwork.Tools.{Dig, HttpProbe, Scanner, Traceroute, Whois}
 
   @moduletag :benchmark
   @moduletag timeout: 300_000

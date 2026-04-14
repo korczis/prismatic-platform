@@ -45,17 +45,17 @@ defmodule PrismaticOsintNetwork do
   """
 
   alias PrismaticOsintNetwork.{
+    Assessment,
+    Certificate,
     DNS,
     IP,
-    Certificate,
-    NetworkGraph,
-    Assessment
+    NetworkGraph
   }
 
   alias PrismaticOsintSources.Adapters.Global.{
-    Shodan,
-    SecurityTrails,
     Censys,
+    SecurityTrails,
+    Shodan,
     ViewDNS,
     VirusTotal
   }
@@ -422,9 +422,8 @@ defmodule PrismaticOsintNetwork do
         :ip -> %{ip: target}
       end
 
-    with {:ok, state} <- module.init([]),
-         {:ok, findings} <- module.run(query, state) do
-      {:ok, findings}
+    with {:ok, state} <- module.init([]) do
+      module.run(query, state)
     end
   end
 
@@ -437,15 +436,13 @@ defmodule PrismaticOsintNetwork do
   end
 
   defp check_source_health(module) do
-    try do
-      case module.init([]) do
-        {:ok, _} -> :ok
-        {:error, :missing_api_key} -> :missing_credentials
-        {:error, _} -> :error
-      end
-    rescue
-      _ -> :error
+    case module.init([]) do
+      {:ok, _} -> :ok
+      {:error, :missing_api_key} -> :missing_credentials
+      {:error, _} -> :error
     end
+  rescue
+    _ in [UndefinedFunctionError, FunctionClauseError, ArgumentError, RuntimeError, MatchError] -> :error
   end
 
   defp check_local_tools_health do
@@ -463,7 +460,7 @@ defmodule PrismaticOsintNetwork do
         function_exported?(module, :available?, 0) and module.available?()
       end)
 
-    if available != [], do: :ok, else: :degraded
+    if available == [], do: :degraded, else: :ok
   end
 
   defp risk_level_from_score(score) when score < 0.2, do: :minimal

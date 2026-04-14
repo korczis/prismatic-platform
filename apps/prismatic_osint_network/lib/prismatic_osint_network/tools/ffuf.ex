@@ -118,15 +118,16 @@ defmodule PrismaticOsintNetwork.Tools.Ffuf do
 
           {:ok, results} = parse_output(output)
 
-          {:ok, %{
-            tool: :ffuf,
-            target: url,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: results,
-            metadata: %{wordlist: wordlist, options: opts}
-          }}
+          {:ok,
+           %{
+             tool: :ffuf,
+             target: url,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: results,
+             metadata: %{wordlist: wordlist, options: opts}
+           }}
 
         error ->
           error
@@ -140,10 +141,12 @@ defmodule PrismaticOsintNetwork.Tools.Ffuf do
   @spec vhost(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def vhost(domain, opts \\ []) do
     url = "http://#{domain}"
-    opts = Keyword.merge(opts, [
-      headers: [{"Host", "FUZZ.#{domain}"}],
-      mode: :vhost
-    ])
+
+    opts =
+      Keyword.merge(opts,
+        headers: [{"Host", "FUZZ.#{domain}"}],
+        mode: :vhost
+      )
 
     run(url, opts)
   end
@@ -160,14 +163,15 @@ defmodule PrismaticOsintNetwork.Tools.Ffuf do
 
     by_status = Enum.group_by(results, & &1.status)
 
-    {:ok, %{
-      results: results,
-      count: length(results),
-      status_200: length(Map.get(by_status, 200, [])),
-      status_301: length(Map.get(by_status, 301, [])),
-      status_302: length(Map.get(by_status, 302, [])),
-      status_403: length(Map.get(by_status, 403, []))
-    }}
+    {:ok,
+     %{
+       results: results,
+       count: length(results),
+       status_200: length(Map.get(by_status, 200, [])),
+       status_301: length(Map.get(by_status, 301, [])),
+       status_302: length(Map.get(by_status, 302, [])),
+       status_403: length(Map.get(by_status, 403, []))
+     }}
   end
 
   @impl true
@@ -240,30 +244,35 @@ defmodule PrismaticOsintNetwork.Tools.Ffuf do
   defp build_args(url, wordlist, opts) do
     args = ["-u", url, "-w", wordlist, "-o", "-", "-of", "json", "-s"]
 
-    args = case Keyword.get(opts, :extensions) do
-      nil -> args
-      exts -> args ++ ["-e", Enum.join(exts, ",")]
-    end
+    args =
+      case Keyword.get(opts, :extensions) do
+        nil -> args
+        exts -> args ++ ["-e", Enum.join(exts, ",")]
+      end
 
-    args = case Keyword.get(opts, :threads) do
-      nil -> args
-      t -> args ++ ["-t", to_string(t)]
-    end
+    args =
+      case Keyword.get(opts, :threads) do
+        nil -> args
+        t -> args ++ ["-t", to_string(t)]
+      end
 
-    args = case Keyword.get(opts, :filter_code) do
-      nil -> args
-      codes -> args ++ ["-fc", Enum.map_join(codes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :filter_code) do
+        nil -> args
+        codes -> args ++ ["-fc", Enum.map_join(codes, ",", &to_string/1)]
+      end
 
-    args = case Keyword.get(opts, :match_code) do
-      nil -> args
-      codes -> args ++ ["-mc", Enum.map_join(codes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :match_code) do
+        nil -> args
+        codes -> args ++ ["-mc", Enum.map_join(codes, ",", &to_string/1)]
+      end
 
-    args = case Keyword.get(opts, :filter_size) do
-      nil -> args
-      sizes -> args ++ ["-fs", Enum.map_join(sizes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :filter_size) do
+        nil -> args
+        sizes -> args ++ ["-fs", Enum.map_join(sizes, ",", &to_string/1)]
+      end
 
     args
   end

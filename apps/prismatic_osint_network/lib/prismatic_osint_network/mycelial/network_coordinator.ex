@@ -745,6 +745,6 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinator do
   defp broadcast_safe(fun) do
     fun.()
   rescue
-    _ -> :ok
+    _ in [ArgumentError, RuntimeError, MatchError] -> :ok
   end
 end

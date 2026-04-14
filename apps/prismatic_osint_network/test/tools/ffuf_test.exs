@@ -117,6 +117,7 @@ defmodule PrismaticOsintNetwork.Tools.FfufTest do
       {"url":"https://example.com/login","status":200,"length":2345}
       {"url":"https://example.com/secret","status":403,"length":456}
       """
+
       {:ok, result} = Ffuf.parse_output(output)
       assert result.count == 3
       assert result.status_200 == 2
@@ -137,6 +138,7 @@ defmodule PrismaticOsintNetwork.Tools.FfufTest do
       {"url":"https://a.com/2","status":200}
       {"url":"https://a.com/3","status":200}
       """
+
       {:ok, result} = Ffuf.parse_output(output)
       assert result.status_200 == 3
     end
@@ -146,6 +148,7 @@ defmodule PrismaticOsintNetwork.Tools.FfufTest do
       {"url":"https://a.com/1","status":301}
       {"url":"https://a.com/2","status":302}
       """
+
       {:ok, result} = Ffuf.parse_output(output)
       assert result.status_301 == 1
       assert result.status_302 == 1
@@ -156,6 +159,7 @@ defmodule PrismaticOsintNetwork.Tools.FfufTest do
       {"url":"https://a.com/admin","status":403}
       {"url":"https://a.com/secret","status":403}
       """
+
       {:ok, result} = Ffuf.parse_output(output)
       assert result.status_403 == 2
     end
@@ -166,7 +170,7 @@ defmodule PrismaticOsintNetwork.Tools.FfufTest do
       output = ~s({"url":"https://a.com/page","status":200,"length":12345})
       {:ok, result} = Ffuf.parse_output(output)
       [first | _] = List.flatten(result.results)
-      assert first.length == 12345
+      assert first.length == 12_345
     end
 
     test "extracts word count" do
@@ -202,8 +206,26 @@ defmodule PrismaticOsintNetwork.Tools.FfufTest do
         duration_ms: 30_000,
         results: %{
           results: [
-            %{url: "https://example.com/admin", status: 200, length: 1234, words: 50, lines: 10, content_type: nil, redirect_location: nil, input: %{}},
-            %{url: "https://example.com/login", status: 200, length: 2345, words: 75, lines: 15, content_type: nil, redirect_location: nil, input: %{}}
+            %{
+              url: "https://example.com/admin",
+              status: 200,
+              length: 1234,
+              words: 50,
+              lines: 10,
+              content_type: nil,
+              redirect_location: nil,
+              input: %{}
+            },
+            %{
+              url: "https://example.com/login",
+              status: 200,
+              length: 2345,
+              words: 75,
+              lines: 15,
+              content_type: nil,
+              redirect_location: nil,
+              input: %{}
+            }
           ],
           count: 2,
           status_200: 2,
@@ -330,30 +352,35 @@ defmodule PrismaticOsintNetwork.Tools.FfufTest do
   defp build_args(url, wordlist, opts) do
     args = ["-u", url, "-w", wordlist, "-o", "-", "-of", "json", "-s"]
 
-    args = case Keyword.get(opts, :extensions) do
-      nil -> args
-      exts -> args ++ ["-e", Enum.join(exts, ",")]
-    end
+    args =
+      case Keyword.get(opts, :extensions) do
+        nil -> args
+        exts -> args ++ ["-e", Enum.join(exts, ",")]
+      end
 
-    args = case Keyword.get(opts, :threads) do
-      nil -> args
-      t -> args ++ ["-t", to_string(t)]
-    end
+    args =
+      case Keyword.get(opts, :threads) do
+        nil -> args
+        t -> args ++ ["-t", to_string(t)]
+      end
 
-    args = case Keyword.get(opts, :filter_code) do
-      nil -> args
-      codes -> args ++ ["-fc", Enum.map_join(codes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :filter_code) do
+        nil -> args
+        codes -> args ++ ["-fc", Enum.map_join(codes, ",", &to_string/1)]
+      end
 
-    args = case Keyword.get(opts, :match_code) do
-      nil -> args
-      codes -> args ++ ["-mc", Enum.map_join(codes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :match_code) do
+        nil -> args
+        codes -> args ++ ["-mc", Enum.map_join(codes, ",", &to_string/1)]
+      end
 
-    args = case Keyword.get(opts, :filter_size) do
-      nil -> args
-      sizes -> args ++ ["-fs", Enum.map_join(sizes, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :filter_size) do
+        nil -> args
+        sizes -> args ++ ["-fs", Enum.map_join(sizes, ",", &to_string/1)]
+      end
 
     args
   end

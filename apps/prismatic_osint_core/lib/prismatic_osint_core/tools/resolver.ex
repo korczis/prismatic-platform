@@ -164,7 +164,7 @@ defmodule PrismaticOsintCore.Tools.Resolver do
         {:error, :git_unavailable}
     end
   rescue
-    _ -> {:error, :git_unavailable}
+    _ in [ErlangError, File.Error, ArgumentError, RuntimeError] -> {:error, :git_unavailable}
   end
 
   @doc """
@@ -331,6 +331,6 @@ defmodule PrismaticOsintCore.Tools.Resolver do
         :unknown
     end
   rescue
-    _ -> :unknown
+    _ in [ErlangError, File.Error, ArgumentError, Regex.CompileError, RuntimeError] -> :unknown
   end
 end

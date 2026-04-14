@@ -113,15 +113,16 @@ defmodule PrismaticOsintNetwork.Tools.Amass do
 
           {:ok, results} = parse_output(output)
 
-          {:ok, %{
-            tool: :amass,
-            target: domain,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: results,
-            metadata: %{mode: mode, options: opts}
-          }}
+          {:ok,
+           %{
+             tool: :amass,
+             target: domain,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: results,
+             metadata: %{mode: mode, options: opts}
+           }}
 
         error ->
           error
@@ -146,15 +147,16 @@ defmodule PrismaticOsintNetwork.Tools.Amass do
           completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
           duration_ms = DateTime.diff(completed_at, started_at, :millisecond)
 
-          {:ok, %{
-            tool: :amass,
-            target: domain,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: parse_intel_output(output),
-            metadata: %{mode: :intel}
-          }}
+          {:ok,
+           %{
+             tool: :amass,
+             target: domain,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: parse_intel_output(output),
+             metadata: %{mode: :intel}
+           }}
 
         error ->
           error
@@ -176,14 +178,15 @@ defmodule PrismaticOsintNetwork.Tools.Amass do
     ips = extract_ips(output)
     asns = extract_asns(output)
 
-    {:ok, %{
-      subdomains: subdomains,
-      ips: ips,
-      asns: asns,
-      cidrs: [],
-      sources: %{},
-      count: length(subdomains)
-    }}
+    {:ok,
+     %{
+       subdomains: subdomains,
+       ips: ips,
+       asns: asns,
+       cidrs: [],
+       sources: %{},
+       count: length(subdomains)
+     }}
   end
 
   @impl true
@@ -251,6 +254,7 @@ defmodule PrismaticOsintNetwork.Tools.Amass do
 
   defp valid_subdomain?(line) do
     trimmed = String.trim(line)
+
     String.length(trimmed) > 3 and
       String.contains?(trimmed, ".") and
       Regex.match?(~r/^[a-zA-Z0-9][a-zA-Z0-9\-\.]+$/, trimmed) and
@@ -293,15 +297,14 @@ defmodule PrismaticOsintNetwork.Tools.Amass do
 
   defp format_subdomains(subdomains) when length(subdomains) <= 50 do
     subdomains
-    |> Enum.map(&("- `#{&1}`"))
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", &"- `#{&1}`")
   end
 
   defp format_subdomains(subdomains) do
     shown = Enum.take(subdomains, 50)
     remaining = length(subdomains) - 50
 
-    formatted = shown |> Enum.map(&("- `#{&1}`")) |> Enum.join("\n")
+    formatted = shown |> Enum.map_join("\n", &"- `#{&1}`")
     formatted <> "\n\n_... and #{remaining} more_"
   end
 end

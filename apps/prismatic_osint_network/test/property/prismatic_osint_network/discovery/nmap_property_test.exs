@@ -22,79 +22,83 @@ defmodule PrismaticOsintNetwork.Discovery.NmapPropertyTest do
 
   @tag :property
   property "scan/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Nmap.scan(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "quick_scan/1 satisfies properties" do
-    check all target <- StreamData.term() do
+    check all(target <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Nmap.quick_scan(target)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "service_scan/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Nmap.service_scan(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "os_scan/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Nmap.os_scan(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "script_scan/3 satisfies properties" do
-    check all target <- StreamData.term(),
+    check all(
+            target <- StreamData.term(),
             scripts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Nmap.script_scan(target, scripts, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "stealth_scan/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Nmap.stealth_scan(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "scan_multiple/2 satisfies properties" do
-    check all targets <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            targets <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.Nmap.scan_multiple(targets, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

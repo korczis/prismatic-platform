@@ -198,30 +198,53 @@ defmodule PrismaticOsintCore.Tool do
   Default execution dispatcher.
 
   Routes to `search/2` for Source-style adapters or `init/1` + `run/3` for Provider-style.
+
+  Wraps every adapter call in a `:telemetry.span/3` so all 128+ adapters emit
+  `[:prismatic_osint, :tool, :execute]` start/stop/exception events without
+  per-adapter instrumentation. Satisfies OTEL pillar at the single dispatch point.
   """
   @spec default_execute(module(), String.t(), map(), keyword()) ::
           {:ok, term()} | {:error, term()}
   def default_execute(module, query, params, opts) do
     config = module.get_tool_config()
+    slug = Map.get(config, :slug)
+    api_style = Map.get(config, :api_style, :search)
 
-    case Map.get(config, :api_style, :search) do
-      :search ->
-        if function_exported?(module, :search, 2) do
-          module.search(query, opts)
-        else
-          {:error, :search_not_implemented}
-        end
+    metadata = %{
+      module: module,
+      slug: slug,
+      category: Map.get(config, :category),
+      api_style: api_style
+    }
 
-      :provider ->
-        with {:ok, client} <- module.init(opts),
-             {:ok, findings} <- module.run(client, query, params) do
-          {:ok, findings}
-        end
+    :telemetry.span([:prismatic_osint, :tool, :execute], metadata, fn ->
+      result = dispatch_execute(module, api_style, query, params, opts)
+      {result, Map.put(metadata, :status, result_status(result))}
+    end)
+  end
 
-      unknown ->
-        {:error, {:unknown_api_style, unknown, module}}
+  defp dispatch_execute(module, :search, query, _params, opts) do
+    if function_exported?(module, :search, 2) do
+      module.search(query, opts)
+    else
+      {:error, :search_not_implemented}
     end
   end
+
+  defp dispatch_execute(module, :provider, query, params, opts) do
+    with {:ok, client} <- module.init(opts),
+         {:ok, findings} <- module.run(client, query, params) do
+      {:ok, findings}
+    end
+  end
+
+  defp dispatch_execute(module, unknown, _query, _params, _opts) do
+    {:error, {:unknown_api_style, unknown, module}}
+  end
+
+  defp result_status({:ok, _}), do: :ok
+  defp result_status({:error, _}), do: :error
+  defp result_status(_), do: :unknown
 
   @doc """
   Helper to determine if a tool matches search criteria.

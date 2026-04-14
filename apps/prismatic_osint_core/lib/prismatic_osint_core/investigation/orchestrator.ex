@@ -718,7 +718,15 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
           }
       end
     rescue
-      error ->
+      error in [
+        UndefinedFunctionError,
+        FunctionClauseError,
+        ArgumentError,
+        RuntimeError,
+        MatchError,
+        KeyError,
+        ErlangError
+      ] ->
         Logger.error(
           "Source #{inspect(source_module)} raised exception: #{inspect(error)}",
           source: source_module,

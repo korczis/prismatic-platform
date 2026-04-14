@@ -196,7 +196,7 @@ defmodule PrismaticOsintNetwork.Assessment do
 
     network_score = calculate_network_risk(graph)
 
-    overall_score = (domain_score * 0.4 + avg_ip_score * 0.4 + network_score * 0.2)
+    overall_score = domain_score * 0.4 + avg_ip_score * 0.4 + network_score * 0.2
 
     factors = [
       %{
@@ -271,10 +271,10 @@ defmodule PrismaticOsintNetwork.Assessment do
     dns = Map.get(domain_analysis, :dns, %{})
 
     recommendations =
-      if not Map.get(dns, :dnssec_enabled, false) do
-        ["Enable DNSSEC for improved DNS security" | recommendations]
-      else
+      if Map.get(dns, :dnssec_enabled, false) do
         recommendations
+      else
+        ["Enable DNSSEC for improved DNS security" | recommendations]
       end
 
     # Zone transfer recommendation
@@ -475,7 +475,7 @@ defmodule PrismaticOsintNetwork.Assessment do
   end
 
   defp calculate_port_risk(ports) when is_list(ports) do
-    dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27017]
+    dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27_017]
 
     open_dangerous =
       Enum.count(ports, fn port ->

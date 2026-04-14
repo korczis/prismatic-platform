@@ -7,13 +7,20 @@ alias PrismaticOsintSources.Adapters.Czech.Podnikatel
 
 # Known valid ICOs for benchmarking
 valid_icos = [
-  "27082440",  # ČEZ
-  "45274649",  # Komerční banka
-  "64949681",  # Seznam.cz
-  "26168685",  # Avast
-  "25788001",  # T-Mobile
-  "28195604",  # O2
-  "27074358"   # Škoda Auto
+  # ČEZ
+  "27082440",
+  # Komerční banka
+  "45274649",
+  # Seznam.cz
+  "64949681",
+  # Avast
+  "26168685",
+  # T-Mobile
+  "25788001",
+  # O2
+  "28195604",
+  # Škoda Auto
+  "27074358"
 ]
 
 # Known invalid ICOs
@@ -23,20 +30,20 @@ invalid_icos = [
   "99999999"
 ]
 
-IO.puts """
+IO.puts("""
 ╔═══════════════════════════════════════════════════════════════════════════════╗
 ║         🔬 PODNIKATEL.CZ ADAPTER BENCHMARK SUITE                              ║
 ╠═══════════════════════════════════════════════════════════════════════════════╣
 ║  Testing: ICO validation, metadata, caching, search operations                ║
 ║  Framework: Benchee with memory profiling                                     ║
 ╚═══════════════════════════════════════════════════════════════════════════════╝
-"""
+""")
 
 # Ensure cache table exists
 Podnikatel.ensure_cache_table()
 
 # Benchmark 1: ICO Validation Performance
-IO.puts "\n📊 Benchmark 1: ICO Validation Performance\n"
+IO.puts("\n📊 Benchmark 1: ICO Validation Performance\n")
 
 Benchee.run(
   %{
@@ -50,7 +57,7 @@ Benchee.run(
       Podnikatel.valid_ico?("27082440")
     end,
     "valid_ico?/1 - non-string" => fn ->
-      Podnikatel.valid_ico?(12345678)
+      Podnikatel.valid_ico?(12_345_678)
     end
   },
   time: 5,
@@ -62,7 +69,7 @@ Benchee.run(
 )
 
 # Benchmark 2: Metadata Performance
-IO.puts "\n📊 Benchmark 2: Metadata Retrieval Performance\n"
+IO.puts("\n📊 Benchmark 2: Metadata Retrieval Performance\n")
 
 Benchee.run(
   %{
@@ -82,7 +89,7 @@ Benchee.run(
 )
 
 # Benchmark 3: Cache Operations
-IO.puts "\n📊 Benchmark 3: ETS Cache Operations\n"
+IO.puts("\n📊 Benchmark 3: ETS Cache Operations\n")
 
 # Pre-populate cache for read tests
 :ets.insert(:podnikatel_cache, {"test_key", %{data: "test"}, DateTime.utc_now()})
@@ -112,7 +119,7 @@ Benchee.run(
 )
 
 # Benchmark 4: Query Normalization (internal function pattern)
-IO.puts "\n📊 Benchmark 4: Query Processing Patterns\n"
+IO.puts("\n📊 Benchmark 4: Query Processing Patterns\n")
 
 Benchee.run(
   %{
@@ -128,6 +135,7 @@ Benchee.run(
     "Combined query analysis" => fn ->
       query = "Test Company Praha"
       trimmed = String.trim(query)
+
       cond do
         String.match?(trimmed, ~r/^\d{8}$/) && Podnikatel.valid_ico?(trimmed) -> :ico
         String.match?(trimmed, ~r/[^\d\s]/) -> :name
@@ -145,8 +153,8 @@ Benchee.run(
 
 # Optional: Network benchmarks (only if explicitly enabled)
 if System.get_env("BENCH_NETWORK") == "true" do
-  IO.puts "\n📊 Benchmark 5: Network Operations (ENABLED)\n"
-  IO.puts "⚠️  Warning: This will make real HTTP requests\n"
+  IO.puts("\n📊 Benchmark 5: Network Operations (ENABLED)\n")
+  IO.puts("⚠️  Warning: This will make real HTTP requests\n")
 
   Benchee.run(
     %{
@@ -168,10 +176,10 @@ if System.get_env("BENCH_NETWORK") == "true" do
     ]
   )
 else
-  IO.puts "\n⏭️  Skipping network benchmarks (set BENCH_NETWORK=true to enable)\n"
+  IO.puts("\n⏭️  Skipping network benchmarks (set BENCH_NETWORK=true to enable)\n")
 end
 
-IO.puts """
+IO.puts("""
 
 ╔═══════════════════════════════════════════════════════════════════════════════╗
 ║         ✅ BENCHMARK COMPLETE                                                 ║
@@ -184,4 +192,4 @@ IO.puts """
 ║                                                                               ║
 ║  For network benchmarks: BENCH_NETWORK=true mix run <this_file>               ║
 ╚═══════════════════════════════════════════════════════════════════════════════╝
-"""
+""")

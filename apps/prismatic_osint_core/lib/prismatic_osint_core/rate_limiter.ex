@@ -299,7 +299,14 @@ defmodule PrismaticOsintCore.RateLimiter do
           try do
             fun.()
           rescue
-            error ->
+            error in [
+              RuntimeError,
+              ArgumentError,
+              FunctionClauseError,
+              MatchError,
+              KeyError,
+              ErlangError
+            ] ->
               Logger.error("Rate limited function execution failed: #{inspect(error)}")
               {:error, error}
           end

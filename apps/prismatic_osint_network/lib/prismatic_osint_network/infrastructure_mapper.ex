@@ -682,7 +682,7 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
         service: service,
         version: nil,
         tls: port in [443, 8443],
-        tls_version: if(port in [443, 8443], do: "TLS 1.2+", else: nil)
+        tls_version: if(port in [443, 8443], do: "TLS 1.2+")
       }
     end)
   end
@@ -778,10 +778,10 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
       end
 
     issues =
-      if http_services != [] do
-        ["Unencrypted HTTP service detected" | issues]
-      else
+      if http_services == [] do
         issues
+      else
+        ["Unencrypted HTTP service detected" | issues]
       end
 
     # Security Headers Score
@@ -804,15 +804,15 @@ defmodule PrismaticOsintNetwork.InfrastructureMapper do
     risky_services = Enum.filter(services, fn s -> s.service in ["ssh", "mysql", "postgresql", "redis", "ftp"] end)
 
     exposure_score =
-      if risky_services != [] do
+      if risky_services == [] do
+        {1.0, []}
+      else
         issues_new =
           Enum.map(risky_services, fn s ->
             "#{s.service} (port #{s.port}) exposed to public"
           end)
 
         {max(0.0, 1.0 - length(risky_services) * 0.2), issues_new}
-      else
-        {1.0, []}
       end
 
     {service_score, service_issues} = exposure_score

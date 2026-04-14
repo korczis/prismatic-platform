@@ -343,7 +343,15 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
         # Call the configured processor module
         apply(config.module, :process, [event])
       rescue
-        error ->
+        error in [
+          UndefinedFunctionError,
+          FunctionClauseError,
+          ArgumentError,
+          RuntimeError,
+          MatchError,
+          KeyError,
+          ErlangError
+        ] ->
           Logger.error("Consumer processing error: #{inspect(error)}")
           {:error, error}
       end
@@ -526,7 +534,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       end
     end)
   rescue
-    _ -> []
+    _ in [ArgumentError, RuntimeError, ErlangError] -> []
   end
 
   defp collect_consumer_metrics(consumers) do
@@ -537,7 +545,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
       end
     end)
   rescue
-    _ -> []
+    _ in [ArgumentError, RuntimeError, ErlangError] -> []
   end
 
   defp schedule_metrics_collection do

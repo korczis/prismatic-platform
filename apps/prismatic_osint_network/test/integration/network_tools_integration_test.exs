@@ -15,8 +15,8 @@ defmodule PrismaticOsintNetwork.Integration.NetworkToolsIntegrationTest do
 
   use ExUnit.Case
 
-  alias PrismaticOsintNetwork.Tools.{Scanner, Dig, Whois, Traceroute, HttpProbe}
-  alias PrismaticOsintNetwork.Discovery.{Nmap, Masscan}
+  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap}
+  alias PrismaticOsintNetwork.Tools.{Dig, HttpProbe, Scanner, Traceroute, Whois}
 
   @moduletag :integration
   @moduletag timeout: 120_000
@@ -219,7 +219,7 @@ defmodule PrismaticOsintNetwork.Integration.NetworkToolsIntegrationTest do
         )
 
       assert result.tool == :dig
-      assert length(result.results.answers) > 0 or length(result.results.errors) > 0
+      assert not Enum.empty?(result.results.answers) or not Enum.empty?(result.results.errors)
     end
 
     test "uses custom nameserver" do

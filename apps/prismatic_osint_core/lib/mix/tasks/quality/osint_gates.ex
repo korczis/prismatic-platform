@@ -609,12 +609,14 @@ defmodule Mix.Tasks.Quality.OsintGates do
   defp run_performance_gates(opts), do: gate3_performance_sla(opts)
   defp run_e2e_gates(opts), do: gate4_e2e_workflows(opts)
 
-  defp run_mix_task(task, args, timeout_seconds) do
+  defp run_mix_task(task, args, timeout_seconds)
+       when is_integer(timeout_seconds) and timeout_seconds > 0 do
     cmd = ["mix", task | args]
+    timeout_arg = Integer.to_string(timeout_seconds) <> "s"
 
     try do
       {output, exit_code} =
-        System.cmd("timeout", ["#{timeout_seconds}s"] ++ cmd,
+        System.cmd("timeout", [timeout_arg | cmd],
           stderr_to_stdout: true,
           cd: File.cwd!()
         )
@@ -625,7 +627,8 @@ defmodule Mix.Tasks.Quality.OsintGates do
         code -> {:error, "exit code #{code}: #{output}"}
       end
     rescue
-      e -> {:error, "execution failed: #{Exception.message(e)}"}
+      e in [ErlangError, File.Error, ArgumentError] ->
+        {:error, "execution failed: #{Exception.message(e)}"}
     end
   end
 end

@@ -13,10 +13,11 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
+  alias PrismaticOsintNetwork.Discovery.{HardcoreScanner, Masscan, Nmap}
 
   @moduletag :comprehensive
-  @moduletag timeout: 1_800_000  # 30 minutes for full suite
+  # 30 minutes for full suite
+  @moduletag timeout: 1_800_000
 
   @test_categories [
     %{
@@ -65,7 +66,7 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
 
   describe "comprehensive test execution" do
     test "full test suite execution and reporting" do
-      IO.puts("\n" <> "=" * 80)
+      IO.puts("\n" <> ("=" * 80))
       IO.puts("🧪 STARTING COMPREHENSIVE DISCOVERY MODULE TEST SUITE")
       IO.puts("=" * 80)
 
@@ -84,7 +85,7 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
       # Verify minimum success criteria
       verify_success_criteria(results, tools)
 
-      IO.puts("\n" <> "=" * 80)
+      IO.puts("\n" <> ("=" * 80))
       IO.puts("🏁 COMPREHENSIVE TEST SUITE COMPLETED")
       IO.puts("=" * 80)
     end
@@ -107,8 +108,10 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
       ]
 
       IO.puts("\n🎯 Coverage Areas Verified:")
+
       for area <- coverage_areas do
         IO.puts("   ✅ #{area.area}")
+
         for func <- area.functions do
           IO.puts("      - #{func}")
         end
@@ -162,12 +165,15 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
       ]
 
       IO.puts("\n✅ Quality Standards Met:")
+
       for metric <- quality_metrics do
-        status_icon = case metric.status do
-          :pass -> "✅"
-          :warning -> "⚠️"
-          :fail -> "❌"
-        end
+        status_icon =
+          case metric.status do
+            :pass -> "✅"
+            :warning -> "⚠️"
+            :fail -> "❌"
+          end
+
         IO.puts("   #{status_icon} #{metric.metric}: #{metric.description}")
       end
     end
@@ -177,13 +183,14 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
 
   defp execute_test_categories(tools) do
     Enum.map(@test_categories, fn category ->
-      IO.puts("\n" <> "-" * 60)
+      IO.puts("\n" <> ("-" * 60))
       IO.puts("🧪 #{category.name}")
       IO.puts("-" * 60)
 
       # Check if category requirements are met
-      can_run = category[:requires] == nil or
-                Enum.all?(category[:requires], &Map.get(tools, &1, false))
+      can_run =
+        category[:requires] == nil or
+          Enum.all?(category[:requires], &Map.get(tools, &1, false))
 
       if can_run do
         IO.puts("✅ Requirements met - executing tests")
@@ -191,7 +198,8 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
 
         # In a real implementation, we would execute the test modules here
         # For now, simulate execution
-        :timer.sleep(100)  # Simulate test execution time
+        # Simulate test execution time
+        :timer.sleep(100)
 
         %{
           category: category.name,
@@ -215,7 +223,7 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
   end
 
   defp generate_comprehensive_report(results, tools) do
-    IO.puts("\n" <> "=" * 60)
+    IO.puts("\n" <> ("=" * 60))
     IO.puts("📊 COMPREHENSIVE TEST REPORT")
     IO.puts("=" * 60)
 
@@ -231,12 +239,14 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
     IO.puts("   Total Test Files: #{total_modules}")
 
     IO.puts("\n📋 Category Results:")
+
     for result <- results do
-      status_icon = case result.status do
-        :passed -> "✅"
-        :skipped -> "⚠️"
-        :failed -> "❌"
-      end
+      status_icon =
+        case result.status do
+          :passed -> "✅"
+          :skipped -> "⚠️"
+          :failed -> "❌"
+        end
 
       IO.puts("   #{status_icon} #{result.category} (#{result.modules_count} modules)")
 
@@ -270,18 +280,20 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
     IO.puts("   ✅ All available test categories passed: #{all_passed}")
 
     # Criterion 2: Unit tests should always pass (no tool dependencies)
-    unit_test_passed = Enum.any?(results, fn r ->
-      r.category == "Unit Tests" and r.status == :passed
-    end)
+    unit_test_passed =
+      Enum.any?(results, fn r ->
+        r.category == "Unit Tests" and r.status == :passed
+      end)
 
     IO.puts("   ✅ Unit tests passed: #{unit_test_passed}")
 
     # Criterion 3: If tools available, integration tests should pass
     if tools.masscan and tools.nmap do
-      integration_passed = Enum.any?(results, fn r ->
-        r.category in ["Integration Tests", "End-to-End Tests", "Performance Benchmarks"] and
-        r.status == :passed
-      end)
+      integration_passed =
+        Enum.any?(results, fn r ->
+          r.category in ["Integration Tests", "End-to-End Tests", "Performance Benchmarks"] and
+            r.status == :passed
+        end)
 
       IO.puts("   ✅ Integration tests passed: #{integration_passed}")
     else
@@ -289,16 +301,18 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
     end
 
     # Criterion 4: Property tests should always pass
-    property_passed = Enum.any?(results, fn r ->
-      r.category == "Property-Based Tests" and r.status == :passed
-    end)
+    property_passed =
+      Enum.any?(results, fn r ->
+        r.category == "Property-Based Tests" and r.status == :passed
+      end)
 
     IO.puts("   ✅ Property tests passed: #{property_passed}")
 
     # Overall success
-    overall_success = unit_test_passed and property_passed and
-                     (not (tools.masscan and tools.nmap) or
-                      Enum.all?(available_results, &(&1.status == :passed)))
+    overall_success =
+      unit_test_passed and property_passed and
+        (not (tools.masscan and tools.nmap) or
+           Enum.all?(available_results, &(&1.status == :passed)))
 
     if overall_success do
       IO.puts("\n🎉 OVERALL SUCCESS: All success criteria met!")
@@ -310,11 +324,11 @@ defmodule PrismaticOsintNetwork.Discovery.ComprehensiveTestSuite do
     # Provide recommendations
     IO.puts("\n💡 Recommendations:")
 
-    unless tools.masscan do
+    if !tools.masscan do
       IO.puts("   📦 Install masscan: brew install masscan")
     end
 
-    unless tools.nmap do
+    if !tools.nmap do
       IO.puts("   📦 Install nmap: brew install nmap")
     end
 

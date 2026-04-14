@@ -417,7 +417,7 @@ defmodule PrismaticOsintNetwork.Discovery.NmapTest do
 
   describe "error handling" do
     test "returns error for nmap not installed" do
-      unless Nmap.available?() do
+      if !Nmap.available?() do
         assert {:error, :nmap_not_installed} = Nmap.scan("example.com")
       end
     end

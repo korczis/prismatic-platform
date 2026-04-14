@@ -242,11 +242,10 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
         timeout: Keyword.get(opts, :timeout, @default_timeout) * 2,
         max_concurrency: 3
       )
-      |> Enum.map(fn
+      |> Map.new(fn
         {:ok, result} -> result
         {:exit, reason} -> {:error, reason}
       end)
-      |> Map.new()
 
     # Find common hops
     all_hops =
@@ -458,9 +457,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
     trimmed = String.trim(line)
 
     # Skip empty lines and header
-    if trimmed == "" or String.starts_with?(trimmed, "traceroute") do
-      nil
-    else
+    if !(trimmed == "" or String.starts_with?(trimmed, "traceroute")) do
       parse_hop_data(trimmed)
     end
   end
@@ -475,9 +472,9 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
         hop = String.to_integer(hop_num)
         {ip, hostname, rtts, timeout} = parse_hop_rest(rest)
 
-        avg_rtt = if rtts != [], do: Enum.sum(rtts) / length(rtts), else: nil
-        min_rtt = if rtts != [], do: Enum.min(rtts), else: nil
-        max_rtt = if rtts != [], do: Enum.max(rtts), else: nil
+        avg_rtt = if rtts != [], do: Enum.sum(rtts) / length(rtts)
+        min_rtt = if rtts != [], do: Enum.min(rtts)
+        max_rtt = if rtts != [], do: Enum.max(rtts)
 
         %{
           hop: hop,
@@ -505,7 +502,9 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
       # Extract IP and hostname
       {ip, hostname} =
         case Regex.run(~r/(\S+)\s+\(([^)]+)\)/, rest) do
-          [_, host, ip] -> {ip, host}
+          [_, host, ip] ->
+            {ip, host}
+
           _ ->
             case Regex.run(~r/^(\d+\.\d+\.\d+\.\d+)/, rest) do
               [_, ip] -> {ip, nil}
@@ -569,7 +568,7 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
         nil
     end
   rescue
-    _ -> nil
+    _ in [ErlangError, ArgumentError, MatchError, FunctionClauseError] -> nil
   end
 
   defp ip_to_reverse(ip) do
@@ -624,10 +623,10 @@ defmodule PrismaticOsintNetwork.Tools.Traceroute do
           end
 
         rtt_display =
-          if hop.rtt != [] do
-            "#{Float.round(hop.avg_rtt || 0.0, 2)} ms"
-          else
+          if hop.rtt == [] do
             "*"
+          else
+            "#{Float.round(hop.avg_rtt || 0.0, 2)} ms"
           end
 
         asn_display = hop.asn || "-"

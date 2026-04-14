@@ -14,14 +14,14 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
+  alias PrismaticOsintNetwork.Discovery.{HardcoreScanner, Masscan, Nmap}
 
   @moduletag :property
   @moduletag timeout: 60_000
 
   describe "input validation properties" do
     property "rejects invalid IP addresses consistently" do
-      check all invalid_ip <- invalid_ip_generator() do
+      check all(invalid_ip <- invalid_ip_generator()) do
         # Both tools should reject invalid IPs consistently
         masscan_result = Masscan.scan(invalid_ip, ports: [80])
         nmap_result = Nmap.scan(invalid_ip, ports: [80])
@@ -39,7 +39,7 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
     end
 
     property "handles valid IP addresses" do
-      check all valid_ip <- valid_ip_generator() do
+      check all(valid_ip <- valid_ip_generator()) do
         # Should not immediately reject valid IPs (might fail for other reasons)
         masscan_result = Masscan.scan(valid_ip, ports: [80])
         nmap_result = Nmap.scan(valid_ip, ports: [80])
@@ -60,9 +60,9 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
     end
 
     property "port range validation is consistent" do
-      check all port <- integer(0..70000) do
+      check all(port <- integer(0..70_000)) do
         # Port 0 and ports > 65535 should be consistently rejected
-        expected_valid = port >= 1 and port <= 65535
+        expected_valid = port >= 1 and port <= 65_535
 
         masscan_result = Masscan.scan("127.0.0.1", ports: [port])
         nmap_result = Nmap.scan("127.0.0.1", ports: [port])
@@ -75,7 +75,7 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
     end
 
     property "CIDR notation validation" do
-      check all {network, prefix} <- cidr_generator() do
+      check all({network, prefix} <- cidr_generator()) do
         cidr = "#{network}/#{prefix}"
 
         masscan_result = Masscan.scan(cidr, ports: [80])
@@ -98,37 +98,43 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
 
   describe "timeout behavior properties" do
     property "timeout values are respected" do
-      check all timeout <- integer(100..5000) do
+      check all(timeout <- integer(100..5000)) do
         start_time = System.monotonic_time(:millisecond)
 
         # Quick scan with specified timeout
-        _result = HardcoreScanner.fast_discovery("127.0.0.1",
-          ports: [80],
-          timeout: timeout
-        )
+        _result =
+          HardcoreScanner.fast_discovery("127.0.0.1",
+            ports: [80],
+            timeout: timeout
+          )
 
         end_time = System.monotonic_time(:millisecond)
         actual_duration = end_time - start_time
 
         # Should not exceed timeout by more than 50% (accounting for overhead)
         max_allowed = timeout + div(timeout, 2)
+
         assert actual_duration <= max_allowed,
-          "Scan took #{actual_duration}ms, expected max #{max_allowed}ms"
+               "Scan took #{actual_duration}ms, expected max #{max_allowed}ms"
       end
     end
 
     property "very short timeouts handle gracefully" do
-      check all short_timeout <- integer(1..99) do
-        result = Masscan.scan("127.0.0.1",
-          ports: [80],
-          timeout: short_timeout
-        )
+      check all(short_timeout <- integer(1..99)) do
+        result =
+          Masscan.scan("127.0.0.1",
+            ports: [80],
+            timeout: short_timeout
+          )
 
         # Very short timeouts should either succeed quickly or timeout gracefully
         case result do
-          {:ok, _results} -> :ok  # Completed quickly
-          {:error, :timeout} -> :ok  # Timed out gracefully
-          {:error, _other} -> :ok  # Other error is acceptable
+          # Completed quickly
+          {:ok, _results} -> :ok
+          # Timed out gracefully
+          {:error, :timeout} -> :ok
+          # Other error is acceptable
+          {:error, _other} -> :ok
         end
       end
     end
@@ -136,7 +142,7 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
 
   describe "port specification properties" do
     property "port lists are handled correctly" do
-      check all port_list <- list_of(integer(1..65535), min_length: 1, max_length: 20) do
+      check all(port_list <- list_of(integer(1..65_535), min_length: 1, max_length: 20)) do
         unique_ports = Enum.uniq(port_list)
 
         masscan_result = Masscan.scan("127.0.0.1", ports: unique_ports)
@@ -146,19 +152,23 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
         case masscan_result do
           {:error, :invalid_port_specification} ->
             flunk("Valid port list rejected by Masscan: #{inspect(unique_ports)}")
-          _ -> :ok
+
+          _ ->
+            :ok
         end
 
         case nmap_result do
           {:error, :invalid_port_specification} ->
             flunk("Valid port list rejected by Nmap: #{inspect(unique_ports)}")
-          _ -> :ok
+
+          _ ->
+            :ok
         end
       end
     end
 
     property "port ranges are handled correctly" do
-      check all {start_port, end_port} <- {integer(1..1000), integer(1001..2000)} do
+      check all({start_port, end_port} <- {integer(1..1000), integer(1001..2000)}) do
         port_range = start_port..end_port
 
         masscan_result = Masscan.scan("127.0.0.1", ports: port_range)
@@ -168,13 +178,17 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
         case masscan_result do
           {:error, :invalid_port_specification} ->
             flunk("Valid port range rejected by Masscan: #{inspect(port_range)}")
-          _ -> :ok
+
+          _ ->
+            :ok
         end
 
         case nmap_result do
           {:error, :invalid_port_specification} ->
             flunk("Valid port range rejected by Nmap: #{inspect(port_range)}")
-          _ -> :ok
+
+          _ ->
+            :ok
         end
       end
     end
@@ -182,14 +196,15 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
 
   describe "rate limiting properties" do
     property "masscan respects rate limits" do
-      check all rate <- integer(1..10000) do
+      check all(rate <- integer(1..10_000)) do
         start_time = System.monotonic_time(:millisecond)
 
-        result = Masscan.scan("127.0.0.1",
-          ports: [80],
-          rate: rate,
-          timeout: 10_000
-        )
+        result =
+          Masscan.scan("127.0.0.1",
+            ports: [80],
+            rate: rate,
+            timeout: 10_000
+          )
 
         end_time = System.monotonic_time(:millisecond)
         duration = end_time - start_time
@@ -198,7 +213,9 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
         case result do
           {:error, :invalid_rate} ->
             flunk("Valid rate rejected: #{rate}")
-          _ -> :ok
+
+          _ ->
+            :ok
         end
 
         # Very high rates should not cause infinite delays
@@ -209,7 +226,7 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
 
   describe "error recovery properties" do
     property "consecutive errors don't cause crashes" do
-      check all error_inputs <- list_of(invalid_input_generator(), max_length: 10) do
+      check all(error_inputs <- list_of(invalid_input_generator(), max_length: 10)) do
         # Run multiple invalid scans in sequence
         Enum.each(error_inputs, fn input ->
           case input do
@@ -220,10 +237,11 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
               _result = HardcoreScanner.fast_discovery("127.0.0.1", ports: [port])
 
             {:invalid_timeout, timeout} ->
-              _result = HardcoreScanner.fast_discovery("127.0.0.1",
-                ports: [80],
-                timeout: timeout
-              )
+              _result =
+                HardcoreScanner.fast_discovery("127.0.0.1",
+                  ports: [80],
+                  timeout: timeout
+                )
           end
         end)
 
@@ -235,11 +253,12 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
 
   describe "data structure properties" do
     property "successful scans return consistent structures" do
-      check all _attempt <- integer(1..5) do
-        result = HardcoreScanner.comprehensive_scan("127.0.0.1",
-          ports: [80],
-          timeout: 30_000
-        )
+      check all(_attempt <- integer(1..5)) do
+        result =
+          HardcoreScanner.comprehensive_scan("127.0.0.1",
+            ports: [80],
+            timeout: 30_000
+          )
 
         case result do
           {:ok, scan_result} ->
@@ -271,8 +290,10 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
   end
 
   defp valid_ip_generator do
-    map({integer(0..255), integer(0..255), integer(0..255), integer(0..255)},
-        fn {a, b, c, d} -> "#{a}.#{b}.#{c}.#{d}" end)
+    map(
+      {integer(0..255), integer(0..255), integer(0..255), integer(0..255)},
+      fn {a, b, c, d} -> "#{a}.#{b}.#{c}.#{d}" end
+    )
   end
 
   defp cidr_generator do
@@ -289,13 +310,13 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
 
   defp assert_scan_result_structure(scan_result) do
     assert %{
-      target: target,
-      scan_start: scan_start,
-      scan_end: scan_end,
-      hosts: hosts,
-      summary: summary,
-      tools_used: tools_used
-    } = scan_result
+             target: target,
+             scan_start: scan_start,
+             scan_end: scan_end,
+             hosts: hosts,
+             summary: summary,
+             tools_used: tools_used
+           } = scan_result
 
     assert is_binary(target)
     assert %DateTime{} = scan_start
@@ -306,14 +327,14 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
 
     # Verify summary structure
     assert %{
-      total_hosts: total_hosts,
-      hosts_up: hosts_up,
-      total_ports: total_ports,
-      open_ports: open_ports,
-      services_detected: services_detected,
-      vulnerabilities_found: vulnerabilities_found,
-      risk_level: risk_level
-    } = summary
+             total_hosts: total_hosts,
+             hosts_up: hosts_up,
+             total_ports: total_ports,
+             open_ports: open_ports,
+             services_detected: services_detected,
+             vulnerabilities_found: vulnerabilities_found,
+             risk_level: risk_level
+           } = summary
 
     assert is_integer(total_hosts) and total_hosts >= 0
     assert is_integer(hosts_up) and hosts_up >= 0
@@ -326,14 +347,14 @@ defmodule PrismaticOsintNetwork.Discovery.PropertyTests do
     # Verify host structures
     Enum.each(hosts, fn host ->
       assert %{
-        ip: ip,
-        hostname: hostname,
-        state: state,
-        os: os,
-        ports: ports,
-        vulnerabilities: vulnerabilities,
-        risk_score: risk_score
-      } = host
+               ip: ip,
+               hostname: hostname,
+               state: state,
+               os: os,
+               ports: ports,
+               vulnerabilities: vulnerabilities,
+               risk_score: risk_score
+             } = host
 
       assert is_binary(ip)
       assert is_nil(hostname) or is_binary(hostname)

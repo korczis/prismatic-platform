@@ -412,7 +412,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerTest do
             timeout: 60_000
           )
 
-        assert not Enum.empty?(result.tools_used)
+        refute Enum.empty?(result.tools_used)
         assert is_list(result.hosts)
       end
     end

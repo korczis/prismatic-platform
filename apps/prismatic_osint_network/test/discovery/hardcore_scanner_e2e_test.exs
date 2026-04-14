@@ -19,7 +19,8 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
   @moduletag :e2e
   @moduletag :integration
   @moduletag :requires_tools
-  @moduletag timeout: 300_000  # 5 minutes for E2E tests
+  # 5 minutes for E2E tests
+  @moduletag timeout: 300_000
 
   setup_all do
     tools = HardcoreScanner.check_tools()
@@ -42,20 +43,21 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
       # PHASE 2: Deep analysis with nmap
       # PHASE 3: Results aggregation and risk assessment
 
-      {:ok, scan_result} = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: [22, 80, 443, 8080],
-        timeout: 120_000
-      )
+      {:ok, scan_result} =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: [22, 80, 443, 8080],
+          timeout: 120_000
+        )
 
       # Verify complete result structure
       assert %{
-        target: target,
-        scan_start: scan_start,
-        scan_end: scan_end,
-        hosts: hosts,
-        summary: summary,
-        tools_used: tools_used
-      } = scan_result
+               target: target,
+               scan_start: scan_start,
+               scan_end: scan_end,
+               hosts: hosts,
+               summary: summary,
+               tools_used: tools_used
+             } = scan_result
 
       # Basic validations
       assert target == "127.0.0.1"
@@ -71,14 +73,14 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
 
       # Verify summary structure and metrics
       assert %{
-        total_hosts: total_hosts,
-        hosts_up: hosts_up,
-        total_ports: total_ports,
-        open_ports: open_ports,
-        services_detected: services_detected,
-        vulnerabilities_found: vulnerabilities_found,
-        risk_level: risk_level
-      } = summary
+               total_hosts: total_hosts,
+               hosts_up: hosts_up,
+               total_ports: total_ports,
+               open_ports: open_ports,
+               services_detected: services_detected,
+               vulnerabilities_found: vulnerabilities_found,
+               risk_level: risk_level
+             } = summary
 
       assert is_integer(total_hosts) and total_hosts >= 0
       assert is_integer(hosts_up) and hosts_up >= 0
@@ -94,14 +96,14 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
       if not Enum.empty?(hosts) do
         Enum.each(hosts, fn host ->
           assert %{
-            ip: ip,
-            hostname: hostname,
-            state: state,
-            os: os,
-            ports: ports,
-            vulnerabilities: vulnerabilities,
-            risk_score: risk_score
-          } = host
+                   ip: ip,
+                   hostname: hostname,
+                   state: state,
+                   os: os,
+                   ports: ports,
+                   vulnerabilities: vulnerabilities,
+                   risk_score: risk_score
+                 } = host
 
           assert is_binary(ip)
           assert is_nil(hostname) or is_binary(hostname)
@@ -114,16 +116,16 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
           # Verify port data from both tools
           Enum.each(ports, fn port ->
             assert %{
-              port: port_num,
-              protocol: protocol,
-              state: port_state,
-              service: service,
-              product: product,
-              version: version,
-              banner: banner,
-              cpe: cpe,
-              scripts: scripts
-            } = port
+                     port: port_num,
+                     protocol: protocol,
+                     state: port_state,
+                     service: service,
+                     product: product,
+                     version: version,
+                     banner: banner,
+                     cpe: cpe,
+                     scripts: scripts
+                   } = port
 
             assert is_integer(port_num)
             assert protocol in [:tcp, :udp]
@@ -140,31 +142,33 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
     end
 
     test "full assessment with all options enabled" do
-      {:ok, scan_result} = HardcoreScanner.full_assessment("127.0.0.1",
-        include_web: true,
-        include_ssl: true,
-        include_vulns: true,
-        timeout: 180_000
-      )
+      {:ok, scan_result} =
+        HardcoreScanner.full_assessment("127.0.0.1",
+          include_web: true,
+          include_ssl: true,
+          include_vulns: true,
+          timeout: 180_000
+        )
 
       # Verify comprehensive assessment structure
       assert %{
-        target: "127.0.0.1",
-        hosts: hosts,
-        summary: summary
-      } = scan_result
+               target: "127.0.0.1",
+               hosts: hosts,
+               summary: summary
+             } = scan_result
 
       assert is_list(hosts)
       assert is_map(summary)
 
       # Check if web/SSL specific tests were included
       if not Enum.empty?(hosts) do
-        hosts_with_scripts = Enum.filter(hosts, fn host ->
-          Enum.any?(host.ports, fn port ->
-            script_names = Enum.map(port.scripts, & &1.id)
-            Enum.any?(script_names, &String.contains?(&1, ["http", "ssl"]))
+        hosts_with_scripts =
+          Enum.filter(hosts, fn host ->
+            Enum.any?(host.ports, fn port ->
+              script_names = Enum.map(port.scripts, & &1.id)
+              Enum.any?(script_names, &String.contains?(&1, ["http", "ssl"]))
+            end)
           end)
-        end)
 
         if not Enum.empty?(hosts_with_scripts) do
           IO.puts("🌐 Web/SSL analysis included in full assessment")
@@ -176,28 +180,27 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
       categories = [:ssl, :web, :all]
 
       for category <- categories do
-        result = HardcoreScanner.vulnerability_scan("127.0.0.1", [category],
-          timeout: 120_000
-        )
+        result = HardcoreScanner.vulnerability_scan("127.0.0.1", [category], timeout: 120_000)
 
         case result do
           {:ok, vuln_results} ->
             assert is_list(vuln_results)
 
             # Check vulnerability structure if any found
-            vulnerabilities = Enum.flat_map(vuln_results, fn host ->
-              Map.get(host, :vulnerabilities, [])
-            end)
+            vulnerabilities =
+              Enum.flat_map(vuln_results, fn host ->
+                Map.get(host, :vulnerabilities, [])
+              end)
 
             Enum.each(vulnerabilities, fn vuln ->
               assert %{
-                id: id,
-                severity: severity,
-                title: title,
-                description: description,
-                cvss: cvss,
-                references: references
-              } = vuln
+                       id: id,
+                       severity: severity,
+                       title: title,
+                       description: description,
+                       cvss: cvss,
+                       references: references
+                     } = vuln
 
               assert is_binary(id)
               assert severity in [:critical, :high, :medium, :low, :info]
@@ -218,10 +221,12 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
 
     test "real network infrastructure discovery" do
       # Comprehensive scan of local loopback to discover services
-      {:ok, scan_result} = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: 1..1024,  # Well-known ports
-        timeout: 180_000
-      )
+      {:ok, scan_result} =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          # Well-known ports
+          ports: 1..1024,
+          timeout: 180_000
+        )
 
       assert is_map(scan_result)
 
@@ -236,21 +241,24 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
 
         if not Enum.empty?(discovered_services) do
           IO.puts("🏗️  Infrastructure discovered:")
+
           Enum.each(discovered_services, fn {port, service} ->
             IO.puts("   - Port #{port}: #{service}")
           end)
         end
 
         # Risk assessment validation
-        open_ports = Enum.flat_map(scan_result.hosts, & &1.ports)
-                    |> Enum.count(&(&1.state == :open))
+        open_ports =
+          Enum.flat_map(scan_result.hosts, & &1.ports)
+          |> Enum.count(&(&1.state == :open))
 
-        expected_risk = cond do
-          open_ports > 20 -> :high
-          open_ports > 10 -> :medium
-          open_ports > 0 -> :low
-          true -> :minimal
-        end
+        expected_risk =
+          cond do
+            open_ports > 20 -> :high
+            open_ports > 10 -> :medium
+            open_ports > 0 -> :low
+            true -> :minimal
+          end
 
         # Risk should be reasonable for number of open ports
         assert scan_result.summary.risk_level in [expected_risk, :minimal, :low, :medium, :high]
@@ -268,10 +276,11 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
       for scenario <- test_scenarios do
         start_time = System.monotonic_time(:millisecond)
 
-        {:ok, scan_result} = HardcoreScanner.comprehensive_scan("127.0.0.1",
-          ports: scenario.ports,
-          timeout: scenario.timeout
-        )
+        {:ok, scan_result} =
+          HardcoreScanner.comprehensive_scan("127.0.0.1",
+            ports: scenario.ports,
+            timeout: scenario.timeout
+          )
 
         end_time = System.monotonic_time(:millisecond)
         duration = end_time - start_time
@@ -279,10 +288,11 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
         assert is_map(scan_result)
         assert duration < scenario.timeout
 
-        port_count = case scenario.ports do
-          range when is_struct(range, Range) -> Enum.count(range)
-          list when is_list(list) -> length(list)
-        end
+        port_count =
+          case scenario.ports do
+            range when is_struct(range, Range) -> Enum.count(range)
+            list when is_list(list) -> length(list)
+          end
 
         IO.puts("⚡ #{scenario.name}: #{port_count} ports in #{duration}ms")
       end
@@ -292,10 +302,11 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
   describe "real error recovery scenarios" do
     test "graceful degradation when tools partially fail" do
       # Test behavior when one tool fails but other succeeds
-      result = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: [80],
-        timeout: 30_000
-      )
+      result =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: [80],
+          timeout: 30_000
+        )
 
       # Should succeed even if one tool has issues
       case result do
@@ -314,10 +325,12 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
 
     test "timeout handling in two-phase workflow" do
       # Test very short timeout to trigger timeout handling
-      result = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: 1..1000,
-        timeout: 1000  # Very short timeout
-      )
+      result =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: 1..1000,
+          # Very short timeout
+          timeout: 1000
+        )
 
       case result do
         {:ok, scan_result} ->
@@ -337,15 +350,17 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
 
     test "invalid target recovery" do
       assert {:error, _reason} =
-        HardcoreScanner.comprehensive_scan("invalid!@#host", ports: [80])
+               HardcoreScanner.comprehensive_scan("invalid!@#host", ports: [80])
     end
 
     test "network unreachable handling" do
       # Test with unreachable network
-      result = HardcoreScanner.fast_discovery("192.0.2.1",  # TEST-NET-1 (RFC 5737)
-        ports: [80],
-        timeout: 10_000
-      )
+      # TEST-NET-1 (RFC 5737)
+      result =
+        HardcoreScanner.fast_discovery("192.0.2.1",
+          ports: [80],
+          timeout: 10_000
+        )
 
       case result do
         {:ok, results} ->
@@ -363,10 +378,11 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
   describe "data quality and consistency" do
     test "result consistency between tools" do
       # Run comprehensive scan and check data consistency
-      {:ok, scan_result} = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: [22, 80],
-        timeout: 60_000
-      )
+      {:ok, scan_result} =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: [22, 80],
+          timeout: 60_000
+        )
 
       if not Enum.empty?(scan_result.hosts) do
         Enum.each(scan_result.hosts, fn host ->
@@ -376,7 +392,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
           # Port data consistency
           Enum.each(host.ports, fn port ->
             # Port numbers should be valid
-            assert port.port >= 1 and port.port <= 65535
+            assert port.port >= 1 and port.port <= 65_535
 
             # If service detected, it should be a reasonable string
             if port.service != nil do
@@ -405,10 +421,11 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
     end
 
     test "timestamp accuracy and ordering" do
-      {:ok, scan_result} = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: [80],
-        timeout: 30_000
-      )
+      {:ok, scan_result} =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: [80],
+          timeout: 30_000
+        )
 
       # Scan start should be before scan end
       assert DateTime.diff(scan_result.scan_end, scan_result.scan_start) >= 0
@@ -418,17 +435,19 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
       start_diff = DateTime.diff(now, scan_result.scan_start)
       end_diff = DateTime.diff(now, scan_result.scan_end)
 
-      assert start_diff >= 0 and start_diff < 3600  # Within 1 hour
+      # Within 1 hour
+      assert start_diff >= 0 and start_diff < 3600
       assert end_diff >= 0 and end_diff < 3600
     end
   end
 
   describe "integration with external data" do
     test "CPE format validation" do
-      {:ok, scan_result} = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: [22, 80],
-        timeout: 60_000
-      )
+      {:ok, scan_result} =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: [22, 80],
+          timeout: 60_000
+        )
 
       if not Enum.empty?(scan_result.hosts) do
         cpe_entries =
@@ -450,10 +469,11 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
     end
 
     test "service fingerprint accuracy" do
-      {:ok, scan_result} = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: [22, 80, 443],
-        timeout: 90_000
-      )
+      {:ok, scan_result} =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: [22, 80, 443],
+          timeout: 90_000
+        )
 
       if not Enum.empty?(scan_result.hosts) do
         service_ports =
@@ -465,13 +485,17 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
         Enum.each(service_ports, fn port ->
           case port.port do
             22 ->
-              if port.service, do: assert String.contains?(String.downcase(port.service), "ssh")
+              if port.service, do: assert(String.contains?(String.downcase(port.service), "ssh"))
+
             80 ->
-              if port.service, do: assert String.contains?(String.downcase(port.service), "http")
+              if port.service, do: assert(String.contains?(String.downcase(port.service), "http"))
+
             443 ->
-              if port.service, do: assert String.contains?(String.downcase(port.service), ["https", "ssl"])
+              if port.service, do: assert(String.contains?(String.downcase(port.service), ["https", "ssl"]))
+
             _ ->
-              :ok  # Other ports can have any service
+              # Other ports can have any service
+              :ok
           end
 
           if port.service do

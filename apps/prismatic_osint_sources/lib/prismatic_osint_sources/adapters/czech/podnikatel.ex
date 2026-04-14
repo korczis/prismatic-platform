@@ -886,7 +886,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
         {:error, :parsing_failed}
     end
   rescue
-    e ->
+    e in [ArgumentError, RuntimeError, MatchError, FunctionClauseError, KeyError] ->
       Logger.error("Podnikatel.cz entity parse error: #{Exception.message(e)}")
       {:error, :parsing_failed}
   end

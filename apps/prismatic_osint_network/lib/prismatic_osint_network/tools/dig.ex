@@ -683,16 +683,15 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
   end
 
   defp format_record_types(types) do
-    types |> Enum.map(&Atom.to_string/1) |> Enum.map(&String.upcase/1) |> Enum.join(", ")
+    types |> Enum.map(&Atom.to_string/1) |> Enum.map_join(", ", &String.upcase/1)
   end
 
   defp format_answers(answers) when is_list(answers) and answers != [] do
     answers
-    |> Enum.map(fn record ->
+    |> Enum.map_join("\n", fn record ->
       priority_str = if record.priority, do: " (priority: #{record.priority})", else: ""
       "- `#{record.name}` #{record.type} #{record.ttl}s -> #{record.value}#{priority_str}"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_answers(_), do: "_No records found_"
@@ -702,7 +701,7 @@ defmodule PrismaticOsintNetwork.Tools.Dig do
 
     ## Errors
 
-    #{errors |> Enum.map(&("- #{inspect(&1)}")) |> Enum.join("\n")}
+    #{errors |> Enum.map_join("\n", &"- #{inspect(&1)}")}
     """
   end
 

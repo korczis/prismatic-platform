@@ -8,7 +8,7 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
+  alias PrismaticOsintNetwork.Discovery.{HardcoreScanner, Masscan, Nmap}
 
   @moduletag :unit
   @moduletag :coverage
@@ -27,7 +27,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
         cmd: fn
           "which", ["masscan"] -> {"", 1}
           "masscan", ["--version"] -> {"", 1}
-        end) do
+        end
+      ) do
         assert {:error, :masscan_not_found} = Masscan.version()
       end
     end
@@ -50,7 +51,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
       case result do
         {:ok, _} -> :ok
         {:error, :masscan_not_installed} -> :ok
-        {:error, _} -> :ok  # Other errors acceptable for unit test
+        # Other errors acceptable for unit test
+        {:error, _} -> :ok
       end
     end
 
@@ -81,13 +83,14 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
     test "scan_async/2 when masscan not available" do
       with_mock(Masscan, [:passthrough], available?: fn -> false end) do
         assert {:error, :masscan_not_installed} =
-          Masscan.scan_async("127.0.0.1", ports: [80])
+                 Masscan.scan_async("127.0.0.1", ports: [80])
       end
     end
 
     test "parse_json_output with empty string" do
       # This tests internal JSON parsing
-      result = Masscan.scan("127.0.0.1", ports: [65534])  # Likely to return empty
+      # Likely to return empty
+      result = Masscan.scan("127.0.0.1", ports: [65_534])
 
       case result do
         {:ok, results} -> assert is_list(results)
@@ -100,8 +103,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
       with_mock(System, [:passthrough],
         cmd: fn "masscan", _args, _opts ->
           {"invalid json", 0}
-        end) do
-
+        end
+      ) do
         if Masscan.available?() do
           result = Masscan.scan("127.0.0.1", ports: [80])
           # Should handle JSON parsing error gracefully
@@ -118,7 +121,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
         "hostname.",
         "host_name!",
         "host name with spaces",
-        String.duplicate("a", 256)  # Too long
+        # Too long
+        String.duplicate("a", 256)
       ]
 
       for hostname <- invalid_hostnames do
@@ -144,7 +148,7 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
     end
 
     test "port validation boundary conditions" do
-      invalid_ports = [-1, 0, 65536, 70000]
+      invalid_ports = [-1, 0, 65_536, 70_000]
 
       for port <- invalid_ports do
         result = Masscan.scan("127.0.0.1", ports: [port])
@@ -162,9 +166,11 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
 
       # Very high rate should be capped or handled
       result = Masscan.scan("127.0.0.1", ports: [80], rate: 1_000_000)
+
       case result do
         {:ok, _} -> :ok
-        {:error, _} -> :ok  # Might reject very high rates
+        # Might reject very high rates
+        {:error, _} -> :ok
       end
     end
   end
@@ -181,7 +187,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
         cmd: fn
           "which", ["nmap"] -> {"", 1}
           "nmap", ["--version"] -> {"", 1}
-        end) do
+        end
+      ) do
         assert {:error, :nmap_not_found} = Nmap.version()
       end
     end
@@ -209,18 +216,20 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
         case result do
           {:ok, _} -> :ok
           {:error, :nmap_not_installed} -> :ok
-          {:error, _} -> :ok  # Some scan types need privileges
+          # Some scan types need privileges
+          {:error, _} -> :ok
         end
       end
     end
 
     test "scan/2 with all detection options" do
-      result = Nmap.scan("127.0.0.1",
-        ports: [80],
-        service_detection: true,
-        os_detection: true,
-        aggressive: true
-      )
+      result =
+        Nmap.scan("127.0.0.1",
+          ports: [80],
+          service_detection: true,
+          os_detection: true,
+          aggressive: true
+        )
 
       case result do
         {:ok, _} -> :ok
@@ -230,11 +239,12 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
     end
 
     test "scan/2 with script options" do
-      result = Nmap.scan("127.0.0.1",
-        ports: [80],
-        scripts: ["http-headers", "ssl-cert"],
-        script_args: %{"http.useragent" => "TestAgent"}
-      )
+      result =
+        Nmap.scan("127.0.0.1",
+          ports: [80],
+          scripts: ["http-headers", "ssl-cert"],
+          script_args: %{"http.useragent" => "TestAgent"}
+        )
 
       case result do
         {:ok, _} -> :ok
@@ -244,12 +254,13 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
     end
 
     test "scan/2 with parallelism options" do
-      result = Nmap.scan("127.0.0.1",
-        ports: [80],
-        min_parallelism: 1,
-        max_parallelism: 10,
-        host_timeout: 30_000
-      )
+      result =
+        Nmap.scan("127.0.0.1",
+          ports: [80],
+          min_parallelism: 1,
+          max_parallelism: 10,
+          host_timeout: 30_000
+        )
 
       case result do
         {:ok, _} -> :ok
@@ -293,8 +304,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
       with_mock(System, [:passthrough],
         cmd: fn "nmap", _args, _opts ->
           {"invalid xml content", 0}
-        end) do
-
+        end
+      ) do
         if Nmap.available?() do
           result = Nmap.scan("127.0.0.1", ports: [80])
           assert match?({:error, _}, result)
@@ -308,6 +319,7 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
 
       # Single target
       result = Nmap.scan_multiple(["127.0.0.1"], ports: [80])
+
       case result do
         {:ok, results} -> assert is_map(results)
         {:error, _} -> :ok
@@ -318,7 +330,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
       invalid_inputs = [
         "",
         nil,
-        123,  # Not a string
+        # Not a string
+        123,
         "host!@#$",
         "host..domain",
         ".invalid",
@@ -363,14 +376,14 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
     test "fast_discovery/2 when masscan not available" do
       with_mock(Masscan, [:passthrough], available?: fn -> false end) do
         assert {:error, :masscan_not_available} =
-          HardcoreScanner.fast_discovery("127.0.0.1", ports: [80])
+                 HardcoreScanner.fast_discovery("127.0.0.1", ports: [80])
       end
     end
 
     test "deep_analysis/2 when nmap not available" do
       with_mock(Nmap, [:passthrough], available?: fn -> false end) do
         assert {:error, :nmap_not_available} =
-          HardcoreScanner.deep_analysis("127.0.0.1", ports: [80])
+                 HardcoreScanner.deep_analysis("127.0.0.1", ports: [80])
       end
     end
 
@@ -395,7 +408,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
 
       case result do
         {:ok, _} -> :ok
-        {:error, _} -> :ok  # Tools might not be available
+        # Tools might not be available
+        {:error, _} -> :ok
       end
     end
 
@@ -414,7 +428,7 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
 
     test "result aggregation with empty inputs" do
       # Test internal aggregation functions with edge cases
-      result = HardcoreScanner.comprehensive_scan("127.0.0.1", ports: [65534])
+      result = HardcoreScanner.comprehensive_scan("127.0.0.1", ports: [65_534])
 
       case result do
         {:ok, scan_result} ->
@@ -423,7 +437,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
           assert is_list(scan_result.hosts)
           assert is_map(scan_result.summary)
 
-        {:error, _} -> :ok
+        {:error, _} ->
+          :ok
       end
     end
 
@@ -441,7 +456,8 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
             assert host.risk_score >= 0.0 and host.risk_score <= 1.0
           end)
 
-        {:error, _} -> :ok
+        {:error, _} ->
+          :ok
       end
     end
 
@@ -449,15 +465,19 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
       # Test that timeouts are properly propagated to underlying tools
       short_timeout = 100
 
-      result = HardcoreScanner.comprehensive_scan("127.0.0.1",
-        ports: [80],
-        timeout: short_timeout
-      )
+      result =
+        HardcoreScanner.comprehensive_scan("127.0.0.1",
+          ports: [80],
+          timeout: short_timeout
+        )
 
       case result do
-        {:ok, _} -> :ok  # Might complete very quickly
-        {:error, :timeout} -> :ok  # Expected
-        {:error, _} -> :ok  # Other errors acceptable
+        # Might complete very quickly
+        {:ok, _} -> :ok
+        # Expected
+        {:error, :timeout} -> :ok
+        # Other errors acceptable
+        {:error, _} -> :ok
       end
     end
 
@@ -502,12 +522,10 @@ defmodule PrismaticOsintNetwork.Discovery.UnitCoverageTest do
 
   # Mock helper
   defp with_mock(module, opts \\ [], mock_functions, test_block) do
-    try do
-      # Simple mock implementation for testing
-      # In real implementation, use something like Mox or Mock
-      test_block.()
-    rescue
-      e -> reraise e, __STACKTRACE__
-    end
+    # Simple mock implementation for testing
+    # In real implementation, use something like Mox or Mock
+    test_block.()
+  rescue
+    e -> reraise e, __STACKTRACE__
   end
 end

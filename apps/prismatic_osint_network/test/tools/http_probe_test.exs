@@ -404,7 +404,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbeTest do
         "{broken json",
         "[]",
         "null",
-        String.duplicate("x", 50000),
+        String.duplicate("x", 50_000),
         "unicode content",
         "\x00\x01binary"
       ]
@@ -499,7 +499,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbeTest do
     test "handles invalid ports gracefully" do
       # Ports must be in valid range (1-65535)
       # Testing with valid high port that's unlikely to be open
-      result = HttpProbe.run("example.com", timeout: 5_000, ports: [65534])
+      result = HttpProbe.run("example.com", timeout: 5_000, ports: [65_534])
 
       case result do
         {:ok, r} -> assert is_map(r)

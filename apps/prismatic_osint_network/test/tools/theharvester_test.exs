@@ -88,6 +88,7 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
         case result do
           {:error, :invalid_domain} ->
             flunk("Domain '#{domain}' was incorrectly rejected as invalid")
+
           _ ->
             :ok
         end
@@ -258,7 +259,7 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
         target: "example.com",
         started_at: ~U[2025-01-01 10:00:00Z],
         completed_at: ~U[2025-01-01 10:01:00Z],
-        duration_ms: 60000,
+        duration_ms: 60_000,
         results: %{
           emails: ["test@example.com", "admin@example.com"],
           hosts: ["www.example.com", "api.example.com"],
@@ -290,7 +291,7 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
         target: "empty.example.com",
         started_at: ~U[2025-01-01 10:00:00Z],
         completed_at: ~U[2025-01-01 10:00:30Z],
-        duration_ms: 30000,
+        duration_ms: 30_000,
         results: %{
           emails: [],
           hosts: [],
@@ -308,7 +309,8 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
 
       assert String.contains?(report, "No emails found")
       assert String.contains?(report, "No subdomains found")
-      assert String.contains?(report, "LOW")  # Risk level should be LOW
+      # Risk level should be LOW
+      assert String.contains?(report, "LOW")
     end
   end
 
@@ -321,16 +323,14 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
     @tag :requires_theharvester
     test "run/2 executes real scan against safe target" do
       # Skip if theHarvester is not installed
-      unless TheHarvester.available?() do
-        IO.puts("Skipping integration test: theHarvester not installed")
-        :ok
-      else
+      if TheHarvester.available?() do
         # Use a safe, controlled target
-        result = TheHarvester.run("example.com",
-          sources: [:crtsh],
-          limit: 10,
-          timeout: 60_000
-        )
+        result =
+          TheHarvester.run("example.com",
+            sources: [:crtsh],
+            limit: 10,
+            timeout: 60_000
+          )
 
         case result do
           {:ok, scan_result} ->
@@ -344,23 +344,26 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
             # Acceptable errors in CI environment
             assert reason in [:timeout, :theharvester_not_installed]
         end
+      else
+        IO.puts("Skipping integration test: theHarvester not installed")
+        :ok
       end
     end
 
     @tag :integration
     @tag :requires_theharvester
     test "harvest_emails/2 returns email list" do
-      unless TheHarvester.available?() do
-        :ok
-      else
-        result = TheHarvester.harvest_emails("example.com",
-          sources: [:crtsh],
-          limit: 10
-        )
+      if TheHarvester.available?() do
+        result =
+          TheHarvester.harvest_emails("example.com",
+            sources: [:crtsh],
+            limit: 10
+          )
 
         case result do
           {:ok, emails} ->
             assert is_list(emails)
+
             Enum.each(emails, fn email ->
               assert String.contains?(email, "@")
             end)
@@ -368,19 +371,20 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
           {:error, _} ->
             :ok
         end
+      else
+        :ok
       end
     end
 
     @tag :integration
     @tag :requires_theharvester
     test "enumerate_subdomains/2 returns subdomain list" do
-      unless TheHarvester.available?() do
-        :ok
-      else
-        result = TheHarvester.enumerate_subdomains("example.com",
-          limit: 10,
-          timeout: 60_000
-        )
+      if TheHarvester.available?() do
+        result =
+          TheHarvester.enumerate_subdomains("example.com",
+            limit: 10,
+            timeout: 60_000
+          )
 
         case result do
           {:ok, subdomains} ->
@@ -389,6 +393,8 @@ defmodule PrismaticOsintNetwork.Tools.TheHarvesterTest do
           {:error, _} ->
             :ok
         end
+      else
+        :ok
       end
     end
   end

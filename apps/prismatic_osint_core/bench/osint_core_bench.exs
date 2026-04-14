@@ -35,10 +35,21 @@ defmodule OsintCoreBench do
       %PrismaticOsintCore.Schemas.Finding{
         id: Ecto.UUID.generate(),
         title: "Finding #{i}: Security Issue Detected",
-        snippet: "Detailed description of the security finding discovered during investigation #{i}. " <>
-                 "This includes technical details, affected systems, and potential impact assessment.",
-        category: Enum.random([:identity, :legal, :financial, :reputation, :technical, :relationships, :activity]),
-        source_type: Enum.random([:registry, :news, :social, :tech_analysis, :court, :financial_records]),
+        snippet:
+          "Detailed description of the security finding discovered during investigation #{i}. " <>
+            "This includes technical details, affected systems, and potential impact assessment.",
+        category:
+          Enum.random([
+            :identity,
+            :legal,
+            :financial,
+            :reputation,
+            :technical,
+            :relationships,
+            :activity
+          ]),
+        source_type:
+          Enum.random([:registry, :news, :social, :tech_analysis, :court, :financial_records]),
         source_ref: "https://source.example.com/finding/#{i}",
         risk_level: Enum.random([:low, :medium, :high, :critical]),
         confidence: :rand.uniform() |> Float.round(2),
@@ -56,14 +67,17 @@ defmodule OsintCoreBench do
     PrismaticOsintCore.Hypothesis.new(
       type,
       subject,
-      Keyword.merge([
-        tenant_id: "tenant-001",
-        case_id: "case-#{:rand.uniform(1000)}",
-        predicate: "exists?(#{subject})?",
-        description: "Test hypothesis for #{subject}",
-        ttl_days: 7,
-        metadata: %{source: "benchmark", priority: :high}
-      ], opts)
+      Keyword.merge(
+        [
+          tenant_id: "tenant-001",
+          case_id: "case-#{:rand.uniform(1000)}",
+          predicate: "exists?(#{subject})?",
+          description: "Test hypothesis for #{subject}",
+          ttl_days: 7,
+          metadata: %{source: "benchmark", priority: :high}
+        ],
+        opts
+      )
     )
   end
 
@@ -78,7 +92,8 @@ defmodule OsintCoreBench do
         parse_status: Enum.random([:raw, :parsed, :failed]),
         supports: Enum.random([true, false, nil]),
         predicate: "exists?(target)?",
-        trust: :rand.uniform() * 0.5,  # Keep low trust per weak signal philosophy
+        # Keep low trust per weak signal philosophy
+        trust: :rand.uniform() * 0.5,
         metadata: %{
           signal_type: Enum.random([:tool_output, :api_response, :tool_unavailable]),
           execution_time_ms: :rand.uniform(5000),
@@ -112,8 +127,10 @@ defmodule OsintCoreBench do
     case complexity do
       :simple ->
         base
+
       :medium ->
         "H{id=H-001,type=existence,subject=#{base}}"
+
       :complex ->
         """
         H{id=H-001,type=existence,subject=#{base}}:
@@ -147,14 +164,12 @@ defmodule OsintCoreBench do
           |> String.split("#")
           |> List.to_tuple()
         end,
-
         "prismatic_osint_core/QueryParser.parse/hypothesis_dsl_regex" => fn ->
           Regex.named_captures(
             ~r/H\{id=(?<id>[^,]+),type=(?<type>[^,]+),subject=(?<subject>[^}]+)\}/,
             medium_query
           )
         end,
-
         "prismatic_osint_core/QueryParser.parse/complex_hypothesis" => fn ->
           complex_query
           |> String.split("\n")
@@ -171,30 +186,25 @@ defmodule OsintCoreBench do
             end
           end)
         end,
-
         "prismatic_osint_core/QueryParser.validate/subject_format" => fn ->
           Regex.match?(~r/^[a-z]+#[\w.-]+$/, simple_query)
         end,
-
         "prismatic_osint_core/QueryParser.extract/entity_type" => fn ->
           [type | _] = String.split(simple_query, "#")
           String.to_existing_atom(type)
         end,
-
         "prismatic_osint_core/QueryParser.parse/batch_subjects" => fn ->
           Enum.map(batch_queries, fn q ->
             [type, value] = String.split(q, "#")
             {type, value}
           end)
         end,
-
         "prismatic_osint_core/QueryParser.normalize/query_string" => fn ->
           complex_query
           |> String.downcase()
           |> String.replace(~r/\s+/, " ")
           |> String.trim()
         end,
-
         "prismatic_osint_core/QueryParser.tokenize/dsl_line" => fn ->
           medium_query
           |> String.graphemes()
@@ -203,6 +213,7 @@ defmodule OsintCoreBench do
               c when c in ["{", "}", ",", "="] ->
                 token = current |> Enum.reverse() |> Enum.join()
                 {[char, token | tokens], []}
+
               _ ->
                 {tokens, [char | current]}
             end
@@ -235,38 +246,30 @@ defmodule OsintCoreBench do
           finding = List.first(small_findings)
           PrismaticOsintCore.Schemas.Finding.to_map(finding)
         end,
-
         "prismatic_osint_core/Finding.to_map/batch_10" => fn ->
           Enum.map(small_findings, &PrismaticOsintCore.Schemas.Finding.to_map/1)
         end,
-
         "prismatic_osint_core/Finding.to_map/batch_100" => fn ->
           Enum.map(medium_findings, &PrismaticOsintCore.Schemas.Finding.to_map/1)
         end,
-
         "prismatic_osint_core/Finding.to_map/batch_1000" => fn ->
           Enum.map(large_findings, &PrismaticOsintCore.Schemas.Finding.to_map/1)
         end,
-
         "prismatic_osint_core/Finding.encode/json_single" => fn ->
           finding = List.first(small_findings)
           Jason.encode!(PrismaticOsintCore.Schemas.Finding.to_map(finding))
         end,
-
         "prismatic_osint_core/Finding.encode/json_batch_100" => fn ->
           medium_findings
           |> Enum.map(&PrismaticOsintCore.Schemas.Finding.to_map/1)
           |> Jason.encode!()
         end,
-
         "prismatic_osint_core/Finding.group/by_category" => fn ->
           Enum.group_by(medium_findings, & &1.category)
         end,
-
         "prismatic_osint_core/Finding.group/by_risk" => fn ->
           Enum.group_by(medium_findings, & &1.risk_level)
         end,
-
         "prismatic_osint_core/Finding.sort/by_confidence" => fn ->
           Enum.sort_by(medium_findings, & &1.confidence, :desc)
         end
@@ -294,25 +297,26 @@ defmodule OsintCoreBench do
       confidence: 0.85
     ]
 
-    full_attrs = base_attrs ++ [
-      snippet: "Detailed finding information with technical details",
-      source_type: :registry,
-      source_ref: "https://source.example.com/ref/123",
-      metadata: %{key: "value", nested: %{data: [1, 2, 3]}}
-    ]
+    full_attrs =
+      base_attrs ++
+        [
+          snippet: "Detailed finding information with technical details",
+          source_type: :registry,
+          source_ref: "https://source.example.com/ref/123",
+          metadata: %{key: "value", nested: %{data: [1, 2, 3]}}
+        ]
 
     Benchee.run(
       %{
         "prismatic_osint_core/Finding.new/minimal" => fn ->
           PrismaticOsintCore.Schemas.Finding.new(base_attrs)
         end,
-
         "prismatic_osint_core/Finding.new/full" => fn ->
           PrismaticOsintCore.Schemas.Finding.new(full_attrs)
         end,
-
         "prismatic_osint_core/Finding.new/batch_100" => fn ->
-          1..100 |> Enum.map(fn i ->
+          1..100
+          |> Enum.map(fn i ->
             PrismaticOsintCore.Schemas.Finding.new(
               title: "Finding #{i}",
               category: :legal,
@@ -321,30 +325,24 @@ defmodule OsintCoreBench do
             )
           end)
         end,
-
         "prismatic_osint_core/UUID.generate/single" => fn ->
           Ecto.UUID.generate()
         end,
-
         "prismatic_osint_core/UUID.generate/batch_1000" => fn ->
           1..1000 |> Enum.map(fn _ -> Ecto.UUID.generate() end)
         end,
-
         "prismatic_osint_core/Finding.valid/single" => fn ->
           finding = PrismaticOsintCore.Schemas.Finding.new(base_attrs)
           PrismaticOsintCore.Schemas.Finding.valid?(finding)
         end,
-
         "prismatic_osint_core/Finding.valid/batch_100" => fn ->
           findings = generate_findings(100)
           Enum.all?(findings, &PrismaticOsintCore.Schemas.Finding.valid?/1)
         end,
-
         "prismatic_osint_core/Finding.risk_badge_color/lookup" => fn ->
           [:low, :medium, :high, :critical]
           |> Enum.map(&PrismaticOsintCore.Schemas.Finding.risk_badge_color/1)
         end,
-
         "prismatic_osint_core/Finding.category_label/lookup" => fn ->
           [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity]
           |> Enum.map(&PrismaticOsintCore.Schemas.Finding.category_label/1)
@@ -366,95 +364,100 @@ defmodule OsintCoreBench do
   def run_risk_assessment_benchmarks do
     IO.puts("\n=== Suite 4: Risk Assessment Benchmarks ===\n")
 
-    low_risk_findings = 1..10 |> Enum.map(fn i ->
-      PrismaticOsintCore.Schemas.Finding.new(
-        title: "Low Risk #{i}",
-        category: :identity,
-        risk_level: :low,
-        confidence: 0.9 + :rand.uniform() * 0.1
-      )
-    end)
+    low_risk_findings =
+      1..10
+      |> Enum.map(fn i ->
+        PrismaticOsintCore.Schemas.Finding.new(
+          title: "Low Risk #{i}",
+          category: :identity,
+          risk_level: :low,
+          confidence: 0.9 + :rand.uniform() * 0.1
+        )
+      end)
 
-    mixed_risk_findings = 1..100 |> Enum.map(fn i ->
-      PrismaticOsintCore.Schemas.Finding.new(
-        title: "Mixed Risk #{i}",
-        category: Enum.random([:legal, :financial, :technical]),
-        risk_level: Enum.random([:low, :medium, :high, :critical]),
-        confidence: :rand.uniform()
-      )
-    end)
+    mixed_risk_findings =
+      1..100
+      |> Enum.map(fn i ->
+        PrismaticOsintCore.Schemas.Finding.new(
+          title: "Mixed Risk #{i}",
+          category: Enum.random([:legal, :financial, :technical]),
+          risk_level: Enum.random([:low, :medium, :high, :critical]),
+          confidence: :rand.uniform()
+        )
+      end)
 
     Benchee.run(
       %{
         "prismatic_osint_core/RiskAssessment.calculate/weighted_score" => fn ->
           mixed_risk_findings
           |> Enum.map(fn f ->
-            weight = case f.risk_level do
-              :critical -> 1.0
-              :high -> 0.75
-              :medium -> 0.5
-              :low -> 0.25
-            end
+            weight =
+              case f.risk_level do
+                :critical -> 1.0
+                :high -> 0.75
+                :medium -> 0.5
+                :low -> 0.25
+              end
+
             weight * f.confidence
           end)
           |> Enum.sum()
           |> Kernel./(length(mixed_risk_findings))
         end,
-
         "prismatic_osint_core/RiskAssessment.aggregate/by_category" => fn ->
           mixed_risk_findings
           |> Enum.group_by(& &1.category)
           |> Enum.map(fn {cat, findings} ->
-            avg_risk = findings
+            avg_risk =
+              findings
               |> Enum.map(& &1.confidence)
               |> then(fn confs -> Enum.sum(confs) / length(confs) end)
+
             {cat, avg_risk}
           end)
           |> Map.new()
         end,
-
         "prismatic_osint_core/RiskAssessment.filter/critical_findings" => fn ->
-          Enum.filter(mixed_risk_findings, & &1.risk_level == :critical)
+          Enum.filter(mixed_risk_findings, &(&1.risk_level == :critical))
         end,
-
         "prismatic_osint_core/RiskAssessment.distribution/by_level" => fn ->
           Enum.frequencies_by(mixed_risk_findings, & &1.risk_level)
         end,
-
         "prismatic_osint_core/RiskAssessment.filter/confidence_threshold" => fn ->
-          Enum.filter(mixed_risk_findings, & &1.confidence >= 0.8)
+          Enum.filter(mixed_risk_findings, &(&1.confidence >= 0.8))
         end,
-
         "prismatic_osint_core/RiskAssessment.calculate/combined" => fn ->
           findings = mixed_risk_findings
 
-          critical_count = Enum.count(findings, & &1.risk_level == :critical)
-          high_count = Enum.count(findings, & &1.risk_level == :high)
+          critical_count = Enum.count(findings, &(&1.risk_level == :critical))
+          high_count = Enum.count(findings, &(&1.risk_level == :high))
           avg_confidence = Enum.sum(Enum.map(findings, & &1.confidence)) / length(findings)
 
           %{
-            overall_risk: cond do
-              critical_count > 0 -> :critical
-              high_count > 5 -> :high
-              high_count > 0 -> :medium
-              true -> :low
-            end,
+            overall_risk:
+              cond do
+                critical_count > 0 -> :critical
+                high_count > 5 -> :high
+                high_count > 0 -> :medium
+                true -> :low
+              end,
             critical_findings: critical_count,
             high_findings: high_count,
             avg_confidence: Float.round(avg_confidence, 2),
             total_findings: length(findings)
           }
         end,
-
         "prismatic_osint_core/RiskAssessment.rank/by_priority" => fn ->
           mixed_risk_findings
           |> Enum.sort_by(fn f ->
-            risk_weight = case f.risk_level do
-              :critical -> 4
-              :high -> 3
-              :medium -> 2
-              :low -> 1
-            end
+            risk_weight =
+              case f.risk_level do
+                :critical -> 4
+                :high -> 3
+                :medium -> 2
+                :low -> 1
+              end
+
             {-risk_weight, -f.confidence}
           end)
         end
@@ -493,7 +496,6 @@ defmodule OsintCoreBench do
           |> Enum.filter(fn {_, result} -> match?({:ok, _}, result) end)
           |> Map.new()
         end,
-
         "prismatic_osint_core/AdapterCoordinator.merge/findings" => fn ->
           adapter_results
           |> Enum.flat_map(fn
@@ -501,7 +503,6 @@ defmodule OsintCoreBench do
             _ -> []
           end)
         end,
-
         "prismatic_osint_core/AdapterCoordinator.deduplicate/by_id" => fn ->
           adapter_results
           |> Enum.flat_map(fn
@@ -510,7 +511,6 @@ defmodule OsintCoreBench do
           end)
           |> Enum.uniq_by(& &1.id)
         end,
-
         "prismatic_osint_core/AdapterCoordinator.status/summary" => fn ->
           adapter_results
           |> Enum.map(fn
@@ -518,17 +518,16 @@ defmodule OsintCoreBench do
             {adapter, {:error, reason}} -> {adapter, :error, reason}
           end)
         end,
-
         "prismatic_osint_core/AdapterCoordinator.execute/parallel_simulation" => fn ->
           adapters
-          |> Task.async_stream(fn adapter ->
-            # Simulate variable adapter response times
-            Process.sleep(1)
-            {adapter, Map.get(adapter_results, adapter)}
-          end, max_concurrency: 5, timeout: 1000)
+          |> Task.async_stream(
+            fn adapter ->
+              # Simulate variable adapter response times
+              Process.sleep(1)
+              {adapter, Map.get(adapter_results, adapter)}
+            end, max_concurrency: 5, timeout: 1000)
           |> Enum.map(fn {:ok, result} -> result end)
         end,
-
         "prismatic_osint_core/AdapterCoordinator.order/by_priority" => fn ->
           priority_map = %{
             adapter_a: 1,
@@ -541,12 +540,17 @@ defmodule OsintCoreBench do
           adapters
           |> Enum.sort_by(&Map.get(priority_map, &1))
         end,
-
         "prismatic_osint_core/AdapterCoordinator.aggregate/metrics" => fn ->
           adapter_results
           |> Enum.reduce(%{total: 0, success: 0, error: 0, findings: 0}, fn
             {_, {:ok, findings}}, acc ->
-              %{acc | total: acc.total + 1, success: acc.success + 1, findings: acc.findings + length(findings)}
+              %{
+                acc
+                | total: acc.total + 1,
+                  success: acc.success + 1,
+                  findings: acc.findings + length(findings)
+              }
+
             {_, {:error, _}}, acc ->
               %{acc | total: acc.total + 1, error: acc.error + 1}
           end)
@@ -572,11 +576,12 @@ defmodule OsintCoreBench do
     identity_hypothesis = generate_hypothesis(:identity, "person#john.doe")
     relation_hypothesis = generate_hypothesis(:relation, "org#company-a->company-b")
 
-    batch_hypotheses = [:existence, :identity, :relation, :control, :behavior, :risk]
-    |> Enum.with_index()
-    |> Enum.map(fn {type, i} ->
-      generate_hypothesis(type, "target-#{i}#value")
-    end)
+    batch_hypotheses =
+      [:existence, :identity, :relation, :control, :behavior, :risk]
+      |> Enum.with_index()
+      |> Enum.map(fn {type, i} ->
+        generate_hypothesis(type, "target-#{i}#value")
+      end)
 
     Benchee.run(
       %{
@@ -590,7 +595,6 @@ defmodule OsintCoreBench do
             ttl_days: 7
           )
         end,
-
         "prismatic_osint_core/Hypothesis.new/all_types" => fn ->
           [:existence, :identity, :relation, :control, :behavior, :risk]
           |> Enum.map(fn type ->
@@ -602,28 +606,22 @@ defmodule OsintCoreBench do
             )
           end)
         end,
-
         "prismatic_osint_core/Hypothesis.transition/valid" => fn ->
           PrismaticOsintCore.Hypothesis.transition(existence_hypothesis, :investigating)
         end,
-
         "prismatic_osint_core/Hypothesis.add_evidence/single" => fn ->
           PrismaticOsintCore.Hypothesis.add_evidence(existence_hypothesis)
         end,
-
         "prismatic_osint_core/Hypothesis.add_conflict/single" => fn ->
           PrismaticOsintCore.Hypothesis.add_conflict(existence_hypothesis)
         end,
-
         "prismatic_osint_core/Hypothesis.update_trust/single" => fn ->
           PrismaticOsintCore.Hypothesis.update_trust(existence_hypothesis, 0.35)
         end,
-
         "prismatic_osint_core/Hypothesis.expired/batch_check" => fn ->
           batch_hypotheses
           |> Enum.map(&PrismaticOsintCore.Hypothesis.expired?/1)
         end,
-
         "prismatic_osint_core/Hypothesis.batch/operations" => fn ->
           batch_hypotheses
           |> Enum.map(fn h ->
@@ -632,10 +630,9 @@ defmodule OsintCoreBench do
             |> PrismaticOsintCore.Hypothesis.update_trust(0.25)
           end)
         end,
-
         "prismatic_osint_core/Hypothesis.filter/by_state" => fn ->
           batch_hypotheses
-          |> Enum.filter(& &1.state == :seeded)
+          |> Enum.filter(&(&1.state == :seeded))
         end
       },
       warmup: 1,
@@ -685,19 +682,15 @@ defmodule OsintCoreBench do
         "prismatic_osint_core/TrinityGate.evaluate/no_evidence" => fn ->
           PrismaticOsintCore.Trinity.Gate.evaluate(no_evidence_context)
         end,
-
         "prismatic_osint_core/TrinityGate.evaluate/small_evidence" => fn ->
           PrismaticOsintCore.Trinity.Gate.evaluate(small_evidence_context)
         end,
-
         "prismatic_osint_core/TrinityGate.evaluate/large_evidence" => fn ->
           PrismaticOsintCore.Trinity.Gate.evaluate(large_evidence_context)
         end,
-
         "prismatic_osint_core/TrinityGate.evaluate/with_conflicts" => fn ->
           PrismaticOsintCore.Trinity.Gate.evaluate(conflicting_context)
         end,
-
         "prismatic_osint_core/TrinityGate.evaluate_kuzu/layer_only" => fn ->
           PrismaticOsintCore.Trinity.Gate.evaluate_kuzu(
             hypothesis,
@@ -705,7 +698,6 @@ defmodule OsintCoreBench do
             []
           )
         end,
-
         "prismatic_osint_core/TrinityGate.evaluate_prolog/layer_only" => fn ->
           PrismaticOsintCore.Trinity.Gate.evaluate_prolog(
             hypothesis,
@@ -713,7 +705,6 @@ defmodule OsintCoreBench do
             []
           )
         end,
-
         "prismatic_osint_core/TrinityGate.evaluate_lean/layer_only" => fn ->
           PrismaticOsintCore.Trinity.Gate.evaluate_lean(
             hypothesis,
@@ -721,11 +712,12 @@ defmodule OsintCoreBench do
             []
           )
         end,
-
         "prismatic_osint_core/TrinityGate.evaluate/batch_hypothesis" => fn ->
-          hypotheses = 1..10 |> Enum.map(fn i ->
-            generate_hypothesis(:existence, "domain#test#{i}.com")
-          end)
+          hypotheses =
+            1..10
+            |> Enum.map(fn i ->
+              generate_hypothesis(:existence, "domain#test#{i}.com")
+            end)
 
           Enum.map(hypotheses, fn h ->
             context = %{
@@ -733,6 +725,7 @@ defmodule OsintCoreBench do
               evidence: generate_evidence(3, h.id),
               conflicts: []
             }
+
             PrismaticOsintCore.Trinity.Gate.evaluate(context)
           end)
         end
@@ -772,13 +765,13 @@ defmodule OsintCoreBench do
           config = %{max_tokens: 10, refill_rate: 2, refill_interval: 1000}
 
           current_tokens = :rand.uniform(10)
+
           if current_tokens > 0 do
             :ok
           else
             {:error, :rate_limited}
           end
         end,
-
         "prismatic_osint_core/RateLimiter.calculate/token_bucket" => fn ->
           max_tokens = 10
           refill_rate = 2
@@ -789,7 +782,6 @@ defmodule OsintCoreBench do
           current = 5
           min(max_tokens, current + tokens_to_add)
         end,
-
         "prismatic_osint_core/RateLimiter.lookup/config" => fn ->
           configs = %{
             "czech_ares" => %{max_tokens: 10, refill_rate: 2},
@@ -800,7 +792,6 @@ defmodule OsintCoreBench do
           source = Enum.random(sources)
           Map.get(configs, source, Map.get(configs, "default"))
         end,
-
         "prismatic_osint_core/RateLimiter.check/batch_simulation" => fn ->
           sources
           |> Enum.map(fn source ->
@@ -808,7 +799,6 @@ defmodule OsintCoreBench do
             {source, if(tokens > 0, do: :ok, else: :rate_limited)}
           end)
         end,
-
         "prismatic_osint_core/RateLimiter.calculate/wait_time" => fn ->
           current_tokens = 0
           refill_rate = 2
@@ -818,7 +808,6 @@ defmodule OsintCoreBench do
           refills_needed = ceil(tokens_needed / refill_rate)
           refills_needed * refill_interval
         end,
-
         "prismatic_osint_core/RateLimiter.aggregate/metrics" => fn ->
           sources
           |> Enum.map(fn source ->
@@ -860,57 +849,52 @@ defmodule OsintCoreBench do
     Benchee.run(
       %{
         "prismatic_osint_core/Evidence.filter/parsed" => fn ->
-          Enum.filter(large_evidence, & &1.parse_status == :parsed)
+          Enum.filter(large_evidence, &(&1.parse_status == :parsed))
         end,
-
         "prismatic_osint_core/Evidence.count/supporting" => fn ->
-          Enum.count(large_evidence, & &1.supports == true)
+          Enum.count(large_evidence, &(&1.supports == true))
         end,
-
         "prismatic_osint_core/Evidence.count/refuting" => fn ->
-          Enum.count(large_evidence, & &1.supports == false)
+          Enum.count(large_evidence, &(&1.supports == false))
         end,
-
         "prismatic_osint_core/Evidence.calculate/avg_trust" => fn ->
           trusts = Enum.map(large_evidence, & &1.trust)
           Enum.sum(trusts) / length(trusts)
         end,
-
         "prismatic_osint_core/Evidence.group/by_tool" => fn ->
           Enum.group_by(large_evidence, & &1.tool_name)
         end,
-
         "prismatic_osint_core/Evidence.group/by_status" => fn ->
           Enum.group_by(large_evidence, & &1.parse_status)
         end,
-
         "prismatic_osint_core/Evidence.filter/high_trust" => fn ->
-          Enum.filter(large_evidence, & &1.trust > 0.3)
+          Enum.filter(large_evidence, &(&1.trust > 0.3))
         end,
-
         "prismatic_osint_core/Evidence.sort/by_timeline" => fn ->
           Enum.sort_by(large_evidence, & &1.created_at, DateTime)
         end,
-
         "prismatic_osint_core/Evidence.aggregate/stats" => fn ->
           large_evidence
-          |> Enum.reduce(%{
-            total: 0,
-            parsed: 0,
-            supporting: 0,
-            refuting: 0,
-            neutral: 0,
-            avg_trust: 0.0
-          }, fn ev, acc ->
+          |> Enum.reduce(
             %{
-              total: acc.total + 1,
-              parsed: acc.parsed + if(ev.parse_status == :parsed, do: 1, else: 0),
-              supporting: acc.supporting + if(ev.supports == true, do: 1, else: 0),
-              refuting: acc.refuting + if(ev.supports == false, do: 1, else: 0),
-              neutral: acc.neutral + if(ev.supports == nil, do: 1, else: 0),
-              avg_trust: acc.avg_trust + ev.trust
-            }
-          end)
+              total: 0,
+              parsed: 0,
+              supporting: 0,
+              refuting: 0,
+              neutral: 0,
+              avg_trust: 0.0
+            },
+            fn ev, acc ->
+              %{
+                total: acc.total + 1,
+                parsed: acc.parsed + if(ev.parse_status == :parsed, do: 1, else: 0),
+                supporting: acc.supporting + if(ev.supports == true, do: 1, else: 0),
+                refuting: acc.refuting + if(ev.supports == false, do: 1, else: 0),
+                neutral: acc.neutral + if(ev.supports == nil, do: 1, else: 0),
+                avg_trust: acc.avg_trust + ev.trust
+              }
+            end
+          )
           |> then(fn acc ->
             %{acc | avg_trust: acc.avg_trust / acc.total}
           end)
@@ -932,18 +916,29 @@ defmodule OsintCoreBench do
   def run_type_conversion_benchmarks do
     IO.puts("\n=== Suite 10: Type Conversions and Utilities ===\n")
 
-    sample_finding = PrismaticOsintCore.Schemas.Finding.new(
-      title: "Test Finding",
-      category: :legal,
-      risk_level: :high,
-      confidence: 0.95,
-      snippet: "Detailed technical information about the finding.",
-      source_type: :registry,
-      metadata: %{key: "value", list: [1, 2, 3]}
-    )
+    sample_finding =
+      PrismaticOsintCore.Schemas.Finding.new(
+        title: "Test Finding",
+        category: :legal,
+        risk_level: :high,
+        confidence: 0.95,
+        snippet: "Detailed technical information about the finding.",
+        source_type: :registry,
+        metadata: %{key: "value", list: [1, 2, 3]}
+      )
 
     datetime = DateTime.utc_now()
-    categories = [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity]
+
+    categories = [
+      :identity,
+      :legal,
+      :financial,
+      :reputation,
+      :technical,
+      :relationships,
+      :activity
+    ]
+
     risk_levels = [:low, :medium, :high, :critical]
 
     Benchee.run(
@@ -951,38 +946,30 @@ defmodule OsintCoreBench do
         "prismatic_osint_core/TypeConversion.atom/to_string" => fn ->
           categories |> Enum.map(&to_string/1)
         end,
-
         "prismatic_osint_core/TypeConversion.string/to_atom" => fn ->
           ["identity", "legal", "financial"]
           |> Enum.map(&String.to_existing_atom/1)
         end,
-
         "prismatic_osint_core/TypeConversion.datetime/truncate" => fn ->
           DateTime.truncate(datetime, :second)
         end,
-
         "prismatic_osint_core/TypeConversion.datetime/to_iso8601" => fn ->
           DateTime.to_iso8601(datetime)
         end,
-
         "prismatic_osint_core/TypeConversion.iso8601/to_datetime" => fn ->
           DateTime.from_iso8601("2025-01-15T10:30:00Z")
         end,
-
         "prismatic_osint_core/TypeConversion.map/to_keyword_list" => fn ->
           %{key: "value", another: 123, nested: %{a: 1}}
           |> Map.to_list()
         end,
-
         "prismatic_osint_core/TypeConversion.keyword_list/to_map" => fn ->
           [key: "value", another: 123]
           |> Enum.into(%{})
         end,
-
         "prismatic_osint_core/TypeConversion.struct/to_map" => fn ->
           Map.from_struct(sample_finding)
         end,
-
         "prismatic_osint_core/TypeConversion.map/deep_merge" => fn ->
           Map.merge(
             %{a: 1, b: %{c: 2, d: 3}},

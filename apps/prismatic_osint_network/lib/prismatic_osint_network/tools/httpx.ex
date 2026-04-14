@@ -107,15 +107,16 @@ defmodule PrismaticOsintNetwork.Tools.Httpx do
 
           {:ok, results} = parse_output(output)
 
-          {:ok, %{
-            tool: :httpx,
-            target: target,
-            started_at: started_at,
-            completed_at: completed_at,
-            duration_ms: duration_ms,
-            results: results,
-            metadata: %{options: opts}
-          }}
+          {:ok,
+           %{
+             tool: :httpx,
+             target: target,
+             started_at: started_at,
+             completed_at: completed_at,
+             duration_ms: duration_ms,
+             results: results,
+             metadata: %{options: opts}
+           }}
 
         error ->
           error
@@ -128,8 +129,8 @@ defmodule PrismaticOsintNetwork.Tools.Httpx do
   """
   @spec probe([String.t()], keyword()) :: {:ok, [probe_result()]} | {:error, term()}
   def probe(hosts, opts \\ []) when is_list(hosts) do
-    # Write hosts to temp file and use -l flag
-    tmp_file = "/tmp/httpx_targets_#{:rand.uniform(10000)}.txt"
+    # SEAL:INSECURE_RANDOM_OK - non-security use (temp file uniqueness only)
+    tmp_file = "/tmp/httpx_targets_#{:rand.uniform(10_000)}.txt"
     File.write!(tmp_file, Enum.join(hosts, "\n"))
 
     try do
@@ -158,11 +159,12 @@ defmodule PrismaticOsintNetwork.Tools.Httpx do
       |> Enum.map(&parse_line/1)
       |> Enum.reject(&is_nil/1)
 
-    {:ok, %{
-      hosts: results,
-      count: length(results),
-      alive: Enum.count(results, &(&1.status_code >= 200 and &1.status_code < 400))
-    }}
+    {:ok,
+     %{
+       hosts: results,
+       count: length(results),
+       alive: Enum.count(results, &(&1.status_code >= 200 and &1.status_code < 400))
+     }}
   end
 
   @impl true
@@ -192,7 +194,7 @@ defmodule PrismaticOsintNetwork.Tools.Httpx do
   # Private functions
 
   defp validate_target(target) when is_binary(target) do
-    if target != "", do: :ok, else: {:error, :invalid_target}
+    if target == "", do: {:error, :invalid_target}, else: :ok
   end
 
   defp validate_target(_), do: {:error, :invalid_target}
@@ -246,22 +248,26 @@ defmodule PrismaticOsintNetwork.Tools.Httpx do
       {:error, _} ->
         # Try to parse simple output format
         if String.starts_with?(line, "http") do
-          %{url: String.trim(line), status_code: 200, content_length: 0,
-            title: nil, technologies: [], headers: %{}, tls: nil}
-        else
-          nil
+          %{
+            url: String.trim(line),
+            status_code: 200,
+            content_length: 0,
+            title: nil,
+            technologies: [],
+            headers: %{},
+            tls: nil
+          }
         end
     end
   end
 
   defp format_hosts(hosts) do
     hosts
-    |> Enum.map(fn h ->
+    |> Enum.map_join("\n", fn h ->
       status = status_emoji(h.status_code)
       tech = if Enum.empty?(h.technologies), do: "", else: " [#{Enum.join(h.technologies, ", ")}]"
       "#{status} `#{h.url}` - #{h.status_code}#{tech}"
     end)
-    |> Enum.join("\n")
   end
 
   defp status_emoji(code) when code >= 200 and code < 300, do: "✅"

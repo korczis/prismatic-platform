@@ -108,6 +108,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
       dev.example.com
       staging.example.com
       """
+
       {:ok, result} = Amass.parse_output(output)
       assert result.count == 5
       assert "www.example.com" in result.subdomains
@@ -120,6 +121,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
       www.example.com 93.184.216.34
       api.example.com 93.184.216.35
       """
+
       {:ok, result} = Amass.parse_output(output)
       # Amass extracts IPs separately
       assert is_list(result.ips)
@@ -139,6 +141,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
       api.example.com
       [INFO] Enumeration complete
       """
+
       {:ok, result} = Amass.parse_output(output)
       # Should extract only valid subdomain lines
       assert result.count >= 2
@@ -160,6 +163,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
       *.example.com
       www.example.com
       """
+
       {:ok, result} = Amass.parse_output(output)
       # Subdomains are strings - check for wildcard prefix
       wildcards = Enum.filter(result.subdomains, &String.starts_with?(&1, "*"))
@@ -172,6 +176,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
       a.b.c.d.example.com
       deep.nested.subdomain.example.com
       """
+
       {:ok, result} = Amass.parse_output(output)
       assert result.count == 2
     end
@@ -185,7 +190,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
     test "generates valid markdown report" do
       scan_result = %{
         target: "example.com",
-        duration_ms: 15000,
+        duration_ms: 15_000,
         metadata: %{mode: :passive},
         results: %{
           subdomains: ["www.example.com", "api.example.com", "mail.example.com"],
@@ -205,7 +210,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
     test "report includes duration" do
       scan_result = %{
         target: "test.com",
-        duration_ms: 30000,
+        duration_ms: 30_000,
         metadata: %{mode: :passive},
         results: %{subdomains: [], ips: [], asns: [], count: 0}
       }
@@ -267,7 +272,7 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
         "",
         "\n\n\n",
         "random garbage",
-        String.duplicate("a", 10000),
+        String.duplicate("a", 10_000),
         "💀🔥🚀",
         "\x00\x01\x02",
         "www.example.com\x00hidden"
@@ -296,14 +301,18 @@ defmodule PrismaticOsintNetwork.Tools.AmassTest do
     args = ["enum", "-d", domain, "-json"]
 
     args = if Keyword.get(opts, :passive, false), do: args ++ ["-passive"], else: args
-    args = case Keyword.get(opts, :config) do
-      nil -> args
-      config -> args ++ ["-config", config]
-    end
-    args = case Keyword.get(opts, :output) do
-      nil -> args
-      output -> args ++ ["-o", output]
-    end
+
+    args =
+      case Keyword.get(opts, :config) do
+        nil -> args
+        config -> args ++ ["-config", config]
+      end
+
+    args =
+      case Keyword.get(opts, :output) do
+        nil -> args
+        output -> args ++ ["-o", output]
+      end
 
     args
   end

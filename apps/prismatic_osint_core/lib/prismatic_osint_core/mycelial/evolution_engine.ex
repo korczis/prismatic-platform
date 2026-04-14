@@ -709,7 +709,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngine do
         _ -> [:czech_legal, :network, :visitor]
       end
     rescue
-      _ -> [:czech_legal, :network, :visitor]
+      _ in [ArgumentError, ErlangError] -> [:czech_legal, :network, :visitor]
     end
   end
 
@@ -728,7 +728,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngine do
     try do
       Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, signal)
     rescue
-      _ -> :ok
+      _ in [ArgumentError, RuntimeError] -> :ok
     end
   end
 end

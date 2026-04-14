@@ -467,7 +467,7 @@ defmodule PrismaticOsintCore.Investigation.Supervisor do
         active_investigations: active_investigations
       }
     rescue
-      e ->
+      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
         Logger.error("Health check failed: #{inspect(e)}")
 
         %{

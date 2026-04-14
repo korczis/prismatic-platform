@@ -9,7 +9,7 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
   use ExUnit.Case, async: true
 
   alias PrismaticOsintNetwork
-  alias PrismaticOsintNetwork.{DNS, IP, Certificate, NetworkGraph, Assessment, Correlation}
+  alias PrismaticOsintNetwork.{Assessment, Certificate, Correlation, DNS, IP, NetworkGraph}
 
   @moduletag :level2
   @moduletag :integration
@@ -73,6 +73,7 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
 
     test "discover_subdomains returns list" do
       result = PrismaticOsintNetwork.discover_subdomains("example.com")
+
       assert match?({:ok, subdomains} when is_list(subdomains), result) or
                match?({:error, _}, result)
     end
@@ -263,6 +264,7 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
 
       # Verify levels are defined (internal consistency check)
       valid_levels = [:minimal, :low, :medium, :high, :critical]
+
       for {_score, level} <- scores_and_levels do
         assert level in valid_levels
       end

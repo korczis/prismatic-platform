@@ -12,11 +12,12 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
+  alias PrismaticOsintNetwork.Discovery.{HardcoreScanner, Masscan, Nmap}
 
   @moduletag :benchmark
   @moduletag :performance
-  @moduletag timeout: 600_000  # 10 minutes for benchmarks
+  # 10 minutes for benchmarks
+  @moduletag timeout: 600_000
 
   setup_all do
     tools = HardcoreScanner.check_tools()
@@ -34,22 +35,24 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       target = "127.0.0.1"
 
       # Benchmark Masscan
-      {masscan_duration, masscan_result} = :timer.tc(fn ->
-        Masscan.scan(target,
-          ports: ports,
-          rate: 1000,
-          timeout: 60_000
-        )
-      end)
+      {masscan_duration, masscan_result} =
+        :timer.tc(fn ->
+          Masscan.scan(target,
+            ports: ports,
+            rate: 1000,
+            timeout: 60_000
+          )
+        end)
 
       # Benchmark Nmap
-      {nmap_duration, nmap_result} = :timer.tc(fn ->
-        Nmap.scan(target,
-          ports: ports,
-          timing: :aggressive,
-          timeout: 60_000
-        )
-      end)
+      {nmap_duration, nmap_result} =
+        :timer.tc(fn ->
+          Nmap.scan(target,
+            ports: ports,
+            timing: :aggressive,
+            timeout: 60_000
+          )
+        end)
 
       # Convert to milliseconds
       masscan_ms = div(masscan_duration, 1000)
@@ -74,6 +77,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
 
     test "port range scalability test" do
       target = "127.0.0.1"
+
       port_ranges = [
         {1..10, "10 ports"},
         {1..100, "100 ports"},
@@ -84,13 +88,14 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
 
       for {ports, description} <- port_ranges do
         # Test Masscan scalability
-        {masscan_duration, masscan_result} = :timer.tc(fn ->
-          Masscan.scan(target,
-            ports: ports,
-            rate: 2000,
-            timeout: 120_000
-          )
-        end)
+        {masscan_duration, masscan_result} =
+          :timer.tc(fn ->
+            Masscan.scan(target,
+              ports: ports,
+              rate: 2000,
+              timeout: 120_000
+            )
+          end)
 
         masscan_ms = div(masscan_duration, 1000)
 
@@ -114,13 +119,14 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       IO.puts("⚡ Rate Limiting Impact:")
 
       for rate <- rates do
-        {duration, result} = :timer.tc(fn ->
-          Masscan.scan(target,
-            ports: ports,
-            rate: rate,
-            timeout: 60_000
-          )
-        end)
+        {duration, result} =
+          :timer.tc(fn ->
+            Masscan.scan(target,
+              ports: ports,
+              rate: rate,
+              timeout: 60_000
+            )
+          end)
 
         duration_ms = div(duration, 1000)
 
@@ -143,10 +149,11 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       {memory_before, _} = :erlang.process_info(self(), :memory)
 
       # Perform large scan
-      {:ok, results} = HardcoreScanner.comprehensive_scan(target,
-        ports: 1..1000,
-        timeout: 180_000
-      )
+      {:ok, results} =
+        HardcoreScanner.comprehensive_scan(target,
+          ports: 1..1000,
+          timeout: 180_000
+        )
 
       # Measure memory after
       {memory_after, _} = :erlang.process_info(self(), :memory)
@@ -162,7 +169,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
 
       # Memory usage should be reasonable (< 50MB for local scan)
       assert memory_used < 50 * 1024 * 1024,
-        "Excessive memory usage: #{memory_mb} MB"
+             "Excessive memory usage: #{memory_mb} MB"
     end
 
     test "memory cleanup after scans" do
@@ -170,10 +177,11 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
 
       # Perform multiple scans
       for _i <- 1..5 do
-        {:ok, _} = HardcoreScanner.fast_discovery("127.0.0.1",
-          ports: [22, 80, 443],
-          timeout: 30_000
-        )
+        {:ok, _} =
+          HardcoreScanner.fast_discovery("127.0.0.1",
+            ports: [22, 80, 443],
+            timeout: 30_000
+          )
       end
 
       # Force garbage collection
@@ -191,7 +199,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
 
       # Memory growth should be minimal after cleanup
       assert memory_growth < 10 * 1024 * 1024,
-        "Excessive memory growth: #{memory_growth_mb} MB"
+             "Excessive memory growth: #{memory_growth_mb} MB"
     end
   end
 
@@ -201,26 +209,31 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       ports = [22, 80, 443]
 
       # Sequential scanning
-      {sequential_duration, sequential_results} = :timer.tc(fn ->
-        Enum.map(targets, fn target ->
-          HardcoreScanner.fast_discovery(target,
-            ports: ports,
-            timeout: 30_000
-          )
+      {sequential_duration, sequential_results} =
+        :timer.tc(fn ->
+          Enum.map(targets, fn target ->
+            HardcoreScanner.fast_discovery(target,
+              ports: ports,
+              timeout: 30_000
+            )
+          end)
         end)
-      end)
 
       # Concurrent scanning
-      {concurrent_duration, concurrent_results} = :timer.tc(fn ->
-        targets
-        |> Task.async_stream(fn target ->
-          HardcoreScanner.fast_discovery(target,
-            ports: ports,
-            timeout: 30_000
+      {concurrent_duration, concurrent_results} =
+        :timer.tc(fn ->
+          targets
+          |> Task.async_stream(
+            fn target ->
+              HardcoreScanner.fast_discovery(target,
+                ports: ports,
+                timeout: 30_000
+              )
+            end,
+            timeout: 45_000
           )
-        end, timeout: 45_000)
-        |> Enum.map(fn {:ok, result} -> result end)
-      end)
+          |> Enum.map(fn {:ok, result} -> result end)
+        end)
 
       sequential_ms = div(sequential_duration, 1000)
       concurrent_ms = div(concurrent_duration, 1000)
@@ -249,27 +262,32 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       ports = [22, 80, 443, 8080]
 
       # Start multiple async scans
-      {spawn_duration, refs} = :timer.tc(fn ->
-        Enum.map(1..5, fn _i ->
-          {:ok, ref} = Masscan.scan_async(target,
-            ports: ports,
-            rate: 1000,
-            timeout: 30_000
-          )
-          ref
+      {spawn_duration, refs} =
+        :timer.tc(fn ->
+          Enum.map(1..5, fn _i ->
+            {:ok, ref} =
+              Masscan.scan_async(target,
+                ports: ports,
+                rate: 1000,
+                timeout: 30_000
+              )
+
+            ref
+          end)
         end)
-      end)
 
       # Wait for all results
-      {wait_duration, results} = :timer.tc(fn ->
-        Enum.map(refs, fn ref ->
-          receive do
-            {^ref, result} -> result
-          after 45_000 ->
-            {:error, :timeout}
-          end
+      {wait_duration, results} =
+        :timer.tc(fn ->
+          Enum.map(refs, fn ref ->
+            receive do
+              {^ref, result} -> result
+            after
+              45_000 ->
+                {:error, :timeout}
+            end
+          end)
         end)
-      end)
 
       spawn_ms = div(spawn_duration, 1000)
       wait_ms = div(wait_duration, 1000)
@@ -290,17 +308,19 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
   describe "real-world scenario benchmarks" do
     test "enterprise network discovery simulation" do
       # Simulate discovering a small enterprise network
-      target = "127.0.0.1/32"  # Single host simulation
+      # Single host simulation
+      target = "127.0.0.1/32"
       common_ports = [21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 443, 993, 995, 1433, 3389]
 
-      {duration, result} = :timer.tc(fn ->
-        HardcoreScanner.full_assessment(target,
-          ports: common_ports,
-          include_web: true,
-          include_ssl: true,
-          timeout: 300_000
-        )
-      end)
+      {duration, result} =
+        :timer.tc(fn ->
+          HardcoreScanner.full_assessment(target,
+            ports: common_ports,
+            include_web: true,
+            include_ssl: true,
+            timeout: 300_000
+          )
+        end)
 
       duration_ms = div(duration, 1000)
       duration_min = Float.round(duration_ms / 60_000, 2)
@@ -329,19 +349,21 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       target = "127.0.0.1"
       ports = [22, 80, 443]
 
-      {duration, result} = :timer.tc(fn ->
-        HardcoreScanner.vulnerability_scan(target, [:ssl, :web],
-          timeout: 180_000
-        )
-      end)
+      {duration, result} =
+        :timer.tc(fn ->
+          HardcoreScanner.vulnerability_scan(target, [:ssl, :web], timeout: 180_000)
+        end)
 
       duration_ms = div(duration, 1000)
 
       case result do
         {:ok, results} ->
-          vuln_count = Enum.sum(Enum.map(results, fn host ->
-            length(Map.get(host, :vulnerabilities, []))
-          end))
+          vuln_count =
+            Enum.sum(
+              Enum.map(results, fn host ->
+                length(Map.get(host, :vulnerabilities, []))
+              end)
+            )
 
           IO.puts("🔍 Vulnerability Assessment:")
           IO.puts("   Duration:        #{duration_ms}ms")
@@ -361,24 +383,26 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
 
       IO.puts("📡 Continuous Monitoring Simulation:")
 
-      {total_duration, scan_results} = :timer.tc(fn ->
-        for i <- 1..scan_count do
-          {duration, result} = :timer.tc(fn ->
-            HardcoreScanner.fast_discovery(target,
-              ports: ports,
-              timeout: 30_000
-            )
-          end)
+      {total_duration, scan_results} =
+        :timer.tc(fn ->
+          for i <- 1..scan_count do
+            {duration, result} =
+              :timer.tc(fn ->
+                HardcoreScanner.fast_discovery(target,
+                  ports: ports,
+                  timeout: 30_000
+                )
+              end)
 
-          duration_ms = div(duration, 1000)
-          IO.puts("   Scan #{i}: #{duration_ms}ms")
+            duration_ms = div(duration, 1000)
+            IO.puts("   Scan #{i}: #{duration_ms}ms")
 
-          # Brief pause between scans
-          :timer.sleep(1000)
+            # Brief pause between scans
+            :timer.sleep(1000)
 
-          result
-        end
-      end)
+            result
+          end
+        end)
 
       total_ms = div(total_duration, 1000)
       avg_ms = div(total_ms, scan_count)
@@ -399,13 +423,14 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       target = "127.0.0.1"
       large_range = 1..5000
 
-      {duration, result} = :timer.tc(fn ->
-        Masscan.scan(target,
-          ports: large_range,
-          rate: 5000,
-          timeout: 120_000
-        )
-      end)
+      {duration, result} =
+        :timer.tc(fn ->
+          Masscan.scan(target,
+            ports: large_range,
+            rate: 5000,
+            timeout: 120_000
+          )
+        end)
 
       duration_ms = div(duration, 1000)
       port_count = Enum.count(large_range)
@@ -432,22 +457,24 @@ defmodule PrismaticOsintNetwork.Discovery.PerformanceBenchmarks do
       target = "127.0.0.1"
       service_ports = [22, 25, 53, 80, 110, 143, 443, 993, 995]
 
-      {duration, result} = :timer.tc(fn ->
-        Nmap.scan(target,
-          ports: service_ports,
-          service_detection: true,
-          timing: :aggressive,
-          timeout: 120_000
-        )
-      end)
+      {duration, result} =
+        :timer.tc(fn ->
+          Nmap.scan(target,
+            ports: service_ports,
+            service_detection: true,
+            timing: :aggressive,
+            timeout: 120_000
+          )
+        end)
 
       duration_ms = div(duration, 1000)
 
       case result do
         {:ok, results} ->
-          service_count = results
-                         |> Enum.flat_map(& &1.ports)
-                         |> Enum.count(&(&1.service != nil))
+          service_count =
+            results
+            |> Enum.flat_map(& &1.ports)
+            |> Enum.count(&(&1.service != nil))
 
           IO.puts("🔍 Nmap Service Detection Efficiency:")
           IO.puts("   Ports:    #{length(service_ports)}")

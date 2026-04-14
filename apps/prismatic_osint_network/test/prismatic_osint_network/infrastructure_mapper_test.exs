@@ -98,7 +98,7 @@ defmodule PrismaticOsintNetwork.InfrastructureMapperTest do
       # Should be deduplicated to 1 provider with merged evidence
       assert length(cloudflare_providers) == 1
 
-      if length(cloudflare_providers) > 0 do
+      if not Enum.empty?(cloudflare_providers) do
         cf = List.first(cloudflare_providers)
         assert length(cf.evidence) >= 1
       end
@@ -134,10 +134,26 @@ defmodule PrismaticOsintNetwork.InfrastructureMapperTest do
           }
         ],
         ip_addresses: [
-          %{ip: "93.184.216.34", version: :ipv4, asn: nil, organization: nil, country: nil, hosting_provider: nil, is_shared: false}
+          %{
+            ip: "93.184.216.34",
+            version: :ipv4,
+            asn: nil,
+            organization: nil,
+            country: nil,
+            hosting_provider: nil,
+            is_shared: false
+          }
         ],
         services: [
-          %{host: "example.com", port: 443, protocol: :tcp, service: "https", version: nil, tls: true, tls_version: "TLS 1.3"}
+          %{
+            host: "example.com",
+            port: 443,
+            protocol: :tcp,
+            service: "https",
+            version: nil,
+            tls: true,
+            tls_version: "TLS 1.3"
+          }
         ],
         cloud_providers: [],
         cdn_providers: [],

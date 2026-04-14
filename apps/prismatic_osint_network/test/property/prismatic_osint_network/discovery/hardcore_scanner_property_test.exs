@@ -22,58 +22,62 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerPropertyTest do
 
   @tag :property
   property "comprehensive_scan/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.HardcoreScanner.comprehensive_scan(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "fast_discovery/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.HardcoreScanner.fast_discovery(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "deep_analysis/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.HardcoreScanner.deep_analysis(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "full_assessment/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            target <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.HardcoreScanner.full_assessment(target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "vulnerability_scan/3 satisfies properties" do
-    check all target <- StreamData.term(),
+    check all(
+            target <- StreamData.term(),
             categories <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Discovery.HardcoreScanner.vulnerability_scan(target, categories, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

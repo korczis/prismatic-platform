@@ -198,7 +198,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
         try do
           {:ok, Decimal.new(cleaned)}
         rescue
-          _ -> {:error, :invalid_value}
+          _ in [ArgumentError, RuntimeError] -> {:error, :invalid_value}
         end
 
       _ ->

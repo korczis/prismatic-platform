@@ -116,7 +116,7 @@ defmodule PrismaticOsintNetwork.Discovery.Masscan do
         {:error, :masscan_not_found}
     end
   rescue
-    _ -> {:error, :masscan_not_found}
+    _ in [ErlangError, ArgumentError, RuntimeError] -> {:error, :masscan_not_found}
   end
 
   @doc """
@@ -212,11 +212,10 @@ defmodule PrismaticOsintNetwork.Discovery.Masscan do
         max_concurrency: 3,
         timeout: Keyword.get(opts, :timeout, @default_timeout) * 2
       )
-      |> Enum.map(fn
+      |> Map.new(fn
         {:ok, result} -> result
         {:exit, reason} -> {:error, reason}
       end)
-      |> Map.new()
 
     {:ok, results}
   end
@@ -303,8 +302,7 @@ defmodule PrismaticOsintNetwork.Discovery.Masscan do
 
   defp build_port_arg(ports) when is_list(ports) do
     ports
-    |> Enum.map(&to_string/1)
-    |> Enum.join(",")
+    |> Enum.map_join(",", &to_string/1)
   end
 
   defp build_port_arg(%Range{} = range) do
@@ -331,7 +329,7 @@ defmodule PrismaticOsintNetwork.Discovery.Masscan do
       nil -> {:error, :timeout}
     end
   rescue
-    e -> {:error, {:exception, e}}
+    e in [ErlangError, ArgumentError, RuntimeError, MatchError] -> {:error, {:exception, e}}
   end
 
   defp parse_results(output) when is_binary(output) do

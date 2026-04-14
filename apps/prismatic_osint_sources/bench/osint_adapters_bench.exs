@@ -74,14 +74,37 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
 
   # Adapter state configurations
   @shodan_state %{api_key: "test-key", base_url: "https://api.shodan.io", timeout: 30_000}
-  @censys_state %{api_id: "test-id", api_secret: "test-secret", base_url: "https://search.censys.io/api", timeout: 30_000}
-  @virustotal_state %{api_key: "test-key", base_url: "https://www.virustotal.com/api/v3", timeout: 30_000}
-  @hibp_state %{api_key: "test-key", base_url: "https://haveibeenpwned.com/api/v3", password_api_url: "https://api.pwnedpasswords.com", timeout: 30_000}
+  @censys_state %{
+    api_id: "test-id",
+    api_secret: "test-secret",
+    base_url: "https://search.censys.io/api",
+    timeout: 30_000
+  }
+  @virustotal_state %{
+    api_key: "test-key",
+    base_url: "https://www.virustotal.com/api/v3",
+    timeout: 30_000
+  }
+  @hibp_state %{
+    api_key: "test-key",
+    base_url: "https://haveibeenpwned.com/api/v3",
+    password_api_url: "https://api.pwnedpasswords.com",
+    timeout: 30_000
+  }
   @hunter_state %{api_key: "test-key", base_url: "https://api.hunter.io/v2", timeout: 30_000}
-  @securitytrails_state %{api_key: "test-key", base_url: "https://api.securitytrails.com/v1", timeout: 30_000}
+  @securitytrails_state %{
+    api_key: "test-key",
+    base_url: "https://api.securitytrails.com/v1",
+    timeout: 30_000
+  }
   @greynoise_state %{api_key: "test-key", base_url: "https://api.greynoise.io", timeout: 30_000}
   @urlscan_state %{api_key: "test-key", base_url: "https://urlscan.io/api/v1", timeout: 60_000}
-  @dehashed_state %{api_key: "test-key", email: "test@example.com", base_url: "https://api.dehashed.com", timeout: 30_000}
+  @dehashed_state %{
+    api_key: "test-key",
+    email: "test@example.com",
+    base_url: "https://api.dehashed.com",
+    timeout: 30_000
+  }
   @intelligencex_state %{api_key: "test-key", base_url: "https://2.intelx.io", timeout: 60_000}
 
   # ═══════════════════════════════════════════════════════════════════════════════
@@ -231,13 +254,19 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
           String.match?("test@example.com", ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
         end,
         "Domain regex validation" => fn ->
-          String.match?("example.com", ~r/^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.[a-zA-Z]{2,}$/)
+          String.match?(
+            "example.com",
+            ~r/^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.[a-zA-Z]{2,}$/
+          )
         end,
         "MD5 hash validation" => fn ->
           String.match?("d41d8cd98f00b204e9800998ecf8427e", ~r/^[a-fA-F0-9]{32}$/)
         end,
         "SHA256 hash validation" => fn ->
-          String.match?("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", ~r/^[a-fA-F0-9]{64}$/)
+          String.match?(
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            ~r/^[a-fA-F0-9]{64}$/
+          )
         end,
         "Czech IČO validation" => fn ->
           validate_ico("27082440")
@@ -326,9 +355,11 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
           end)
         end,
         "Filter high risk from 100" => fn ->
-          findings = Enum.map(1..100, fn i ->
-            %{id: i, risk_level: Enum.random([:low, :medium, :high, :critical])}
-          end)
+          findings =
+            Enum.map(1..100, fn i ->
+              %{id: i, risk_level: Enum.random([:low, :medium, :high, :critical])}
+            end)
+
           Enum.filter(findings, &(&1.risk_level in [:high, :critical]))
         end
       },
@@ -351,7 +382,11 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
     host_data_low = %{"ports" => [80, 443], "vulns" => []}
     host_data_medium = %{"ports" => [22, 80, 443], "vulns" => []}
     host_data_high = %{"ports" => [21, 23, 80, 443], "vulns" => ["CVE-2021-1234"]}
-    host_data_critical = %{"ports" => [21, 23, 3306, 5432], "vulns" => Enum.map(1..10, &"CVE-2021-#{&1}")}
+
+    host_data_critical = %{
+      "ports" => [21, 23, 3306, 5432],
+      "vulns" => Enum.map(1..10, &"CVE-2021-#{&1}")
+    }
 
     Benchee.run(
       %{
@@ -423,7 +458,13 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
           parse_virustotal_file(virustotal_response, "abc123")
         end,
         "VirusTotal: Parse malicious" => fn ->
-          mal = put_in(virustotal_response, ["data", "attributes", "last_analysis_stats", "malicious"], 45)
+          mal =
+            put_in(
+              virustotal_response,
+              ["data", "attributes", "last_analysis_stats", "malicious"],
+              45
+            )
+
           parse_virustotal_file(mal, "abc123")
         end,
         "Censys: Parse host" => fn ->
@@ -691,7 +732,10 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
   defp handle_api_error({:ok, %{status: 401}}), do: {:error, :invalid_credentials}
   defp handle_api_error({:ok, %{status: 429}}), do: {:error, :rate_limited}
   defp handle_api_error({:ok, %{status: 404}}), do: {:error, :not_found}
-  defp handle_api_error({:ok, %{status: s, body: b}}) when s >= 400, do: {:error, {:api_error, s, b}}
+
+  defp handle_api_error({:ok, %{status: s, body: b}}) when s >= 400,
+    do: {:error, {:api_error, s, b}}
+
   defp handle_api_error({:error, %{reason: :timeout}}), do: {:error, :timeout}
   defp handle_api_error({:error, reason}), do: {:error, {:request_failed, reason}}
   defp handle_api_error({:ok, data}) when is_map(data), do: {:ok, data}
@@ -732,15 +776,23 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
     malicious = Map.get(stats, "malicious", 0)
     total = Map.values(stats) |> Enum.sum()
 
-    [%{title: "VT Analysis", detections: malicious, total: total, risk: assess_detection_risk(malicious, 0, total)}]
+    [
+      %{
+        title: "VT Analysis",
+        detections: malicious,
+        total: total,
+        risk: assess_detection_risk(malicious, 0, total)
+      }
+    ]
   end
 
   defp parse_censys_host(data, ip) do
     result = Map.get(data, "result", %{})
     services = Map.get(result, "services", [])
 
-    [%{title: "Censys Host: #{ip}", services: length(services)}] ++
-      Enum.take(services, 5) |> Enum.map(&%{title: "Service: #{&1["service_name"]}"})
+    ([%{title: "Censys Host: #{ip}", services: length(services)}] ++
+       Enum.take(services, 5))
+    |> Enum.map(&%{title: "Service: #{&1["service_name"]}"})
   end
 
   defp parse_ares_response(data) do
@@ -836,7 +888,11 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
       "ico" => "27082440",
       "obchodni_firma" => "Česká spořitelna, a.s.",
       "pravni_forma" => "Akciová společnost",
-      "sidlo" => %{"nazev_obce" => "Praha", "nazev_ulice" => "Olbrachtova", "cislo_domovni" => 1929},
+      "sidlo" => %{
+        "nazev_obce" => "Praha",
+        "nazev_ulice" => "Olbrachtova",
+        "cislo_domovni" => 1929
+      },
       "datum_vzniku" => "1992-01-01"
     }
   end
@@ -863,6 +919,7 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
     IO.puts("\n" <> String.duplicate("═", 80))
     IO.puts("🔬 OSINT ADAPTERS BENCHMARK SUITE - 3NL REFINED EDITION")
     IO.puts(String.duplicate("═", 80))
+
     IO.puts("""
 
     3NL Architecture:
@@ -885,6 +942,7 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
     IO.puts("\n" <> String.duplicate("═", 80))
     IO.puts("✅ BENCHMARK SUITE COMPLETE")
     IO.puts(String.duplicate("═", 80))
+
     IO.puts("""
 
     Summary:

@@ -155,7 +155,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
         {:error, :nmap_not_found}
     end
   rescue
-    _ -> {:error, :nmap_not_found}
+    _ in [ErlangError, ArgumentError, RuntimeError] -> {:error, :nmap_not_found}
   end
 
   @doc """
@@ -356,11 +356,10 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
         max_concurrency: 3,
         timeout: timeout * 2
       )
-      |> Enum.map(fn
+      |> Map.new(fn
         {:ok, result} -> result
         {:exit, reason} -> {:error, reason}
       end)
-      |> Map.new()
 
     {:ok, results}
   end
@@ -462,8 +461,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
         script_args ->
           args_str =
             script_args
-            |> Enum.map(fn {k, v} -> "#{k}=#{v}" end)
-            |> Enum.join(",")
+            |> Enum.map_join(",", fn {k, v} -> "#{k}=#{v}" end)
 
           args ++ ["--script-args", args_str]
       end
@@ -533,8 +531,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
 
   defp build_port_arg(ports) when is_list(ports) do
     ports
-    |> Enum.map(&to_string/1)
-    |> Enum.join(",")
+    |> Enum.map_join(",", &to_string/1)
   end
 
   defp build_port_arg(%Range{} = range) do
@@ -561,7 +558,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
       nil -> {:error, :timeout}
     end
   rescue
-    e -> {:error, {:exception, e}}
+    e in [ErlangError, ArgumentError, RuntimeError, MatchError] -> {:error, {:exception, e}}
   end
 
   defp parse_xml_output(output) when is_binary(output) do
@@ -574,7 +571,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
         {:error, :xml_parse_failed}
     end
   rescue
-    _ -> {:error, :xml_parse_failed}
+    _ in [ErlangError, ArgumentError, MatchError, FunctionClauseError] -> {:error, :xml_parse_failed}
   end
 
   defp parse_hosts(doc) do

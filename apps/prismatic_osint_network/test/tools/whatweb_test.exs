@@ -90,7 +90,9 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
   describe "L2: JSON Output Parsing" do
     test "parses JSON with plugins" do
       # Valid JSON format - single object (whatweb outputs single objects or arrays)
-      output = ~s([{"target":"https://example.com","plugins":{"Apache":{"version":["2.4.41"]},"PHP":{"version":["7.4"]},"WordPress":{}}}])
+      output =
+        ~s([{"target":"https://example.com","plugins":{"Apache":{"version":["2.4.41"]},"PHP":{"version":["7.4"]},"WordPress":{}}}])
+
       {:ok, result} = Whatweb.parse_output(output)
       assert result.count >= 1
     end
@@ -102,7 +104,9 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
     end
 
     test "extracts technology information" do
-      output = ~s({"target":"https://example.com","plugins":{"jQuery":{"version":["3.5.1"],"confidence":100},"Bootstrap":{"version":["4.5"]},"nginx":{}}})
+      output =
+        ~s({"target":"https://example.com","plugins":{"jQuery":{"version":["3.5.1"],"confidence":100},"Bootstrap":{"version":["4.5"]},"nginx":{}}})
+
       {:ok, result} = Whatweb.parse_output(output)
       assert is_list(result.fingerprints)
     end
@@ -127,6 +131,7 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
       http://www.example.com [301] [Apache]
       http://api.example.com [200] [Express]
       """
+
       {:ok, result} = Whatweb.parse_output(output)
       assert result.count >= 2
     end
@@ -189,7 +194,9 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
 
   describe "L2: Confidence Scoring" do
     test "extracts confidence from JSON" do
-      output = ~s({"target":"https://example.com","plugins":{"WordPress":{"confidence":100},"jQuery":{"confidence":75}}})
+      output =
+        ~s({"target":"https://example.com","plugins":{"WordPress":{"confidence":100},"jQuery":{"confidence":75}}})
+
       {:ok, result} = Whatweb.parse_output(output)
       assert is_list(result.fingerprints)
     end
@@ -309,8 +316,9 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
     @describetag :requires_whatweb
     @describetag :integration
     @describetag timeout: 60_000
-    @describetag skip: !Code.ensure_loaded?(PrismaticOsintNetwork.Tools.Whatweb) or
-                       !apply(PrismaticOsintNetwork.Tools.Whatweb, :available?, [])
+    @describetag skip:
+                   !Code.ensure_loaded?(PrismaticOsintNetwork.Tools.Whatweb) or
+                     !apply(PrismaticOsintNetwork.Tools.Whatweb, :available?, [])
 
     test "version returns valid info" do
       if Whatweb.available?() do
@@ -352,14 +360,19 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
     end
 
     test "fingerprints count matches list length" do
-      output = ~s([{"target":"https://a.com","plugins":{"nginx":{}}},{"target":"https://b.com","plugins":{"Apache":{}}}])
+      output =
+        ~s([{"target":"https://a.com","plugins":{"nginx":{}}},{"target":"https://b.com","plugins":{"Apache":{}}}])
+
       {:ok, result} = Whatweb.parse_output(output)
       assert result.count == length(result.fingerprints)
     end
 
     test "all technologies have required fields" do
-      output = ~s({"target":"https://example.com","plugins":{"nginx":{"version":["1.18"]},"PHP":{},"jQuery":{"confidence":75}}})
+      output =
+        ~s({"target":"https://example.com","plugins":{"nginx":{"version":["1.18"]},"PHP":{},"jQuery":{"confidence":75}}})
+
       {:ok, result} = Whatweb.parse_output(output)
+
       for fp <- result.fingerprints do
         for tech <- fp.technologies do
           assert Map.has_key?(tech, :name)
@@ -378,16 +391,18 @@ defmodule PrismaticOsintNetwork.Tools.WhatwebTest do
     aggression = Keyword.get(opts, :aggression, 1)
     args = [url, "-a", to_string(aggression), "--log-json=-", "-q"]
 
-    args = case Keyword.get(opts, :plugins) do
-      nil -> args
-      plugins when is_list(plugins) -> args ++ ["-p", Enum.join(plugins, ",")]
-      plugin -> args ++ ["-p", plugin]
-    end
+    args =
+      case Keyword.get(opts, :plugins) do
+        nil -> args
+        plugins when is_list(plugins) -> args ++ ["-p", Enum.join(plugins, ",")]
+        plugin -> args ++ ["-p", plugin]
+      end
 
-    args = case Keyword.get(opts, :user_agent) do
-      nil -> args
-      ua -> args ++ ["-U", ua]
-    end
+    args =
+      case Keyword.get(opts, :user_agent) do
+        nil -> args
+        ua -> args ++ ["-U", ua]
+      end
 
     args
   end

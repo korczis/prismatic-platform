@@ -52,9 +52,9 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
   ```
   """
 
-  require Logger
-
   @behaviour PrismaticOsintNetwork.Tools.Behaviour
+
+  require Logger
 
   @type probe_result :: %{
           url: String.t(),
@@ -502,15 +502,11 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
             title =
               if Keyword.get(opts, :extract_title, true) do
                 extract_title(response.body)
-              else
-                nil
               end
 
             cert =
               if Keyword.get(opts, :extract_cert, true) and String.starts_with?(url, "https://") do
                 extract_certificate(url, timeout)
-              else
-                nil
               end
 
             %{
@@ -553,7 +549,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
             }
         end
       rescue
-        e ->
+        e in [Req.TransportError, ArgumentError, RuntimeError, MatchError, ErlangError, FunctionClauseError, KeyError] ->
           %{
             url: url,
             final_url: url,
@@ -579,14 +575,12 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
 
   defp normalize_headers(headers) when is_list(headers) do
     headers
-    |> Enum.map(fn {k, v} -> {String.downcase(to_string(k)), to_string(v)} end)
-    |> Map.new()
+    |> Map.new(fn {k, v} -> {String.downcase(to_string(k)), to_string(v)} end)
   end
 
   defp normalize_headers(headers) when is_map(headers) do
     headers
-    |> Enum.map(fn {k, v} -> {String.downcase(to_string(k)), to_string(v)} end)
-    |> Map.new()
+    |> Map.new(fn {k, v} -> {String.downcase(to_string(k)), to_string(v)} end)
   end
 
   defp normalize_headers(_), do: %{}
@@ -594,8 +588,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
   defp extract_security_headers(headers) do
     @security_headers
     |> Enum.filter(&Map.has_key?(headers, &1))
-    |> Enum.map(&{&1, Map.get(headers, &1)})
-    |> Map.new()
+    |> Map.new(&{&1, Map.get(headers, &1)})
   end
 
   defp detect_technologies(headers) do
@@ -646,86 +639,80 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
         nil
     end
   rescue
-    _ -> nil
+    _ in [ErlangError, ArgumentError, MatchError, FunctionClauseError] -> nil
   end
 
   defp parse_certificate(cert_der) do
-    try do
-      cert = :public_key.pkix_decode_cert(cert_der, :otp)
-      tbs = elem(cert, 2)
+    cert = :public_key.pkix_decode_cert(cert_der, :otp)
+    tbs = elem(cert, 2)
 
-      # Extract subject
-      subject = extract_subject(elem(tbs, 6))
+    # Extract subject
+    subject = extract_subject(elem(tbs, 6))
 
-      # Extract validity
-      validity = elem(tbs, 5)
-      not_before = parse_cert_time(elem(validity, 1))
-      not_after = parse_cert_time(elem(validity, 2))
+    # Extract validity
+    validity = elem(tbs, 5)
+    not_before = parse_cert_time(elem(validity, 1))
+    not_after = parse_cert_time(elem(validity, 2))
 
-      # Extract issuer
-      issuer = extract_subject(elem(tbs, 4))
+    # Extract issuer
+    issuer = extract_subject(elem(tbs, 4))
 
-      # Extract SANs from extensions
-      extensions = elem(tbs, 8)
-      sans = extract_sans(extensions)
+    # Extract SANs from extensions
+    extensions = elem(tbs, 8)
+    sans = extract_sans(extensions)
 
-      %{
-        subject: subject,
-        issuer: issuer,
-        not_before: not_before,
-        not_after: not_after,
-        is_expired: DateTime.compare(DateTime.utc_now(), not_after) == :gt,
-        days_until_expiry: DateTime.diff(not_after, DateTime.utc_now(), :day),
-        san: sans,
-        fingerprint: :crypto.hash(:sha256, cert_der) |> Base.encode16(case: :lower)
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      subject: subject,
+      issuer: issuer,
+      not_before: not_before,
+      not_after: not_after,
+      is_expired: DateTime.after?(DateTime.utc_now(), not_after),
+      days_until_expiry: DateTime.diff(not_after, DateTime.utc_now(), :day),
+      san: sans,
+      fingerprint: :crypto.hash(:sha256, cert_der) |> Base.encode16(case: :lower)
+    }
+  rescue
+    _ in [ArgumentError, ErlangError, MatchError, FunctionClauseError] -> nil
   end
 
   defp extract_subject(rdn_sequence) do
-    try do
-      rdn_sequence
-      |> elem(1)
-      |> Enum.flat_map(fn rdn ->
-        rdn
-        |> Enum.map(fn attr_type_and_value ->
-          type = elem(attr_type_and_value, 1)
-          value = elem(attr_type_and_value, 2)
+    rdn_sequence
+    |> elem(1)
+    |> Enum.flat_map(fn rdn ->
+      rdn
+      |> Enum.map(fn attr_type_and_value ->
+        type = elem(attr_type_and_value, 1)
+        value = elem(attr_type_and_value, 2)
 
-          type_name =
-            case type do
-              {2, 5, 4, 3} -> "CN"
-              {2, 5, 4, 6} -> "C"
-              {2, 5, 4, 7} -> "L"
-              {2, 5, 4, 8} -> "ST"
-              {2, 5, 4, 10} -> "O"
-              {2, 5, 4, 11} -> "OU"
-              _ -> nil
+        type_name =
+          case type do
+            {2, 5, 4, 3} -> "CN"
+            {2, 5, 4, 6} -> "C"
+            {2, 5, 4, 7} -> "L"
+            {2, 5, 4, 8} -> "ST"
+            {2, 5, 4, 10} -> "O"
+            {2, 5, 4, 11} -> "OU"
+            _ -> nil
+          end
+
+        if type_name do
+          value_str =
+            case value do
+              {:utf8String, v} -> to_string(v)
+              {:printableString, v} -> to_string(v)
+              v when is_list(v) -> to_string(v)
+              v when is_binary(v) -> v
+              _ -> inspect(value)
             end
 
-          if type_name do
-            value_str =
-              case value do
-                {:utf8String, v} -> to_string(v)
-                {:printableString, v} -> to_string(v)
-                v when is_list(v) -> to_string(v)
-                v when is_binary(v) -> v
-                _ -> inspect(value)
-              end
-
-            "#{type_name}=#{value_str}"
-          else
-            nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+          "#{type_name}=#{value_str}"
+        end
       end)
-      |> Enum.join(", ")
-    rescue
-      _ -> "Unknown"
-    end
+      |> Enum.reject(&is_nil/1)
+    end)
+    |> Enum.join(", ")
+  rescue
+    _ in [ArgumentError, ErlangError, MatchError, FunctionClauseError] -> "Unknown"
   end
 
   defp parse_cert_time({:utcTime, time}) do
@@ -766,21 +753,19 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
   defp parse_cert_time(_), do: DateTime.utc_now()
 
   defp extract_sans(extensions) when is_tuple(extensions) do
-    try do
-      # Subject Alternative Names OID: 2.5.29.17
-      san_oid = {2, 5, 29, 17}
+    # Subject Alternative Names OID: 2.5.29.17
+    san_oid = {2, 5, 29, 17}
 
-      extensions
-      |> elem(1)
-      |> Enum.find_value([], fn ext ->
-        if elem(ext, 1) == san_oid do
-          value = elem(ext, 3)
-          parse_san_value(value)
-        end
-      end)
-    rescue
-      _ -> []
-    end
+    extensions
+    |> elem(1)
+    |> Enum.find_value([], fn ext ->
+      if elem(ext, 1) == san_oid do
+        value = elem(ext, 3)
+        parse_san_value(value)
+      end
+    end)
+  rescue
+    _ in [ArgumentError, ErlangError, MatchError, FunctionClauseError] -> []
   end
 
   defp extract_sans(_), do: []
@@ -799,7 +784,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
         []
     end
   rescue
-    _ -> []
+    _ in [ArgumentError, ErlangError, MatchError, FunctionClauseError] -> []
   end
 
   defp parse_san_value(_), do: []
@@ -810,7 +795,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
       len -> String.to_integer(len)
     end
   rescue
-    _ -> nil
+    _ in [ArgumentError] -> nil
   end
 
   defp get_final_url(%{request: %{url: url}}, _original), do: URI.to_string(url)
@@ -880,34 +865,34 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
     recommendations = []
 
     recommendations =
-      if not Map.has_key?(security_headers, "strict-transport-security") do
+      if Map.has_key?(security_headers, "strict-transport-security") do
+        recommendations
+      else
         recommendations ++
           ["Add Strict-Transport-Security header to enforce HTTPS connections"]
-      else
-        recommendations
       end
 
     recommendations =
-      if not Map.has_key?(security_headers, "content-security-policy") do
+      if Map.has_key?(security_headers, "content-security-policy") do
+        recommendations
+      else
         recommendations ++
           ["Add Content-Security-Policy header to prevent XSS and injection attacks"]
-      else
-        recommendations
       end
 
     recommendations =
-      if not Map.has_key?(security_headers, "x-frame-options") do
+      if Map.has_key?(security_headers, "x-frame-options") do
+        recommendations
+      else
         recommendations ++ ["Add X-Frame-Options header to prevent clickjacking"]
-      else
-        recommendations
       end
 
     recommendations =
-      if not Map.has_key?(security_headers, "x-content-type-options") do
+      if Map.has_key?(security_headers, "x-content-type-options") do
+        recommendations
+      else
         recommendations ++
           ["Add X-Content-Type-Options: nosniff to prevent MIME-type sniffing"]
-      else
-        recommendations
       end
 
     recommendations
@@ -915,14 +900,13 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
 
   defp format_probes(probes) do
     probes
-    |> Enum.map(fn probe ->
+    |> Enum.map_join("\n", fn probe ->
       status_icon = if probe.status_code >= 200 and probe.status_code < 400, do: "[OK]", else: "[!]"
 
       tech_str = if Enum.empty?(probe.technologies), do: "", else: " [#{Enum.join(probe.technologies, ", ")}]"
 
       "#{status_icon} `#{probe.url}` - #{probe.status_code} #{probe.status_text} (#{probe.response_time_ms}ms)#{tech_str}"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_technologies(probes) do
@@ -936,8 +920,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
       "_No technologies detected_"
     else
       technologies
-      |> Enum.map(fn {tech, count} -> "- #{tech} (#{count})" end)
-      |> Enum.join("\n")
+      |> Enum.map_join("\n", fn {tech, count} -> "- #{tech} (#{count})" end)
     end
   end
 
@@ -949,11 +932,10 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
     else
       scores =
         alive_probes
-        |> Enum.map(fn probe ->
+        |> Enum.map_join("\n", fn probe ->
           score = calculate_security_score(probe.security_headers)
           "- `#{probe.url}`: #{score}% security score"
         end)
-        |> Enum.join("\n")
 
       avg_score =
         alive_probes

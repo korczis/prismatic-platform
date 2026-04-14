@@ -22,8 +22,10 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprintPropertyTest do
 
   @tag :property
   property "fingerprint_host/2 handles various inputs" do
-    check all host <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            host <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ServiceFingerprint.fingerprint_host(host, opts)
       assert result != nil or is_nil(result)
@@ -32,8 +34,10 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprintPropertyTest do
 
   @tag :property
   property "detect_technologies/2 handles various inputs" do
-    check all hosts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            hosts <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ServiceFingerprint.detect_technologies(hosts, opts)
       assert result != nil or is_nil(result)
@@ -42,8 +46,10 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprintPropertyTest do
 
   @tag :property
   property "analyze_security_configuration/2 handles various inputs" do
-    check all host <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            host <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ServiceFingerprint.analyze_security_configuration(host, opts)
       assert result != nil or is_nil(result)
@@ -52,9 +58,11 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprintPropertyTest do
 
   @tag :property
   property "identify_service_version/3 handles various inputs" do
-    check all host <- StreamData.term(),
+    check all(
+            host <- StreamData.term(),
             port <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ServiceFingerprint.identify_service_version(host, port, opts)
       assert result != nil or is_nil(result)

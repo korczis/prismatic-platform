@@ -309,7 +309,8 @@ defmodule PrismaticOsintNetwork.IP do
         {:error, :request_failed}
     end
   rescue
-    _ -> {:error, :exception}
+    _ in [Req.TransportError, Jason.DecodeError, ArgumentError, RuntimeError, MatchError, ErlangError] ->
+      {:error, :exception}
   end
 
   defp parse_ipinfo_response(data) do
@@ -329,7 +330,7 @@ defmodule PrismaticOsintNetwork.IP do
 
     {:ok, geo}
   rescue
-    _ -> {:error, :parse_error}
+    _ in [ArgumentError, KeyError, MatchError, FunctionClauseError] -> {:error, :parse_error}
   end
 
   defp geolocate_via_ipapi(ip) do
@@ -349,7 +350,8 @@ defmodule PrismaticOsintNetwork.IP do
         {:error, :request_failed}
     end
   rescue
-    _ -> {:error, :exception}
+    _ in [Req.TransportError, Jason.DecodeError, ArgumentError, RuntimeError, MatchError, ErlangError] ->
+      {:error, :exception}
   end
 
   defp parse_ipapi_response(data) do
@@ -423,7 +425,7 @@ defmodule PrismaticOsintNetwork.IP do
         {:error, :no_asn_data}
     end
   rescue
-    _ -> {:error, :lookup_failed}
+    _ in [ErlangError, ArgumentError, MatchError] -> {:error, :lookup_failed}
   end
 
   defp parse_cymru_response(response, ip) do
@@ -440,7 +442,7 @@ defmodule PrismaticOsintNetwork.IP do
 
     {:ok, asn_info}
   rescue
-    _ -> {:error, :parse_error}
+    _ in [ArgumentError, MatchError, FunctionClauseError] -> {:error, :parse_error}
   end
 
   defp fallback_asn_lookup(ip) do
@@ -577,6 +579,6 @@ defmodule PrismaticOsintNetwork.IP do
       [_response | _] -> true
     end
   rescue
-    _ -> false
+    _ in [ErlangError, ArgumentError, MatchError] -> false
   end
 end

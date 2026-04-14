@@ -92,9 +92,11 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
       {"url":"https://api.example.com","status_code":200}
       {"url":"https://admin.example.com","status_code":403}
       """
+
       {:ok, result} = Httpx.parse_output(output)
       assert result.count == 3
-      assert result.alive == 2  # 200s are alive
+      # 200s are alive
+      assert result.alive == 2
     end
 
     test "parses technology detection" do
@@ -125,6 +127,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
       https://api.example.com
       http://dev.example.com
       """
+
       {:ok, result} = Httpx.parse_output(output)
       assert result.count == 3
     end
@@ -137,6 +140,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
       {"url":"https://b.com","status_code":201}
       {"url":"https://c.com","status_code":204}
       """
+
       {:ok, result} = Httpx.parse_output(output)
       assert result.alive == 3
     end
@@ -147,6 +151,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
       {"url":"https://b.com","status_code":302}
       {"url":"https://c.com","status_code":307}
       """
+
       {:ok, result} = Httpx.parse_output(output)
       assert result.alive == 3
     end
@@ -157,6 +162,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
       {"url":"https://b.com","status_code":500}
       {"url":"https://c.com","status_code":200}
       """
+
       {:ok, result} = Httpx.parse_output(output)
       assert result.alive == 1
     end
@@ -164,7 +170,9 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
 
   describe "L2: TLS Parsing" do
     test "extracts TLS information" do
-      output = ~s({"url":"https://example.com","status_code":200,"tls":{"version":"TLS 1.3","cipher":"TLS_AES_256_GCM_SHA384"}})
+      output =
+        ~s({"url":"https://example.com","status_code":200,"tls":{"version":"TLS 1.3","cipher":"TLS_AES_256_GCM_SHA384"}})
+
       {:ok, result} = Httpx.parse_output(output)
       host = hd(result.hosts)
       # TLS may or may not be parsed
@@ -183,8 +191,24 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
         duration_ms: 5000,
         results: %{
           hosts: [
-            %{url: "https://www.example.com", status_code: 200, technologies: ["nginx"], title: "Example", content_length: 1234, headers: %{}, tls: nil},
-            %{url: "https://api.example.com", status_code: 200, technologies: [], title: nil, content_length: 0, headers: %{}, tls: nil}
+            %{
+              url: "https://www.example.com",
+              status_code: 200,
+              technologies: ["nginx"],
+              title: "Example",
+              content_length: 1234,
+              headers: %{},
+              tls: nil
+            },
+            %{
+              url: "https://api.example.com",
+              status_code: 200,
+              technologies: [],
+              title: nil,
+              content_length: 0,
+              headers: %{},
+              tls: nil
+            }
           ],
           count: 2,
           alive: 2
@@ -204,7 +228,15 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
         duration_ms: 3000,
         results: %{
           hosts: [
-            %{url: "https://test.com", status_code: 200, technologies: ["Apache", "PHP", "WordPress"], title: nil, content_length: 0, headers: %{}, tls: nil}
+            %{
+              url: "https://test.com",
+              status_code: 200,
+              technologies: ["Apache", "PHP", "WordPress"],
+              title: nil,
+              content_length: 0,
+              headers: %{},
+              tls: nil
+            }
           ],
           count: 1,
           alive: 1
@@ -301,6 +333,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
       {"url":"https://b.com","status_code":404}
       {"url":"https://c.com","status_code":500}
       """
+
       {:ok, result} = Httpx.parse_output(output)
       assert result.alive <= result.count
     end
@@ -315,10 +348,12 @@ defmodule PrismaticOsintNetwork.Tools.HttpxTest do
 
     args = if Keyword.get(opts, :tech_detect), do: args ++ ["-tech-detect"], else: args
     args = if Keyword.get(opts, :follow_redirects), do: args ++ ["-follow-redirects"], else: args
-    args = case Keyword.get(opts, :ports) do
-      nil -> args
-      ports -> args ++ ["-ports", Enum.join(ports, ",")]
-    end
+
+    args =
+      case Keyword.get(opts, :ports) do
+        nil -> args
+        ports -> args ++ ["-ports", Enum.join(ports, ",")]
+      end
 
     args
   end

@@ -50,9 +50,12 @@ defmodule OsintNetworkBench do
   end
 
   defp generate_ipv6 do
-    parts = 1..8 |> Enum.map(fn _ ->
-      :rand.uniform(65535) |> Integer.to_string(16) |> String.pad_leading(4, "0")
-    end)
+    parts =
+      1..8
+      |> Enum.map(fn _ ->
+        :rand.uniform(65_535) |> Integer.to_string(16) |> String.pad_leading(4, "0")
+      end)
+
     Enum.join(parts, ":")
   end
 
@@ -62,21 +65,23 @@ defmodule OsintNetworkBench do
     1..count
     |> Enum.map(fn i ->
       type = Enum.random(record_types)
+
       %{
         name: domain,
         type: type,
-        ttl: Enum.random([300, 600, 1800, 3600, 86400]),
-        value: case type do
-          "A" -> generate_ip()
-          "AAAA" -> generate_ipv6()
-          "MX" -> "#{:rand.uniform(50)} mail#{i}.#{domain}"
-          "NS" -> "ns#{i}.#{domain}"
-          "TXT" -> "v=spf1 include:_spf.google.com ~all"
-          "CNAME" -> "alias#{i}.#{domain}"
-          "SOA" -> "ns1.#{domain} admin.#{domain} #{:rand.uniform(1000000000)} 3600 600 604800 86400"
-          "PTR" -> "#{domain}"
-          _ -> "value-#{i}"
-        end,
+        ttl: Enum.random([300, 600, 1800, 3600, 86_400]),
+        value:
+          case type do
+            "A" -> generate_ip()
+            "AAAA" -> generate_ipv6()
+            "MX" -> "#{:rand.uniform(50)} mail#{i}.#{domain}"
+            "NS" -> "ns#{i}.#{domain}"
+            "TXT" -> "v=spf1 include:_spf.google.com ~all"
+            "CNAME" -> "alias#{i}.#{domain}"
+            "SOA" -> "ns1.#{domain} admin.#{domain} #{:rand.uniform(1_000_000_000)} 3600 600 604800 86400"
+            "PTR" -> "#{domain}"
+            _ -> "value-#{i}"
+          end,
         source: Enum.random(["authoritative", "cached", "recursive"])
       }
     end)
@@ -115,10 +120,38 @@ defmodule OsintNetworkBench do
 
   defp generate_subdomains(base_domain, count) do
     prefixes = [
-      "www", "mail", "ftp", "api", "app", "dev", "staging", "test", "admin",
-      "portal", "vpn", "remote", "cdn", "static", "assets", "images", "files",
-      "blog", "shop", "store", "support", "help", "docs", "wiki", "git",
-      "jenkins", "ci", "deploy", "monitor", "status", "metrics", "grafana"
+      "www",
+      "mail",
+      "ftp",
+      "api",
+      "app",
+      "dev",
+      "staging",
+      "test",
+      "admin",
+      "portal",
+      "vpn",
+      "remote",
+      "cdn",
+      "static",
+      "assets",
+      "images",
+      "files",
+      "blog",
+      "shop",
+      "store",
+      "support",
+      "help",
+      "docs",
+      "wiki",
+      "git",
+      "jenkins",
+      "ci",
+      "deploy",
+      "monitor",
+      "status",
+      "metrics",
+      "grafana"
     ]
 
     1..count
@@ -132,18 +165,19 @@ defmodule OsintNetworkBench do
   defp generate_port_scan_result(host) do
     common_ports = [21, 22, 25, 53, 80, 110, 143, 443, 445, 993, 995, 3306, 3389, 5432, 8080]
 
-    open_ports = common_ports
-    |> Enum.filter(fn _ -> :rand.uniform() > 0.7 end)
-    |> Enum.map(fn port ->
-      %{
-        port: port,
-        state: :open,
-        protocol: :tcp,
-        service: identify_service(port),
-        version: generate_version(port),
-        banner: generate_banner(port)
-      }
-    end)
+    open_ports =
+      common_ports
+      |> Enum.filter(fn _ -> :rand.uniform() > 0.7 end)
+      |> Enum.map(fn port ->
+        %{
+          port: port,
+          state: :open,
+          protocol: :tcp,
+          service: identify_service(port),
+          version: generate_version(port),
+          banner: generate_banner(port)
+        }
+      end)
 
     %{
       host: host,
@@ -206,8 +240,8 @@ defmodule OsintNetworkBench do
       "x-content-type-options" => Enum.random(["nosniff", nil]),
       "x-xss-protection" => Enum.random(["1; mode=block", nil]),
       "referrer-policy" => Enum.random(["strict-origin-when-cross-origin", nil]),
-      "cf-ray" => if(:rand.uniform() > 0.7, do: "#{:rand.uniform(1000000)}-IAD", else: nil),
-      "x-amz-cf-id" => if(:rand.uniform() > 0.8, do: Base.encode64(:crypto.strong_rand_bytes(24)), else: nil)
+      "cf-ray" => if(:rand.uniform() > 0.7, do: "#{:rand.uniform(1_000_000)}-IAD"),
+      "x-amz-cf-id" => if(:rand.uniform() > 0.8, do: Base.encode64(:crypto.strong_rand_bytes(24)))
     }
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
     |> Map.new()
@@ -217,20 +251,22 @@ defmodule OsintNetworkBench do
     providers = [:aws, :azure, :gcp, :cloudflare, :digitalocean]
     provider = Enum.random(providers)
 
-    services = case provider do
-      :aws -> ["S3 Storage", "CloudFront CDN", "EC2", "Lambda", "API Gateway"]
-      :azure -> ["Blob Storage", "App Service", "VM", "Functions"]
-      :gcp -> ["Cloud Storage", "Cloud Run", "Compute Engine", "App Engine"]
-      :cloudflare -> ["CDN", "Workers", "Pages"]
-      :digitalocean -> ["Droplet", "Spaces", "App Platform"]
-    end
+    services =
+      case provider do
+        :aws -> ["S3 Storage", "CloudFront CDN", "EC2", "Lambda", "API Gateway"]
+        :azure -> ["Blob Storage", "App Service", "VM", "Functions"]
+        :gcp -> ["Cloud Storage", "Cloud Run", "Compute Engine", "App Engine"]
+        :cloudflare -> ["CDN", "Workers", "Pages"]
+        :digitalocean -> ["Droplet", "Spaces", "App Platform"]
+      end
 
-    regions = case provider do
-      :aws -> ["us-east-1", "us-west-2", "eu-west-1", "ap-northeast-1"]
-      :azure -> ["eastus", "westeurope", "southeastasia"]
-      :gcp -> ["us-central1", "europe-west1", "asia-east1"]
-      _ -> [nil]
-    end
+    regions =
+      case provider do
+        :aws -> ["us-east-1", "us-west-2", "eu-west-1", "ap-northeast-1"]
+        :azure -> ["eastus", "westeurope", "southeastasia"]
+        :gcp -> ["us-central1", "europe-west1", "asia-east1"]
+        _ -> [nil]
+      end
 
     %{
       hostname: hostname,
@@ -260,27 +296,25 @@ defmodule OsintNetworkBench do
         "prismatic_osint_network/Domain.parse/parts" => fn ->
           Enum.map(batch_domains, fn domain ->
             parts = String.split(domain, ".")
+
             %{
-              subdomain: if(length(parts) > 2, do: Enum.at(parts, 0), else: nil),
+              subdomain: if(length(parts) > 2, do: Enum.at(parts, 0)),
               name: Enum.at(parts, -2),
               tld: Enum.at(parts, -1)
             }
           end)
         end,
-
         "prismatic_osint_network/Domain.extract/base_domain" => fn ->
           Enum.map(batch_domains, fn domain ->
             parts = String.split(domain, ".")
             Enum.take(parts, -2) |> Enum.join(".")
           end)
         end,
-
         "prismatic_osint_network/Domain.validate/format" => fn ->
           Enum.map(batch_domains, fn domain ->
             Regex.match?(~r/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i, domain)
           end)
         end,
-
         "prismatic_osint_network/Domain.normalize/domain" => fn ->
           Enum.map(batch_domains, fn domain ->
             domain
@@ -289,9 +323,9 @@ defmodule OsintNetworkBench do
             |> String.replace_prefix("www.", "")
           end)
         end,
-
         "prismatic_osint_network/Domain.calculate/similarity_score" => fn ->
           reference = single_domain
+
           Enum.map(batch_domains, fn domain ->
             # Simple Levenshtein-like comparison
             ref_chars = MapSet.new(String.graphemes(reference))
@@ -301,7 +335,6 @@ defmodule OsintNetworkBench do
             MapSet.size(intersection) / max(MapSet.size(union), 1)
           end)
         end,
-
         "prismatic_osint_network/Domain.detect/typosquatting" => fn ->
           target = single_domain
           target_chars = String.graphemes(target)
@@ -312,7 +345,6 @@ defmodule OsintNetworkBench do
             %{domain: domain, distance: distance, suspicious: distance > 0.8 and distance < 1.0}
           end)
         end,
-
         "prismatic_osint_network/Domain.identify/purpose" => fn ->
           Enum.map(batch_domains, fn domain ->
             cond do
@@ -355,30 +387,30 @@ defmodule OsintNetworkBench do
       %{
         "prismatic_osint_network/IP.parse/ipv4" => fn ->
           Enum.map(batch_ips, fn ip ->
-            parts = String.split(ip, ".")
-            |> Enum.map(&String.to_integer/1)
+            parts =
+              String.split(ip, ".")
+              |> Enum.map(&String.to_integer/1)
+
             List.to_tuple(parts)
           end)
         end,
-
         "prismatic_osint_network/IP.validate/ipv4" => fn ->
           Enum.map(batch_ips, fn ip ->
             parts = String.split(ip, ".")
+
             length(parts) == 4 and
-            Enum.all?(parts, fn p ->
-              case Integer.parse(p) do
-                {n, ""} -> n >= 0 and n <= 255
-                _ -> false
-              end
-            end)
+              Enum.all?(parts, fn p ->
+                case Integer.parse(p) do
+                  {n, ""} -> n >= 0 and n <= 255
+                  _ -> false
+                end
+              end)
           end)
         end,
-
         "prismatic_osint_network/IP.parse/ipv6" => fn ->
           parts = String.split(ipv6, ":")
           Enum.map(parts, fn p -> String.to_integer(p, 16) end)
         end,
-
         "prismatic_osint_network/IP.convert/to_integer" => fn ->
           Enum.map(batch_ips, fn ip ->
             ip
@@ -387,10 +419,10 @@ defmodule OsintNetworkBench do
             |> Enum.reduce(0, fn octet, acc -> acc * 256 + octet end)
           end)
         end,
-
         "prismatic_osint_network/IP.check/private_ip" => fn ->
           Enum.map(batch_ips, fn ip ->
             [a, b | _] = String.split(ip, ".") |> Enum.map(&String.to_integer/1)
+
             cond do
               a == 10 -> true
               a == 172 and b >= 16 and b <= 31 -> true
@@ -399,10 +431,11 @@ defmodule OsintNetworkBench do
             end
           end)
         end,
-
         "prismatic_osint_network/IP.match/cidr" => fn ->
           ip = single_ip
-          ip_int = ip
+
+          ip_int =
+            ip
             |> String.split(".")
             |> Enum.map(&String.to_integer/1)
             |> Enum.reduce(0, fn o, acc -> acc * 256 + o end)
@@ -411,7 +444,9 @@ defmodule OsintNetworkBench do
           |> Enum.flat_map(fn {provider, ranges} ->
             Enum.map(ranges, fn cidr ->
               [network, bits] = String.split(cidr, "/")
-              network_int = network
+
+              network_int =
+                network
                 |> String.split(".")
                 |> Enum.map(&String.to_integer/1)
                 |> Enum.reduce(0, fn o, acc -> acc * 256 + o end)
@@ -422,10 +457,10 @@ defmodule OsintNetworkBench do
             end)
           end)
         end,
-
         "prismatic_osint_network/IP.classify/batch" => fn ->
           Enum.map(batch_ips, fn ip ->
             [a | _] = String.split(ip, ".") |> Enum.map(&String.to_integer/1)
+
             cond do
               a >= 1 and a <= 126 -> :class_a
               a >= 128 and a <= 191 -> :class_b
@@ -435,7 +470,6 @@ defmodule OsintNetworkBench do
             end
           end)
         end,
-
         "prismatic_osint_network/IP.format/reverse_dns" => fn ->
           Enum.map(batch_ips, fn ip ->
             ip
@@ -476,22 +510,20 @@ defmodule OsintNetworkBench do
             }
           end)
         end,
-
         "prismatic_osint_network/DNS.filter/by_record_type" => fn ->
           types = ["A", "AAAA", "MX", "NS"]
+
           Enum.map(types, fn type ->
-            {type, Enum.filter(large_records, & &1.type == type)}
+            {type, Enum.filter(large_records, &(&1.type == type))}
           end)
           |> Map.new()
         end,
-
         "prismatic_osint_network/DNS.group/by_type" => fn ->
           Enum.group_by(large_records, & &1.type)
         end,
-
         "prismatic_osint_network/DNS.parse/mx_priority" => fn ->
           large_records
-          |> Enum.filter(& &1.type == "MX")
+          |> Enum.filter(&(&1.type == "MX"))
           |> Enum.map(fn record ->
             case Regex.run(~r/^(\d+)\s+(.+)$/, record.value) do
               [_, priority, host] -> {String.to_integer(priority), host}
@@ -500,55 +532,50 @@ defmodule OsintNetworkBench do
           end)
           |> Enum.sort_by(fn {priority, _} -> priority end)
         end,
-
         "prismatic_osint_network/DNS.extract/nameservers" => fn ->
           large_records
-          |> Enum.filter(& &1.type == "NS")
+          |> Enum.filter(&(&1.type == "NS"))
           |> Enum.map(& &1.value)
           |> Enum.uniq()
         end,
-
         "prismatic_osint_network/DNS.calculate/avg_ttl" => fn ->
           ttls = Enum.map(large_records, & &1.ttl)
           Enum.sum(ttls) / length(ttls)
         end,
-
         "prismatic_osint_network/DNS.detect/mail_configuration" => fn ->
-          mx_records = Enum.filter(large_records, & &1.type == "MX")
-          txt_records = Enum.filter(large_records, & &1.type == "TXT")
+          mx_records = Enum.filter(large_records, &(&1.type == "MX"))
+          txt_records = Enum.filter(large_records, &(&1.type == "TXT"))
 
           %{
-            has_mx: length(mx_records) > 0,
+            has_mx: not Enum.empty?(mx_records),
             mx_count: length(mx_records),
             has_spf: Enum.any?(txt_records, fn r -> String.contains?(r.value, "v=spf1") end),
             has_dkim: Enum.any?(txt_records, fn r -> String.contains?(r.value, "v=DKIM1") end),
             has_dmarc: Enum.any?(txt_records, fn r -> String.contains?(r.value, "v=DMARC1") end)
           }
         end,
-
         "prismatic_osint_network/DNS.classify/record_freshness" => fn ->
           Enum.map(large_records, fn record ->
             cond do
               record.ttl < 300 -> :very_fresh
               record.ttl < 3600 -> :fresh
-              record.ttl < 86400 -> :normal
+              record.ttl < 86_400 -> :normal
               true -> :stale
             end
           end)
           |> Enum.frequencies()
         end,
-
         "prismatic_osint_network/DNS.build/zone_summary" => fn ->
           large_records
           |> Enum.group_by(& &1.type)
-          |> Enum.map(fn {type, records} ->
-            {type, %{
-              count: length(records),
-              avg_ttl: Enum.sum(Enum.map(records, & &1.ttl)) / length(records),
-              unique_values: length(Enum.uniq_by(records, & &1.value))
-            }}
+          |> Map.new(fn {type, records} ->
+            {type,
+             %{
+               count: length(records),
+               avg_ttl: Enum.sum(Enum.map(records, & &1.ttl)) / length(records),
+               unique_values: length(Enum.uniq_by(records, & &1.value))
+             }}
           end)
-          |> Map.new()
         end
       },
       warmup: 1,
@@ -578,51 +605,45 @@ defmodule OsintNetworkBench do
             country: single_cert.subject.country
           }
         end,
-
         "prismatic_osint_network/SSL.extract/san_domains" => fn ->
           single_cert.san
           |> Enum.map(&String.replace(&1, "*.", ""))
           |> Enum.uniq()
         end,
-
         "prismatic_osint_network/SSL.check/certificate_validity" => fn ->
           today = Date.utc_today()
+
           Enum.map(batch_certs, fn cert ->
             %{
               valid: Date.compare(today, cert.not_before) != :lt and Date.compare(today, cert.not_after) != :gt,
               days_until_expiry: Date.diff(cert.not_after, today),
-              expired: Date.compare(today, cert.not_after) == :gt
+              expired: Date.after?(today, cert.not_after)
             }
           end)
         end,
-
         "prismatic_osint_network/SSL.identify/expiring_certs" => fn ->
           today = Date.utc_today()
+
           batch_certs
           |> Enum.filter(fn cert ->
             days = Date.diff(cert.not_after, today)
             days > 0 and days <= 30
           end)
         end,
-
         "prismatic_osint_network/SSL.group/by_issuer" => fn ->
           Enum.group_by(batch_certs, fn cert -> cert.issuer.common_name end)
         end,
-
         "prismatic_osint_network/SSL.detect/wildcard_certs" => fn ->
           Enum.filter(batch_certs, fn cert ->
             String.starts_with?(cert.subject.common_name, "*.") or
-            Enum.any?(cert.san, &String.starts_with?(&1, "*."))
+              Enum.any?(cert.san, &String.starts_with?(&1, "*."))
           end)
         end,
-
         "prismatic_osint_network/SSL.calculate/key_strength_distribution" => fn ->
           batch_certs
           |> Enum.group_by(& &1.key_size)
-          |> Enum.map(fn {size, certs} -> {size, length(certs)} end)
-          |> Map.new()
+          |> Map.new(fn {size, certs} -> {size, length(certs)} end)
         end,
-
         "prismatic_osint_network/SSL.extract/certificate_chain_info" => fn ->
           Enum.map(batch_certs, fn cert ->
             %{
@@ -633,24 +654,31 @@ defmodule OsintNetworkBench do
             }
           end)
         end,
-
         "prismatic_osint_network/SSL.aggregate/cert_stats" => fn ->
           today = Date.utc_today()
-          batch_certs
-          |> Enum.reduce(%{
-            total: 0, valid: 0, expired: 0, expiring_soon: 0, wildcard: 0
-          }, fn cert, acc ->
-            days_left = Date.diff(cert.not_after, today)
-            is_wildcard = String.starts_with?(cert.subject.common_name, "*.")
 
+          batch_certs
+          |> Enum.reduce(
             %{
-              total: acc.total + 1,
-              valid: acc.valid + if(days_left > 0, do: 1, else: 0),
-              expired: acc.expired + if(days_left <= 0, do: 1, else: 0),
-              expiring_soon: acc.expiring_soon + if(days_left > 0 and days_left <= 30, do: 1, else: 0),
-              wildcard: acc.wildcard + if(is_wildcard, do: 1, else: 0)
-            }
-          end)
+              total: 0,
+              valid: 0,
+              expired: 0,
+              expiring_soon: 0,
+              wildcard: 0
+            },
+            fn cert, acc ->
+              days_left = Date.diff(cert.not_after, today)
+              is_wildcard = String.starts_with?(cert.subject.common_name, "*.")
+
+              %{
+                total: acc.total + 1,
+                valid: acc.valid + if(days_left > 0, do: 1, else: 0),
+                expired: acc.expired + if(days_left <= 0, do: 1, else: 0),
+                expiring_soon: acc.expiring_soon + if(days_left > 0 and days_left <= 30, do: 1, else: 0),
+                wildcard: acc.wildcard + if(is_wildcard, do: 1, else: 0)
+              }
+            end
+          )
         end
       },
       warmup: 1,
@@ -672,8 +700,23 @@ defmodule OsintNetworkBench do
     large_subdomain_list = generate_subdomains(base_domain, 500)
 
     wordlist = [
-      "www", "mail", "ftp", "api", "app", "dev", "staging", "test", "admin",
-      "portal", "vpn", "remote", "cdn", "static", "assets", "images", "files"
+      "www",
+      "mail",
+      "ftp",
+      "api",
+      "app",
+      "dev",
+      "staging",
+      "test",
+      "admin",
+      "portal",
+      "vpn",
+      "remote",
+      "cdn",
+      "static",
+      "assets",
+      "images",
+      "files"
     ]
 
     Benchee.run(
@@ -681,25 +724,20 @@ defmodule OsintNetworkBench do
         "prismatic_osint_network/Subdomain.generate/candidates" => fn ->
           Enum.map(wordlist, fn prefix -> "#{prefix}.#{base_domain}" end)
         end,
-
         "prismatic_osint_network/Subdomain.deduplicate/list" => fn ->
           Enum.uniq(large_subdomain_list)
         end,
-
         "prismatic_osint_network/Subdomain.sort/list" => fn ->
           Enum.sort(large_subdomain_list)
         end,
-
         "prismatic_osint_network/Subdomain.filter/by_prefix" => fn ->
           Enum.filter(large_subdomain_list, &String.starts_with?(&1, "api."))
         end,
-
         "prismatic_osint_network/Subdomain.group/by_first_label" => fn ->
           Enum.group_by(large_subdomain_list, fn subdomain ->
             subdomain |> String.split(".") |> List.first()
           end)
         end,
-
         "prismatic_osint_network/Subdomain.extract/unique_prefixes" => fn ->
           large_subdomain_list
           |> Enum.map(fn subdomain ->
@@ -710,7 +748,6 @@ defmodule OsintNetworkBench do
           end)
           |> Enum.uniq()
         end,
-
         "prismatic_osint_network/Subdomain.analyze/depth" => fn ->
           Enum.map(large_subdomain_list, fn subdomain ->
             depth = length(String.split(subdomain, ".")) - 2
@@ -718,12 +755,10 @@ defmodule OsintNetworkBench do
           end)
           |> Enum.group_by(fn {_, depth} -> depth end)
         end,
-
         "prismatic_osint_network/Subdomain.match/wildcard_pattern" => fn ->
           pattern = ~r/^[a-z0-9-]+\.#{Regex.escape(base_domain)}$/
           Enum.filter(large_subdomain_list, &Regex.match?(pattern, &1))
         end,
-
         "prismatic_osint_network/Subdomain.validate/batch" => fn ->
           Enum.map(large_subdomain_list, fn subdomain ->
             %{
@@ -752,7 +787,7 @@ defmodule OsintNetworkBench do
     batch_results = 1..20 |> Enum.map(fn _ -> generate_port_scan_result(generate_domain()) end)
 
     common_ports = [21, 22, 25, 53, 80, 110, 143, 443, 445, 993, 995, 3306, 3389, 5432, 8080, 8443]
-    full_port_range = 1..65535 |> Enum.take(1000)
+    full_port_range = 1..65_535 |> Enum.take(1000)
 
     Benchee.run(
       %{
@@ -766,21 +801,19 @@ defmodule OsintNetworkBench do
             }
           end)
         end,
-
         "prismatic_osint_network/PortScan.filter/open_ports" => fn ->
           Enum.flat_map(batch_results, fn result ->
-            Enum.filter(result.ports, & &1.state == :open)
+            Enum.filter(result.ports, &(&1.state == :open))
           end)
         end,
-
         "prismatic_osint_network/PortScan.group/by_service" => fn ->
           batch_results
           |> Enum.flat_map(& &1.ports)
           |> Enum.group_by(& &1.service)
         end,
-
         "prismatic_osint_network/PortScan.identify/vulnerable_services" => fn ->
           vulnerable_services = ["FTP", "Telnet", "RDP", "SMB"]
+
           batch_results
           |> Enum.flat_map(fn result ->
             Enum.filter(result.ports, fn port ->
@@ -789,58 +822,58 @@ defmodule OsintNetworkBench do
             |> Enum.map(fn port -> {result.host, port} end)
           end)
         end,
-
         "prismatic_osint_network/PortScan.summarize/port_state" => fn ->
           batch_results
-          |> Enum.map(fn result ->
-            {result.host, %{
-              open: Enum.count(result.ports, & &1.state == :open),
-              closed: Enum.count(result.ports, & &1.state == :closed),
-              filtered: Enum.count(result.ports, & &1.state == :filtered)
-            }}
+          |> Map.new(fn result ->
+            {result.host,
+             %{
+               open: Enum.count(result.ports, &(&1.state == :open)),
+               closed: Enum.count(result.ports, &(&1.state == :closed)),
+               filtered: Enum.count(result.ports, &(&1.state == :filtered))
+             }}
           end)
-          |> Map.new()
         end,
-
         "prismatic_osint_network/PortScan.check/common_ports" => fn ->
           Enum.map(common_ports, fn port ->
-            {port, Enum.any?(batch_results, fn result ->
-              Enum.any?(result.ports, fn p -> p.port == port and p.state == :open end)
-            end)}
+            {port,
+             Enum.any?(batch_results, fn result ->
+               Enum.any?(result.ports, fn p -> p.port == port and p.state == :open end)
+             end)}
           end)
           |> Map.new()
         end,
-
         "prismatic_osint_network/PortScan.generate/port_range" => fn ->
           Enum.map(full_port_range, fn port ->
             %{port: port, protocol: :tcp}
           end)
         end,
-
         "prismatic_osint_network/PortScan.extract/banners" => fn ->
           batch_results
           |> Enum.flat_map(& &1.ports)
-          |> Enum.filter(& &1.banner != nil)
+          |> Enum.filter(&(&1.banner != nil))
           |> Enum.map(fn port -> {port.port, port.banner} end)
         end,
-
         "prismatic_osint_network/PortScan.aggregate/scan_metrics" => fn ->
           batch_results
-          |> Enum.reduce(%{
-            hosts_scanned: 0,
-            total_ports: 0,
-            open_ports: 0,
-            services_found: MapSet.new()
-          }, fn result, acc ->
-            open = Enum.count(result.ports, & &1.state == :open)
-            services = Enum.map(result.ports, & &1.service) |> MapSet.new()
+          |> Enum.reduce(
             %{
-              hosts_scanned: acc.hosts_scanned + 1,
-              total_ports: acc.total_ports + length(result.ports),
-              open_ports: acc.open_ports + open,
-              services_found: MapSet.union(acc.services_found, services)
-            }
-          end)
+              hosts_scanned: 0,
+              total_ports: 0,
+              open_ports: 0,
+              services_found: MapSet.new()
+            },
+            fn result, acc ->
+              open = Enum.count(result.ports, &(&1.state == :open))
+              services = Enum.map(result.ports, & &1.service) |> MapSet.new()
+
+              %{
+                hosts_scanned: acc.hosts_scanned + 1,
+                total_ports: acc.total_ports + length(result.ports),
+                open_ports: acc.open_ports + open,
+                services_found: MapSet.union(acc.services_found, services)
+              }
+            end
+          )
         end
       },
       warmup: 1,
@@ -879,12 +912,12 @@ defmodule OsintNetworkBench do
       %{
         "prismatic_osint_network/Fingerprint.parse/ssh_banner" => fn ->
           banner = "SSH-2.0-OpenSSH_8.9 Ubuntu-3ubuntu0.4"
+
           case Regex.run(~r/SSH-(\d+\.\d+)-(.+)/, banner) do
             [_, version, software] -> %{protocol: version, software: software}
             _ -> nil
           end
         end,
-
         "prismatic_osint_network/Fingerprint.extract/version_from_header" => fn ->
           Enum.map(server_headers, fn header ->
             case Regex.run(~r/^([^\/]+)\/?([\d.]+)?/, header) do
@@ -894,7 +927,6 @@ defmodule OsintNetworkBench do
             end
           end)
         end,
-
         "prismatic_osint_network/Fingerprint.identify/web_server" => fn ->
           Enum.map(server_headers, fn header ->
             cond do
@@ -909,7 +941,6 @@ defmodule OsintNetworkBench do
             end
           end)
         end,
-
         "prismatic_osint_network/Fingerprint.detect/technology_stack" => fn ->
           technologies = %{
             web_server: nil,
@@ -923,55 +954,63 @@ defmodule OsintNetworkBench do
           server = Map.get(headers, "server", "")
           powered_by = Map.get(headers, "x-powered-by", "")
 
-          %{technologies |
-            web_server: cond do
-              String.contains?(server, "nginx") -> :nginx
-              String.contains?(server, "Apache") -> :apache
-              true -> nil
-            end,
-            language: cond do
-              String.contains?(powered_by, "PHP") -> :php
-              String.contains?(powered_by, "Express") -> :nodejs
-              String.contains?(powered_by, "ASP.NET") -> :dotnet
-              true -> nil
-            end,
-            cdn: cond do
-              String.contains?(server, "cloudflare") -> :cloudflare
-              Map.has_key?(headers, "cf-ray") -> :cloudflare
-              Map.has_key?(headers, "x-amz-cf-id") -> :cloudfront
-              true -> nil
-            end
+          %{
+            technologies
+            | web_server:
+                cond do
+                  String.contains?(server, "nginx") -> :nginx
+                  String.contains?(server, "Apache") -> :apache
+                  true -> nil
+                end,
+              language:
+                cond do
+                  String.contains?(powered_by, "PHP") -> :php
+                  String.contains?(powered_by, "Express") -> :nodejs
+                  String.contains?(powered_by, "ASP.NET") -> :dotnet
+                  true -> nil
+                end,
+              cdn:
+                cond do
+                  String.contains?(server, "cloudflare") -> :cloudflare
+                  Map.has_key?(headers, "cf-ray") -> :cloudflare
+                  Map.has_key?(headers, "x-amz-cf-id") -> :cloudfront
+                  true -> nil
+                end
           }
         end,
-
         "prismatic_osint_network/Fingerprint.parse/multiple_banners" => fn ->
           Enum.map(banners, fn banner ->
             cond do
               String.starts_with?(banner, "SSH-") ->
                 {:ssh, Regex.run(~r/OpenSSH[_\s]*([\d.]+)/, banner)}
+
               String.starts_with?(banner, "220") ->
                 {:smtp, banner}
+
               String.starts_with?(banner, "HTTP/") ->
                 {:http, banner}
+
               String.contains?(banner, "MySQL") ->
                 {:mysql, Regex.run(~r/MySQL\s*([\d.]+)/, banner)}
+
               true ->
                 {:unknown, banner}
             end
           end)
         end,
-
         "prismatic_osint_network/Fingerprint.calculate/confidence_score" => fn ->
           Enum.map(server_headers, fn header ->
-            score = cond do
-              Regex.match?(~r/\/\d+\.\d+/, header) -> 0.9  # Has version
-              String.contains?(header, "/") -> 0.7
-              true -> 0.5
-            end
+            score =
+              cond do
+                # Has version
+                Regex.match?(~r/\/\d+\.\d+/, header) -> 0.9
+                String.contains?(header, "/") -> 0.7
+                true -> 0.5
+              end
+
             {header, score}
           end)
         end,
-
         "prismatic_osint_network/Fingerprint.fingerprint/batch" => fn ->
           scan_results = 1..10 |> Enum.map(fn _ -> generate_port_scan_result(generate_domain()) end)
 
@@ -1025,10 +1064,11 @@ defmodule OsintNetworkBench do
       %{
         "prismatic_osint_network/Cloud.detect/provider" => fn ->
           Enum.map(cloud_domains, fn domain ->
-            provider = cloud_patterns
-            |> Enum.find(fn {_, patterns} ->
-              Enum.any?(patterns, &Regex.match?(&1, domain))
-            end)
+            provider =
+              cloud_patterns
+              |> Enum.find(fn {_, patterns} ->
+                Enum.any?(patterns, &Regex.match?(&1, domain))
+              end)
 
             case provider do
               {name, _} -> {domain, name}
@@ -1036,7 +1076,6 @@ defmodule OsintNetworkBench do
             end
           end)
         end,
-
         "prismatic_osint_network/Cloud.extract/aws_region" => fn ->
           domains = [
             "ec2.us-east-1.amazonaws.com",
@@ -1051,39 +1090,36 @@ defmodule OsintNetworkBench do
             end
           end)
         end,
-
         "prismatic_osint_network/Cloud.group/assets_by_provider" => fn ->
           Enum.group_by(batch_assets, & &1.provider)
         end,
-
         "prismatic_osint_network/Cloud.identify/service_type" => fn ->
           Enum.map(cloud_domains, fn domain ->
-            service = cond do
-              String.contains?(domain, "s3") -> :storage
-              String.contains?(domain, "blob") -> :storage
-              String.contains?(domain, "lambda") -> :compute
-              String.contains?(domain, "azurewebsites") -> :web_app
-              String.contains?(domain, "appspot") -> :app_engine
-              String.contains?(domain, "cloudfront") -> :cdn
-              true -> :other
-            end
+            service =
+              cond do
+                String.contains?(domain, "s3") -> :storage
+                String.contains?(domain, "blob") -> :storage
+                String.contains?(domain, "lambda") -> :compute
+                String.contains?(domain, "azurewebsites") -> :web_app
+                String.contains?(domain, "appspot") -> :app_engine
+                String.contains?(domain, "cloudfront") -> :cdn
+                true -> :other
+              end
+
             {domain, service}
           end)
         end,
-
         "prismatic_osint_network/Cloud.calculate/provider_distribution" => fn ->
           batch_assets
           |> Enum.frequencies_by(& &1.provider)
         end,
-
         "prismatic_osint_network/Cloud.detect/storage_buckets" => fn ->
           Enum.filter(cloud_domains, fn domain ->
             String.contains?(domain, "s3") or
-            String.contains?(domain, "blob") or
-            String.contains?(domain, "storage")
+              String.contains?(domain, "blob") or
+              String.contains?(domain, "storage")
           end)
         end,
-
         "prismatic_osint_network/Cloud.generate/bucket_permutations" => fn ->
           base = "mycompany"
           suffixes = ["backup", "dev", "staging", "prod", "public", "private", "assets"]
@@ -1096,22 +1132,24 @@ defmodule OsintNetworkBench do
             ]
           end)
         end,
-
         "prismatic_osint_network/Cloud.summarize/assets" => fn ->
           batch_assets
-          |> Enum.reduce(%{
-            total: 0,
-            by_provider: %{},
-            by_service: %{},
-            regions: MapSet.new()
-          }, fn asset, acc ->
+          |> Enum.reduce(
             %{
-              total: acc.total + 1,
-              by_provider: Map.update(acc.by_provider, asset.provider, 1, &(&1 + 1)),
-              by_service: Map.update(acc.by_service, asset.service, 1, &(&1 + 1)),
-              regions: if(asset.region, do: MapSet.put(acc.regions, asset.region), else: acc.regions)
-            }
-          end)
+              total: 0,
+              by_provider: %{},
+              by_service: %{},
+              regions: MapSet.new()
+            },
+            fn asset, acc ->
+              %{
+                total: acc.total + 1,
+                by_provider: Map.update(acc.by_provider, asset.provider, 1, &(&1 + 1)),
+                by_service: Map.update(acc.by_service, asset.service, 1, &(&1 + 1)),
+                regions: if(asset.region, do: MapSet.put(acc.regions, asset.region), else: acc.regions)
+              }
+            end
+          )
         end
       },
       warmup: 1,
@@ -1150,51 +1188,53 @@ defmodule OsintNetworkBench do
             |> Map.new()
           end)
         end,
-
         "prismatic_osint_network/SecurityHeaders.calculate/score" => fn ->
           Enum.map(batch_headers, fn headers ->
             present = Enum.count(security_headers, &Map.has_key?(headers, &1))
             (present / length(security_headers) * 100) |> round()
           end)
         end,
-
         "prismatic_osint_network/SecurityHeaders.parse/hsts" => fn ->
           Enum.map(batch_headers, fn headers ->
             case Map.get(headers, "strict-transport-security") do
-              nil -> nil
+              nil ->
+                nil
+
               hsts ->
                 %{
-                  max_age: Regex.run(~r/max-age=(\d+)/, hsts) |> then(fn
-                    [_, age] -> String.to_integer(age)
-                    _ -> nil
-                  end),
+                  max_age:
+                    Regex.run(~r/max-age=(\d+)/, hsts)
+                    |> then(fn
+                      [_, age] -> String.to_integer(age)
+                      _ -> nil
+                    end),
                   include_subdomains: String.contains?(hsts, "includeSubDomains"),
                   preload: String.contains?(hsts, "preload")
                 }
             end
           end)
         end,
-
         "prismatic_osint_network/SecurityHeaders.parse/csp" => fn ->
           Enum.map(batch_headers, fn headers ->
             case Map.get(headers, "content-security-policy") do
-              nil -> nil
+              nil ->
+                nil
+
               csp ->
                 csp
                 |> String.split(";")
                 |> Enum.map(&String.trim/1)
-                |> Enum.map(fn directive ->
+                |> Map.new(fn directive ->
                   parts = String.split(directive, " ", parts: 2)
+
                   case parts do
                     [key, value] -> {key, String.split(value, " ")}
                     [key] -> {key, []}
                   end
                 end)
-                |> Map.new()
             end
           end)
         end,
-
         "prismatic_osint_network/SecurityHeaders.detect/cdn" => fn ->
           Enum.map(batch_headers, fn headers ->
             cond do
@@ -1205,7 +1245,6 @@ defmodule OsintNetworkBench do
             end
           end)
         end,
-
         "prismatic_osint_network/SecurityHeaders.identify/missing" => fn ->
           Enum.map(batch_headers, fn headers ->
             Enum.filter(security_headers, fn header ->
@@ -1213,7 +1252,6 @@ defmodule OsintNetworkBench do
             end)
           end)
         end,
-
         "prismatic_osint_network/SecurityHeaders.generate/recommendations" => fn ->
           Enum.map(batch_headers, fn headers ->
             missing = Enum.filter(security_headers, &(not Map.has_key?(headers, &1)))
@@ -1229,25 +1267,28 @@ defmodule OsintNetworkBench do
             end)
           end)
         end,
-
         "prismatic_osint_network/SecurityHeaders.aggregate/analysis" => fn ->
           batch_headers
-          |> Enum.reduce(%{
-            total_hosts: 0,
-            header_presence: Map.new(security_headers, &{&1, 0}),
-            avg_score: 0
-          }, fn headers, acc ->
-            present_headers = Enum.filter(security_headers, &Map.has_key?(headers, &1))
-            score = length(present_headers) / length(security_headers) * 100
-
+          |> Enum.reduce(
             %{
-              total_hosts: acc.total_hosts + 1,
-              header_presence: Enum.reduce(present_headers, acc.header_presence, fn h, hp ->
-                Map.update(hp, h, 1, &(&1 + 1))
-              end),
-              avg_score: acc.avg_score + score
-            }
-          end)
+              total_hosts: 0,
+              header_presence: Map.new(security_headers, &{&1, 0}),
+              avg_score: 0
+            },
+            fn headers, acc ->
+              present_headers = Enum.filter(security_headers, &Map.has_key?(headers, &1))
+              score = length(present_headers) / length(security_headers) * 100
+
+              %{
+                total_hosts: acc.total_hosts + 1,
+                header_presence:
+                  Enum.reduce(present_headers, acc.header_presence, fn h, hp ->
+                    Map.update(hp, h, 1, &(&1 + 1))
+                  end),
+                avg_score: acc.avg_score + score
+              }
+            end
+          )
           |> then(fn acc ->
             %{acc | avg_score: acc.avg_score / acc.total_hosts}
           end)
@@ -1268,23 +1309,28 @@ defmodule OsintNetworkBench do
     IO.puts("\n=== Suite 10: Network Topology Mapping Benchmarks ===\n")
 
     # Generate network graph data
-    nodes = 1..100 |> Enum.map(fn i ->
-      %{
-        id: "node-#{i}",
-        type: Enum.random([:server, :router, :client, :service]),
-        ip: generate_ip(),
-        hostname: generate_domain()
-      }
-    end)
+    nodes =
+      1..100
+      |> Enum.map(fn i ->
+        %{
+          id: "node-#{i}",
+          type: Enum.random([:server, :router, :client, :service]),
+          ip: generate_ip(),
+          hostname: generate_domain()
+        }
+      end)
 
-    edges = 1..200 |> Enum.map(fn _ ->
-      %{
-        source: "node-#{:rand.uniform(100)}",
-        target: "node-#{:rand.uniform(100)}",
-        type: Enum.random([:tcp, :udp, :http, :dns]),
-        weight: :rand.uniform(100)
-      }
-    end) |> Enum.filter(fn e -> e.source != e.target end)
+    edges =
+      1..200
+      |> Enum.map(fn _ ->
+        %{
+          source: "node-#{:rand.uniform(100)}",
+          target: "node-#{:rand.uniform(100)}",
+          type: Enum.random([:tcp, :udp, :http, :dns]),
+          weight: :rand.uniform(100)
+        }
+      end)
+      |> Enum.filter(fn e -> e.source != e.target end)
 
     Benchee.run(
       %{
@@ -1295,65 +1341,62 @@ defmodule OsintNetworkBench do
             |> Map.update(edge.target, [edge.source], &[edge.source | &1])
           end)
         end,
-
         "prismatic_osint_network/Topology.calculate/node_degrees" => fn ->
           edges
           |> Enum.flat_map(fn e -> [e.source, e.target] end)
           |> Enum.frequencies()
         end,
-
         "prismatic_osint_network/Topology.find/hub_nodes" => fn ->
-          degrees = edges
-          |> Enum.flat_map(fn e -> [e.source, e.target] end)
-          |> Enum.frequencies()
+          degrees =
+            edges
+            |> Enum.flat_map(fn e -> [e.source, e.target] end)
+            |> Enum.frequencies()
 
           degrees
           |> Enum.filter(fn {_, degree} -> degree > 5 end)
           |> Enum.sort_by(fn {_, degree} -> -degree end)
           |> Enum.take(10)
         end,
-
         "prismatic_osint_network/Topology.group/nodes_by_type" => fn ->
           Enum.group_by(nodes, & &1.type)
         end,
-
         "prismatic_osint_network/Topology.find/connected_components" => fn ->
           # Simplified BFS-based connected components
-          adj = Enum.reduce(edges, %{}, fn edge, acc ->
-            acc
-            |> Map.update(edge.source, [edge.target], &[edge.target | &1])
-            |> Map.update(edge.target, [edge.source], &[edge.source | &1])
-          end)
+          adj =
+            Enum.reduce(edges, %{}, fn edge, acc ->
+              acc
+              |> Map.update(edge.source, [edge.target], &[edge.target | &1])
+              |> Map.update(edge.target, [edge.source], &[edge.source | &1])
+            end)
 
           node_ids = MapSet.new(Enum.map(nodes, & &1.id))
 
-          {_, components} = Enum.reduce(node_ids, {MapSet.new(), []}, fn node_id, {visited, components} ->
-            if MapSet.member?(visited, node_id) do
-              {visited, components}
-            else
-              # BFS
-              {component, new_visited} = bfs_component(node_id, adj, visited)
-              {new_visited, [component | components]}
-            end
-          end)
+          {_, components} =
+            Enum.reduce(node_ids, {MapSet.new(), []}, fn node_id, {visited, components} ->
+              if MapSet.member?(visited, node_id) do
+                {visited, components}
+              else
+                # BFS
+                {component, new_visited} = bfs_component(node_id, adj, visited)
+                {new_visited, [component | components]}
+              end
+            end)
 
           length(components)
         end,
-
         "prismatic_osint_network/Topology.calculate/edge_weights" => fn ->
           edges
           |> Enum.group_by(& &1.type)
-          |> Enum.map(fn {type, type_edges} ->
+          |> Map.new(fn {type, type_edges} ->
             {type, Enum.sum(Enum.map(type_edges, & &1.weight))}
           end)
-          |> Map.new()
         end,
-
         "prismatic_osint_network/Topology.find/shortest_path_estimate" => fn ->
           # Simplified hop count
-          adj = Enum.reduce(edges, %{}, fn edge, acc ->
-            Map.update(acc, edge.source, [edge.target], &[edge.target | &1])
-          end)
+          adj =
+            Enum.reduce(edges, %{}, fn edge, acc ->
+              Map.update(acc, edge.source, [edge.target], &[edge.target | &1])
+            end)
 
           source = "node-1"
           target = "node-50"
@@ -1363,14 +1406,12 @@ defmodule OsintNetworkBench do
             path -> length(path)
           end
         end,
-
         "prismatic_osint_network/Topology.calculate/network_density" => fn ->
           node_count = length(nodes)
           edge_count = length(edges)
           max_edges = node_count * (node_count - 1) / 2
           edge_count / max(max_edges, 1)
         end,
-
         "prismatic_osint_network/Topology.aggregate/stats" => fn ->
           %{
             nodes: length(nodes),

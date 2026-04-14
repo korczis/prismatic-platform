@@ -193,6 +193,67 @@ defmodule PrismaticOsintCore.ToolTest do
       assert {:error, {:unknown_api_style, :unknown, BadStyleConfig}} =
                Tool.default_execute(BadStyleConfig, "query", %{}, [])
     end
+
+    test "emits :telemetry start/stop span around adapter execution (OTEL pillar)" do
+      handler_id = "tool-telemetry-test-#{System.unique_integer([:positive])}"
+      parent = self()
+
+      :telemetry.attach_many(
+        handler_id,
+        [
+          [:prismatic_osint, :tool, :execute, :start],
+          [:prismatic_osint, :tool, :execute, :stop]
+        ],
+        fn event, measurements, metadata, _ ->
+          send(parent, {:telemetry, event, measurements, metadata})
+        end,
+        nil
+      )
+
+      try do
+        assert {:ok, _} = Tool.default_execute(MockSourceAdapter, "telemetry", %{}, [])
+
+        assert_receive {:telemetry, [:prismatic_osint, :tool, :execute, :start], _m1, meta_start},
+                       500
+
+        assert meta_start.slug == "test-source"
+        assert meta_start.api_style == :search
+        assert meta_start.module == MockSourceAdapter
+
+        assert_receive {:telemetry, [:prismatic_osint, :tool, :execute, :stop], measurements,
+                        meta_stop},
+                       500
+
+        assert is_integer(measurements.duration) and measurements.duration >= 0
+        assert meta_stop.status == :ok
+      after
+        :telemetry.detach(handler_id)
+      end
+    end
+
+    test "telemetry stop metadata reflects :error status on adapter error" do
+      System.delete_env("TEST_API_KEY")
+      handler_id = "tool-telemetry-err-#{System.unique_integer([:positive])}"
+      parent = self()
+
+      :telemetry.attach(
+        handler_id,
+        [:prismatic_osint, :tool, :execute, :stop],
+        fn _event, _measurements, metadata, _ ->
+          send(parent, {:telemetry_stop, metadata})
+        end,
+        nil
+      )
+
+      try do
+        assert {:error, :missing_api_key} =
+                 Tool.default_execute(MockProviderAdapter, "x", %{}, [])
+
+        assert_receive {:telemetry_stop, %{status: :error, slug: "test-provider"}}, 500
+      after
+        :telemetry.detach(handler_id)
+      end
+    end
   end
 
   describe "__after_compile__ integration" do

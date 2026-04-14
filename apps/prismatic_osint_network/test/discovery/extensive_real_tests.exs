@@ -22,10 +22,11 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap, HardcoreScanner}
+  alias PrismaticOsintNetwork.Discovery.{HardcoreScanner, Masscan, Nmap}
 
   @moduletag :extensive_real
-  @moduletag timeout: 900_000  # 15 minutes for full suite
+  # 15 minutes for full suite
+  @moduletag timeout: 900_000
 
   # =========================================================================
   # REAL TARGETS - Known responsive hosts
@@ -60,11 +61,11 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
     IO.puts("🔧 Nmap:    #{if tools.nmap, do: "✅", else: "❌"}")
     IO.puts(String.duplicate("=", 80) <> "\n")
 
-    unless tools.masscan or tools.nmap do
+    if tools.masscan or tools.nmap do
+      {:ok, tools: tools, masscan: tools.masscan, nmap: tools.nmap}
+    else
       IO.puts("❌ FATAL: No scanning tools available!")
       {:skip, "No scanning tools installed"}
-    else
-      {:ok, tools: tools, masscan: tools.masscan, nmap: tools.nmap}
     end
   end
 
@@ -255,6 +256,7 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
         {:ok, ref} ->
           assert is_reference(ref)
           IO.puts("   ✅ M21: scan_async → reference")
+
           receive do
             {:masscan_complete, ^ref, _} -> :ok
           after
@@ -275,6 +277,7 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
         {:ok, ref} ->
           assert is_reference(ref)
           IO.puts("   ✅ M22: scan_async multi-port")
+
           receive do
             {:masscan_complete, ^ref, _} -> :ok
           after
@@ -331,6 +334,7 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
 
     test "N03: version returns proper structure" do
       result = Nmap.version()
+
       case result do
         {:ok, %{version: v}} ->
           assert is_binary(v)
@@ -350,7 +354,8 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
     test "N05: version/0 timing performance" do
       {time, result} = :timer.tc(fn -> Nmap.version() end)
       assert_valid_result(result, "N05: version timing")
-      assert time < 10_000_000  # Under 10 seconds
+      # Under 10 seconds
+      assert time < 10_000_000
     end
 
     # --- Basic Scan Tests (10) ---
@@ -729,33 +734,42 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
     @tag :requires_tools
     test "H21: full_assessment on cloudflare.com", %{masscan: masscan, nmap: nmap} do
       skip_unless(masscan or nmap, "H21")
-      result = HardcoreScanner.full_assessment(@cloudflare_domain,
-        include_ssl: true,
-        include_vulns: false,
-        timeout: 180_000
-      )
+
+      result =
+        HardcoreScanner.full_assessment(@cloudflare_domain,
+          include_ssl: true,
+          include_vulns: false,
+          timeout: 180_000
+        )
+
       assert_valid_result(result, "H21: full_assessment cloudflare")
     end
 
     @tag :requires_tools
     test "H22: full_assessment on google.com", %{masscan: masscan, nmap: nmap} do
       skip_unless(masscan or nmap, "H22")
-      result = HardcoreScanner.full_assessment(@google_domain,
-        include_ssl: true,
-        include_vulns: false,
-        timeout: 180_000
-      )
+
+      result =
+        HardcoreScanner.full_assessment(@google_domain,
+          include_ssl: true,
+          include_vulns: false,
+          timeout: 180_000
+        )
+
       assert_valid_result(result, "H22: full_assessment google")
     end
 
     @tag :requires_tools
     test "H23: full_assessment on seznam.cz", %{masscan: masscan, nmap: nmap} do
       skip_unless(masscan or nmap, "H23")
-      result = HardcoreScanner.full_assessment(@seznam,
-        include_ssl: true,
-        include_vulns: false,
-        timeout: 180_000
-      )
+
+      result =
+        HardcoreScanner.full_assessment(@seznam,
+          include_ssl: true,
+          include_vulns: false,
+          timeout: 180_000
+        )
+
       assert_valid_result(result, "H23: full_assessment seznam")
     end
 
@@ -926,7 +940,7 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
       result = Nmap.scan(@cloudflare_dns, ports: @web_ports, timeout: 60_000)
 
       case result do
-        {:ok, results} when is_list(results) and length(results) > 0 ->
+        {:ok, results} when is_list(results) and (is_list(results) and results != []) ->
           host = hd(results)
           assert Map.has_key?(host, :ip)
           assert Map.has_key?(host, :ports)
@@ -1011,7 +1025,7 @@ defmodule PrismaticOsintNetwork.Discovery.ExtensiveRealTests do
   # =========================================================================
 
   defp skip_unless(condition, test_id) do
-    unless condition do
+    if !condition do
       IO.puts("   ⏭️  #{test_id}: skipped (tool not available)")
       raise ExUnit.AssertionError, message: "Tool not available"
     end

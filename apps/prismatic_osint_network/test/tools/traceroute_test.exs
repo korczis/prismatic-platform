@@ -279,7 +279,7 @@ defmodule PrismaticOsintNetwork.Tools.TracerouteTest do
     test "report includes timeout hops" do
       scan_result = %{
         target: "example.com",
-        duration_ms: 10000,
+        duration_ms: 10_000,
         results: %{
           target: "example.com",
           target_ip: "93.184.216.34",
@@ -389,7 +389,7 @@ defmodule PrismaticOsintNetwork.Tools.TracerouteTest do
         "not traceroute output",
         "traceroute to invalid",
         "1  broken line",
-        String.duplicate("x", 50000),
+        String.duplicate("x", 50_000),
         "unicode hop",
         "\x00\x01binary"
       ]

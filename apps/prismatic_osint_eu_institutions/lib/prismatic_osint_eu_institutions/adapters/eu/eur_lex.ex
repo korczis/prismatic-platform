@@ -373,7 +373,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
 
     {:ok, results}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
       {:error, {:search_failed, Exception.message(e)}}
   end
 
@@ -475,7 +475,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
        }
      }}
   rescue
-    e ->
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
       {:error, {:fetch_failed, Exception.message(e)}}
   end
 

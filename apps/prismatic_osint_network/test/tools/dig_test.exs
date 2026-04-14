@@ -331,7 +331,7 @@ defmodule PrismaticOsintNetwork.Tools.DigTest do
 
     test "lookup multiple record types" do
       {:ok, result} = Dig.run("google.com", record_types: [:a, :mx, :ns], timeout: 15_000)
-      assert length(result.results.answers) > 0 or length(result.results.errors) > 0
+      assert not Enum.empty?(result.results.answers) or not Enum.empty?(result.results.errors)
     end
 
     test "lookup with custom nameserver" do
@@ -351,7 +351,7 @@ defmodule PrismaticOsintNetwork.Tools.DigTest do
         "\n\n",
         "garbage data",
         "{invalid}",
-        String.duplicate("x", 50000),
+        String.duplicate("x", 50_000),
         "unicode data",
         "\x00\x01binary"
       ]

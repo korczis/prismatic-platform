@@ -22,8 +22,10 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScannerPropertyTest do
 
   @tag :property
   property "scan_ports/2 handles various host inputs" do
-    check all hosts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            hosts <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ActiveScanner.scan_ports(hosts, opts)
       assert result != nil or is_nil(result)
@@ -32,8 +34,10 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScannerPropertyTest do
 
   @tag :property
   property "analyze_security_headers/2 handles various inputs" do
-    check all hosts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            hosts <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ActiveScanner.analyze_security_headers(hosts, opts)
       assert result != nil or is_nil(result)
@@ -42,8 +46,10 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScannerPropertyTest do
 
   @tag :property
   property "detect_vulnerabilities/2 handles various inputs" do
-    check all hosts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            hosts <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ActiveScanner.detect_vulnerabilities(hosts, opts)
       assert result != nil or is_nil(result)
@@ -52,8 +58,10 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScannerPropertyTest do
 
   @tag :property
   property "fingerprint_os/2 handles various inputs" do
-    check all hosts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            hosts <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = ActiveScanner.fingerprint_os(hosts, opts)
       assert result != nil or is_nil(result)

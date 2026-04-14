@@ -364,10 +364,10 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
   # Private Functions
 
   defp validate_target(target) when is_binary(target) do
-    if target != "" do
-      :ok
-    else
+    if target == "" do
       {:error, :invalid_target}
+    else
+      :ok
     end
   end
 
@@ -431,8 +431,7 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
       nameservers: extract_nameservers(lines),
       creation_date: extract_date(lines, ["Creation Date", "created", "Registration Date"]),
       updated_date: extract_date(lines, ["Updated Date", "changed", "Last Updated"]),
-      expiration_date:
-        extract_date(lines, ["Registry Expiry Date", "Expiration Date", "expires", "Expiry Date"]),
+      expiration_date: extract_date(lines, ["Registry Expiry Date", "Expiration Date", "expires", "Expiry Date"]),
       status: extract_status_list(lines),
       dnssec: extract_dnssec(lines),
       privacy_protected: detect_privacy(output)
@@ -503,8 +502,6 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
         phone: phone,
         country: country
       }
-    else
-      nil
     end
   end
 
@@ -746,12 +743,12 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
   defp format_nameservers([]), do: "_None found_"
 
   defp format_nameservers(nameservers) do
-    nameservers |> Enum.map(&("- `#{&1}`")) |> Enum.join("\n")
+    nameservers |> Enum.map_join("\n", &"- `#{&1}`")
   end
 
   defp format_status_list([]), do: "_None found_"
 
   defp format_status_list(statuses) do
-    statuses |> Enum.map(&("- #{&1}")) |> Enum.join("\n")
+    statuses |> Enum.map_join("\n", &"- #{&1}")
   end
 end

@@ -83,7 +83,9 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
 
   describe "L2: Output Parsing - JSON Format" do
     test "parses single JSON finding" do
-      output = ~s({"template-id":"tech-detect","info":{"name":"Nginx","severity":"info"},"matched-at":"https://example.com","host":"example.com","type":"http"})
+      output =
+        ~s({"template-id":"tech-detect","info":{"name":"Nginx","severity":"info"},"matched-at":"https://example.com","host":"example.com","type":"http"})
+
       {:ok, result} = Nuclei.parse_output(output)
       assert result.count == 1
       finding = hd(result.findings)
@@ -93,7 +95,9 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
     end
 
     test "parses critical vulnerability" do
-      output = ~s({"template-id":"CVE-2021-44228","info":{"name":"Log4j RCE","severity":"critical","description":"Remote code execution via Log4j"},"matched-at":"https://example.com:8080","host":"example.com","type":"http"})
+      output =
+        ~s({"template-id":"CVE-2021-44228","info":{"name":"Log4j RCE","severity":"critical","description":"Remote code execution via Log4j"},"matched-at":"https://example.com:8080","host":"example.com","type":"http"})
+
       {:ok, result} = Nuclei.parse_output(output)
       finding = hd(result.findings)
       assert finding.severity == :critical
@@ -106,6 +110,7 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
       {"template-id":"CVE-2021-5678","info":{"name":"High Bug","severity":"high"},"matched-at":"https://a.com"}
       {"template-id":"tech-detect","info":{"name":"Apache","severity":"info"},"matched-at":"https://a.com"}
       """
+
       {:ok, result} = Nuclei.parse_output(output)
       assert result.count == 3
       assert result.critical == 1
@@ -129,6 +134,7 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
       {"template-id":"t4","info":{"name":"Low","severity":"low"},"matched-at":"https://a.com"}
       {"template-id":"t5","info":{"name":"Info","severity":"info"},"matched-at":"https://a.com"}
       """
+
       {:ok, result} = Nuclei.parse_output(output)
       assert result.critical == 1
       assert result.high == 1
@@ -138,7 +144,9 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
     end
 
     test "handles unknown severity" do
-      output = ~s({"template-id":"t1","info":{"name":"Unknown","severity":"unknown_level"},"matched-at":"https://a.com"})
+      output =
+        ~s({"template-id":"t1","info":{"name":"Unknown","severity":"unknown_level"},"matched-at":"https://a.com"})
+
       {:ok, result} = Nuclei.parse_output(output)
       finding = hd(result.findings)
       assert finding.severity == :unknown
@@ -147,7 +155,9 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
 
   describe "L2: Reference Extraction" do
     test "extracts CVE references" do
-      output = ~s({"template-id":"CVE-2021-44228","info":{"name":"Log4j","severity":"critical","reference":["https://nvd.nist.gov/vuln/detail/CVE-2021-44228","https://cve.mitre.org"]},"matched-at":"https://a.com"})
+      output =
+        ~s({"template-id":"CVE-2021-44228","info":{"name":"Log4j","severity":"critical","reference":["https://nvd.nist.gov/vuln/detail/CVE-2021-44228","https://cve.mitre.org"]},"matched-at":"https://a.com"})
+
       {:ok, result} = Nuclei.parse_output(output)
       finding = hd(result.findings)
       assert is_list(finding.reference)
@@ -184,8 +194,26 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
         duration_ms: 120_000,
         results: %{
           findings: [
-            %{template_id: "CVE-2021-44228", name: "Log4j RCE", severity: :critical, host: "example.com", matched_at: "https://example.com:8080", type: "http", description: "Remote code execution", reference: ["https://nvd.nist.gov"]},
-            %{template_id: "tech-detect", name: "Apache", severity: :info, host: "example.com", matched_at: "https://example.com", type: "http", description: nil, reference: []}
+            %{
+              template_id: "CVE-2021-44228",
+              name: "Log4j RCE",
+              severity: :critical,
+              host: "example.com",
+              matched_at: "https://example.com:8080",
+              type: "http",
+              description: "Remote code execution",
+              reference: ["https://nvd.nist.gov"]
+            },
+            %{
+              template_id: "tech-detect",
+              name: "Apache",
+              severity: :info,
+              host: "example.com",
+              matched_at: "https://example.com",
+              type: "http",
+              description: nil,
+              reference: []
+            }
           ],
           count: 2,
           critical: 1,
@@ -300,6 +328,7 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
       {"template-id":"t1","info":{"name":"A","severity":"critical"},"matched-at":"https://a.com"}
       {"template-id":"t2","info":{"name":"B","severity":"high"},"matched-at":"https://a.com"}
       """
+
       {:ok, result} = Nuclei.parse_output(output)
       total = result.critical + result.high + result.medium + result.low + result.info
       # Total should not exceed count (some may be :unknown)
@@ -312,6 +341,7 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
       {"template-id":"t2","info":{"name":"B","severity":"info"},"matched-at":"https://a.com"}
       {"template-id":"t3","info":{"name":"C","severity":"info"},"matched-at":"https://a.com"}
       """
+
       {:ok, result} = Nuclei.parse_output(output)
       assert result.count == length(result.findings)
     end
@@ -324,25 +354,29 @@ defmodule PrismaticOsintNetwork.Tools.NucleiTest do
   defp build_args(target, opts) do
     args = ["-u", target, "-silent", "-jsonl"]
 
-    args = case Keyword.get(opts, :severity) do
-      nil -> args
-      severities -> args ++ ["-severity", Enum.map_join(severities, ",", &to_string/1)]
-    end
+    args =
+      case Keyword.get(opts, :severity) do
+        nil -> args
+        severities -> args ++ ["-severity", Enum.map_join(severities, ",", &to_string/1)]
+      end
 
-    args = case Keyword.get(opts, :templates) do
-      nil -> args
-      templates -> args ++ ["-t", Enum.join(templates, ",")]
-    end
+    args =
+      case Keyword.get(opts, :templates) do
+        nil -> args
+        templates -> args ++ ["-t", Enum.join(templates, ",")]
+      end
 
-    args = case Keyword.get(opts, :tags) do
-      nil -> args
-      tags -> args ++ ["-tags", Enum.join(tags, ",")]
-    end
+    args =
+      case Keyword.get(opts, :tags) do
+        nil -> args
+        tags -> args ++ ["-tags", Enum.join(tags, ",")]
+      end
 
-    args = case Keyword.get(opts, :rate_limit) do
-      nil -> args
-      rate -> args ++ ["-rate-limit", to_string(rate)]
-    end
+    args =
+      case Keyword.get(opts, :rate_limit) do
+        nil -> args
+        rate -> args ++ ["-rate-limit", to_string(rate)]
+      end
 
     args
   end

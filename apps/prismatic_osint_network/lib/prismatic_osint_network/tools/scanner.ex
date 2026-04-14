@@ -49,10 +49,10 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
   ```
   """
 
-  require Logger
+  alias PrismaticOsintNetwork.Discovery.{Masscan, Nmap}
+  alias PrismaticOsintNetwork.Tools.{Dig, HttpProbe, Traceroute, Whois}
 
-  alias PrismaticOsintNetwork.Tools.{Dig, Whois, Traceroute, HttpProbe}
-  alias PrismaticOsintNetwork.Discovery.{Nmap, Masscan}
+  require Logger
 
   @type scan_result :: %{
           target: String.t(),
@@ -127,11 +127,10 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
   @spec available_tools() :: map()
   def available_tools do
     @tools
-    |> Enum.map(fn {name, config} ->
+    |> Map.new(fn {name, config} ->
       available = config.module.available?()
       {name, available}
     end)
-    |> Map.new()
   end
 
   @doc """
@@ -170,10 +169,9 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
   def installation_instructions do
     @tools
     |> Enum.filter(fn {_name, config} -> not config.module.available?() end)
-    |> Enum.map(fn {name, config} ->
+    |> Map.new(fn {name, config} ->
       {name, config.module.install_instructions()}
     end)
-    |> Map.new()
   end
 
   @doc """
@@ -495,7 +493,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
       _ -> false
     end
   rescue
-    _ -> false
+    _ in [ErlangError, ArgumentError, MatchError] -> false
   end
 
   defp format_tools_summary(metadata) do
@@ -512,7 +510,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
 
   defp format_results(results) do
     results
-    |> Enum.map(fn {tool, result} ->
+    |> Enum.map_join("\n", fn {tool, result} ->
       """
       ### #{String.upcase(to_string(tool))}
 
@@ -521,16 +519,14 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
       ```
       """
     end)
-    |> Enum.join("\n")
   end
 
   defp format_errors([]), do: "_No errors_"
 
   defp format_errors(errors) do
     errors
-    |> Enum.map(fn {tool, reason} ->
+    |> Enum.map_join("\n", fn {tool, reason} ->
       "- **#{tool}**: #{inspect(reason)}"
     end)
-    |> Enum.join("\n")
   end
 end

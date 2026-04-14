@@ -22,55 +22,55 @@ defmodule PrismaticOsintNetwork.Tools.TheharvesterPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            domain <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.TheHarvester.run(domain, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "harvest_emails/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            domain <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.TheHarvester.harvest_emails(domain, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "enumerate_subdomains/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            domain <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.TheHarvester.enumerate_subdomains(domain, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "parse_output/1 satisfies properties" do
-    check all output <- StreamData.term() do
+    check all(output <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.TheHarvester.parse_output(output)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "report/1 satisfies properties" do
-    check all scan_result <- StreamData.term() do
+    check all(scan_result <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintNetwork.Tools.TheHarvester.report(scan_result)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

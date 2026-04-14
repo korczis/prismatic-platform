@@ -1135,7 +1135,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         })
       rescue
-        _ -> :ok
+        _ in [ArgumentError, RuntimeError] -> :ok
       end
     end
   end

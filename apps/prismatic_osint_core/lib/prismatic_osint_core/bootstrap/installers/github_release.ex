@@ -228,7 +228,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
         end
     end
   rescue
-    _ -> :error
+    _ in [ErlangError, File.Error, ArgumentError, Regex.CompileError, RuntimeError] -> :error
   end
 
   defp is_executable?(path) do

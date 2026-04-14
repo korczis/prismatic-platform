@@ -9,7 +9,7 @@ defmodule PrismaticOsintNetwork.DNSTest do
       case DNS.lookup("google.com", :a) do
         {:ok, ips} ->
           assert is_list(ips)
-          assert length(ips) > 0
+          refute Enum.empty?(ips)
           Enum.each(ips, fn ip -> assert String.match?(ip, ~r/^\d+\.\d+\.\d+\.\d+$/) end)
 
         {:error, _} ->
