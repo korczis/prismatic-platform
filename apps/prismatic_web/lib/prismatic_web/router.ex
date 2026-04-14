@@ -1215,6 +1215,7 @@ defmodule PrismaticWeb.Router do
       live "/dd/decisions", DD.DecisionsLive, :index
       live "/dd/decisions/calibration", DD.CalibrationLive, :index
       live "/dd/decisions/:id", DD.DecisionDetailLive, :show
+      live "/dd/decisions/:id/report", DD.ReportLive, :show
 
       # DD Pipeline Dashboard - Client/Loader pipeline monitoring
       live "/dd/pipeline", DD.PipelineLive, :index
