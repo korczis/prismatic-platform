@@ -163,6 +163,8 @@ backup_*
 kuzu_temp/
 # KuzuDB test catalog files (auto-regenerated during tests)
 **/test_kuzu_*/catalog.kz
+**/test_property_kuzu/catalog.kz
+**/test_property_kuzu/*.wal
 # KuzuDB runtime catalog files (auto-generated during operations)
 **/priv/kuzudb/catalog.kz
 **/priv/kuzudb/*.wal
@@ -479,6 +481,10 @@ apps/prismatic_web/priv/dd_cases/
 
 # Scheduled-task session lock written by the local task scheduler
 .claude/scheduled_tasks.lock
+
+# Claude Code stack conversation binary state — runtime session blob,
+# regenerates on every session and always shows dirty in git status.
+.claude/stack-conversation/stack_state.bin
 
 # DETS files (Erlang Disk-based ETS, runtime state)
 *.dets
