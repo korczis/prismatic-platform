@@ -86,6 +86,20 @@ defmodule PrismaticWeb.Components.DD.NbsReport.Helpers do
   Map a risk score (0-100) to a text color class.
 
   Low scores (0-30) are green (low risk), high scores (71+) are red.
+
+  ## Examples
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.score_color_class(20)
+      "text-green-400"
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.score_color_class(50)
+      "text-yellow-400"
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.score_color_class(65)
+      "text-orange-400"
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.score_color_class(90)
+      "text-red-400"
   """
   @spec score_color_class(integer()) :: String.t()
   def score_color_class(score) when score <= 30, do: "text-green-400"
@@ -104,6 +118,17 @@ defmodule PrismaticWeb.Components.DD.NbsReport.Helpers do
 
   @doc """
   Map a verdict atom to a configuration map with border, bg, text, and label.
+
+  ## Examples
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.verdict_config(:proceed).label
+      "PROCEED"
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.verdict_config(:halt).label
+      "HALT"
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.verdict_config(:unknown).label
+      "CAUTION"
   """
   @spec verdict_config(atom()) :: map()
   def verdict_config(:proceed) do
@@ -166,6 +191,17 @@ defmodule PrismaticWeb.Components.DD.NbsReport.Helpers do
 
   @doc """
   Map subject type string to display label.
+
+  ## Examples
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.subject_type_label("company")
+      "Corporate Due Diligence"
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.subject_type_label("person")
+      "Individual Due Diligence"
+
+      iex> PrismaticWeb.Components.DD.NbsReport.Helpers.subject_type_label("custom")
+      "custom Due Diligence"
   """
   @spec subject_type_label(String.t()) :: String.t()
   def subject_type_label("company"), do: "Corporate Due Diligence"
