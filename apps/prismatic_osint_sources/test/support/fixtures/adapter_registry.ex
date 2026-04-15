@@ -48,7 +48,7 @@ defmodule PrismaticOsintSources.Test.Fixtures.AdapterRegistry do
     },
     %{
       id: :cnb,
-      module: PrismaticOsintSources.Adapters.Czech.CNB,
+      module: PrismaticOsintSources.Adapters.Czech.Cnb,
       source_id: "czech_cnb",
       name: "Czech National Bank",
       requires_key: false,
@@ -149,7 +149,7 @@ defmodule PrismaticOsintSources.Test.Fixtures.AdapterRegistry do
     },
     %{
       id: :isir,
-      module: PrismaticOsintSources.Adapters.Czech.ISIR,
+      module: PrismaticOsintSources.Adapters.Czech.Isir,
       source_id: "czech_isir",
       name: "Insolvency Registry (ISIR)",
       requires_key: false,

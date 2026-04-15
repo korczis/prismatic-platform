@@ -1,11 +1,11 @@
-defmodule PrismaticOsintSources.Adapters.Czech.CNBTest do
+defmodule PrismaticOsintSources.Adapters.Czech.CnbTest do
   @moduledoc """
-  Tests for CNB (Czech National Bank) OSINT adapter.
+  Tests for Cnb (Czech National Bank) OSINT adapter.
   Unit, functional, and contract tests.
   """
 
   use PrismaticOsintSources.AdapterTestCase,
-    adapter: PrismaticOsintSources.Adapters.Czech.CNB,
+    adapter: PrismaticOsintSources.Adapters.Czech.Cnb,
     category: :czech,
     source_id: :czech_cnb
 
@@ -38,7 +38,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNBTest do
   # get_details tests
   describe "get_details/2" do
     test "accepts source_id parameter" do
-      # CNB adapter uses ETS cache internally; ensure table exists
+      # Cnb adapter uses ETS cache internally; ensure table exists
       try do
         :ets.new(:cnb_cache, [:set, :public, :named_table])
       rescue

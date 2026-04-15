@@ -22,7 +22,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CnbPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CNB.search(query, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Cnb.search(query, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -34,7 +34,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CnbPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CNB.get_details(source_id, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Cnb.get_details(source_id, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -46,7 +46,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CnbPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CNB.get_regulated_entity_owners(ico, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Cnb.get_regulated_entity_owners(ico, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -58,7 +58,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CnbPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CNB.get_financial_sector_compliance(ico, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Cnb.get_financial_sector_compliance(ico, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -70,7 +70,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CnbPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.CNB.get_prudential_data(ico, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Cnb.get_prudential_data(ico, opts)
       assert result != nil or is_nil(result)
     end
   end

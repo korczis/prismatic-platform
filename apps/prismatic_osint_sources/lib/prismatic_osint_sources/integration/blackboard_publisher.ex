@@ -411,7 +411,7 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
   defp default_adapters do
     [
       PrismaticOsintSources.Adapters.Czech.Ares,
-      PrismaticOsintSources.Adapters.Czech.ISIR,
+      PrismaticOsintSources.Adapters.Czech.Isir,
       PrismaticOsintSources.Adapters.Czech.CommercialRegister,
       PrismaticOsintSources.Adapters.Czech.CourtCases,
       PrismaticOsintSources.Adapters.Czech.Executors

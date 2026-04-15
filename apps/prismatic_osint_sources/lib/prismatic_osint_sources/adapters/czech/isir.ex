@@ -1,4 +1,4 @@
-defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
+defmodule PrismaticOsintSources.Adapters.Czech.Isir do
   @moduledoc """
   Production-grade Czech ISIR insolvency register client.
 
@@ -31,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
 
   ## Examples
 
-      alias PrismaticOsintSources.Adapters.Czech.ISIR
+      alias PrismaticOsintSources.Adapters.Czech.Isir
 
       # Search by name
       {:ok, proceedings} = ISIR.search("Jan Novák")

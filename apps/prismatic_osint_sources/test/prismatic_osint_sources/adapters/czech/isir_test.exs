@@ -1,23 +1,23 @@
-defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
+defmodule PrismaticOsintSources.Adapters.Czech.IsirTest do
   @moduledoc false
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.ISIR
+  alias PrismaticOsintSources.Adapters.Czech.Isir
   alias PrismaticOsintCore.Behaviours.Source
 
   @moduletag :unit
 
   describe "behaviour implementation" do
     test "implements Source behaviour" do
-      assert function_exported?(ISIR, :search, 2)
-      assert function_exported?(ISIR, :health_check, 0)
-      assert function_exported?(ISIR, :rate_limit_info, 0)
+      assert function_exported?(Isir, :search, 2)
+      assert function_exported?(Isir, :health_check, 0)
+      assert function_exported?(Isir, :rate_limit_info, 0)
     end
 
     test "rate_limit_info/0 returns RateLimitStatus struct" do
-      if function_exported?(ISIR, :rate_limit_info, 0) do
-        result = ISIR.rate_limit_info()
+      if function_exported?(Isir, :rate_limit_info, 0) do
+        result = Isir.rate_limit_info()
 
         assert %Source.RateLimitStatus{} = result
         assert is_integer(result.limit)
@@ -35,7 +35,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
     end
 
     test "accepts query string and options" do
-      assert is_function(&ISIR.search/2, 2)
+      assert is_function(&Isir.search/2, 2)
     end
   end
 

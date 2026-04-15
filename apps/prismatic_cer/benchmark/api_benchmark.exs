@@ -116,19 +116,19 @@ defmodule ApiBenchmark do
       %{
         "isir_person_search" => fn ->
           name = Enum.random(@test_names)
-          Czech.ISIR.search_person(name)
+          Czech.Isir.search_person(name)
         end,
         "isir_company_search" => fn ->
           ico = Enum.random(@test_icos)
-          Czech.ISIR.search_company(ico)
+          Czech.Isir.search_company(ico)
         end,
         "isir_document_fetch" => fn ->
           # Use a known document ID for testing
-          Czech.ISIR.fetch_document("INS 12345/2024")
+          Czech.Isir.fetch_document("INS 12345/2024")
         end,
         "isir_batch_check" => fn ->
           icos = Enum.take_random(@test_icos, 3)
-          Enum.map(icos, &Czech.ISIR.search_company/1)
+          Enum.map(icos, &Czech.Isir.search_company/1)
         end
       },
       time: 15,
@@ -180,7 +180,7 @@ defmodule ApiBenchmark do
           # Simulate real-world complete vetting
           [
             Task.async(fn -> Czech.Ares.fetch_company_info(ico) end),
-            Task.async(fn -> Czech.ISIR.search_company(ico) end),
+            Task.async(fn -> Czech.Isir.search_company(ico) end),
             Task.async(fn -> Czech.CommercialRegister.fetch_company(ico) end),
             Task.async(fn -> Czech.CourtCases.search_by_ico(ico) end)
           ]
@@ -191,7 +191,7 @@ defmodule ApiBenchmark do
 
           # Full supplier vetting workflow
           with {:ok, ares} <- Czech.Ares.fetch_detailed_info(ico),
-               {:ok, isir} <- Czech.ISIR.search_company(ico),
+               {:ok, isir} <- Czech.Isir.search_company(ico),
                {:ok, or_data} <- Czech.CommercialRegister.fetch_company(ico) do
             %{
               basic_info: ares,
@@ -205,7 +205,7 @@ defmodule ApiBenchmark do
 
           # Employee screening workflow
           [
-            Czech.ISIR.search_person(name),
+            Czech.Isir.search_person(name),
             Czech.CourtCases.search_by_name(name),
             Czech.Executors.search_debtor(name)
           ]
@@ -244,7 +244,7 @@ defmodule ApiBenchmark do
             <<_::binary-size(8)>> = ico ->
               Czech.Ares.fetch_company_info(ico)
             name ->
-              Czech.ISIR.search_person(name)
+              Czech.Isir.search_person(name)
           end, max_concurrency: 15, timeout: 15_000)
           |> Enum.to_list()
         end,
@@ -257,10 +257,10 @@ defmodule ApiBenchmark do
                 Czech.Ares.fetch_company_info(ico)
               1 ->
                 ico = Enum.random(@test_icos)
-                Czech.ISIR.search_company(ico)
+                Czech.Isir.search_company(ico)
               2 ->
                 name = Enum.random(@test_names)
-                Czech.ISIR.search_person(name)
+                Czech.Isir.search_person(name)
             end
           end, max_concurrency: 20, timeout: 20_000)
           |> Enum.to_list()
@@ -285,7 +285,7 @@ defmodule ApiBenchmark do
 
       result = case rem(i, 4) do
         0 -> Czech.Ares.fetch_company_info(Enum.random(@test_icos))
-        1 -> Czech.ISIR.search_company(Enum.random(@test_icos))
+        1 -> Czech.Isir.search_company(Enum.random(@test_icos))
         2 -> Czech.CommercialRegister.fetch_company(Enum.random(@test_icos))
         3 -> Czech.CourtCases.search_by_ico(Enum.random(@test_icos))
       end
@@ -405,7 +405,7 @@ defmodule ApiBenchmark do
     # Make initial requests to establish connections
     tasks = [
       Task.async(fn -> Czech.Ares.fetch_company_info("27074358") end),
-      Task.async(fn -> Czech.ISIR.search_company("27074358") end),
+      Task.async(fn -> Czech.Isir.search_company("27074358") end),
       Task.async(fn -> Czech.CommercialRegister.fetch_company("27074358") end)
     ]
 
@@ -422,7 +422,7 @@ defmodule ApiBenchmark do
 
       _result = case api_type do
         :ares -> Czech.Ares.fetch_company_info(ico)
-        :isir -> Czech.ISIR.search_company(ico)
+        :isir -> Czech.Isir.search_company(ico)
         :court -> Czech.CourtCases.search_by_ico(ico)
         _ -> {:error, :unknown_api}
       end

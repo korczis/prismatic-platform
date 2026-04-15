@@ -1,23 +1,23 @@
-defmodule PrismaticOsintSources.Adapters.Czech.CNBTest do
+defmodule PrismaticOsintSources.Adapters.Czech.CnbTest do
   @moduledoc false
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.CNB
+  alias PrismaticOsintSources.Adapters.Czech.Cnb
   alias PrismaticOsintCore.Behaviours.Source
 
   @moduletag :unit
 
   describe "behaviour implementation" do
     test "implements Source behaviour" do
-      assert function_exported?(CNB, :search, 2)
-      assert function_exported?(CNB, :health_check, 0)
-      assert function_exported?(CNB, :rate_limit_info, 0)
+      assert function_exported?(Cnb, :search, 2)
+      assert function_exported?(Cnb, :health_check, 0)
+      assert function_exported?(Cnb, :rate_limit_info, 0)
     end
 
     test "rate_limit_info/0 returns RateLimitStatus struct" do
-      if function_exported?(CNB, :rate_limit_info, 0) do
-        result = CNB.rate_limit_info()
+      if function_exported?(Cnb, :rate_limit_info, 0) do
+        result = Cnb.rate_limit_info()
 
         assert %Source.RateLimitStatus{} = result
         assert is_integer(result.limit)
@@ -31,23 +31,23 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNBTest do
 
   describe "search/2" do
     test "function exported with correct arity" do
-      assert function_exported?(CNB, :search, 2)
+      assert function_exported?(Cnb, :search, 2)
     end
 
     test "accepts query string and options" do
-      assert is_function(&CNB.search/2, 2)
+      assert is_function(&Cnb.search/2, 2)
     end
   end
 
   describe "health_check/0" do
     test "function exists" do
-      assert function_exported?(CNB, :health_check, 0)
+      assert function_exported?(Cnb, :health_check, 0)
     end
   end
 
   describe "module documentation" do
     test "has @moduledoc" do
-      {:docs_v1, _, _, _, module_doc, _, _} = Code.fetch_docs(CNB)
+      {:docs_v1, _, _, _, module_doc, _, _} = Code.fetch_docs(Cnb)
 
       case module_doc do
         %{"en" => doc} ->
@@ -55,7 +55,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNBTest do
           assert String.length(doc) > 50
 
         _ ->
-          flunk("Module documentation missing for CNB")
+          flunk("Module documentation missing for Cnb")
       end
     end
   end

@@ -1,12 +1,12 @@
-defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
+defmodule PrismaticOsintSources.Adapters.Czech.IsirTest do
   use ExUnit.Case, async: true
-  alias PrismaticOsintSources.Adapters.Czech.ISIR
+  alias PrismaticOsintSources.Adapters.Czech.Isir
 
   # Initialize ETS table once for all tests
   setup_all do
     # Create ETS table if not exists
     if :ets.whereis(:isir_cache) == :undefined do
-      ISIR.init()
+      Isir.init()
     end
 
     :ok
@@ -18,50 +18,50 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
 
   describe "Source behaviour compliance" do
     test "implements search/2" do
-      assert function_exported?(ISIR, :search, 2)
+      assert function_exported?(Isir, :search, 2)
     end
 
     test "implements get_details/2" do
-      assert function_exported?(ISIR, :get_details, 2)
+      assert function_exported?(Isir, :get_details, 2)
     end
 
     test "implements health_check/0" do
-      assert function_exported?(ISIR, :health_check, 0)
+      assert function_exported?(Isir, :health_check, 0)
     end
 
     test "implements rate_limit_info/0" do
-      assert function_exported?(ISIR, :rate_limit_info, 0)
+      assert function_exported?(Isir, :rate_limit_info, 0)
     end
   end
 
   describe "search/2" do
     test "returns error for empty query" do
-      assert {:error, :empty_query} = ISIR.search("")
-      assert {:error, :empty_query} = ISIR.search("   ")
+      assert {:error, :empty_query} = Isir.search("")
+      assert {:error, :empty_query} = Isir.search("   ")
     end
 
     test "auto-detects search type for IČO" do
       # Mock successful search response would go here
       # For now, test parameter detection
-      assert :ico == ISIR.determine_search_type("12345678", :auto_detect)
-      assert :ico == ISIR.determine_search_type("123 456 78", :auto_detect)
+      assert :ico == Isir.determine_search_type("12345678", :auto_detect)
+      assert :ico == Isir.determine_search_type("123 456 78", :auto_detect)
     end
 
     test "auto-detects search type for name" do
-      assert :name == ISIR.determine_search_type("Jan Novák", :auto_detect)
-      assert :name == ISIR.determine_search_type("ACME s.r.o.", :auto_detect)
+      assert :name == Isir.determine_search_type("Jan Novák", :auto_detect)
+      assert :name == Isir.determine_search_type("ACME s.r.o.", :auto_detect)
     end
 
     test "respects explicit search type" do
-      assert :name == ISIR.determine_search_type("12345678", :name)
-      assert :ico == ISIR.determine_search_type("Jan Novák", :ico)
+      assert :name == Isir.determine_search_type("12345678", :name)
+      assert :ico == Isir.determine_search_type("Jan Novák", :ico)
     end
   end
 
   describe "get_details/2" do
     test "returns error for empty source_id" do
-      assert {:error, :invalid_source_id} = ISIR.get_details("")
-      assert {:error, :invalid_source_id} = ISIR.get_details("   ")
+      assert {:error, :invalid_source_id} = Isir.get_details("")
+      assert {:error, :invalid_source_id} = Isir.get_details("   ")
     end
 
     test "uses ETS caching for repeated requests" do
@@ -75,7 +75,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
 
   describe "rate_limit_info/0" do
     test "returns valid rate limit status structure" do
-      info = ISIR.rate_limit_info()
+      info = Isir.rate_limit_info()
 
       assert %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{} = info
       assert is_integer(info.limit)
@@ -88,33 +88,33 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
 
   describe "HTML parsing" do
     test "parses Czech date format correctly" do
-      assert ~D[2024-03-15] == ISIR.parse_isir_date("15.3.2024")
-      assert ~D[2024-12-01] == ISIR.parse_isir_date("01.12.2024")
-      assert nil == ISIR.parse_isir_date("invalid")
-      assert nil == ISIR.parse_isir_date("")
+      assert ~D[2024-03-15] == Isir.parse_isir_date("15.3.2024")
+      assert ~D[2024-12-01] == Isir.parse_isir_date("01.12.2024")
+      assert nil == Isir.parse_isir_date("invalid")
+      assert nil == Isir.parse_isir_date("")
     end
 
     test "normalizes proceeding types" do
-      assert "bankruptcy" == ISIR.normalize_proceeding_type("konkurs")
-      assert "bankruptcy" == ISIR.normalize_proceeding_type("BANKRUPTCY")
-      assert "restructuring" == ISIR.normalize_proceeding_type("reorganizace")
-      assert "debt_relief" == ISIR.normalize_proceeding_type("oddlužení")
-      assert "unknown_type" == ISIR.normalize_proceeding_type("unknown_type")
+      assert "bankruptcy" == Isir.normalize_proceeding_type("konkurs")
+      assert "bankruptcy" == Isir.normalize_proceeding_type("BANKRUPTCY")
+      assert "restructuring" == Isir.normalize_proceeding_type("reorganizace")
+      assert "debt_relief" == Isir.normalize_proceeding_type("oddlužení")
+      assert "unknown_type" == Isir.normalize_proceeding_type("unknown_type")
     end
 
-    test "normalizes ISIR status" do
-      assert "active" == ISIR.normalize_isir_status("aktivní")
-      assert "concluded" == ISIR.normalize_isir_status("ukončen")
-      assert "pending" == ISIR.normalize_isir_status("čeká")
-      assert "rejected" == ISIR.normalize_isir_status("zamítnut")
-      assert "custom" == ISIR.normalize_isir_status("custom")
+    test "normalizes Isir status" do
+      assert "active" == Isir.normalize_isir_status("aktivní")
+      assert "concluded" == Isir.normalize_isir_status("ukončen")
+      assert "pending" == Isir.normalize_isir_status("čeká")
+      assert "rejected" == Isir.normalize_isir_status("zamítnut")
+      assert "custom" == Isir.normalize_isir_status("custom")
     end
 
     test "parses Czech amounts correctly" do
-      assert Decimal.equal?(Decimal.new("1500000"), ISIR.parse_isir_amount("1 500 000,00 Kč"))
-      assert Decimal.equal?(Decimal.new("250"), ISIR.parse_isir_amount("250 Kč"))
-      assert Decimal.equal?(Decimal.new("0"), ISIR.parse_isir_amount("invalid"))
-      assert Decimal.equal?(Decimal.new("0"), ISIR.parse_isir_amount(nil))
+      assert Decimal.equal?(Decimal.new("1500000"), Isir.parse_isir_amount("1 500 000,00 Kč"))
+      assert Decimal.equal?(Decimal.new("250"), Isir.parse_isir_amount("250 Kč"))
+      assert Decimal.equal?(Decimal.new("0"), Isir.parse_isir_amount("invalid"))
+      assert Decimal.equal?(Decimal.new("0"), Isir.parse_isir_amount(nil))
     end
   end
 
@@ -132,46 +132,46 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
         administrator_name: ""
       }
 
-      assert ISIR.calculate_confidence(proceeding_with_ico) >
-               ISIR.calculate_confidence(proceeding_basic)
+      assert Isir.calculate_confidence(proceeding_with_ico) >
+               Isir.calculate_confidence(proceeding_basic)
 
-      assert ISIR.calculate_confidence(proceeding_with_ico) <= 1.0
-      assert ISIR.calculate_confidence(proceeding_basic) >= 0.0
+      assert Isir.calculate_confidence(proceeding_with_ico) <= 1.0
+      assert Isir.calculate_confidence(proceeding_basic) >= 0.0
     end
   end
 
   describe "circuit breaker" do
     test "implements circuit breaker pattern" do
       # Reset circuit breaker
-      ISIR.reset_circuit_breaker()
+      Isir.reset_circuit_breaker()
 
       # Should be closed initially
-      assert :ok = ISIR.check_circuit_breaker()
+      assert :ok = Isir.check_circuit_breaker()
 
       # Record failures to trigger circuit breaker
-      ISIR.record_failure()
-      ISIR.record_failure()
-      ISIR.record_failure()
+      Isir.record_failure()
+      Isir.record_failure()
+      Isir.record_failure()
 
       # Should be open after threshold failures
-      assert {:error, :circuit_open} = ISIR.check_circuit_breaker()
+      assert {:error, :circuit_open} = Isir.check_circuit_breaker()
 
       # Reset should close it
-      ISIR.reset_circuit_breaker()
-      assert :ok = ISIR.check_circuit_breaker()
+      Isir.reset_circuit_breaker()
+      assert :ok = Isir.check_circuit_breaker()
     end
   end
 
   describe "query sanitization" do
     test "sanitizes search queries properly" do
-      assert "Jan Novák" == ISIR.sanitize_query("Jan Novák")
-      assert "ACME s.r.o." == ISIR.sanitize_query("ACME s.r.o.")
-      assert "Test123" == ISIR.sanitize_query("Test123!@#$%")
-      assert "Jan Novák" == ISIR.sanitize_query("  Jan Novák  ")
+      assert "Jan Novák" == Isir.sanitize_query("Jan Novák")
+      assert "ACME s.r.o." == Isir.sanitize_query("ACME s.r.o.")
+      assert "Test123" == Isir.sanitize_query("Test123!@#$%")
+      assert "Jan Novák" == Isir.sanitize_query("  Jan Novák  ")
 
       # Should truncate long queries
       long_query = String.duplicate("a", 150)
-      sanitized = ISIR.sanitize_query(long_query)
+      sanitized = Isir.sanitize_query(long_query)
       assert String.length(sanitized) <= 101
     end
   end
@@ -179,19 +179,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
   describe "convenience functions" do
     test "search_by_name/1 calls search with name type" do
       # Would need to mock the actual search call
-      assert function_exported?(ISIR, :search_by_name, 1)
+      assert function_exported?(Isir, :search_by_name, 1)
     end
 
     test "search_by_ico/1 calls search with ico type" do
-      assert function_exported?(ISIR, :search_by_ico, 1)
+      assert function_exported?(Isir, :search_by_ico, 1)
     end
 
     test "get_proceeding_details/1 calls get_details" do
-      assert function_exported?(ISIR, :get_proceeding_details, 1)
+      assert function_exported?(Isir, :get_proceeding_details, 1)
     end
   end
 
-  describe "vysledek_lustrace.do HTML parsing (v2.0 ISIR fix)" do
+  describe "vysledek_lustrace.do HTML parsing (v2.0 Isir fix)" do
     @lustrace_html """
     <html>
     <body>
@@ -265,13 +265,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
 
     test "parses debtor count correctly" do
       {:ok, document} = Floki.parse_document(@lustrace_html)
-      assert ISIR.extract_debtor_count(document) == 1
+      assert Isir.extract_debtor_count(document) == 1
 
       {:ok, empty_doc} = Floki.parse_document(@empty_lustrace_html)
-      assert ISIR.extract_debtor_count(empty_doc) == 0
+      assert Isir.extract_debtor_count(empty_doc) == 0
 
       {:ok, multi_doc} = Floki.parse_document(@multiple_debtors_html)
-      assert ISIR.extract_debtor_count(multi_doc) == 2
+      assert Isir.extract_debtor_count(multi_doc) == 2
     end
 
     test "extracts case number from lustrace format" do
@@ -280,7 +280,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
       assert length(td_elements) == 1
 
       [td_element | _] = td_elements
-      case_number = ISIR.extract_case_number_from_lustrace(td_element)
+      case_number = Isir.extract_case_number_from_lustrace(td_element)
 
       # Should extract: "MSPH 94 INS 22801/2025"
       assert case_number =~ "MSPH"
@@ -292,29 +292,29 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
     test "extracts field values from lustrace text" do
       text = "Jméno/název: HIC & Co. s.r.o. IČ: 28536495 Stav řízení: Aktivní"
 
-      debtor_name = ISIR.extract_field_value(text, ["Jméno/název:", "Jméno:", "Název:"])
+      debtor_name = Isir.extract_field_value(text, ["Jméno/název:", "Jméno:", "Název:"])
       assert debtor_name =~ "HIC"
 
-      ico = ISIR.extract_field_value(text, ["IČ:"])
+      ico = Isir.extract_field_value(text, ["IČ:"])
       assert ico == "28536495"
     end
 
     test "infers proceeding type from text" do
-      assert ISIR.infer_proceeding_type("insolvenční řízení") == "insolvency"
-      assert ISIR.infer_proceeding_type("konkursní řízení") == "bankruptcy"
-      assert ISIR.infer_proceeding_type("reorganizace") == "restructuring"
-      assert ISIR.infer_proceeding_type("oddlužení") == "debt_relief"
-      assert ISIR.infer_proceeding_type("unknown text") == "insolvency"
+      assert Isir.infer_proceeding_type("insolvenční řízení") == "insolvency"
+      assert Isir.infer_proceeding_type("konkursní řízení") == "bankruptcy"
+      assert Isir.infer_proceeding_type("reorganizace") == "restructuring"
+      assert Isir.infer_proceeding_type("oddlužení") == "debt_relief"
+      assert Isir.infer_proceeding_type("unknown text") == "insolvency"
     end
 
     test "extracts court from lustrace text" do
       text = "Vedená u Městský soud v Praze Jméno/název: Test"
-      court = ISIR.extract_court_from_lustrace(text)
+      court = Isir.extract_court_from_lustrace(text)
       assert court =~ "Městský soud"
     end
 
     test "parses full proceedings from lustrace HTML" do
-      {:ok, proceedings} = ISIR.parse_search_results(@lustrace_html, :ico, "28536495")
+      {:ok, proceedings} = Isir.parse_search_results(@lustrace_html, :ico, "28536495")
 
       assert length(proceedings) == 1
       [proceeding | _] = proceedings
@@ -326,12 +326,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
     end
 
     test "returns empty list for zero debtor count" do
-      {:ok, proceedings} = ISIR.parse_search_results(@empty_lustrace_html, :ico, "99999999")
+      {:ok, proceedings} = Isir.parse_search_results(@empty_lustrace_html, :ico, "99999999")
       assert proceedings == []
     end
 
     test "parses multiple debtors correctly" do
-      {:ok, proceedings} = ISIR.parse_search_results(@multiple_debtors_html, :ico, "12345678")
+      {:ok, proceedings} = Isir.parse_search_results(@multiple_debtors_html, :ico, "12345678")
 
       assert length(proceedings) == 2
 
@@ -342,20 +342,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
 
     test "finds INS case number pattern from spans" do
       spans = ["MSPH", "94", "INS", "22801", "/", "2025"]
-      result = ISIR.find_ins_case_number(spans)
+      result = Isir.find_ins_case_number(spans)
       assert result =~ "MSPH"
       assert result =~ "INS"
       assert result =~ "22801"
 
       # Empty or invalid spans
-      assert ISIR.find_ins_case_number([]) == nil
-      assert ISIR.find_ins_case_number(["invalid", "data"]) == nil
+      assert Isir.find_ins_case_number([]) == nil
+      assert Isir.find_ins_case_number(["invalid", "data"]) == nil
     end
   end
 
   describe "ICO search parameter building" do
     test "builds correct params for ICO search with aktualnost" do
-      params = ISIR.build_search_params("28536495", :ico)
+      params = Isir.build_search_params("28536495", :ico)
 
       # Should include ic parameter (not ico)
       assert {"ic", "28536495"} in params
@@ -368,7 +368,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
     end
 
     test "builds correct params for name search" do
-      params = ISIR.build_search_params("Jan Novák", :name)
+      params = Isir.build_search_params("Jan Novák", :name)
 
       assert {"jmeno", "Jan Novák"} in params
       assert {"oddil", "subjekt"} in params
@@ -379,10 +379,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
 
     test "sanitizes ICO for search" do
       # Removes non-digits from ICO
-      params = ISIR.build_search_params("285 364 95", :ico)
+      params = Isir.build_search_params("285 364 95", :ico)
       assert {"ic", "28536495"} in params
 
-      params2 = ISIR.build_search_params("28-536-495", :ico)
+      params2 = Isir.build_search_params("28-536-495", :ico)
       assert {"ic", "28536495"} in params2
     end
   end
@@ -400,11 +400,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
         administrator_name: "JUDr. Test Správce"
       }
 
-      result = ISIR.format_search_result(proceeding)
+      result = Isir.format_search_result(proceeding)
 
       assert result.source == :czech_isir
       assert result.source_id == "MSPH 94 INS 22801/2025"
-      assert result.title =~ "ISIR"
+      assert result.title =~ "Isir"
       assert result.title =~ "HIC & Co."
       assert result.url =~ "vysledek_lustrace.do"
       assert result.data.case_number == "MSPH 94 INS 22801/2025"
@@ -418,27 +418,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIRTest do
 
   describe "normalization functions" do
     test "normalizes debtor type" do
-      assert ISIR.normalize_debtor_type("právnická osoba") == "legal_entity"
-      assert ISIR.normalize_debtor_type("společnost s.r.o.") == "legal_entity"
-      assert ISIR.normalize_debtor_type("fyzická osoba") == "individual"
-      assert ISIR.normalize_debtor_type("podnikatel") == "entrepreneur"
-      assert ISIR.normalize_debtor_type(nil) == "unknown"
+      assert Isir.normalize_debtor_type("právnická osoba") == "legal_entity"
+      assert Isir.normalize_debtor_type("společnost s.r.o.") == "legal_entity"
+      assert Isir.normalize_debtor_type("fyzická osoba") == "individual"
+      assert Isir.normalize_debtor_type("podnikatel") == "entrepreneur"
+      assert Isir.normalize_debtor_type(nil) == "unknown"
     end
 
-    test "normalizes ISIR phase" do
-      assert ISIR.normalize_isir_phase("zjišťování") == "investigation"
-      assert ISIR.normalize_isir_phase("správa") == "administration"
-      assert ISIR.normalize_isir_phase("zpeněžení") == "liquidation"
-      assert ISIR.normalize_isir_phase("rozdělování") == "distribution"
-      assert ISIR.normalize_isir_phase("ukončeno") == "concluded"
-      assert ISIR.normalize_isir_phase("custom_phase") == "custom_phase"
+    test "normalizes Isir phase" do
+      assert Isir.normalize_isir_phase("zjišťování") == "investigation"
+      assert Isir.normalize_isir_phase("správa") == "administration"
+      assert Isir.normalize_isir_phase("zpeněžení") == "liquidation"
+      assert Isir.normalize_isir_phase("rozdělování") == "distribution"
+      assert Isir.normalize_isir_phase("ukončeno") == "concluded"
+      assert Isir.normalize_isir_phase("custom_phase") == "custom_phase"
     end
 
     test "normalizes claim type" do
-      assert ISIR.normalize_claim_type("zajištěná pohledávka") == "secured"
-      assert ISIR.normalize_claim_type("nezajištěná") == "unsecured"
-      assert ISIR.normalize_claim_type("přednostní") == "priority"
-      assert ISIR.normalize_claim_type("custom") == "custom"
+      assert Isir.normalize_claim_type("zajištěná pohledávka") == "secured"
+      assert Isir.normalize_claim_type("nezajištěná") == "unsecured"
+      assert Isir.normalize_claim_type("přednostní") == "priority"
+      assert Isir.normalize_claim_type("custom") == "custom"
     end
   end
 end

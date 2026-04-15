@@ -1,4 +1,4 @@
-defmodule PrismaticOsintSources.Adapters.Czech.CNB do
+defmodule PrismaticOsintSources.Adapters.Czech.Cnb do
   @moduledoc """
   Czech National Bank (CNB) registry integration for regulated financial entities.
 
@@ -22,7 +22,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
 
   ## Usage
 
-      alias PrismaticOsintSources.Adapters.Czech.CNB
+      alias PrismaticOsintSources.Adapters.Czech.Cnb
 
       # Get regulated entity ownership
       {:ok, owners} = CNB.get_regulated_entity_owners("12345678")

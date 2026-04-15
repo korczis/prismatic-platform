@@ -22,7 +22,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.search(query, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.search(query, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -34,7 +34,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.get_details(source_id, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.get_details(source_id, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -43,11 +43,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "search_by_name/1 satisfies properties" do
     check all(debtor_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name(debtor_name)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.search_by_name(debtor_name)
       assert result != nil or is_nil(result)
 
       # Ordering: result is sorted
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name(debtor_name)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.search_by_name(debtor_name)
 
       if is_list(result) and length(result) > 1 do
         assert result == Enum.sort(result) or result == Enum.sort(result, :desc)
@@ -59,11 +59,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "search_by_ico/1 satisfies properties" do
     check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(ico)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.search_by_ico(ico)
       assert result != nil or is_nil(result)
 
       # Ordering: result is sorted
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.search_by_ico(ico)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.search_by_ico(ico)
 
       if is_list(result) and length(result) > 1 do
         assert result == Enum.sort(result) or result == Enum.sort(result, :desc)
@@ -75,7 +75,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "get_proceeding_details/1 satisfies properties" do
     check all(case_number <- StreamData.integer()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.get_proceeding_details(case_number)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.get_proceeding_details(case_number)
       assert result != nil or is_nil(result)
     end
   end
@@ -87,7 +87,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
             search_type <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.determine_search_type(query, search_type)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.determine_search_type(query, search_type)
       assert result != nil or is_nil(result)
     end
   end
@@ -96,7 +96,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "parse_isir_date/1 satisfies properties" do
     check all(date_text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_date(date_text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.parse_isir_date(date_text)
       assert result != nil or is_nil(result)
     end
   end
@@ -105,12 +105,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "normalize_proceeding_type/1 satisfies properties" do
     check all(type_text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(type_text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.normalize_proceeding_type(type_text)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(type_text)
-      result2 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_proceeding_type(result1)
+      result1 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_proceeding_type(type_text)
+      result2 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_proceeding_type(result1)
       assert result1 == result2
     end
   end
@@ -119,12 +119,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "normalize_isir_status/1 satisfies properties" do
     check all(status_text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(status_text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.normalize_isir_status(status_text)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(status_text)
-      result2 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_status(result1)
+      result1 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_isir_status(status_text)
+      result2 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_isir_status(result1)
       assert result1 == result2
     end
   end
@@ -133,7 +133,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "parse_isir_amount/1 satisfies properties" do
     check all(amount_text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.parse_isir_amount(amount_text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.parse_isir_amount(amount_text)
       assert result != nil or is_nil(result)
     end
   end
@@ -142,7 +142,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "calculate_confidence/1 satisfies properties" do
     check all(proceeding <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.calculate_confidence(proceeding)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.calculate_confidence(proceeding)
       assert result != nil or is_nil(result)
     end
   end
@@ -151,12 +151,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "sanitize_query/1 satisfies properties" do
     check all(query <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(query)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.sanitize_query(query)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(query)
-      result2 = PrismaticOsintSources.Adapters.Czech.ISIR.sanitize_query(result1)
+      result1 = PrismaticOsintSources.Adapters.Czech.Isir.sanitize_query(query)
+      result2 = PrismaticOsintSources.Adapters.Czech.Isir.sanitize_query(result1)
       assert result1 == result2
     end
   end
@@ -165,7 +165,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "extract_debtor_count/1 satisfies properties" do
     check all(document <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.extract_debtor_count(document)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.extract_debtor_count(document)
       assert result != nil or is_nil(result)
     end
   end
@@ -175,7 +175,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
     check all(element <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.Czech.ISIR.extract_case_number_from_lustrace(element)
+        PrismaticOsintSources.Adapters.Czech.Isir.extract_case_number_from_lustrace(element)
 
       assert result != nil or is_nil(result)
     end
@@ -188,7 +188,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
             labels <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.extract_field_value(text, labels)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.extract_field_value(text, labels)
       assert result != nil or is_nil(result)
     end
   end
@@ -197,7 +197,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "infer_proceeding_type/1 satisfies properties" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.infer_proceeding_type(text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.infer_proceeding_type(text)
       assert result != nil or is_nil(result)
     end
   end
@@ -206,7 +206,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "extract_court_from_lustrace/1 satisfies properties" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.extract_court_from_lustrace(text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.extract_court_from_lustrace(text)
       assert result != nil or is_nil(result)
     end
   end
@@ -220,7 +220,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
           ) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.Czech.ISIR.parse_search_results(
+        PrismaticOsintSources.Adapters.Czech.Isir.parse_search_results(
           html,
           search_type,
           search_term
@@ -234,7 +234,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "find_ins_case_number/1 satisfies properties" do
     check all(spans <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.find_ins_case_number(spans)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.find_ins_case_number(spans)
       assert result != nil or is_nil(result)
     end
   end
@@ -246,7 +246,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
             search_type <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.build_search_params(query, search_type)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.build_search_params(query, search_type)
       assert result != nil or is_nil(result)
     end
   end
@@ -255,12 +255,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "format_search_result/1 satisfies properties" do
     check all(proceeding <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(proceeding)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.format_search_result(proceeding)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(proceeding)
-      result2 = PrismaticOsintSources.Adapters.Czech.ISIR.format_search_result(result1)
+      result1 = PrismaticOsintSources.Adapters.Czech.Isir.format_search_result(proceeding)
+      result2 = PrismaticOsintSources.Adapters.Czech.Isir.format_search_result(result1)
       assert result1 == result2
     end
   end
@@ -269,12 +269,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "normalize_debtor_type/1 satisfies properties" do
     check all(type_text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(type_text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.normalize_debtor_type(type_text)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(type_text)
-      result2 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_debtor_type(result1)
+      result1 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_debtor_type(type_text)
+      result2 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_debtor_type(result1)
       assert result1 == result2
     end
   end
@@ -283,12 +283,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "normalize_isir_phase/1 satisfies properties" do
     check all(phase_text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(phase_text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.normalize_isir_phase(phase_text)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(phase_text)
-      result2 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_isir_phase(result1)
+      result1 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_isir_phase(phase_text)
+      result2 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_isir_phase(result1)
       assert result1 == result2
     end
   end
@@ -297,12 +297,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   property "normalize_claim_type/1 satisfies properties" do
     check all(type_text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(type_text)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.normalize_claim_type(type_text)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(type_text)
-      result2 = PrismaticOsintSources.Adapters.Czech.ISIR.normalize_claim_type(result1)
+      result1 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_claim_type(type_text)
+      result2 = PrismaticOsintSources.Adapters.Czech.Isir.normalize_claim_type(result1)
       assert result1 == result2
     end
   end
@@ -315,7 +315,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
           ) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.Czech.ISIR.extract_ownership_from_insolvency_documents(
+        PrismaticOsintSources.Adapters.Czech.Isir.extract_ownership_from_insolvency_documents(
           ico,
           opts
         )
@@ -331,7 +331,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.ISIR.parse_administrator_reports(ico, opts)
+      result = PrismaticOsintSources.Adapters.Czech.Isir.parse_administrator_reports(ico, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -344,7 +344,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
           ) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.Czech.ISIR.extract_creditor_ownership_data(ico, opts)
+        PrismaticOsintSources.Adapters.Czech.Isir.extract_creditor_ownership_data(ico, opts)
 
       assert result != nil or is_nil(result)
     end

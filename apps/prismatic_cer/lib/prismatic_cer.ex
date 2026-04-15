@@ -76,7 +76,7 @@ defmodule PrismaticCer do
 
   This module leverages the existing Prismatic OSINT infrastructure:
   - `PrismaticOsintSources.Adapters.Czech.Ares` - Business registry
-  - `PrismaticOsintSources.Adapters.Czech.ISIR` - Insolvency register
+  - `PrismaticOsintSources.Adapters.Czech.Isir` - Insolvency register
   - `PrismaticOsintSources.Adapters.Czech.CommercialRegister` - Company details
   - `PrismaticOsintSources.Adapters.Czech.CourtCases` - Court proceedings
   - `PrismaticOsintSources.Adapters.Czech.Executors` - Enforcement proceedings
@@ -477,7 +477,7 @@ defmodule PrismaticCer do
   end
 
   defp check_isir_health do
-    case PrismaticOsintSources.Adapters.Czech.ISIR.health_check() do
+    case PrismaticOsintSources.Adapters.Czech.Isir.health_check() do
       :ok -> :ok
       _ -> :error
     end

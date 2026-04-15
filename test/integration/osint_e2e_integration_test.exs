@@ -903,7 +903,7 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       adapters = [
         PrismaticOsintSources.Adapters.Czech.Ares,
         PrismaticOsintSources.Adapters.Czech.CommercialRegister,
-        PrismaticOsintSources.Adapters.Czech.ISIR,
+        PrismaticOsintSources.Adapters.Czech.Isir,
         PrismaticOsintSources.Adapters.Czech.CourtCases,
         PrismaticOsintSources.Adapters.Czech.Executors
       ]

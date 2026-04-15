@@ -34,7 +34,7 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
 
   # OSINT adapters
   alias PrismaticOsintSources.Adapters.Czech.Ares
-  alias PrismaticOsintSources.Adapters.Czech.ISIR
+  alias PrismaticOsintSources.Adapters.Czech.Isir
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
   alias PrismaticOsintSources.Adapters.Czech.CourtCases
   alias PrismaticOsintSources.Adapters.Czech.Executors
