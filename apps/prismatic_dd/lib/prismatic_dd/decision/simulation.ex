@@ -107,7 +107,7 @@ defmodule PrismaticDd.Decision.Simulation do
   defp run_with_monte_carlo(evidence_items, iterations, scale, opts) do
     mc_module = PrismaticMonteCarlo
 
-    unless Code.ensure_loaded?(mc_module) do
+    if not Code.ensure_loaded?(mc_module) do
       raise UndefinedFunctionError,
         message: "PrismaticMonteCarlo is not available",
         module: mc_module,

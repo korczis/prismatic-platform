@@ -43,8 +43,17 @@ defmodule PrismaticDd.Report.Transformer do
 
   ## Examples
 
-      iex> Transformer.to_report_assigns(nil)
+      iex> PrismaticDd.Report.Transformer.to_report_assigns(nil)
       {:error, :not_found}
+
+      iex> {:ok, assigns} = PrismaticDd.Report.Transformer.to_report_assigns(%{
+      ...>   id: "test", title: "T", subject_name: "Acme", subject_type: "company",
+      ...>   evidence_items: [], hypotheses: [], score_cards: [], recommendations: []
+      ...> })
+      iex> assigns.subject
+      "Acme"
+      iex> assigns.verdict
+      :caution
   """
   @spec to_report_assigns(map() | nil) :: {:ok, map()} | {:error, :not_found}
   def to_report_assigns(nil), do: {:error, :not_found}
@@ -330,6 +339,23 @@ defmodule PrismaticDd.Report.Transformer do
 
   @doc """
   Atomize verdict string to known atom. Defaults to `:caution`.
+
+  ## Examples
+
+      iex> PrismaticDd.Report.Transformer.atomize_verdict("proceed")
+      :proceed
+
+      iex> PrismaticDd.Report.Transformer.atomize_verdict("halt")
+      :halt
+
+      iex> PrismaticDd.Report.Transformer.atomize_verdict(nil)
+      :caution
+
+      iex> PrismaticDd.Report.Transformer.atomize_verdict("unknown_value")
+      :caution
+
+      iex> PrismaticDd.Report.Transformer.atomize_verdict(:proceed)
+      :proceed
   """
   @spec atomize_verdict(String.t() | atom()) :: atom()
   def atomize_verdict("proceed"), do: :proceed
@@ -342,6 +368,17 @@ defmodule PrismaticDd.Report.Transformer do
 
   @doc """
   Atomize hypothesis status string. Defaults to `:active`.
+
+  ## Examples
+
+      iex> PrismaticDd.Report.Transformer.atomize_status("selected")
+      :selected
+
+      iex> PrismaticDd.Report.Transformer.atomize_status("rejected")
+      :rejected
+
+      iex> PrismaticDd.Report.Transformer.atomize_status(nil)
+      :active
   """
   @spec atomize_status(String.t() | atom()) :: atom()
   def atomize_status("selected"), do: :selected
@@ -354,6 +391,17 @@ defmodule PrismaticDd.Report.Transformer do
 
   @doc """
   Atomize hypothesis category string. Defaults to `:neutral`.
+
+  ## Examples
+
+      iex> PrismaticDd.Report.Transformer.atomize_category("risk")
+      :risk
+
+      iex> PrismaticDd.Report.Transformer.atomize_category("opportunity")
+      :opportunity
+
+      iex> PrismaticDd.Report.Transformer.atomize_category(nil)
+      :neutral
   """
   @spec atomize_category(String.t() | atom()) :: atom()
   def atomize_category("risk"), do: :risk

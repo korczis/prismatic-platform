@@ -213,11 +213,12 @@ defmodule PrismaticDd.Decisions do
       end)
 
     successes = results |> Enum.filter(&match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
+    count = length(successes)
 
-    if length(successes) >= 2 do
+    if count >= 2 do
       :telemetry.execute(
         [:prismatic, :decision_core, :hypotheses, :generated],
-        %{count: length(successes)},
+        %{count: count},
         %{decision_input_id: input.id}
       )
 

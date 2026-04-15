@@ -198,7 +198,7 @@ defmodule PrismaticDd.Validators.FormalChecker do
         {:ok, amount} when amount > @large_amount_threshold ->
           searchable = structured |> Jason.encode!() |> String.downcase()
 
-          unless Enum.any?(@collateral_keywords, &String.contains?(searchable, &1)) do
+          if not Enum.any?(@collateral_keywords, &String.contains?(searchable, &1)) do
             %{
               issue: :large_amount_no_collateral,
               severity: :low,
