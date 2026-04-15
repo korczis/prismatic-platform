@@ -10,6 +10,8 @@ defmodule PrismaticDd.Report.TransformerTest do
 
   alias PrismaticDd.Report.Transformer
 
+  doctest PrismaticDd.Report.Transformer
+
   # ---------------------------------------------------------------------------
   # to_report_assigns/1
   # ---------------------------------------------------------------------------
