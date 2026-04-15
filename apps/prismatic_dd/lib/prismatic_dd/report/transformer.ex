@@ -50,39 +50,58 @@ defmodule PrismaticDd.Report.Transformer do
   def to_report_assigns(nil), do: {:error, :not_found}
 
   def to_report_assigns(dc) do
-    evidence = Map.get(dc, :evidence_items, []) || []
-    hypotheses = Map.get(dc, :hypotheses, []) || []
-    scorecard = Map.get(dc, :score_cards, []) |> List.first()
-    recommendation = Map.get(dc, :recommendations, []) |> List.first()
+    parts = extract_parts(dc)
+    metrics = compute_metrics(parts.scorecard, parts.recommendation)
 
-    overall_score = if scorecard, do: scorecard.overall_score || 0, else: 0
-    confidence = if scorecard, do: round((scorecard.confidence || 0.0) * 100), else: 0
-    verdict = if recommendation, do: atomize_verdict(recommendation.verdict), else: :caution
+    {:ok, build_assigns(dc, parts, metrics)}
+  end
 
-    assigns = %{
+  @spec extract_parts(map()) :: map()
+  defp extract_parts(dc) do
+    %{
+      evidence: Map.get(dc, :evidence_items, []) || [],
+      hypotheses: Map.get(dc, :hypotheses, []) || [],
+      scorecard: dc |> Map.get(:score_cards, []) |> List.first(),
+      recommendation: dc |> Map.get(:recommendations, []) |> List.first()
+    }
+  end
+
+  @spec compute_metrics(map() | nil, map() | nil) :: map()
+  defp compute_metrics(scorecard, recommendation) do
+    raw_score = if scorecard, do: scorecard.overall_score || 0, else: 0
+
+    %{
+      overall_pct: max(0, 100 - raw_score),
+      confidence: if(scorecard, do: round((scorecard.confidence || 0.0) * 100), else: 0),
+      verdict: if(recommendation, do: atomize_verdict(recommendation.verdict), else: :caution),
+      verdict_tagline: if(recommendation, do: recommendation.summary)
+    }
+  end
+
+  @spec build_assigns(map(), map(), map()) :: map()
+  defp build_assigns(dc, parts, metrics) do
+    %{
       case_id: dc.id,
       report_title: "NO BULLSHIT REPORT",
       report_subtitle: String.upcase(dc.title || "DD Analysis"),
       subject: dc.subject_name || "Unknown Subject",
       subject_type: dc.subject_type || "company",
-      overall_score: max(0, 100 - overall_score),
-      overall_pct: max(0, 100 - overall_score),
-      confidence: confidence,
-      categories: categories(evidence),
-      dimensions: dimensions(scorecard),
-      top_drivers: top_drivers(recommendation, scorecard),
-      hypotheses: hypotheses(hypotheses),
-      archetypes: archetypes(hypotheses),
-      strengths: strengths(evidence),
-      weaknesses: weaknesses(scorecard, evidence),
-      patterns: patterns(evidence),
-      missing_evidence: missing_evidence(scorecard, recommendation),
-      stats: stats(evidence, hypotheses, scorecard),
-      verdict: verdict,
-      verdict_tagline: if(recommendation, do: recommendation.summary)
+      overall_score: metrics.overall_pct,
+      overall_pct: metrics.overall_pct,
+      confidence: metrics.confidence,
+      categories: categories(parts.evidence),
+      dimensions: dimensions(parts.scorecard),
+      top_drivers: top_drivers(parts.recommendation, parts.scorecard),
+      hypotheses: hypotheses(parts.hypotheses),
+      archetypes: archetypes(parts.hypotheses),
+      strengths: strengths(parts.evidence),
+      weaknesses: weaknesses(parts.scorecard, parts.evidence),
+      patterns: patterns(parts.evidence),
+      missing_evidence: missing_evidence(parts.scorecard, parts.recommendation),
+      stats: stats(parts.evidence, parts.hypotheses, parts.scorecard),
+      verdict: metrics.verdict,
+      verdict_tagline: metrics.verdict_tagline
     }
-
-    {:ok, assigns}
   end
 
   # ---------------------------------------------------------------------------

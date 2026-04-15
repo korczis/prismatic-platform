@@ -621,6 +621,15 @@ defmodule PrismaticDd.Decision.RuntimePipeline do
     if cat, do: to_string(cat), else: infer_category_from_content(item)
   end
 
+  @category_keywords [
+    {"legal", ["legal", "court", "lawsuit", "compliance", "regulation"]},
+    {"financial", ["revenue", "profit", "financial", "debt", "balance"]},
+    {"integrity", ["integrity", "transparency", "ethics", "conflict"]},
+    {"reputation", ["reputation", "review", "rating", "public"]},
+    {"technical", ["technical", "infrastructure", "system", "security"]},
+    {"relationships", ["relationship", "connection", "network", "partner"]}
+  ]
+
   defp infer_category_from_content(item) do
     text =
       (Map.get(item, :normalized_text, "") || "") <>
@@ -628,27 +637,11 @@ defmodule PrismaticDd.Decision.RuntimePipeline do
 
     text_lower = String.downcase(text)
 
-    cond do
-      String.contains?(text_lower, ["legal", "court", "lawsuit", "compliance", "regulation"]) ->
-        "legal"
-
-      String.contains?(text_lower, ["revenue", "profit", "financial", "debt", "balance"]) ->
-        "financial"
-
-      String.contains?(text_lower, ["integrity", "transparency", "ethics", "conflict"]) ->
-        "integrity"
-
-      String.contains?(text_lower, ["reputation", "review", "rating", "public"]) ->
-        "reputation"
-
-      String.contains?(text_lower, ["technical", "infrastructure", "system", "security"]) ->
-        "technical"
-
-      String.contains?(text_lower, ["relationship", "connection", "network", "partner"]) ->
-        "relationships"
-
-      true ->
-        "general"
+    case Enum.find(@category_keywords, fn {_cat, kws} ->
+           String.contains?(text_lower, kws)
+         end) do
+      {cat, _} -> cat
+      nil -> "general"
     end
   end
 
