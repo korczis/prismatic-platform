@@ -89,6 +89,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
     fix: :boolean
   ]
 
+  @spec run([binary()]) :: any()
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches)
 

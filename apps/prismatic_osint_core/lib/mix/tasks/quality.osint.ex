@@ -83,6 +83,7 @@ defmodule Mix.Tasks.Quality.Osint do
   ]
 
   @impl Mix.Task
+  @spec run([binary()]) :: any()
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches)
 

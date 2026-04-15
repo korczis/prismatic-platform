@@ -10,6 +10,8 @@ defmodule PrismaticWeb.Components.DD.NbsReport.HelpersTest do
 
   import PrismaticWeb.Components.DD.NbsReport.Helpers
 
+  doctest PrismaticWeb.Components.DD.NbsReport.Helpers
+
   # ---------------------------------------------------------------------------
   # score_color_class boundary tests
   # ---------------------------------------------------------------------------

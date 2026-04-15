@@ -8,13 +8,16 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
 
   @behaviour PrismaticOsintCore.Bootstrap.InstallerBehaviour
 
-  alias PrismaticOsintCore.Bootstrap.{Downloader, Platform}
+  alias PrismaticOsintCore.Bootstrap.{Downloader, Platform, Types}
   require Logger
 
   @impl true
+  @spec install_method() :: Types.install_method()
   def install_method, do: :github_release
 
   @impl true
+  @spec validate(Types.tool_definition(), Types.platform()) ::
+          :ok | {:error, String.t()}
   def validate(tool, platform) do
     cond do
       not Platform.supports_tool?(platform, tool) ->
@@ -29,6 +32,8 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
   end
 
   @impl true
+  @spec check_installed(Types.tool_definition()) ::
+          {:ok, String.t()} | :not_installed
   def check_installed(%{binary_name: binary_name, version: expected_version} = tool) do
     bin_path = Path.join(Platform.bin_dir(), binary_name)
 
@@ -44,6 +49,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
   end
 
   @impl true
+  @spec install(Types.tool_definition(), Types.platform()) :: Types.install_result()
   def install(tool, platform) do
     start_time = System.monotonic_time(:millisecond)
     %{name: name, version: version, binary_name: binary_name} = tool

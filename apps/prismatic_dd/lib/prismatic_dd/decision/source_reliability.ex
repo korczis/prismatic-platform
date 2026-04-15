@@ -269,22 +269,28 @@ defmodule PrismaticDd.Decision.SourceReliability do
           MapSet.new(Map.keys(claims_2))
         )
 
-      agreement =
-        if MapSet.size(shared_topics) == 0 do
-          0.0
-        else
-          agreeing =
-            Enum.count(shared_topics, fn topic ->
-              c1 = Map.get(claims_1, topic)
-              c2 = Map.get(claims_2, topic)
-              c1.direction == c2.direction
-            end)
-
-          agreeing / MapSet.size(shared_topics)
-        end
-
+      agreement = compute_agreement(shared_topics, claims_1, claims_2)
       {{s1, s2}, agreement}
     end)
+  end
+
+  @spec compute_agreement(MapSet.t(), map(), map()) :: float()
+  defp compute_agreement(shared_topics, claims_1, claims_2) do
+    case MapSet.size(shared_topics) do
+      0 ->
+        0.0
+
+      n ->
+        agreeing = Enum.count(shared_topics, &topics_agree?(&1, claims_1, claims_2))
+        agreeing / n
+    end
+  end
+
+  @spec topics_agree?(String.t(), map(), map()) :: boolean()
+  defp topics_agree?(topic, claims_1, claims_2) do
+    c1 = Map.get(claims_1, topic)
+    c2 = Map.get(claims_2, topic)
+    c1.direction == c2.direction
   end
 
   @doc """
@@ -330,36 +336,42 @@ defmodule PrismaticDd.Decision.SourceReliability do
     claims_by_source = extract_claims(grouped)
 
     Enum.flat_map(claims_by_source, fn {source_id, claims} ->
-      Enum.flat_map(claims, fn {topic, claim} ->
-        case Map.get(consensus, topic) do
-          nil ->
-            []
-
-          %{std_dev: std_dev, weighted_value: consensus_val} ->
-            signed_magnitude = signed_magnitude(claim)
-            deviation = abs(signed_magnitude - consensus_val)
-
-            effective_std = if std_dev < 0.001, do: 0.1, else: std_dev
-
-            if deviation > threshold * effective_std do
-              severity = categorize_severity(deviation, effective_std)
-
-              [
-                %{
-                  source_id: source_id,
-                  topic: topic,
-                  claim_value: signed_magnitude,
-                  consensus_value: consensus_val,
-                  deviation: Float.round(deviation / effective_std, 3),
-                  severity: severity
-                }
-              ]
-            else
-              []
-            end
-        end
-      end)
+      anomalies_for_source(claims, consensus, source_id, threshold)
     end)
+  end
+
+  @spec anomalies_for_source(map(), %{String.t() => consensus_claim()}, String.t(), float()) ::
+          [anomaly_flag()]
+  defp anomalies_for_source(claims, consensus, source_id, threshold) do
+    Enum.flat_map(claims, fn {topic, claim} ->
+      case Map.get(consensus, topic) do
+        nil -> []
+        %{std_dev: std_dev, weighted_value: consensus_val} ->
+          anomaly_record(claim, source_id, topic, consensus_val, std_dev, threshold)
+      end
+    end)
+  end
+
+  @spec anomaly_record(map(), String.t(), String.t(), float(), float(), float()) :: [map()]
+  defp anomaly_record(claim, source_id, topic, consensus_val, std_dev, threshold) do
+    signed_magnitude = signed_magnitude(claim)
+    deviation = abs(signed_magnitude - consensus_val)
+    effective_std = if std_dev < 0.001, do: 0.1, else: std_dev
+
+    if deviation > threshold * effective_std do
+      [
+        %{
+          source_id: source_id,
+          topic: topic,
+          claim_value: signed_magnitude,
+          consensus_value: consensus_val,
+          deviation: Float.round(deviation / effective_std, 3),
+          severity: categorize_severity(deviation, effective_std)
+        }
+      ]
+    else
+      []
+    end
   end
 
   @doc """
@@ -544,23 +556,7 @@ defmodule PrismaticDd.Decision.SourceReliability do
       |> Enum.uniq()
 
     Map.new(all_topics, fn topic ->
-      source_values =
-        Enum.flat_map(claims_by_source, fn {source_id, claims} ->
-          case Map.get(claims, topic) do
-            nil ->
-              []
-
-            claim ->
-              weight =
-                case Map.get(source_scores, source_id) do
-                  %{reliability: r} -> r
-                  _ -> 0.5
-                end
-
-              [{signed_magnitude(claim), weight}]
-          end
-        end)
-
+      source_values = collect_source_values(claims_by_source, source_scores, topic)
       {weighted_value, std, agreement} = compute_weighted_stats(source_values)
 
       consensus = %{
@@ -573,6 +569,25 @@ defmodule PrismaticDd.Decision.SourceReliability do
 
       {topic, consensus}
     end)
+  end
+
+  @spec collect_source_values(list({String.t(), map()}), map(), String.t()) ::
+          [{float(), float()}]
+  defp collect_source_values(claims_by_source, source_scores, topic) do
+    Enum.flat_map(claims_by_source, fn {source_id, claims} ->
+      case Map.get(claims, topic) do
+        nil -> []
+        claim -> [{signed_magnitude(claim), source_weight(source_scores, source_id)}]
+      end
+    end)
+  end
+
+  @spec source_weight(map(), String.t()) :: float()
+  defp source_weight(source_scores, source_id) do
+    case Map.get(source_scores, source_id) do
+      %{reliability: r} -> r
+      _ -> 0.5
+    end
   end
 
   @spec compute_weighted_stats(list({float(), float()})) :: {float(), float(), float()}
