@@ -598,7 +598,7 @@ defmodule PrismaticDd.Decision.SourceReliability do
 
     signs = Enum.map(values, fn v -> if v >= 0, do: :positive, else: :negative end)
     majority = signs |> Enum.frequencies() |> Map.values() |> Enum.max(fn -> 0 end)
-    agreement = if length(signs) == 0, do: 0.0, else: majority / length(signs)
+    agreement = if signs == [], do: 0.0, else: majority / length(signs)
 
     {weighted_mean, std, agreement}
   end
