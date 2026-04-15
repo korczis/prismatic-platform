@@ -273,6 +273,12 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
           >
             Record Decision
           </button>
+          <.link
+            navigate={~p"/hub/dd/decisions/#{@dc.id}/report"}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 text-sm rounded-lg"
+          >
+            <span class="hero-document-text h-4 w-4" /> NBS Report
+          </.link>
         </div>
 
         <%!-- Add evidence form --%>
