@@ -25,7 +25,7 @@ defmodule PrismaticDd.Validators.FormalChecker do
           detail: String.t()
         }
 
-  # Placeholder values that indicate "data not present"
+  # Sentinel values that indicate "data not present" in source documents
   @missing_placeholders MapSet.new([
     "neuvedeno",
     "není uvedeno",
@@ -193,24 +193,24 @@ defmodule PrismaticDd.Validators.FormalChecker do
         if val != nil and not missing?(to_string(val)), do: to_string(val)
       end)
 
-    if amount_text do
-      case parse_amount_czk(amount_text) do
-        {:ok, amount} when amount > @large_amount_threshold ->
-          searchable = structured |> Jason.encode!() |> String.downcase()
-
-          if not Enum.any?(@collateral_keywords, &String.contains?(searchable, &1)) do
-            %{
-              issue: :large_amount_no_collateral,
-              severity: :low,
-              detail:
-                "Závazek ve výši ~#{amount_text} překračuje 50 M CZK a dokument neobsahuje zmínku o zajištění."
-            }
-          end
-
-        _ ->
-          nil
-      end
+    with text when not is_nil(text) <- amount_text,
+         {:ok, amount} when amount > @large_amount_threshold <- parse_amount_czk(text),
+         true <- lacks_collateral?(structured) do
+      %{
+        issue: :large_amount_no_collateral,
+        severity: :low,
+        detail:
+          "Závazek ve výši ~#{amount_text} překračuje 50 M CZK a dokument neobsahuje zmínku o zajištění."
+      }
+    else
+      _ -> nil
     end
+  end
+
+  @spec lacks_collateral?(map()) :: boolean()
+  defp lacks_collateral?(structured) do
+    searchable = structured |> Jason.encode!() |> String.downcase()
+    not Enum.any?(@collateral_keywords, &String.contains?(searchable, &1))
   end
 
   defp doc_type_contains?(doc_type, keywords) do
@@ -266,23 +266,22 @@ defmodule PrismaticDd.Validators.FormalChecker do
 
       nil ->
         # Remove spaces (thousands separator), replace comma with dot
-        cleaned =
-          cleaned
-          |> String.replace(" ", "")
-          |> String.replace(",", ".")
-
-        case Regex.run(~r/\d+(?:\.\d+)?/, cleaned) do
-          [num_str] ->
-            case Float.parse(num_str) do
-              {num, _} -> {:ok, num}
-              :error -> :error
-            end
-
-          _ ->
-            :error
-        end
+        cleaned
+        |> String.replace(" ", "")
+        |> String.replace(",", ".")
+        |> extract_plain_number()
     end
   end
 
   def parse_amount_czk(_), do: :error
+
+  @spec extract_plain_number(String.t()) :: {:ok, float()} | :error
+  defp extract_plain_number(text) do
+    with [num_str] <- Regex.run(~r/\d+(?:\.\d+)?/, text),
+         {num, _} <- Float.parse(num_str) do
+      {:ok, num}
+    else
+      _ -> :error
+    end
+  end
 end

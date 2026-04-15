@@ -432,22 +432,36 @@ defmodule PrismaticDd.Decisions do
 
         with {:ok, outcome} <- %Outcome{} |> Outcome.changeset(outcome_attrs) |> repo().insert(),
              {:ok, calibration} <- compute_calibration(decision, outcome) do
-          # Update input status
-          input = repo().get(DecisionInput, decision.decision_input_id)
-
-          if input do
-            input |> DecisionInput.changeset(%{status: "outcome_recorded"}) |> repo().update()
-          end
-
-          :telemetry.execute(
-            [:prismatic, :decision_core, :outcome, :recorded],
-            %{success_score: outcome.success_score},
-            %{decision_id: decision_id}
-          )
-
+          mark_input_outcome_recorded(decision.decision_input_id)
+          emit_outcome_telemetry(decision_id, outcome)
           {:ok, %{outcome: outcome, calibration: calibration}}
         end
     end
+  end
+
+  @spec mark_input_outcome_recorded(String.t() | nil) :: :ok
+  defp mark_input_outcome_recorded(nil), do: :ok
+
+  defp mark_input_outcome_recorded(input_id) do
+    case repo().get(DecisionInput, input_id) do
+      nil ->
+        :ok
+
+      input ->
+        input |> DecisionInput.changeset(%{status: "outcome_recorded"}) |> repo().update()
+        :ok
+    end
+  end
+
+  @spec emit_outcome_telemetry(String.t(), map()) :: :ok
+  defp emit_outcome_telemetry(decision_id, outcome) do
+    :telemetry.execute(
+      [:prismatic, :decision_core, :outcome, :recorded],
+      %{success_score: outcome.success_score},
+      %{decision_id: decision_id}
+    )
+
+    :ok
   end
 
   # ============================================================================
