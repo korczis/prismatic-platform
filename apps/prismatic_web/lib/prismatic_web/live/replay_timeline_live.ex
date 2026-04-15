@@ -234,24 +234,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
   def handle_event("seek_to_position", %{"position" => position_str}, socket) do
     case Integer.parse(position_str) do
       {position, ""} when position >= 0 ->
-        if socket.assigns.replay_id do
-          case KnowledgeLoader.seek_to_event(socket.assigns.replay_id, position) do
-            {:ok, state} ->
-              socket =
-                socket
-                |> assign(:current_position, position)
-                |> assign(:replay_state, state)
-                |> assign(:error, nil)
-
-              {:noreply, socket}
-
-            {:error, reason} ->
-              error_msg = "Failed to seek: #{inspect(reason)}"
-              {:noreply, assign(socket, :error, error_msg)}
-          end
-        else
-          {:noreply, socket}
-        end
+        do_seek(socket, position)
 
       _ ->
         {:noreply, assign(socket, :error, "Invalid position")}
@@ -352,6 +335,26 @@ defmodule PrismaticWeb.ReplayTimelineLive do
       |> load_more_events()
 
     {:noreply, socket}
+  end
+
+  @spec do_seek(Phoenix.LiveView.Socket.t(), non_neg_integer()) ::
+          {:noreply, Phoenix.LiveView.Socket.t()}
+  defp do_seek(%{assigns: %{replay_id: nil}} = socket, _position) do
+    {:noreply, socket}
+  end
+
+  defp do_seek(socket, position) do
+    case KnowledgeLoader.seek_to_event(socket.assigns.replay_id, position) do
+      {:ok, state} ->
+        {:noreply,
+         socket
+         |> assign(:current_position, position)
+         |> assign(:replay_state, state)
+         |> assign(:error, nil)}
+
+      {:error, reason} ->
+        {:noreply, assign(socket, :error, "Failed to seek: #{inspect(reason)}")}
+    end
   end
 
   ## Info Handlers (PubSub from Replay)

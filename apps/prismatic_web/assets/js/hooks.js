@@ -197,6 +197,50 @@ const Hooks = {
       });
     }
   },
+  // DdChart: generic Chart.js renderer used by the DD dashboards.
+  // Accepts a full Chart.js config via `data-chart-config` (JSON string)
+  // and re-renders when the attribute updates. Supports any chart type
+  // Chart.js knows about (line, bar, radar, doughnut, ...).
+  //
+  // Usage:
+  //   <canvas
+  //     id="my-chart"
+  //     phx-hook="DdChart"
+  //     phx-update="ignore"
+  //     data-chart-config={Jason.encode!(%{type: "line", data: %{...}, options: %{...}})}
+  //   />
+  DdChart: {
+    mounted() {
+      this.renderChart();
+    },
+    updated() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+      this.renderChart();
+    },
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+        this.chart = null;
+      }
+    },
+    renderChart() {
+      if (typeof Chart === 'undefined') {
+        console.warn('DdChart: Chart.js not loaded yet');
+        return;
+      }
+      let config;
+      try {
+        config = JSON.parse(this.el.dataset.chartConfig);
+      } catch (e) {
+        console.error('DdChart: invalid chart config', e);
+        return;
+      }
+      const ctx = this.el.getContext('2d');
+      this.chart = new Chart(ctx, config);
+    },
+  },
   Chart: {
     mounted() {
       const chartData = JSON.parse(this.el.dataset.chartData);
