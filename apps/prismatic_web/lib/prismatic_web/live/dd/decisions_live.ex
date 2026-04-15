@@ -106,18 +106,26 @@ defmodule PrismaticWeb.DD.DecisionsLive do
     ~H"""
     <.dd_layout current_tab="decisions" page_title="Decision Engine">
       <div class="space-y-6">
-        <%!-- Header with create button --%>
-        <div class="flex items-center justify-between">
+        <%!-- Header with actions --%>
+        <div class="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 class="text-lg font-semibold text-white">Decision Cases</h2>
             <p class="text-sm text-gray-400">Evidence-based decision support for due diligence</p>
           </div>
-          <button
-            phx-click="toggle_create"
-            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-          >
-            New Decision Case
-          </button>
+          <div class="flex items-center gap-2">
+            <.link
+              navigate={~p"/hub/dd/decisions/calibration"}
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 text-sm font-medium rounded-lg"
+            >
+              <span class="hero-chart-bar-square h-4 w-4" /> Calibration
+            </.link>
+            <button
+              phx-click="toggle_create"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              New Decision Case
+            </button>
+          </div>
         </div>
 
         <%!-- Create form --%>

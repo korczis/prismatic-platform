@@ -279,6 +279,12 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
           >
             <span class="hero-document-text h-4 w-4" /> NBS Report
           </.link>
+          <.link
+            navigate={~p"/hub/dd/decisions/calibration"}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 text-sm rounded-lg"
+          >
+            <span class="hero-chart-bar-square h-4 w-4" /> Calibration
+          </.link>
         </div>
 
         <%!-- Add evidence form --%>
