@@ -1214,6 +1214,7 @@ defmodule PrismaticWeb.Router do
       # DD Decision Engine - Evidence-based decision support
       live "/dd/decisions", DD.DecisionsLive, :index
       live "/dd/decisions/calibration", DD.CalibrationLive, :index
+      live "/dd/decisions/runtime", DD.RuntimePipelineLive, :index
       live "/dd/decisions/:id", DD.DecisionDetailLive, :show
       live "/dd/decisions/:id/report", DD.ReportLive, :show
 
@@ -1664,6 +1665,9 @@ defmodule PrismaticWeb.Router do
 
     # Relationships
     post "/relationships", DdCasesApiController, :create_relationship
+
+    # Decision Engine 10-stage runtime pipeline
+    post "/decisions/runtime", API.V1.DdRuntimePipelineController, :runtime
   end
 
   # Authenticated Visitor API - Workspace-scoped data retrieval
