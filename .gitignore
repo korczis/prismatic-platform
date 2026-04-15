@@ -469,6 +469,17 @@ bench_results/
 # DD case data (runtime investigation data)
 **/priv/data/cases/
 
+# DD entity store — runtime JSON cache of PostgreSQL entities
+# Written by PrismaticDd.Entity.Store.persist_to_disk/1; ephemeral
+apps/prismatic_dd/priv/data/
+
+# DD case directories — generated per user investigation (README, metadata,
+# findings, reports). Written by PrismaticWeb.DD.CaseStore.create_case/1.
+apps/prismatic_web/priv/dd_cases/
+
+# Scheduled-task session lock written by the local task scheduler
+.claude/scheduled_tasks.lock
+
 # DETS files (Erlang Disk-based ETS, runtime state)
 *.dets
 
@@ -615,3 +626,4 @@ test_meta_registry.exs
 .deploy-checkpoints/
 .claude/network-diagnostics/
 apps/prismatic_storage_kuzudb/priv/test_kuzu/.lock
+.env.docker
