@@ -280,6 +280,9 @@ defmodule PrismaticDd.Entity.Store do
       {:error, reason} ->
         Logger.warning("[EntityStore] Failed to read #{path}: #{inspect(reason)}")
     end
+  rescue
+    e in [ArgumentError, KeyError, BadMapError, FunctionClauseError] ->
+      Logger.warning("[EntityStore] Skipping corrupt entity file #{path}: #{Exception.message(e)}")
   end
 
   defp sync_to_kuzu(entity) do
