@@ -280,6 +280,12 @@ The key insight with batchers is that they accumulate messages and flush either 
 
 For database writes, larger batches are more efficient. For notifications, smaller batches with shorter timeouts provide lower latency.
 
+### Broadway topology (interactive)
+
+<div class="h-80 w-full rounded-xl border border-gray-800 bg-gray-950 three-container"
+     data-three-scene="mycelium"></div>
+*Rendered with three.js — each branch represents a producer → processor → batcher path. Broadway's fan-out is genuinely branching, not a linear stream.*
+
 ## Error Handling and Dead Letters
 
 Failed messages in Broadway can be routed to a dead-letter handler:

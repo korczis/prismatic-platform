@@ -279,6 +279,15 @@ const VisualizationHook = {
 
 This pattern is critical for production deployments. You cannot control what browser extensions your users have installed. The fallback must be seamless -- users should not notice they are seeing Chart.js instead of D3.js unless they inspect the DOM.
 
+### Live example: quality trend over 4 weeks
+
+<div class="h-64 w-full rounded-xl border border-gray-800 bg-gray-950 p-4"
+     data-chart-type="line"
+     data-chart-data="quality.trend"
+     data-chart-options='{"responsive":true,"maintainAspectRatio":false,"scales":{"y":{"beginAtZero":false,"min":70,"max":100,"grid":{"color":"rgba(255,255,255,0.05)"},"ticks":{"color":"#94a3b8"}},"x":{"grid":{"display":false},"ticks":{"color":"#94a3b8"}}},"plugins":{"legend":{"labels":{"color":"#cbd5e1"}}}}'></div>
+
+*This chart renders from the same `quality.trend` data source used by the production dashboard. The `data-chart-data` attribute is the entire integration point — no bespoke JavaScript per page.*
+
 ## Multi-Dataset Charts
 
 Complex dashboards often need multiple datasets on a single chart with different Y axes:

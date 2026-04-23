@@ -84,6 +84,13 @@ The 228 commands span six categories:
 | Development | 28 | Run Tests, Validate Doctrine, Format Code |
 | Intelligence | 20 | Investigate Entity, Expand Mesh, Score Risk |
 
+### Distribution at a glance
+
+<div class="h-72 w-full rounded-xl border border-gray-800 bg-gray-950 p-4"
+     data-chart-type="doughnut"
+     data-chart-data="agents.categories"
+     data-chart-options='{"responsive":true,"maintainAspectRatio":false,"plugins":{"legend":{"position":"right","labels":{"color":"#cbd5e1","font":{"size":11}}}}}'></div>
+
 Commands are registered from multiple sources:
 
 1. **Route-based commands** -- automatically generated from the Phoenix router

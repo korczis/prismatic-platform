@@ -140,6 +140,19 @@ For Prismatic's registries:
 
 Compare this to a GenServer call, which involves message passing (5-50 microseconds) plus the serialization overhead under load.
 
+### Latency distribution (interactive)
+
+<div class="h-72 w-full rounded-xl border border-gray-800 bg-gray-950 p-4"
+     data-chart-type="bar"
+     data-chart-data="performance.metrics"
+     data-chart-options='{"responsive":true,"maintainAspectRatio":false,"scales":{"y":{"beginAtZero":true,"grid":{"color":"rgba(255,255,255,0.05)"},"ticks":{"color":"#94a3b8"}},"x":{"grid":{"display":false},"ticks":{"color":"#94a3b8"}}},"plugins":{"legend":{"labels":{"color":"#cbd5e1"}}}}'></div>
+
+### 3D registry visualization
+
+<div class="h-80 w-full rounded-xl border border-gray-800 bg-gray-950 three-container"
+     data-three-scene="particles"></div>
+*Each point represents an ETS table entry. The field drifts slowly — a visual analogue to ETS's concurrent-read behavior under load.*
+
 ## When to Use ETS vs. Alternatives
 
 | Use Case | Recommendation |
