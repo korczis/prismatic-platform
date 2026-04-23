@@ -31,14 +31,14 @@
                 </p>
 
                 <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3 mb-10">
-                    <a href="/executive/"
+                    <a href="{{ config.base_url | safe }}/executive/"
                         class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 bg-white hover:bg-gray-100 transition-all duration-200 uppercase tracking-wider">
                         Request Assessment
                         <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
                         </svg>
                     </a>
-                    <a href="/executive/security-dashboard/"
+                    <a href="{{ config.base_url | safe }}/executive/security-dashboard/"
                         class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-300 border border-white/20 hover:bg-white/5 hover:text-white hover:border-white transition-all duration-200 uppercase tracking-wider">
                         See the System
                     </a>
@@ -730,7 +730,7 @@
                         Board-ready PDF report
                     </li>
                 </ul>
-                <a href="/executive/"
+                <a href="{{ config.base_url | safe }}/executive/"
                     class="inline-flex items-center justify-center w-full px-6 py-3 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all">
                     Request Assessment
                     <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -767,7 +767,7 @@
                         API access + workspace isolation
                     </li>
                 </ul>
-                <a href="/executive/roi-calculator/"
+                <a href="{{ config.base_url | safe }}/executive/roi-calculator/"
                     class="inline-flex items-center justify-center w-full px-6 py-3 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all">
                     Calculate ROI
                     <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -779,19 +779,19 @@
 
         <!-- Bottom links -->
         <div class="mt-12 flex flex-wrap justify-center gap-6 text-gray-600 text-xs uppercase tracking-wider">
-            <a href="/executive/" class="hover:text-gray-400 transition-colors">Executive Overview</a>
+            <a href="{{ config.base_url | safe }}/executive/" class="hover:text-gray-400 transition-colors">Executive Overview</a>
             <span class="text-gray-800">|</span>
-            <a href="/executive/competitive-analysis/" class="hover:text-gray-400 transition-colors">Competitive Analysis</a>
+            <a href="{{ config.base_url | safe }}/executive/competitive-analysis/" class="hover:text-gray-400 transition-colors">Competitive Analysis</a>
             <span class="text-gray-800">|</span>
-            <a href="/executive/case-studies/" class="hover:text-gray-400 transition-colors">Case Studies</a>
+            <a href="{{ config.base_url | safe }}/executive/case-studies/" class="hover:text-gray-400 transition-colors">Case Studies</a>
             <span class="text-gray-800">|</span>
-            <a href="/executive/compliance-automation/" class="hover:text-gray-400 transition-colors">Compliance</a>
+            <a href="{{ config.base_url | safe }}/executive/compliance-automation/" class="hover:text-gray-400 transition-colors">Compliance</a>
             <span class="text-gray-800">|</span>
-            <a href="/blog/" class="hover:text-gray-400 transition-colors">Blog</a>
+            <a href="{{ config.base_url | safe }}/blog/" class="hover:text-gray-400 transition-colors">Blog</a>
             <span class="text-gray-800">|</span>
-            <a href="/developers/" class="hover:text-gray-400 transition-colors">Developers</a>
+            <a href="{{ config.base_url | safe }}/developers/" class="hover:text-gray-400 transition-colors">Developers</a>
             <span class="text-gray-800">|</span>
-            <a href="/architecture/" class="hover:text-gray-400 transition-colors">Architecture</a>
+            <a href="{{ config.base_url | safe }}/architecture/" class="hover:text-gray-400 transition-colors">Architecture</a>
         </div>
     </div>
 </section>
@@ -866,19 +866,27 @@ document.addEventListener('alpine:init', () => {
         chart: null,
         labels: ['Network', 'DNS', 'Certs', 'App Sec', 'Patching', 'Endpoint', 'Email', 'Reputation'],
         data: [92, 88, 95, 78, 84, 91, 86, 94],
+        // Render the chart when Chart.js is ready. Chart.js is lazy-loaded,
+        // so Alpine's x-init fires before Chart is defined — we listen for
+        // the `chartjs:loaded` event dispatched from app.js to re-render.
         initChart() {
-            this.$nextTick(() => {
-                const ctx = document.getElementById('riskChart');
-                if (!ctx || typeof Chart === 'undefined') return;
-                this.chart = new Chart(ctx, this.getRadarConfig());
-            });
+            this.$nextTick(() => this._tryRender());
+            if (typeof Chart === 'undefined') {
+                window.addEventListener('chartjs:loaded', () => this._tryRender(), { once: true });
+            }
+        },
+        _tryRender() {
+            const ctx = document.getElementById('riskChart');
+            if (!ctx || typeof Chart === 'undefined' || this.chart) return;
+            this.chart = new Chart(ctx, this.getRadarConfig());
         },
         switchView(v) {
             this.view = v;
             if (this.chart) this.chart.destroy();
+            this.chart = null;
             this.$nextTick(() => {
                 const ctx = document.getElementById('riskChart');
-                if (!ctx) return;
+                if (!ctx || typeof Chart === 'undefined') return;
                 this.chart = new Chart(ctx, v === 'radar' ? this.getRadarConfig() : this.getBarConfig());
             });
         },

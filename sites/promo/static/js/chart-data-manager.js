@@ -75,12 +75,20 @@
                 }
             }
 
+            // Short-circuit to fallback if the MCP client isn't present —
+            // on the static promo site it never is, and reaching into
+            // window.PrismaticMCP.request unconditionally throws a
+            // TypeError that, while caught below, pollutes DevTools as an
+            // "uncaught (in promise)" warning in some browsers.
+            if (!window.PrismaticMCP || typeof window.PrismaticMCP.request !== 'function') {
+                return this.getFallbackData(endpoint);
+            }
+
             try {
-                // Use PrismaticMCP client for data fetching
                 const response = await window.PrismaticMCP.request('chart.data', {
                     endpoint: endpoint,
                     params: params,
-                    context: window.PrismaticMCP.getPageContext()
+                    context: window.PrismaticMCP.getPageContext?.() || {}
                 });
 
                 const data = {
