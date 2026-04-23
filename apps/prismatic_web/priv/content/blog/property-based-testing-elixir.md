@@ -16,8 +16,11 @@ date_modified = "2026-03-04"
 quality_score = 90
 see_also = ["architecture", "developers", "error-handling-strategies"]
 image_alt = "Property-Based Testing in Elixir - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["testing", "elixir", "property-based-testing", "streamdata", "quality"]
+categories = ["tutorial"]
++++
 Traditional example-based tests verify behavior against a handful of specific inputs. Property-based tests describe invariants that must hold for *any* valid input, then let the framework generate hundreds of random test cases to find violations. This post covers practical usage of `ExUnitProperties` and `StreamData` in the Prismatic Platform.
 
 ## Why Property-Based Testing Matters

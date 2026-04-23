@@ -16,8 +16,11 @@ date_modified = "2026-03-17"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "MENDEL: Genetic Algorithm System for Platform Evolution - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["genetic-algorithm", "evolution", "mendel", "optimization", "elixir"]
+categories = ["evolution"]
++++
 The MENDEL system applies genetic algorithm principles to platform evolution. Rather than manually tuning configurations, pipeline parameters, and quality thresholds, MENDEL breeds populations of candidate configurations, evaluates their fitness against real platform metrics, and selects the fittest for the next generation. This post covers the core genetic operators, fitness evaluation, and generation management implemented in Elixir.
 
 ## Core Concepts

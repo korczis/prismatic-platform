@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["liveview", "phoenix", "genserver", "telemetry", "query-plan"]
 image_alt = "LiveView Hub Patterns for Intelligence UI"
-+++
 
+[taxonomies]
+tags = ["liveview", "phoenix", "pubsub", "async", "patterns"]
+categories = ["engineering"]
++++
 Intelligence UIs fail in distinctive ways. A single slow adapter blocks a whole dashboard. A PubSub storm fans out to ten thousand subscribers. A `mount/3` crash takes down every in-flight investigation. After 700+ routes and a lot of prod incidents, Prismatic's `/hub` LiveViews converged on five patterns that survive contact with reality.
 
 ## 1. Never block in mount

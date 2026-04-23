@@ -16,8 +16,11 @@ date_modified = "2026-02-26"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "VirusTotal Intelligence Integration - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["virustotal", "threat-intelligence", "elixir", "malware", "osint"]
+categories = ["tutorial"]
++++
 ## VirusTotal as a Threat Intelligence Cornerstone
 
 VirusTotal aggregates results from over 70 antivirus engines and dozens of URL/domain scanners. When investigating a suspicious entity — whether a file hash found on a compromised server, a URL extracted from a phishing email, or an IP address linked to command-and-control infrastructure — VirusTotal provides multi-vendor consensus that no single engine can match.

@@ -16,8 +16,11 @@ date_modified = "2026-04-01"
 quality_score = 85
 see_also = ["developers", "tutorials"]
 image_alt = "Notification System Design - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["notifications", "alpine-js", "animations", "liveview", "ux"]
+categories = ["engineering"]
++++
 Every web application needs a notification system. Most get it wrong by treating notifications as simple text banners. A production notification system needs severity classification, action buttons, animation management, auto-dismiss with pause-on-hover, keyboard accessibility, and integration with server-side events. Here is how we built ours with Alpine.js and Phoenix LiveView.
 
 ## The Alpine.js Component

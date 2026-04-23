@@ -16,8 +16,11 @@ date_modified = "2026-03-07"
 quality_score = 85
 see_also = ["authentication", "authorization", "jwt", "oauth2", "rbac"]
 image_alt = "Authentication and Authorization Design - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["authentication", "authorization", "casbin", "rbac", "phoenix"]
+categories = ["security"]
++++
 ## Separating Authentication from Authorization
 
 Authentication answers "who are you?" Authorization answers "what can you do?" These are fundamentally different concerns that must be implemented independently. A system where authentication logic is intertwined with permission checks becomes impossible to audit, difficult to extend, and fragile to changes in either domain.

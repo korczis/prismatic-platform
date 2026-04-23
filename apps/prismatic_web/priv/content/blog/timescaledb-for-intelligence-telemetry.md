@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["timescaledb", "time-series", "postgresql", "telemetry", "metrics"]
 image_alt = "TimescaleDB for Intelligence Telemetry"
-+++
 
+[taxonomies]
+tags = ["timescaledb", "time-series", "postgresql", "telemetry", "storage"]
+categories = ["engineering"]
++++
 Prismatic writes a lot of [time-series](/glossary/time-series) data: OSINT run durations, decision engine calibration samples, error feed counts, EASM discovery events. At ~3,000 writes per second sustained, a plain Postgres table hits pain at ~100M rows — index maintenance dominates, `VACUUM` lags, query plans drift. [TimescaleDB](/glossary/timescaledb) is the "add one extension" fix that keeps the workload on [PostgreSQL](/glossary/postgresql) instead of forcing a new system into the stack.
 
 ## What a hypertable actually does

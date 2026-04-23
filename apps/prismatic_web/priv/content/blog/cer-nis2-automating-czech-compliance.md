@@ -16,8 +16,11 @@ date_modified = "2026-03-19"
 quality_score = 85
 see_also = ["nis2", "compliance", "zkb", "risk-assessment", "evidence"]
 image_alt = "CER/NIS2 Compliance: Automating Czech Critical Entity Requirements - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["compliance", "nis2", "cer", "czech", "regulation", "security"]
+categories = ["product"]
++++
 The EU NIS2 Directive (2022/2555) and Czech ZKB 264/2025 Sb. impose cybersecurity obligations on essential and important entities. These are not suggestions -- they carry significant penalties for non-compliance. This post describes how Prismatic automates the compliance workflow.
 
 ## The Regulatory Landscape

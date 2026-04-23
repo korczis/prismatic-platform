@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["knowledge-graph", "entity-graph", "entity-resolution", "due-diligence", "kyc"]
 image_alt = "Knowledge Graphs for Due Diligence"
-+++
 
+[taxonomies]
+tags = ["knowledge-graph", "graph", "dd", "kuzu", "due-diligence"]
+categories = ["intelligence"]
++++
 Relational databases are great at "find me this row." Graph databases are great at "find me everything connected to this row within three hops." [Due diligence](/glossary/due-diligence) almost always needs the second query, and forcing it through Postgres joins is how DD platforms end up with 600-line SQL statements nobody can audit.
 
 ## The question that breaks Postgres

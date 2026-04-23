@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "macros/flowbite.html" as flow %}
+
+{% block title %}All Categories - Prismatic Platform{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <header class="mb-12 text-center">
+            <p class="text-sm font-semibold text-indigo-400 uppercase tracking-widest mb-3">Browse categories</p>
+            <h1 class="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">All categories</h1>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                Content grouped by category — engineering deep dives, architecture essays, intelligence notes, security posts.
+            </p>
+        </header>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for term in terms | sort(attribute="name") %}
+            <a href="{{ term.permalink }}"
+               class="group block p-6 bg-gray-900 rounded-xl border border-gray-800 hover:border-indigo-500/60 transition-all">
+                <h2 class="text-2xl font-bold text-white group-hover:text-indigo-400 transition-colors capitalize">{{ term.name | replace(from="-", to=" ") }}</h2>
+                <p class="mt-2 text-sm text-gray-500">{{ term.pages | length }} article{% if term.pages | length != 1 %}s{% endif %}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock content %}

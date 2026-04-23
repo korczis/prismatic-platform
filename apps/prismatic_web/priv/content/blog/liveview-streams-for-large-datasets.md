@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["liveview", "phoenix-liveview", "performance", "memory", "ui-components"]
 image_alt = "LiveView Streams for Large Datasets"
-+++
 
+[taxonomies]
+tags = ["liveview", "streams", "performance", "phoenix", "ui"]
+categories = ["engineering"]
++++
 A naive LiveView page that renders 10,000 rows works — until the user scrolls, the server holds the full list in assigns, the DOM carries 10,000 nodes, and the process heap balloons to tens of megabytes. Multiply that by 200 connected clients and the BEAM is doing a lot of work to show a lot of data nobody is looking at. [LiveView](/glossary/liveview) streams are the fix.
 
 ## The memory math

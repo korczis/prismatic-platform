@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["adapter-pattern", "postgresql", "ets", "meilisearch", "kuzudb"]
 image_alt = "Polyglot Persistence with Four Adapters"
-+++
 
+[taxonomies]
+tags = ["storage", "polyglot", "adapter-pattern", "architecture", "traits"]
+categories = ["architecture"]
++++
 "Just use Postgres" is excellent advice until your workload has four different access patterns. Prismatic has exactly four: long-lived truth ([PostgreSQL](/glossary/postgresql)), hot reads ([ETS](/glossary/ets)), full-text search ([Meilisearch](/glossary/meilisearch)), and graph traversal ([KuzuDB](/glossary/kuzudb)). Mixing them under one storage trait keeps the calling code boring — which is the point.
 
 ## The trait

@@ -451,3 +451,153 @@
   </div>
 </div>
 {% endmacro related_content %}
+
+{# three.js Scene — lazy-loaded via base.html data-three-scene detector #}
+{% macro three_scene(title, preset="network-graph", nodes=30, edges=45, height="h-80") %}
+<div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+  <div class="flex items-center justify-between mb-6">
+    <h3 class="text-lg font-semibold text-white">{{ title }}</h3>
+    <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-cyan-400 bg-cyan-900/20 rounded-md">
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+      </svg>
+      3D Scene
+    </span>
+  </div>
+  <div class="{{ height }} relative bg-gray-950 rounded-lg border border-gray-700 three-container"
+       data-three-scene="{{ preset }}"
+       data-three-nodes="{{ nodes }}"
+       data-three-edges="{{ edges }}">
+    <div class="absolute inset-0 flex items-center justify-center text-gray-500 pointer-events-none">
+      <div class="text-center">
+        <svg class="w-8 h-8 mx-auto mb-2 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="31.416" stroke-dashoffset="31.416"/>
+        </svg>
+        <p class="text-xs">Loading scene...</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro three_scene %}
+
+{# Viz Triptych — side-by-side Chart + p5 + three.js blocks #}
+{% macro viz_triptych(chart_title, chart_type, chart_data, p5_title, p5_type, p5_data, three_title, three_preset) %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  {{ self::chart(title=chart_title, type=chart_type, data_source=chart_data, height="h-64") }}
+  {{ self::p5_sketch(title=p5_title, sketch_type=p5_type, data_source=p5_data, height="h-64") }}
+  {{ self::three_scene(title=three_title, preset=three_preset, height="h-64") }}
+</div>
+{% endmacro viz_triptych %}
+
+{# Tag chip row — renders every tag as a clickable pill linking to /tags/<tag> #}
+{% macro tag_links(tags, active="") %}
+<div class="flex flex-wrap gap-2">
+  {% for tag in tags %}
+  <a href="/tags/{{ tag | slugify }}/" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-colors
+    {% if active == tag %}bg-indigo-600 text-white border-indigo-500
+    {% else %}bg-white/5 text-gray-300 border-white/10 hover:border-indigo-500/60 hover:text-white{% endif %}">
+    <span class="opacity-50">#</span>{{ tag }}
+  </a>
+  {% endfor %}
+</div>
+{% endmacro tag_links %}
+
+{# Related Articles — renders a list of explicit see_also article slugs
+   as a 3-up grid of cards. Each ref is looked up via get_page/4; refs
+   that don't resolve to a page are silently skipped. #}
+{% macro related_articles(refs, section="blog", title="Continue reading") %}
+{% set resolved = [] %}
+{% for slug in refs %}
+  {% set_global candidate_path = section ~ "/" ~ slug ~ ".md" %}
+  {% set found = get_page(path=candidate_path) | default(value=false) %}
+  {% if found %}
+    {% set_global resolved = resolved | concat(with=found) %}
+  {% endif %}
+{% endfor %}
+{% if resolved %}
+<section class="mt-12 pt-8 border-t border-white/5" aria-labelledby="related-articles-heading">
+  <div class="flex items-baseline justify-between mb-6">
+    <h2 id="related-articles-heading" class="text-2xl font-bold text-white">{{ title }}</h2>
+    <a href="/{{ section }}/" class="text-sm text-green-400 hover:text-green-300">Browse all →</a>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for item in resolved %}
+    <a href="{{ item.permalink }}" class="group block p-6 bg-gray-900 rounded-xl border border-gray-800 hover:border-indigo-500/50 transition-all">
+      {% if item.extra.category %}
+      <span class="inline-block px-2 py-0.5 text-xs font-medium rounded-full mb-3
+        {% if item.extra.category == 'engineering' %}bg-purple-900/50 text-purple-400
+        {% elif item.extra.category == 'architecture' %}bg-emerald-900/50 text-emerald-400
+        {% elif item.extra.category == 'tutorial' %}bg-green-900/50 text-green-400
+        {% elif item.extra.category == 'security' %}bg-red-900/50 text-red-400
+        {% elif item.extra.category == 'intelligence' %}bg-amber-900/50 text-amber-400
+        {% else %}bg-gray-700 text-gray-300{% endif %}">{{ item.extra.category }}</span>
+      {% endif %}
+      <h3 class="text-lg font-semibold text-white group-hover:text-indigo-400 transition-colors mb-2 line-clamp-2">{{ item.title }}</h3>
+      <p class="text-sm text-gray-400 line-clamp-3">{{ item.description | default(value='') }}</p>
+      {% if item.extra.reading_time %}
+      <p class="mt-4 text-xs text-gray-500">{{ item.extra.reading_time }} read</p>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endmacro related_articles %}
+
+{# Read-on-this-page sidebar TOC driven by Zola's built-in page.toc.
+   Already used in blog/page.html but extracted here so other section
+   templates can reuse without copy-paste. #}
+{% macro article_toc(toc) %}
+{% if toc %}
+<aside class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden" aria-label="Table of contents">
+  <div class="p-4 border-b border-gray-700">
+    <div class="flex items-center gap-2">
+      <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
+      </svg>
+      <span class="font-semibold text-white text-sm">On this page</span>
+    </div>
+  </div>
+  <div class="p-4">
+    <nav class="space-y-1">
+      {% for h in toc %}
+      <a href="#{{ h.id }}" class="block py-1 text-xs text-gray-400 hover:text-green-400 transition-colors truncate">{{ h.title }}</a>
+      {% if h.children %}
+      {% for child in h.children %}
+      <a href="#{{ child.id }}" class="block py-1 pl-3 text-xs text-gray-500 hover:text-green-400 transition-colors truncate">{{ child.title }}</a>
+      {% endfor %}
+      {% endif %}
+      {% endfor %}
+    </nav>
+  </div>
+</aside>
+{% endif %}
+{% endmacro article_toc %}
+
+{# Social share buttons — pure anchors, no JS. The copy-link button uses
+   navigator.clipboard via a tiny inline script kept in prismatic-ui-components.js. #}
+{% macro article_share(url, title) %}
+<div class="flex flex-wrap items-center gap-2" aria-label="Share this article">
+  <span class="text-xs font-medium text-gray-500 uppercase tracking-wider mr-1">Share</span>
+  <a href="https://twitter.com/intent/tweet?url={{ url | urlencode }}&text={{ title | urlencode }}" target="_blank" rel="noopener noreferrer"
+     class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors">
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    X
+  </a>
+  <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ url | urlencode }}" target="_blank" rel="noopener noreferrer"
+     class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors">
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    LinkedIn
+  </a>
+  <a href="https://news.ycombinator.com/submitlink?u={{ url | urlencode }}&t={{ title | urlencode }}" target="_blank" rel="noopener noreferrer"
+     class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors">
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M0 24V0h24v24H0zM6.951 5.896l4.112 7.708v5.064h1.583v-4.972l4.148-7.8h-1.749l-2.457 4.875c-.372.745-.688 1.434-.688 1.434s-.297-.708-.651-1.434L8.831 5.896h-1.88z"/></svg>
+    HN
+  </a>
+  <button type="button" data-copy-url="{{ url }}"
+          class="copy-url-btn inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+    Copy link
+  </button>
+</div>
+{% endmacro article_share %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "macros/flowbite.html" as flow %}
+
+{% block title %}All Tags - Prismatic Platform{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <header class="mb-12 text-center">
+            <p class="text-sm font-semibold text-indigo-400 uppercase tracking-widest mb-3">Navigate by topic</p>
+            <h1 class="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">All tags</h1>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                Every tag used across the Prismatic Platform content. Click to see every article sharing that tag.
+            </p>
+        </header>
+
+        <div class="flex flex-wrap justify-center gap-3">
+            {% for term in terms | sort(attribute="name") %}
+            <a href="{{ term.permalink }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/10 bg-white/5 text-gray-300 hover:text-white hover:border-indigo-500/60 transition-colors">
+                <span class="opacity-50">#</span>
+                <span>{{ term.name }}</span>
+                <span class="text-xs text-gray-500 bg-white/5 rounded-full px-2 py-0.5">{{ term.pages | length }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="mt-16 pt-10 border-t border-white/5 text-center">
+            <a href="/blog/" class="text-sm text-green-400 hover:text-green-300">← Back to blog</a>
+        </div>
+    </div>
+</section>
+{% endblock content %}

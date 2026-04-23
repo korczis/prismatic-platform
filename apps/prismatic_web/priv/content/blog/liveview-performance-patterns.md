@@ -16,8 +16,11 @@ date_modified = "2026-03-07"
 quality_score = 84
 see_also = ["developers", "architecture", "capabilities"]
 image_alt = "LiveView Performance Patterns for Complex Dashboards - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["liveview", "phoenix", "performance", "dashboards", "elixir", "real-time"]
+categories = ["tutorial"]
++++
 Prismatic Platform serves 30+ LiveView pages including real-time dashboards, OSINT tool interfaces, and investigation case views. Keeping mount times under 150ms while loading complex data requires disciplined patterns. This post shares the patterns that work.
 
 ## Defensive Mount Pattern

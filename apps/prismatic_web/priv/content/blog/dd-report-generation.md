@@ -16,8 +16,11 @@ date_modified = "2026-03-14"
 quality_score = 86
 see_also = ["due-diligence", "report", "evidence", "provenance", "audit-trail"]
 image_alt = "DD Report Generation - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["dd-reports", "report-generation", "evidence-linking", "automation", "export"]
+categories = ["product"]
++++
 The output of a due diligence investigation is a report. No matter how sophisticated the data collection and analysis pipeline, the final deliverable must be a clear, well-structured document that communicates findings to decision-makers. Prismatic's report generation system transforms structured investigation data into professional DD reports with full evidence traceability.
 
 ## Report Architecture

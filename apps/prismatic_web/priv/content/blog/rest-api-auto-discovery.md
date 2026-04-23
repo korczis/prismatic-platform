@@ -16,8 +16,11 @@ date_modified = "2026-03-11"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "REST API Auto-Discovery: From Elixir Modules to Endpoints - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["api", "elixir", "auto-discovery", "metaprogramming", "openapi"]
+categories = ["architecture"]
++++
 One of the more unusual architectural decisions in the Prismatic Platform is that REST API endpoints are not hand-written. Instead, the system scans Elixir modules at compile time, extracts their `@spec` definitions and documentation, and generates a unified dispatch controller that routes HTTP requests to the appropriate function with automatic parameter coercion.
 
 This approach eliminates the traditional boilerplate of writing controller actions, request validation, and response serialization for every endpoint. When a developer adds a new public function with a `@spec` and `@doc`, it automatically becomes available as an API endpoint.

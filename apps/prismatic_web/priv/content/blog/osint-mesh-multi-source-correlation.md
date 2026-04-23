@@ -16,8 +16,11 @@ date_modified = "2026-03-15"
 quality_score = 84
 see_also = ["osint", "capabilities", "architecture"]
 image_alt = "The OSINT Mesh: Multi-Source Intelligence Correlation - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["osint", "mesh", "correlation", "graph-analysis", "intelligence", "multi-source"]
+categories = ["intelligence"]
++++
 A single OSINT source tells you a fact. Multiple sources tell you a story. The mesh pattern is Prismatic's approach to correlating intelligence across 157 adapters to discover connections that no single source reveals.
 
 ## The Mesh Pattern

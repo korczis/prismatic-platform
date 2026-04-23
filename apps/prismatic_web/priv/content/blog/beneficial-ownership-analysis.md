@@ -16,8 +16,11 @@ date_modified = "2026-03-06"
 quality_score = 86
 see_also = ["due-diligence", "entity-resolution", "knowledge-graph", "kyc", "compliance"]
 image_alt = "Beneficial Ownership Analysis - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["ubo", "beneficial-ownership", "investigation", "compliance", "czech-registry"]
+categories = ["intelligence"]
++++
 Identifying the true controllers behind a corporate entity is one of the most critical and challenging aspects of due diligence. Legal ownership and beneficial ownership frequently diverge, sometimes innocently through holding structures, sometimes deliberately through nominee arrangements and offshore layering. This post examines how Prismatic automates UBO (Ultimate Beneficial Owner) analysis using graph traversal, heuristic detection, and multi-registry correlation.
 
 ## The UBO Problem

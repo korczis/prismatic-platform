@@ -16,8 +16,11 @@ date_modified = "2026-03-01"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Sanctions Screening Automation - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["sanctions", "compliance", "fuzzy-matching", "pep", "elixir"]
+categories = ["product"]
++++
 ## The Compliance Challenge
 
 Sanctions screening is a legal obligation for financial institutions, M&A practitioners, and any organization dealing with cross-border transactions. The task sounds simple: check whether a person or entity appears on government sanctions lists. In practice, it is enormously complex. Names have transliterations (Муаммар Каддафи has over 30 documented English spellings), entities operate through shell companies, and the cost of both false negatives (missing a sanctioned party) and false positives (blocking legitimate business) is steep.

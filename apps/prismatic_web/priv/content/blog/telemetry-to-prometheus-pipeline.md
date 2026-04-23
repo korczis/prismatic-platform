@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["telemetry", "metrics", "observability", "monitoring", "performance"]
 image_alt = "Telemetry to Prometheus Pipeline"
-+++
 
+[taxonomies]
+tags = ["telemetry", "prometheus", "metrics", "observability", "grafana"]
+categories = ["engineering"]
++++
 Most Elixir codebases reinvent this pipeline three or four times before converging on the right shape. Write it once correctly and you stop touching it for years. The pipeline is: [telemetry](/glossary/telemetry) events → `Telemetry.Metrics` definitions → Prometheus exporter → Grafana dashboards. Four stages. Each stage depends on exactly one thing from the previous stage. No coupling elsewhere.
 
 ## Stage 1: The event contract

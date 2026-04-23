@@ -17,8 +17,11 @@ date_modified = "2026-04-09"
 quality_score = 36
 see_also = ["entity-resolution", "entity-graph", "due-diligence", "kyc", "knowledge-graph"]
 image_alt = "Entity Resolution in Due Diligence"
-+++
 
+[taxonomies]
+tags = ["entity-resolution", "due-diligence", "dd", "kyc", "graph"]
+categories = ["intelligence"]
++++
 Every [due diligence](/glossary/due-diligence) team eventually hits the same wall: the data is there, but it refuses to *line up*. One source calls the company "Navigara s.r.o." Another calls it "NAVIGARA SRO - v likvidaci". A third has the right ICO but the wrong address. Collapsing those three rows into one entity — and knowing when *not* to collapse — is [entity resolution](/glossary/entity-resolution), and it is where most DD stacks quietly lose.
 
 ## The three failure modes

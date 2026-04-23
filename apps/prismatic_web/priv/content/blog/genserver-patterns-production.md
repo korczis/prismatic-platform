@@ -16,8 +16,11 @@ date_modified = "2026-03-10"
 quality_score = 93
 see_also = ["architecture", "developers", "telemetry-driven-development"]
 image_alt = "GenServer Patterns for Production - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "genserver", "otp", "production", "concurrency"]
+categories = ["engineering"]
++++
 GenServer is the workhorse of OTP applications. Every stateful process, every background worker, every cache in an Elixir system is likely a GenServer under the hood. But the gap between a tutorial GenServer and a production-grade one is significant. This post covers the patterns we have refined across the Prismatic Platform's 94 umbrella applications.
 
 ## The Init Trap

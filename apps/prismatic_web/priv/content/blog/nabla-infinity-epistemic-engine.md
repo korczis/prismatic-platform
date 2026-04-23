@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 35
 see_also = ["nabla-infinity", "epistemic-reasoning", "epistemic-validation", "evidence", "confidence"]
 image_alt = "Nabla Infinity Epistemic Engine"
-+++
 
+[taxonomies]
+tags = ["nabla-infinity", "epistemic", "uncertainty", "reasoning", "architecture"]
+categories = ["architecture"]
++++
 Most intelligence platforms are maximum-likelihood machines. They tell you *what* they think. [Nabla Infinity](/glossary/nabla-infinity) (∇∞) is different: it also tells you *how* it knows, what would change its mind, and which parts of its answer are load-bearing. That is [epistemic reasoning](/glossary/epistemic-reasoning), and it is the difference between an analyst tool and an opinion generator.
 
 ## Axioms, not heuristics

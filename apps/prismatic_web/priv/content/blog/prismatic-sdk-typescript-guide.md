@@ -16,8 +16,11 @@ date_modified = "2026-03-09"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Getting Started with the Prismatic TypeScript SDK - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["typescript", "sdk", "api", "osint", "due-diligence"]
+categories = ["tutorial"]
++++
 The Prismatic TypeScript SDK provides a fully typed interface to the platform's REST API, covering OSINT intelligence gathering, due diligence case management, and real-time event subscriptions. This guide walks through installation, authentication, and practical usage patterns.
 
 ## Installation and Setup

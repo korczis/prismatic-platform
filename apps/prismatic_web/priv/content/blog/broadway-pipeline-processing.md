@@ -16,8 +16,11 @@ date_modified = "2026-03-16"
 quality_score = 90
 see_also = ["broadway", "genstage", "backpressure", "pipeline", "rate-limiting"]
 image_alt = "Broadway Pipeline Processing - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["broadway", "elixir", "data-processing", "pipeline", "backpressure"]
+categories = ["engineering"]
++++
 When you need to process thousands of items with controlled concurrency, automatic batching, graceful error handling, and backpressure, Broadway is the answer. It builds on GenStage to provide a production-ready pipeline framework that handles the hard parts of concurrent data processing.
 
 This post covers how the Prismatic Platform uses Broadway for DD pipeline processing, OSINT result ingestion, and entity analysis workflows.

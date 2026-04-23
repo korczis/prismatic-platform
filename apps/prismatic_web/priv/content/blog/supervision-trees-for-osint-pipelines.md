@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["otp", "supervision-tree", "dynamic-supervisor", "genserver", "fault-tolerance"]
 image_alt = "Supervision Trees for OSINT Pipelines"
-+++
 
+[taxonomies]
+tags = ["otp", "supervision", "osint", "fault-tolerance", "elixir"]
+categories = ["engineering"]
++++
 When a Czech ARES lookup times out, or a Shodan rate-limit returns 429, or a scraped forum changes its HTML — you do not want the whole case to die. You want *that* adapter to die, the supervisor to log it, and every other adapter to keep working. This is [OTP](/glossary/otp) [supervision](/glossary/supervision-tree) used as intended.
 
 ## The wrong shape

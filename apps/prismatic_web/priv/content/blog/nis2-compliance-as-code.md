@@ -17,8 +17,11 @@ date_modified = "2026-04-09"
 quality_score = 35
 see_also = ["nis2", "compliance", "easm", "risk-assessment", "evidence"]
 image_alt = "NIS2 Compliance as Code"
-+++
 
+[taxonomies]
+tags = ["nis2", "compliance", "zkb", "czech", "pipeline"]
+categories = ["security"]
++++
 Most [NIS2](/glossary/nis2) programs start as a spreadsheet and end as a spreadsheet. That is a choice — not a fate. The directive and its Czech implementation (ZKB, Zákon o kybernetické bezpečnosti) describe obligations that map cleanly onto data structures and pipelines. Treat them that way and [compliance](/glossary/compliance) stops being a quarterly fire drill.
 
 ## The three things that stay true

@@ -16,8 +16,11 @@ date_modified = "2026-03-06"
 quality_score = 91
 see_also = ["architecture", "developers", "error-handling-strategies"]
 image_alt = "Building Type-Safe APIs in Elixir - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "types", "dialyzer", "api-design", "specs"]
+categories = ["engineering"]
++++
 Elixir is dynamically typed, but that does not mean you should abandon type safety. The `@type`, `@spec`, and `@typedoc` attributes combined with Dialyzer's static analysis provide a powerful system for catching type errors at compile time, documenting interfaces precisely, and enabling IDE tooling.
 
 This post covers the type architecture used in the Prismatic Platform for API responses, domain models, and cross-module contracts.

@@ -16,8 +16,11 @@ date_modified = "2026-03-23"
 quality_score = 87
 see_also = ["decision-core", "intelligence", "evidence", "confidence", "nabla-infinity"]
 image_alt = "The Decision Engine: From Data to Actionable Intelligence - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["decision-engine", "intelligence", "scoring", "hypothesis", "pipeline", "nabla"]
+categories = ["engineering"]
++++
 Data is not intelligence. Intelligence is data that has been analyzed, scored, and contextualized to support a specific decision. Prismatic's Decision Engine is the system that performs this transformation through a 6-stage pipeline.
 
 ## The Pipeline

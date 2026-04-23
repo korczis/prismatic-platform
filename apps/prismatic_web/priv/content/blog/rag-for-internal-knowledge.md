@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["rag", "llm", "embedding", "vector-database", "meilisearch"]
 image_alt = "RAG for Internal Knowledge"
-+++
 
+[taxonomies]
+tags = ["rag", "llm", "embeddings", "vector-database", "knowledge"]
+categories = ["engineering"]
++++
 [RAG](/glossary/rag) is not a model. It is a pipeline that grounds an [LLM](/glossary/llm) in documents it was never trained on. For a Prismatic team member asking "how does the decision envelope seal work?", the answer should come from the actual code and docs — not from what the model guessed. Get the pipeline right and the model stops hallucinating about your own codebase. Get it wrong and RAG is worse than no retrieval at all, because confident wrong answers are worse than "I don't know."
 
 ## The three primitives

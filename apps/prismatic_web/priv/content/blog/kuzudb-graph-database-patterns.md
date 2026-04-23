@@ -16,8 +16,11 @@ date_modified = "2026-03-15"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Graph Database Patterns with KuzuDB for Entity Analysis - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["kuzudb", "graph-database", "cypher", "entity-resolution", "visualization"]
+categories = ["engineering"]
++++
 Intelligence analysis is fundamentally about relationships. Who owns what, who knows whom, which entities share addresses, directors, or financial flows. Relational databases handle entity storage well, but traversing multi-hop relationships efficiently requires a graph database. The Prismatic Platform uses KuzuDB, an embedded graph database with a Cypher-compatible query language, for entity relationship analysis.
 
 ## Why KuzuDB

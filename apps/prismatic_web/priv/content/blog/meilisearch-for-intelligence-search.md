@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["meilisearch", "full-text-search", "typo-tolerance", "osint", "due-diligence"]
 image_alt = "Meilisearch for Intelligence Search"
-+++
 
+[taxonomies]
+tags = ["meilisearch", "search", "typo-tolerance", "osint", "dd"]
+categories = ["intelligence"]
++++
 A product search for "iphon" should return "iPhone" because the user is trying to buy a phone. An intelligence search for "navigara" must return "Navigára spol. s r.o." *and* tell you how confident it is in the match, because the user is deciding whether to flag a subsidiary. Same primitive, completely different requirements. [Meilisearch](/glossary/meilisearch) handles both — if you configure it deliberately.
 
 ## Why not Postgres FTS

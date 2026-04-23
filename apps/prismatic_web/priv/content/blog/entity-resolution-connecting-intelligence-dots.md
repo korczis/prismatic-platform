@@ -16,8 +16,11 @@ date_modified = "2026-03-11"
 quality_score = 83
 see_also = ["osint", "capabilities", "architecture"]
 image_alt = "Entity Resolution: Connecting the Intelligence Dots - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["entity-resolution", "osint", "graph-database", "nabla", "intelligence", "data-fusion"]
+categories = ["intelligence"]
++++
 When you query a company name across 157 OSINT sources, you get back hundreds of records. Some are duplicates. Some refer to different entities with the same name. Some contain partial information that only makes sense when combined. Entity resolution is the process of determining which records refer to the same real-world entity and merging them into a coherent profile.
 
 ## The Entity Resolution Pipeline

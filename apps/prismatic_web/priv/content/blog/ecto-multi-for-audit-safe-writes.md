@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["ecto", "acid-transactions", "postgresql", "audit-trail", "invariant"]
 image_alt = "Ecto.Multi for Audit-Safe Writes"
-+++
 
+[taxonomies]
+tags = ["ecto", "ecto-multi", "transactions", "audit", "postgres"]
+categories = ["engineering"]
++++
 A DD case moves from "draft" to "in review". That one user click writes to the case table, inserts a state-transition row, appends to an audit log, updates a counter, and sends a PubSub broadcast. Five writes. Zero room for a partial failure. This is exactly the problem [Ecto](/glossary/ecto) `Multi` was built to solve — and the problem most codebases solve badly.
 
 ## The bad shape

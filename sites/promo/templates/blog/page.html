@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
 {% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/flowbite.html" as flow %}
 
 {% block title %}{{ page.title }} - Prismatic Blog{% endblock %}
 
@@ -69,15 +70,38 @@
 {% endblock head_scripts %}
 
 {% block content %}
-<article class="py-12 lg:py-16">
+<article class="py-12 lg:py-16" data-reading-progress>
     <div class="max-w-screen-xl px-4 mx-auto">
+        {% if page.extra.image %}
+        <!-- Hero cover image -->
+        <div class="relative rounded-2xl overflow-hidden mb-10 border border-white/5 aspect-[21/9] bg-gray-900">
+            <img src="{{ page.extra.image }}" alt="{{ page.extra.image_alt | default(value=page.title) }}"
+                 class="absolute inset-0 w-full h-full object-cover" loading="eager">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 p-6 md:p-10">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    {% if page.extra.category %}
+                    <span class="px-3 py-1 text-xs font-medium rounded-full bg-white/10 text-white backdrop-blur-sm">{{ page.extra.category }}</span>
+                    {% endif %}
+                    {% if page.extra.featured %}
+                    <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-yellow-400 text-yellow-950">Featured</span>
+                    {% endif %}
+                </div>
+                <h1 class="text-3xl md:text-5xl font-black text-white leading-tight">{{ page.title }}</h1>
+                {% if page.description %}
+                <p class="mt-3 text-base md:text-lg text-gray-200 max-w-3xl">{{ page.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
         <div class="grid gap-8 lg:grid-cols-4">
             <!-- Main Content (3/4) -->
             <div class="lg:col-span-3">
                 {{ breadcrumbs::page(section_title="Blog", section_url="/blog/", page_title=page.title) }}
 
                 <!-- Article Header -->
-                <header class="mb-10">
+                <header class="mb-10 {% if page.extra.image %}hidden{% endif %}">
                     <div class="flex items-center gap-3 mb-4">
                         {% if page.extra.category %}
                         <span class="px-3 py-1 text-xs font-medium rounded-full
@@ -134,16 +158,17 @@
                     {{ page.content | safe }}
                 </div>
 
-                <!-- Tags -->
-                {% if page.extra.tags %}
-                <div class="mt-12 pt-8 border-t border-white/5">
-                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Tags</h3>
-                    <div class="flex flex-wrap gap-2">
-                        {% for tag in page.extra.tags %}
-                        <span class="px-3 py-1.5 text-xs text-gray-400 bg-white/5 rounded-lg border border-white/5">{{ tag }}</span>
-                        {% endfor %}
-                    </div>
+                <!-- Share + tags row -->
+                <div class="mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                    {{ flow::article_share(url=page.permalink, title=page.title) }}
+                    {% if page.extra.tags %}
+                    {{ flow::tag_links(tags=page.extra.tags) }}
+                    {% endif %}
                 </div>
+
+                <!-- Related articles (author-curated see_also) -->
+                {% if page.extra.see_also %}
+                {{ flow::related_articles(refs=page.extra.see_also, section="blog", title="Continue reading") }}
                 {% endif %}
 
                 <!-- Navigation -->
@@ -232,24 +257,29 @@
                     {% endif %}
                 </div>
 
-                <!-- Quick Navigation -->
+                <!-- Tag Explorer — clickable tag pills routing to /tags/<tag> -->
+                {% if page.extra.tags %}
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
                     <div class="p-4 border-b border-gray-700">
-                        <span class="font-semibold text-white text-sm">Related</span>
+                        <span class="font-semibold text-white text-sm">Explore tags</span>
+                    </div>
+                    <div class="p-4">
+                        {{ flow::tag_links(tags=page.extra.tags) }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Section links -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="p-4 border-b border-gray-700">
+                        <span class="font-semibold text-white text-sm">Explore more</span>
                     </div>
                     <div class="p-4 space-y-1">
-                        <a href="/developers/sdk/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">SDK</span>
-                        </a>
-                        <a href="/lab/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">Labs</span>
-                        </a>
-                        <a href="/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">Academy</span>
-                        </a>
-                        <a href="/developers/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">Developers</span>
-                        </a>
+                        <a href="/blog/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">All blog posts</a>
+                        <a href="/lab/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Labs</a>
+                        <a href="/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Academy</a>
+                        <a href="/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Glossary</a>
+                        <a href="/developers/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Developer portal</a>
                     </div>
                 </div>
 

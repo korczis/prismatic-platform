@@ -16,8 +16,11 @@ date_modified = "2026-03-30"
 quality_score = 86
 see_also = ["architecture", "developers", "capabilities"]
 image_alt = "From Monolith to 94 Apps: Our Migration Journey - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["migration", "monolith", "umbrella", "architecture", "elixir", "decomposition"]
+categories = ["deep-dive"]
++++
 Prismatic Platform started as a single Elixir application. Today it is 94 OTP applications in an umbrella project. This post is the honest story of that journey: what worked, what did not, and what we would do differently.
 
 ## Phase 1: The Monolith (Month 1-3)

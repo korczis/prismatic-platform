@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["release", "otp-release", "deployment", "mix", "docker"]
 image_alt = "Mix Releases for Zero-Surprise Deploys"
-+++
 
+[taxonomies]
+tags = ["mix", "release", "deployment", "elixir", "production"]
+categories = ["engineering"]
++++
 A Mix [release](/glossary/release) is an artifact: a tarball containing the BEAM runtime, every compiled BEAM file, every dep, and a boot script. The machine running production does not need Elixir installed. It does not need mix. It does not need `deps.get`. It unpacks the tarball and runs the binary. That single property — the production server is not a build server — is where most "mysterious production bug" stories dissolve.
 
 ## The baseline pipeline

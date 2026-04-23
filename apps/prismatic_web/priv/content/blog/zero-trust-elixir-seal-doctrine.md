@@ -16,8 +16,11 @@ date_modified = "2026-03-05"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Zero Trust Elixir SEAL Doctrine - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["security", "seal", "elixir", "ecto", "owasp"]
+categories = ["security"]
++++
 ## Why SEAL Exists
 
 Every security breach starts with a violated assumption. SQL injection assumes queries are safely constructed. Hardcoded secrets assume the repository is private. Code evaluation assumes input is trusted. The SEAL (Security Enforcement Absolute Lock) doctrine eliminates these assumptions at the code level, making entire categories of vulnerabilities structurally impossible.

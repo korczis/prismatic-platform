@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["ets", "registry", "self-registration", "metaprogramming", "agent-registry"]
 image_alt = "ETS-Backed Self-Registering Registries"
-+++
 
+[taxonomies]
+tags = ["ets", "registry", "metaprogramming", "performance", "self-registration"]
+categories = ["engineering"]
++++
 When Prismatic needs to answer "what agents exist?" it does not scan a directory, parse YAML, or query Postgres. It hits [ETS](/glossary/ets) and gets an answer in under a microsecond. The same pattern backs the 128 OSINT adapters, the 228 AIAD commands, and the glossary lookups. This is the [self-registration](/glossary/self-registration) pattern — and it is simpler than it looks.
 
 ## The goal

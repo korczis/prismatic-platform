@@ -16,8 +16,11 @@ date_modified = "2026-03-08"
 quality_score = 85
 see_also = ["rate-limiting", "token-bucket", "api", "throttling", "security"]
 image_alt = "API Security and Rate Limiting - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["api-security", "rate-limiting", "phoenix", "plug", "ddos"]
+categories = ["security"]
++++
 ## Why Rate Limiting Is Non-Negotiable
 
 Every public API endpoint is a potential attack vector. Without rate limiting, a single client can exhaust server resources, scrape entire databases, brute-force authentication, or amplify denial-of-service attacks. Rate limiting is not just about preventing abuse — it is about maintaining fair access, protecting downstream services, and ensuring system stability under adversarial conditions.

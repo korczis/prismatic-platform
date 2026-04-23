@@ -16,8 +16,11 @@ date_modified = "2026-03-13"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "PostgreSQL and TimescaleDB Patterns for Intelligence Platforms - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["postgresql", "timescaledb", "ecto", "database", "performance"]
+categories = ["architecture"]
++++
 Intelligence platforms generate massive volumes of time-series data: OSINT scan results, entity risk scores over time, investigation timelines, and system telemetry. PostgreSQL with TimescaleDB provides both relational integrity for domain data and efficient time-series storage for analytical workloads. This post covers the database patterns used across the Prismatic Platform.
 
 ## Schema Architecture

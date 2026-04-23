@@ -17,8 +17,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["osint", "confidence-score", "entity-resolution", "telemetry", "liveview"]
 image_alt = "OSINT Signal Synthesis: Applying the GRACE Framework"
-+++
 
+[taxonomies]
+tags = ["osint", "grace", "signal-synthesis", "academy", "intelligence"]
+categories = ["intelligence"]
++++
 Raw OSINT output is noise until it is fused. A Czech ARES hit, a Shodan banner, and a certificate-transparency log line each carry a fragment of truth — and a unique failure mode. The GRACE framework (Gather, Rank, Attribute, Correlate, Evidence) is how Prismatic turns that fragmentation into decision-grade intelligence.
 
 ## Why fusion, not aggregation

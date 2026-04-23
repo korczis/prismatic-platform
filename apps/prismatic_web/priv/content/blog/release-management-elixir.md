@@ -16,8 +16,11 @@ date_modified = "2026-03-26"
 quality_score = 89
 see_also = ["architecture", "developers", "configuration-management-umbrella"]
 image_alt = "Release Management in Elixir - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "releases", "deployment", "docker", "fly.io"]
+categories = ["tutorial"]
++++
 An Elixir release is a self-contained package of your application, the Erlang runtime, and all dependencies. It runs without Elixir or Mix installed on the target system. This post covers the full release pipeline from configuration through Docker builds to Fly.io deployment.
 
 ## Release Configuration

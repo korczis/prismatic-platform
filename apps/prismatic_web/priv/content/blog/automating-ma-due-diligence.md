@@ -16,8 +16,11 @@ date_modified = "2026-03-21"
 quality_score = 88
 see_also = ["due-diligence", "osint", "entity-resolution", "knowledge-graph", "kyc"]
 image_alt = "Automating M&A Due Diligence with Intelligence Technology - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["due-diligence", "ma", "automation", "intelligence", "czech", "compliance"]
+categories = ["deep-dive"]
++++
 Due diligence in M&A transactions is traditionally a manual, expensive, and time-consuming process. Analysts review thousands of documents, verify entity details across multiple registries, and piece together ownership structures by hand. Prismatic's DD module automates the intelligence-gathering phase, reducing weeks of manual work to hours of automated analysis.
 
 ## The Due Diligence Challenge

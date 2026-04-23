@@ -16,8 +16,11 @@ date_modified = "2026-03-04"
 quality_score = 87
 see_also = ["architecture", "developers"]
 image_alt = "Risk Scoring Methodology - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["risk-scoring", "due-diligence", "methodology", "compliance", "analytics"]
+categories = ["product"]
++++
 Every due diligence investigation ultimately reduces to a question: how risky is this entity? Answering that question requires synthesizing signals from disparate domains into a coherent, calibrated risk score. This post details Prismatic's multi-dimensional risk scoring methodology, covering the factor taxonomy, weighting system, calibration process, and the Elixir implementation that powers it.
 
 ## The Five Dimensions of Risk

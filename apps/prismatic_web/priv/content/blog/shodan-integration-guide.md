@@ -16,8 +16,11 @@ date_modified = "2026-02-25"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Shodan Integration Guide - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["shodan", "osint", "elixir", "integration", "security"]
+categories = ["tutorial"]
++++
 ## Why Shodan Matters for Intelligence Platforms
 
 Shodan indexes every internet-connected device it can reach. Unlike traditional search engines that crawl web pages, Shodan scans ports, grabs banners, and fingerprints services. For an OSINT platform, this data is invaluable: it reveals the external attack surface of any organization, exposes misconfigured services, and correlates discovered software versions against known CVEs.

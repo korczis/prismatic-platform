@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 35
 see_also = ["cqrs", "event-sourcing", "ecto", "pubsub", "due-diligence"]
 image_alt = "CQRS for DD Case State"
-+++
 
+[taxonomies]
+tags = ["cqrs", "event-sourcing", "dd", "architecture", "read-model"]
+categories = ["architecture"]
++++
 A due diligence case has one canonical write path and twenty read shapes. The case dashboard wants a timeline. The graph view wants nodes and edges. The compliance export wants a flat row per entity. The analyst wants a redacted copy for a junior reviewer. Answering all of those from one `cases` table is the kind of decision that looks sensible until you hit 500k cases and the dashboard takes six seconds. [CQRS](/glossary/cqrs) separates the write model from the read models and the whole problem dissolves.
 
 ## Write side: the command

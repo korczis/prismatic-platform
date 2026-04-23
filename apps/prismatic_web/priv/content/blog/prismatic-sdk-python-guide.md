@@ -16,8 +16,11 @@ date_modified = "2026-03-10"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Getting Started with the Prismatic Python SDK - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["python", "sdk", "api", "pandas", "jupyter"]
+categories = ["tutorial"]
++++
 The Prismatic Python SDK offers an async-first interface to the platform API, with native pandas DataFrame integration for analytical workflows. Whether you are screening entities in a Jupyter notebook or building automated pipelines, the SDK handles authentication, pagination, and type validation.
 
 ## Installation

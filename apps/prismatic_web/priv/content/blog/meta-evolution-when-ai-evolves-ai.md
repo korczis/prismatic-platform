@@ -16,8 +16,11 @@ date_modified = "2026-04-01"
 quality_score = 85
 see_also = ["architecture", "capabilities", "developers"]
 image_alt = "Meta-Evolution: When AI Evolves AI - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["meta-evolution", "ai", "genetic-algorithm", "self-improvement", "philosophy", "seadf"]
+categories = ["engineering"]
++++
 Prismatic's auto-evolution system improves the platform's code. But what improves the evolution system itself? This is meta-evolution -- the process by which the improvement process improves. It sounds recursive because it is.
 
 ## The Meta-Evolution Problem

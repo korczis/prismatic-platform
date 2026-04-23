@@ -16,8 +16,11 @@ keywords = ["decision engine", "closed loop", "calibration", "hypothesis generat
 image = "/images/blog/decision-core.png"
 image_alt = "Decision Core Architecture - Prismatic Platform"
 see_also = ["decision-core", "evidence", "provenance", "confidence", "pipeline"]
-+++
 
+[taxonomies]
+tags = ["decision-core", "architecture", "calibration", "determinism", "elixir"]
+categories = ["engineering"]
++++
 ## The Problem With AI Decision-Making
 
 Most "AI-powered decision systems" are black boxes. You feed in data, a model produces a number, and you're expected to trust it. When the decision turns out wrong, you can't trace why. When it's right, you can't reproduce it.

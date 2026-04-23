@@ -16,8 +16,11 @@ date_modified = "2026-03-25"
 quality_score = 83
 see_also = ["capabilities", "architecture", "developers"]
 image_alt = "Seller-Side Dataroom: Streamlining M&A Documentation - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["dataroom", "ma", "documentation", "compliance", "workflow", "due-diligence"]
+categories = ["product"]
++++
 In sell-side M&A transactions, the quality of your dataroom determines the speed and success of the deal. A well-organized dataroom signals professionalism, reduces buyer due diligence cycles, and prevents last-minute surprises. Prismatic's dataroom module provides the tooling to manage this process.
 
 ## The 36-Item Checklist

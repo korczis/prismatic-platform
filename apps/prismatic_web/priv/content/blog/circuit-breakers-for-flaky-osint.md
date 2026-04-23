@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["fault-tolerance", "retry", "rate-limiting", "telemetry", "observability"]
 image_alt = "Circuit Breakers for Flaky OSINT Sources"
-+++
 
+[taxonomies]
+tags = ["circuit-breaker", "resilience", "osint", "retry", "fault-tolerance"]
+categories = ["engineering"]
++++
 A polite scraper hits a flaky source and waits 30 seconds for a TCP timeout. It does this 100 times an hour. That is *50 minutes of wall-clock time per hour spent waiting on one dead source*. Meanwhile every other adapter is healthy and the dashboard looks fine. The fix is a circuit breaker, and in Elixir it is about 80 lines of [GenServer](/glossary/genserver) wrapped around a few counters.
 
 ## The three states

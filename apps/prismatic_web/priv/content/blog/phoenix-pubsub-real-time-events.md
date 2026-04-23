@@ -16,8 +16,11 @@ date_modified = "2026-03-02"
 quality_score = 92
 see_also = ["architecture", "developers", "genserver-patterns"]
 image_alt = "Phoenix PubSub at Scale - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["phoenix", "pubsub", "real-time", "elixir", "distributed-systems"]
+categories = ["engineering"]
++++
 Phoenix PubSub is deceptively simple on the surface: subscribe to a topic, broadcast a message, receive it in your process. But building a platform with hundreds of concurrent subscribers, dozens of topic hierarchies, and strict latency requirements demands a disciplined approach to topic design, fan-out control, and message structure.
 
 This post documents the patterns we use in the Prismatic Platform to handle real-time events across 94 umbrella applications, thousands of LiveView processes, and multiple distributed nodes.

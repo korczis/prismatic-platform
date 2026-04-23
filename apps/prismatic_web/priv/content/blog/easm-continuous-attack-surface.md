@@ -17,8 +17,11 @@ date_modified = "2026-04-09"
 quality_score = 35
 see_also = ["easm", "attack-surface", "nis2", "threat-intelligence", "risk-score"]
 image_alt = "EASM Closed Loop: Discover, Rate, Remediate"
-+++
 
+[taxonomies]
+tags = ["easm", "perimeter", "security", "nis2", "closed-loop"]
+categories = ["security"]
++++
 A vulnerability scan is not security. A report is not security. Security is the closed loop between *discovering* what you own, *rating* what matters, *remediating* what's broken, and *proving* it stayed fixed. [EASM](/glossary/easm) fails whenever any of those four edges break.
 
 ## The four edges

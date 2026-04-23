@@ -16,8 +16,11 @@ date_modified = "2026-03-13"
 quality_score = 86
 see_also = ["osint", "due-diligence", "entity-resolution", "kyc", "nis2"]
 image_alt = "Czech Business Registry Deep Dive: ARES, Justice.cz, and Beyond - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["czech", "ares", "osint", "registries", "business-intelligence", "api"]
+categories = ["tutorial"]
++++
 The Czech Republic maintains several public business registries that provide rich data about companies, their ownership, financial health, and legal status. For OSINT practitioners, due diligence analysts, and compliance teams, these registries are essential data sources. This guide covers how to query them programmatically and how Prismatic unifies them into a single intelligence feed.
 
 ## The Czech Registry Landscape

@@ -16,8 +16,11 @@ date_modified = "2026-03-03"
 quality_score = 85
 see_also = ["architecture", "developers", "capabilities"]
 image_alt = "Umbrella Architecture at Scale: Managing 94 OTP Applications - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "otp", "umbrella", "architecture", "scaling", "erlang"]
+categories = ["engineering"]
++++
 Prismatic Platform is a single Elixir umbrella project containing 94 OTP applications. This is not a typical setup. Most Elixir teams work with 3-10 apps. This post shares what we have learned managing an umbrella at this scale.
 
 ## Why Umbrella

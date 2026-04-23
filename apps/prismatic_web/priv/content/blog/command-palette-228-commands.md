@@ -16,8 +16,11 @@ date_modified = "2026-03-08"
 quality_score = 82
 see_also = ["command", "slash-command", "aiad", "ui-components", "liveview"]
 image_alt = "The Command Palette: 228 Commands at Your Fingertips - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["command-palette", "developer-experience", "navigation", "productivity", "ui", "commands"]
+categories = ["product"]
++++
 Power users navigate with keyboards, not mice. Prismatic's command palette puts 228 platform commands behind a single shortcut: Cmd+K (or Ctrl+K on Linux/Windows). This post explains how we built it and why it matters for intelligence workflows.
 
 ## The Problem

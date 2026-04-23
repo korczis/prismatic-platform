@@ -16,8 +16,11 @@ date_modified = "2026-03-22"
 quality_score = 90
 see_also = ["concurrency", "broadway", "genstage", "backpressure", "task-module"]
 image_alt = "Concurrent Data Processing in Elixir - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "concurrency", "task", "flow", "async"]
+categories = ["engineering"]
++++
 Elixir makes concurrent programming accessible through lightweight processes. But choosing the right concurrency primitive for each situation is critical. This post covers the three main tools -- `Task`, `Flow`, and `Task.async_stream` -- and when to use each.
 
 ## Task: Fire-and-Forget and Await

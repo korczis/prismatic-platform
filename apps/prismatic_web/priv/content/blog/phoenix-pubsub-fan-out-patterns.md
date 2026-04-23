@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["pubsub", "phoenix", "liveview", "observability", "performance"]
 image_alt = "Phoenix PubSub Fan-Out Patterns"
-+++
 
+[taxonomies]
+tags = ["pubsub", "phoenix", "liveview", "scale", "patterns"]
+categories = ["engineering"]
++++
 `Phoenix.PubSub.broadcast(Prismatic.PubSub, "updates", msg)` is a one-liner. It is also how a careless change wakes every connected [LiveView](/glossary/liveview) on the platform. PubSub is trivially cheap per-subscriber, which means it is catastrophically expensive at the wrong fan-out. Three rules keep `/hub` responsive.
 
 ## Rule 1: Topics are scoped, not global

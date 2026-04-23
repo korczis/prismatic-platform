@@ -16,8 +16,11 @@ date_modified = "2026-03-12"
 quality_score = 85
 see_also = ["due-diligence", "kyc", "compliance", "nis2", "entity-resolution"]
 image_alt = "Cross-Border DD Challenges - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["cross-border", "due-diligence", "eu-regulation", "multi-jurisdiction", "compliance"]
+categories = ["deep-dive"]
++++
 When an acquisition target has subsidiaries in Slovakia, a holding company in the Netherlands, and suppliers in Germany, due diligence must span multiple legal systems simultaneously. Despite EU harmonization efforts, significant differences in data availability, registry structure, and legal frameworks make cross-border DD substantially more complex than domestic investigations. This post examines the key challenges and how Prismatic addresses them.
 
 ## The Harmonization Gap

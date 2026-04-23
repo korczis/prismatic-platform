@@ -16,8 +16,11 @@ date_modified = "2026-03-22"
 quality_score = 86
 see_also = ["architecture", "security"]
 image_alt = "Hawkeye Visitor Intelligence - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["hawkeye", "analytics", "privacy", "geolocation", "fingerprinting"]
+categories = ["product"]
++++
 Web analytics tools tell you what happened. Visitor intelligence tells you what it means. Hawkeye is Prismatic's visitor intelligence subsystem, designed to transform raw HTTP request data into actionable insights about who visits your application, where they come from, and whether their behavior is normal.
 
 ## Why Build Our Own

@@ -16,8 +16,11 @@ date_modified = "2026-03-20"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "PlatformTruth: Dynamic Statistics as the Single Source of Truth - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["platform-truth", "metrics", "ets", "validation", "health-score"]
+categories = ["engineering"]
++++
 Every platform eventually suffers from stale statistics. Documentation claims "94 apps" while reality has grown to 110. README says "200 agents" but the directory contains 552. The Prismatic Platform solved this permanently with PlatformTruth: a dynamic statistics engine that scans the filesystem in real time, caches results in ETS, and validates every claim in documentation against actual counts.
 
 ## The Problem with Hardcoded Metrics

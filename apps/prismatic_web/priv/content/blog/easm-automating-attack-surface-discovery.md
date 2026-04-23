@@ -16,8 +16,11 @@ date_modified = "2026-03-17"
 quality_score = 84
 see_also = ["capabilities", "architecture", "osint"]
 image_alt = "EASM: Automating External Attack Surface Discovery - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["easm", "perimeter", "security", "attack-surface", "monitoring", "discovery"]
+categories = ["product"]
++++
 Your attack surface is everything an adversary can see from the internet. Most organizations do not know the full extent of theirs. Shadow IT, forgotten subdomains, test environments left running, third-party services with your data -- the external attack surface grows faster than security teams can track.
 
 Prismatic Perimeter is our External Attack Surface Management (EASM) system. It discovers, catalogs, and continuously monitors internet-facing assets. This post explains the discovery process.

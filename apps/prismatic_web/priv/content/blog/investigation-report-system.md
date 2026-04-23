@@ -16,8 +16,11 @@ date_modified = "2026-03-26"
 quality_score = 86
 see_also = ["capabilities", "osint"]
 image_alt = "Investigation Report System - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["investigation", "ir-pvm", "verification", "evidence-chain", "reports"]
+categories = ["product"]
++++
 An investigation is only as good as its documentation. Raw OSINT findings, scraped registry data, and analyst notes have limited value until they are structured into a report that a decision-maker can act on. Prismatic's IR/PVM (Investigation Report / Prismatic Verification Model) system transforms raw intelligence into structured, triple-verified reports with complete evidence chains.
 
 ## The Verification Problem

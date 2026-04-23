@@ -16,8 +16,11 @@ date_modified = "2026-02-27"
 quality_score = 85
 see_also = ["easm", "attack-surface", "dns", "threat-intelligence", "osint"]
 image_alt = "Certificate Transparency Monitoring - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["certificate-transparency", "subdomain-discovery", "elixir", "genserver", "phishing"]
+categories = ["intelligence"]
++++
 ## Certificate Transparency as an Intelligence Source
 
 Certificate Transparency (CT) logs are append-only, publicly auditable records of every TLS certificate issued by participating Certificate Authorities. Every time a CA issues a certificate for `login.example.com` or `vpn-internal.corp.net`, that fact becomes public record. For intelligence platforms, CT logs are a goldmine: they reveal subdomain structures, infrastructure changes, and potential phishing domains in real time.

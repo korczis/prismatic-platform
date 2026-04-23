@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["task-module", "concurrency", "fault-tolerance", "backpressure", "osint"]
 image_alt = "Task.async_stream Patterns"
-+++
 
+[taxonomies]
+tags = ["task", "concurrency", "async", "osint", "elixir"]
+categories = ["engineering"]
++++
 Most Elixir concurrency problems do not need Broadway, Oban, or GenStage. They need `Task.async_stream`. For the shape "fan out 50 things, collect results, don't let one slow one hold up the rest", there is no simpler primitive in the language. But it has three knobs that matter and one flag people always forget.
 
 ## The recipe

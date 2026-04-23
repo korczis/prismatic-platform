@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["feature-flag", "deployment", "rollback", "release", "telemetry"]
 image_alt = "Feature Flags for Gradual Rollout"
-+++
 
+[taxonomies]
+tags = ["feature-flag", "rollout", "deployment", "patterns", "elixir"]
+categories = ["engineering"]
++++
 "Deploy" and "release" used to be the same word. They should not be. Deploying code is moving bytes to a server. Releasing a feature is enabling it for users. Collapsing the two into one event means every risky change is an all-or-nothing gamble. [Feature flags](/glossary/feature-flag) separate them, and the separation is where safe rollouts actually start.
 
 ## The shape of a flag check

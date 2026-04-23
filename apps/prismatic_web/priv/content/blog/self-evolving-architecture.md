@@ -16,8 +16,11 @@ date_modified = "2026-03-27"
 quality_score = 86
 see_also = ["architecture", "developers", "capabilities"]
 image_alt = "Self-Evolving Architecture: How Prismatic Improves Itself - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["evolution", "genetic-algorithm", "seadf", "auto-improvement", "quality", "architecture"]
+categories = ["engineering"]
++++
 Most software improves only when humans write code. Prismatic Platform improves itself through an automated evolution system inspired by genetic algorithms. This post explains how the platform has evolved through 19 generations of autonomous improvement.
 
 ## The Generational Model

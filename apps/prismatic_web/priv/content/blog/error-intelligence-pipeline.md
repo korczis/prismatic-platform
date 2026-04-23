@@ -16,8 +16,11 @@ date_modified = "2026-03-20"
 quality_score = 87
 see_also = ["architecture", "developers"]
 image_alt = "Error Intelligence Pipeline - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["error-tracking", "pattern-tracker", "pubsub", "liveview", "observability"]
+categories = ["engineering"]
++++
 Production systems fail. The question is not whether errors will occur but how quickly you can identify, classify, and respond to them. Traditional logging dumps everything into a text stream and expects a human to grep through it. We wanted something better: an error intelligence pipeline that detects patterns, deduplicates noise, identifies genuinely new failures, and streams findings to operators in real time.
 
 ## The Problem with Traditional Error Logging

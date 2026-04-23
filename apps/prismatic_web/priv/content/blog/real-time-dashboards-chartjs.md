@@ -16,8 +16,11 @@ date_modified = "2026-03-30"
 quality_score = 88
 see_also = ["developers", "tutorials"]
 image_alt = "Real-Time Dashboards with Chart.js - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["chartjs", "liveview", "dashboards", "real-time", "d3js", "hooks"]
+categories = ["tutorial"]
++++
 Real-time data visualization in Phoenix LiveView requires bridging two worlds: Elixir's server-side rendering and JavaScript's client-side charting libraries. This tutorial covers the patterns we use in Prismatic to create responsive, real-time dashboards using Chart.js with LiveView hooks, including our battle-tested D3.js fallback for browser extension compatibility.
 
 ## The Hook Architecture

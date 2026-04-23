@@ -16,8 +16,11 @@ date_modified = "2026-04-02"
 quality_score = 86
 see_also = ["audit-trail", "ecto", "acid-transactions", "compliance", "evidence"]
 image_alt = "Audit Trail Implementation - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["audit-trail", "compliance", "logging", "security", "gdpr"]
+categories = ["security"]
++++
 When regulators ask "who accessed what, when, and why," you need an answer in minutes, not weeks. A compliance-grade audit trail captures every significant action in the system with enough context to reconstruct what happened, who did it, and how long it took. This is not application logging -- it is a legal record.
 
 ## Requirements

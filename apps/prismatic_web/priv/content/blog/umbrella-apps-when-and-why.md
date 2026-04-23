@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["umbrella", "umbrella-application", "otp-application", "modularity", "mix"]
 image_alt = "Umbrella Apps: When and Why"
-+++
 
+[taxonomies]
+tags = ["umbrella", "architecture", "elixir", "modular-monolith", "mix"]
+categories = ["architecture"]
++++
 "94 umbrella apps" sounds like a warning. It is actually a discipline. An [umbrella](/glossary/umbrella) is not microservices. It is a modular monolith where the boundaries the team cares about are enforced by the compiler, the supervisor tree, and the dependency graph — not by willpower. Get the split right and you get most of the benefits of services with none of the operational pain.
 
 ## What an app gives you that a module doesn't

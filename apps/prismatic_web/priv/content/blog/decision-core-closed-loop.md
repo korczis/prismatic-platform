@@ -17,8 +17,11 @@ date_modified = "2026-04-09"
 quality_score = 36
 see_also = ["decision-core", "evidence", "confidence", "provenance", "pipeline"]
 image_alt = "Decision Core Closed Loop"
-+++
 
+[taxonomies]
+tags = ["decision-core", "reconciliation", "uncertainty", "pipeline", "architecture"]
+categories = ["architecture"]
++++
 Most platforms produce outputs and move on. The [decision core](/glossary/decision-core) in Prismatic does something different: it remembers what it decided, waits for the outcome, and adjusts its own confidence whenever the outcome disagrees with the prediction. That is the difference between a pipeline and a system that learns.
 
 ## The six stages

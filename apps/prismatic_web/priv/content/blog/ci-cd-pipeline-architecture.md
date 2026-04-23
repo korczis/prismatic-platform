@@ -16,8 +16,11 @@ date_modified = "2026-03-16"
 quality_score = 85
 see_also = ["gitlab-ci", "deployment", "quality-gate", "testing", "release"]
 image_alt = "CI/CD Pipeline Architecture for a 94-App Umbrella - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["ci-cd", "gitlab", "deployment", "pipeline", "devops"]
+categories = ["architecture"]
++++
 Running CI/CD for a 94-app Elixir umbrella requires careful pipeline design. Naive approaches either take too long (compiling everything on every push) or miss critical regressions (only testing changed apps). The Prismatic Platform's GitLab CI pipeline balances thoroughness with speed through multi-stage gates, selective compilation, and artifact caching.
 
 ## Pipeline Stages

@@ -16,8 +16,11 @@ date_modified = "2026-04-01"
 quality_score = 85
 see_also = ["osint", "adapter-pattern", "self-registration", "confidence-score", "telemetry"]
 image_alt = "Complete Guide to Prismatic's 141 OSINT Adapters - Intelligence at Scale"
-+++
 
+[taxonomies]
+tags = ["osint", "adapters", "intelligence", "czech-registries", "threat-intelligence", "sanctions", "eu-institutions", "elixir"]
+categories = ["deep-dive"]
++++
 Open-source intelligence is only as good as the sources feeding it. Prismatic ships with **141 production-grade OSINT adapters** spanning Czech government registries, global threat intelligence feeds, EU institutional databases, international sanctions lists, and more. Every adapter is self-registering, rate-limited, circuit-breaker-protected, and streams results in real time via PubSub.
 
 This post is the definitive catalog. Whether you are running due diligence on a Czech company, tracking a malicious IP across threat feeds, or screening an entity against global sanctions -- there is an adapter for that.

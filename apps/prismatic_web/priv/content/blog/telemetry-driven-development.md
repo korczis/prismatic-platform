@@ -16,8 +16,11 @@ date_modified = "2026-03-14"
 quality_score = 89
 see_also = ["architecture", "developers", "genserver-patterns"]
 image_alt = "Telemetry-Driven Development - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["telemetry", "observability", "elixir", "otel", "metrics"]
+categories = ["engineering"]
++++
 Adding observability after the fact is painful. Retrofitting metrics into a mature codebase means touching hundreds of files, understanding call paths, and hoping you instrument the right places. The alternative: emit telemetry events from the start and attach handlers when you need them.
 
 The Elixir ecosystem's `:telemetry` library provides the foundation. This post covers how to design telemetry events, build span patterns, create custom metrics, and comply with the OTEL doctrine pillar.

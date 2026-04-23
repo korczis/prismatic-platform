@@ -16,8 +16,11 @@ date_modified = "2026-03-18"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Mycelial Network Architecture: Bio-Inspired System Design - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["mycelial", "bio-inspired", "architecture", "distributed-systems", "signal-propagation"]
+categories = ["evolution"]
++++
 Mycelial networks in nature solve a hard problem: distributing nutrients and signals across vast, decentralized organisms with no central coordinator. The Prismatic Platform borrows this metaphor for cross-domain coordination. When an OSINT discovery affects a DD case, when a security scan reveals a risk that impacts an investigation, or when a pattern in one domain matches anomalies in another, the mycelial network propagates these signals to the right consumers.
 
 ## The Biological Metaphor

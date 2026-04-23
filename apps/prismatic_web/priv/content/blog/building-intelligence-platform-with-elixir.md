@@ -17,8 +17,11 @@ date_modified = "2026-04-02"
 quality_score = 90
 see_also = ["elixir", "otp", "phoenix", "umbrella", "intelligence-platform"]
 image_alt = "Building an Intelligence Platform with Elixir: Why We Chose the BEAM - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "beam", "otp", "architecture", "intelligence", "platform"]
+categories = ["deep-dive"]
++++
 When we started building Prismatic Platform, the technology choice was not obvious. Intelligence platforms typically use Python (for its ML ecosystem), Java (for enterprise credibility), or Go (for performance). We chose Elixir and the BEAM virtual machine. Two years and 94 OTP applications later, this post explains why -- and what we have learned.
 
 ## The Intelligence Platform Requirements

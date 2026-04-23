@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["telemetry", "observability", "metrics", "monitoring", "structured-logging"]
 image_alt = "Telemetry-First Observability"
-+++
 
+[taxonomies]
+tags = ["telemetry", "observability", "monitoring", "metrics", "elixir"]
+categories = ["engineering"]
++++
 The wrong order is: build the dashboard, then scatter events to fill it. The right order is: define the events that describe what the system actually does, *then* consume them into dashboards, logs, and alerts. [Telemetry](/glossary/telemetry)-first observability is the difference between metrics that survive refactors and metrics that drift into lies.
 
 ## The contract

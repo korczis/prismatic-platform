@@ -16,8 +16,11 @@ date_modified = "2026-03-18"
 quality_score = 91
 see_also = ["architecture", "developers", "genserver-patterns"]
 image_alt = "Structured Error Handling in Elixir - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "error-handling", "zero-doctrine", "patterns", "best-practices"]
+categories = ["tutorial"]
++++
 Error handling in Elixir follows a philosophy fundamentally different from exception-heavy languages. The primary mechanism is return values: `{:ok, value}` and `{:error, reason}`. Exceptions exist but are reserved for truly exceptional situations. The Prismatic Platform's ZERO doctrine (Zero Error Runtime Operations) codifies this philosophy into enforceable rules.
 
 ## The {:ok, value} / {:error, reason} Convention

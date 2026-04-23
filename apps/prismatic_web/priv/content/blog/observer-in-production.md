@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["observer", "introspection", "beam", "beam-vm", "monitoring"]
 image_alt = "Observer in Production"
-+++
 
+[taxonomies]
+tags = ["observer", "debugging", "beam", "production", "introspection"]
+categories = ["engineering"]
++++
 The first time you attach [observer](/glossary/observer) to a running production node and see every process, every mailbox, every ETS table, every linked supervisor — live, updating, interactive — you realize how much production debugging you have been doing blind. This is BEAM [introspection](/glossary/introspection), and it is arguably the single biggest operational advantage Elixir has over other runtimes.
 
 ## Attaching to a remote node

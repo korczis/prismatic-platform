@@ -16,8 +16,11 @@ date_modified = "2026-03-12"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "OpenAPI 3.0 and Swagger UI Integration in Phoenix - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["openapi", "swagger", "phoenix", "api", "documentation"]
+categories = ["tutorial"]
++++
 Maintaining API documentation separately from implementation guarantees drift. The Prismatic Platform solves this by generating OpenAPI 3.0 specifications directly from Elixir typespecs and module documentation, then serving Swagger UI from the same Phoenix application. Every deployed endpoint is automatically documented with accurate schemas, examples, and error responses.
 
 ## Architecture Overview

@@ -16,8 +16,11 @@ date_modified = "2026-03-14"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Full-Text Search with Meilisearch in an Elixir Platform - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["meilisearch", "search", "elixir", "full-text", "indexing"]
+categories = ["engineering"]
++++
 Full-text search across intelligence data requires sub-50ms response times, tolerance for typos and partial matches, and faceted filtering by entity type, source, and risk level. Meilisearch provides all of this with a simple HTTP API and minimal operational overhead. This post covers how the Prismatic Platform integrates Meilisearch for entity search, glossary lookup, and document discovery.
 
 ## Architecture

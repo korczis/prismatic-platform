@@ -16,8 +16,11 @@ date_modified = "2026-02-28"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "WHOIS Domain Intelligence - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["whois", "domain-intelligence", "osint", "elixir", "registrant-analysis"]
+categories = ["intelligence"]
++++
 ## WHOIS Data as an Intelligence Foundation
 
 WHOIS records are the birth certificates of the internet. Every domain registration creates a record containing registrant contact information, registration dates, nameservers, and registrar details. For intelligence work, WHOIS data enables registrant correlation (linking seemingly unrelated domains to the same actor), infrastructure mapping, and domain age scoring for risk assessment.

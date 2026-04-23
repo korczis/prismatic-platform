@@ -17,8 +17,11 @@ date_modified = "2026-02-23"
 quality_score = 27
 see_also = ["sdk", "api", "rest-api", "openapi", "prismatic-api"]
 image_alt = "Introducing Prismatic SDK: Open Source Intelligence Development Kit - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["sdk", "open-source", "typescript", "python", "elixir", "developer-tools"]
+categories = ["announcement"]
++++
 We are excited to announce the general availability of [Prismatic SDK](/developers/sdk/) -- an open-source, MIT-licensed client library that makes it easy to integrate intelligence capabilities into any application.
 
 ## Why We Built the SDK

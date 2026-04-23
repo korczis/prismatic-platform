@@ -16,8 +16,11 @@ date_modified = "2026-03-02"
 quality_score = 88
 see_also = ["due-diligence", "pipeline", "pubsub", "broadway", "backpressure"]
 image_alt = "DD Pipeline Two-Phase Architecture - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["due-diligence", "pipeline", "architecture", "elixir", "pubsub"]
+categories = ["deep-dive"]
++++
 Due diligence investigations require orchestrating dozens of data sources with wildly different response times, reliability characteristics, and rate limits. A naive sequential approach collapses under real-world conditions. This post details the two-phase Client/Loader architecture that powers Prismatic's DD pipeline, enabling concurrent data acquisition with structured entity processing.
 
 ## The Problem with Monolithic Pipelines

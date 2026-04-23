@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 33
 see_also = ["ecto", "changeset", "validation", "input-sanitization", "invariant"]
 image_alt = "Ecto Changesets as Validation Boundary"
-+++
 
+[taxonomies]
+tags = ["ecto", "changeset", "validation", "boundary", "elixir"]
+categories = ["engineering"]
++++
 Validation is the worst kind of duplicated code. Once you have it in the controller *and* the context *and* the view *and* the test fixture, a single schema change means four places to update, three of which you'll miss. [Ecto](/glossary/ecto) [changesets](/glossary/changeset) solve this by giving you one boundary: input trusted if the changeset is valid, rejected otherwise, nowhere else allowed to check.
 
 ## The rule

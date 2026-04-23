@@ -17,8 +17,11 @@ quality_score = 85
 see_also = ["building-osint-adapters-with-elixir", "capabilities", "architecture"]
 image_alt = "Kompletni pruvodce OSINT adaptery platformy Prismatic - zpravodajstvi ve velkem meritku"
 lang = "cs"
-+++
 
+[taxonomies]
+tags = ["osint", "adaptery", "zpravodajstvi", "ceske-registry", "hrozby", "sankce", "eu-instituce", "elixir"]
+categories = ["deep-dive"]
++++
 Open-source intelligence je jen tak dobry, jak dobre jsou zdroje, ktere ho napaji. Prismatic obsahuje **141 produkcne pripravenych OSINT adapteru** pokryvajicich ceske statni registry, globalni zdroje hrozeb, databaze instituci EU, mezinarodni sankcni seznamy a dalsi. Kazdy adapter je samoregistrujici, ma nastaveny rate limiting, ochranu circuit breakerem a vysledky streamuje v realnem case pres PubSub.
 
 Tento clanek je definitivni katalog. At uz provadite due diligence ceske firmy, sledujete skodlivou IP adresu pres threat feedy, nebo proverujete subjekt vuci globalnim sankcim -- adapter na to existuje.

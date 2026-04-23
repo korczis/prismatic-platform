@@ -16,8 +16,11 @@ date_modified = "2026-03-04"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Threat Intelligence Feeds - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["threat-intelligence", "ioc", "genserver", "misp", "elixir"]
+categories = ["intelligence"]
++++
 ## The Feed Aggregation Problem
 
 Threat intelligence feeds provide streams of Indicators of Compromise (IOCs) — IP addresses, domain names, file hashes, and URLs associated with malicious activity. No single feed is comprehensive or perfectly reliable. Effective threat intelligence requires aggregating multiple feeds, correlating overlapping indicators, and scoring feed reliability based on historical accuracy.

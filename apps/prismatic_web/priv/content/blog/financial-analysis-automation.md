@@ -16,8 +16,11 @@ date_modified = "2026-03-08"
 quality_score = 86
 see_also = ["architecture", "developers"]
 image_alt = "Financial Analysis Automation - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["financial-analysis", "due-diligence", "automation", "ratio-analysis", "red-flags"]
+categories = ["product"]
++++
 Financial due diligence remains one of the most time-consuming components of any M&A transaction. Analysts spend hours extracting figures from annual reports, computing ratios, identifying trends, and comparing against industry benchmarks. Prismatic automates the mechanical aspects of financial DD, freeing analysts to focus on interpretation and judgment.
 
 ## Annual Report Parsing

@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["error-handling", "zero-tolerance", "exunit", "observability", "structured-logging"]
 image_alt = "From Bare Rescue to Typed Errors"
-+++
 
+[taxonomies]
+tags = ["error-handling", "zero-tolerance", "rescue", "elixir", "doctrine"]
+categories = ["engineering"]
++++
 A `rescue _ -> :error` is the programming equivalent of closing your eyes during a car crash. The exception happens; the context that would have told you *what* happened is discarded; all you know is "something." When Prismatic audited the codebase under the [zero-tolerance](/glossary/zero-tolerance) doctrine, it found 6,000+ bare rescues. Every single one was a place where a future outage would be harder to diagnose than it needed to be.
 
 ## What is wrong with a bare rescue

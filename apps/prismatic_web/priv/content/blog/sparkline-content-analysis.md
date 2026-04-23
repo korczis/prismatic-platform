@@ -16,8 +16,11 @@ date_modified = "2026-03-24"
 quality_score = 85
 see_also = ["sparkline", "full-text-search", "meilisearch", "llm", "rag"]
 image_alt = "Sparkline Content Analysis - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["sparkline", "nlp", "content-analysis", "sentiment", "entity-extraction"]
+categories = ["product"]
++++
 Content analysis is one of those domains where the gap between a demo and a production system is enormous. A demo can run sentiment analysis on a single paragraph in a Jupyter notebook. A production system needs to process thousands of documents per hour, handle multiple languages, extract structured entities, model topics across a corpus, and expose results through a stable API. Sparkline is Prismatic's content analysis subsystem, running as a standalone Phoenix application on port 4002.
 
 ## The Pipeline

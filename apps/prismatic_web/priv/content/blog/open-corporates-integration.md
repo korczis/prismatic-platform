@@ -16,8 +16,11 @@ date_modified = "2026-03-03"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "OpenCorporates Integration - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["opencorporates", "company-data", "elixir", "due-diligence", "osint"]
+categories = ["tutorial"]
++++
 ## Corporate Data at Scale
 
 OpenCorporates is the largest open database of company information in the world, covering over 200 million companies across 140+ jurisdictions. For due diligence and intelligence work, it provides a single API to query company registrations, officer appointments, filing histories, and corporate relationships that would otherwise require navigating dozens of national registries with different formats, languages, and access methods.

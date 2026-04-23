@@ -16,8 +16,11 @@ date_modified = "2026-03-24"
 quality_score = 88
 see_also = ["configuration", "umbrella", "release", "otp-release", "mix"]
 image_alt = "Configuration Management in Elixir Umbrella - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "configuration", "umbrella", "deployment", "architecture"]
+categories = ["architecture"]
++++
 Configuration in an Elixir umbrella with 94 applications is a solved problem if you follow the right patterns. It becomes a nightmare if you do not. This post documents the configuration architecture used in the Prismatic Platform, covering compile-time vs runtime config, the role of environment variables, and pitfalls specific to large umbrellas.
 
 ## The Configuration Hierarchy

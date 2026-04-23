@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["property-based-testing", "testing", "unit-testing", "shrinking", "exunit"]
 image_alt = "Property-Based Testing for OSINT Parsers"
-+++
 
+[taxonomies]
+tags = ["testing", "property-based", "stream-data", "osint", "parsers"]
+categories = ["engineering"]
++++
 A [unit test](/glossary/unit-testing) proves the parser works on Example A. Example-based tests are great at capturing regressions — you fix a bug, write the test, it never comes back. What they are bad at is finding the bugs you never thought of. That is the job of [property-based testing](/glossary/property-based-testing), and for an adapter that ingests scraped HTML from the open internet, it is not optional.
 
 ## The failure mode

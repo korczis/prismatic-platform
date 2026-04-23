@@ -16,8 +16,11 @@ date_modified = "2026-03-10"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Czech Litigation Monitoring - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["litigation", "czech-courts", "insolvency", "isir", "enforcement", "monitoring"]
+categories = ["product"]
++++
 Litigation history and active court proceedings are essential signals in due diligence. A company involved in significant litigation faces potential financial exposure, operational disruption, and reputational risk. In the Czech Republic, court data is distributed across multiple systems, each with its own access patterns and data structures. Prismatic integrates these systems into a unified litigation monitoring capability.
 
 ## Czech Court System Data Sources

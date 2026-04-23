@@ -1090,6 +1090,29 @@
                 ms.src = '/js/mermaid-init.js';
                 document.body.appendChild(ms);
             }
+            // three.js scenes
+            if (document.querySelector('[data-three-scene], .three-container')) {
+                var ts = document.createElement('script');
+                ts.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js';
+                ts.onload = function() {
+                    var tm = document.createElement('script');
+                    tm.src = '/js/three-scene-manager.js';
+                    document.body.appendChild(tm);
+                };
+                document.body.appendChild(ts);
+            }
+            // Reading progress rail on article pages
+            if (document.querySelector('[data-reading-progress]')) {
+                var rp = document.createElement('script');
+                rp.src = '/js/reading-progress.js';
+                document.body.appendChild(rp);
+            }
+            // Copy-URL buttons (share controls)
+            if (document.querySelector('.copy-url-btn')) {
+                var cu = document.createElement('script');
+                cu.src = '/js/copy-url.js';
+                document.body.appendChild(cu);
+            }
             // Code copy buttons (only on pages with code blocks)
             if (document.querySelector('pre > code')) {
                 var cc = document.createElement('script');

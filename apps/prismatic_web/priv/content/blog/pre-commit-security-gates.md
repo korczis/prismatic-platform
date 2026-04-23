@@ -16,8 +16,11 @@ date_modified = "2026-03-06"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "Pre-Commit Security Gates - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["pre-commit", "security", "elixir", "ci-cd", "code-quality"]
+categories = ["security"]
++++
 ## Shifting Security Left
 
 The most expensive bugs are the ones that reach production. Every stage of the pipeline where you can catch a vulnerability — from IDE to pre-commit to CI to staging — reduces the cost and risk by an order of magnitude. Pre-commit hooks are the first automated gate, running in milliseconds on every commit attempt.

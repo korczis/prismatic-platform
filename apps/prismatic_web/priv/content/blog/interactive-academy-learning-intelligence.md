@@ -16,8 +16,11 @@ date_modified = "2026-03-12"
 quality_score = 82
 see_also = ["academy", "developers", "capabilities"]
 image_alt = "Interactive Academy: Learning Intelligence Engineering - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["academy", "education", "learning", "liveview", "interactive", "labs"]
+categories = ["product"]
++++
 Prismatic Academy is an interactive learning system built directly into the platform. Instead of separate documentation sites and external training tools, the Academy provides hands-on exercises alongside the production tools they teach. This post explains how we built it.
 
 ## Self-Registering Topics

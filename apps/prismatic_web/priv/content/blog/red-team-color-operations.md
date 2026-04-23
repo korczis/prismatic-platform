@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["red-team", "security-operations", "penetration-testing", "threat-assessment", "remediation"]
 image_alt = "Red, Blue, Purple Color Teams"
-+++
 
+[taxonomies]
+tags = ["red-team", "blue-team", "security", "color-team", "operations"]
+categories = ["security"]
++++
 Color teams are the oldest trick in [security operations](/glossary/security-operations) and still the most misunderstood. [Red](/glossary/red-team) is not "people who hack." Blue is not "people who respond." Purple is not "red + blue in a meeting." Each has a distinct job, and the gap between them is where real incidents live.
 
 ## Red: adversarial, goal-oriented, scoped

@@ -16,8 +16,11 @@ date_modified = "2026-03-02"
 quality_score = 85
 see_also = ["dns", "osint", "attack-surface", "easm", "threat-intelligence"]
 image_alt = "DNS Intelligence and Enumeration - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["dns", "osint", "elixir", "dnssec", "passive-dns"]
+categories = ["intelligence"]
++++
 ## DNS as an Intelligence Layer
 
 DNS is the nervous system of the internet. Every domain, every service, every piece of infrastructure relies on DNS resolution. For intelligence platforms, DNS data reveals infrastructure topology, hosting relationships, email security posture, and historical changes that other data sources miss.

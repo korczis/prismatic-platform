@@ -16,8 +16,11 @@ date_modified = "2026-03-28"
 quality_score = 85
 see_also = ["sandbox", "synthetic-data", "feature-flag", "liveview", "testing"]
 image_alt = "Demo Mode Safe Showcasing - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["demo-mode", "simulation", "guard", "showcasing", "deterministic"]
+categories = ["engineering"]
++++
 Demonstrating an intelligence platform to a potential client is a minefield. You cannot show real investigation data. You cannot trigger live OSINT queries against actual targets during a sales call. You cannot risk a production error interrupting a demo. Yet the demo must feel real enough to convey the platform's capabilities.
 
 Prismatic's demo mode solves this with three components: a simulation engine that produces deterministic fake data, a guard module that blocks all production-impacting operations, and environment-variable activation that ensures demo mode can never accidentally leak into production.

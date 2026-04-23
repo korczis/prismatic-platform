@@ -16,8 +16,11 @@ date_modified = "2026-03-01"
 quality_score = 88
 see_also = ["quality-gate", "quality-gates", "zero-tolerance", "no-mercy-no-doubts", "aiad"]
 image_alt = "The 18-Pillar Doctrine: Building Self-Enforcing Software Quality - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["doctrine", "quality", "enforcement", "pre-commit", "ci-cd", "architecture"]
+categories = ["architecture"]
++++
 Quality in software is either enforced or aspirational. Aspirational quality erodes under deadline pressure. Enforced quality compounds. This post describes how Prismatic Platform achieves consistent quality across 94 umbrella applications through 18 complementary enforcement pillars.
 
 ## The Problem with Manual Quality
@@ -165,6 +168,24 @@ Since deploying the 18-pillar doctrine, Prismatic has achieved:
 - Consistent test coverage across all 94 umbrella apps
 - Documentation coverage for all public modules
 - Sub-250ms page load times enforced by PERF gates
+
+### Violations over time (interactive)
+
+<div class="h-72 w-full rounded-xl border border-gray-800 bg-gray-950 p-4"
+     data-chart-type="line"
+     data-chart-data="doctrine.violations"
+     data-chart-options='{"responsive":true,"maintainAspectRatio":false,"scales":{"y":{"beginAtZero":true,"grid":{"color":"rgba(255,255,255,0.05)"},"ticks":{"color":"#94a3b8"}},"x":{"grid":{"display":false},"ticks":{"color":"#94a3b8"}}},"plugins":{"legend":{"labels":{"color":"#cbd5e1"}}}}'></div>
+
+*Pre-commit and CI violations trending toward zero as each pillar matures. The dip in March reflects the `SuggestUnusedVariablePrefix` AST fix that eliminated ~43K false positives.*
+
+### Pillar strength radar
+
+<div class="h-80 w-full rounded-xl border border-gray-800 bg-gray-950 p-4"
+     data-chart-type="radar"
+     data-chart-data="doctrine.pillars"
+     data-chart-options='{"responsive":true,"maintainAspectRatio":false,"scales":{"r":{"beginAtZero":true,"max":10,"grid":{"color":"rgba(255,255,255,0.1)"},"angleLines":{"color":"rgba(255,255,255,0.1)"},"pointLabels":{"color":"#cbd5e1","font":{"size":10}},"ticks":{"display":false}}},"plugins":{"legend":{"labels":{"color":"#cbd5e1"}}}}'></div>
+
+*Each axis is one of the 18 pillars; the filled area is enforcement maturity on a 0–10 scale. Six pillars are fully blocking at pre-commit, nine are advisory-only in CI.*
 
 The doctrine is not about perfection -- it is about preventing the classes of defects that cause production incidents. Each pillar was added in response to a real incident or a category of bugs that consumed engineering time.
 

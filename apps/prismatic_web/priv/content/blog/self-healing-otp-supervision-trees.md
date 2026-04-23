@@ -16,8 +16,11 @@ date_modified = "2026-03-09"
 quality_score = 85
 see_also = ["architecture", "developers", "capabilities"]
 image_alt = "Building Self-Healing OTP Supervision Trees - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["otp", "supervision", "fault-tolerance", "elixir", "self-healing", "resilience"]
+categories = ["engineering"]
++++
 The BEAM virtual machine was designed for systems that must never stop. Erlang's "let it crash" philosophy is not about being careless -- it is about designing supervision hierarchies where individual process failures are expected, isolated, and recovered automatically. This post describes how Prismatic builds on OTP supervision to create systems that heal themselves.
 
 ## Supervision Strategies

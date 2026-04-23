@@ -16,8 +16,11 @@ date_modified = "2026-02-23"
 quality_score = 32
 see_also = ["osint", "confidence-score", "genserver", "otp", "telemetry"]
 image_alt = "Building OSINT Adapters with Elixir: A Practical Guide - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["elixir", "osint", "adapters", "plugin-kit", "otp", "tutorial"]
+categories = ["tutorial"]
++++
 Intelligence gathering at scale requires adapters that are reliable, rate-limited, and recoverable. In this guide, we walk through building a production-grade OSINT adapter using Elixir and the Prismatic Plugin Kit.
 
 ## The Adapter Contract

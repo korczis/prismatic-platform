@@ -17,8 +17,11 @@ date_modified = "2026-03-29"
 quality_score = 88
 see_also = ["aiad-agent", "agent-orchestration", "agent-registry", "multi-agent-system", "ai-orchestration"]
 image_alt = "552 Autonomous Agents: Building an AI Workforce - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["agents", "aiad", "automation", "ai", "orchestration", "architecture"]
+categories = ["deep-dive"]
++++
 Prismatic Platform operates 552 autonomous agents. Not 552 copies of the same agent -- 552 uniquely specialized agents, each with a defined purpose, toolset, and behavioral constraints. This post explains how we built and manage this agent ecosystem.
 
 ## What Is an Agent?
@@ -69,6 +72,21 @@ The 552 agents span 12 categories:
 | Integration | 15 | Cross-system coordination |
 | Special Ops | 85 | OSINT special operations (Navy SEAL, Delta Force, etc.) |
 | Meta | 32 | Agent management, orchestration |
+
+### Category distribution (interactive)
+
+<div class="h-80 w-full rounded-xl border border-gray-800 bg-gray-950"
+     data-chart-type="doughnut"
+     data-chart-data="agents.categories"
+     data-chart-options='{"responsive":true,"maintainAspectRatio":false,"plugins":{"legend":{"position":"right","labels":{"color":"#cbd5e1","font":{"size":11}}}}}'></div>
+
+### The 552-agent mesh, rendered in 3D
+
+<div class="h-96 w-full rounded-xl border border-gray-800 bg-gray-950 three-container"
+     data-three-scene="network-graph"
+     data-three-nodes="60"
+     data-three-edges="120"></div>
+*Each node represents a specialized agent; edges show coordination channels through the AIAD orchestrator.*
 
 ## Self-Registration
 

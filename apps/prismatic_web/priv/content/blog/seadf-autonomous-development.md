@@ -16,8 +16,11 @@ date_modified = "2026-03-19"
 quality_score = 85
 see_also = ["architecture", "developers"]
 image_alt = "SEADF: Self-Evolving Autonomous Development Framework - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["seadf", "autonomous", "development", "evolution", "ai-assisted"]
+categories = ["evolution"]
++++
 The Self-Evolving Autonomous Development Framework (SEADF) is a structured approach to AI-assisted platform development. It defines a five-phase cycle where AI agents discover improvement opportunities, plan changes, execute implementations, validate results, and integrate approved changes. The key innovation is the guardrail system that determines when human review is required versus when changes can proceed autonomously.
 
 ## The Five-Phase Cycle

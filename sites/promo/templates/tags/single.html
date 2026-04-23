@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "macros/flowbite.html" as flow %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
+
+{% block title %}#{{ term.name }} - Prismatic Platform{% endblock %}
+
+{% block meta %}
+<meta name="description" content="All Prismatic Platform content tagged {{ term.name }}. {{ term.pages | length }} articles.">
+<meta property="og:title" content="#{{ term.name }} - Prismatic Platform">
+{% endblock meta %}
+
+{% block content %}
+<section class="py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        {{ breadcrumbs::page(section_title="Tags", section_url="/tags/", page_title="#" ~ term.name) }}
+
+        <header class="mb-10 flex items-baseline justify-between flex-wrap gap-4">
+            <div>
+                <p class="text-sm font-semibold text-indigo-400 uppercase tracking-widest mb-2">Tag</p>
+                <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight">#{{ term.name }}</h1>
+                <p class="text-gray-400 mt-2">{{ term.pages | length }} article{% if term.pages | length != 1 %}s{% endif %}</p>
+            </div>
+            <a href="/tags/" class="text-sm text-green-400 hover:text-green-300">← All tags</a>
+        </header>
+
+        {% if term.pages %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for page in term.pages %}
+            <a href="{{ page.permalink }}" class="group block p-6 bg-gray-900 rounded-xl border border-gray-800 hover:border-indigo-500/60 transition-all">
+                {% if page.extra.category %}
+                <span class="inline-block px-2 py-0.5 text-xs font-medium rounded-full mb-3 bg-white/5 text-gray-300 border border-white/10">{{ page.extra.category }}</span>
+                {% endif %}
+                <h2 class="text-lg font-semibold text-white group-hover:text-indigo-400 transition-colors mb-2 line-clamp-2">{{ page.title }}</h2>
+                {% if page.description %}
+                <p class="text-sm text-gray-400 line-clamp-3">{{ page.description }}</p>
+                {% endif %}
+                <div class="mt-4 flex items-center gap-3 text-xs text-gray-500">
+                    {% if page.date %}<span>{{ page.date | date(format="%b %d, %Y") }}</span>{% endif %}
+                    {% if page.extra.reading_time %}<span class="opacity-50">·</span><span>{{ page.extra.reading_time }}</span>{% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-16">No articles yet tagged #{{ term.name }}.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock content %}

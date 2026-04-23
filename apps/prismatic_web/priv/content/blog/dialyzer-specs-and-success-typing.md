@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["dialyzer", "typespec", "success-typing", "static-analysis", "correctness"]
 image_alt = "Dialyzer Specs and Success Typing"
-+++
 
+[taxonomies]
+tags = ["dialyzer", "typespec", "success-typing", "elixir", "correctness"]
+categories = ["engineering"]
++++
 [Dialyzer](/glossary/dialyzer) confuses people because it is not what they expect. It is not a type checker like TypeScript. It does not reject your code unless it can *prove* it wrong. That is [success typing](/glossary/success-typing), and once you accept it, Dialyzer becomes an unusually high-signal tool — it reports bugs that nobody writes tests for.
 
 ## What Dialyzer actually catches

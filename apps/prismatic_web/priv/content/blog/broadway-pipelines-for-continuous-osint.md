@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["broadway", "genstage", "backpressure", "pipeline", "rate-limiting"]
 image_alt = "Broadway Pipelines for Continuous OSINT"
-+++
 
+[taxonomies]
+tags = ["broadway", "genstage", "backpressure", "osint", "pipeline"]
+categories = ["engineering"]
++++
 Continuous OSINT is a pipeline, not a cron job. And pipelines without [backpressure](/glossary/backpressure) explode the first time one stage slows down. [Broadway](/glossary/broadway) — built on [GenStage](/glossary/genstage) — is how Prismatic's monitoring apps absorb spiky rate-limited upstreams without dropping messages or melting the database.
 
 ## The spiky reality

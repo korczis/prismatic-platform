@@ -39,6 +39,18 @@ loc_millions = "2.8"
 mcp_endpoint = "/api/v1/mcp"
 mcp_enabled = false
 
+[[taxonomies]]
+name = "tags"
+feed = false
+paginate_by = 24
+render = true
+
+[[taxonomies]]
+name = "categories"
+feed = false
+paginate_by = 24
+render = true
+
 [markdown]
 render_emoji = true
 

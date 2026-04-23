@@ -16,8 +16,11 @@ date_modified = "2026-04-09"
 quality_score = 34
 see_also = ["livebook", "elixir", "intelligence", "exploration", "investigation"]
 image_alt = "Livebook for Intelligence Experiments"
-+++
 
+[taxonomies]
+tags = ["livebook", "notebooks", "experimentation", "intelligence", "elixir"]
+categories = ["engineering"]
++++
 Intelligence work has a bad feedback loop. You have a hypothesis, you want to run a query across three adapters, plot the results, and see if the pattern holds. Doing that in an IDE is slow; doing it in `iex` loses history; doing it in a one-off script loses context. [Livebook](/glossary/livebook) is exactly the tool for this shape — and when it is connected to a running node, the loop collapses to "type, shift-enter, see."
 
 ## Attaching to a live node

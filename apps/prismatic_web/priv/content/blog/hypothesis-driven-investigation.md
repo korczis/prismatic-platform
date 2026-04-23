@@ -16,8 +16,11 @@ date_modified = "2026-03-16"
 quality_score = 88
 see_also = ["architecture", "developers"]
 image_alt = "Hypothesis-Driven Investigation - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["hypothesis-testing", "bayesian", "investigation", "structured-analysis", "epistemic"]
+categories = ["deep-dive"]
++++
 Traditional due diligence follows a checklist approach: gather all available data, compile findings, and assess risk. This works for routine investigations but fails when dealing with complex, ambiguous, or deliberately obscured situations. Prismatic implements a hypothesis-driven investigation framework inspired by intelligence analysis methodology, applying Bayesian reasoning to systematically evaluate competing explanations for observed evidence.
 
 ## Why Hypotheses Matter

@@ -16,8 +16,11 @@ date_modified = "2026-03-20"
 quality_score = 87
 see_also = ["architecture", "capabilities", "osint"]
 image_alt = "Nabla Infinity: An Epistemic Confidence Framework for Intelligence - Prismatic Platform"
-+++
 
+[taxonomies]
+tags = ["nabla", "epistemic", "confidence", "intelligence", "uncertainty", "bayesian"]
+categories = ["engineering"]
++++
 Intelligence analysis is the art of making decisions under uncertainty. The challenge is not just knowing facts -- it is knowing how much you can trust those facts. Nabla Infinity is Prismatic's epistemic confidence framework. It quantifies certainty, distinguishes between types of uncertainty, and prevents analysts from drawing overconfident conclusions from incomplete data.
 
 ## The Problem with Binary Confidence
