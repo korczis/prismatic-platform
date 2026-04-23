@@ -20,7 +20,13 @@ defmodule PrismaticWeb.Blog.Articles do
           reading_time_min: pos_integer(),
           summary: String.t(),
           content: String.t(),
+          cover_image: String.t() | nil,
+          image_alt: String.t() | nil,
+          featured: boolean(),
+          word_count: non_neg_integer() | nil,
+          quality_score: non_neg_integer() | nil,
           related_glossary: [String.t()],
+          related_articles: [String.t()],
           related_academy: [String.t()],
           related_labs: [String.t()]
         }
@@ -149,7 +155,9 @@ defmodule PrismaticWeb.Blog.Articles do
   end
 
   @doc """
-  Returns articles related to the given slug by shared tags and glossary terms.
+  Returns articles related to the given slug by shared tags, explicit references,
+  and glossary overlap. Explicit `related_articles` slugs are heavily weighted
+  so author-curated links always surface.
   """
   @spec related_articles(String.t(), pos_integer()) :: [article()]
   def related_articles(slug, limit \\ 5) do
@@ -157,6 +165,7 @@ defmodule PrismaticWeb.Blog.Articles do
       {:ok, source} ->
         source_tags = MapSet.new(source.tags)
         source_glossary = MapSet.new(source.related_glossary)
+        explicit = MapSet.new(source.related_articles)
 
         list_articles()
         |> Enum.reject(&(&1.slug == slug))
@@ -167,7 +176,9 @@ defmodule PrismaticWeb.Blog.Articles do
             MapSet.intersection(source_glossary, MapSet.new(article.related_glossary))
             |> MapSet.size()
 
-          {article, tag_overlap + glossary_overlap}
+          explicit_bonus = if MapSet.member?(explicit, article.slug), do: 10, else: 0
+
+          {article, tag_overlap + glossary_overlap + explicit_bonus}
         end)
         |> Enum.filter(fn {_article, score} -> score > 0 end)
         |> Enum.sort_by(fn {_article, score} -> score end, :desc)
@@ -179,10 +190,99 @@ defmodule PrismaticWeb.Blog.Articles do
     end
   end
 
+  @doc """
+  Returns articles sharing the given tag, newest first.
+  """
+  @spec list_by_tag(String.t()) :: [article()]
+  def list_by_tag(tag) when is_binary(tag) do
+    downcased = String.downcase(tag)
+
+    Enum.filter(list_articles(), fn article ->
+      Enum.any?(article.tags, &(String.downcase(&1) == downcased))
+    end)
+  end
+
+  @doc """
+  Returns featured articles only (frontmatter `featured = true`), newest first.
+  """
+  @spec list_featured() :: [article()]
+  def list_featured do
+    Enum.filter(list_articles(), & &1.featured)
+  end
+
+  @doc """
+  Returns tag frequency map sorted by usage, descending.
+  """
+  @spec tag_cloud(pos_integer()) :: [{String.t(), pos_integer()}]
+  def tag_cloud(limit \\ 30) do
+    list_articles()
+    |> Enum.flat_map(& &1.tags)
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_tag, count} -> count end, :desc)
+    |> Enum.take(limit)
+  end
+
+  @doc """
+  Returns the next and previous articles within the same category, ordered by date.
+  Returns `%{prev: nil | article(), next: nil | article()}`.
+  """
+  @spec siblings(String.t()) :: %{prev: article() | nil, next: article() | nil}
+  def siblings(slug) do
+    case get_article(slug) do
+      {:ok, source} ->
+        in_category =
+          source.category
+          |> list_by_category()
+          |> Enum.sort_by(& &1.published_at, {:asc, Date})
+
+        idx = Enum.find_index(in_category, &(&1.slug == slug))
+
+        case idx do
+          nil -> %{prev: nil, next: nil}
+          i -> %{prev: Enum.at(in_category, i - 1, nil), next: Enum.at(in_category, i + 1)}
+        end
+
+      {:error, :not_found} ->
+        %{prev: nil, next: nil}
+    end
+  end
+
+  @doc """
+  Derives the category gradient color pair for hero/card fallback backgrounds.
+  """
+  @spec category_gradient(atom()) :: String.t()
+  def category_gradient(:evolution), do: "from-purple-600 via-fuchsia-600 to-indigo-700"
+  def category_gradient(:engineering), do: "from-blue-600 via-sky-600 to-cyan-700"
+  def category_gradient(:architecture), do: "from-emerald-600 via-teal-600 to-green-700"
+  def category_gradient(:intelligence), do: "from-amber-600 via-orange-600 to-red-700"
+  def category_gradient(:security), do: "from-red-600 via-rose-600 to-pink-700"
+  def category_gradient(:tutorial), do: "from-indigo-600 via-blue-600 to-violet-700"
+  def category_gradient(:product), do: "from-violet-600 via-purple-600 to-fuchsia-700"
+  def category_gradient(:deep_dive), do: "from-slate-600 via-gray-700 to-zinc-800"
+  def category_gradient(:announcement), do: "from-yellow-500 via-amber-500 to-orange-600"
+  def category_gradient(_), do: "from-gray-700 via-gray-800 to-gray-900"
+
   defp load_articles do
     Enum.each(articles(), fn article ->
-      :ets.insert(@ets_table, {article.slug, article})
+      :ets.insert(@ets_table, {article.slug, normalize_article(article)})
     end)
+  end
+
+  # Fills in fields introduced after the initial inline/batch article modules
+  # were written, so every article in ETS has a uniform shape. Called once per
+  # article at load time — no runtime cost after the ETS table is populated.
+  @spec normalize_article(map()) :: article()
+  defp normalize_article(article) do
+    article
+    |> Map.put_new(:cover_image, nil)
+    |> Map.put_new(:image_alt, Map.get(article, :title, ""))
+    |> Map.put_new(:featured, false)
+    |> Map.put_new(:word_count, nil)
+    |> Map.put_new(:quality_score, nil)
+    |> Map.put_new(:related_articles, [])
+    |> Map.put_new(:related_glossary, [])
+    |> Map.put_new(:related_academy, [])
+    |> Map.put_new(:related_labs, [])
   end
 
   defp articles do
@@ -319,6 +419,16 @@ defmodule PrismaticWeb.Blog.Articles do
     tags = Map.get(extra, "tags", [])
     tags = if is_list(tags), do: tags, else: [to_string(tags)]
 
+    {related_articles, related_glossary} =
+      extra
+      |> Map.get("see_also", [])
+      |> split_see_also()
+
+    cover_image = Map.get(extra, "image")
+    cover_image = if is_binary(cover_image) and cover_image != "", do: cover_image
+
+    image_alt = Map.get(extra, "image_alt") || Map.get(meta, "title", slug)
+
     %{
       slug: slug,
       title: Map.get(meta, "title", slug),
@@ -330,11 +440,64 @@ defmodule PrismaticWeb.Blog.Articles do
       reading_time_min: reading_time_min,
       summary: Map.get(meta, "description", ""),
       content: body,
-      related_glossary: Map.get(extra, "see_also", []),
+      cover_image: cover_image,
+      image_alt: image_alt,
+      featured: Map.get(extra, "featured", false) == true,
+      word_count: safe_to_int(Map.get(extra, "word_count")),
+      quality_score: safe_to_int(Map.get(extra, "quality_score")),
+      related_glossary: related_glossary,
+      related_articles: related_articles,
       related_academy: [],
       related_labs: []
     }
   end
+
+  # `see_also` mixes glossary slugs and article slugs. Heuristic: article slugs
+  # match files present under priv/content/blog; everything else falls through
+  # as a glossary term. This runs once at load time and is memoized via ETS
+  # (the entire article list is cached).
+  @spec split_see_also([String.t()]) :: {[String.t()], [String.t()]}
+  defp split_see_also(refs) when is_list(refs) do
+    known_slugs = known_article_slugs()
+
+    Enum.reduce(refs, {[], []}, fn ref, {arts, glossary} ->
+      if MapSet.member?(known_slugs, ref) do
+        {[ref | arts], glossary}
+      else
+        {arts, [ref | glossary]}
+      end
+    end)
+    |> then(fn {arts, glossary} -> {Enum.reverse(arts), Enum.reverse(glossary)} end)
+  end
+
+  defp split_see_also(_), do: {[], []}
+
+  defp known_article_slugs do
+    blog_dir = Path.join([:code.priv_dir(:prismatic_web), "content", "blog"])
+
+    if File.dir?(blog_dir) do
+      blog_dir
+      |> Path.join("*.md")
+      |> Path.wildcard()
+      |> Enum.map(&Path.basename(&1, ".md"))
+      |> Enum.reject(&(&1 == "_index"))
+      |> MapSet.new()
+    else
+      MapSet.new()
+    end
+  end
+
+  defp safe_to_int(nil), do: nil
+  defp safe_to_int(n) when is_integer(n), do: n
+
+  defp safe_to_int(val) when is_binary(val) do
+    case Integer.parse(val) do
+      {n, _} -> n
+      :error -> nil
+    end
+  end
+
+  defp safe_to_int(_), do: nil
 
   defp gen19_l2_evolution_article do
     %{
@@ -351,7 +514,13 @@ defmodule PrismaticWeb.Blog.Articles do
           "system itself. We achieved 0.9997 apex fitness through 7 parameter optimizations and " <>
           "5 new mechanisms including domain-scoped propagation and parallel pattern extraction.",
       content: gen19_l2_content(),
+      cover_image: nil,
+      image_alt: "Generation 19 L2 meta-evolution cycle",
+      featured: true,
+      word_count: nil,
+      quality_score: nil,
       related_glossary: ["meta-evolution", "genetic-algorithm", "fitness-function", "3nl", "mycelial-network"],
+      related_articles: [],
       related_academy: ["osint-signal-synthesis", "advanced-threat-hunting"],
       related_labs: []
     }
@@ -372,7 +541,13 @@ defmodule PrismaticWeb.Blog.Articles do
           "COSMIC CLEARANCE authority. No mocks, stubs, placeholders, or naive implementations " <>
           "ever enter the codebase. Every function is production-ready from creation.",
       content: archer_supreme_content(),
+      cover_image: nil,
+      image_alt: "ARCHER SUPREME anti-shortcut enforcement",
+      featured: true,
+      word_count: nil,
+      quality_score: nil,
       related_glossary: ["archer-supreme", "no-mercy-no-doubts", "quality-gates"],
+      related_articles: [],
       related_academy: ["compliance-automation-framework"],
       related_labs: []
     }
@@ -393,7 +568,13 @@ defmodule PrismaticWeb.Blog.Articles do
           "public function must be fully implemented, documented with @doc, covered by doctests, " <>
           "annotated with @spec, and benchmarked. Every directory requires a README.md.",
       content: elixir_standards_content(),
+      cover_image: nil,
+      image_alt: "Elixir Development Standards v2.0",
+      featured: false,
+      word_count: nil,
+      quality_score: nil,
       related_glossary: ["elixir", "otp", "typespec", "doctest"],
+      related_articles: [],
       related_academy: [],
       related_labs: []
     }

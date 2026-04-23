@@ -1,14 +1,21 @@
 defmodule PrismaticWeb.Blog.ShowLive do
   @moduledoc """
-  Blog article detail page with full content rendering.
+  Blog article detail page.
 
-  Displays a single blog article with markdown-rendered content,
-  metadata, tags, and links to related glossary terms, academy
-  courses, and lab exercises.
+  Composition:
+
+    * `BlogComponents.reading_progress_rail/1` — scroll-driven progress bar
+    * `BlogComponents.article_hero/1` — cover + title + meta
+    * `BlogComponents.article_toc/1` — sticky TOC on lg+ screens
+    * `BlogComponents.article_body/1` — markdown content with heading anchors
+    * `BlogComponents.article_share/1` — social share buttons
+    * `BlogComponents.article_related_grid/1` — related articles
+    * `BlogComponents.article_siblings_nav/1` — prev/next within category
   """
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Blog.Articles
+  alias PrismaticWeb.BlogComponents
 
   @doc false
   @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
@@ -16,10 +23,17 @@ defmodule PrismaticWeb.Blog.ShowLive do
   def mount(%{"slug" => slug}, _session, socket) do
     case Articles.get_article(slug) do
       {:ok, article} ->
+        siblings = Articles.siblings(slug)
+        related = Articles.related_articles(slug, 3)
+
         {:ok,
          assign(socket,
            page_title: "#{article.title} - Blog - Prismatic Platform",
-           article: article
+           article: article,
+           rendered_html: render_markdown_safe(article.content),
+           related: related,
+           prev: siblings.prev,
+           next: siblings.next
          )}
 
       {:error, :not_found} ->
@@ -35,150 +49,145 @@ defmodule PrismaticWeb.Blog.ShowLive do
   @impl true
   def render(assigns) do
     ~H"""
-    {PrismaticWeb.SEO.StructuredData.json_ld(
-      PrismaticWeb.SEO.StructuredData.article(%{
-        title: @article.title,
-        description: @article.subtitle,
-        slug: @article.slug,
-        date_published: Calendar.strftime(@article.published_at, "%Y-%m-%d"),
-        category: @article.category
-      })
+    {Phoenix.HTML.raw(
+      PrismaticWeb.SEO.StructuredData.json_ld(
+        PrismaticWeb.SEO.StructuredData.article(%{
+          title: @article.title,
+          description: @article.subtitle,
+          slug: @article.slug,
+          date_published: Calendar.strftime(@article.published_at, "%Y-%m-%d"),
+          category: @article.category
+        })
+      )
     )}
-    {PrismaticWeb.SEO.StructuredData.json_ld(
-      PrismaticWeb.SEO.StructuredData.breadcrumbs([
-        {"Home", "/"},
-        {"Blog", "/blog"},
-        {@article.title, "/blog/#{@article.slug}"}
-      ])
+    {Phoenix.HTML.raw(
+      PrismaticWeb.SEO.StructuredData.json_ld(
+        PrismaticWeb.SEO.StructuredData.breadcrumbs([
+          {"Home", "/"},
+          {"Blog", "/blog"},
+          {@article.title, "/blog/#{@article.slug}"}
+        ])
+      )
     )}
+
+    <BlogComponents.reading_progress_rail />
+
     <div class="min-h-screen bg-gray-950">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <%!-- Back Navigation --%>
-        <.link
-          navigate={~p"/blog"}
-          class="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-8"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Blog
-        </.link>
-
-        <%!-- Article Header --%>
-        <header class="mb-10">
-          <div class="flex items-center gap-3 mb-4">
-            <span class={"inline-flex items-center px-3 py-1 rounded-full text-xs font-medium #{category_color(@article.category)}"}>
-              {format_category(@article.category)}
-            </span>
-            <span class="text-gray-500 text-sm">
-              {Calendar.strftime(@article.published_at, "%B %d, %Y")}
-            </span>
-            <span class="text-gray-600">|</span>
-            <span class="text-gray-500 text-sm">
-              {@article.reading_time_min} min read
-            </span>
-          </div>
-
-          <h1 class="text-4xl font-bold text-white mb-3">
-            {@article.title}
-          </h1>
-
-          <p class="text-xl text-gray-400 mb-6">
-            {@article.subtitle}
-          </p>
-
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-indigo-600/30 flex items-center justify-center">
-              <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                />
-              </svg>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-white">{@article.author}</p>
-              <p class="text-xs text-gray-500">Prismatic Platform</p>
-            </div>
-          </div>
-        </header>
-
-        <div class="border-t border-gray-800 mb-10"></div>
-
-        <%!-- Article Content --%>
-        <.prose_content size={:lg}>
-          {raw(render_markdown(@article.content))}
-        </.prose_content>
-
-        <div class="border-t border-gray-800 mt-10 mb-8"></div>
-
-        <%!-- Tags --%>
-        <div class="mb-8">
-          <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Tags</h3>
-          <div class="flex flex-wrap gap-2">
-            <%= for tag <- @article.tags do %>
-              <span class="px-3 py-1 bg-gray-800 text-gray-300 rounded-lg text-sm border border-gray-700">
-                {tag}
-              </span>
-            <% end %>
-          </div>
-        </div>
-
-        <%!-- Related Links --%>
-        <%= if @article.related_glossary != [] or @article.related_academy != [] do %>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <%= if @article.related_glossary != [] do %>
-              <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
-                <h3 class="text-sm font-medium text-teal-400 uppercase tracking-wider mb-3">Related Glossary Terms</h3>
-                <ul class="space-y-2">
-                  <%= for term <- @article.related_glossary do %>
-                    <li>
-                      <.link
-                        navigate={~p"/glossary/#{term}"}
-                        class="text-gray-300 hover:text-teal-400 transition-colors text-sm"
-                      >
-                        {term |> String.replace("-", " ") |> String.capitalize()}
-                      </.link>
-                    </li>
-                  <% end %>
-                </ul>
-              </div>
-            <% end %>
-
-            <%= if @article.related_academy != [] do %>
-              <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
-                <h3 class="text-sm font-medium text-emerald-400 uppercase tracking-wider mb-3">Related Academy Courses</h3>
-                <ul class="space-y-2">
-                  <%= for course <- @article.related_academy do %>
-                    <li>
-                      <.link navigate={~p"/academy"} class="text-gray-300 hover:text-emerald-400 transition-colors text-sm">
-                        {course |> String.replace("-", " ") |> String.capitalize()}
-                      </.link>
-                    </li>
-                  <% end %>
-                </ul>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
-
-        <%!-- Navigation --%>
-        <div class="flex justify-center">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <%!-- Breadcrumb / back link --%>
+        <nav class="mb-6 text-sm text-gray-500 flex items-center gap-2">
+          <.link navigate={~p"/blog"} class="hover:text-white transition-colors">Blog</.link>
+          <span class="opacity-50">/</span>
           <.link
-            navigate={~p"/blog"}
-            class="px-6 py-3 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all text-sm font-medium"
+            patch={~p"/blog?category=#{@article.category}"}
+            class="hover:text-white transition-colors"
           >
-            View All Articles
+            {BlogComponents.format_category(@article.category)}
           </.link>
+          <span class="opacity-50">/</span>
+          <span class="text-gray-400 truncate max-w-[40ch]">{@article.title}</span>
+        </nav>
+
+        <BlogComponents.article_hero article={@article} />
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_240px] gap-12">
+          <%!-- Main column --%>
+          <article>
+            <BlogComponents.article_body html={@rendered_html} />
+
+            <%!-- Divider --%>
+            <div class="border-t border-gray-800 my-10"></div>
+
+            <%!-- Share + tags row --%>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10">
+              <BlogComponents.article_share article={@article} />
+
+              <div class="flex flex-wrap gap-2">
+                <.link
+                  :for={tag <- @article.tags}
+                  patch={~p"/blog/tag/#{tag}"}
+                  class="px-3 py-1 bg-gray-800 text-gray-300 rounded-lg text-sm border border-gray-700 hover:border-indigo-500/50 hover:text-white transition-colors"
+                >
+                  #{tag}
+                </.link>
+              </div>
+            </div>
+
+            <%!-- Siblings --%>
+            <BlogComponents.article_siblings_nav prev={@prev} next={@next} />
+
+            <%!-- Glossary + academy sidebar (below content) --%>
+            <div
+              :if={@article.related_glossary != [] or @article.related_academy != []}
+              class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12"
+            >
+              <div
+                :if={@article.related_glossary != []}
+                class="bg-gray-900 rounded-xl border border-gray-800 p-6"
+              >
+                <h3 class="text-sm font-medium text-teal-400 uppercase tracking-wider mb-3">
+                  Glossary
+                </h3>
+                <ul class="space-y-2">
+                  <li :for={term <- @article.related_glossary}>
+                    <.link
+                      navigate={~p"/glossary/#{term}"}
+                      class="text-gray-300 hover:text-teal-400 transition-colors text-sm"
+                    >
+                      {term |> String.replace("-", " ") |> String.capitalize()}
+                    </.link>
+                  </li>
+                </ul>
+              </div>
+
+              <div
+                :if={@article.related_academy != []}
+                class="bg-gray-900 rounded-xl border border-gray-800 p-6"
+              >
+                <h3 class="text-sm font-medium text-emerald-400 uppercase tracking-wider mb-3">
+                  Academy Courses
+                </h3>
+                <ul class="space-y-2">
+                  <li :for={course <- @article.related_academy}>
+                    <.link
+                      navigate={~p"/academy"}
+                      class="text-gray-300 hover:text-emerald-400 transition-colors text-sm"
+                    >
+                      {course |> String.replace("-", " ") |> String.capitalize()}
+                    </.link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <%!-- Related articles --%>
+            <BlogComponents.article_related_grid articles={@related} />
+          </article>
+
+          <%!-- TOC sidebar --%>
+          <BlogComponents.article_toc content={@article.content} />
         </div>
       </div>
     </div>
     """
   end
 
-  defp render_markdown(content) do
+  # Markdown → HTML. Uses Earmark if available, falls back to the line-based
+  # renderer that has historically shipped with this LiveView. Earmark is a
+  # platform dep (see content_processor.ex) so the happy path is always taken.
+  defp render_markdown_safe(content) do
+    if Code.ensure_loaded?(Earmark) do
+      case Earmark.as_html(content, compact_output: true) do
+        {:ok, html, _} -> html
+        {:error, html, _} -> html
+        _ -> fallback_render(content)
+      end
+    else
+      fallback_render(content)
+    end
+  end
+
+  defp fallback_render(content) do
     content
     |> String.split("\n")
     |> Enum.map_join("\n", &process_line/1)
@@ -187,7 +196,7 @@ defmodule PrismaticWeb.Blog.ShowLive do
   defp process_line("## " <> rest), do: "<h2>#{escape_html(rest)}</h2>"
   defp process_line("### " <> rest), do: "<h3>#{escape_html(rest)}</h3>"
   defp process_line("---"), do: "<hr />"
-  defp process_line(""), do: "<br />"
+  defp process_line(""), do: ""
 
   defp process_line("```" <> lang) when byte_size(lang) > 0 do
     "<pre><code class=\"language-#{escape_html(String.trim(lang))}\">"
@@ -195,38 +204,9 @@ defmodule PrismaticWeb.Blog.ShowLive do
 
   defp process_line("```"), do: "</code></pre>"
 
-  defp process_line("| " <> _ = line) do
-    cells =
-      line
-      |> String.split("|")
-      |> Enum.map(&String.trim/1)
-      |> Enum.reject(&(&1 == ""))
-
-    if Enum.all?(cells, &String.starts_with?(&1, "-")) do
-      ""
-    else
-      is_header = String.contains?(line, "---")
-
-      tag = if is_header, do: "th", else: "td"
-
-      cells_html =
-        Enum.map_join(cells, fn cell -> "<#{tag}>#{process_inline(cell)}</#{tag}>" end)
-
-      "<tr>#{cells_html}</tr>"
-    end
-  end
-
   defp process_line("- " <> rest), do: "<li>#{process_inline(rest)}</li>"
 
   defp process_line("1. " <> rest), do: "<li>#{process_inline(rest)}</li>"
-
-  defp process_line("*" <> _ = line) do
-    if String.starts_with?(line, "*") and String.ends_with?(String.trim(line), "*") do
-      "<p><em>#{escape_html(String.trim(line, "*"))}</em></p>"
-    else
-      "<p>#{process_inline(line)}</p>"
-    end
-  end
 
   defp process_line(line) do
     trimmed = String.trim(line)
@@ -241,9 +221,9 @@ defmodule PrismaticWeb.Blog.ShowLive do
   defp process_inline(text) do
     text
     |> escape_html()
-    |> String.replace(~r/\*\*(.+?)\*\*/, "<strong>\\1</strong>")
-    |> String.replace(~r/`(.+?)`/, "<code>\\1</code>")
-    |> String.replace(~r/\*(.+?)\*/, "<em>\\1</em>")
+    |> then(&Regex.replace(~r/\*\*(.+?)\*\*/, &1, "<strong>\\1</strong>"))
+    |> then(&Regex.replace(~r/`(.+?)`/, &1, "<code>\\1</code>"))
+    |> then(&Regex.replace(~r/\*(.+?)\*/, &1, "<em>\\1</em>"))
   end
 
   defp escape_html(text) do
@@ -253,18 +233,4 @@ defmodule PrismaticWeb.Blog.ShowLive do
     |> String.replace(">", "&gt;")
     |> String.replace("\"", "&quot;")
   end
-
-  defp format_category(:evolution), do: "Evolution"
-  defp format_category(:engineering), do: "Engineering"
-  defp format_category(:architecture), do: "Architecture"
-  defp format_category(:intelligence), do: "Intelligence"
-  defp format_category(:security), do: "Security"
-  defp format_category(cat), do: cat |> to_string() |> String.capitalize()
-
-  defp category_color(:evolution), do: "bg-purple-500/20 text-purple-300"
-  defp category_color(:engineering), do: "bg-blue-500/20 text-blue-300"
-  defp category_color(:architecture), do: "bg-emerald-500/20 text-emerald-300"
-  defp category_color(:intelligence), do: "bg-amber-500/20 text-amber-300"
-  defp category_color(:security), do: "bg-red-500/20 text-red-300"
-  defp category_color(_), do: "bg-gray-500/20 text-gray-300"
 end

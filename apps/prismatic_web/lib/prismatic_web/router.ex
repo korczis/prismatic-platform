@@ -326,6 +326,8 @@ defmodule PrismaticWeb.Router do
 
       # Blog - Platform articles on evolution, engineering, architecture
       live "/blog", Blog.IndexLive, :index
+      live "/blog/tag/:tag", Blog.TagLive, :show
+      live "/blog/category/:category", Blog.CategoryLive, :show
       live "/blog/:slug", Blog.ShowLive, :show
 
       # Glossary - Public-facing terminology browser (also available at /hub/glossary for authenticated users)
