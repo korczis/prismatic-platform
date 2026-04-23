@@ -179,7 +179,7 @@
     <link rel="canonical" href="{{ current_url | default(value=config.base_url ~ '/') }}">
 
     {# Atom Feed discovery #}
-    <link rel="alternate" type="application/atom+xml" title="Prismatic Platform Feed" href="/atom.xml">
+    <link rel="alternate" type="application/atom+xml" title="Prismatic Platform Feed" href="{{ get_url(path='atom.xml') | safe }}">
 
     {# JSON-LD Structured Data - WebSite #}
     <script type="application/ld+json">

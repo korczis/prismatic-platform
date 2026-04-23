@@ -31,12 +31,12 @@
 
 {% block head_styles %}
 <!-- Blog post pages need prose styling and code themes -->
-<link rel="stylesheet" href="/css/prose.css">
-<link rel="stylesheet" href="/css/diagram-toggle.css">
+<link rel="stylesheet" href="{{ get_url(path="css/prose.css") }}">
+<link rel="stylesheet" href="{{ get_url(path="css/diagram-toggle.css") }}">
 {% endblock head_styles %}
 
 {% block body_styles %}
-<link rel="stylesheet" href="/css/prismatic-code-themes.css">
+<link rel="stylesheet" href="{{ get_url(path="css/prismatic-code-themes.css") }}">
 {% endblock body_styles %}
 
 {% block head_scripts %}
@@ -185,7 +185,7 @@
                         <div></div>
                         {% endif %}
 
-                        <a href="/blog/" class="text-sm text-gray-500 hover:text-white transition-colors">All Posts</a>
+                        <a href="{{ config.base_url | safe }}/blog/" class="text-sm text-gray-500 hover:text-white transition-colors">All Posts</a>
 
                         {% if page.later %}
                         <a href="{{ page.later.permalink }}" class="group flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
@@ -275,17 +275,17 @@
                         <span class="font-semibold text-white text-sm">Explore more</span>
                     </div>
                     <div class="p-4 space-y-1">
-                        <a href="/blog/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">All blog posts</a>
-                        <a href="/lab/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Labs</a>
-                        <a href="/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Academy</a>
-                        <a href="/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Glossary</a>
-                        <a href="/developers/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Developer portal</a>
+                        <a href="{{ config.base_url | safe }}/blog/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">All blog posts</a>
+                        <a href="{{ config.base_url | safe }}/lab/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Labs</a>
+                        <a href="{{ config.base_url | safe }}/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Academy</a>
+                        <a href="{{ config.base_url | safe }}/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Glossary</a>
+                        <a href="{{ config.base_url | safe }}/developers/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-300">Developer portal</a>
                     </div>
                 </div>
 
                 <!-- RSS -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 p-4">
-                    <a href="/atom.xml" class="flex items-center gap-3 text-sm text-gray-300 hover:text-green-400 transition-colors">
+                    <a href="{{ get_url(path='atom.xml') | safe }}" class="flex items-center gap-3 text-sm text-gray-300 hover:text-green-400 transition-colors">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M6.18 15.64a2.18 2.18 0 010 4.36 2.18 2.18 0 010-4.36M4 4.44A15.56 15.56 0 0119.56 20h-2.83A12.73 12.73 0 004 7.27V4.44m0 5.66a9.9 9.9 0 019.9 9.9h-2.83A7.07 7.07 0 004 12.93v-2.83z"/>
                         </svg>
