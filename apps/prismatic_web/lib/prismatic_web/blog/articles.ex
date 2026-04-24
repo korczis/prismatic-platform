@@ -162,32 +162,33 @@ defmodule PrismaticWeb.Blog.Articles do
   @spec related_articles(String.t(), pos_integer()) :: [article()]
   def related_articles(slug, limit \\ 5) do
     case get_article(slug) do
-      {:ok, source} ->
-        source_tags = MapSet.new(source.tags)
-        source_glossary = MapSet.new(source.related_glossary)
-        explicit = MapSet.new(source.related_articles)
-
-        list_articles()
-        |> Enum.reject(&(&1.slug == slug))
-        |> Enum.map(fn article ->
-          tag_overlap = MapSet.intersection(source_tags, MapSet.new(article.tags)) |> MapSet.size()
-
-          glossary_overlap =
-            MapSet.intersection(source_glossary, MapSet.new(article.related_glossary))
-            |> MapSet.size()
-
-          explicit_bonus = if MapSet.member?(explicit, article.slug), do: 10, else: 0
-
-          {article, tag_overlap + glossary_overlap + explicit_bonus}
-        end)
-        |> Enum.filter(fn {_article, score} -> score > 0 end)
-        |> Enum.sort_by(fn {_article, score} -> score end, :desc)
-        |> Enum.take(limit)
-        |> Enum.map(fn {article, _score} -> article end)
-
-      {:error, :not_found} ->
-        []
+      {:ok, source} -> rank_by_relation(slug, source, limit)
+      {:error, :not_found} -> []
     end
+  end
+
+  defp rank_by_relation(slug, source, limit) do
+    tags = MapSet.new(source.tags)
+    glossary = MapSet.new(source.related_glossary)
+    explicit = MapSet.new(source.related_articles)
+
+    list_articles()
+    |> Enum.reject(&(&1.slug == slug))
+    |> Enum.map(&{&1, score_relation(&1, tags, glossary, explicit)})
+    |> Enum.filter(fn {_article, score} -> score > 0 end)
+    |> Enum.sort_by(fn {_article, score} -> score end, :desc)
+    |> Enum.take(limit)
+    |> Enum.map(fn {article, _score} -> article end)
+  end
+
+  defp score_relation(article, source_tags, source_glossary, explicit) do
+    tag_overlap = source_tags |> MapSet.intersection(MapSet.new(article.tags)) |> MapSet.size()
+
+    glossary_overlap =
+      source_glossary |> MapSet.intersection(MapSet.new(article.related_glossary)) |> MapSet.size()
+
+    explicit_bonus = if MapSet.member?(explicit, article.slug), do: 10, else: 0
+    tag_overlap + glossary_overlap + explicit_bonus
   end
 
   @doc """
@@ -389,59 +390,21 @@ defmodule PrismaticWeb.Blog.Articles do
   defp build_article_from_markdown(meta, body, path) do
     extra = Map.get(meta, "extra", %{})
     slug = Path.basename(path, ".md")
-
-    category =
-      case Map.get(extra, "category", "engineering") do
-        "architecture" -> :architecture
-        "engineering" -> :engineering
-        "tutorial" -> :tutorial
-        "product" -> :product
-        "intelligence" -> :intelligence
-        "deep-dive" -> :deep_dive
-        "announcement" -> :announcement
-        "security" -> :security
-        "evolution" -> :evolution
-        _ -> :engineering
-      end
-
-    published_at =
-      case Date.from_iso8601(to_string(Map.get(meta, "date", "2026-01-01"))) do
-        {:ok, date} -> date
-        _ -> ~D[2026-01-01]
-      end
-
-    reading_time_min =
-      case Integer.parse(to_string(Map.get(extra, "reading_time", "5 min"))) do
-        {min, _} -> min
-        :error -> 5
-      end
-
-    tags = Map.get(extra, "tags", [])
-    tags = if is_list(tags), do: tags, else: [to_string(tags)]
-
-    {related_articles, related_glossary} =
-      extra
-      |> Map.get("see_also", [])
-      |> split_see_also()
-
-    cover_image = Map.get(extra, "image")
-    cover_image = if is_binary(cover_image) and cover_image != "", do: cover_image
-
-    image_alt = Map.get(extra, "image_alt") || Map.get(meta, "title", slug)
+    {related_articles, related_glossary} = extra |> Map.get("see_also", []) |> split_see_also()
 
     %{
       slug: slug,
       title: Map.get(meta, "title", slug),
       subtitle: Map.get(meta, "description", ""),
       author: Map.get(extra, "author", "Prismatic Engineering"),
-      published_at: published_at,
-      category: category,
-      tags: tags,
-      reading_time_min: reading_time_min,
+      published_at: parse_date(Map.get(meta, "date")),
+      category: parse_category(Map.get(extra, "category")),
+      tags: parse_tags(Map.get(extra, "tags", [])),
+      reading_time_min: parse_reading_time(Map.get(extra, "reading_time")),
       summary: Map.get(meta, "description", ""),
       content: body,
-      cover_image: cover_image,
-      image_alt: image_alt,
+      cover_image: parse_cover_image(Map.get(extra, "image")),
+      image_alt: Map.get(extra, "image_alt") || Map.get(meta, "title", slug),
       featured: Map.get(extra, "featured", false) == true,
       word_count: safe_to_int(Map.get(extra, "word_count")),
       quality_score: safe_to_int(Map.get(extra, "quality_score")),
@@ -451,6 +414,45 @@ defmodule PrismaticWeb.Blog.Articles do
       related_labs: []
     }
   end
+
+  @category_map %{
+    "architecture" => :architecture,
+    "engineering" => :engineering,
+    "tutorial" => :tutorial,
+    "product" => :product,
+    "intelligence" => :intelligence,
+    "deep-dive" => :deep_dive,
+    "announcement" => :announcement,
+    "security" => :security,
+    "evolution" => :evolution
+  }
+
+  defp parse_category(nil), do: :engineering
+  defp parse_category(raw), do: Map.get(@category_map, raw, :engineering)
+
+  defp parse_date(nil), do: ~D[2026-01-01]
+
+  defp parse_date(raw) do
+    case Date.from_iso8601(to_string(raw)) do
+      {:ok, date} -> date
+      _ -> ~D[2026-01-01]
+    end
+  end
+
+  defp parse_reading_time(nil), do: 5
+
+  defp parse_reading_time(raw) do
+    case Integer.parse(to_string(raw)) do
+      {min, _} -> min
+      :error -> 5
+    end
+  end
+
+  defp parse_tags(tags) when is_list(tags), do: tags
+  defp parse_tags(tag), do: [to_string(tag)]
+
+  defp parse_cover_image(image) when is_binary(image) and image != "", do: image
+  defp parse_cover_image(_), do: nil
 
   # `see_also` mixes glossary slugs and article slugs. Heuristic: article slugs
   # match files present under priv/content/blog; everything else falls through

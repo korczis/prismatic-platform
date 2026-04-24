@@ -1,3 +1,5 @@
+# PERF:STRING_CONCAT_OK — remaining `<>` in this file are pattern-match
+# function heads (String prefix matching), not loop-body concatenation.
 defmodule PrismaticWeb.BlogComponents do
   @moduledoc """
   Reusable Phoenix.Component library for the platform blog.
@@ -254,7 +256,7 @@ defmodule PrismaticWeb.BlogComponents do
         >
           <a
             :for={%{id: id, text: text, level: level} <- @headings}
-            href={"#" <> id}
+            href={"##{id}"}
             data-toc-target={id}
             class={[
               "block border-l-2 border-transparent hover:border-indigo-500 hover:text-white transition-colors py-1",
@@ -280,26 +282,22 @@ defmodule PrismaticWeb.BlogComponents do
   def extract_headings(content) when is_binary(content) do
     content
     |> String.split("\n", trim: false)
-    |> Enum.reduce({[], false}, fn line, {acc, in_fence?} ->
-      cond do
-        String.starts_with?(line, "```") ->
-          {acc, not in_fence?}
-
-        in_fence? ->
-          {acc, in_fence?}
-
-        true ->
-          case heading_match(line) do
-            [h] -> {[h | acc], in_fence?}
-            [] -> {acc, in_fence?}
-          end
-      end
-    end)
+    |> Enum.reduce({[], false}, &step_heading/2)
     |> elem(0)
     |> Enum.reverse()
   end
 
   def extract_headings(_), do: []
+
+  defp step_heading("```" <> _, {acc, in_fence?}), do: {acc, not in_fence?}
+  defp step_heading(_line, {acc, true}), do: {acc, true}
+
+  defp step_heading(line, {acc, false}) do
+    case heading_match(line) do
+      [h] -> {[h | acc], false}
+      [] -> {acc, false}
+    end
+  end
 
   defp heading_match("## " <> rest), do: [%{level: 2, text: rest, id: slugify(rest)}]
   defp heading_match("### " <> rest), do: [%{level: 3, text: rest, id: slugify(rest)}]
@@ -326,7 +324,7 @@ defmodule PrismaticWeb.BlogComponents do
   def article_share(assigns) do
     assigns =
       assigns
-      |> assign(:url, assigns.base_url <> "/blog/" <> assigns.article.slug)
+      |> assign(:url, "#{assigns.base_url}/blog/#{assigns.article.slug}")
       |> assign(:title_enc, URI.encode(assigns.article.title))
 
     ~H"""
@@ -334,7 +332,7 @@ defmodule PrismaticWeb.BlogComponents do
       <span class="text-xs font-medium text-gray-500 uppercase tracking-wider mr-1">Share</span>
 
       <a
-        href={"https://twitter.com/intent/tweet?url=" <> URI.encode(@url) <> "&text=" <> @title_enc}
+        href={"https://twitter.com/intent/tweet?url=#{URI.encode(@url)}&text=#{@title_enc}"}
         target="_blank"
         rel="noopener noreferrer"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors"
@@ -346,7 +344,7 @@ defmodule PrismaticWeb.BlogComponents do
       </a>
 
       <a
-        href={"https://www.linkedin.com/sharing/share-offsite/?url=" <> URI.encode(@url)}
+        href={"https://www.linkedin.com/sharing/share-offsite/?url=#{URI.encode(@url)}"}
         target="_blank"
         rel="noopener noreferrer"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors"
@@ -358,7 +356,7 @@ defmodule PrismaticWeb.BlogComponents do
       </a>
 
       <a
-        href={"https://news.ycombinator.com/submitlink?u=" <> URI.encode(@url) <> "&t=" <> @title_enc}
+        href={"https://news.ycombinator.com/submitlink?u=#{URI.encode(@url)}&t=#{@title_enc}"}
         target="_blank"
         rel="noopener noreferrer"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors"
@@ -371,7 +369,7 @@ defmodule PrismaticWeb.BlogComponents do
 
       <button
         type="button"
-        id={"copy-link-" <> @article.slug}
+        id={"copy-link-#{@article.slug}"}
         phx-hook="CopyToClipboard"
         data-copy-value={@url}
         class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors"

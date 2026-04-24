@@ -99,16 +99,14 @@ defmodule Mix.Tasks.Blog.Lint do
 
     for {slug, list} <- Enum.sort(by_slug) do
       IO.puts("\n" <> IO.ANSI.cyan() <> slug <> IO.ANSI.reset())
-
-      for {sev, _slug, msg} <- list do
-        prefix =
-          case sev do
-            :error -> IO.ANSI.red() <> "ERROR" <> IO.ANSI.reset()
-            :warning -> IO.ANSI.yellow() <> "WARN " <> IO.ANSI.reset()
-          end
-
-        IO.puts("  #{prefix}  #{msg}")
-      end
+      Enum.each(list, &print_issue/1)
     end
   end
+
+  defp print_issue({sev, _slug, msg}) do
+    IO.puts("  #{severity_prefix(sev)}  #{msg}")
+  end
+
+  defp severity_prefix(:error), do: IO.ANSI.red() <> "ERROR" <> IO.ANSI.reset()
+  defp severity_prefix(:warning), do: IO.ANSI.yellow() <> "WARN " <> IO.ANSI.reset()
 end
