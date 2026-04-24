@@ -141,6 +141,10 @@ import {
   CommitMarkdownRenderer,
   CopyToClipboardHook
 } from './hooks/commit-browser.js';
+// Landing page hooks — Three.js hero, P5.js decision flow, Chart.js dense metrics.
+import { LandingHero3D } from './hooks/landing-hero-3d.js';
+import { LandingDecisionFlow } from './hooks/landing-decision-flow.js';
+import { LandingChart } from './hooks/landing-chart.js';
 
 const {
   ChatInterface,
@@ -167,6 +171,9 @@ const {
 } = AcademyP5HooksModule;
 
 const Hooks = {
+  LandingHero3D,
+  LandingDecisionFlow,
+  LandingChart,
   DDChart,
   DecisionInfraGraph,
   InfraPipelineChart,

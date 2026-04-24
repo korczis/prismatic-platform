@@ -15,24 +15,27 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ "Decisions under uncertainty"
       assert html =~ "Without guessing"
-      assert html =~ "epistemic pressure"
+      assert html =~ "traceable, auditable decision systems"
     end
 
-    test "renders OSINT source count accurately", %{conn: conn} do
+    test "renders live OSINT source count", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ "157+ OSINT sources"
+      assert html =~ "live OSINT sources"
+      assert html =~ "apps on the BEAM"
     end
 
-    test "links to key platform features from hero", %{conn: conn} do
+    test "links to public product pages from hero", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ ~s|href="/hub/dd/cases"|
-      assert html =~ ~s|href="/hub/dd/decisions"|
-      assert html =~ ~s|href="/hub/osint/reports"|
+      assert html =~ ~s|href="/corporate-dd"|
+      assert html =~ ~s|href="/hr-screening"|
+      assert html =~ ~s|href="/osint-dossier"|
+      assert html =~ ~s|href="/investigate"|
     end
 
-    test "renders primary CTA to enter system", %{conn: conn} do
+    test "renders primary public CTAs", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ "Enter the System"
+      assert html =~ "Run Free Assessment"
+      assert html =~ "Book Pilot Call"
     end
   end
 
@@ -123,7 +126,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ "DecisionEngine.create_case/1"
       assert html =~ "DecisionEngine.add_evidence/2"
-      assert html =~ "PrismaticOsintSources"
+      assert html =~ "PrismaticOsintCore.ToolRegistry"
     end
 
     test "links to architecture explorer", %{conn: conn} do
@@ -132,14 +135,31 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     end
   end
 
-  describe "numbers section" do
-    test "renders key platform metrics", %{conn: conn} do
+  describe "live metrics section" do
+    test "renders live metric cards and surface chart", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ "157+"
-      assert html =~ "Intelligence Sources"
-      assert html =~ "Scoring Dimensions"
-      assert html =~ "Audit Trail"
-      assert html =~ "&lt;48h"
+      assert html =~ "What&#39;s live right now" or html =~ "What's live right now"
+      assert html =~ "OSINT sources"
+      assert html =~ "Agents"
+      assert html =~ "Umbrella apps"
+      assert html =~ "Articles"
+      assert html =~ "Source files"
+    end
+
+    test "renders chart canvases wired via LandingChart hook", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/decisions")
+      assert html =~ ~s|id="landing-surface-chart"|
+      assert html =~ ~s|phx-hook="LandingChart"|
+      assert html =~ "data-chart-spec"
+    end
+
+    test "renders system-signal status panel", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/decisions")
+      assert html =~ "System signals"
+      assert html =~ "Platform truth"
+      assert html =~ "OSINT registry"
+      assert html =~ "Agent mesh"
+      assert html =~ "Blog registry"
     end
   end
 
@@ -157,9 +177,9 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
 
     test "renders runtime/quality/intelligence details", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ "110 umbrella apps"
-      assert html =~ "18-pillar doctrine"
-      assert html =~ "550+ AIAD agents"
+      assert html =~ "umbrella apps on the BEAM"
+      assert html =~ "Typed error handling"
+      assert html =~ "Self-registering OSINT adapters"
     end
   end
 
@@ -167,15 +187,13 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     test "renders featured blog content", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ "Thinking in public"
-      assert html =~ "101 articles"
+      # Pulled from the live Articles registry; count is dynamic.
+      assert html =~ "articles" or html =~ "Blog"
     end
 
-    test "links to blog index and articles", %{conn: conn} do
+    test "links to blog index", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ ~s|href="/blog"|
-      assert html =~ ~s|href="/blog/understanding-epistemic-confidence"|
-      assert html =~ ~s|href="/blog/osint-methodology-for-corporate-investigations"|
-      assert html =~ ~s|href="/blog/building-decision-systems-with-elixir"|
     end
   end
 
@@ -199,7 +217,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     test "renders call to action", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ "Ready to stop guessing"
-      assert html =~ "Request Assessment"
+      assert html =~ "Run Free Assessment"
+      assert html =~ "Book Pilot Call"
     end
 
     test "renders email contact link", %{conn: conn} do
@@ -224,17 +243,18 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
 
     test "renders footer link grid with all sections", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      # Platform column
-      assert html =~ ~s|href="/hub/dd/cases"|
-      assert html =~ ~s|href="/hub/analytics/dashboard"|
+      # Products column
+      assert html =~ ~s|href="/corporate-dd"|
+      assert html =~ ~s|href="/hr-screening"|
+      assert html =~ ~s|href="/osint-dossier"|
+      assert html =~ ~s|href="/cer"|
       # Ecosystem column
       assert html =~ ~s|href="/blog"|
       assert html =~ ~s|href="/glossary"|
-      # System column
-      assert html =~ ~s|href="/hub/kernel"|
-      assert html =~ ~s|href="/hub/agents"|
-      assert html =~ ~s|href="/hub/health-dashboard"|
+      assert html =~ ~s|href="/hub/osint/tools"|
+      # Developer column
       assert html =~ ~s|href="/developers"|
+      assert html =~ ~s|href="/swaggerui"|
     end
 
     test "renders external links", %{conn: conn} do
