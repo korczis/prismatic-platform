@@ -7,7 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMO_DIR="$(dirname "$SCRIPT_DIR")"
 DEPLOY_DIR="${DEPLOY_DIR:-/private/tmp/prismatic-promo-fresh}"
-GITHUB_REPO="${GITHUB_REPO:-git@github.com:korczis/prismatic-promo.git}"
+GITHUB_REPO="${GITHUB_REPO:-git@github.com:prismatic-reality-com/prismatic-promo.git}"
 BASE_URL="${BASE_URL:-https://prismatic-reality.com}"
 
 echo "🚀 SUPREME COORDINATOR - GitHub Pages Deployment"
@@ -18,33 +18,39 @@ echo "Repo: $GITHUB_REPO"
 echo "URL: $BASE_URL"
 echo ""
 
-# Function to ensure deploy directory is ready
+# Function to ensure deploy directory exists (pre-build step: just mkdir).
+# Git initialization runs AFTER the build because memory-efficient-build.sh
+# starts with `rm -rf "$OUTPUT_DIR"` which would otherwise wipe the .git
+# directory created here. Fix for the `fatal: not a git repository` race.
 prepare_deploy_directory() {
     echo "📁 Preparing deployment directory..."
-
-    # Create deploy directory if it doesn't exist
     mkdir -p "$DEPLOY_DIR"
+    echo "✅ Deploy directory ready: $DEPLOY_DIR"
+}
+
+# Initialize git inside the freshly-built directory (post-build step).
+# Pulls the remote's current main so we produce a normal commit history
+# instead of an orphan tree that force-push rewrites every deploy.
+initialize_git_in_build() {
+    echo "🔧 Initializing git inside fresh build..."
     cd "$DEPLOY_DIR"
 
-    # Initialize git if needed
     if [[ ! -d ".git" ]]; then
-        echo "   Initializing git repository..."
-        git init
+        git init -q
         git remote add origin "$GITHUB_REPO"
     fi
 
-    # Ensure we're on main branch
-    local current_branch
-    current_branch=$(git branch --show-current 2>/dev/null || echo "")
-    if [[ "$current_branch" != "main" ]]; then
-        echo "   Switching to main branch..."
+    # Best-effort fetch; continue if remote unreachable (first deploy).
+    git fetch origin main --depth=1 2>/dev/null || true
+
+    # Attach to main without discarding the working tree we just built.
+    if git rev-parse --verify --quiet refs/remotes/origin/main >/dev/null; then
+        git reset --soft refs/remotes/origin/main 2>/dev/null || git checkout -B main
+    else
         git checkout -B main
     fi
 
-    # Clean any existing content
-    find . -maxdepth 1 ! -name '.git' ! -name '.github' ! -name '.' -exec rm -rf {} \; 2>/dev/null || true
-
-    echo "✅ Deploy directory ready"
+    echo "✅ Git ready"
 }
 
 # Function to build the site
@@ -149,10 +155,16 @@ main() {
     fi
 
     # Execute deployment steps
+    # Order: mkdir deploy dir → build into it → init git → commit+push → verify
+    # (Git init is AFTER build because memory-efficient-build.sh wipes the
+    # output dir at its start, which would destroy a pre-initialized .git.)
     prepare_deploy_directory
     echo ""
 
     build_site
+    echo ""
+
+    initialize_git_in_build
     echo ""
 
     deploy_to_github
@@ -196,7 +208,9 @@ case "${1:-}" in
         build_site
         ;;
     "deploy-only")
-        prepare_deploy_directory
+        # deploy-only assumes a previously-built tree already exists in $DEPLOY_DIR.
+        # Skip mkdir (dir is there), skip build, just init git + push.
+        initialize_git_in_build
         deploy_to_github
         verify_deployment
         ;;
