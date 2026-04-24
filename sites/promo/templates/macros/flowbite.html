@@ -493,7 +493,7 @@
 {% macro tag_links(tags, active="") %}
 <div class="flex flex-wrap gap-2">
   {% for tag in tags %}
-  <a href="/tags/{{ tag | slugify }}/" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-colors
+  <a href="{{ config.base_url | safe }}/tags/{{ tag | slugify }}/" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-colors
     {% if active == tag %}bg-indigo-600 text-white border-indigo-500
     {% else %}bg-white/5 text-gray-300 border-white/10 hover:border-indigo-500/60 hover:text-white{% endif %}">
     <span class="opacity-50">#</span>{{ tag }}
@@ -507,11 +507,11 @@
    that don't resolve to a page are silently skipped. #}
 {% macro related_articles(refs, section="blog", title="Continue reading") %}
 {% set resolved = [] %}
+{% set section_pages = get_section(path=section ~ "/_index.md") %}
 {% for slug in refs %}
-  {% set_global candidate_path = section ~ "/" ~ slug ~ ".md" %}
-  {% set found = get_page(path=candidate_path) | default(value=false) %}
-  {% if found %}
-    {% set_global resolved = resolved | concat(with=found) %}
+  {% set matches = section_pages.pages | filter(attribute="slug", value=slug) %}
+  {% if matches | length > 0 %}
+    {% set_global resolved = resolved | concat(with=matches | first) %}
   {% endif %}
 {% endfor %}
 {% if resolved %}

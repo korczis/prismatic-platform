@@ -170,7 +170,7 @@
                     <p class="text-xs text-gray-400 line-clamp-2 mb-3" x-text="a.description"></p>
                     <div class="flex flex-wrap gap-1">
                         <template x-for="c in a.commands.slice(0,2)" :key="c"><a
-                                :href="'/commands/' + c.replace(/^\//, '') + '/'"
+                                :href="'{{ config.base_url | safe }}/commands/' + c.replace(/^\//, '') + '/'"
                                 class="px-2 py-0.5 text-xs font-mono bg-gray-700 text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
                                 x-text="c"></a></template>
                         <span x-show="a.commands.length>2" class="px-2 py-0.5 text-xs text-gray-400"
@@ -251,7 +251,7 @@
                             <td class="px-4 py-3">
                                 <div class="flex flex-wrap gap-1"><template x-for="c in a.commands.slice(0,2)"
                                         :key="c"><a
-                                            :href="'/commands/' + c.replace(/^\//, '') + '/'"
+                                            :href="'{{ config.base_url | safe }}/commands/' + c.replace(/^\//, '') + '/'"
                                             class="px-1.5 py-0.5 text-xs font-mono bg-gray-700 text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
                                             x-text="c"></a></template><span x-show="a.commands.length>2"
                                         class="text-xs text-gray-400" x-text="'+'+(a.commands.length-2)"></span></div>
