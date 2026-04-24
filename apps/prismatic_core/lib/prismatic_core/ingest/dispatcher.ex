@@ -67,9 +67,11 @@ defmodule PrismaticCore.Ingest.Dispatcher do
 
   require Logger
 
+  alias PrismaticCore.Ingest.Dlq
   alias PrismaticCore.Ingest.Envelope
   alias PrismaticCore.Ingest.Fanout
   alias PrismaticCore.Ingest.Hydrate
+  alias PrismaticCore.Ingest.Outbox.Row
 
   @channel "ingest_outbox"
   @default_poll_interval_ms 5_000
@@ -350,25 +352,71 @@ defmodule PrismaticCore.Ingest.Dispatcher do
     with {:ok, envelope} <- Hydrate.from_jsonb(row.envelope_jsonb),
          {:ok, report} <- run_fanout(envelope, handlers, timeout) do
       verdict = classify_fanout(report)
-      attrs = update_attrs(verdict, row.retry_count, report, now())
-      apply_update(repo, row.id, attrs)
-
-      case verdict do
-        :success -> :ok
-        {:retry, _} -> :failed
-      end
+      handle_verdict(verdict, repo, row, report)
     else
       {:error, hydrate_or_fanout_error} ->
-        attrs =
-          update_attrs(
-            {:retry, "pre-fanout error: #{inspect(hydrate_or_fanout_error)}"},
-            row.retry_count,
-            %{handlers: []},
-            now()
-          )
+        fake_report = %{
+          envelope_id: envelope_id_from_jsonb(row.envelope_jsonb),
+          status: :aborted,
+          handlers: [],
+          duration_us: 0
+        }
 
-        apply_update(repo, row.id, attrs)
+        reason = "pre-fanout error: #{inspect(hydrate_or_fanout_error)}"
+        handle_verdict({:retry, reason}, repo, row, fake_report)
+    end
+  end
+
+  defp envelope_id_from_jsonb(%{"id" => id}) when is_binary(id), do: id
+  defp envelope_id_from_jsonb(_), do: "unknown"
+
+  # Route the verdict to success (mark dispatched), retry (bump counter), or
+  # DLQ (when retry_count + 1 > max_retries). The DLQ branch runs a nested
+  # transaction — Ecto implements this via savepoints, so the outer claim
+  # transaction still sees the row-lock semantics it expects.
+  defp handle_verdict(:success, repo, row, report) do
+    attrs = update_attrs(:success, row.retry_count, report, now())
+    apply_update(repo, row.id, attrs)
+    :ok
+  end
+
+  defp handle_verdict({:retry, reason} = verdict, repo, row, report) do
+    if dlq_exhausted?(row) do
+      move_to_dlq(repo, row, reason, report)
+    else
+      attrs = update_attrs(verdict, row.retry_count, report, now())
+      apply_update(repo, row.id, attrs)
+      :failed
+    end
+  end
+
+  defp dlq_exhausted?(%{retry_count: current}) do
+    Dlq.exhausted?(%Row{retry_count: current})
+  end
+
+  # Load the full Outbox.Row struct so we can hand it to Dlq.move_to_dlq/3.
+  # The row is already FOR UPDATE-locked by the outer claim transaction; this
+  # is a safe read under the same lock.
+  defp move_to_dlq(repo, claimed_row, reason, report) do
+    case repo.get(Row, claimed_row.id) do
+      nil ->
+        # Row vanished mid-transaction — shouldn't happen under FOR UPDATE,
+        # but fail loudly rather than silently.
+        Logger.error("Ingest Dispatcher: outbox row #{claimed_row.id} vanished before DLQ move")
         :failed
+
+      %Row{} = full_row ->
+        # Attach the current fanout handler_results for audit.
+        full_row = %{full_row | handler_results: handler_results_as_jsonb(report)}
+
+        case Dlq.move_to_dlq(full_row, reason, repo: repo) do
+          {:ok, _dlq_record} ->
+            :failed
+
+          {:error, step, err, _} ->
+            Logger.error("Ingest Dispatcher DLQ move failed at #{inspect(step)}: #{inspect(err)}")
+            :failed
+        end
     end
   end
 
