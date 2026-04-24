@@ -421,18 +421,18 @@ end
 
 ## Related Terms
 
-- [Memory](@/glossary/memory.md) -- BEAM memory architecture being profiled
-- [Memory Leak](@/glossary/memory-leak.md) -- the primary target of memory profiling investigation
-- [Profiling](@/glossary/profiling.md) -- general profiling including CPU, memory, and I/O
-- [Process](@/glossary/process.md) -- individual BEAM processes whose memory is profiled
-- [ETS](@/glossary/ets.md) -- Erlang Term Storage tables with independent memory accounting
-- [Binary](@/glossary/binary.md) -- shared binary heap and reference counting mechanism
-- [Garbage Collection](@/glossary/garbage-collection.md) -- per-process GC that reclaims heap memory
-- [Named Table](@/glossary/named-table.md) -- ETS tables identified by atom for profiling
-- [Observer](@/glossary/observer.md) -- GUI development tool for memory visualization
-- [Recon](@/glossary/recon.md) -- production-safe profiling library for BEAM systems
-- [Heap](@/glossary/heap.md) -- per-process memory region managed by generational GC
-- [Allocator](@/glossary/allocator.md) -- BEAM's multi-tier memory allocation system
+- [Memory](/glossary/memory/) -- BEAM memory architecture being profiled
+- [Memory Leak](/glossary/memory-leak/) -- the primary target of memory profiling investigation
+- [Profiling](/glossary/profiling/) -- general profiling including CPU, memory, and I/O
+- [Process](/glossary/process/) -- individual BEAM processes whose memory is profiled
+- [ETS](/glossary/ets/) -- Erlang Term Storage tables with independent memory accounting
+- [Binary](/glossary/binary/) -- shared binary heap and reference counting mechanism
+- [Garbage Collection](/glossary/garbage-collection/) -- per-process GC that reclaims heap memory
+- [Named Table](/glossary/named-table/) -- ETS tables identified by atom for profiling
+- [Observer](/glossary/observer/) -- GUI development tool for memory visualization
+- [Recon](/glossary/recon/) -- production-safe profiling library for BEAM systems
+- [Heap](/glossary/heap/) -- per-process memory region managed by generational GC
+- [Allocator](/glossary/allocator/) -- BEAM's multi-tier memory allocation system
 
 ## See Also
 

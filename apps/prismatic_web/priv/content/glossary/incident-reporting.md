@@ -200,11 +200,11 @@ The Perimeter dashboard at `/perimeter/compliance` provides a real-time view of 
 
 ## Cross-References
 
-- [CSIRT](@/glossary/csirt.md) -- Teams receiving and processing incident reports
-- [NIS2](@/glossary/nis2.md) -- EU directive mandating incident reporting
-- [Immutable Log](@/glossary/immutable-log.md) -- Audit trail recording report submissions
-- [Gap Analysis](@/glossary/gap-analysis.md) -- Assessing incident reporting readiness
-- [Event Log](@/glossary/event-log.md) -- Event data supporting incident reports
+- [CSIRT](/glossary/csirt/) -- Teams receiving and processing incident reports
+- [NIS2](/glossary/nis2/) -- EU directive mandating incident reporting
+- [Immutable Log](/glossary/immutable-log/) -- Audit trail recording report submissions
+- [Gap Analysis](/glossary/gap-analysis/) -- Assessing incident reporting readiness
+- [Event Log](/glossary/event-log/) -- Event data supporting incident reports
 - **Livebooks**: `security_compliance/` notebooks include incident reporting workflows
 - **Academy**: ComplianceAutomationFramework topic covers reporting automation
 

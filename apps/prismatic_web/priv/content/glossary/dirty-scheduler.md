@@ -162,15 +162,15 @@ end
 
 ## Related Terms
 
-- [BEAM](@/glossary/beam.md) -- Virtual machine providing the scheduler infrastructure
+- [BEAM](/glossary/beam/) -- Virtual machine providing the scheduler infrastructure
 - **GC** -- Garbage collection interacts with scheduler availability
 - **Execution Time** -- Operation duration determining scheduler selection
 - **Heap** -- Per-process memory managed independently of scheduler type
 
 ## See Also
 
-- [Technologies](@/technologies/_index.md) -- BEAM runtime configuration
-- [Architecture](@/architecture/_index.md) -- Platform scheduler architecture
+- [Technologies](/technologies/) -- BEAM runtime configuration
+- [Architecture](/architecture/) -- Platform scheduler architecture
 
 ---
 

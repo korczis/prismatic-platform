@@ -158,15 +158,15 @@ end
 
 ## Related Terms
 
-- [GenServer](@/glossary/genserver.md) -- OTP behaviour with message dispatch through pattern-matched callbacks
-- [Plug](@/glossary/plug.md) -- HTTP request dispatch through composable pipelines
+- [GenServer](/glossary/genserver/) -- OTP behaviour with message dispatch through pattern-matched callbacks
+- [Plug](/glossary/plug/) -- HTTP request dispatch through composable pipelines
 - **Event** -- Domain events routed through dispatch mechanisms
-- [Adapter Pattern](@/glossary/adapter-pattern.md) -- Module-level dispatch for backend selection
+- [Adapter Pattern](/glossary/adapter-pattern/) -- Module-level dispatch for backend selection
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) -- Platform dispatch architecture
-- [Apps](@/apps/_index.md) -- Applications using dispatch patterns
+- [Architecture](/architecture/) -- Platform dispatch architecture
+- [Apps](/apps/) -- Applications using dispatch patterns
 
 ---
 

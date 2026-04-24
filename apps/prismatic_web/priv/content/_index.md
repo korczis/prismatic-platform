@@ -65,13 +65,13 @@ Prismatic Platform is a **fully open source** AI-orchestrated intelligence infra
 
 Prismatic Platform has achieved **three breakthrough innovations** that were previously considered impossible in computer science:
 
-### 1. 🔄 [Adaptive System Architecture](@/technologies/adaptive-system-architecture.md)
+### 1. 🔄 [Adaptive System Architecture](/technologies/adaptive-system-architecture/)
 **Industry-First Self-Modifying Supervision Trees** - Systems that automatically restructure their own architecture in real-time. **90x faster adaptation cycles**, **99.97% uptime** during continuous evolution, **autonomous optimization** without human intervention.
 
-### 2. ⚡ [Zero-Downtime Evolution System](@/technologies/zero-downtime-evolution.md)
+### 2. ⚡ [Zero-Downtime Evolution System](/technologies/zero-downtime-evolution/)
 **Revolutionary Hot Architecture Changes** - Complex architectural transformations without any service interruption. Operations requiring **4-24 hour maintenance windows** now complete in **30-90 seconds** with **100% service continuity**.
 
-### 3. 🔮 [Quantum-Inspired Optimization Engine](@/technologies/quantum-inspired-optimization.md)
+### 3. 🔮 [Quantum-Inspired Optimization Engine](/technologies/quantum-inspired-optimization/)
 **Classical Quantum Computing Breakthrough** - Quantum algorithms running on classical hardware with **10,000x speedup** on complex problems. Solve optimization spaces with **10^15+ solutions** in **under 30 seconds**.
 
 These innovations **transform the impossible into the inevitable**, positioning Prismatic Platform as the definitive leader in autonomous system technology.

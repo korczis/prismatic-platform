@@ -25,7 +25,7 @@ image_alt = "crt.sh - Prismatic Platform"
 
 ## Overview
 
-crt.sh is a web interface and API for searching [Certificate Transparency](@/glossary/certificate-transparency.md) (CT) logs, operated by Sectigo (formerly Comodo CA). Certificate Transparency is a framework defined in RFC 6962 that requires Certificate Authorities to publicly log every SSL/[TLS](@/glossary/tls.md) certificate they issue before browsers will trust them. This creates a comprehensive, append-only, cryptographically verifiable record of all publicly trusted certificates, forming one of the most valuable passive intelligence sources available to security researchers and OSINT practitioners.
+crt.sh is a web interface and API for searching [Certificate Transparency](/glossary/certificate-transparency/) (CT) logs, operated by Sectigo (formerly Comodo CA). Certificate Transparency is a framework defined in RFC 6962 that requires Certificate Authorities to publicly log every SSL/[TLS](/glossary/tls/) certificate they issue before browsers will trust them. This creates a comprehensive, append-only, cryptographically verifiable record of all publicly trusted certificates, forming one of the most valuable passive intelligence sources available to security researchers and OSINT practitioners.
 
 For security professionals, crt.sh is an indispensable tool for subdomain discovery, certificate monitoring, and detecting unauthorized certificate issuance. Since organizations must obtain certificates for their web services, CT logs effectively reveal the existence of subdomains and services that might otherwise be hidden from external observation. A single query to crt.sh can reveal internal hostnames, staging environments, development servers, and partner integration endpoints that would require extensive active scanning to discover through other means.
 
@@ -218,7 +218,7 @@ Name matching should account for certificate SAN fields that may contain multipl
 
 ## Platform Integration
 
-Within the Prismatic ecosystem, crt.sh serves as the primary subdomain discovery source for the [Prismatic Perimeter](/apps/prismatic-perimeter/) EASM pipeline. Certificate data from crt.sh is cross-referenced with [Censys](@/osint/censys.md) host data to correlate discovered subdomains with live services, [Shodan](@/osint/shodan.md) for service identification on discovered hosts, [GreyNoise](@/osint/greynoise.md) for traffic classification on discovered IP addresses, and [Common Crawl](@/osint/common-crawl.md) for historical web content on discovered subdomains.
+Within the Prismatic ecosystem, crt.sh serves as the primary subdomain discovery source for the [Prismatic Perimeter](/apps/prismatic-perimeter/) EASM pipeline. Certificate data from crt.sh is cross-referenced with [Censys](/osint/censys/) host data to correlate discovered subdomains with live services, [Shodan](/osint/shodan/) for service identification on discovered hosts, [GreyNoise](/osint/greynoise/) for traffic classification on discovered IP addresses, and [Common Crawl](/osint/common-crawl/) for historical web content on discovered subdomains.
 
 The security rating engine uses certificate intelligence to assess TLS configuration quality, certificate management practices, and shadow IT exposure.
 
@@ -241,7 +241,7 @@ The security rating engine uses certificate intelligence to assess TLS configura
 | **Authentication** | None required (fully public) |
 | **Rate Limit** | No official limit; recommended 1 request/second |
 | **Output Formats** | HTML, JSON (append `?output=json`) |
-| **Database** | [PostgreSQL](@/glossary/postgresql.md)-backed, direct SQL queries via Atom feed |
+| **Database** | [PostgreSQL](/glossary/postgresql/)-backed, direct SQL queries via Atom feed |
 | **Cost** | Completely free |
 | **Response Time** | 1-10 seconds depending on domain certificate volume |
 | **Cache** | Results are append-only; aggressive caching recommended |
@@ -259,8 +259,8 @@ The Prismatic adapter caches subdomain enumeration results with 24-hour TTL and 
 - [Shodan](/osint/shodan/) - SSL certificate analysis on discovered hosts
 - [URLScan](/osint/urlscan/) - Visual verification of discovered subdomains
 - [Have I Been Pwned](/osint/haveibeenpwned/) - Breach data for discovered domains
-- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Certificate intelligence in EASM pipeline
+- [OSINT Core](/apps/prismatic-osint-core/) - Core OSINT framework and adapter layer
+- [Prismatic Perimeter](/apps/prismatic-perimeter/) - Certificate intelligence in EASM pipeline
 
 ---
 

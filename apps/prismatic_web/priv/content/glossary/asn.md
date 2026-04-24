@@ -173,9 +173,9 @@ end
 
 ## Related Terms
 
-- [Advisory](@/glossary/advisory.md) -- security advisories affecting specific ASN ranges
+- [Advisory](/glossary/advisory/) -- security advisories affecting specific ASN ranges
 - **Correlation** -- relating ASN data across intelligence sources
-- [Anomaly Detection](@/glossary/anomaly-detection.md) -- detecting anomalous BGP announcements
+- [Anomaly Detection](/glossary/anomaly-detection/) -- detecting anomalous BGP announcements
 - **Containment** -- network-level containment by ASN
 
 ## See Also

@@ -75,7 +75,7 @@ RAG is wrong when:
 
 ## Where to go next
 
-- **Academy**: [Storage Patterns](/academy/learn/storage-patterns) — where the vector DB fits
+- **Academy**: [Storage Patterns](/academy/storage-patterns) — where the vector DB fits
 - **Glossary**: [RAG](/glossary/rag), [LLM](/glossary/llm), [Embedding](/glossary/embedding), [Vector Database](/glossary/vector-database), [Meilisearch](/glossary/meilisearch)
 
 Three primitives. One hybrid retrieval. One honest prompt. That is RAG.

@@ -276,14 +276,14 @@ Additional sources (sanctions, PEP, top firms, ARES sweep, ISIR, court parties) 
 
 ## References
 
-- [Platform Architecture](@/dd/platform-architecture.md) -- Full technical architecture of the DD subsystem
-- [Entity Management](@/dd/entity-management.md) -- Entity data model and operations
-- [Czech Registry Integration](@/dd/czech-registries.md) -- 30+ Czech registry adapters
-- [OSINT Integration](@/dd/osint-integration.md) -- 122 OSINT source framework
-- [OSINT Sources](@/osint/_index.md) -- Complete source catalog
-- [Glossary: Elixir Macro](@/glossary/elixir-macro.md) -- Metaprogramming and compile-time code generation
-- [Glossary: GenServer](@/glossary/genserver.md) -- OTP process pattern
-- [Glossary: ETS](@/glossary/ets.md) -- Erlang Term Storage
+- [Platform Architecture](/dd/platform-architecture/) -- Full technical architecture of the DD subsystem
+- [Entity Management](/dd/entity-management/) -- Entity data model and operations
+- [Czech Registry Integration](/dd/czech-registries/) -- 30+ Czech registry adapters
+- [OSINT Integration](/dd/osint-integration/) -- 122 OSINT source framework
+- [OSINT Sources](/osint/) -- Complete source catalog
+- [Glossary: Elixir Macro](/glossary/elixir-macro/) -- Metaprogramming and compile-time code generation
+- [Glossary: GenServer](/glossary/genserver/) -- OTP process pattern
+- [Glossary: ETS](/glossary/ets/) -- Erlang Term Storage
 
 ---
 

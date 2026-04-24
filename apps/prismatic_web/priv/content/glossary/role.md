@@ -502,18 +502,18 @@ end
 
 ## Related Terms
 
-- [RBAC](@/glossary/rbac.md) -- the access control model that roles implement
-- [Scope](@/glossary/scope.md) -- fine-grained permission boundaries within a role
-- [Session](@/glossary/session.md) -- the authenticated context carrying role information
-- [Token](@/glossary/token.md) -- the authentication artifact that carries role claims
-- [User](@/glossary/user.md) -- the entity to which roles are assigned
-- [Casbin](@/glossary/casbin.md) -- policy engine for complex authorization decisions
-- [Authorization](@/glossary/authorization.md) -- the broader concept of access control
-- [Authentication](@/glossary/authentication.md) -- identity verification that precedes role checks
-- [Permission](@/glossary/permission.md) -- individual access rights grouped into roles
-- [Policy](@/glossary/policy.md) -- declarative rules governing authorization decisions
-- [Plug](@/glossary/plug.md) -- Phoenix middleware for request pipeline processing
-- [Guardian](@/glossary/guardian.md) -- Elixir authentication library for token management
+- [RBAC](/glossary/rbac/) -- the access control model that roles implement
+- [Scope](/glossary/scope/) -- fine-grained permission boundaries within a role
+- [Session](/glossary/session/) -- the authenticated context carrying role information
+- [Token](/glossary/token/) -- the authentication artifact that carries role claims
+- [User](/glossary/user/) -- the entity to which roles are assigned
+- [Casbin](/glossary/casbin/) -- policy engine for complex authorization decisions
+- [Authorization](/glossary/authorization/) -- the broader concept of access control
+- [Authentication](/glossary/authentication/) -- identity verification that precedes role checks
+- [Permission](/glossary/permission/) -- individual access rights grouped into roles
+- [Policy](/glossary/policy/) -- declarative rules governing authorization decisions
+- [Plug](/glossary/plug/) -- Phoenix middleware for request pipeline processing
+- [Guardian](/glossary/guardian/) -- Elixir authentication library for token management
 
 ## See Also
 

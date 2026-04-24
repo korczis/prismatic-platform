@@ -162,10 +162,10 @@ The platform's Color Team architecture maps directly to CSIRT operational roles.
 ## Cross-References
 
 - **Incident Reporting** -- NIS2 mandatory notification procedures
-- [Blue Team](@/glossary/blue-team.md) -- Defensive security operations
-- [Threat Intelligence](@/glossary/threat-intelligence.md) -- Intelligence feeds for detection
-- [Vulnerability](@/glossary/vulnerability.md) -- Security weaknesses that CSIRTs remediate
-- [NIS2](@/glossary/nis2.md) -- EU directive mandating CSIRT capabilities
+- [Blue Team](/glossary/blue-team/) -- Defensive security operations
+- [Threat Intelligence](/glossary/threat-intelligence/) -- Intelligence feeds for detection
+- [Vulnerability](/glossary/vulnerability/) -- Security weaknesses that CSIRTs remediate
+- [NIS2](/glossary/nis2/) -- EU directive mandating CSIRT capabilities
 - **Livebooks**: `security_compliance/` domain notebooks for incident response workflows
 - **Academy**: AdvancedThreatHunting topic covers CSIRT detection techniques
 

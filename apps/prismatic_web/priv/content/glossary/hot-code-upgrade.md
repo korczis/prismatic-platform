@@ -173,11 +173,11 @@ During development, `iex> r PrismaticOsintCore.ToolRegistry` hot-reloads the too
 
 ## Cross-References
 
-- [BEAM](@/glossary/beam.md) -- Virtual machine providing hot code upgrade capability
-- [OTP](@/glossary/otp.md) -- Framework with code_change callbacks
-- [GenServer](@/glossary/genserver.md) -- Server behavior with state migration support
-- [Environment](@/glossary/environment.md) -- Deployment environment configuration
-- [Health Check](@/glossary/health-check.md) -- Verification after code upgrade
+- [BEAM](/glossary/beam/) -- Virtual machine providing hot code upgrade capability
+- [OTP](/glossary/otp/) -- Framework with code_change callbacks
+- [GenServer](/glossary/genserver/) -- Server behavior with state migration support
+- [Environment](/glossary/environment/) -- Deployment environment configuration
+- [Health Check](/glossary/health-check/) -- Verification after code upgrade
 - **Livebooks**: `platform_administration/` notebooks demonstrate code loading
 - **Academy**: Topics on BEAM capabilities cover hot code upgrade mechanics
 

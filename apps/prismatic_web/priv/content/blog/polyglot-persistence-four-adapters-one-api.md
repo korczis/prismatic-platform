@@ -68,7 +68,7 @@ Polyglot persistence is a tax. Four adapters means four places to debug, four se
 
 ## Where to go next
 
-- **Academy**: [Storage Patterns](/academy/learn/storage-patterns) — the trait in practice
+- **Academy**: [Storage Patterns](/academy/storage-patterns) — the trait in practice
 - **Glossary**: [Adapter Pattern](/glossary/adapter-pattern), [PostgreSQL](/glossary/postgresql), [ETS](/glossary/ets), [Meilisearch](/glossary/meilisearch), [KuzuDB](/glossary/kuzudb)
 
 Four stores. One trait. Boring callers. That is the whole trick.

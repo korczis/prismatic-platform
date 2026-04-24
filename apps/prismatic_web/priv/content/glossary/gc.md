@@ -158,10 +158,10 @@ LiveView processes use the `:low_latency` profile to ensure consistent render ti
 ## Cross-References
 
 - **Heap** -- Process memory allocation area
-- [ETS Memory](@/glossary/ets-memory.md) -- Memory management outside GC scope
-- [Process Isolation](@/glossary/process-isolation.md) -- Isolation enabling per-process GC
-- [BEAM](@/glossary/beam.md) -- Virtual machine implementing the GC
-- [Execution Time](@/glossary/execution-time.md) -- GC impact on operation timing
+- [ETS Memory](/glossary/ets-memory/) -- Memory management outside GC scope
+- [Process Isolation](/glossary/process-isolation/) -- Isolation enabling per-process GC
+- [BEAM](/glossary/beam/) -- Virtual machine implementing the GC
+- [Execution Time](/glossary/execution-time/) -- GC impact on operation timing
 - **Livebooks**: `performance_monitoring/` notebooks include GC profiling tools
 - **Academy**: Topics on BEAM internals cover GC mechanics
 

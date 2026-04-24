@@ -426,18 +426,18 @@ end
 
 ## Related Terms
 
-- [Query](@/glossary/query.md) -- the request that triggers plan generation
-- [Sequential Scan](@/glossary/sequential-scan.md) -- full-table scan, often a sign of missing indexes
-- [Vacuum](@/glossary/vacuum.md) -- maintenance operation that updates planner statistics
-- [Statistics](@/glossary/statistics.md) -- data distribution information used by the planner
-- [Schema](@/glossary/schema.md) -- structural definitions that determine available indexes
-- [Ecto](@/glossary/ecto.md) -- Elixir database wrapper that generates SQL from query DSL
-- [Index](@/glossary/index.md) -- data structure enabling efficient lookups
-- [Transaction](@/glossary/transaction.md) -- isolation context affecting plan visibility
-- [Connection Pool](@/glossary/connection-pool.md) -- resource management for database connections
-- [N Plus One](@/glossary/n-plus-one.md) -- anti-pattern where separate queries replace joins
-- [Materialized View](@/glossary/materialized-view.md) -- pre-computed query results for expensive plans
-- [CTE](@/glossary/cte.md) -- Common Table Expressions and their planning implications
+- [Query](/glossary/query/) -- the request that triggers plan generation
+- [Sequential Scan](/glossary/sequential-scan/) -- full-table scan, often a sign of missing indexes
+- [Vacuum](/glossary/vacuum/) -- maintenance operation that updates planner statistics
+- [Statistics](/glossary/statistics/) -- data distribution information used by the planner
+- [Schema](/glossary/schema/) -- structural definitions that determine available indexes
+- [Ecto](/glossary/ecto/) -- Elixir database wrapper that generates SQL from query DSL
+- [Index](/glossary/index/) -- data structure enabling efficient lookups
+- [Transaction](/glossary/transaction/) -- isolation context affecting plan visibility
+- [Connection Pool](/glossary/connection-pool/) -- resource management for database connections
+- [N Plus One](/glossary/n-plus-one/) -- anti-pattern where separate queries replace joins
+- [Materialized View](/glossary/materialized-view/) -- pre-computed query results for expensive plans
+- [CTE](/glossary/cte/) -- Common Table Expressions and their planning implications
 
 ## See Also
 

@@ -160,7 +160,7 @@ The Perimeter module's asset discovery uses IP geolocation to map an organizatio
 
 ## Cross-References
 
-- [EXIF](@/glossary/exif.md) -- Image metadata containing GPS coordinates
+- [EXIF](/glossary/exif/) -- Image metadata containing GPS coordinates
 - **IP Address** -- Network address for IP geolocation
 - **Asset Discovery** -- Infrastructure mapping using geolocation
 - **Reconnaissance** -- OSINT phase using geolocation

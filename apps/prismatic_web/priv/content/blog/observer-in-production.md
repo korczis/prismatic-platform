@@ -72,7 +72,7 @@ If GUI over SSH is too slow, `:runtime_tools` and `:recon` give you the same inf
 
 ## Where to go next
 
-- **Academy**: [OTP Fundamentals](/academy/learn/otp-fundamentals) — the supervision trees Observer visualizes
+- **Academy**: [OTP Fundamentals](/academy/otp-fundamentals) — the supervision trees Observer visualizes
 - **Glossary**: [Observer](/glossary/observer), [Introspection](/glossary/introspection), [BEAM](/glossary/beam), [BEAM VM](/glossary/beam-vm), [Monitoring](/glossary/monitoring)
 
 Most production debugging in other runtimes is archaeology. In Elixir it is live inspection. Use it.

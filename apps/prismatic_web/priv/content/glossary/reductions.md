@@ -466,18 +466,18 @@ end
 
 ## Related Terms
 
-- [Scheduler](@/glossary/scheduler.md) -- the BEAM component that uses reductions for preemptive scheduling
-- [Run Queue](@/glossary/run-queue.md) -- the queue of processes waiting for scheduler time
-- [Runtime](@/glossary/runtime.md) -- the execution environment where reductions are counted
-- [BEAM](@/glossary/beam.md) -- the virtual machine implementing reduction-based scheduling
-- [Process Isolation](@/glossary/process-isolation.md) -- memory isolation enabling safe preemption
-- [GenServer](@/glossary/genserver.md) -- stateful processes where reduction monitoring is critical
-- [NIF](@/glossary/nif.md) -- native code that bypasses reduction accounting
-- [Dirty Scheduler](@/glossary/dirty-scheduler.md) -- dedicated threads for long-running NIFs
-- [Garbage Collection](@/glossary/garbage-collection.md) -- per-process GC that consumes reductions
-- [Telemetry](@/glossary/telemetry.md) -- observability framework for emitting reduction metrics
-- [Throughput](@/glossary/throughput.md) -- system capacity measured through reduction processing rates
-- [Profiling](@/glossary/profiling.md) -- performance analysis using reduction counts
+- [Scheduler](/glossary/scheduler/) -- the BEAM component that uses reductions for preemptive scheduling
+- [Run Queue](/glossary/run-queue/) -- the queue of processes waiting for scheduler time
+- [Runtime](/glossary/runtime/) -- the execution environment where reductions are counted
+- [BEAM](/glossary/beam/) -- the virtual machine implementing reduction-based scheduling
+- [Process Isolation](/glossary/process-isolation/) -- memory isolation enabling safe preemption
+- [GenServer](/glossary/genserver/) -- stateful processes where reduction monitoring is critical
+- [NIF](/glossary/nif/) -- native code that bypasses reduction accounting
+- [Dirty Scheduler](/glossary/dirty-scheduler/) -- dedicated threads for long-running NIFs
+- [Garbage Collection](/glossary/garbage-collection/) -- per-process GC that consumes reductions
+- [Telemetry](/glossary/telemetry/) -- observability framework for emitting reduction metrics
+- [Throughput](/glossary/throughput/) -- system capacity measured through reduction processing rates
+- [Profiling](/glossary/profiling/) -- performance analysis using reduction counts
 
 ## See Also
 

@@ -65,7 +65,7 @@ Retired the deprecated `prometheus` library in favor of native `:telemetry`. Zer
 
 ### Documentation Coverage
 
-Achieved **100% documentation coverage** -- all 115 umbrella apps now have both `CLAUDE.md` and `README.md` files.
+Achieved **100% documentation coverage** -- all 94 umbrella apps now have both `CLAUDE.md` and `README.md` files.
 
 ## Fitness Score Progression
 

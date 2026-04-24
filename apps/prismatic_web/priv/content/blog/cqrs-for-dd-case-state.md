@@ -87,8 +87,8 @@ If Ecto + a few well-chosen indexes serves the dashboard, keep it simple.
 
 ## Where to go next
 
-- **Academy**: [DD Investigation](/academy/learn/dd-investigation) — the case-state lifecycle
-- **Academy**: [Storage Patterns](/academy/learn/storage-patterns) — where CQRS fits
+- **Academy**: [DD Investigation](/academy/dd-investigation) — the case-state lifecycle
+- **Academy**: [Storage Patterns](/academy/storage-patterns) — where CQRS fits
 - **Glossary**: [CQRS](/glossary/cqrs), [Event Sourcing](/glossary/event-sourcing), [Ecto](/glossary/ecto), [PubSub](/glossary/pubsub), [Due Diligence](/glossary/due-diligence)
 
 One write model. Many read models. The dashboard stops being a bottleneck.

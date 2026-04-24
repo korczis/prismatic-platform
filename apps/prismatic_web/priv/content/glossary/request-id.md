@@ -482,18 +482,18 @@ end
 
 ## Related Terms
 
-- [Trace](@/glossary/trace.md) -- the complete processing record identified by a request ID; spans form the trace tree
-- [Structured Log](@/glossary/structured-log.md) -- log format that includes request ID as a first-class searchable field
-- [OpenTelemetry](@/glossary/opentelemetry.md) -- distributed tracing standard that builds on request ID concepts
-- [Correlation ID](@/glossary/correlation-id.md) -- synonym for request ID in message-driven architectures
-- [Span](@/glossary/span.md) -- individual unit of work within a trace, identified by span ID and linked to trace/request ID
-- [Logger Metadata](@/glossary/logger-metadata.md) -- the BEAM mechanism for attaching context to log entries within a process
-- [Plug](@/glossary/plug.md) -- the composable request processing pipeline where request IDs are generated
-- [PubSub](@/glossary/pubsub.md) -- publish-subscribe system requiring explicit request ID propagation
-- [Telemetry](@/glossary/telemetry.md) -- metrics and events system that can include request ID in measurements
-- [Status Code](@/glossary/status-code.md) -- the HTTP response code accompanying the request ID in the response
-- [Session](@/glossary/session.md) -- the user session context that may span multiple request IDs
-- [UUID](@/glossary/uuid.md) -- the identifier format used for request ID generation
+- [Trace](/glossary/trace/) -- the complete processing record identified by a request ID; spans form the trace tree
+- [Structured Log](/glossary/structured-log/) -- log format that includes request ID as a first-class searchable field
+- [OpenTelemetry](/glossary/opentelemetry/) -- distributed tracing standard that builds on request ID concepts
+- [Correlation ID](/glossary/correlation-id/) -- synonym for request ID in message-driven architectures
+- [Span](/glossary/span/) -- individual unit of work within a trace, identified by span ID and linked to trace/request ID
+- [Logger Metadata](/glossary/logger-metadata/) -- the BEAM mechanism for attaching context to log entries within a process
+- [Plug](/glossary/plug/) -- the composable request processing pipeline where request IDs are generated
+- [PubSub](/glossary/pubsub/) -- publish-subscribe system requiring explicit request ID propagation
+- [Telemetry](/glossary/telemetry/) -- metrics and events system that can include request ID in measurements
+- [Status Code](/glossary/status-code/) -- the HTTP response code accompanying the request ID in the response
+- [Session](/glossary/session/) -- the user session context that may span multiple request IDs
+- [UUID](/glossary/uuid/) -- the identifier format used for request ID generation
 
 ## See Also
 

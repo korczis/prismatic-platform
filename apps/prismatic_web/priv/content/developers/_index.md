@@ -78,11 +78,11 @@ The platform combines comprehensive development toolkits with production-ready i
 
 ### Quick Navigation
 
-- **[SDK Documentation](@/api/_index.md)** - Complete API reference and integration guides
-- **[Architecture Overview](@/architecture/_index.md)** - System design and component relationships
-- **[Agent System](@/agents/_index.md)** - 1,090 autonomous agents and development patterns
-- **[OSINT Framework](@/osint/_index.md)** - 121+ intelligence source adapters
-- **[Platform Capabilities](@/capabilities/_index.md)** - Core features and technical specifications
+- **[SDK Documentation](/api/)** - Complete API reference and integration guides
+- **[Architecture Overview](/architecture/)** - System design and component relationships
+- **[Agent System](/agents/)** - 1,090 autonomous agents and development patterns
+- **[OSINT Framework](/osint/)** - 121+ intelligence source adapters
+- **[Platform Capabilities](/capabilities/)** - Core features and technical specifications
 
 ---
 

@@ -531,18 +531,18 @@ end
 
 ## Related Terms
 
-- [Memory](@/glossary/memory.md) -- BEAM memory architecture and allocation model
-- [Memory Profiling](@/glossary/memory-profiling.md) -- tools and techniques for investigating memory usage
-- [Process](@/glossary/process.md) -- BEAM processes whose heaps can leak
-- [Message Queue](@/glossary/message-queue.md) -- mailbox accumulation as a primary leak vector
-- [ETS](@/glossary/ets.md) -- Erlang Term Storage tables prone to unbounded growth
-- [GenServer](@/glossary/genserver.md) -- OTP abstraction where state growth leaks manifest
-- [Binary](@/glossary/binary.md) -- binary data type with shared-heap reference counting
-- [Erlang](@/glossary/erlang.md) -- BEAM VM providing the memory model and GC
-- [Backpressure](@/glossary/backpressure.md) -- flow control preventing mailbox overflow
-- [PubSub](@/glossary/pubsub.md) -- publish-subscribe system where subscribers can leak if slow
-- [Profiling](@/glossary/profiling.md) -- general performance profiling including memory analysis
-- [Named Table](@/glossary/named-table.md) -- named ETS tables as a leak-prone resource
+- [Memory](/glossary/memory/) -- BEAM memory architecture and allocation model
+- [Memory Profiling](/glossary/memory-profiling/) -- tools and techniques for investigating memory usage
+- [Process](/glossary/process/) -- BEAM processes whose heaps can leak
+- [Message Queue](/glossary/message-queue/) -- mailbox accumulation as a primary leak vector
+- [ETS](/glossary/ets/) -- Erlang Term Storage tables prone to unbounded growth
+- [GenServer](/glossary/genserver/) -- OTP abstraction where state growth leaks manifest
+- [Binary](/glossary/binary/) -- binary data type with shared-heap reference counting
+- [Erlang](/glossary/erlang/) -- BEAM VM providing the memory model and GC
+- [Backpressure](/glossary/backpressure/) -- flow control preventing mailbox overflow
+- [PubSub](/glossary/pubsub/) -- publish-subscribe system where subscribers can leak if slow
+- [Profiling](/glossary/profiling/) -- general performance profiling including memory analysis
+- [Named Table](/glossary/named-table/) -- named ETS tables as a leak-prone resource
 
 ## See Also
 

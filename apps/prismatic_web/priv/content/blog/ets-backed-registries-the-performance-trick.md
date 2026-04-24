@@ -99,7 +99,7 @@ In dev with `iex -S mix`, if a module is edited and the registry GenServer is *n
 ## Where to go next
 
 - **Academy**: [First Agent](/academy/learn/first-agent) — build a self-registering agent
-- **Academy**: [Storage Patterns](/academy/learn/storage-patterns) — when ETS is the right adapter
+- **Academy**: [Storage Patterns](/academy/storage-patterns) — when ETS is the right adapter
 - **Glossary**: [ETS](/glossary/ets), [Registry](/glossary/registry), [Self-Registration](/glossary/self-registration), [Metaprogramming](/glossary/metaprogramming), [Agent Registry](/glossary/agent-registry)
 
 Three small pieces. 552 agents. Sub-microsecond lookups. That is the trick.

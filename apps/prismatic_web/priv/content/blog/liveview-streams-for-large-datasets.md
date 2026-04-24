@@ -79,7 +79,7 @@ For those cases, use pagination or a separate search index — [Meilisearch](/gl
 
 ## Where to go next
 
-- **Academy**: [LiveView Dashboards](/academy/learn/liveview-dashboards) — streams in production dashboards
+- **Academy**: [LiveView Dashboards](/academy/liveview-dashboards) — streams in production dashboards
 - **Glossary**: [LiveView](/glossary/liveview), [Phoenix LiveView](/glossary/phoenix-liveview), [Performance](/glossary/performance), [Memory](/glossary/memory), [UI Components](/glossary/ui-components)
 
 Streams are not faster. Streams are *cheaper*. At 200 connected clients that is the same thing.

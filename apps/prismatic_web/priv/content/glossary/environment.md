@@ -159,10 +159,10 @@ end
 
 ## Cross-References
 
-- [Deployment](@/glossary/deployment.md) -- Process of releasing to environments
+- [Deployment](/glossary/deployment/) -- Process of releasing to environments
 - **Configuration** -- Environment-specific settings
 - **Health Check** -- Environment health verification
-- [Docker](@/glossary/docker.md) -- Container-based environment isolation
+- [Docker](/glossary/docker/) -- Container-based environment isolation
 - **Livebooks**: `platform_administration/` notebooks cover environment management
 - **Academy**: DevOpsSecurityPipeline topic covers environment security
 

@@ -459,18 +459,18 @@ end
 
 ## Related Terms
 
-- [Query Plan](@/glossary/query-plan.md) -- the execution strategy a database generates for a query
-- [Sequential Scan](@/glossary/sequential-scan.md) -- a full-table scan when no index is available
-- [Schema](@/glossary/schema.md) -- the structural definition that queries operate against
-- [Resolver](@/glossary/resolver.md) -- the function that executes a query in GraphQL contexts
-- [Storage Adapter](@/glossary/storage-adapter.md) -- the abstraction layer that translates queries to backend-specific operations
-- [Meilisearch](@/glossary/meilisearch.md) -- full-text search engine used by Prismatic Platform
-- [Ecto](@/glossary/ecto.md) -- Elixir database wrapper providing composable query DSL
-- [ETS](@/glossary/ets.md) -- Erlang Term Storage for in-memory lookups with match specifications
-- [Index](@/glossary/index.md) -- database structures that accelerate query execution
-- [Pagination](@/glossary/pagination.md) -- result windowing strategies for large query results
-- [Caching](@/glossary/caching.md) -- query result caching for performance optimization
-- [SQL](@/glossary/sql.md) -- the standard language for relational database queries
+- [Query Plan](/glossary/query-plan/) -- the execution strategy a database generates for a query
+- [Sequential Scan](/glossary/sequential-scan/) -- a full-table scan when no index is available
+- [Schema](/glossary/schema/) -- the structural definition that queries operate against
+- [Resolver](/glossary/resolver/) -- the function that executes a query in GraphQL contexts
+- [Storage Adapter](/glossary/storage-adapter/) -- the abstraction layer that translates queries to backend-specific operations
+- [Meilisearch](/glossary/meilisearch/) -- full-text search engine used by Prismatic Platform
+- [Ecto](/glossary/ecto/) -- Elixir database wrapper providing composable query DSL
+- [ETS](/glossary/ets/) -- Erlang Term Storage for in-memory lookups with match specifications
+- [Index](/glossary/index/) -- database structures that accelerate query execution
+- [Pagination](/glossary/pagination/) -- result windowing strategies for large query results
+- [Caching](/glossary/caching/) -- query result caching for performance optimization
+- [SQL](/glossary/sql/) -- the standard language for relational database queries
 
 ## See Also
 

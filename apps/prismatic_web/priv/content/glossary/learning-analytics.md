@@ -558,18 +558,18 @@ end
 
 ## Related Terms
 
-- [Knowledge Check](@/glossary/knowledge-check.md) -- assessment mechanism that generates analytics data
-- [Prerequisite](@/glossary/prerequisite.md) -- dependency that analytics helps optimize and validate
-- [Progress](@/glossary/progress.md) -- learner advancement measured and tracked by analytics
-- [Learning Path](@/glossary/learning-path.md) -- sequence of topics optimized using analytics data
-- [KPI](@/glossary/kpi.md) -- key performance indicators derived from learning analytics
-- [Telemetry](@/glossary/telemetry.md) -- event streaming infrastructure powering analytics data capture
-- [ETS](@/glossary/ets.md) -- in-memory storage for real-time analytics caching
-- [GenServer](@/glossary/genserver.md) -- process model for ProgressTracker and InterconnectionEngine
-- [Academy](@/glossary/academy.md) -- the learning platform generating and consuming analytics
-- [Adaptive Learning](@/glossary/adaptive-learning.md) -- personalization approach driven by analytics insights
-- [Interconnection Engine](@/glossary/interconnection-engine.md) -- semantic linking system weighted by analytics
-- [Topic Registry](@/glossary/topic-registry.md) -- self-registering topic metadata used in analytics context
+- [Knowledge Check](/glossary/knowledge-check/) -- assessment mechanism that generates analytics data
+- [Prerequisite](/glossary/prerequisite/) -- dependency that analytics helps optimize and validate
+- [Progress](/glossary/progress/) -- learner advancement measured and tracked by analytics
+- [Learning Path](/glossary/learning-path/) -- sequence of topics optimized using analytics data
+- [KPI](/glossary/kpi/) -- key performance indicators derived from learning analytics
+- [Telemetry](/glossary/telemetry/) -- event streaming infrastructure powering analytics data capture
+- [ETS](/glossary/ets/) -- in-memory storage for real-time analytics caching
+- [GenServer](/glossary/genserver/) -- process model for ProgressTracker and InterconnectionEngine
+- [Academy](/glossary/academy/) -- the learning platform generating and consuming analytics
+- [Adaptive Learning](/glossary/adaptive-learning/) -- personalization approach driven by analytics insights
+- [Interconnection Engine](/glossary/interconnection-engine/) -- semantic linking system weighted by analytics
+- [Topic Registry](/glossary/topic-registry/) -- self-registering topic metadata used in analytics context
 
 ## See Also
 

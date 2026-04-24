@@ -179,10 +179,10 @@ end
 
 ## Cross-References
 
-- [CSPRNG](@/glossary/csprng.md) -- Secure key generation for HMAC
-- [CSRF](@/glossary/csrf.md) -- Token-based protection complementing HMAC
-- [Gateway](@/glossary/gateway.md) -- API gateway using HMAC authentication
-- [JWT](@/glossary/jwt.md) -- Token format using HMAC signing
+- [CSPRNG](/glossary/csprng/) -- Secure key generation for HMAC
+- [CSRF](/glossary/csrf/) -- Token-based protection complementing HMAC
+- [Gateway](/glossary/gateway/) -- API gateway using HMAC authentication
+- [JWT](/glossary/jwt/) -- Token format using HMAC signing
 - **Livebooks**: `security_compliance/` notebooks demonstrate HMAC operations
 - **Academy**: APISecurityAnalysis topic covers HMAC-based API authentication
 

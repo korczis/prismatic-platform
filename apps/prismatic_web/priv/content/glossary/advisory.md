@@ -190,11 +190,11 @@ end
 ## Related Terms
 
 - **CSIRT** -- teams that publish and respond to advisories
-- [Alert](@/glossary/alert.md) -- automated notifications triggered by advisory conditions
+- [Alert](/glossary/alert/) -- automated notifications triggered by advisory conditions
 - **Compliance** -- regulatory frameworks mandating advisory response
-- [Anomaly Detection](@/glossary/anomaly-detection.md) -- detecting advisory-related exploitation attempts
+- [Anomaly Detection](/glossary/anomaly-detection/) -- detecting advisory-related exploitation attempts
 - **Containment** -- isolating systems affected by critical advisories
-- [ASN](@/glossary/asn.md) -- network context for advisory-affected infrastructure
+- [ASN](/glossary/asn/) -- network context for advisory-affected infrastructure
 
 ## See Also
 

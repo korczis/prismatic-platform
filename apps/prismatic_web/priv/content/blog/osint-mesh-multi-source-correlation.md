@@ -1,7 +1,7 @@
 +++
 title = "The OSINT Mesh: Multi-Source Intelligence Correlation"
 date = 2026-03-15
-description = "How Prismatic correlates intelligence across 157 OSINT adapters using graph analysis, confidence aggregation, and the mesh expansion pattern to discover hidden connections."
+description = "How Prismatic correlates intelligence across 128 OSINT adapters using graph analysis, confidence aggregation, and the mesh expansion pattern to discover hidden connections."
 
 [extra]
 author = "Tomas Korcak (korczis)"
@@ -21,7 +21,7 @@ image_alt = "The OSINT Mesh: Multi-Source Intelligence Correlation - Prismatic P
 tags = ["osint", "mesh", "correlation", "graph-analysis", "intelligence", "multi-source"]
 categories = ["intelligence"]
 +++
-A single OSINT source tells you a fact. Multiple sources tell you a story. The mesh pattern is Prismatic's approach to correlating intelligence across 157 adapters to discover connections that no single source reveals.
+A single OSINT source tells you a fact. Multiple sources tell you a story. The mesh pattern is Prismatic's approach to correlating intelligence across 128 adapters to discover connections that no single source reveals.
 
 ## The Mesh Pattern
 
@@ -155,7 +155,7 @@ Starting from a target company "Navigara s.r.o." (ICO 12345678):
 
 ## Rate Limiting and Resource Management
 
-Expanding a mesh across 157 adapters requires careful resource management:
+Expanding a mesh across 128 adapters requires careful resource management:
 
 - **Adapter-level rate limits**: Declared in metadata, enforced by the pipeline
 - **Global concurrency limits**: Maximum 50 concurrent adapter calls

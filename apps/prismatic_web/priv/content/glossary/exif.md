@@ -173,7 +173,7 @@ end
 
 - **Geolocation** -- Geographic position determination from EXIF GPS
 - **Metadata** -- Data about data, EXIF as a specific case
-- [OSINT](@/glossary/osint.md) -- Open source intelligence using EXIF
+- [OSINT](/glossary/osint/) -- Open source intelligence using EXIF
 - **Digital Forensics** -- Image forensics using metadata
 - **Livebooks**: `osint_intelligence/` notebooks include image metadata analysis
 - **Academy**: SocialMediaOSINT topic covers EXIF analysis in investigations

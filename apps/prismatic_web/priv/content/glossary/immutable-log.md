@@ -195,10 +195,10 @@ The platform logs all OSINT tool executions (who ran what tool, with what parame
 
 ## Cross-References
 
-- [Event Log](@/glossary/event-log.md) -- Event-focused append-only storage
-- [Event](@/glossary/event.md) -- Individual log entries
-- [Incident Reporting](@/glossary/incident-reporting.md) -- NIS2 reporting from log data
-- [HMAC Signature](@/glossary/hmac-signature.md) -- Cryptographic integrity for log entries
+- [Event Log](/glossary/event-log/) -- Event-focused append-only storage
+- [Event](/glossary/event/) -- Individual log entries
+- [Incident Reporting](/glossary/incident-reporting/) -- NIS2 reporting from log data
+- [HMAC Signature](/glossary/hmac-signature/) -- Cryptographic integrity for log entries
 - **Livebooks**: `security_compliance/` notebooks include log verification tools
 - **Academy**: ComplianceAutomationFramework topic covers audit logging
 

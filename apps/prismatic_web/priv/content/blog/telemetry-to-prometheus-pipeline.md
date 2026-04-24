@@ -98,7 +98,7 @@ Break that rule and you get drift: events that nobody consumes, dashboards that 
 
 ## Where to go next
 
-- **Academy**: [LiveView Dashboards](/academy/learn/liveview-dashboards) — in-app dashboards from the same telemetry
+- **Academy**: [LiveView Dashboards](/academy/liveview-dashboards) — in-app dashboards from the same telemetry
 - **Glossary**: [Telemetry](/glossary/telemetry), [Metrics](/glossary/metrics), [Observability](/glossary/observability), [Monitoring](/glossary/monitoring), [Performance](/glossary/performance)
 
 Four stages. One contract. Write it once and move on.

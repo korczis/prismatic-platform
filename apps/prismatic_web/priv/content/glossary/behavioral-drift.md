@@ -155,14 +155,14 @@ end
 ## Related Terms
 
 - **Configuration Drift** -- configuration-specific drift dimension
-- [Anomaly Detection](@/glossary/anomaly-detection.md) -- detection methods applicable to drift
-- [Alert](@/glossary/alert.md) -- notifications triggered when drift exceeds thresholds
-- [Benchmark](@/glossary/benchmark.md) -- performance baselines for drift comparison
+- [Anomaly Detection](/glossary/anomaly-detection/) -- detection methods applicable to drift
+- [Alert](/glossary/alert/) -- notifications triggered when drift exceeds thresholds
+- [Benchmark](/glossary/benchmark/) -- performance baselines for drift comparison
 - **Consistency** -- the property that drift erodes
 
 ## See Also
 
-- [Blue Team Defense](@/glossary/color-teams.md) -- team responsible for drift detection
+- [Blue Team Defense](/glossary/color-teams/) -- team responsible for drift detection
 - [Quality Floor Guardian](/apps/) -- autonomous quality drift monitoring
 
 ---

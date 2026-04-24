@@ -367,22 +367,22 @@ Process.alive?(GenServer.whereis(PrismaticPerimeter.Rating.Engine))
 
 ## Related Concepts
 
-- [GenServer](@/glossary/genserver.md) -- Stateful processes managed within supervision trees
-- [OTP](@/glossary/otp.md) -- Framework providing supervisor behaviours
-- [Umbrella Application](@/glossary/umbrella-application.md) -- Per-app supervision tree isolation
-- [Dynamic Supervisor](@/glossary/dynamic-supervisor.md) -- Runtime child management
-- [Process Isolation](@/glossary/process-isolation.md) -- BEAM isolation underlying supervision
-- [Self-Healing](@/glossary/self-healing.md) -- Platform-level recovery complementing OTP supervision
-- [Circuit Breaker](@/glossary/circuit-breaker.md) -- Failure detection pattern within supervised processes
+- [GenServer](/glossary/genserver/) -- Stateful processes managed within supervision trees
+- [OTP](/glossary/otp/) -- Framework providing supervisor behaviours
+- [Umbrella Application](/glossary/umbrella-application/) -- Per-app supervision tree isolation
+- [Dynamic Supervisor](/glossary/dynamic-supervisor/) -- Runtime child management
+- [Process Isolation](/glossary/process-isolation/) -- BEAM isolation underlying supervision
+- [Self-Healing](/glossary/self-healing/) -- Platform-level recovery complementing OTP supervision
+- [Circuit Breaker](/glossary/circuit-breaker/) -- Failure detection pattern within supervised processes
 
 ## See Also
 
-- [prismatic_supervisor](../../../apps/prismatic_supervisor/README.md) -- Compositional supervision with dependency-aware startup
-- [prismatic_agents](../../../apps/prismatic_agents/README.md) -- Domain supervisor hierarchy for 434 agents
-- [prismatic_core](../../../apps/prismatic_core/README.md) -- Core platform supervision tree
-- [prismatic_safety](../../../apps/prismatic_safety/README.md) -- Quality Floor Guardian supervised process
-- [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Apps](@/apps/_index.md) -- Application directory with per-app supervision trees
+- [prismatic_supervisor](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_supervisor/README.md) -- Compositional supervision with dependency-aware startup
+- [prismatic_agents](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_agents/README.md) -- Domain supervisor hierarchy for 434 agents
+- [prismatic_core](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_core/README.md) -- Core platform supervision tree
+- [prismatic_safety](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_safety/README.md) -- Quality Floor Guardian supervised process
+- [Architecture](/architecture/) -- Platform architecture overview
+- [Apps](/apps/) -- Application directory with per-app supervision trees
 
 ---
 

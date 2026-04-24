@@ -436,18 +436,18 @@ end
 
 ## Related Terms
 
-- [TTL](@/glossary/ttl.md) -- time-to-live attribute that implements per-record retention
-- [Vacuum](@/glossary/vacuum.md) -- PostgreSQL maintenance that reclaims space after retention cleanup
-- [Storage Adapter](@/glossary/storage-adapter.md) -- abstraction layer that encapsulates backend-specific retention logic
-- [GDPR](@/glossary/gdpr.md) -- EU regulation driving data minimization and right-to-deletion requirements
-- [NIS2](@/glossary/nis2.md) -- EU directive requiring long-term audit trail retention for critical infrastructure
-- [Compliance](@/glossary/compliance.md) -- regulatory framework that dictates retention durations
-- [ETS](@/glossary/ets.md) -- in-memory tables requiring TTL-based retention for cache entries
-- [TimescaleDB](@/glossary/timescaledb.md) -- time-series extension with built-in chunk-based retention policies
-- [Archival](@/glossary/archival.md) -- cold storage transfer before retention-based deletion
-- [Data Lifecycle](@/glossary/data-lifecycle.md) -- broader concept of data creation through deletion
-- [Audit Trail](@/glossary/audit-trail.md) -- immutable records with longest retention requirements
-- [Replication](@/glossary/replication.md) -- data duplication that must respect retention across all replicas
+- [TTL](/glossary/ttl/) -- time-to-live attribute that implements per-record retention
+- [Vacuum](/glossary/vacuum/) -- PostgreSQL maintenance that reclaims space after retention cleanup
+- [Storage Adapter](/glossary/storage-adapter/) -- abstraction layer that encapsulates backend-specific retention logic
+- [GDPR](/glossary/gdpr/) -- EU regulation driving data minimization and right-to-deletion requirements
+- [NIS2](/glossary/nis2/) -- EU directive requiring long-term audit trail retention for critical infrastructure
+- [Compliance](/glossary/compliance/) -- regulatory framework that dictates retention durations
+- [ETS](/glossary/ets/) -- in-memory tables requiring TTL-based retention for cache entries
+- [TimescaleDB](/glossary/timescaledb/) -- time-series extension with built-in chunk-based retention policies
+- [Archival](/glossary/archival/) -- cold storage transfer before retention-based deletion
+- [Data Lifecycle](/glossary/data-lifecycle/) -- broader concept of data creation through deletion
+- [Audit Trail](/glossary/audit-trail/) -- immutable records with longest retention requirements
+- [Replication](/glossary/replication/) -- data duplication that must respect retention across all replicas
 
 ## See Also
 

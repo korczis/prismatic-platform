@@ -65,8 +65,8 @@ The generator uses no randomness. Signal extraction, hypothesis ordering, and cl
 
 ## Related Terms
 
-- [Decision Core](@/glossary/decision-core.md) - The full decision pipeline
-- [Calibration Loop](@/glossary/calibration-loop.md) - Feedback from outcomes
+- [Decision Core](/glossary/decision-core/) - The full decision pipeline
+- [Calibration Loop](/glossary/calibration-loop/) - Feedback from outcomes
 
 ---
 

@@ -582,18 +582,18 @@ end
 
 ## Related Terms
 
-- [P95](@/glossary/p95.md) -- the 95th percentile latency, a standard performance SLO
-- [P99](@/glossary/p99.md) -- the 99th percentile latency, measuring worst-case experience
-- [Mean](@/glossary/mean.md) -- arithmetic average that hides tail behavior
-- [Median](@/glossary/median.md) -- 50th percentile, the typical experience measure
-- [Page Load](@/glossary/page-load.md) -- end-to-end page rendering time measured in percentiles
-- [Telemetry](@/glossary/telemetry.md) -- the instrumentation framework feeding latency data
-- [KPI](@/glossary/kpi.md) -- key performance indicators including latency percentiles
-- [Histogram](@/glossary/histogram.md) -- data structure for storing latency distributions
-- [SLO](@/glossary/slo.md) -- service level objective defined using percentile thresholds
-- [SLA](@/glossary/sla.md) -- service level agreement with percentile-based guarantees
-- [Percentile](@/glossary/percentile.md) -- the general statistical concept underlying latency measurement
-- [Throughput](@/glossary/throughput.md) -- request rate, the complement to latency measurement
+- [P95](/glossary/p95/) -- the 95th percentile latency, a standard performance SLO
+- [P99](/glossary/p99/) -- the 99th percentile latency, measuring worst-case experience
+- [Mean](/glossary/mean/) -- arithmetic average that hides tail behavior
+- [Median](/glossary/median/) -- 50th percentile, the typical experience measure
+- [Page Load](/glossary/page-load/) -- end-to-end page rendering time measured in percentiles
+- [Telemetry](/glossary/telemetry/) -- the instrumentation framework feeding latency data
+- [KPI](/glossary/kpi/) -- key performance indicators including latency percentiles
+- [Histogram](/glossary/histogram/) -- data structure for storing latency distributions
+- [SLO](/glossary/slo/) -- service level objective defined using percentile thresholds
+- [SLA](/glossary/sla/) -- service level agreement with percentile-based guarantees
+- [Percentile](/glossary/percentile/) -- the general statistical concept underlying latency measurement
+- [Throughput](/glossary/throughput/) -- request rate, the complement to latency measurement
 
 ## See Also
 

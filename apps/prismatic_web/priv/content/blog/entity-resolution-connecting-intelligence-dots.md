@@ -111,7 +111,7 @@ The distinction matters for decision-making: epistemic uncertainty suggests we s
 
 ## Cross-Source Verification
 
-Prismatic's 157 OSINT adapters span six categories:
+Prismatic's 128 OSINT adapters span six categories:
 
 - **Czech registries** (ARES, Justice, Trade Register, Insolvency)
 - **EU sources** (OpenCorporates, EIOPA, ECB)

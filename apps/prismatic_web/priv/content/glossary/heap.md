@@ -183,11 +183,11 @@ The platform's Health Monitor integrates heap analysis to detect processes that 
 
 ## Cross-References
 
-- [GC](@/glossary/gc.md) -- Garbage collection operating on the heap
-- [ETS Memory](@/glossary/ets-memory.md) -- Off-heap memory management
-- [Process Isolation](@/glossary/process-isolation.md) -- Heap isolation between processes
-- [BEAM](@/glossary/beam.md) -- Virtual machine managing process heaps
-- [Actor Model](@/glossary/actor-model.md) -- Per-process state on individual heaps
+- [GC](/glossary/gc/) -- Garbage collection operating on the heap
+- [ETS Memory](/glossary/ets-memory/) -- Off-heap memory management
+- [Process Isolation](/glossary/process-isolation/) -- Heap isolation between processes
+- [BEAM](/glossary/beam/) -- Virtual machine managing process heaps
+- [Actor Model](/glossary/actor-model/) -- Per-process state on individual heaps
 - **Livebooks**: `performance_monitoring/` notebooks include heap profiling
 - **Academy**: BEAM internals topics cover heap architecture
 

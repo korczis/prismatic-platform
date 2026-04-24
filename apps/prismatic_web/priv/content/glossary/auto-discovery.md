@@ -158,8 +158,8 @@ end
 
 ## Related Terms
 
-- [AIAD Agent](@/glossary/aiad-agent.md) -- agents discovered via profile scanning
-- [Agent Profile](@/glossary/agent-profile.md) -- declarative documents enabling agent discovery
+- [AIAD Agent](/glossary/aiad-agent/) -- agents discovered via profile scanning
+- [Agent Profile](/glossary/agent-profile/) -- declarative documents enabling agent discovery
 - **Command Registry** -- command-to-agent mapping via discovery
 - **Compile-time** -- the phase where @after_compile hooks execute
 - **Configuration** -- runtime parameters complementing discovered defaults

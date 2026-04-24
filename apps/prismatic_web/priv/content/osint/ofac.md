@@ -29,7 +29,7 @@ The Office of Foreign Assets Control (OFAC) of the US Department of Treasury adm
 
 OFAC sanctions have extraterritorial reach: any transaction touching the US financial system, involving US-origin goods or technology, or conducted by US persons is subject to OFAC compliance. This extraterritorial jurisdiction makes the SDN list relevant for organizations worldwide, not just those based in the United States. European companies with US dollar transactions, US-manufactured components in their supply chains, or US person employees must all comply with OFAC regulations, making the SDN list a cornerstone of global sanctions compliance programs.
 
-For [OSINT](@/glossary/osint.md) investigators and compliance professionals, the SDN list provides authoritative sanctions designation data with rich identifying information including aliases, identity documents, addresses, vessel details, and cryptocurrency wallet addresses. The breadth of identifying data enables precise screening that goes beyond simple name matching, reducing false positives while maintaining comprehensive detection of sanctioned parties.
+For [OSINT](/glossary/osint/) investigators and compliance professionals, the SDN list provides authoritative sanctions designation data with rich identifying information including aliases, identity documents, addresses, vessel details, and cryptocurrency wallet addresses. The breadth of identifying data enables precise screening that goes beyond simple name matching, reducing false positives while maintaining comprehensive detection of sanctioned parties.
 
 ## Data Sources and Coverage
 
@@ -172,7 +172,7 @@ end
 ### KYC/AML Compliance
 - Customer and counterparty screening mandatory for US-connected transactions
 - Ongoing monitoring with periodic rescreening at configurable intervals
-- Combined with [EU Sanctions](/osint/eu-sanctions/) and [UN Sanctions](@/osint/un-sanctions.md) for comprehensive tri-jurisdiction coverage
+- Combined with [EU Sanctions](/osint/eu-sanctions/) and [UN Sanctions](/osint/un-sanctions/) for comprehensive tri-jurisdiction coverage
 - Audit trail generation for regulatory examination readiness
 
 ### Transaction Monitoring
@@ -244,12 +244,12 @@ The local screening database with pre-computed fuzzy matching indices enables su
 ## Related Resources
 
 - [EU Sanctions](/osint/eu-sanctions/) - European Union sanctions list
-- [UN Sanctions](@/osint/un-sanctions.md) - United Nations Security Council sanctions
+- [UN Sanctions](/osint/un-sanctions/) - United Nations Security Council sanctions
 - [ARES](/osint/ares/) - Czech business register for entity identification
 - [Justice.cz](/osint/justice-cz/) - Czech Commercial Register for UBO verification
 - [VR.cz](/osint/vr-cz/) - Czech public registers with beneficial ownership
-- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Sanctions in compliance ratings
+- [OSINT Core](/apps/prismatic-osint-core/) - Core OSINT framework and adapter layer
+- [Prismatic Perimeter](/apps/prismatic-perimeter/) - Sanctions in compliance ratings
 
 ---
 

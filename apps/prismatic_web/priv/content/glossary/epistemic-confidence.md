@@ -231,10 +231,10 @@ end
 
 ## Cross-References
 
-- [NABLA Infinity](@/glossary/nabla-infinity.md) -- Parent epistemic framework
-- [Trinity Gate](@/glossary/trinity-gate.md) -- Three-stage verification for high-confidence claims
-- [Addiction Preservation](@/glossary/addiction-recovery.md) -- Preserving contradictory signals
-- [Signal Plurality](@/glossary/signal-plurality.md) -- Multi-source evidence requirement
+- [NABLA Infinity](/glossary/nabla-infinity/) -- Parent epistemic framework
+- [Trinity Gate](/glossary/trinity-gate/) -- Three-stage verification for high-confidence claims
+- [Addiction Preservation](/glossary/addiction-recovery/) -- Preserving contradictory signals
+- [Signal Plurality](/glossary/signal-plurality/) -- Multi-source evidence requirement
 - **GRACE** -- Intelligence analysis framework using confidence scores
 - **Livebooks**: `ai_agents/` notebooks demonstrate confidence computation
 - **Academy**: OSINTSignalSynthesis topic teaches confidence assessment

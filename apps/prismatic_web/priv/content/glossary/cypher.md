@@ -175,8 +175,8 @@ The DD pipeline's entity resolution process uses Cypher extensively for merging 
 
 ## Cross-References
 
-- [Graph Database](@/glossary/graph-database.md) -- Database model Cypher queries against
-- [KuzuDB](@/glossary/kuzudb.md) -- Embedded graph database used by the platform
+- [Graph Database](/glossary/graph-database/) -- Database model Cypher queries against
+- [KuzuDB](/glossary/kuzudb/) -- Embedded graph database used by the platform
 - **Property Graph** -- Data model underlying Cypher
 - **SPARQL** -- Alternative graph query language for RDF
 - **Full-Text Index** -- Text search complementing graph queries

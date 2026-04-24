@@ -5,7 +5,7 @@ weight = 10
 description = "Swagger UI interface for browsing, testing, and experimenting with all Prismatic API endpoints"
 category = "infrastructure"
 method = "GET"
-path = "/api/swaggerui"
+path = "/api/swagger-ui"
 status = "stable"
 auth_required = false
 glossary_terms = ["aiad", "quality-dna", "easm"]
@@ -25,16 +25,16 @@ image_alt = "Interactive API Explorer - Prismatic Platform"
 
 ## Overview
 
-The Swagger UI endpoint serves an interactive web-based API explorer built on the industry-standard Swagger UI framework. It consumes the auto-generated [OpenAPI Specification](@/api/openapi-spec.md) and renders it as a browsable, testable interface where developers can explore endpoints, read documentation, construct requests, and execute them directly from the browser.
+The Swagger UI endpoint serves an interactive web-based API explorer built on the industry-standard Swagger UI framework. It consumes the auto-generated [OpenAPI Specification](/api/openapi-spec/) and renders it as a browsable, testable interface where developers can explore endpoints, read documentation, construct requests, and execute them directly from the browser.
 
 This is the primary tool for API exploration during development and integration. Every endpoint discovered by the platform scanner appears in the Swagger UI automatically, complete with parameter descriptions, request body schemas, response examples, and authentication requirements. Developers can authenticate once and then test any endpoint without switching between documentation and a separate HTTP client.
 
-The Swagger UI is served as a single-page application bundled with the Prismatic API application. It loads the [OpenAPI specification](@/api/openapi-spec.md) dynamically, ensuring that the explorer always reflects the current state of the API surface.
+The Swagger UI is served as a single-page application bundled with the Prismatic API application. It loads the [OpenAPI specification](/api/openapi-spec/) dynamically, ensuring that the explorer always reflects the current state of the API surface.
 
 ## Endpoint
 
 ```
-GET /api/swaggerui
+GET /api/swagger-ui
 ```
 
 Serves the Swagger UI web application. Open this URL in a browser to access the interactive explorer.
@@ -48,7 +48,7 @@ The Swagger UI page itself is publicly accessible. However, executing API calls 
 
 ### Authenticating in Swagger UI
 
-1. Open `http://localhost:4004/api/swaggerui` in your browser
+1. Open `http://localhost:4004/api/swagger-ui` in your browser
 2. Click the "Authorize" button in the top right
 3. Enter your Bearer token in the `bearerAuth` field
 4. Click "Authorize" and then "Close"
@@ -59,7 +59,7 @@ The Swagger UI page itself is publicly accessible. However, executing API calls 
 ### Browser Access
 
 ```
-http://localhost:4004/api/swaggerui
+http://localhost:4004/api/swagger-ui
 ```
 
 Open this URL directly in any modern web browser. The UI is a self-contained single-page application that requires no additional setup.
@@ -69,12 +69,12 @@ Open this URL directly in any modern web browser. The UI is a self-contained sin
 While Swagger UI is designed for browser interaction, you can also fetch the HTML page programmatically:
 
 ```
-GET /api/swaggerui HTTP/1.1
+GET /api/swagger-ui HTTP/1.1
 Host: localhost:4004
 Accept: text/html
 ```
 
-For programmatic API interaction, use the [OpenAPI Specification](@/api/openapi-spec.md) endpoint directly rather than the Swagger UI.
+For programmatic API interaction, use the [OpenAPI Specification](/api/openapi-spec/) endpoint directly rather than the Swagger UI.
 
 ## Response
 
@@ -109,13 +109,13 @@ The UI organizes endpoints by tags (corresponding to application domains):
 
 ```bash
 # Open Swagger UI in default browser (macOS)
-open http://localhost:4004/api/swaggerui
+open http://localhost:4004/api/swagger-ui
 
 # Open Swagger UI in default browser (Linux)
-xdg-open http://localhost:4004/api/swaggerui
+xdg-open http://localhost:4004/api/swagger-ui
 
 # Verify the page loads
-curl -s -o /dev/null -w "%{http_code}" http://localhost:4004/api/swaggerui
+curl -s -o /dev/null -w "%{http_code}" http://localhost:4004/api/swagger-ui
 # Expected: 200
 ```
 
@@ -164,7 +164,7 @@ import requests
 import webbrowser
 
 # Open Swagger UI for exploration
-swagger_url = "http://localhost:4004/api/swaggerui"
+swagger_url = "http://localhost:4004/api/swagger-ui"
 webbrowser.open(swagger_url)
 
 # Meanwhile, use the OpenAPI spec programmatically
@@ -196,18 +196,18 @@ The Swagger UI endpoint itself does not produce application errors. If the API p
 | Per IP | 30 requests | 1 minute |
 | Burst | 5 requests | 1 second |
 
-Rate limits apply to page loads only. API calls executed through the Swagger UI are subject to their own per-endpoint rate limits as documented in [Rate Limiting](@/api/rate-limiting.md).
+Rate limits apply to page loads only. API calls executed through the Swagger UI are subject to their own per-endpoint rate limits as documented in [Rate Limiting](/api/rate-limiting/).
 
 ## Related Endpoints
 
-- [OpenAPI Specification](@/api/openapi-spec.md) -- The machine-readable spec that powers Swagger UI
-- [Endpoint Discovery](@/api/endpoints.md) -- Programmatic alternative to Swagger UI browsing
-- [Authentication](@/api/authentication.md) -- How to obtain tokens for Swagger UI authentication
-- [Health Check](@/api/health.md) -- Verify the API is running before opening Swagger UI
+- [OpenAPI Specification](/api/openapi-spec/) -- The machine-readable spec that powers Swagger UI
+- [Endpoint Discovery](/api/endpoints/) -- Programmatic alternative to Swagger UI browsing
+- [Authentication](/api/authentication/) -- How to obtain tokens for Swagger UI authentication
+- [Health Check](/api/health/) -- Verify the API is running before opening Swagger UI
 
 ## Customization
 
-The Swagger UI instance is configured through [OpenApiSpex](@/glossary/openapi.md), the Elixir library that handles specification generation and UI serving. Configuration options include:
+The Swagger UI instance is configured through [OpenApiSpex](/glossary/openapi/), the Elixir library that handles specification generation and UI serving. Configuration options include:
 
 | Option | Value | Description |
 |--------|-------|-------------|
@@ -230,7 +230,7 @@ The recommended workflow for API development with Swagger UI:
 5. Verify response schema matches the `@spec` return type
 6. Share the Swagger UI link with consumers for integration testing
 
-This workflow ensures that documentation, type safety, and testability are built into the development process from the start, embodying the [Quality DNA](@/glossary/quality-dna.md) principle of quality at creation rather than quality through inspection.
+This workflow ensures that documentation, type safety, and testability are built into the development process from the start, embodying the [Quality DNA](/glossary/quality-dna/) principle of quality at creation rather than quality through inspection.
 
 ---
 

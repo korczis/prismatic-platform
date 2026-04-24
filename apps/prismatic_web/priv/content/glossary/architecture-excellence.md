@@ -324,16 +324,16 @@ Prismatic eliminated 905 Quality Debt Points (QDP) across its codebase, reaching
 
 ## Related Concepts
 
-- [Quality Gates](@/glossary/quality-gates.md) -- Automated enforcement mechanisms that validate architectural properties at commit, push, and merge time
-- [Clean Run](@/glossary/clean-run.md) -- Zero-warning compilation standard that forms the foundation of architecture excellence
-- [Fitness Score](@/glossary/fitness-score.md) -- Numeric measure of evolutionary fitness used to track platform quality across generations
-- [Credo](@/glossary/credo.md) -- Elixir static analysis tool that enforces code consistency and identifies improvement opportunities
-- [Dialyzer](@/glossary/dialyzer.md) -- Erlang/Elixir type analysis tool that detects type violations and contract breaches
-- [Quality DNA](@/glossary/quality-dna.md) -- Cross-session quality state persistence system that prevents regression between development sessions
-- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- Autonomous monitoring system that detects and responds to quality degradation
-- [No Mercy No Doubts](@/glossary/no-mercy-no-doubts.md) -- Platform doctrine that mandates zero tolerance for quality violations
-- [Supervision Tree](@/glossary/supervision-tree.md) -- OTP pattern that provides the structural backbone for reliable system architecture
-- [AutoEvolve](@/glossary/autoevolve.md) -- Autonomous evolution system that drives continuous platform improvement
+- [Quality Gates](/glossary/quality-gates/) -- Automated enforcement mechanisms that validate architectural properties at commit, push, and merge time
+- [Clean Run](/glossary/clean-run/) -- Zero-warning compilation standard that forms the foundation of architecture excellence
+- [Fitness Score](/glossary/fitness-score/) -- Numeric measure of evolutionary fitness used to track platform quality across generations
+- [Credo](/glossary/credo/) -- Elixir static analysis tool that enforces code consistency and identifies improvement opportunities
+- [Dialyzer](/glossary/dialyzer/) -- Erlang/Elixir type analysis tool that detects type violations and contract breaches
+- [Quality DNA](/glossary/quality-dna/) -- Cross-session quality state persistence system that prevents regression between development sessions
+- [Quality Floor Guardian](/glossary/quality-floor-guardian/) -- Autonomous monitoring system that detects and responds to quality degradation
+- [No Mercy No Doubts](/glossary/no-mercy-no-doubts/) -- Platform doctrine that mandates zero tolerance for quality violations
+- [Supervision Tree](/glossary/supervision-tree/) -- OTP pattern that provides the structural backbone for reliable system architecture
+- [AutoEvolve](/glossary/autoevolve/) -- Autonomous evolution system that drives continuous platform improvement
 
 ## See Also
 

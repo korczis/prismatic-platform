@@ -163,10 +163,10 @@ The Perimeter dashboard at `/perimeter/compliance` displays gap analysis results
 
 ## Cross-References
 
-- [Security Rating](@/glossary/security-rating.md) -- Quantified security posture assessment
-- [NIS2](@/glossary/nis2.md) -- EU directive requiring gap analysis
-- [Compliance](@/glossary/compliance.md) -- Regulatory compliance frameworks
-- [CSIRT](@/glossary/csirt.md) -- Incident handling gap assessment
+- [Security Rating](/glossary/security-rating/) -- Quantified security posture assessment
+- [NIS2](/glossary/nis2/) -- EU directive requiring gap analysis
+- [Compliance](/glossary/compliance/) -- Regulatory compliance frameworks
+- [CSIRT](/glossary/csirt/) -- Incident handling gap assessment
 - **Livebooks**: `security_compliance/` notebooks include interactive gap analysis
 - **Academy**: ComplianceAutomationFramework topic covers gap analysis methodology
 

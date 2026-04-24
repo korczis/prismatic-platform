@@ -658,29 +658,29 @@ end
 
 ## Related Concepts
 
-- [Phoenix](@/glossary/phoenix.md) -- Web framework powering prismatic_web
-- [LiveView](@/glossary/liveview.md) -- Server-rendered interactive UI technology
-- [TailwindCSS](@/glossary/tailwindcss.md) -- Utility-first CSS framework mandated for all styling
-- [Flowbite](@/glossary/flowbite.md) -- Component library providing UI building blocks
-- [EASM](@/glossary/easm.md) -- External attack surface management dashboards
-- [Prismatic API](@/glossary/prismatic-api.md) -- Companion REST API application on port 4004
-- [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) -- Backend providing security data for dashboards
-- [WebSocket](@/glossary/websocket.md) -- Real-time communication protocol for LiveView
-- [PubSub](@/glossary/pubsub.md) -- Message broadcasting for real-time updates
-- [RBAC](@/glossary/rbac.md) -- Role-based access control system
-- [Performance](@/glossary/performance.md) -- Performance engineering and optimization
-- [Telemetry](@/glossary/telemetry.md) -- Monitoring and observability framework
+- [Phoenix](/glossary/phoenix/) -- Web framework powering prismatic_web
+- [LiveView](/glossary/liveview/) -- Server-rendered interactive UI technology
+- [TailwindCSS](/glossary/tailwindcss/) -- Utility-first CSS framework mandated for all styling
+- [Flowbite](/glossary/flowbite/) -- Component library providing UI building blocks
+- [EASM](/glossary/easm/) -- External attack surface management dashboards
+- [Prismatic API](/glossary/prismatic-api/) -- Companion REST API application on port 4004
+- [Prismatic Perimeter](/glossary/prismatic-perimeter/) -- Backend providing security data for dashboards
+- [WebSocket](/glossary/websocket/) -- Real-time communication protocol for LiveView
+- [PubSub](/glossary/pubsub/) -- Message broadcasting for real-time updates
+- [RBAC](/glossary/rbac/) -- Role-based access control system
+- [Performance](/glossary/performance/) -- Performance engineering and optimization
+- [Telemetry](/glossary/telemetry/) -- Monitoring and observability framework
 
 ## See Also
 
-- [prismatic_web](../../../apps/prismatic_web/README.md) -- Main web application serving LiveView dashboards
-- [prismatic_perimeter](../../../apps/prismatic_perimeter/README.md) -- Backend for security rating dashboards
-- [prismatic_perimeter_web](../../../apps/prismatic_perimeter_web/README.md) -- Perimeter-specific LiveView components
-- [prismatic_hawkeye_web](../../../apps/prismatic_hawkeye_web/README.md) -- Visitor intelligence web interface
-- [prismatic_api](../../../apps/prismatic_api/README.md) -- Companion REST API on port 4004
-- [prismatic_auth](../../../apps/prismatic_auth/README.md) -- Authentication and RBAC for web routes
-- [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Apps](@/apps/_index.md) -- Umbrella applications including prismatic_web
+- [prismatic_web](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_web/README.md) -- Main web application serving LiveView dashboards
+- [prismatic_perimeter](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_perimeter/README.md) -- Backend for security rating dashboards
+- [prismatic_perimeter_web](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_perimeter_web/README.md) -- Perimeter-specific LiveView components
+- [prismatic_hawkeye_web](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_hawkeye_web/README.md) -- Visitor intelligence web interface
+- [prismatic_api](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_api/README.md) -- Companion REST API on port 4004
+- [prismatic_auth](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_auth/README.md) -- Authentication and RBAC for web routes
+- [Architecture](/architecture/) -- Platform architecture overview
+- [Apps](/apps/) -- Umbrella applications including prismatic_web
 
 ---
 

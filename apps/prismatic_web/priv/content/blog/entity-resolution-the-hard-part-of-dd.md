@@ -81,7 +81,7 @@ Under [KYC](/glossary/kyc) obligations, "we merged because the names looked simi
 
 ## Where to go next
 
-- **Academy**: [DD Investigation](/academy/learn/dd-investigation) — full case walkthrough
+- **Academy**: [DD Investigation](/academy/dd-investigation) — full case walkthrough
 - **Academy**: [Decision Core Fundamentals](/academy/learn/decision-core-fundamentals) — how resolved entities feed the decision engine
 - **Glossary**: [Entity Resolution](/glossary/entity-resolution), [Entity Graph](/glossary/entity-graph), [Due Diligence](/glossary/due-diligence), [KYC](/glossary/kyc), [Knowledge Graph](/glossary/knowledge-graph)
 

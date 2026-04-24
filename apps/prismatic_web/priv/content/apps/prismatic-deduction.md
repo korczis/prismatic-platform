@@ -23,11 +23,11 @@ image_alt = "Prismatic Deduction - Prismatic Platform"
 
 ## Overview
 
-Prismatic Deduction provides automated logical reasoning capabilities for deriving new conclusions from existing knowledge. It implements forward and backward chaining [inference](@/glossary/inference.md), rule-based deduction, and abductive reasoning to discover hidden relationships and generate hypotheses from [OSINT](@/glossary/osint.md) data. In intelligence analysis, the most valuable insights are often not directly observed but rather deduced from the intersection of multiple data points -- Deduction automates this process at scale.
+Prismatic Deduction provides automated logical reasoning capabilities for deriving new conclusions from existing knowledge. It implements forward and backward chaining [inference](/glossary/inference/), rule-based deduction, and abductive reasoning to discover hidden relationships and generate hypotheses from [OSINT](/glossary/osint/) data. In intelligence analysis, the most valuable insights are often not directly observed but rather deduced from the intersection of multiple data points -- Deduction automates this process at scale.
 
 The module operates on a knowledge base of facts (observed data) and rules (domain expertise encoded as logical implications). Forward chaining proactively applies rules to known facts to discover everything that can be concluded, surfacing connections that analysts might miss. Backward chaining works in reverse, starting from a hypothesis and searching for supporting evidence. Abductive reasoning generates the most likely explanations for observed anomalies, producing ranked hypotheses that guide further investigation.
 
-Every conclusion produced by Deduction carries a full explanation chain -- the sequence of rules and facts that led to it. This is not merely a debugging convenience; it is a [NABLA](@/glossary/nabla-infinity.md) framework requirement. The provenance axiom mandates that all beliefs in the platform be traceable to their origins. Deduction enforces this by construction: no conclusion exists without a derivation path.
+Every conclusion produced by Deduction carries a full explanation chain -- the sequence of rules and facts that led to it. This is not merely a debugging convenience; it is a [NABLA](/glossary/nabla-infinity/) framework requirement. The provenance axiom mandates that all beliefs in the platform be traceable to their origins. Deduction enforces this by construction: no conclusion exists without a derivation path.
 
 ## Architecture
 
@@ -45,7 +45,7 @@ Facts (ETS) + Rules (DSL) --> Forward Chainer (event-driven)
                           Structured Conclusions
 ```
 
-The Forward Chainer is an event-driven [GenServer](@/glossary/genserver.md) that reacts to new facts arriving in the knowledge base, applying matching rules and asserting derived conclusions. The Backward Chainer accepts goal queries and searches the rule space using depth-first search with configurable depth limits and cycle detection. The Abductive Reasoner inverts the rule set, taking an observation and searching for fact combinations that would explain it.
+The Forward Chainer is an event-driven [GenServer](/glossary/genserver/) that reacts to new facts arriving in the knowledge base, applying matching rules and asserting derived conclusions. The Backward Chainer accepts goal queries and searches the rule space using depth-first search with configurable depth limits and cycle detection. The Abductive Reasoner inverts the rule set, taking an observation and searching for fact combinations that would explain it.
 
 ### Process Topology
 
@@ -65,7 +65,7 @@ PrismaticDeduction.Application (Supervisor, :one_for_one)
       Parallel inference task execution
 ```
 
-The knowledge base is stored in [ETS](@/glossary/ets.md) for fast [pattern matching](@/glossary/pattern-matching.md), with persistent snapshots to [PostgreSQL](@/glossary/postgresql.md) for durability. Rule definitions use an [Elixir](@/glossary/elixir.md) DSL that compiles to an internal representation compatible with the [Prismatic Logic Prolog](/apps/prismatic-logic-prolog/) engine.
+The knowledge base is stored in [ETS](/glossary/ets/) for fast [pattern matching](/glossary/pattern-matching/), with persistent snapshots to [PostgreSQL](/glossary/postgresql/) for durability. Rule definitions use an [Elixir](/glossary/elixir/) DSL that compiles to an internal representation compatible with the [Prismatic Logic Prolog](/apps/prismatic-logic-prolog/) engine.
 
 ## Key Modules
 
@@ -215,19 +215,19 @@ Deduction is one of the most NABLA-critical modules in the platform, as it gener
 | Memory | 128 MB | 256 MB |
 | CPU | 2 cores | 4 cores |
 
-[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :deduction, :forward_chain]`, `[:prismatic, :deduction, :backward_chain]`, `[:prismatic, :deduction, :abduce]`, `[:prismatic, :deduction, :conclusion_derived]`.
+[Telemetry](/glossary/telemetry/) events: `[:prismatic, :deduction, :forward_chain]`, `[:prismatic, :deduction, :backward_chain]`, `[:prismatic, :deduction, :abduce]`, `[:prismatic, :deduction, :conclusion_derived]`.
 
 ## Related Resources
 
 - [Prismatic Logic Prolog](/apps/prismatic-logic-prolog/) -- Logic programming backend
 - [Prismatic Narrative](/apps/prismatic-narrative/) -- Human-readable report generation
 - [Prismatic CER](/apps/prismatic-cer/) -- Compliance evidence storage
-- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures complete explanation chains
-- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives rule set evolution
-- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers reasoning patterns across domains
-- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory axiom on all conclusions
-- [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of logical consistency
-- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Forward, backward, and abductive reasoning unified
+- [Evidence Enforcement Agent](/agents/evidence-enforcement-agent/) -- Ensures complete explanation chains
+- [Evolution Orchestrator Supreme](/agents/evolution-orchestrator-supreme/) -- Drives rule set evolution
+- [Cross-Pollination Specialist](/agents/cross-pollination-specialist/) -- Transfers reasoning patterns across domains
+- [NABLA Axioms](/capabilities/nabla-axioms/) -- Provenance mandatory axiom on all conclusions
+- [Trinity Gate](/capabilities/trinity-gate/) -- Formal verification of logical consistency
+- [Multi-Paradigm Solving](/capabilities/multi-paradigm-solving/) -- Forward, backward, and abductive reasoning unified
 
 ---
 

@@ -184,10 +184,10 @@ end
 
 ## Cross-References
 
-- [LLM](@/glossary/llm.md) -- Large language models using few-shot prompting
-- [Prompt Engineering](@/glossary/prompt-engineering.md) -- Broader prompt design techniques
-- [F1 Score](@/glossary/f1-score.md) -- Evaluating few-shot classification performance
-- [Agent Module](@/glossary/agent-module.md) -- AI agents using few-shot prompts
+- [LLM](/glossary/llm/) -- Large language models using few-shot prompting
+- [Prompt Engineering](/glossary/prompt-engineering/) -- Broader prompt design techniques
+- [F1 Score](/glossary/f1-score/) -- Evaluating few-shot classification performance
+- [Agent Module](/glossary/agent-module/) -- AI agents using few-shot prompts
 - **Livebooks**: `ai_agents/` notebooks demonstrate few-shot prompt design and evaluation
 - **Academy**: AI/ML topics cover in-context learning techniques
 

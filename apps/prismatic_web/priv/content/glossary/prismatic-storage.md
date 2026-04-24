@@ -642,27 +642,27 @@ end
 
 ## Related Concepts
 
-- [ETS Table](@/glossary/ets-table.md) -- In-memory storage backend for high-speed data access
-- [Ecto](@/glossary/ecto.md) -- Database toolkit powering the relational storage adapter
-- [PostgreSQL](@/glossary/postgresql.md) -- Primary persistent storage backend
-- [Meilisearch](@/glossary/meilisearch.md) -- Full-text and vector search backend
-- [KuzuDB](@/glossary/kuzudb.md) -- Graph database backend for relationship queries
-- [Behaviour](@/glossary/behaviour.md) -- Callback mechanism defining storage contracts
-- [Protocol](@/glossary/protocol.md) -- Type-based dispatch for the Storable protocol
-- [Adapter Pattern](@/glossary/adapter-pattern.md) -- Design pattern underlying the storage architecture
+- [ETS Table](/glossary/ets-table/) -- In-memory storage backend for high-speed data access
+- [Ecto](/glossary/ecto/) -- Database toolkit powering the relational storage adapter
+- [PostgreSQL](/glossary/postgresql/) -- Primary persistent storage backend
+- [Meilisearch](/glossary/meilisearch/) -- Full-text and vector search backend
+- [KuzuDB](/glossary/kuzudb/) -- Graph database backend for relationship queries
+- [Behaviour](/glossary/behaviour/) -- Callback mechanism defining storage contracts
+- [Protocol](/glossary/protocol/) -- Type-based dispatch for the Storable protocol
+- [Adapter Pattern](/glossary/adapter-pattern/) -- Design pattern underlying the storage architecture
 
 ## See Also
 
-- [prismatic_storage_core](../../../apps/prismatic_storage_core/README.md) -- Core traits, protocols, and contract test macros
-- [prismatic_storage_ets](../../../apps/prismatic_storage_ets/README.md) -- ETS adapter for in-memory key-value storage
-- [prismatic_storage_ecto](../../../apps/prismatic_storage_ecto/README.md) -- Ecto/PostgreSQL adapter for persistent storage
-- [prismatic_storage_meilisearch](../../../apps/prismatic_storage_meilisearch/README.md) -- Meilisearch adapter for full-text and vector search
-- [prismatic_storage_kuzudb](../../../apps/prismatic_storage_kuzudb/README.md) -- KuzuDB adapter for graph queries
-- [prismatic_storage_redis](../../../apps/prismatic_storage_redis/README.md) -- Redis adapter for distributed caching
-- [prismatic_storage_duckdb](../../../apps/prismatic_storage_duckdb/README.md) -- DuckDB adapter for analytical queries
-- [prismatic_storage](../../../apps/prismatic_storage/README.md) -- Storage coordination and backend selection
-- [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Apps](@/apps/_index.md) -- Umbrella applications using the storage layer
+- [prismatic_storage_core](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage_core/README.md) -- Core traits, protocols, and contract test macros
+- [prismatic_storage_ets](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage_ets/README.md) -- ETS adapter for in-memory key-value storage
+- [prismatic_storage_ecto](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage_ecto/README.md) -- Ecto/PostgreSQL adapter for persistent storage
+- [prismatic_storage_meilisearch](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage_meilisearch/README.md) -- Meilisearch adapter for full-text and vector search
+- [prismatic_storage_kuzudb](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage_kuzudb/README.md) -- KuzuDB adapter for graph queries
+- [prismatic_storage_redis](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage_redis/README.md) -- Redis adapter for distributed caching
+- [prismatic_storage_duckdb](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage_duckdb/README.md) -- DuckDB adapter for analytical queries
+- [prismatic_storage](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_storage/README.md) -- Storage coordination and backend selection
+- [Architecture](/architecture/) -- Platform architecture overview
+- [Apps](/apps/) -- Umbrella applications using the storage layer
 
 ---
 

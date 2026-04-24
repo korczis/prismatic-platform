@@ -29,7 +29,7 @@ We evaluated existing solutions: Plausible, Matomo, PostHog. Each has merit, but
 
 1. **On-premise processing**: All visitor data must stay within our infrastructure. No third-party JavaScript, no external beacons.
 2. **Real-time anomaly detection**: We need to identify suspicious patterns as they happen, not in a daily report.
-3. **Integration with OSINT**: Visitor intelligence feeds into our broader intelligence pipeline. A suspicious IP should automatically trigger enrichment through our 157 OSINT adapters.
+3. **Integration with OSINT**: Visitor intelligence feeds into our broader intelligence pipeline. A suspicious IP should automatically trigger enrichment through our 128 OSINT adapters.
 4. **GDPR by architecture**: Privacy compliance should be a structural property of the system, not a checkbox.
 
 ## Architecture

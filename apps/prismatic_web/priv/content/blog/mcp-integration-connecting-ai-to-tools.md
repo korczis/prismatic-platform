@@ -21,7 +21,7 @@ image_alt = "MCP Integration: Connecting AI to Real-World Tools - Prismatic Plat
 tags = ["mcp", "ai", "integration", "tools", "protocol", "claude"]
 categories = ["tutorial"]
 +++
-The Model Context Protocol (MCP) is a standard for connecting AI assistants to external tools and data sources. Prismatic implements MCP to expose its 157 OSINT adapters, DD pipeline, and platform capabilities as tools that AI assistants like Claude can invoke directly. This post explains the integration architecture.
+The Model Context Protocol (MCP) is a standard for connecting AI assistants to external tools and data sources. Prismatic implements MCP to expose its 128 OSINT adapters, DD pipeline, and platform capabilities as tools that AI assistants like Claude can invoke directly. This post explains the integration architecture.
 
 ## What Is MCP?
 
@@ -71,7 +71,7 @@ Prismatic exposes tools across four categories:
 
 ### OSINT Tools (157)
 
-Each of the 157 OSINT adapters becomes an MCP tool:
+Each of the 128 OSINT adapters becomes an MCP tool:
 
 ```json
 {
@@ -200,7 +200,7 @@ This zero-configuration approach means the AI's capabilities grow automatically 
 
 ## Conclusion
 
-MCP transforms Prismatic from a platform you interact with through a web interface into a toolkit that AI assistants can use programmatically. The 157 OSINT adapters, DD pipeline, and security tools become capabilities that any MCP-compatible AI can leverage -- making intelligence analysis accessible through natural language conversation.
+MCP transforms Prismatic from a platform you interact with through a web interface into a toolkit that AI assistants can use programmatically. The 128 OSINT adapters, DD pipeline, and security tools become capabilities that any MCP-compatible AI can leverage -- making intelligence analysis accessible through natural language conversation.
 
 ---
 

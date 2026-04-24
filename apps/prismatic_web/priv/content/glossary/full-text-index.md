@@ -650,18 +650,18 @@ sequenceDiagram
 
 ## Related Terms
 
-- [Faceted Search](@/glossary/faceted-search.md) -- Multi-dimensional filtering over indexed data with category counts
-- [Meilisearch](@/glossary/meilisearch.md) -- Primary search engine used by the Prismatic Platform
-- [Tokenization](@/glossary/tokenization.md) -- Text splitting for index building and NLP pipelines
-- [Inverted Index](@/glossary/inverted-index.md) -- Core data structure mapping terms to documents
-- [BM25](@/glossary/bm25.md) -- Industry-standard relevance scoring algorithm
-- [Elasticsearch](@/glossary/elasticsearch.md) -- Distributed search engine for large-scale deployments
-- [PostgreSQL](@/glossary/postgresql.md) -- Relational database with built-in full-text search via tsvector
-- [GIN Index](@/glossary/gin-index.md) -- Generalized Inverted Index for PostgreSQL full-text and JSONB
-- [ETS](@/glossary/ets.md) -- Erlang Term Storage used for in-memory caching of search results
-- [Cache](@/glossary/cache.md) -- Caching strategies for search result performance
-- [Glossary](@/glossary/glossary.md) -- The Prismatic glossary system with 890+ searchable terms
-- [Index](@/glossary/index.md) -- General database index concepts and B-tree fundamentals
+- [Faceted Search](/glossary/faceted-search/) -- Multi-dimensional filtering over indexed data with category counts
+- [Meilisearch](/glossary/meilisearch/) -- Primary search engine used by the Prismatic Platform
+- [Tokenization](/glossary/tokenization/) -- Text splitting for index building and NLP pipelines
+- [Inverted Index](/glossary/inverted-index/) -- Core data structure mapping terms to documents
+- [BM25](/glossary/bm25/) -- Industry-standard relevance scoring algorithm
+- [Elasticsearch](/glossary/elasticsearch/) -- Distributed search engine for large-scale deployments
+- [PostgreSQL](/glossary/postgresql/) -- Relational database with built-in full-text search via tsvector
+- [GIN Index](/glossary/gin-index/) -- Generalized Inverted Index for PostgreSQL full-text and JSONB
+- [ETS](/glossary/ets/) -- Erlang Term Storage used for in-memory caching of search results
+- [Cache](/glossary/cache/) -- Caching strategies for search result performance
+- [Glossary](/glossary/glossary/) -- The Prismatic glossary system with 890+ searchable terms
+- [Index](/glossary/index/) -- General database index concepts and B-tree fundamentals
 - **Livebooks**: `storage_data/` notebooks demonstrate full-text search operations
 - **Academy**: Topics on information retrieval cover index architectures in depth
 

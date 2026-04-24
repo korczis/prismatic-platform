@@ -189,6 +189,31 @@ The Decision Engine integrates with three Prismatic pipelines:
 
 Each pipeline can invoke `DecisionEngine.run_full_pipeline/2` with its domain-specific criteria.
 
+## Running It Yourself (April 2026 update)
+
+The single-entry orchestrator `PrismaticDd.QuickInvestigate` wraps the full 10-stage pipeline into one call. From an IEx session:
+
+```elixir
+iex> {:ok, envelope} = PrismaticDd.QuickInvestigate.run("29155142")
+iex> envelope.recommendation.verdict
+# :risk
+iex> envelope.scorecard.total_score
+# 67
+iex> envelope.recommendation.reason
+# "Legal compliance risks detected; 3 cross-validated flags from 5 sources"
+```
+
+The default preset `:top5_czech` queries ARES (business registry) + ISIR (insolvency) + CEDR (subsidies) + OrRegistry (commercial) + CNB (financial sector). The DDLevel L5 gate enforces cross-validation: only claims backed by 2+ independent sources with confidence 0.7 pass. The resulting `EvidenceBundle` feeds into the pipeline exactly as described above.
+
+**Preset options:**
+
+- `:top5_czech` (default) --- fastest, covers 90% of Czech corporate DD
+- `:all_czech` --- all registered Czech adapters for the target type
+- `:registry_only` --- ARES + OrRegistry + RejstrikFirem (sub-5s)
+- Custom module list: `run("29155142", [Czech.Ares, Czech.Cedr])`
+
+For LiveView integration use `QuickInvestigate.run_async/2` which returns immediately and broadcasts `{:quick_done, envelope}` or `{:quick_error, reason}` on a per-run PubSub topic.
+
 ## Conclusion
 
 The Decision Engine transforms Prismatic from an intelligence collection platform into a decision support system. By combining scoring, hypothesis testing, uncertainty estimation, and traceable explanations, it provides analysts with the structured analysis they need to make confident decisions -- while being transparent about the limits of that confidence.

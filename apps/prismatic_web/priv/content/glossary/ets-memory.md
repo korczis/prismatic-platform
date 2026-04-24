@@ -196,10 +196,10 @@ The platform's self-registering systems (OSINT ToolRegistry, Academy TopicRegist
 
 ## Cross-References
 
-- [ETS](@/glossary/ets.md) -- Erlang Term Storage fundamentals
+- [ETS](/glossary/ets/) -- Erlang Term Storage fundamentals
 - **GC** -- BEAM garbage collection mechanics
 - **Heap** -- Process memory allocation
-- [Process Isolation](@/glossary/process-isolation.md) -- Memory isolation guarantees
+- [Process Isolation](/glossary/process-isolation/) -- Memory isolation guarantees
 - **Hit Rate** -- Cache effectiveness measurement
 - **Livebooks**: `performance_monitoring/` notebooks include ETS memory profiling
 - **Academy**: Topics covering BEAM internals reference ETS memory model

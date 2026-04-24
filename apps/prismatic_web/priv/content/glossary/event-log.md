@@ -177,10 +177,10 @@ The DD pipeline appends events for every fetch and load operation, enabling full
 
 ## Cross-References
 
-- [Event](@/glossary/event.md) -- Individual event records
+- [Event](/glossary/event/) -- Individual event records
 - **Immutable Log** -- Broader immutable logging patterns
 - **Incident Reporting** -- NIS2 audit requirements
-- [ACID Transactions](@/glossary/acid-transactions.md) -- Transactional event appending
+- [ACID Transactions](/glossary/acid-transactions/) -- Transactional event appending
 - **Livebooks**: `storage_data/` notebooks demonstrate event log querying and replay
 - **Academy**: Topics on event-driven architecture reference event logs
 

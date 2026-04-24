@@ -622,18 +622,18 @@ end
 
 ## Related Terms
 
-- [RTO](@/glossary/rto.md) -- Recovery Time Objective, the companion metric measuring maximum acceptable downtime
-- [Replication](@/glossary/replication.md) -- the primary mechanism for achieving low RPO targets
-- [WAL](@/glossary/wal.md) -- Write-Ahead Log, the PostgreSQL mechanism enabling both replication and PITR
-- [Rollback](@/glossary/rollback.md) -- recovery mechanism that operates within the RPO window
-- [Backup](@/glossary/backup.md) -- periodic data copies providing baseline RPO protection
-- [High Availability](@/glossary/high-availability.md) -- system design ensuring continuous operation
-- [Failover](@/glossary/failover.md) -- automatic switching to a standby when the primary fails
-- [Disaster Recovery](@/glossary/disaster-recovery.md) -- comprehensive planning for catastrophic failures
-- [Retention](@/glossary/retention.md) -- policies governing how long backups and archives are kept
-- [Checkpoint](@/glossary/checkpoint.md) -- PostgreSQL process that flushes dirty pages to disk
-- [Snapshot](@/glossary/snapshot.md) -- point-in-time copy of storage for backup purposes
-- [Streaming Replication](@/glossary/streaming-replication.md) -- PostgreSQL's real-time WAL-based replication
+- [RTO](/glossary/rto/) -- Recovery Time Objective, the companion metric measuring maximum acceptable downtime
+- [Replication](/glossary/replication/) -- the primary mechanism for achieving low RPO targets
+- [WAL](/glossary/wal/) -- Write-Ahead Log, the PostgreSQL mechanism enabling both replication and PITR
+- [Rollback](/glossary/rollback/) -- recovery mechanism that operates within the RPO window
+- [Backup](/glossary/backup/) -- periodic data copies providing baseline RPO protection
+- [High Availability](/glossary/high-availability/) -- system design ensuring continuous operation
+- [Failover](/glossary/failover/) -- automatic switching to a standby when the primary fails
+- [Disaster Recovery](/glossary/disaster-recovery/) -- comprehensive planning for catastrophic failures
+- [Retention](/glossary/retention/) -- policies governing how long backups and archives are kept
+- [Checkpoint](/glossary/checkpoint/) -- PostgreSQL process that flushes dirty pages to disk
+- [Snapshot](/glossary/snapshot/) -- point-in-time copy of storage for backup purposes
+- [Streaming Replication](/glossary/streaming-replication/) -- PostgreSQL's real-time WAL-based replication
 
 ## See Also
 

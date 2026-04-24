@@ -92,7 +92,7 @@ A breaker that opens and never closes is a source that died. A breaker that flap
 
 ## Where to go next
 
-- **Academy**: [OTP Fundamentals](/academy/learn/otp-fundamentals) — the GenServer under the breaker
+- **Academy**: [OTP Fundamentals](/academy/otp-fundamentals) — the GenServer under the breaker
 - **Glossary**: [Fault Tolerance](/glossary/fault-tolerance), [Retry](/glossary/retry), [Rate Limiting](/glossary/rate-limiting), [Telemetry](/glossary/telemetry), [Observability](/glossary/observability)
 
 Fail fast. Recover quietly. Let the healthy sources do the work.

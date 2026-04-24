@@ -81,7 +81,7 @@ The dashboard groups by topic. A topic that suddenly starts broadcasting 10× mo
 
 ## Where to go next
 
-- **Academy**: [LiveView Dashboards](/academy/learn/liveview-dashboards) — consuming PubSub in LiveView
+- **Academy**: [LiveView Dashboards](/academy/liveview-dashboards) — consuming PubSub in LiveView
 - **Glossary**: [PubSub](/glossary/pubsub), [Phoenix](/glossary/phoenix), [LiveView](/glossary/liveview), [Observability](/glossary/observability), [Performance](/glossary/performance)
 
 Topics are a contract. Payloads are copies. Broadcast accordingly.

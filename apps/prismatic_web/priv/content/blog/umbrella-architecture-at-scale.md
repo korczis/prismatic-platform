@@ -54,7 +54,7 @@ Layer 2: Storage (8 apps)
 
 Layer 3: Domain (35 apps)
 ├── prismatic_osint_core           # OSINT framework
-├── prismatic_osint_sources        # 157 OSINT adapters
+├── prismatic_osint_sources        # 128 OSINT adapters
 ├── prismatic_compliance           # NIS2/ZKB compliance
 ├── prismatic_dd                   # Due diligence engine
 ├── prismatic_perimeter            # EASM system

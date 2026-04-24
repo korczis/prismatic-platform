@@ -122,7 +122,7 @@ end
 
 - **REST API Gateway**: `/api/v1/` prefix for all auto-discovered endpoints (100+ facade functions)
 - **OpenApiSpex Integration**: Version-specific OpenAPI 3.0 specs at `/api/openapi`
-- **Swagger UI**: Version-aware interactive documentation at `/api/swaggerui`
+- **Swagger UI**: Version-aware interactive documentation at `/api/swagger-ui`
 - **OSINT API**: Tool execution endpoints versioned for stability
 - **Perimeter API**: Security rating and asset discovery endpoints under versioned paths
 
@@ -173,14 +173,14 @@ end
 
 ## Related Terms
 
-- [Backward Compatibility](@/glossary/backward-compatibility.md) -- maintaining existing behavior across versions
+- [Backward Compatibility](/glossary/backward-compatibility/) -- maintaining existing behavior across versions
 - **Contract** -- formal API behavior agreements
 - **Configuration** -- version-specific API configuration
 
 ## See Also
 
 - [OpenAPI Specification](https://spec.openapis.org/oas/latest.html) -- API documentation standard
-- [Prismatic API](@/glossary/prismatic-api.md) -- the platform's REST gateway
+- [Prismatic API](/glossary/prismatic-api/) -- the platform's REST gateway
 - [OpenApiSpex](https://hexdocs.pm/open_api_spex/) -- Elixir OpenAPI integration
 
 ---

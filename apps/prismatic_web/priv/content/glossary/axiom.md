@@ -195,8 +195,8 @@ end
 
 ## See Also
 
-- [Trinity Gate](@/glossary/trinity-gate.md) -- three-stage verification requiring axiom compliance
-- [NABLA Infinity Doctrine](@/glossary/nabla-infinity.md) -- the epistemic framework
+- [Trinity Gate](/glossary/trinity-gate/) -- three-stage verification requiring axiom compliance
+- [NABLA Infinity Doctrine](/glossary/nabla-infinity/) -- the epistemic framework
 - **Addiction Preservation** -- contradiction preservation principle
 
 ---

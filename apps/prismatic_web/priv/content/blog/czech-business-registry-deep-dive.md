@@ -188,6 +188,29 @@ curl -X POST http://localhost:4004/api/v1/osint/execute_tool \
 
 Or use the interactive toolbox at `/hub/osint/tools` to explore all Czech adapters with a visual interface.
 
+## Elixir Acronym Aliases: The `ISIR` Casing Lesson (2026-04-24)
+
+A subtle bug hid in the compliance platform for months. Callers reference `PrismaticOsintSources.Adapters.Czech.ISIR` (all-caps, the natural Czech acronym form). But Elixir's module-case convention derives module names from filenames: `isir.ex` -> `Isir`, not `ISIR`. The compiler flags `ISIR.search/1` as undefined but defers the crash to runtime.
+
+On a production call this would `UndefinedFunctionError` the instant the polling worker asks ISIR for insolvency updates. Silent until it isn't.
+
+**The fix is a backward-compatible alias:**
+
+```elixir
+alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
+alias Isir, as: ISIR
+```
+
+With this, every caller that types the acronym form (`ISIR.search_by_ico(ico)`, `ISIR.health_check()`, etc.) resolves to the real `Isir` module --- no call-site rewrites, no breakage. Nine files across `prismatic_cer` + `prismatic_osint_czech_legal` carried the bug; all fixed in one sweep.
+
+**Lesson:** when a Czech (or any) registry uses an all-caps acronym (ARES, ISIR, CEDR, RZP, DPH, CNB, CTU, CUZK, ISVS, RES, UOHS, SUKL, SZIF), pick one stance and hold it:
+
+1. **CamelCase module, acronym alias per file** --- what we adopted, works everywhere.
+2. **All-caps module names** --- feasible but fights Elixir's code-generators (mix phx.gen.* emit CamelCase), breaks test generators, and surprises any newcomer who skimmed the docs once.
+
+Option 1 wins. Always name the file `isir.ex`, make the module `Isir`, and drop `alias Isir, as: ISIR` where legacy naming bleeds through.
+
+
 ---
 
-*Browse all 157 OSINT adapters at [OSINT Sources](/osint/) or learn adapter development in the [Interactive Academy](/academy/).*
+*Browse all 128 OSINT adapters at [OSINT Sources](/osint/) or learn adapter development in the [Interactive Academy](/academy/).*

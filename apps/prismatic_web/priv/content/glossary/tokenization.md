@@ -409,18 +409,18 @@ PrismaticAI.TokenBudget.consume(agent_id, count.token_count + response.token_cou
 
 ## Related Concepts
 
-- [Ollama](@/glossary/ollama.md) -- Local AI runtime applying tokenization to model inputs
-- [Meilisearch](@/glossary/meilisearch.md) -- Search engine using tokenization for full-text indexing
-- [Vector Database](@/glossary/vector-database.md) -- Storage consuming tokenized embeddings for similarity search
-- [Data Pipeline](@/glossary/data-pipeline.md) -- Processing infrastructure where tokenization is a preprocessing stage
-- [Stream Processing](@/glossary/stream-processing.md) -- Real-time processing where incremental tokenization enables streaming
-- [ETL](@/glossary/etl.md) -- Extract-transform-load pipelines including tokenization transforms
+- [Ollama](/glossary/ollama/) -- Local AI runtime applying tokenization to model inputs
+- [Meilisearch](/glossary/meilisearch/) -- Search engine using tokenization for full-text indexing
+- [Vector Database](/glossary/vector-database/) -- Storage consuming tokenized embeddings for similarity search
+- [Data Pipeline](/glossary/data-pipeline/) -- Processing infrastructure where tokenization is a preprocessing stage
+- [Stream Processing](/glossary/stream-processing/) -- Real-time processing where incremental tokenization enables streaming
+- [ETL](/glossary/etl/) -- Extract-transform-load pipelines including tokenization transforms
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) -- Platform architecture overview
-- [Technologies](@/technologies/_index.md) -- Technology stack details
-- [Apps](@/apps/_index.md) -- Application directory
+- [Architecture](/architecture/) -- Platform architecture overview
+- [Technologies](/technologies/) -- Technology stack details
+- [Apps](/apps/) -- Application directory
 
 ---
 

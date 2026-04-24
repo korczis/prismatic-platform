@@ -499,18 +499,18 @@ end
 
 ## Related Terms
 
-- [Risk Management](@/glossary/risk-management.md) -- the broader framework that prioritizes remediation effort
-- [Triage](@/glossary/triage.md) -- the severity assessment that drives remediation priority
-- [Vulnerability](@/glossary/vulnerability.md) -- the finding that triggers remediation
-- [Regression Testing](@/glossary/regression-testing.md) -- mandatory verification after remediation
-- [Security Rating](@/glossary/security-rating.md) -- composite score that reflects remediation completeness
-- [Compliance](@/glossary/compliance.md) -- regulatory requirements governing remediation timelines and evidence
-- [Incident Response](@/glossary/incident-response.md) -- the operational process that triggers P0 remediation
-- [Audit Logging](@/glossary/audit-logging.md) -- the evidence system that records remediation actions
-- [Monitoring](@/glossary/monitoring.md) -- the detection system that discovers issues requiring remediation
-- [Logging](@/glossary/logging.md) -- diagnostic records that provide forensic evidence for root cause analysis
-- [SLA](@/glossary/sla.md) -- service level agreements that define remediation timeline commitments
-- [Perimeter](@/glossary/perimeter.md) -- external attack surface management that discovers vulnerabilities
+- [Risk Management](/glossary/risk-management/) -- the broader framework that prioritizes remediation effort
+- [Triage](/glossary/triage/) -- the severity assessment that drives remediation priority
+- [Vulnerability](/glossary/vulnerability/) -- the finding that triggers remediation
+- [Regression Testing](/glossary/regression-testing/) -- mandatory verification after remediation
+- [Security Rating](/glossary/security-rating/) -- composite score that reflects remediation completeness
+- [Compliance](/glossary/compliance/) -- regulatory requirements governing remediation timelines and evidence
+- [Incident Response](/glossary/incident-response/) -- the operational process that triggers P0 remediation
+- [Audit Logging](/glossary/audit-logging/) -- the evidence system that records remediation actions
+- [Monitoring](/glossary/monitoring/) -- the detection system that discovers issues requiring remediation
+- [Logging](/glossary/logging/) -- diagnostic records that provide forensic evidence for root cause analysis
+- [SLA](/glossary/sla/) -- service level agreements that define remediation timeline commitments
+- [Perimeter](/glossary/prismatic-perimeter/) -- external attack surface management that discovers vulnerabilities
 
 ## See Also
 

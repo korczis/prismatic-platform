@@ -188,17 +188,17 @@ end
 
 ## Related Terms
 
-- [Anomaly Detection](@/glossary/anomaly-detection.md) -- detection systems that trigger alerts
-- [Advisory](@/glossary/advisory.md) -- external notifications that may trigger internal alerts
+- [Anomaly Detection](/glossary/anomaly-detection/) -- detection systems that trigger alerts
+- [Advisory](/glossary/advisory/) -- external notifications that may trigger internal alerts
 - **Containment** -- automated response to critical alerts
 - **CSIRT** -- teams that respond to security alerts
 - **Configuration Drift** -- drift conditions that generate alerts
-- [Behavioral Drift](@/glossary/behavioral-drift.md) -- behavioral changes triggering drift alerts
+- [Behavioral Drift](/glossary/behavioral-drift/) -- behavioral changes triggering drift alerts
 
 ## See Also
 
 - [Prometheus Alerting](https://prometheus.io/docs/alerting/latest/overview/) -- industry-standard alerting
-- [PubSub](@/glossary/pubsub.md) -- Prismatic Platform alert distribution mechanism
+- [PubSub](/glossary/pubsub/) -- Prismatic Platform alert distribution mechanism
 
 ---
 

@@ -209,10 +209,10 @@ end
 
 ## Cross-References
 
-- [OSINT](@/glossary/osint.md) -- Open source intelligence collection
-- [Epistemic Confidence](@/glossary/epistemic-confidence.md) -- Confidence scoring at Conclude phase
-- [Entity Resolution](@/glossary/entity-resolution.md) -- Relationship mapping at Relate phase
-- [Threat Intelligence](@/glossary/threat-intelligence.md) -- Intelligence production using GRACE
+- [OSINT](/glossary/osint/) -- Open source intelligence collection
+- [Epistemic Confidence](/glossary/epistemic-confidence/) -- Confidence scoring at Conclude phase
+- [Entity Resolution](/glossary/entity-resolution/) -- Relationship mapping at Relate phase
+- [Threat Intelligence](/glossary/threat-intelligence/) -- Intelligence production using GRACE
 - **Livebooks**: `osint_intelligence/` notebooks provide interactive GRACE exercises
 - **Academy**: OSINTSignalSynthesis topic teaches GRACE with the graceWizard component
 

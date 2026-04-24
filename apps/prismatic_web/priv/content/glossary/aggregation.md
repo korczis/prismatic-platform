@@ -181,15 +181,15 @@ end
 ## Related Terms
 
 - **Correlation** -- statistical relationships between aggregated variables
-- [Batch Processing](@/glossary/batch-processing.md) -- processing aggregation in bulk
-- [Accuracy](@/glossary/accuracy.md) -- quality measure of aggregated results
+- [Batch Processing](/glossary/batch-processing/) -- processing aggregation in bulk
+- [Accuracy](/glossary/accuracy/) -- quality measure of aggregated results
 - **Completeness** -- coverage measure of aggregated data
 - **Cross-tabulation** -- multi-dimensional aggregation analysis
 - **Chart** -- visualization of aggregated data
 
 ## See Also
 
-- [DD Pipeline Architecture](@/glossary/pipeline.md) -- entity aggregation pipeline
+- [DD Pipeline Architecture](/glossary/pipeline/) -- entity aggregation pipeline
 - [OSINT Toolbox](/osint/) -- multi-source intelligence aggregation
 
 ---

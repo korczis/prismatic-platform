@@ -163,17 +163,17 @@ end
 
 ## Related Terms
 
-- [Benchmark](@/glossary/benchmark.md) -- performance assertions against baselines
+- [Benchmark](/glossary/benchmark/) -- performance assertions against baselines
 - **Completeness** -- assertion coverage of requirements
 - **Contract** -- formal behavior agreements verified by assertions
-- [Axiom](@/glossary/axiom.md) -- foundational truths analogous to assertions in formal logic
+- [Axiom](/glossary/axiom/) -- foundational truths analogous to assertions in formal logic
 - **Code Smell** -- patterns indicating missing assertions
 
 ## See Also
 
 - [ExUnit Documentation](https://hexdocs.pm/ex_unit/ExUnit.html) -- Elixir test framework
-- [Quality Gates](@/glossary/quality-gates.md) -- assertion-based quality enforcement
-- [Regression Testing](@/glossary/regression-testing.md) -- assertion-based regression prevention
+- [Quality Gates](/glossary/quality-gates/) -- assertion-based quality enforcement
+- [Regression Testing](/glossary/regression-testing/) -- assertion-based regression prevention
 
 ---
 

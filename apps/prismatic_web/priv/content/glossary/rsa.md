@@ -516,18 +516,18 @@ end
 
 ## Related Terms
 
-- [Token](@/glossary/token.md) -- JWT tokens signed with RSA keys for authentication
-- [JWT](@/glossary/jwt.md) -- JSON Web Token standard using RS256 signing
-- [TLS](@/glossary/tls.md) -- Transport Layer Security using RSA for certificate authentication
-- [SPF](@/glossary/spf.md) -- email authentication complementing RSA-based DKIM
-- [Secrets](@/glossary/secrets.md) -- secure storage for RSA private keys
-- [Zero Trust](@/glossary/zero-trust.md) -- security model where RSA enables identity verification
-- [AES](@/glossary/aes.md) -- symmetric encryption used with RSA in hybrid schemes
-- [Authentication](@/glossary/authentication.md) -- identity verification powered by RSA signatures
-- [Authorization](@/glossary/authorization.md) -- access control enabled by RSA-signed tokens
-- [API Gateway](@/glossary/api-gateway.md) -- gateway that validates RSA-signed JWT tokens
-- [Audit Trail](@/glossary/audit-trail.md) -- cryptographic audit integrity via RSA signatures
-- [Access Control](@/glossary/access-control.md) -- permission systems built on RSA-authenticated identity
+- [Token](/glossary/token/) -- JWT tokens signed with RSA keys for authentication
+- [JWT](/glossary/jwt/) -- JSON Web Token standard using RS256 signing
+- [TLS](/glossary/tls/) -- Transport Layer Security using RSA for certificate authentication
+- [SPF](/glossary/spf/) -- email authentication complementing RSA-based DKIM
+- [Secrets](/glossary/secrets/) -- secure storage for RSA private keys
+- [Zero Trust](/glossary/zero-trust/) -- security model where RSA enables identity verification
+- [AES](/glossary/aes/) -- symmetric encryption used with RSA in hybrid schemes
+- [Authentication](/glossary/authentication/) -- identity verification powered by RSA signatures
+- [Authorization](/glossary/authorization/) -- access control enabled by RSA-signed tokens
+- [API Gateway](/glossary/api-gateway/) -- gateway that validates RSA-signed JWT tokens
+- [Audit Trail](/glossary/audit-trail/) -- cryptographic audit integrity via RSA signatures
+- [Access Control](/glossary/access-control/) -- permission systems built on RSA-authenticated identity
 
 ## See Also
 

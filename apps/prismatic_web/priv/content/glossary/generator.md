@@ -170,8 +170,8 @@ These generators are used in adapter contract tests (`PrismaticStorage.AdapterCo
 
 - **Property Testing** -- Testing methodology using generators
 - **StreamData** -- Elixir property testing library
-- [Testing](@/glossary/testing.md) -- Broader testing practices
-- [F1 Score](@/glossary/f1-score.md) -- Evaluating test-driven model quality
+- [Testing](/glossary/testing/) -- Broader testing practices
+- [F1 Score](/glossary/f1-score/) -- Evaluating test-driven model quality
 - **Livebooks**: `quality_testing/` notebooks demonstrate property-based testing
 - **Academy**: Topics on testing methodology cover generator design
 

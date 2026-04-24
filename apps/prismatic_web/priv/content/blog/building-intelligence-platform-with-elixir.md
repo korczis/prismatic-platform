@@ -1,7 +1,7 @@
 +++
 title = "Building an Intelligence Platform with Elixir: Why We Chose the BEAM"
 date = 2026-04-02
-description = "The technical rationale behind building Prismatic Platform on Elixir/OTP: fault tolerance for 157 OSINT adapters, concurrency for parallel intelligence gathering, and the BEAM's unique properties for real-time analysis."
+description = "The technical rationale behind building Prismatic Platform on Elixir/OTP: fault tolerance for 128 OSINT adapters, concurrency for parallel intelligence gathering, and the BEAM's unique properties for real-time analysis."
 
 [extra]
 author = "Tomas Korcak (korczis)"
@@ -28,7 +28,7 @@ When we started building Prismatic Platform, the technology choice was not obvio
 
 An intelligence platform has unusual technical requirements:
 
-**High concurrency with heterogeneous workloads**: 157 OSINT adapters querying different APIs simultaneously, each with different rate limits, response times, and failure modes. Python's GIL and Go's goroutines handle concurrency differently, but neither provides the per-connection fault isolation that intelligence gathering demands.
+**High concurrency with heterogeneous workloads**: 128 OSINT adapters querying different APIs simultaneously, each with different rate limits, response times, and failure modes. Python's GIL and Go's goroutines handle concurrency differently, but neither provides the per-connection fault isolation that intelligence gathering demands.
 
 **Fault tolerance at the connection level**: When one OSINT adapter fails (API timeout, rate limit, authentication error), the failure must not affect other adapters. In a traditional architecture, a stuck HTTP connection can consume a thread pool and cascade to unrelated operations.
 

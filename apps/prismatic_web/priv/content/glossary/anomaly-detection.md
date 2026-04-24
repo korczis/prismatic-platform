@@ -212,10 +212,10 @@ end
 
 ## Related Terms
 
-- [Anomaly](@/glossary/anomaly.md) -- the detected deviation itself
-- [Alert](@/glossary/alert.md) -- notification generated upon anomaly detection
-- [Behavioral Drift](@/glossary/behavioral-drift.md) -- gradual anomalies detectable through trend analysis
-- [Accuracy](@/glossary/accuracy.md) -- detection correctness measurement
+- [Anomaly](/glossary/anomaly/) -- the detected deviation itself
+- [Alert](/glossary/alert/) -- notification generated upon anomaly detection
+- [Behavioral Drift](/glossary/behavioral-drift/) -- gradual anomalies detectable through trend analysis
+- [Accuracy](/glossary/accuracy/) -- detection correctness measurement
 - **Confidence Score** -- certainty of anomaly classification
 - **Correlation** -- relating anomalies across sources
 
@@ -223,7 +223,7 @@ end
 
 - [Academy Security Livebook](/academy/) -- interactive anomaly detection exercises
 - [Perimeter EASM](/perimeter/) -- real-time attack surface anomaly monitoring
-- [Quality Gates](@/glossary/quality-gates.md) -- quality anomaly enforcement
+- [Quality Gates](/glossary/quality-gates/) -- quality anomaly enforcement
 
 ---
 

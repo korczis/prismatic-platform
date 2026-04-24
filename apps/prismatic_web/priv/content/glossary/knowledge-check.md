@@ -512,18 +512,18 @@ end
 
 ## Related Terms
 
-- [Learning Analytics](@/glossary/learning-analytics.md) -- data analysis of learner performance on knowledge checks
-- [Prerequisite](@/glossary/prerequisite.md) -- dependency relationship gated by knowledge check completion
-- [Progress](@/glossary/progress.md) -- learner advancement tracked through check completions
-- [Learning Path](@/glossary/learning-path.md) -- structured sequence of topics with embedded checks
-- [Academy](@/glossary/academy.md) -- the Prismatic learning platform using knowledge checks
-- [Spaced Repetition](@/glossary/spaced-repetition.md) -- review scheduling that strengthens knowledge check retention
-- [Formative Assessment](@/glossary/formative-assessment.md) -- assessment during learning, the category knowledge checks belong to
-- [Retrieval Practice](@/glossary/retrieval-practice.md) -- cognitive strategy underlying knowledge check effectiveness
-- [Mastery Learning](@/glossary/mastery-learning.md) -- pedagogical model requiring demonstrated competency
-- [Feedback Loop](@/glossary/feedback-loop.md) -- system pattern enabling continuous improvement from check data
-- [Bloom's Taxonomy](@/glossary/bloom-taxonomy.md) -- cognitive framework for question difficulty design
-- [Adaptive Testing](@/glossary/adaptive-testing.md) -- personalized question selection based on ability estimation
+- [Learning Analytics](/glossary/learning-analytics/) -- data analysis of learner performance on knowledge checks
+- [Prerequisite](/glossary/prerequisite/) -- dependency relationship gated by knowledge check completion
+- [Progress](/glossary/progress/) -- learner advancement tracked through check completions
+- [Learning Path](/glossary/learning-path/) -- structured sequence of topics with embedded checks
+- [Academy](/glossary/academy/) -- the Prismatic learning platform using knowledge checks
+- [Spaced Repetition](/glossary/spaced-repetition/) -- review scheduling that strengthens knowledge check retention
+- [Formative Assessment](/glossary/formative-assessment/) -- assessment during learning, the category knowledge checks belong to
+- [Retrieval Practice](/glossary/retrieval-practice/) -- cognitive strategy underlying knowledge check effectiveness
+- [Mastery Learning](/glossary/mastery-learning/) -- pedagogical model requiring demonstrated competency
+- [Feedback Loop](/glossary/feedback-loop/) -- system pattern enabling continuous improvement from check data
+- [Bloom's Taxonomy](/glossary/bloom-taxonomy/) -- cognitive framework for question difficulty design
+- [Adaptive Testing](/glossary/adaptive-testing/) -- personalized question selection based on ability estimation
 
 ## See Also
 

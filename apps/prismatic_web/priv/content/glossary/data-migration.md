@@ -148,17 +148,17 @@ end
 
 ## Related Terms
 
-- [Ecto](@/glossary/ecto.md) -- Database wrapper providing the migration DSL
-- [Data Quality](@/glossary/data-quality.md) -- Validation ensuring migration correctness
-- [ETL](@/glossary/etl.md) -- Extract-Transform-Load pattern used in complex migrations
-- [Data Pipeline](@/glossary/data-pipeline.md) -- Automated data processing workflows including migrations
-- [Deployment](@/glossary/deployment.md) -- Release process incorporating database migrations
+- [Ecto](/glossary/ecto/) -- Database wrapper providing the migration DSL
+- [Data Quality](/glossary/data-quality/) -- Validation ensuring migration correctness
+- [ETL](/glossary/etl/) -- Extract-Transform-Load pattern used in complex migrations
+- [Data Pipeline](/glossary/data-pipeline/) -- Automated data processing workflows including migrations
+- [Deployment](/glossary/deployment/) -- Release process incorporating database migrations
 
 ## See Also
 
-- [Technologies](@/technologies/_index.md) -- Database technologies and migration tools
-- [Architecture](@/architecture/_index.md) -- Platform data architecture
-- [Apps](@/apps/_index.md) -- Umbrella applications with migration requirements
+- [Technologies](/technologies/) -- Database technologies and migration tools
+- [Architecture](/architecture/) -- Platform data architecture
+- [Apps](/apps/) -- Umbrella applications with migration requirements
 
 ---
 

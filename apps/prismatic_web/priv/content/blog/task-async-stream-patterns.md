@@ -67,7 +67,7 @@ This is the flag everyone forgets. The default is `:exit`, which means a timeout
 
 ## Where to go next
 
-- **Academy**: [OTP Fundamentals](/academy/learn/otp-fundamentals) — Task and supervision primitives
+- **Academy**: [OTP Fundamentals](/academy/otp-fundamentals) — Task and supervision primitives
 - **Glossary**: [Task Module](/glossary/task-module), [Concurrency](/glossary/concurrency), [Fault Tolerance](/glossary/fault-tolerance), [Backpressure](/glossary/backpressure), [OSINT](/glossary/osint)
 
 Five seconds. Ten concurrent. Kill on timeout. Unordered. That is 90% of the concurrency you ever needed.

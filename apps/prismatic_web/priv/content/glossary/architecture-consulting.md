@@ -291,16 +291,16 @@ Prismatic implements a multi-gate architecture review process that architecture 
 
 ## Related Concepts
 
-- [Domain-Driven Design](@/glossary/domain-driven-design.md) -- Strategic design methodology that architecture consulting frequently employs for service decomposition and bounded context identification
-- [Bounded Context](@/glossary/bounded-context.md) -- Fundamental DDD concept used in architecture consulting to define service boundaries and team ownership
-- [Quality Gates](@/glossary/quality-gates.md) -- Automated enforcement mechanisms that operationalize architectural decisions into verifiable checks
-- [Supervision Tree](@/glossary/supervision-tree.md) -- OTP pattern that serves as living architecture documentation in Erlang/Elixir systems
-- [Adapter Pattern](@/glossary/adapter-pattern.md) -- Design pattern enabling technology-agnostic architecture through interface abstraction
-- [Distributed System](@/glossary/distributed-system.md) -- System topology that architecture consulting must address for scalability and reliability
-- [AIAD](@/glossary/aiad.md) -- Prismatic's agent-based governance framework that functions as executable architecture documentation
-- [Clean Run](@/glossary/clean-run.md) -- Zero-warning compilation standard that serves as an architectural fitness function
-- [EASM](@/glossary/easm.md) -- External attack surface management, a domain where architecture consulting informs security posture design
-- [Compliance Framework](@/glossary/compliance-framework.md) -- Regulatory standards that architecture consulting must integrate into system design
+- [Domain-Driven Design](/glossary/domain-driven-design/) -- Strategic design methodology that architecture consulting frequently employs for service decomposition and bounded context identification
+- [Bounded Context](/glossary/bounded-context/) -- Fundamental DDD concept used in architecture consulting to define service boundaries and team ownership
+- [Quality Gates](/glossary/quality-gates/) -- Automated enforcement mechanisms that operationalize architectural decisions into verifiable checks
+- [Supervision Tree](/glossary/supervision-tree/) -- OTP pattern that serves as living architecture documentation in Erlang/Elixir systems
+- [Adapter Pattern](/glossary/adapter-pattern/) -- Design pattern enabling technology-agnostic architecture through interface abstraction
+- [Distributed System](/glossary/distributed-system/) -- System topology that architecture consulting must address for scalability and reliability
+- [AIAD](/glossary/aiad/) -- Prismatic's agent-based governance framework that functions as executable architecture documentation
+- [Clean Run](/glossary/clean-run/) -- Zero-warning compilation standard that serves as an architectural fitness function
+- [EASM](/glossary/easm/) -- External attack surface management, a domain where architecture consulting informs security posture design
+- [Compliance Framework](/glossary/compliance-framework/) -- Regulatory standards that architecture consulting must integrate into system design
 
 ## See Also
 

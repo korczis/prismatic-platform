@@ -668,18 +668,18 @@ end
 
 ## Related Terms
 
-- [WAL](@/glossary/wal.md) -- the Write-Ahead Log that streaming replication transmits
-- [RPO](@/glossary/rpo.md) -- Recovery Point Objective that replication strategy determines
-- [RTO](@/glossary/rto.md) -- Recovery Time Objective affected by failover mechanisms
-- [Rollback](@/glossary/rollback.md) -- reverting to a known good state when replication diverges
-- [Storage Adapter](@/glossary/storage-adapter.md) -- abstraction layer that encapsulates replication details
-- [Failover](@/glossary/failover.md) -- automatic switching from primary to standby
-- [High Availability](@/glossary/high-availability.md) -- system design goal that replication enables
-- [Consensus](@/glossary/consensus.md) -- distributed agreement protocol for multi-primary systems
-- [ETS](@/glossary/ets.md) -- Erlang Term Storage with node-local scope
-- [Mnesia](@/glossary/mnesia.md) -- BEAM's built-in distributed database
-- [Horde](@/glossary/horde.md) -- CRDT-based distributed process registry
-- [Retention](@/glossary/retention.md) -- policies governing how long replicated data is kept
+- [WAL](/glossary/wal/) -- the Write-Ahead Log that streaming replication transmits
+- [RPO](/glossary/rpo/) -- Recovery Point Objective that replication strategy determines
+- [RTO](/glossary/rto/) -- Recovery Time Objective affected by failover mechanisms
+- [Rollback](/glossary/rollback/) -- reverting to a known good state when replication diverges
+- [Storage Adapter](/glossary/storage-adapter/) -- abstraction layer that encapsulates replication details
+- [Failover](/glossary/failover/) -- automatic switching from primary to standby
+- [High Availability](/glossary/high-availability/) -- system design goal that replication enables
+- [Consensus](/glossary/consensus/) -- distributed agreement protocol for multi-primary systems
+- [ETS](/glossary/ets/) -- Erlang Term Storage with node-local scope
+- [Mnesia](/glossary/mnesia/) -- BEAM's built-in distributed database
+- [Horde](/glossary/horde/) -- CRDT-based distributed process registry
+- [Retention](/glossary/retention/) -- policies governing how long replicated data is kept
 
 ## See Also
 

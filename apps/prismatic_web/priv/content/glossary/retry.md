@@ -614,18 +614,18 @@ end
 
 ## Related Terms
 
-- [Throttling](@/glossary/throttling.md) -- the server-side mechanism that triggers client retries via 429 responses
-- [Status Code](@/glossary/status-code.md) -- HTTP status codes that indicate retryable vs. permanent failures
-- [SLA](@/glossary/sla.md) -- service level agreements that account for retry-masked failures and latency
-- [Supervision Strategy](@/glossary/supervision-strategy.md) -- OTP's process-level restart mechanism that complements operation-level retries
-- [Circuit Breaker](@/glossary/circuit-breaker.md) -- pattern that stops retries when a service is clearly down
-- [Timeout](@/glossary/timeout.md) -- operation deadline that interacts with retry delay budgets
-- [Cache Eviction](@/glossary/cache-eviction.md) -- cached responses reduce the need for retryable external calls
-- [Fault Tolerance](@/glossary/fault-tolerance.md) -- the broader resilience discipline encompassing retry, circuit breaker, and fallback
-- [Telemetry](@/glossary/telemetry.md) -- the event system for monitoring retry rates and circuit breaker transitions
-- [Logging](@/glossary/logging.md) -- retry attempts should be logged for operational visibility
-- [Response Distribution](@/glossary/response-distribution.md) -- retry delays affect the tail of response time distributions
-- [Request Rate](@/glossary/request-rate.md) -- rate at which requests are sent, affected by retry amplification
+- [Throttling](/glossary/throttling/) -- the server-side mechanism that triggers client retries via 429 responses
+- [Status Code](/glossary/status-code/) -- HTTP status codes that indicate retryable vs. permanent failures
+- [SLA](/glossary/sla/) -- service level agreements that account for retry-masked failures and latency
+- [Supervision Strategy](/glossary/supervision-strategy/) -- OTP's process-level restart mechanism that complements operation-level retries
+- [Circuit Breaker](/glossary/circuit-breaker/) -- pattern that stops retries when a service is clearly down
+- [Timeout](/glossary/timeout/) -- operation deadline that interacts with retry delay budgets
+- [Cache Eviction](/glossary/cache-eviction/) -- cached responses reduce the need for retryable external calls
+- [Fault Tolerance](/glossary/fault-tolerance/) -- the broader resilience discipline encompassing retry, circuit breaker, and fallback
+- [Telemetry](/glossary/telemetry/) -- the event system for monitoring retry rates and circuit breaker transitions
+- [Logging](/glossary/logging/) -- retry attempts should be logged for operational visibility
+- [Response Distribution](/glossary/response-distribution/) -- retry delays affect the tail of response time distributions
+- [Request Rate](/glossary/request-rate/) -- rate at which requests are sent, affected by retry amplification
 
 ## See Also
 

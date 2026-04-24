@@ -508,18 +508,18 @@ end
 
 ## Related Terms
 
-- [Statistical Detection](@/glossary/statistical-detection.md) -- anomaly detection systems where recall is critical
-- [Threshold](@/glossary/threshold.md) -- the decision boundary that controls recall-precision tradeoff
-- [Signal](@/glossary/signal.md) -- the raw intelligence data recall measures detection completeness for
-- [R-squared](@/glossary/r-squared.md) -- model quality metric complementary to recall (for regression)
-- [Precision](@/glossary/precision.md) -- the complementary metric measuring detection accuracy
-- [F1 Score](@/glossary/f1-score.md) -- harmonic mean balancing precision and recall
-- [Confusion Matrix](@/glossary/confusion-matrix.md) -- the fundamental table from which recall is derived
-- [ROC Curve](@/glossary/roc-curve.md) -- visualization of classifier performance across thresholds
-- [Specificity](@/glossary/specificity.md) -- true negative rate, the counterpart to recall
-- [Accuracy](@/glossary/accuracy.md) -- overall correctness metric, misleading on imbalanced data
-- [AUC](@/glossary/auc.md) -- area under ROC or PR curve, threshold-independent performance measure
-- [Statistics](@/glossary/statistics.md) -- mathematical foundations underlying recall computation
+- [Statistical Detection](/glossary/statistical-detection/) -- anomaly detection systems where recall is critical
+- [Threshold](/glossary/threshold/) -- the decision boundary that controls recall-precision tradeoff
+- [Signal](/glossary/signal/) -- the raw intelligence data recall measures detection completeness for
+- [R-squared](/glossary/r-squared/) -- model quality metric complementary to recall (for regression)
+- [Precision](/glossary/precision/) -- the complementary metric measuring detection accuracy
+- [F1 Score](/glossary/f1-score/) -- harmonic mean balancing precision and recall
+- [Confusion Matrix](/glossary/confusion-matrix/) -- the fundamental table from which recall is derived
+- [ROC Curve](/glossary/roc-curve/) -- visualization of classifier performance across thresholds
+- [Specificity](/glossary/specificity/) -- true negative rate, the counterpart to recall
+- [Accuracy](/glossary/accuracy/) -- overall correctness metric, misleading on imbalanced data
+- [AUC](/glossary/auc/) -- area under ROC or PR curve, threshold-independent performance measure
+- [Statistics](/glossary/statistics/) -- mathematical foundations underlying recall computation
 
 ## See Also
 

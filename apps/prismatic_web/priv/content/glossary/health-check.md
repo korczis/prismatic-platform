@@ -197,10 +197,10 @@ end
 
 ## Cross-References
 
-- [Monitoring](@/glossary/monitoring.md) -- Broader observability systems
-- [Gateway](@/glossary/gateway.md) -- API gateway health verification
-- [Execution Time](@/glossary/execution-time.md) -- Health check timing budget
-- [Environment](@/glossary/environment.md) -- Environment-specific health configuration
+- [Monitoring](/glossary/monitoring/) -- Broader observability systems
+- [Gateway](/glossary/gateway/) -- API gateway health verification
+- [Execution Time](/glossary/execution-time/) -- Health check timing budget
+- [Environment](/glossary/environment/) -- Environment-specific health configuration
 - **Livebooks**: `platform_administration/` notebooks include health monitoring dashboards
 - **Academy**: DevOpsSecurityPipeline topic covers health check patterns
 

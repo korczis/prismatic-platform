@@ -26,7 +26,7 @@ image_alt = "Zola - Prismatic Platform"
 
 Zola is the static site generator that powers the Prismatic Platform's promotional website and documentation site. Written in Rust, Zola compiles Markdown content with TOML frontmatter into a complete static website in seconds, supporting custom templates, Sass compilation, syntax highlighting for 100+ programming languages, and search index generation. The platform's promotional site contains over 1,050 Markdown files across 12 content sections, and Zola builds the entire site in under 10 seconds.
 
-The Prismatic Platform's promotional site uses Zola with a custom template system built on [TailwindCSS](@/technologies/tailwindcss.md), [Flowbite](@/technologies/flowbite.md), and [Alpine.js](@/technologies/alpinejs.md). Zola's section/page model maps naturally to the platform's content organization -- each technology, agent, command, and OSINT source has its own Markdown page with structured frontmatter metadata that drives both page rendering and section-level filtering, search, and navigation.
+The Prismatic Platform's promotional site uses Zola with a custom template system built on [TailwindCSS](/technologies/tailwindcss/), [Flowbite](/technologies/flowbite/), and [Alpine.js](/technologies/alpinejs/). Zola's section/page model maps naturally to the platform's content organization -- each technology, agent, command, and OSINT source has its own Markdown page with structured frontmatter metadata that drives both page rendering and section-level filtering, search, and navigation.
 
 Zola's single-binary architecture and zero runtime dependencies make it ideal for CI/CD pipelines -- the GitLab CI and GitHub Actions pipelines build and deploy the promotional site in seconds without managing Node.js, Ruby, or other runtime dependencies. The binary runs on Linux, macOS, and Windows, enabling local development on any platform without environment configuration.
 
@@ -85,7 +85,7 @@ reading_time = "8 min"
 +++
 
 ## Overview
-Content here with cross-references like [Phoenix](@/technologies/phoenix.md)...
+Content here with cross-references like [Phoenix](/technologies/phoenix/)...
 ```
 
 Templates use Tera's template inheritance for consistent layout across all 1,050+ pages:
@@ -203,7 +203,7 @@ jobs:
 ## Best Practices
 
 - **Use `[extra]` for custom metadata** -- section `_index.md` files must NOT use `[taxonomies]` or root-level `date` fields; use `[extra]` for all custom data
-- **Validate internal links** -- all `@/path/file.md` cross-references must point to existing files; run `zola check` or `zola build` to catch broken links
+- **Validate internal links** -- all `/path/file/` cross-references must point to existing files; run `zola check` or `zola build` to catch broken links
 - **Use section templates for lists** -- create `templates/section_name/list.html` for section index pages and `templates/section_name/page.html` for individual pages
 - **Keep frontmatter consistent** -- use the same `[extra]` fields across pages in a section to enable reliable template rendering and filtering
 - **Rebuild TailwindCSS after template changes** -- Zola does not rebuild Tailwind; run the TailwindCSS build command after modifying template class usage
@@ -236,15 +236,15 @@ Understanding the distinction between section indexes and regular pages is criti
 | `updated` field | Forbidden | Allowed |
 | `[extra]` section | Required for custom data | Required for custom data |
 | `weight` | Controls section ordering | Controls page ordering within section |
-| `@/path/file.md` links | Must point to existing files | Must point to existing files |
+| `/path/file/` links | Must point to existing files | Must point to existing files |
 
 ## Related Technologies
 
-- [TailwindCSS](@/technologies/tailwindcss.md) - Site styling through utility classes in Zola templates
-- [Alpine.js](@/technologies/alpinejs.md) - Client-side interactivity for filtering, search, and navigation
-- [Flowbite](@/technologies/flowbite.md) - UI component library used in Zola templates
-- [Git](@/technologies/git.md) - Version control for content and templates
-- [Docker](@/technologies/docker.md) - Container-based CI/CD build environment
+- [TailwindCSS](/technologies/tailwindcss/) - Site styling through utility classes in Zola templates
+- [Alpine.js](/technologies/alpinejs/) - Client-side interactivity for filtering, search, and navigation
+- [Flowbite](/technologies/flowbite/) - UI component library used in Zola templates
+- [Git](/technologies/git/) - Version control for content and templates
+- [Docker](/technologies/docker/) - Container-based CI/CD build environment
 
 ## Related Apps
 

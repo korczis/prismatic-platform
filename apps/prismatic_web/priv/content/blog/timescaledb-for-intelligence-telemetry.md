@@ -82,7 +82,7 @@ Data older than 90 days is dropped chunk-by-chunk. No cron. No `DELETE` storm. N
 
 ## Where to go next
 
-- **Academy**: [Storage Patterns](/academy/learn/storage-patterns) — when hypertables belong in the mix
+- **Academy**: [Storage Patterns](/academy/storage-patterns) — when hypertables belong in the mix
 - **Glossary**: [TimescaleDB](/glossary/timescaledb), [Time Series](/glossary/time-series), [PostgreSQL](/glossary/postgresql), [Telemetry](/glossary/telemetry), [Metrics](/glossary/metrics)
 
 Same database. New access pattern. No new operations surface.

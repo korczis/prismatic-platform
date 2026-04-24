@@ -612,18 +612,18 @@ end
 
 ## Related Terms
 
-- [Time to First Byte](@/glossary/time-to-first-byte.md) -- a specific latency metric within the response distribution
-- [Standard Deviation](@/glossary/standard-deviation.md) -- measures spread around the mean, less useful than percentiles for skewed distributions
-- [Variance](@/glossary/variance.md) -- the squared deviation measure underlying distributions
-- [SLA](@/glossary/sla.md) -- service level agreements that define acceptable distribution percentiles
-- [Threshold](@/glossary/threshold.md) -- the cutoff values applied to distribution percentiles
-- [Telemetry](@/glossary/telemetry.md) -- the event system that feeds response time measurements into distributions
-- [Benchmark](@/glossary/benchmark.md) -- controlled measurement of response distributions under known load
-- [KPI](@/glossary/kpi.md) -- key performance indicators derived from distribution percentiles
-- [Latency](@/glossary/latency.md) -- the raw time measurement that distributions aggregate
-- [Profiling](@/glossary/profiling.md) -- complementary technique for diagnosing individual slow requests
-- [Monitoring](@/glossary/monitoring.md) -- the operational practice of tracking distributions in production
-- [Cache Eviction](@/glossary/cache-eviction.md) -- cache hit/miss ratios directly affect distribution shape
+- [Time to First Byte](/glossary/time-to-first-byte/) -- a specific latency metric within the response distribution
+- [Standard Deviation](/glossary/standard-deviation/) -- measures spread around the mean, less useful than percentiles for skewed distributions
+- [Variance](/glossary/variance/) -- the squared deviation measure underlying distributions
+- [SLA](/glossary/sla/) -- service level agreements that define acceptable distribution percentiles
+- [Threshold](/glossary/threshold/) -- the cutoff values applied to distribution percentiles
+- [Telemetry](/glossary/telemetry/) -- the event system that feeds response time measurements into distributions
+- [Benchmark](/glossary/benchmark/) -- controlled measurement of response distributions under known load
+- [KPI](/glossary/kpi/) -- key performance indicators derived from distribution percentiles
+- [Latency](/glossary/latency/) -- the raw time measurement that distributions aggregate
+- [Profiling](/glossary/profiling/) -- complementary technique for diagnosing individual slow requests
+- [Monitoring](/glossary/monitoring/) -- the operational practice of tracking distributions in production
+- [Cache Eviction](/glossary/cache-eviction/) -- cache hit/miss ratios directly affect distribution shape
 
 ## See Also
 
