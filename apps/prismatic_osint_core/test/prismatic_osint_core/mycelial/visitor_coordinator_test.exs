@@ -38,7 +38,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinatorTest do
 
       assert enriched.visitor.ip == "93.184.216.34"
       assert is_list(enriched.signals)
-      assert length(enriched.signals) > 0
+      assert enriched.signals != []
       assert is_map(enriched.intent)
       assert is_list(enriched.enrichment_sources)
       assert enriched.signal_count > 0
@@ -418,7 +418,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinatorTest do
       assert result.recommendation_id =~ "rec_"
       assert result.intent_category == :purchase
       assert is_list(result.actions)
-      assert length(result.actions) > 0
+      assert result.actions != []
       assert %DateTime{} = result.recommended_at
     end
 
@@ -432,7 +432,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinatorTest do
       {:ok, result} = VisitorCoordinator.recommend_actions(enriched)
 
       security_actions = Enum.filter(result.actions, &(&1.team == :security))
-      assert length(security_actions) > 0
+      assert security_actions != []
     end
 
     test "filters actions by team" do
@@ -517,7 +517,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinatorTest do
           String.contains?(a.reason, "threat")
         end)
 
-      assert length(threat_actions) > 0
+      assert threat_actions != []
     end
 
     test "returns error for non-map input" do
@@ -583,7 +583,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinatorTest do
       sources = VisitorCoordinator.all_sources()
 
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
       assert :ip_geolocation in sources
       assert :reverse_dns in sources
       assert :whois in sources

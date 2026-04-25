@@ -19,7 +19,7 @@ defmodule PrismaticCore.GitTreesFallbackTest do
         {:ok, files} = GitTrees.list_files(agents_dir, extension: ".md")
 
         assert is_list(files)
-        assert length(files) > 0, "Expected to find .md files in #{agents_dir}"
+        assert files != [], "Expected to find .md files in #{agents_dir}"
         assert Enum.all?(files, &String.ends_with?(&1, ".md"))
       end
     end

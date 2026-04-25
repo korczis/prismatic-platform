@@ -357,7 +357,7 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
 
       matches = Regex.scan(domain_service_pattern, content)
 
-      assert length(matches) > 0, """
+      assert matches != [], """
       P0-3 REGRESSION DETECTED: Web orchestrator missing domain service call!
 
       Expected pattern: Prismatic.Perimeter.DiscoveryService.create_discovery

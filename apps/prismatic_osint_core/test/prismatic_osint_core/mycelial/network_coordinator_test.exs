@@ -314,7 +314,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
       {:ok, [result | _]} = NetworkCoordinator.prioritize_targets(targets)
 
       assert is_list(result.recommended_actions)
-      assert length(result.recommended_actions) > 0
+      assert result.recommended_actions != []
     end
 
     test "filters by minimum priority" do
@@ -540,7 +540,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
       ports = NetworkCoordinator.high_risk_ports()
 
       assert is_list(ports)
-      assert length(ports) > 0
+      assert ports != []
       assert Enum.all?(ports, &is_integer/1)
     end
 

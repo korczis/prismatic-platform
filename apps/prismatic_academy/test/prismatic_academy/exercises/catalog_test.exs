@@ -83,17 +83,17 @@ defmodule PrismaticAcademy.Exercises.CatalogTest do
 
     test "all exercises have non-empty titles" do
       all = Catalog.all_exercises()
-      assert Enum.all?(all, fn ex -> String.length(ex.title) > 0 end)
+      assert Enum.all?(all, fn ex -> String.ex.title != [] end)
     end
 
     test "all exercises have instructions" do
       all = Catalog.all_exercises()
-      assert Enum.all?(all, fn ex -> String.length(ex.instructions) > 0 end)
+      assert Enum.all?(all, fn ex -> String.ex.instructions != [] end)
     end
 
     test "all exercises have hints" do
       all = Catalog.all_exercises()
-      assert Enum.all?(all, fn ex -> length(ex.hints) > 0 end)
+      assert Enum.all?(all, fn ex -> ex.hints != [] end)
     end
 
     test "all exercises have validation criteria" do

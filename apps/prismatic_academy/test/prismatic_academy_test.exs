@@ -49,7 +49,7 @@ defmodule PrismaticAcademyTest do
   describe "list_badges/0" do
     test "returns all badges" do
       {:ok, badges} = PrismaticAcademy.list_badges()
-      assert length(badges) > 0
+      assert badges != []
     end
   end
 
@@ -70,7 +70,7 @@ defmodule PrismaticAcademyTest do
 
       {:ok, eligible} = PrismaticAcademy.check_badge_eligibility("facade-user", progress)
       assert is_list(eligible)
-      assert length(eligible) > 0
+      assert eligible != []
     end
 
     test "returns empty for no progress" do

@@ -56,7 +56,7 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       # Verify audit trail captured workspace creation
       TestHelpers.wait_until(fn ->
         {:ok, entries} = AuditTrail.query([event_type: :workspace_creation, resource: workspace_id])
-        length(entries) > 0
+        entries != []
       end)
 
       {:ok, audit_entries} = AuditTrail.query([event_type: :workspace_creation, resource: workspace_id])
@@ -131,7 +131,7 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
       end)
 
       {:ok, execution_audit_entries} = AuditTrail.query([event_type: :trust_boundary_execution, resource: sandbox_id])
-      assert length(execution_audit_entries) >= 1
+      assert execution_audit_entries != []
 
       # Step 7: Verify telemetry captured all operations
       TestHelpers.wait_until(fn ->
@@ -191,7 +191,7 @@ defmodule PrismaticPerimeterCore.PerimeterCoreIntegrationTest do
 
       # Verify violation was logged
       {:ok, violation_entries} = AuditTrail.query([event_type: :security_violation, resource: sandbox_id])
-      assert length(violation_entries) >= 1
+      assert violation_entries != []
 
       violation_entry = hd(violation_entries)
       assert violation_entry.compliance_level == :forensic

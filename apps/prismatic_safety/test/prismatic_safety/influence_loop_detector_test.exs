@@ -241,7 +241,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       assert {:intervention_applied, details} = result
       assert details.type == :source_injection
       assert is_list(details.diverse_sources)
-      assert length(details.diverse_sources) > 0
+      assert details.diverse_sources != []
     end
 
     test "applies amplification damping intervention" do
@@ -274,7 +274,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
       assert {:intervention_applied, details} = result
       assert details.type == :forced_validation
       assert is_list(details.checkpoints)
-      assert length(details.checkpoints) > 0
+      assert details.checkpoints != []
     end
 
     test "applies chamber breaking intervention" do

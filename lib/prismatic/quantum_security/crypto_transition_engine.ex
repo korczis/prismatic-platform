@@ -1123,7 +1123,7 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
   defp validate_safety_requirements(plan) do
     # Validate safety requirements
-    if not is_nil(plan.rollback_plan) and length(plan.safety_checks) > 0 do
+    if not is_nil(plan.rollback_plan) and plan.safety_checks != [] do
       :ok
     else
       {:error, :insufficient_safety_measures}

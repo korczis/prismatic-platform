@@ -247,7 +247,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
 
       case QualityGateIntegration.check_gate(operation, context) do
         {:pass_with_conditions, issues, _meta} ->
-          assert length(issues) > 0
+          assert issues != []
 
         {:pass, _meta} ->
           # May pass with override active
@@ -477,7 +477,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
 
       case QualityGateIntegration.pre_commit_check(commit_ctx) do
         {:pass_with_conditions, issues, _meta} when has_issues ->
-          assert length(issues) > 0
+          assert issues != []
 
         {:pass, _meta} ->
           # May pass with override or no issues

@@ -118,7 +118,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerRefundTest do
 
       # Basic assertion - we should have some telemetry activity or a validation failure
       # The endpoint can return 200, 422, or other statuses depending on the specific failure
-      assert length(all_events) > 0 || conn.status in [200, 422, 400]
+      assert all_events != [] || conn.status in [200, 422, 400]
     end
   end
 

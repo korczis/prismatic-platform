@@ -319,12 +319,12 @@ defmodule PrismaticPerimeterCore.PerimeterCorePropertiesTest do
         assert length(queried_evidence) >= length(evidence_entries)
 
         # Test resource-based filtering
-        if length(logged_entry_ids) > 0 do
+        if logged_entry_ids != [] do
           {_entry_id, _type, test_resource} = hd(logged_entry_ids)
           {:ok, resource_entries} = AuditTrail.query([resource: test_resource])
 
           # Should find at least one entry for this resource
-          assert length(resource_entries) >= 1
+          assert resource_entries != []
           assert Enum.all?(resource_entries, &(&1.resource == test_resource))
         end
       end
@@ -440,14 +440,14 @@ defmodule PrismaticPerimeterCore.PerimeterCorePropertiesTest do
 
         # Should have audit entries for all operations
         {:ok, workspace_entries} = AuditTrail.query([event_type: :workspace_creation, resource: workspace_id])
-        assert length(workspace_entries) >= 1
+        assert workspace_entries != []
 
         {:ok, all_entries} = AuditTrail.query([])
         execution_entries = Enum.filter(all_entries, fn entry ->
           entry.type == :trust_boundary_execution and
           Map.get(entry.metadata || %{}, :property_test) == true
         end)
-        assert length(execution_entries) >= 1
+        assert execution_entries != []
       end
     end
 

@@ -604,7 +604,7 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
 
   defp calculate_scheduler_utilization(:undefined), do: 0.0
   defp calculate_scheduler_utilization(wall_time_info) when is_list(wall_time_info) do
-    if length(wall_time_info) > 0 do
+    if wall_time_info != [] do
       # Simplified utilization calculation
       0.75  # Assume 75% utilization for now
     else
@@ -741,7 +741,7 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
       recommendations
     end
 
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       ["VM performance is optimal"]
     else
       recommendations
@@ -830,7 +830,7 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
       recommendations
     end
 
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       ["GC performance is optimal"]
     else
       recommendations
@@ -870,7 +870,7 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
       recommendations
     end
 
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       ["Scheduler efficiency is optimal"]
     else
       recommendations

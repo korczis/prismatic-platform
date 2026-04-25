@@ -106,7 +106,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Should identify key topics
       assert is_list(analysis.key_topics)
-      assert length(analysis.key_topics) > 0
+      assert analysis.key_topics != []
     end
 
     test "analyze_communication/1 detects critical issues" do
@@ -252,7 +252,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Recommendations should be actionable
       assert is_list(report.recommendations)
-      assert length(report.recommendations) > 0
+      assert report.recommendations != []
 
       Enum.each(report.recommendations, fn rec ->
         assert is_binary(rec)
@@ -385,7 +385,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Should suggest actionable next steps
       assert is_list(response.suggested_actions)
-      assert length(response.suggested_actions) > 0
+      assert response.suggested_actions != []
     end
 
     test "process_conversation/2 handles technical queries in Czech" do
@@ -694,7 +694,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Should return a default or fallback template
       assert is_binary(missing_template)
-      assert String.length(missing_template) > 0
+      assert String.missing_template != []
     end
 
     test "handles very long text inputs" do

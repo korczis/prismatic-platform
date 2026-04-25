@@ -39,7 +39,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessorTest do
 
       # Should have blocker flag
       blocker_flags = Enum.filter(assessment.flags, fn f -> f.severity == :blocker end)
-      assert length(blocker_flags) > 0
+      assert blocker_flags != []
     end
 
     test "detects high-risk jurisdiction" do
@@ -58,7 +58,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessorTest do
       jurisdiction_factors =
         Enum.filter(assessment.factors, fn f -> f.category == :jurisdiction end)
 
-      assert length(jurisdiction_factors) > 0
+      assert jurisdiction_factors != []
     end
 
     test "detects FATF black list jurisdiction" do
@@ -75,7 +75,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessorTest do
       assert assessment.dimensions.jurisdiction.score == 1.0
 
       blocker_flags = Enum.filter(assessment.flags, fn f -> f.code == "FATF_BLACK_LIST" end)
-      assert length(blocker_flags) > 0
+      assert blocker_flags != []
     end
 
     test "detects no ownership transparency" do
@@ -92,7 +92,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessorTest do
       assert assessment.dimensions.ownership.score > 0.0
 
       ubo_flags = Enum.filter(assessment.flags, fn f -> f.code == "NO_UBO_DATA" end)
-      assert length(ubo_flags) > 0
+      assert ubo_flags != []
     end
 
     test "detects PEP exposure" do
@@ -110,7 +110,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessorTest do
       assert assessment.dimensions.pep.score > 0.0
 
       pep_flags = Enum.filter(assessment.flags, fn f -> f.code == "PEP_EXPOSURE" end)
-      assert length(pep_flags) > 0
+      assert pep_flags != []
     end
 
     test "generates recommendations" do
@@ -125,7 +125,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessorTest do
 
       assert {:ok, assessment} = AdvancedRiskAssessor.assess(profile)
       assert is_list(assessment.recommendations)
-      assert length(assessment.recommendations) > 0
+      assert assessment.recommendations != []
     end
 
     test "returns correct grade mapping" do
@@ -154,7 +154,7 @@ defmodule PrismaticOsintBusinessFinancial.AdvancedRiskAssessorTest do
 
       assert {:ok, assessment} = AdvancedRiskAssessor.assess(profile)
       assert is_list(assessment.provenance)
-      assert length(assessment.provenance) > 0
+      assert assessment.provenance != []
     end
   end
 

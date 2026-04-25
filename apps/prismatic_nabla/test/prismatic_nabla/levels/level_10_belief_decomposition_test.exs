@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
     test "returns a non-empty description string" do
       description = BeliefDecomposition.description()
       assert is_binary(description)
-      assert String.length(description) > 0
+      assert String.description != []
       assert String.contains?(description, "crisis") or String.contains?(description, "breakdown")
     end
   end
@@ -283,7 +283,7 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
       {:ok, result} = BeliefDecomposition.process(%{beliefs: beliefs}, %{})
 
-      assert length(result.core_beliefs) > 0
+      assert result.core_beliefs != []
       assert length(result.peripheral_beliefs) >= 0
       assert length(result.core_beliefs) + length(result.peripheral_beliefs) == length(beliefs)
     end
@@ -299,7 +299,7 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
       core_ids = Enum.map(result.core_beliefs, & &1.id)
       # High confidence normative beliefs should be core
-      assert "b1" in core_ids or length(result.core_beliefs) > 0
+      assert "b1" in core_ids or result.core_beliefs != []
     end
 
     test "calculates structural integrity" do
@@ -420,7 +420,7 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
 
       {:ok, result} = BeliefDecomposition.process(input, %{})
 
-      assert length(result.reconstruction_pathways) >= 1
+      assert result.reconstruction_pathways != []
 
       Enum.each(result.reconstruction_pathways, fn pathway ->
         assert Map.has_key?(pathway, :name)
@@ -583,7 +583,7 @@ defmodule PrismaticNabla.Levels.BeliefDecompositionTest do
       }
 
       assert {:ok, result} = BeliefDecomposition.process(input, %{})
-      assert length(result.crisis_analysis.crisis_types) >= 1
+      assert result.crisis_analysis.crisis_types != []
     end
   end
 

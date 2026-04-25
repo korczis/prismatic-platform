@@ -78,7 +78,7 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestratorTest do
       {:ok, result} = UnifiedOrchestrator.full_platform_verification(request, iterations: 50)
 
       assert is_list(result.recommendations)
-      assert length(result.recommendations) > 0
+      assert result.recommendations != []
     end
   end
 

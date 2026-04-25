@@ -542,7 +542,7 @@ defmodule Prismatic.Epistemic.VerdictArtifactEnforcerTest do
 
       assert {:ok, result} = VerdictArtifactEnforcer.enforce(verdict, level: :permissive)
       assert result.enforcement_level == :permissive
-      assert length(result.violations) > 0
+      assert result.violations != []
     end
   end
 

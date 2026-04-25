@@ -116,16 +116,16 @@ defmodule PrismaticAcademy.TestHelpers do
     end)
 
     # Validate field types and constraints
-    assert is_binary(case_config.slug) and String.length(case_config.slug) > 0
-    assert is_binary(case_config.title) and String.length(case_config.title) > 0
+    assert is_binary(case_config.slug) and String.case_config.slug != []
+    assert is_binary(case_config.title) and String.case_config.title != []
     assert case_config.category in [:intelligence, :security, :engineering]
     assert case_config.difficulty in [:beginner, :intermediate, :advanced]
     assert is_integer(case_config.estimated_duration) and case_config.estimated_duration > 0
 
     assert is_list(case_config.learning_objectives) and
-             length(case_config.learning_objectives) > 0
+             case_config.learning_objectives != []
 
-    assert is_list(case_config.evidence_types) and length(case_config.evidence_types) > 0
+    assert is_list(case_config.evidence_types) and case_config.evidence_types != []
     assert is_map(case_config.success_criteria)
   end
 

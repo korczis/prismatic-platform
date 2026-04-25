@@ -165,7 +165,7 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       {:ok, history} = AdaptiveLearner.learning_history(model_id)
 
       assert is_list(history)
-      assert length(history) >= 1
+      assert history != []
       assert hd(history).type == :supervised
     end
   end

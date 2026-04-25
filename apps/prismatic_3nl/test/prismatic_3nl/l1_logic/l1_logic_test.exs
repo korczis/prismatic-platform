@@ -142,7 +142,7 @@ defmodule Prismatic3NL.L1LogicTest do
 
       assert result.satisfied
       assert is_list(result.explanation)
-      assert length(result.explanation) > 0
+      assert result.explanation != []
     end
 
     test "explains unsatisfied goals", %{l1: l1} do

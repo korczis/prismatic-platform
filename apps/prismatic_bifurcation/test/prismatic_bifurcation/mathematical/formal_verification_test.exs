@@ -482,7 +482,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
         jacobian_fn, parameter_ranges, resolution: 15
       )
 
-      assert length(region.bifurcation_curves) > 0
+      assert region.bifurcation_curves != []
       Enum.each(region.bifurcation_curves, fn curve ->
         assert Map.has_key?(curve, :type)
         assert Map.has_key?(curve, :points)
@@ -696,7 +696,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       {:ok, normal_form} = FormalVerification.compute_normal_form(jacobian, :hopf, order: 3)
 
       assert is_list(normal_form.residual_terms)
-      assert length(normal_form.residual_terms) > 0
+      assert normal_form.residual_terms != []
     end
 
     test "computes validity region for Hopf" do

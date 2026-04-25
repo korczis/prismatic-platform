@@ -128,7 +128,7 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospectionTest do
 
       assert result.module == "Enum"
       assert is_list(result.functions)
-      assert length(result.functions) > 0
+      assert result.functions != []
       assert "map/2" in result.functions
       assert "filter/2" in result.functions
       assert "reduce/3" in result.functions

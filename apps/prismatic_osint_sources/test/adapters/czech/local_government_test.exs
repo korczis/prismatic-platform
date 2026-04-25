@@ -44,7 +44,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
     test "returns {:ok, list} with default options" do
       assert {:ok, officials} = LocalGovernment.list_officials()
       assert is_list(officials)
-      assert length(officials) > 0
+      assert officials != []
     end
 
     test "returns both hejtmani and primatori" do
@@ -56,7 +56,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
 
     test "filters by role :hejtman" do
       assert {:ok, officials} = LocalGovernment.list_officials(role: :hejtman)
-      assert length(officials) > 0
+      assert officials != []
 
       for official <- officials do
         assert official.role == :hejtman
@@ -65,7 +65,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
 
     test "filters by role :primator" do
       assert {:ok, officials} = LocalGovernment.list_officials(role: :primator)
-      assert length(officials) > 0
+      assert officials != []
 
       for official <- officials do
         assert official.role == :primator
@@ -187,7 +187,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
   describe "list_primatori/1" do
     test "returns a non-empty list of primatori" do
       assert {:ok, primatori} = LocalGovernment.list_primatori()
-      assert length(primatori) > 0
+      assert primatori != []
     end
 
     test "primatori_count/0 matches actual list length" do
@@ -209,7 +209,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
       for p <- primatori do
         assert Map.has_key?(p, :city)
         assert is_binary(p.city)
-        assert String.length(p.city) > 0
+        assert String.p.city != []
       end
     end
 
@@ -247,7 +247,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
   describe "search/2" do
     test "finds an official by name" do
       assert {:ok, results} = LocalGovernment.search("Kuba")
-      assert length(results) > 0
+      assert results != []
 
       first = hd(results)
       assert first.source == :czech_local_government
@@ -260,12 +260,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
 
     test "finds officials by city" do
       assert {:ok, results} = LocalGovernment.search("Brno")
-      assert length(results) > 0
+      assert results != []
     end
 
     test "finds officials by party" do
       assert {:ok, results} = LocalGovernment.search("ODS")
-      assert length(results) > 0
+      assert results != []
     end
 
     test "returns empty list for unknown query" do
@@ -343,7 +343,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
   describe "find_by_party/1" do
     test "finds officials by party name" do
       assert {:ok, results} = LocalGovernment.find_by_party("ODS")
-      assert length(results) > 0
+      assert results != []
 
       for official <- results do
         assert String.upcase(official.party) == "ODS"
@@ -358,7 +358,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
   describe "find_by_region/1" do
     test "finds officials by region" do
       assert {:ok, results} = LocalGovernment.find_by_region("Jihomoravsky kraj")
-      assert length(results) > 0
+      assert results != []
     end
 
     test "returns empty list for non-existent region" do
@@ -369,7 +369,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
   describe "find_by_city/1" do
     test "finds officials by city" do
       assert {:ok, results} = LocalGovernment.find_by_city("Brno")
-      assert length(results) > 0
+      assert results != []
     end
 
     test "returns empty list for non-existent city" do

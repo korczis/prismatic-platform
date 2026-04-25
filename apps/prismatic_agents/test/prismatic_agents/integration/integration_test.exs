@@ -84,7 +84,7 @@ defmodule PrismaticAgents.Integration.IntegrationTest do
       {:ok, _id} = EventBus.publish("test.persist", %{value: 42})
 
       {:ok, events} = EventBus.recent_events("test.persist")
-      assert length(events) >= 1
+      assert events != []
 
       event = List.first(events)
       assert event.topic == "test.persist"

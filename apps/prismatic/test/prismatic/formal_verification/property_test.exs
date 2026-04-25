@@ -348,7 +348,7 @@ defmodule Prismatic.FormalVerification.PropertyTest do
         matches = Regex.scan(~r/theorem\s+(\w+)/, content)
 
         if String.match?(theorem_name, ~r/^\w+$/) do
-          assert length(matches) >= 1
+          assert matches != []
           [[_, extracted]] = matches
           assert extracted == theorem_name
         end
@@ -364,7 +364,7 @@ defmodule Prismatic.FormalVerification.PropertyTest do
         matches = Regex.scan(~r/structure\s+(\w+)/, content)
 
         if String.match?(struct_name, ~r/^\w+$/) do
-          assert length(matches) >= 1
+          assert matches != []
         end
       end
     end
@@ -384,7 +384,7 @@ defmodule Prismatic.FormalVerification.PropertyTest do
         matches = Regex.scan(~r/^(\w+)\(.*\)\s*:-/m, content)
 
         if String.match?(pred_name, ~r/^\w+$/) do
-          assert length(matches) >= 1
+          assert matches != []
         end
       end
     end

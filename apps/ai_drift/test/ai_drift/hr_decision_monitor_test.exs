@@ -201,7 +201,7 @@ defmodule AiDrift.HrDecisionMonitorTest do
       assert is_list(alerts)
 
       # If there are alerts, check their structure
-      if length(alerts) > 0 do
+      if alerts != [] do
         alert = hd(alerts)
         assert Map.has_key?(alert, :id)
         assert Map.has_key?(alert, :type)
@@ -235,7 +235,7 @@ defmodule AiDrift.HrDecisionMonitorTest do
       # and protected group combinations
       assert is_float(analysis.bias_score)
       assert length(analysis.violations) >= 0
-      assert length(analysis.recommendations) > 0
+      assert analysis.recommendations != []
     end
   end
 
@@ -320,7 +320,7 @@ defmodule AiDrift.HrDecisionMonitorTest do
 
       # Should detect severe bias and provide strong recommendations
       assert is_float(analysis.bias_score)
-      assert length(analysis.recommendations) > 0
+      assert analysis.recommendations != []
     end
   end
 

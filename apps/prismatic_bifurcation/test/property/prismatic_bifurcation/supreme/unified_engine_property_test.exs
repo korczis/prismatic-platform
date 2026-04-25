@@ -802,7 +802,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
           # I10: Source must be present and non-empty
           assert is_binary(envelope.source)
-          assert String.length(envelope.source) > 0
+          assert String.envelope.source != []
           assert String.contains?(envelope.source, "UnifiedEngine")
         after
           GenServer.stop(engine)
@@ -820,7 +820,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
           # I5: Uncertainty sources must be present
           assert is_list(envelope.uncertainty_sources)
-          assert length(envelope.uncertainty_sources) > 0
+          assert envelope.uncertainty_sources != []
         after
           GenServer.stop(engine)
         end

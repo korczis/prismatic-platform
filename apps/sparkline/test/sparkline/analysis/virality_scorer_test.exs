@@ -576,7 +576,7 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
       # Limitations must exist
       assert Map.has_key?(result, :limitations)
       assert is_list(result.limitations)
-      assert length(result.limitations) > 0
+      assert result.limitations != []
 
       # All limitations must be strings
       assert Enum.all?(result.limitations, &is_binary/1)

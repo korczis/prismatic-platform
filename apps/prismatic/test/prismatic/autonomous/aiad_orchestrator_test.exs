@@ -323,7 +323,7 @@ defmodule Prismatic.Autonomous.AIADOrchestratorTest do
       {:ok, agents} = AIADOrchestrator.get_available_agents(:healing)
 
       assert is_list(agents)
-      assert length(agents) > 0
+      assert agents != []
       assert Enum.all?(agents, &is_binary/1)
     end
 
@@ -331,14 +331,14 @@ defmodule Prismatic.Autonomous.AIADOrchestratorTest do
       {:ok, agents} = AIADOrchestrator.get_available_agents(:evolution)
 
       assert is_list(agents)
-      assert length(agents) > 0
+      assert agents != []
     end
 
     test "returns quality agents" do
       {:ok, agents} = AIADOrchestrator.get_available_agents(:quality)
 
       assert is_list(agents)
-      assert length(agents) > 0
+      assert agents != []
     end
 
     test "returns empty list for unknown type" do

@@ -99,7 +99,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
       decision = EmotionFirstPolicy.decide(analysis_result)
 
       assert decision.decision == :post
-      assert length(decision.suggested_hooks) > 0
+      assert decision.suggested_hooks != []
 
       first_hook = List.first(decision.suggested_hooks)
       assert first_hook.type in [:curiosity, :tension]
@@ -145,7 +145,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
       decision = EmotionFirstPolicy.decide(analysis_result)
 
       assert decision.decision == :post
-      assert length(decision.warnings) > 0
+      assert decision.warnings != []
       assert Enum.any?(decision.warnings, &String.contains?(&1, "epistemic"))
     end
 

@@ -213,7 +213,7 @@ defmodule Prismatic.NCLB.UsageExamples do
 
         failed_validations = Enum.filter(results, fn {_, status, _} -> status == :error end)
 
-        if length(failed_validations) > 0 do
+        if failed_validations != [] do
           IO.puts("❌ Pre-commit validation failed:")
           for {claim_id, _, reason} <- failed_validations do
             IO.puts("  • #{claim_id}: #{reason}")
@@ -460,14 +460,14 @@ defmodule Prismatic.NCLB.UsageExamples do
 
         # Check for stale claims
         stale_claims = ClaimRegistry.get_claims_by_status(:stale)
-        issues = if length(stale_claims) > 0 do
+        issues = if stale_claims != [] do
           ["#{length(stale_claims)} stale claims detected" | issues]
         else
           issues
         end
 
         # Send alert if issues found
-        if length(issues) > 0 do
+        if issues != [] do
           send_alert("NCLB health issues: #{Enum.join(issues, ", ")}", :low, state)
         end
 

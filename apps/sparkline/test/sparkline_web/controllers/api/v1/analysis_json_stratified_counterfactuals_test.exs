@@ -71,7 +71,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       tier_3 = stratified["tier_3"]
       assert length(tier_3) <= 2
 
-      if length(tier_3) > 0 do
+      if tier_3 != [] do
         assert Enum.all?(tier_3, fn item ->
                  item["tier"] == "experimental" and
                    String.contains?(item["content"], "EXPERIMENT") and
@@ -109,7 +109,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
           item["type"] == "platform_gate_optimization"
         end)
 
-      if length(gate_items) > 0 do
+      if gate_items != [] do
         assert Enum.all?(gate_items, fn item ->
                  Map.has_key?(item, "near_miss_probability_threshold") and
                    not Map.has_key?(item, "gate_threshold")
@@ -127,7 +127,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       tier_1 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_1"])
 
       # Should have items from legacy counterfactuals
-      assert length(tier_1) > 0
+      assert tier_1 != []
       assert length(tier_1) <= 3
 
       # Check deduplication - only one item per type
@@ -157,12 +157,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       tier_2 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_2"])
 
       # Should have items from traits and/or gates
-      assert length(tier_2) > 0
+      assert tier_2 != []
 
       # Check for trait optimizations
       trait_items = Enum.filter(tier_2, &(&1["type"] == "trait_optimization"))
 
-      if length(trait_items) > 0 do
+      if trait_items != [] do
         Enum.each(trait_items, fn item ->
           assert item["tier"] == "strategic"
           assert item["category"] == "content_optimization"
@@ -177,7 +177,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       # Check for gate optimizations
       gate_items = Enum.filter(tier_2, &(&1["type"] == "platform_gate_optimization"))
 
-      if length(gate_items) > 0 do
+      if gate_items != [] do
         Enum.each(gate_items, fn item ->
           assert item["tier"] == "strategic"
           assert item["category"] == "platform_optimization"
@@ -202,7 +202,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       # Experiments are optional based on conditions
       assert length(tier_3) <= 2
 
-      if length(tier_3) > 0 do
+      if tier_3 != [] do
         Enum.each(tier_3, fn item ->
           assert item["tier"] == "experimental"
           assert item["category"] == "controlled_experiment"
@@ -499,7 +499,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
 
       tier_3 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_3"])
 
-      if length(tier_3) > 0 do
+      if tier_3 != [] do
         # Verify no Big Five labels appear in content
         assert not Enum.any?(tier_3, fn item ->
                  content = String.downcase(item["content"])

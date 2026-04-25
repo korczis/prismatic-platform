@@ -250,7 +250,7 @@ defmodule PrismaticDeduction.StorageTest do
       Storage.save_graph(graph_id, graph)
 
       assert {:ok, relations} = Storage.query_relations(graph_id, :all)
-      assert length(relations) > 0
+      assert relations != []
 
       # Cleanup
       Storage.delete_graph(graph_id)

@@ -147,7 +147,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
     files = find_target_files(config)
     violations = scan_for_fixable_violations(files, config)
 
-    if length(violations) == 0 do
+    if violations == [] do
       Mix.shell().info("")
       Mix.shell().info("✅ No fixable NMND violations found")
       Mix.shell().info("✅ Platform is NMND compliant")
@@ -540,7 +540,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
     |> Enum.each(fn group_type ->
       violations = Map.get(violations_by_type, group_type, [])
 
-      if length(violations) > 0 do
+      if violations != [] do
         Mix.shell().info("")
         Mix.shell().info("#{group_emoji(group_type)} #{String.upcase(to_string(group_type))} FIXES (#{length(violations)}):")
 

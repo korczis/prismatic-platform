@@ -114,7 +114,7 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
       # Verify it's configured for playbook execution
       assert case_config.lab_type == "playbook"
       assert is_list(case_config.interconnections.labs)
-      assert length(case_config.interconnections.labs) > 0
+      assert case_config.interconnections.labs != []
 
       # Verify playbook execution context
       {:ok, session_data} = PrismaticAcademy.get_session(session_info.session_id)

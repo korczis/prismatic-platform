@@ -313,7 +313,7 @@ defmodule PrismaticBifurcation.DataPipelineTest do
       stream = DataPipeline.stream_analysis(data, window_size: 64, step_size: 32)
 
       results = Enum.take(stream, 5)
-      assert length(results) > 0
+      assert results != []
     end
 
     test "returns results with timestamps" do
@@ -420,7 +420,7 @@ defmodule PrismaticBifurcation.DataPipelineTest do
       {:ok, envelope} = DataPipeline.consensus_analysis(detectors, signal)
 
       consensus = envelope.payload.consensus
-      assert length(consensus.dissenting_votes) > 0
+      assert consensus.dissenting_votes != []
     end
 
     test "fails with invalid data" do
@@ -506,7 +506,7 @@ defmodule PrismaticBifurcation.DataPipelineTest do
 
       # Verify embedding was performed
       assert result.embedded != nil
-      assert length(result.embedded) > 0
+      assert result.embedded != []
     end
 
     test "pipeline config is preserved" do

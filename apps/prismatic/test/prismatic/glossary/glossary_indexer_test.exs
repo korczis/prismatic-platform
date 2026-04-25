@@ -590,7 +590,7 @@ defmodule Prismatic.Glossary.GlossaryIndexerTest do
         {:ok, content} = File.read(json_path)
         terms = Jason.decode!(content)
         assert is_list(terms)
-        assert length(terms) > 0
+        assert terms != []
 
         # Verify term structure
         first = hd(terms)

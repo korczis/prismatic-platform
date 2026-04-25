@@ -307,7 +307,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuardTest do
 
       assert {:ok, validated} = HallucinationGuard.validate(extracted_content, perception_result)
 
-      assert length(validated.inferences) > 0
+      assert validated.inferences != []
       inference = hd(validated.inferences)
       assert inference.type == :chart_trend
       assert inference.label == "[INFERENCE]"
@@ -328,7 +328,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuardTest do
 
       assert {:ok, validated} = HallucinationGuard.validate(extracted_content, perception_result)
 
-      assert length(validated.warnings) > 0
+      assert validated.warnings != []
       assert Enum.any?(validated.warnings, &(&1.type == :unreadable_content))
       assert Enum.any?(validated.warnings, &(&1.type == :unverified_sources))
     end

@@ -23,7 +23,7 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
       wait_for_completion(consumer, 50)
 
       results = MCStage.Consumer.get_results(consumer)
-      assert length(results) > 0
+      assert results != []
       # Values should be i * 2
       assert Enum.all?(results, fn event -> rem(event.value, 2) == 0 end)
     end
@@ -105,7 +105,7 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
       results = MCStage.Consumer.get_results(consumer)
       values = Enum.map(results, & &1.value)
       # All values should be multiples of 10
-      assert length(values) > 0
+      assert values != []
       assert Enum.all?(values, &(rem(&1, 10) == 0))
     end
   end
@@ -128,7 +128,7 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
 
       results = MCStage.Consumer.get_results(consumer)
       assert length(results) <= 50
-      assert length(results) > 0
+      assert results != []
     end
 
     test "computes statistics" do

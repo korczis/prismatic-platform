@@ -209,7 +209,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
       correlations = CorrelationEngine.correlate_asset(asset, [ioc], workspace_id)
 
       # Should detect similarity (Jaro distance > 0.8)
-      if length(correlations) > 0 do
+      if correlations != [] do
         [correlation] = correlations
         assert correlation.correlation_type == :domain_similarity
       end
@@ -222,7 +222,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
       correlations = CorrelationEngine.correlate_asset(asset, [ioc], workspace_id)
 
-      if length(correlations) > 0 do
+      if correlations != [] do
         [correlation] = correlations
         assert correlation.correlation_type == :subnet_match
       end
@@ -248,7 +248,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
       correlations = CorrelationEngine.correlate_asset(asset, [low_risk_ioc], workspace_id)
 
-      if length(correlations) > 0 do
+      if correlations != [] do
         [correlation] = correlations
         # Low risk = requires manual review
         if correlation.risk_score < 7.0 do
@@ -447,7 +447,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
       correlations = CorrelationEngine.correlate_asset(asset, [ioc], workspace_id)
 
-      if length(correlations) > 0 do
+      if correlations != [] do
         [correlation] = correlations
         if correlation.risk_score >= 8.0 do
           assert correlation.severity == :critical
@@ -628,7 +628,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
       correlations = CorrelationEngine.correlate_asset(asset, [single_source_ioc], workspace_id)
 
-      if length(correlations) > 0 do
+      if correlations != [] do
         [correlation] = correlations
         # Verify base calculation without bonus
         assert is_float(correlation.correlation_confidence)
@@ -645,7 +645,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
       multi_correlations = CorrelationEngine.correlate_asset(asset, [multi_source], workspace_id)
 
       # Multi-source should have higher confidence (if both pass threshold)
-      if length(single_correlations) > 0 and length(multi_correlations) > 0 do
+      if single_correlations != [] and multi_correlations != [] do
         single_conf = hd(single_correlations).correlation_confidence
         multi_conf = hd(multi_correlations).correlation_confidence
 

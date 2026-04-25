@@ -307,7 +307,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
   end
 
   defp apply_updates(context) do
-    if length(context.filtered_updates) == 0 do
+    if context.filtered_updates == [] do
       Mix.shell().info("ℹ️  No updates to apply")
       System.halt(3)
     end
@@ -329,7 +329,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
 
     failed_updates = Enum.filter(applied_updates, &(&1.status == :failed))
 
-    if length(failed_updates) > 0 && !context.force_update do
+    if failed_updates != [] && !context.force_update do
       Mix.shell().error("❌ #{length(failed_updates)} updates failed")
       Enum.each(failed_updates, fn update ->
         Mix.shell().error("  • #{update.name}: #{update.error}")
@@ -488,7 +488,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
       "================================\n"
     ])
 
-    if length(updates) == 0 do
+    if updates == [] do
       Mix.shell().info("ℹ️  No safe updates available")
     else
       Enum.each(updates, fn update ->

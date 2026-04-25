@@ -39,7 +39,7 @@ defmodule PrismaticPerimeter.Integration.DNSDiscoveryIntegrationTest do
       assert is_list(dns.nameservers)
 
       # For example.com, we expect at least A records
-      assert length(dns.a_records) > 0, "Expected at least one A record for example.com"
+      assert dns.a_records != [], "Expected at least one A record for example.com"
 
       # Verify DNSSEC status is boolean
       assert is_boolean(dns.dnssec_enabled)
@@ -101,7 +101,7 @@ defmodule PrismaticPerimeter.Integration.DNSDiscoveryIntegrationTest do
       assert is_list(surface.assets.ips)
 
       # For example.com, we expect at least one IP
-      assert length(surface.assets.ips) > 0 or length(surface.dns.a_records) > 0
+      assert surface.assets.ips != [] or surface.dns.a_records != []
     end
 
     @tag timeout: 10_000

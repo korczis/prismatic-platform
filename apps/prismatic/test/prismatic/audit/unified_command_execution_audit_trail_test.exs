@@ -108,7 +108,7 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
 
       Enum.each(execution_ids, fn execution_id ->
         {:ok, trail} = @uceat.get_execution_trail(execution_id)
-        assert length(trail) >= 1
+        assert trail != []
       end)
     end
   end
@@ -149,7 +149,7 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
       user1_records =
         Enum.filter(result.records, &(&1.execution_id in [user1_context.execution_id]))
 
-      assert length(user1_records) > 0
+      assert user1_records != []
     end
 
     test "queries events with command filter" do
@@ -323,7 +323,7 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
 
       # Check ETS directly
       entries = :ets.tab2list(table_name)
-      assert length(entries) > 0
+      assert entries != []
     end
 
     test "handles ETS table growth and cleanup" do

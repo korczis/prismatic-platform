@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
     test "returns a non-empty description string" do
       description = PatternRecognition.description()
       assert is_binary(description)
-      assert String.length(description) > 0
+      assert String.description != []
 
       assert String.contains?(description, "pattern") or
                String.contains?(description, "archetypal")
@@ -469,7 +469,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
       assert result.dominant_archetype != nil or
-               (length(result.archetypal_patterns) == 0 and result.dominant_archetype == nil)
+               (result.archetypal_patterns == [] and result.dominant_archetype == nil)
     end
   end
 
@@ -557,7 +557,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      if length(result.abstractions) > 0 do
+      if result.abstractions != [] do
         max_level = result.abstractions |> Enum.map(& &1.level) |> Enum.max()
         assert result.abstraction_depth == max_level
       else
@@ -595,7 +595,7 @@ defmodule PrismaticNabla.Levels.PatternRecognitionTest do
 
       {:ok, result} = PatternRecognition.process(%{beliefs: beliefs}, %{})
 
-      if length(result.abstractions) > 0 do
+      if result.abstractions != [] do
         abs_insight =
           Enum.find(result.insights, fn i ->
             i.type == :abstraction_insight

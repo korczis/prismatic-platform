@@ -484,7 +484,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
       # Calculate aggregated metrics
       successful_results = Enum.filter(results, & &1.success)
 
-      if length(successful_results) > 0 do
+      if successful_results != [] do
         aggregated_result = %{
           endpoint: endpoint,
           response_time_ms: calculate_percentile(Enum.map(successful_results, & &1.response_time_ms), 0.95),
@@ -727,7 +727,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   defp analyze_benchmark_results(results, state) do
     successful_results = Enum.filter(results, & &1.success)
 
-    if length(successful_results) > 0 do
+    if successful_results != [] do
       response_times = Enum.map(successful_results, & &1.response_time_ms)
 
       %{
@@ -805,7 +805,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   defp calculate_target_compliance(results, state) do
     successful_results = Enum.filter(results, & &1.success)
 
-    if length(successful_results) > 0 do
+    if successful_results != [] do
       compliant_count = Enum.count(successful_results, fn result ->
         target = get_endpoint_target(result.endpoint, state)
         result.response_time_ms <= target
@@ -901,7 +901,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
     Enum.each(grouped_results, fn {endpoint, endpoint_results} ->
       successful_results = Enum.filter(endpoint_results, & &1.success)
 
-      if length(successful_results) > 0 do
+      if successful_results != [] do
         baseline = calculate_baseline_from_results(endpoint, successful_results)
         store_performance_baseline(endpoint, baseline)
       end
@@ -1069,7 +1069,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   defp calculate_avg_response_time(results) do
     successful_results = Enum.filter(results, & &1.success)
 
-    if length(successful_results) > 0 do
+    if successful_results != [] do
       total_time = Enum.sum(Enum.map(successful_results, & &1.response_time_ms))
       total_time / length(successful_results)
     else

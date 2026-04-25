@@ -684,7 +684,7 @@ defmodule PrismaticCore.MonteCarlo.AdvancedPropertyTestsTest do
     end
   end
 
-  defp mean(values) when is_list(values) and length(values) > 0 do
+  defp mean(values) when is_list(values) and values != [] do
     Enum.sum(values) / length(values)
   end
 end

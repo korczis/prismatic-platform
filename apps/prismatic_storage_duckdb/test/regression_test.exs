@@ -31,7 +31,7 @@ defmodule PrismaticStorageDuckdb.RegressionTest do
       # Test __adapter_traits__ function (for contract tests)
       traits = PrismaticStorageDuckdb.__adapter_traits__()
       assert is_list(traits)
-      assert length(traits) > 0
+      assert traits != []
     end
 
     test "RealBackends support module works" do

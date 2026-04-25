@@ -270,7 +270,7 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
     property "all envelopes have creation event" do
       check all(envelope <- valid_envelope_gen()) do
         creation_events = Enum.filter(envelope.audit_events, &(&1.type == :created))
-        assert length(creation_events) >= 1
+        assert creation_events != []
       end
     end
   end

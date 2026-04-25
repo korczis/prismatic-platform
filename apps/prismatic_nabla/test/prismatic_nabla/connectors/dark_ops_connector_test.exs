@@ -81,7 +81,7 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnectorTest do
 
       {:ok, interventions} = DarkOpsConnector.recommend_interventions(analysis)
 
-      assert length(interventions) > 0
+      assert interventions != []
       assert Enum.any?(interventions, &(&1.type == :structural_reform))
     end
 
@@ -101,7 +101,7 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnectorTest do
       {:ok, interventions} = DarkOpsConnector.recommend_interventions(analysis)
 
       contraindicated = Enum.filter(interventions, & &1.contraindicated)
-      assert length(contraindicated) > 0
+      assert contraindicated != []
       assert Enum.any?(contraindicated, &(&1.type == :incremental_optimization))
     end
 

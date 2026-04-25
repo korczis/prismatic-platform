@@ -191,7 +191,7 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       analysis = LogicLayer.analyze_constraints(state)
 
       assert length(analysis.satisfied) == 3
-      assert length(analysis.violated) == 0
+      assert analysis.violated == []
       assert analysis.satisfaction_rate == 1.0
     end
 
@@ -207,8 +207,8 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
 
       analysis = LogicLayer.analyze_constraints(state)
 
-      assert length(analysis.satisfied) == 0
-      assert length(analysis.violated) == 0
+      assert analysis.satisfied == []
+      assert analysis.violated == []
       # No constraints = 100% satisfied
       assert analysis.satisfaction_rate == 1.0
     end
@@ -377,7 +377,7 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       # Should detect consensus issues
       assert consensus.state in [:weak, :none]
       assert consensus.confidence < 0.7
-      assert length(consensus.issues) > 0
+      assert consensus.issues != []
     end
 
     test "distributed_consensus/1 with single node" do
@@ -447,7 +447,7 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
           fact not in facts
         end)
 
-      assert length(inferred_facts) > 0
+      assert inferred_facts != []
     end
   end
 
@@ -646,8 +646,8 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       state = LogicLayer.from_cluster_analysis(cluster_analysis)
 
       assert is_struct(state, LogicLayer)
-      assert length(state.facts) > 0
-      assert length(state.constraints) > 0
+      assert state.facts != []
+      assert state.constraints != []
 
       # Should have facts for nodes, health, and performance
       fact_predicates = Enum.map(state.facts, fn {pred, _, _} -> pred end)

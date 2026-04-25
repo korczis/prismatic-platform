@@ -85,7 +85,7 @@ defmodule Prismatic.Autoevolve.ObserverInterfaceTest do
 
       log = ObserverInterface.get_audit_log(pid)
 
-      assert length(log) > 0
+      assert log != []
     end
   end
 

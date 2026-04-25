@@ -169,7 +169,7 @@ defmodule Sparkline.Vision.PropertiesTest do
                "Low confidence text should be marked"
 
         # Marked sections should be tracked
-        assert length(result.marked_sections) > 0,
+        assert result.marked_sections != [],
                "Marked sections should be tracked"
       end
     end

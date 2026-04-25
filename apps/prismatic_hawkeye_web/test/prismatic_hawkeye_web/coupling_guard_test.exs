@@ -22,7 +22,7 @@ defmodule PrismaticHawkeyeWeb.CouplingGuardTest do
   test "no forbidden tokens in hawkeye apps" do
     violations = scan_for_violations()
 
-    if length(violations) > 0 do
+    if violations != [] do
       flunk("COUPLING VIOLATIONS:\n#{format_violations(violations)}")
     end
   end

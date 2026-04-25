@@ -853,7 +853,7 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   end
 
   defp calculate_system_health_score(system_validations) do
-    if length(system_validations) > 0 do
+    if system_validations != [] do
       total_score = Enum.sum(Enum.map(system_validations, & &1.health_score))
       total_score / length(system_validations)
     else
@@ -862,7 +862,7 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   end
 
   defp calculate_integration_health_score(integration_validations) do
-    if length(integration_validations) > 0 do
+    if integration_validations != [] do
       scores = Enum.map(integration_validations, & &1.integration_result.integration_score)
       Enum.sum(scores) / length(scores)
     else
@@ -901,7 +901,7 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
 
     # Check for critical system issues
     critical_systems = Enum.filter(system_validations, &(&1.status == :critical))
-    critical_issues = if length(critical_systems) > 0 do
+    critical_issues = if critical_systems != [] do
       critical_issues ++ Enum.map(critical_systems, fn system ->
         "Critical system issue: #{system.system}"
       end)
@@ -914,7 +914,7 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
       integration.integration_result.status == :critical
     end)
 
-    critical_issues = if length(critical_integrations) > 0 do
+    critical_issues = if critical_integrations != [] do
       critical_issues ++ Enum.map(critical_integrations, fn integration ->
         "Critical integration issue: #{integration.system_from} → #{integration.system_to}"
       end)
@@ -938,7 +938,7 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
       recommendations
     end
 
-    recommendations = if length(overall_health.critical_issues) > 0 do
+    recommendations = if overall_health.critical_issues != [] do
       recommendations ++ ["Address critical issues immediately: #{Enum.join(overall_health.critical_issues, ", ")}"]
     else
       recommendations
@@ -989,7 +989,7 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   end
 
   defp calculate_system_integration_score(system_health, related_integrations) do
-    if length(related_integrations) > 0 do
+    if related_integrations != [] do
       integration_scores = Enum.map(related_integrations, & &1.integration_result.integration_score)
       average_integration = Enum.sum(integration_scores) / length(integration_scores)
 

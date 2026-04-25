@@ -116,8 +116,8 @@ defmodule PrismaticNabla.Levels.FormalValidationTest do
 
       assert {:ok, result} = FormalValidation.process(input)
 
-      if length(result.violations) > 0 do
-        assert length(result.recommendations) > 0
+      if result.violations != [] do
+        assert result.recommendations != []
       end
     end
 

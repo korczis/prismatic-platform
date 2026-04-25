@@ -298,7 +298,7 @@ defmodule Mix.Tasks.Authority.Validate do
     Mix.shell().info("   Systems Checked: #{consistency.total_systems_checked}")
     Mix.shell().info("   Status: #{String.upcase(to_string(consistency.status))}")
 
-    if length(consistency.inconsistent_systems) > 0 do
+    if consistency.inconsistent_systems != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  INCONSISTENT SYSTEMS:")
       Enum.each(consistency.inconsistent_systems, fn system ->
@@ -337,7 +337,7 @@ defmodule Mix.Tasks.Authority.Validate do
     Mix.shell().info("     Balance Score: #{Float.round(patterns.scope_coverage.scope_balance * 100, 1)}%")
 
     # Anomalies
-    if length(patterns.anomalies) > 0 do
+    if patterns.anomalies != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚨 ANOMALIES DETECTED:")
       Enum.each(patterns.anomalies, fn anomaly ->
@@ -381,7 +381,7 @@ defmodule Mix.Tasks.Authority.Validate do
     Mix.shell().info("   Invalid Chains: #{chains.invalid_chains}")
 
     invalid_chains = Enum.filter(chains.chain_validations, &(&1.status == :invalid))
-    if length(invalid_chains) > 0 do
+    if invalid_chains != [] do
       Mix.shell().info("")
       Mix.shell().info("   ❌ INVALID AUTHORITY CHAINS:")
       Enum.each(invalid_chains, fn chain ->
@@ -395,7 +395,7 @@ defmodule Mix.Tasks.Authority.Validate do
     Mix.shell().info("   Evidence Ratio: #{Float.round(claims_validation.evidence_ratio * 100, 1)}%")
     Mix.shell().info("   Compliant Claims: #{claims_validation.compliant_claims}")
 
-    if length(claims_validation.violations) > 0 do
+    if claims_validation.violations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚨 CLAIM VIOLATIONS:")
       Enum.each(claims_validation.violations, fn violation ->
@@ -448,7 +448,7 @@ defmodule Mix.Tasks.Authority.Validate do
       0
     end
 
-    if length(scores) > 0 do
+    if scores != [] do
       average_score = Enum.sum(scores) / length(scores)
       final_score = max(0.0, average_score - violation_penalty)
 

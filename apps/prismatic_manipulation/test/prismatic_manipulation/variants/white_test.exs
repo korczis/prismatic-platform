@@ -163,7 +163,7 @@ defmodule PrismaticManipulation.Variants.WhiteTest do
     test "includes warnings for high confidence matches", %{detection: detection} do
       {:ok, protected} = White.protect("test content", detection, [])
 
-      assert length(protected.warnings) >= 1
+      assert protected.warnings != []
       warning = hd(protected.warnings)
       assert warning.level in [:medium, :high]
     end
@@ -255,7 +255,7 @@ defmodule PrismaticManipulation.Variants.WhiteTest do
 
       {:ok, alert} = White.alert(detection, [])
 
-      assert length(alert.educational_links) > 0
+      assert alert.educational_links != []
     end
   end
 

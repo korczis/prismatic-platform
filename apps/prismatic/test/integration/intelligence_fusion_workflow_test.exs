@@ -139,11 +139,11 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
       # Should have some successful findings
       osint_findings = session.workflow_state.metadata.osint_findings || []
-      assert length(osint_findings) > 0
+      assert osint_findings != []
 
       # Should have recorded errors
       errors = session.workflow_state.metadata.errors || []
-      assert length(errors) > 0
+      assert errors != []
 
       # Should continue to completion
       {:ok, final_session} = wait_for_session_state(session_id, :completed, 30_000)
@@ -484,7 +484,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
       events_received = collect_events([], 15_000)
 
       # Verify event sequence makes sense
-      assert length(events_received) > 0
+      assert events_received != []
 
       # Events should be in chronological order
       timestamps = Enum.map(events_received, & &1.payload.timestamp)
@@ -761,7 +761,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
 
     # Should have OSINT findings
     osint_findings = dd_session.workflow_state.metadata.osint_findings || []
-    assert length(osint_findings) > 0, "Expected OSINT findings but got none"
+    assert osint_findings != [], "Expected OSINT findings but got none"
 
     dd_session
   end
@@ -852,7 +852,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
   defp assert_session_data_lineage(session) do
     # Should have OSINT findings
     osint_findings = session.workflow_state.metadata.osint_findings || []
-    assert length(osint_findings) > 0, "Expected OSINT findings in session lineage"
+    assert osint_findings != [], "Expected OSINT findings in session lineage"
 
     # Should have DD entity
     dd_entity = session.workflow_state.metadata.dd_entity

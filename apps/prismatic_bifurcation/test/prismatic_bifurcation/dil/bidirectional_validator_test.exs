@@ -662,7 +662,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
       # Should have success pattern insight
       success_insights = Enum.filter(insights, &(&1.type == :success_pattern))
-      assert length(success_insights) >= 1
+      assert success_insights != []
     end
 
     test "generates learning insights for failed outcome", %{context: context} do
@@ -670,7 +670,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
       insights = completed.learning_insights
       failure_insights = Enum.filter(insights, &(&1.type == :failure_pattern))
-      assert length(failure_insights) >= 1
+      assert failure_insights != []
     end
 
     test "generates performance insight for slow execution", %{context: context} do
@@ -678,7 +678,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
       insights = completed.learning_insights
       performance_insights = Enum.filter(insights, &(&1.type == :performance))
-      assert length(performance_insights) >= 1
+      assert performance_insights != []
     end
 
     test "generates calibration adjustment insight when needed", %{context: context} do
@@ -696,7 +696,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
       calibration_insights =
         Enum.filter(completed.learning_insights, &(&1.type == :calibration_adjustment))
 
-      assert length(calibration_insights) >= 1
+      assert calibration_insights != []
     end
 
     test "records feedback event in history", %{context: context} do
@@ -1041,7 +1041,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
       assert checkpointed.current_phase == :checkpoint
       assert String.contains?(reason, "High risk")
-      assert length(checkpointed.checkpoints) >= 1
+      assert checkpointed.checkpoints != []
     end
 
     test "handles error recovery flow" do
@@ -1085,7 +1085,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> :done end)
 
       # Checkpoints added
-      assert length(executed.checkpoints) >= 1
+      assert executed.checkpoints != []
 
       {:ok, post_exec} = BidirectionalValidator.validate_post_execution(executed)
       assert length(post_exec.validation_history) == 3

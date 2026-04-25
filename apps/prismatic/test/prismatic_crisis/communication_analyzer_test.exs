@@ -249,7 +249,7 @@ defmodule PrismaticCrisis.CommunicationAnalyzerTest do
       response = %{"mood_change" => :positive, "relationship_impact" => 15}
 
       result = CommunicationAnalyzer.analyze_exchange(offer, response)
-      assert length(result.improvement_suggestions) >= 1
+      assert result.improvement_suggestions != []
     end
 
     test "limits suggestions to 5 maximum" do

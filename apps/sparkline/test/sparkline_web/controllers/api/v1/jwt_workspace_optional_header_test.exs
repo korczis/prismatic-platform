@@ -69,7 +69,7 @@ defmodule SparklineWeb.Api.V1.JwtWorkspaceOptionalHeaderTest do
       # Should return the analysis
       assert response = json_response(conn, 200)
       assert %{"data" => analyses, "meta" => meta} = response
-      assert length(analyses) >= 1
+      assert analyses != []
       assert meta["count"] >= 1
     end
 

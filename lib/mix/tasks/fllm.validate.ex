@@ -143,7 +143,7 @@ defmodule Mix.Tasks.Fllm.Validate do
       violations: length(violations),
       files_checked: files_checked,
       details: violations,
-      status: if(length(violations) == 0, do: :compliant, else: :violations)
+      status: if(violations == [], do: :compliant, else: :violations)
     }
   end
 
@@ -189,7 +189,7 @@ defmodule Mix.Tasks.Fllm.Validate do
       violations: length(violations),
       files_checked: files_checked,
       details: violations,
-      status: if(length(violations) == 0, do: :compliant, else: :violations)
+      status: if(violations == [], do: :compliant, else: :violations)
     }
   end
 
@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Fllm.Validate do
       violations: length(violations),
       files_checked: files_checked,
       details: violations,
-      status: if(length(violations) == 0, do: :compliant, else: :violations)
+      status: if(violations == [], do: :compliant, else: :violations)
     }
   end
 
@@ -269,7 +269,7 @@ defmodule Mix.Tasks.Fllm.Validate do
       violations: length(violations),
       files_checked: files_checked,
       details: violations,
-      status: if(length(violations) == 0, do: :compliant, else: :violations)
+      status: if(violations == [], do: :compliant, else: :violations)
     }
   end
 

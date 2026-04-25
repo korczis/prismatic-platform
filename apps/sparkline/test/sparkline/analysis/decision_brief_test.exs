@@ -27,7 +27,7 @@ defmodule Sparkline.Analysis.DecisionBriefTest do
       assert brief.verdict == "Do not post"
       assert brief.confidence =~ "0.35"
       assert brief.confidence =~ "Low"
-      assert length(brief.improvements) > 0
+      assert brief.improvements != []
     end
 
     test "generates brief with high confidence" do
@@ -50,7 +50,7 @@ defmodule Sparkline.Analysis.DecisionBriefTest do
       assert brief.confidence =~ "0.82"
       assert brief.confidence =~ "High"
       # Check that we have strengths
-      assert length(brief.strengths) > 0
+      assert brief.strengths != []
       # Check that one of the specific strengths is present
       assert "Strong fit for instagram" in brief.strengths or
                "Contains engagement triggers" in brief.strengths or

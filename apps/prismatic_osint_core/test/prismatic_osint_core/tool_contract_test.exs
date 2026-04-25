@@ -33,7 +33,7 @@ defmodule PrismaticOsintCore.ToolContractTest do
 
   describe "tool registration contracts" do
     test "all tools have valid configuration", %{tools: tools} do
-      assert length(tools) > 0, "No tools registered - check OSINT sources compilation"
+      assert tools != [], "No tools registered - check OSINT sources compilation"
 
       for {module, config} <- tools do
         # Required fields

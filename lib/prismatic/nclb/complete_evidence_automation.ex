@@ -652,7 +652,7 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
       result.gap_id == "aiad_claude_sync_automation" and result.status == :success
     end)
 
-    consistency_score = if length(sync_improvements) > 0 do
+    consistency_score = if sync_improvements != [] do
       improvement = List.first(sync_improvements)
       Map.get(improvement.data, :sync_ratio, 0.85)
     else

@@ -127,7 +127,7 @@ defmodule Prismatic.LLM.TaskProfileTest do
       profiles = TaskProfile.local_preferred()
 
       assert is_list(profiles)
-      assert length(profiles) > 0
+      assert profiles != []
 
       for profile <- profiles do
         assert %TaskProfile{} = profile
@@ -161,7 +161,7 @@ defmodule Prismatic.LLM.TaskProfileTest do
       profiles = TaskProfile.remote_required()
 
       assert is_list(profiles)
-      assert length(profiles) > 0
+      assert profiles != []
 
       for profile <- profiles do
         assert %TaskProfile{} = profile

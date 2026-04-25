@@ -79,7 +79,7 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
       assert is_list(evaluation.warnings)
 
       if not evaluation.passed do
-        assert length(evaluation.failed) > 0
+        assert evaluation.failed != []
       end
     end
   end

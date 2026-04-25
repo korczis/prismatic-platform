@@ -432,7 +432,7 @@ defmodule PrismaticDd.Capital.FrameEngineOsintTest do
         Enum.filter(frame.red_flags, fn f -> String.starts_with?(f.name, "OSINT:") end)
 
       for flag <- osint_flags do
-        assert length(flag.evidence_refs) > 0
+        assert flag.evidence_refs != []
       end
     end
   end
@@ -450,7 +450,7 @@ defmodule PrismaticDd.Capital.FrameEngineOsintTest do
           String.starts_with?(v.source, "osint_")
         end)
 
-      assert length(osint_vectors) >= 1
+      assert osint_vectors != []
     end
 
     test "unique categories produce unique vectors" do

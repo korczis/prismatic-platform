@@ -448,7 +448,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       # Skip edges where FFT artifacts are strongest
       middle_freq = Enum.slice(inst_freq, 20..-21//1)
 
-      if length(middle_freq) > 0 do
+      if middle_freq != [] do
         mean_freq = Enum.sum(middle_freq) / length(middle_freq)
         # Should be in reasonable range of input frequency
         # FFT-based methods have some estimation error
@@ -540,7 +540,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       slips = Hilbert.detect_phase_slips(signal, @pi / 3)
 
       # Should detect at least one slip around index 50
-      if length(slips) > 0 do
+      if slips != [] do
         slip_indices = Enum.map(slips, & &1.index)
         assert Enum.any?(slip_indices, fn idx -> abs(idx - 50) < 10 end)
       end

@@ -47,12 +47,12 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
       assert time_ms < 10.0,
              "list_tools/0 took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 10ms)"
 
-      assert length(tools) > 0, "Should return registered tools"
+      assert tools != [], "Should return registered tools"
     end
 
     test "get_tool/1 completes in under 1ms" do
       {:ok, tools} = ToolRegistry.list_tools()
-      if length(tools) == 0, do: flunk("No tools registered, cannot test get_tool performance")
+      if tools == [], do: flunk("No tools registered, cannot test get_tool performance")
 
       {_, first_config} = hd(tools)
       slug = first_config.slug
@@ -78,7 +78,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
                "search_tools/1 '#{term}' took #{:io_lib.format("~.2f", [time_ms])}ms (expected < 50ms)"
 
         # Verify results are relevant
-        if length(results) > 0 do
+        if results != [] do
           {_, config} = hd(results)
           assert is_map(config), "Search should return valid tool configs"
         end

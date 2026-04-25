@@ -74,7 +74,7 @@ defmodule Prismatic.Safety.RegressionTestEnforcerTest do
       assert {:ok, true, reasons} =
                RegressionTestEnforcer.detect_bug_fix([], "fix: resolve issue")
 
-      assert length(reasons) > 0
+      assert reasons != []
       assert Enum.any?(reasons, &String.contains?(&1, "Commit message"))
     end
 

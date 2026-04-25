@@ -131,7 +131,7 @@ defmodule PrismaticDeduction.Integration.EndToEndTest do
       {_graph, findings} = PrismaticDeduction.run(graph)
 
       # Should detect contradiction
-      assert length(findings.contradictions) > 0
+      assert findings.contradictions != []
 
       # Generate Lean4 proofs
       lean_code = TheoremGenerator.generate(findings)
@@ -140,7 +140,7 @@ defmodule PrismaticDeduction.Integration.EndToEndTest do
 
       # Generate proof obligations
       obligations = TheoremGenerator.generate_proof_obligations(findings)
-      assert length(obligations) > 0
+      assert obligations != []
       assert hd(obligations).type == :contradiction
     end
 

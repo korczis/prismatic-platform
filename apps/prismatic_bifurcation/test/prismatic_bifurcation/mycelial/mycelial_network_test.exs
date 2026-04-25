@@ -169,7 +169,7 @@ defmodule PrismaticBifurcation.Mycelial.MycelialNetworkTest do
       })
 
       {:ok, state} = DistributedConsensus.get_consensus_state(consensus_id)
-      assert length(state.votes) >= 1
+      assert state.votes != []
     end
 
     test "runs synchronous consensus" do

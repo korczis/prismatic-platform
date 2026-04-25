@@ -289,7 +289,7 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
       nukib_reqs = Framework.get_nukib_requirements()
 
       assert is_list(nukib_reqs)
-      assert length(nukib_reqs) > 0
+      assert nukib_reqs != []
 
       Enum.each(nukib_reqs, fn req ->
         assert req.nukib_specific == true
@@ -425,7 +425,7 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
 
       gaps = Framework.identify_gaps(non_compliant, :nis2)
 
-      assert length(gaps) >= 1
+      assert gaps != []
 
       Enum.each(gaps, fn gap ->
         assert is_binary(gap.id)
@@ -455,7 +455,7 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
       ]
 
       gaps = Framework.identify_gaps(partial, :nis2)
-      assert length(gaps) >= 1
+      assert gaps != []
     end
 
     test "gaps are sorted by severity" do
@@ -516,7 +516,7 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
       }
 
       gaps = Framework.identify_gaps(assessment, :nis2)
-      assert length(gaps) >= 1
+      assert gaps != []
     end
 
     test "gap deadlines depend on severity and framework" do
@@ -561,7 +561,7 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
 
       gaps = Framework.identify_gaps(non_compliant, :zkb_264_2025)
 
-      assert length(gaps) >= 1
+      assert gaps != []
       nukib_gap = Enum.at(gaps, 0)
       assert String.contains?(nukib_gap.impact, "NUKIB")
     end

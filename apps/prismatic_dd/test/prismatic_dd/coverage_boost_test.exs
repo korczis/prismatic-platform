@@ -703,9 +703,9 @@ defmodule PrismaticDd.CoverageBoostTest do
       assert Enum.all?(persons, &(&1.type == :person))
       assert Enum.all?(companies, &(&1.type == :company))
       assert Enum.all?(domains, &(&1.type == :domain))
-      assert length(persons) >= 1
-      assert length(companies) >= 1
-      assert length(domains) >= 1
+      assert persons != []
+      assert companies != []
+      assert domains != []
     end
 
     test "list with nil type returns all" do

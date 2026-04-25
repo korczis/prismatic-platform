@@ -181,7 +181,7 @@ defmodule PrismaticPerimeter.Integration.DashboardTest do
       assert is_list(recommendations)
       assert length(recommendations) <= 10
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         rec = hd(recommendations)
         assert rec.priority in [:critical, :high, :medium, :low]
         assert is_binary(rec.title)

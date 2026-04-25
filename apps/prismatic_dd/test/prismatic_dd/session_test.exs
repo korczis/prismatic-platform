@@ -68,7 +68,7 @@ defmodule PrismaticDd.SessionTest do
         )
 
       state = Session.get_state(pid)
-      assert length(state.sources) > 0
+      assert state.sources != []
       assert Enum.all?(state.sources, &is_atom/1)
 
       GenServer.stop(pid)

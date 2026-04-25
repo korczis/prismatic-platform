@@ -70,7 +70,7 @@ defmodule Prismatic.Credo.Evolution.AutoEvolveTest do
 
       {:ok, needing} = AutoEvolve.identify_gaps(patterns)
 
-      assert length(needing) == 0
+      assert needing == []
     end
   end
 

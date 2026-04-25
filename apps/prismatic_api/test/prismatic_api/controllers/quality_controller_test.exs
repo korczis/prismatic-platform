@@ -260,7 +260,7 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
 
         # Should have cache-control header
         cache_header = get_resp_header(conn, "cache-control")
-        assert length(cache_header) > 0
+        assert cache_header != []
         assert String.contains?(List.first(cache_header), "max-age=")
       end
     end

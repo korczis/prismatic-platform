@@ -192,7 +192,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
 
       uuid_fields_found = find_fields_with_format(schemas, :uuid)
 
-      assert length(uuid_fields_found) > 0,
+      assert uuid_fields_found != [],
              "Should have at least one UUID field with format specification"
 
       for {schema_name, field_name, field_spec} <- uuid_fields_found do
@@ -229,7 +229,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
 
       enum_fields = find_fields_with_enum(schemas)
 
-      assert length(enum_fields) > 0,
+      assert enum_fields != [],
              "Should have at least one field using enum for constrained values"
 
       # Check specific fields that should have enums
@@ -309,7 +309,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
 
       unexpected_strings = string_only_schemas -- allowed_simple_strings
 
-      assert length(unexpected_strings) == 0,
+      assert unexpected_strings == [],
              "Following schemas are simple strings but shouldn't be: #{inspect(unexpected_strings)}"
     end
 

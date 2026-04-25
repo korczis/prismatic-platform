@@ -141,7 +141,7 @@ defmodule Mix.Tasks.Consciousness.Validate do
     Mix.shell().info("   Medium Evidence (20-49%): #{length(medium_evidence)} claims")
     Mix.shell().info("   Low Evidence (<20%): #{length(low_evidence)} claims")
 
-    if length(low_evidence) > 0 do
+    if low_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   🔍 LOW EVIDENCE CLAIMS:")
       Enum.each(low_evidence, fn claim ->

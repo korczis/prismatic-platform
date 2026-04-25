@@ -298,7 +298,7 @@ defmodule Prismatic.AutoCrawler.ML.EnhancedMLTest do
       {:ok, tokens} = NLP.tokenize("Společnost ABC s.r.o.")
 
       assert is_list(tokens)
-      assert length(tokens) > 0
+      assert tokens != []
     end
 
     test "remove_stopwords filters Czech stopwords" do
@@ -333,11 +333,11 @@ defmodule Prismatic.AutoCrawler.ML.EnhancedMLTest do
       # Extract entities
       {:ok, entities} = NLP.extract_entities(html_text)
 
-      assert length(entities) > 0
+      assert entities != []
 
       # Find and validate IČO
       ico_entities = Enum.filter(entities, &(&1.type == :ico))
-      assert length(ico_entities) >= 1
+      assert ico_entities != []
 
       ico = hd(ico_entities)
       {:ok, valid} = NLP.validate_ico(ico.value)
@@ -349,7 +349,7 @@ defmodule Prismatic.AutoCrawler.ML.EnhancedMLTest do
 
       # Extract keywords
       {:ok, keywords} = NLP.extract_keywords(html_text)
-      assert length(keywords) > 0
+      assert keywords != []
     end
 
     test "genetic algorithm with NLP fitness function" do

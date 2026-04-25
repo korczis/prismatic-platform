@@ -133,7 +133,7 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscoveryTest do
         (discovery.assets.ips ++ discovery.assets.subdomains)
         |> Enum.filter(fn asset -> length(asset.sources) > 1 end)
 
-      if length(multi_source_assets) > 0 do
+      if multi_source_assets != [] do
         Enum.each(multi_source_assets, fn asset ->
           assert asset.confidence > 0.5, "Multi-source asset should have higher confidence"
         end)
@@ -145,7 +145,7 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscoveryTest do
     test "builds evidence chain with required fields" do
       {:ok, discovery} = AssetDiscovery.discover("example.com", sources: [:crtsh], timeout: 15_000)
 
-      if length(discovery.evidence_chain) > 0 do
+      if discovery.evidence_chain != [] do
         Enum.each(discovery.evidence_chain, fn evidence ->
           assert Map.has_key?(evidence, :id)
           assert Map.has_key?(evidence, :domain)

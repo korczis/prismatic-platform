@@ -53,7 +53,7 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
              )
 
       assert is_list(case_ids)
-      assert length(case_ids) >= 1
+      assert case_ids != []
       assert Enum.all?(case_ids, &is_binary/1)
     end
 
@@ -71,7 +71,7 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
              )
 
       assert is_list(case_ids)
-      assert length(case_ids) >= 1
+      assert case_ids != []
     end
 
     test "generate_cases/4 returns case IDs for domain entity" do
@@ -88,7 +88,7 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
              )
 
       assert is_list(case_ids)
-      assert length(case_ids) >= 1
+      assert case_ids != []
     end
 
     test "generate_cases/4 handles empty OSINT results" do
@@ -103,7 +103,7 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
                nil
              )
 
-      assert length(case_ids) >= 1
+      assert case_ids != []
     end
 
     test "generate_cases/4 handles multiple OSINT sources" do
@@ -123,7 +123,7 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
                Ecto.UUID.generate()
              )
 
-      assert length(case_ids) >= 1
+      assert case_ids != []
     end
 
     test "generate_cases/4 case IDs are unique across sessions" do

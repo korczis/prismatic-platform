@@ -48,7 +48,7 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
       Enum.each(required_keys, fn key ->
         invalid = Map.delete(valid, key)
         assert {:error, report} = ContractEnforcer.enforce!(invalid)
-        assert length(report.hard_violations) > 0
+        assert report.hard_violations != []
       end)
     end
   end

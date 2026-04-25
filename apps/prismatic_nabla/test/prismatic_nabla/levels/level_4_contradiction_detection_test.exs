@@ -75,7 +75,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
     test "returns a non-empty string" do
       name = ContradictionDetection.name()
       assert is_binary(name)
-      assert String.length(name) > 0
+      assert String.name != []
     end
   end
 
@@ -268,7 +268,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      assert length(contradictions) >= 1
+      assert contradictions != []
       assert Enum.any?(contradictions, &(&1.type == :logical))
     end
 
@@ -286,7 +286,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      assert length(contradictions) >= 1
+      assert contradictions != []
       assert Enum.any?(contradictions, &(&1.type == :semantic))
     end
 
@@ -309,7 +309,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      assert length(contradictions) >= 1
+      assert contradictions != []
       assert Enum.any?(contradictions, &(&1.type == :temporal))
     end
 
@@ -329,7 +329,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      assert length(contradictions) >= 1
+      assert contradictions != []
       assert Enum.any?(contradictions, &(&1.type == :value))
     end
 
@@ -404,7 +404,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
-      if length(contradictions) > 0 do
+      if contradictions != [] do
         c = hd(contradictions)
         assert c.belief_a_id == "belief-a"
         assert c.belief_b_id == "belief-b"
@@ -426,7 +426,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
-      if length(contradictions) > 0 do
+      if contradictions != [] do
         c = hd(contradictions)
         assert c.type in [:logical, :semantic, :temporal, :value]
       end
@@ -447,7 +447,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
-      if length(contradictions) > 0 do
+      if contradictions != [] do
         c = hd(contradictions)
         assert is_binary(c.description)
       end
@@ -468,7 +468,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_contradiction(belief_a, belief_b)
 
-      assert length(contradictions) >= 1
+      assert contradictions != []
     end
 
     test "returns empty for non-contradicting beliefs" do
@@ -529,7 +529,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       logical = Enum.filter(contradictions, &(&1.type == :logical))
-      assert length(logical) >= 1
+      assert logical != []
     end
 
     test "not prefix in text is detected" do
@@ -546,7 +546,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
-      assert length(contradictions) >= 1
+      assert contradictions != []
     end
   end
 
@@ -566,7 +566,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       semantic = Enum.filter(contradictions, &(&1.type == :semantic))
-      assert length(semantic) >= 1
+      assert semantic != []
     end
 
     test "present vs absent" do
@@ -584,7 +584,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       semantic = Enum.filter(contradictions, &(&1.type == :semantic))
-      assert length(semantic) >= 1
+      assert semantic != []
     end
 
     test "good vs bad" do
@@ -602,7 +602,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       semantic = Enum.filter(contradictions, &(&1.type == :semantic))
-      assert length(semantic) >= 1
+      assert semantic != []
     end
   end
 
@@ -627,7 +627,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       temporal = Enum.filter(contradictions, &(&1.type == :temporal))
-      assert length(temporal) >= 1
+      assert temporal != []
     end
 
     test "no temporal contradiction without different values" do
@@ -672,7 +672,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       value_c = Enum.filter(contradictions, &(&1.type == :value))
-      assert length(value_c) >= 1
+      assert value_c != []
     end
 
     test "must vs must not" do
@@ -692,7 +692,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       contradictions = ContradictionDetection.detect_all_contradictions(beliefs)
 
       value_c = Enum.filter(contradictions, &(&1.type == :value))
-      assert length(value_c) >= 1
+      assert value_c != []
     end
 
     test "no value contradiction for non-normative beliefs" do
@@ -727,7 +727,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       {:ok, result} = ContradictionDetection.process(input, %{})
 
-      if length(result.contradictions) > 0 do
+      if result.contradictions != [] do
         c = hd(result.contradictions)
         assert c.severity in [:critical, :high, :medium, :low]
       end
@@ -739,7 +739,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       {:ok, result} = ContradictionDetection.process(input, %{})
 
-      if length(result.contradictions) > 0 do
+      if result.contradictions != [] do
         c = hd(result.contradictions)
         assert is_float(c.confidence_a)
         assert is_float(c.confidence_b)
@@ -752,7 +752,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       {:ok, result} = ContradictionDetection.process(input, %{})
 
-      if length(result.contradictions) > 0 do
+      if result.contradictions != [] do
         c = hd(result.contradictions)
         assert %DateTime{} = c.detected_at
       end
@@ -788,7 +788,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       {:ok, high_result} = ContradictionDetection.process(%{beliefs: high_conf_beliefs}, %{})
       {:ok, low_result} = ContradictionDetection.process(%{beliefs: low_conf_beliefs}, %{})
 
-      if length(high_result.contradictions) > 0 and length(low_result.contradictions) > 0 do
+      if high_result.contradictions != [] and low_result.contradictions != [] do
         high_severity = hd(high_result.contradictions).severity
         low_severity = hd(low_result.contradictions).severity
 
@@ -861,7 +861,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       # Both beliefs should still be present
       assert length(result.beliefs) == 2
       # Contradictions should be recorded
-      assert length(result.contradictions) >= 1
+      assert result.contradictions != []
     end
 
     test "preservation_mode is :full in metadata" do
@@ -882,7 +882,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
       # Each belief in the contradiction should be annotated
       annotated_count =
         Enum.count(result.beliefs, fn b ->
-          length(b.contradictions) > 0
+          b.contradictions != []
         end)
 
       assert annotated_count >= 1
@@ -1037,7 +1037,7 @@ defmodule PrismaticNabla.Levels.ContradictionDetectionTest do
 
       assert length(result.beliefs) == 2
       # Should detect logical contradiction
-      assert length(result.contradictions) >= 1
+      assert result.contradictions != []
     end
   end
 

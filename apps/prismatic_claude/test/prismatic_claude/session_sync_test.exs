@@ -281,7 +281,7 @@ defmodule PrismaticClaude.SessionSyncTest do
 
       # Check that at least one session file was created
       files = Path.join(@test_session_dir, "*-session.md") |> Path.wildcard()
-      assert length(files) >= 1
+      assert files != []
     end
   end
 

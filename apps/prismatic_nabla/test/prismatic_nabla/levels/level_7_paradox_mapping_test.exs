@@ -181,7 +181,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       result = ParadoxMapping.identify_paradoxes(beliefs, [])
 
       logical = Enum.filter(result, &(&1.type == :logical))
-      assert length(logical) >= 1
+      assert logical != []
     end
 
     test "identifies pragmatic paradoxes from intention-action conflicts" do
@@ -197,7 +197,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       result = ParadoxMapping.identify_paradoxes(beliefs, [])
 
       pragmatic = Enum.filter(result, &(&1.type == :pragmatic))
-      assert length(pragmatic) >= 1
+      assert pragmatic != []
     end
 
     test "elevates critical contradictions to doxastic paradoxes" do
@@ -323,7 +323,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       logical_frame = Enum.find(result, &(Map.get(&1, :paradox_type) == :logical))
 
       assert is_list(logical_frame.constraints)
-      assert length(logical_frame.constraints) > 0
+      assert logical_frame.constraints != []
     end
 
     test "creates context frames from belief metadata" do
@@ -390,7 +390,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       {:ok, result} = ParadoxMapping.process(input, %{})
 
-      if length(result.paradoxes) > 0 do
+      if result.paradoxes != [] do
         assert length(result.paradox_map) == length(result.paradoxes)
 
         assert Enum.all?(result.paradox_map, fn pm ->
@@ -408,7 +408,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       {:ok, result} = ParadoxMapping.process(input, %{})
 
-      if length(result.paradox_map) > 0 do
+      if result.paradox_map != [] do
         assert Enum.all?(result.paradox_map, fn pm ->
                  %DateTime{} = pm.mapped_at
                end)
@@ -444,7 +444,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       logical_paradoxes = Enum.filter(result.paradoxes, &(&1.type == :logical))
 
-      if length(logical_paradoxes) > 0 do
+      if logical_paradoxes != [] do
         logical_strategies =
           Enum.filter(result.containment_strategies, fn cs ->
             Enum.any?(logical_paradoxes, &(&1.id == cs.paradox_id))
@@ -472,7 +472,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       pragmatic_paradoxes = Enum.filter(result.paradoxes, &(&1.type == :pragmatic))
 
-      if length(pragmatic_paradoxes) > 0 do
+      if pragmatic_paradoxes != [] do
         pragmatic_strategies =
           Enum.filter(result.containment_strategies, fn cs ->
             Enum.any?(pragmatic_paradoxes, &(&1.id == cs.paradox_id))
@@ -495,7 +495,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       doxastic_paradoxes = Enum.filter(result.paradoxes, &(&1.type == :doxastic))
 
-      if length(doxastic_paradoxes) > 0 do
+      if doxastic_paradoxes != [] do
         doxastic_strategies =
           Enum.filter(result.containment_strategies, fn cs ->
             Enum.any?(doxastic_paradoxes, &(&1.id == cs.paradox_id))
@@ -516,7 +516,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       {:ok, result} = ParadoxMapping.process(input, %{})
 
-      if length(result.containment_strategies) > 0 do
+      if result.containment_strategies != [] do
         assert Enum.all?(result.containment_strategies, fn cs ->
                  is_float(cs.effectiveness_estimate) and
                    cs.effectiveness_estimate >= 0.0 and
@@ -755,7 +755,7 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
       paradox_types = Enum.map(result.paradoxes, & &1.type) |> Enum.uniq()
 
       # Should have multiple paradox types
-      assert length(paradox_types) >= 1
+      assert paradox_types != []
     end
   end
 
@@ -793,10 +793,10 @@ defmodule PrismaticNabla.Levels.ParadoxMappingTest do
 
       # Verify comprehensive output
       assert length(result.beliefs) == 5
-      assert length(result.paradoxes) >= 1
+      assert result.paradoxes != []
       # default + at least 2 context frames
       assert length(result.frames) >= 3
-      assert length(result.containment_strategies) >= 1
+      assert result.containment_strategies != []
       # Should be reduced due to paradoxes
       assert result.cognitive_stability < 1.0
       assert result.metadata.resolution_approach == :containment

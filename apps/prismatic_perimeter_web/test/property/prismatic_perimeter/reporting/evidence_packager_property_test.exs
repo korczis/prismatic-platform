@@ -256,7 +256,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerPropertyTest do
   defp tamper_evidence(package, index) do
     items = package[:evidence_items] || []
 
-    if length(items) > 0 do
+    if items != [] do
       actual_index = rem(abs(index), length(items))
       tampered_items = List.update_at(items, actual_index, fn item ->
         Map.put(item, :tampered, true)

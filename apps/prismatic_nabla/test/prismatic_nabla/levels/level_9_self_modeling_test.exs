@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
     test "returns a non-empty description string" do
       description = SelfModeling.description()
       assert is_binary(description)
-      assert String.length(description) > 0
+      assert String.description != []
       assert String.contains?(description, "identity")
     end
   end
@@ -187,7 +187,7 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
 
       {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
 
-      assert length(result.goals) >= 1
+      assert result.goals != []
     end
 
     test "constructs identity model with values" do
@@ -202,7 +202,7 @@ defmodule PrismaticNabla.Levels.SelfModelingTest do
 
       {:ok, result} = SelfModeling.process(%{beliefs: beliefs}, %{})
 
-      assert length(result.values) >= 1
+      assert result.values != []
     end
 
     test "identity model contains core beliefs" do

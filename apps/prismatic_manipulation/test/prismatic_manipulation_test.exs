@@ -16,7 +16,7 @@ defmodule PrismaticManipulationTest do
 
     test "lists techniques" do
       techniques = Taxonomy.list_techniques()
-      assert length(techniques) > 0
+      assert techniques != []
       assert Enum.all?(techniques, &is_struct(&1, Technique))
     end
 
@@ -71,13 +71,13 @@ defmodule PrismaticManipulationTest do
   describe "Countermeasures" do
     test "lists all countermeasures" do
       cms = Countermeasures.all()
-      assert length(cms) > 0
+      assert cms != []
       assert Enum.all?(cms, &is_struct(&1, Countermeasure))
     end
 
     test "gets countermeasures for technique" do
       cms = Countermeasures.for_technique("emotional.urgency")
-      assert length(cms) > 0
+      assert cms != []
     end
 
     test "gets countermeasure by id" do

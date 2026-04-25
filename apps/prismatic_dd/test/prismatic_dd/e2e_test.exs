@@ -109,7 +109,7 @@ defmodule PrismaticDd.E2eTest do
 
       # Search
       results = PrismaticDd.search_entities("Lifecycle")
-      assert length(results) >= 1
+      assert results != []
 
       # Delete
       :ok = PrismaticDd.delete_entity(person.id)
@@ -148,7 +148,7 @@ defmodule PrismaticDd.E2eTest do
 
       # Both directions
       all_for = PrismaticDd.relationships_for(p.id)
-      assert length(all_for) >= 1
+      assert all_for != []
 
       # Delete
       :ok = PrismaticDd.delete_relationship(rel.id)

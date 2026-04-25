@@ -112,7 +112,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbeTest do
       case result do
         {:ok, r} ->
           # Should only have one probe for the exact URL
-          assert length(r.results.probes) >= 1
+          assert r.results.probes != []
 
         _ ->
           :ok

@@ -221,7 +221,7 @@ defmodule PrismaticOsintCore.ToolChainIntegrationTest do
           assert config.category == :czech
           assert config.api_style == :search
           assert is_list(config.input_fields)
-          assert length(config.input_fields) > 0
+          assert config.input_fields != []
 
           # Verify search/2 is exported
           assert function_exported?(module, :search, 2)

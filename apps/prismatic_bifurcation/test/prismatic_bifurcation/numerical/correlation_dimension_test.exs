@@ -141,7 +141,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
 
       {:ok, integral} = CorrelationDimension.correlation_integral(signal, radii)
 
-      assert length(integral) > 0
+      assert integral != []
       # All entries should be {log_r, log_c} pairs
       Enum.each(integral, fn {log_r, log_c} ->
         assert is_float(log_r)

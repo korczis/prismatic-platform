@@ -229,7 +229,7 @@ defmodule PrismaticDd.Schemas.RelationshipRecordTest do
     test "returns list of valid type strings" do
       types = RelationshipRecord.valid_types()
       assert is_list(types)
-      assert length(types) > 0
+      assert types != []
 
       # Verify key types
       assert "owns" in types

@@ -38,7 +38,7 @@ defmodule PrismaticIntelligence.Decision.CoordinatorTest do
       assert decision.duration_us > 0
       assert decision.strategy == :bayesian
       assert is_list(decision.reasoning_trace)
-      assert length(decision.reasoning_trace) > 0
+      assert decision.reasoning_trace != []
     end
 
     test "makes a decision with competing_hypotheses strategy" do

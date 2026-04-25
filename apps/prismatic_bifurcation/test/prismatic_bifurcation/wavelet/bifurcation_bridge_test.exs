@@ -300,7 +300,7 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
         )
 
       results = Enum.take(monitor_stream, 3)
-      assert length(results) > 0
+      assert results != []
 
       for result <- results do
         case result do
@@ -360,7 +360,7 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
       for window_size <- [32, 64, 128] do
         stream = BifurcationBridge.monitor_stream(data, window_size: window_size, step_size: 16)
         results = Enum.take(stream, 2)
-        assert length(results) > 0
+        assert results != []
       end
     end
 
@@ -537,7 +537,7 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
       decision_support = BifurcationBridge.generate_decision_support(enhanced)
 
       # High confidence should trigger recommendations
-      if length(decision_support.action_recommendations) > 0 do
+      if decision_support.action_recommendations != [] do
         recommendation = hd(decision_support.action_recommendations)
         assert Map.has_key?(recommendation, :action)
         assert Map.has_key?(recommendation, :priority)

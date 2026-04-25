@@ -272,7 +272,7 @@ defmodule PrismaticMycelialNx.Evolution.EvolutionBenchmarkTest do
     {time_us, _} =
       :timer.tc(fn ->
         Enum.reduce(1..operations, [], fn i, stack ->
-          if rem(i, 10) == 0 and length(stack) > 0 do
+          if rem(i, 10) == 0 and stack != [] do
             # Rollback
             case Rollback.rollback_n(stack, 1) do
               {:ok, new_stack, _} -> new_stack

@@ -67,7 +67,7 @@ defmodule PrismaticTracking.OSINTRisk.CalculatorTest do
       {:ok, assessment} = Calculator.calculate_comprehensive_risk("rec-session")
 
       assert is_list(assessment.recommendations)
-      assert length(assessment.recommendations) > 0
+      assert assessment.recommendations != []
 
       for rec <- assessment.recommendations do
         assert is_binary(rec)

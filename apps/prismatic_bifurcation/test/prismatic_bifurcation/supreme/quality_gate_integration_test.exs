@@ -381,7 +381,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationTest do
       }
 
       {:pass_with_conditions, issues, _meta} = QualityGateIntegration.check_gate(:commit, context)
-      assert length(issues) > 0
+      assert issues != []
 
       # Clean up
       QualityGateIntegration.revoke_override(override_id)
@@ -419,7 +419,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationTest do
 
       assert {:pass_with_conditions, issues, meta} = QualityGateIntegration.pre_commit_check(commit_ctx)
       assert meta.commit_allowed == true
-      assert length(issues) > 0
+      assert issues != []
     end
 
     test "handles missing optional fields" do

@@ -271,7 +271,7 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
       assert Map.has_key?(report, :metrics)
       assert Map.has_key?(report, :aggregation_timestamp)
       assert is_list(report.metrics)
-      assert length(report.metrics) >= 1
+      assert report.metrics != []
     end
   end
 

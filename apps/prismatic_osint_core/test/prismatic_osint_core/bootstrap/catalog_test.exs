@@ -7,7 +7,7 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
     test "returns a list of tool definitions" do
       tools = Catalog.all()
       assert is_list(tools)
-      assert length(tools) > 0
+      assert tools != []
     end
 
     test "each tool has required fields" do
@@ -34,25 +34,25 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
   describe "by_category/1" do
     test "returns tools for core_reality category" do
       tools = Catalog.by_category(:core_reality)
-      assert length(tools) > 0
+      assert tools != []
       assert Enum.all?(tools, &(&1[:category] == :core_reality))
     end
 
     test "returns tools for infrastructure category" do
       tools = Catalog.by_category(:infrastructure)
-      assert length(tools) > 0
+      assert tools != []
       assert Enum.all?(tools, &(&1[:category] == :infrastructure))
     end
 
     test "returns tools for identity category" do
       tools = Catalog.by_category(:identity)
-      assert length(tools) > 0
+      assert tools != []
       assert Enum.all?(tools, &(&1[:category] == :identity))
     end
 
     test "returns tools for glue category" do
       tools = Catalog.by_category(:glue)
-      assert length(tools) > 0
+      assert tools != []
       assert Enum.all?(tools, &(&1[:category] == :glue))
     end
 
@@ -174,7 +174,7 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
       for tool <- Catalog.all() do
         version = tool[:version]
         assert is_binary(version), "Tool #{tool[:name]} has invalid version"
-        assert String.length(version) > 0, "Tool #{tool[:name]} has empty version"
+        assert String.version != [], "Tool #{tool[:name]} has empty version"
       end
     end
 

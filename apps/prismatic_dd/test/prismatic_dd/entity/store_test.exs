@@ -102,7 +102,7 @@ defmodule PrismaticDd.Entity.StoreTest do
       {:ok, _} = Store.save(Entity.person("UPPERCASE"))
 
       results = Store.search("uppercase")
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "returns empty for no matches" do
@@ -120,7 +120,7 @@ defmodule PrismaticDd.Entity.StoreTest do
       {:ok, _} = Store.save(entity)
 
       results = Store.find_by_identifier("ico", "12345678")
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &(&1.id == entity.id))
     end
 

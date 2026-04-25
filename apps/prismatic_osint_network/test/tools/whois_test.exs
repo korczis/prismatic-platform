@@ -161,7 +161,7 @@ defmodule PrismaticOsintNetwork.Tools.WhoisTest do
       """
 
       {:ok, result} = Whois.parse_output(output)
-      assert length(result.status) >= 1
+      assert result.status != []
     end
   end
 

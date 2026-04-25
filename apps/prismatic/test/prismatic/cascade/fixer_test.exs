@@ -16,7 +16,7 @@ defmodule Prismatic.CASCADE.FixerTest do
     File.write!(test_file, """
     defmodule FixableViolations do
       def check_empty(list) do
-        if length(list) > 0 do
+        if list != [] do
           :not_empty
         else
           :empty
@@ -126,7 +126,7 @@ defmodule Prismatic.CASCADE.FixerTest do
         |> Enum.filter(&(&1.suggested_fix != nil))
         |> Enum.filter(&(&1.confidence >= 0.95))
 
-      if length(fixable) > 0 do
+      if fixable != [] do
         {:ok, summary} =
           Fixer.apply_all(fixable,
             mode: :auto,
@@ -222,7 +222,7 @@ defmodule Prismatic.CASCADE.FixerTest do
         assert is_binary(pattern.fix_template),
                "Pattern #{pattern.id} should have string fix_template"
 
-        assert String.length(pattern.fix_template) > 0,
+        assert String.pattern.fix_template != [],
                "Pattern #{pattern.id} should have non-empty fix_template"
       end
     end

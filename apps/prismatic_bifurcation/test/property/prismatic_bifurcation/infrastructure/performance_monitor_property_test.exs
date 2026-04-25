@@ -333,7 +333,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
       alerts = PerformanceMonitor.get_alerts(server: monitor)
       matching = Enum.filter(alerts, fn a -> a.metric == metric end)
 
-      assert length(matching) > 0, "Expected alert for metric #{inspect(metric)}"
+      assert matching != [], "Expected alert for metric #{inspect(metric)}"
       alert = hd(matching)
       assert alert.severity == severity
       assert alert.threshold == threshold
@@ -399,7 +399,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
       alerts = PerformanceMonitor.get_alerts(server: monitor)
       matching = Enum.filter(alerts, fn a -> a.metric == metric end)
 
-      if length(matching) > 0 do
+      if matching != [] do
         alert = hd(matching)
         assert alert.acknowledged == false
 
@@ -562,7 +562,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
       alerts_before = PerformanceMonitor.get_alerts(server: monitor)
 
-      if length(alerts_before) > 0 do
+      if alerts_before != [] do
         :ok = PerformanceMonitor.reset(server: monitor)
         alerts_after = PerformanceMonitor.get_alerts(server: monitor)
         assert Enum.empty?(alerts_after), "Reset should clear all alerts"

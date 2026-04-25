@@ -195,7 +195,7 @@ defmodule PrismaticPerimeter.Compliance.AssessorTest do
     test "returns 0.0 for empty framework list" do
       framework_assessments = []
 
-      score = if length(framework_assessments) == 0, do: 0.0, else: 1.0
+      score = if framework_assessments == [], do: 0.0, else: 1.0
       assert score == 0.0
     end
 

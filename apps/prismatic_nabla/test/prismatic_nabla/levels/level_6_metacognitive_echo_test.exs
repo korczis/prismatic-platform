@@ -191,7 +191,7 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
 
       result = MetacognitiveEcho.build_recursive_tom(agents, beliefs, %{})
 
-      assert length(result) > 0
+      assert result != []
       assert Enum.any?(result, &(&1.target == :Alice))
     end
 
@@ -690,7 +690,7 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       {:ok, result} = MetacognitiveEcho.process(input, %{})
 
       assert is_map(result)
-      assert length(result.tom_models) > 0
+      assert result.tom_models != []
     end
 
     test "handles empty agents list" do
@@ -773,8 +773,8 @@ defmodule PrismaticNabla.Levels.MetacognitiveEchoTest do
       {:ok, result} = MetacognitiveEcho.process(input, %{})
 
       assert result.recursion_depth >= 1
-      assert length(result.tom_models) >= 1
-      assert length(result.self_in_other_models) >= 1
+      assert result.tom_models != []
+      assert result.self_in_other_models != []
       assert result.monitoring_active == true
     end
 

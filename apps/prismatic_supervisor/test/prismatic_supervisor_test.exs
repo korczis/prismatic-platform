@@ -70,7 +70,7 @@ defmodule PrismaticSupervisorTest do
     test "domains lists all known domains" do
       status = PrismaticSupervisor.status()
       assert is_list(status.domains)
-      assert length(status.domains) > 0
+      assert status.domains != []
     end
 
     test "health_summary has expected keys" do
@@ -143,7 +143,7 @@ defmodule PrismaticSupervisorTest do
     test "returns {:ok, apps}" do
       {:ok, apps} = PrismaticSupervisor.discover()
       assert is_list(apps)
-      assert length(apps) > 0
+      assert apps != []
     end
 
     test "apps have required fields" do
@@ -165,13 +165,13 @@ defmodule PrismaticSupervisorTest do
       case result do
         {:ok, order} ->
           assert is_list(order)
-          assert length(order) > 0
+          assert order != []
           Enum.each(order, fn app -> assert is_atom(app) end)
 
         {:error, {:cycle_detected, remaining}} ->
           # The real umbrella may have dependency cycles
           assert is_list(remaining)
-          assert length(remaining) > 0
+          assert remaining != []
           Enum.each(remaining, fn app -> assert is_atom(app) end)
       end
     end
@@ -188,7 +188,7 @@ defmodule PrismaticSupervisorTest do
         {:cycles, cycles} ->
           # The real umbrella has known cycles (e.g., prismatic <-> prismatic_agents)
           assert is_list(cycles)
-          assert length(cycles) > 0
+          assert cycles != []
 
           Enum.each(cycles, fn cycle ->
             assert is_list(cycle)

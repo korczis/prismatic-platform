@@ -128,7 +128,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
       assert status.circuit_state == :emergency_isolation
       assert status.threat_level == :critical
       assert status.isolation_active == true
-      assert length(status.recent_emergencies) > 0
+      assert status.recent_emergencies != []
 
       # Should have emergency log entry
       emergency_entry = List.first(status.recent_emergencies)
@@ -175,7 +175,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
       health_assessment = NI12CircuitBreaker.assess_meta_epistemic_health()
 
       # Should detect correlated issues
-      if length(health_assessment.cross_layer_risks) > 0 do
+      if health_assessment.cross_layer_risks != [] do
         assert Enum.any?(health_assessment.cross_layer_risks, fn risk ->
           String.contains?(risk, ["authority", "drift", "correlation"])
         end)
@@ -201,7 +201,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
 
         {:error, reason} ->
           assert is_binary(reason)
-          assert String.length(reason) > 0
+          assert String.reason != []
       end
     end
 

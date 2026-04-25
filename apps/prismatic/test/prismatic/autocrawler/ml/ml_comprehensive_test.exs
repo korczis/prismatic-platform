@@ -269,7 +269,7 @@ defmodule Prismatic.AutoCrawler.ML.ComprehensiveMLTest do
 
       {:ok, keywords} = NLP.extract_keywords(text)
 
-      assert length(keywords) > 0
+      assert keywords != []
       keyword_words = Enum.map(keywords, & &1.keyword)
 
       # Should find at least one business term
@@ -364,7 +364,7 @@ defmodule Prismatic.AutoCrawler.ML.ComprehensiveMLTest do
 
       # Validate extracted IČO
       icos = Enum.filter(entities, &(&1.type == :ico))
-      assert length(icos) >= 1
+      assert icos != []
 
       ico = hd(icos)
       {:ok, valid} = NLP.validate_ico(ico.value)
@@ -376,7 +376,7 @@ defmodule Prismatic.AutoCrawler.ML.ComprehensiveMLTest do
 
       # Extract keywords
       {:ok, keywords} = NLP.extract_keywords(normalized)
-      assert length(keywords) > 0
+      assert keywords != []
     end
   end
 
@@ -417,7 +417,7 @@ defmodule Prismatic.AutoCrawler.ML.ComprehensiveMLTest do
       long_text = String.duplicate("Společnost ABC s.r.o. IČO: 25596641. ", 300)
 
       {:ok, entities} = NLP.extract_entities(long_text)
-      assert length(entities) > 0
+      assert entities != []
 
       {:ok, quality} = NLP.assess_text_quality(long_text)
       assert quality.overall > 0
@@ -616,7 +616,7 @@ defmodule Prismatic.AutoCrawler.ML.ComprehensiveMLTest do
       # Validate extracted IČO
       icos = Enum.filter(entities, &(&1.type == :ico))
 
-      if length(icos) > 0 do
+      if icos != [] do
         {:ok, valid} = NLP.validate_ico(hd(icos).value)
         assert valid == true
       end

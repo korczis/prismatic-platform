@@ -223,8 +223,8 @@ defmodule PrismaticOsintCore.Investigation.OrchestratorTest do
       assert result.target == "test@example.com"
       assert result.sources_queried == 1
       assert length(result.successful_sources) == 1
-      assert length(result.failed_sources) == 0
-      assert length(result.findings) >= 1
+      assert result.failed_sources == []
+      assert result.findings != []
       assert result.total_duration_ms >= 0
     end
 
@@ -260,7 +260,7 @@ defmodule PrismaticOsintCore.Investigation.OrchestratorTest do
       {:ok, result} = Orchestrator.execute(investigation)
 
       assert result.status == :failed
-      assert length(result.findings) == 0
+      assert result.findings == []
     end
 
     test "includes timing information in result" do

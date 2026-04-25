@@ -244,7 +244,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
 
       # Check interconnections table
       interconnections = :ets.lookup(:academy_interconnections, "test-topic-valid")
-      assert length(interconnections) > 0
+      assert interconnections != []
 
       # Should have entries for labs, glossary, related topics
       connection_types = Enum.map(interconnections, fn {_, _, type, _} -> type end)
@@ -259,7 +259,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
 
       # Check search index
       index_entries = :ets.lookup(:academy_search_index, "test-topic-valid")
-      assert length(index_entries) > 0
+      assert index_entries != []
 
       # Should have searchable terms
       search_terms = Enum.map(index_entries, fn {_, _, term} -> term end)
@@ -358,7 +358,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
 
       # No matches
       results4 = TopicRegistry.search_topics("nonexistent")
-      assert length(results4) == 0
+      assert results4 == []
     end
 
     test "filter_topics with category and difficulty" do
@@ -395,7 +395,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
           difficulty: :expert
         )
 
-      assert length(nonexistent.items) == 0
+      assert nonexistent.items == []
     end
 
     test "filter_topics with pagination" do
@@ -485,7 +485,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       TopicRegistry.register_topic(:RelatedTopic, config2)
 
       related = TopicRegistry.get_related_topics("topic-1", limit: 5)
-      assert length(related) >= 1
+      assert related != []
 
       related_slugs = Enum.map(related, & &1.config.slug)
       assert "topic-2" in related_slugs
@@ -694,7 +694,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
       # Page out of bounds
       result = TopicRegistry.filter_topics([], page: 999, per_page: 10)
       assert result.pagination.page == 999
-      assert length(result.items) == 0
+      assert result.items == []
 
       # Zero per_page
       result = TopicRegistry.filter_topics([], page: 1, per_page: 0)
@@ -707,7 +707,7 @@ defmodule PrismaticAcademy.TopicMetaprogrammingTest do
 
       related = TopicRegistry.get_related_topics("nonexistent-topic")
       assert is_list(related)
-      assert length(related) == 0
+      assert related == []
     end
   end
 

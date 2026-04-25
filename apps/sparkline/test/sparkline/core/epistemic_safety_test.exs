@@ -239,8 +239,8 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
 
       assert length(audit.assumptions) == 2
       assert length(audit.conflicts) == 1
-      assert length(audit.confidence_trajectory) > 0
-      assert length(audit.decision_points) > 0
+      assert audit.confidence_trajectory != []
+      assert audit.decision_points != []
       assert audit.epistemic_summary.total_assumptions == 2
       assert audit.epistemic_summary.total_conflicts == 1
     end

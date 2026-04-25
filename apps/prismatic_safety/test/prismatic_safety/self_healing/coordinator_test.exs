@@ -221,7 +221,7 @@ defmodule Prismatic.Safety.SelfHealing.CoordinatorTest do
 
       # Check pending issues
       {:ok, pending} = Coordinator.get_pending_issues()
-      assert length(pending) >= 1
+      assert pending != []
     end
   end
 

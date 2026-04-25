@@ -395,7 +395,7 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
       tenants = MultiTenant.list_tenants([])
 
       assert is_list(tenants)
-      assert length(tenants) >= 1
+      assert tenants != []
     end
   end
 

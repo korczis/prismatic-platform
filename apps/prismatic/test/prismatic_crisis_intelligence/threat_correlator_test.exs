@@ -159,7 +159,7 @@ defmodule PrismaticCrisisIntelligence.ThreatCorrelatorTest do
       assert correlation.threat_score <= 1.0
       assert %DateTime{} = correlation.created_at
       assert is_list(correlation.signals)
-      assert length(correlation.signals) >= 1
+      assert correlation.signals != []
     end
 
     test "does not create correlation for signals of different types" do

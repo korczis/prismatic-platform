@@ -82,7 +82,7 @@ defmodule PrismaticMycelialNx.Pipeline.ProcessorTest do
       Process.sleep(100)
 
       collected = get_collected_events(consumer)
-      assert length(collected) == 0
+      assert collected == []
 
       stats = Processor.stats(processor)
       assert stats.skipped == 5

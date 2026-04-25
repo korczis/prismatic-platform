@@ -100,7 +100,7 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatternsTest do
 
       assert {:ok, result} = AnalysisPatterns.competing_hypotheses(hypotheses, evidence)
       assert is_list(result.analysis_notes)
-      assert length(result.analysis_notes) > 0
+      assert result.analysis_notes != []
     end
   end
 
@@ -126,7 +126,7 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatternsTest do
 
     test "handles empty findings" do
       assert {:ok, gaps} = AnalysisPatterns.identify_gaps([])
-      assert length(gaps) > 0
+      assert gaps != []
       # All domains should be gaps
     end
 
@@ -135,7 +135,7 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatternsTest do
 
       Enum.each(gaps, fn gap ->
         assert is_list(gap.collection_suggestions)
-        assert length(gap.collection_suggestions) > 0
+        assert gap.collection_suggestions != []
       end)
     end
 
@@ -176,7 +176,7 @@ defmodule PrismaticOsintCore.Intelligence.AnalysisPatternsTest do
 
       assert {:ok, result} = AnalysisPatterns.key_assumptions_check(assessment)
       assert is_list(result.assumptions)
-      assert length(result.assumptions) > 0
+      assert result.assumptions != []
       assert is_float(result.overall_robustness)
     end
 

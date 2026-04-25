@@ -617,7 +617,7 @@ defmodule PrismaticDd.TargetResolverTest do
     test "returns a non-empty list" do
       types = TargetResolver.available_types()
       assert is_list(types)
-      assert length(types) > 0
+      assert types != []
     end
 
     test "returns exactly 6 types" do
@@ -644,7 +644,7 @@ defmodule PrismaticDd.TargetResolverTest do
 
     test "labels are non-empty strings" do
       for {_type, label} <- TargetResolver.available_types() do
-        assert String.length(label) > 0
+        assert String.label != []
       end
     end
 

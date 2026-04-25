@@ -289,7 +289,7 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
       assert result.cost_assessment.risk_type == :false_positive_risk
       assert result.cost_assessment.expected_cost < 1000  # Low FP risk
       assert result.confidence_assessment.meets_minimum == true
-      assert length(result.regulatory_notes) == 0  # No violations
+      assert result.regulatory_notes == []  # No violations
     end
 
     test "evaluates low-confidence negative decision", %{engine: engine} do
@@ -305,7 +305,7 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
       assert result.cost_assessment.risk_type == :false_negative_risk
       assert result.cost_assessment.expected_cost > 50_000  # High FN risk (0.6 * 175000)
       assert result.confidence_assessment.meets_minimum == false
-      assert length(result.regulatory_notes) > 0  # Has violations
+      assert result.regulatory_notes != []  # Has violations
     end
 
     test "evaluates borderline decision at threshold", %{engine: engine} do

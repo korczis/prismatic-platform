@@ -317,7 +317,7 @@ defmodule Mix.Tasks.UniversalAi do
           IO.puts("  Validation: #{result.validation_status}")
           IO.puts("  Enhancement Applied: #{result.enhancement_applied}")
 
-          if length(result.consciousness_insights) > 0 do
+          if result.consciousness_insights != [] do
             IO.puts("\n🧠 Consciousness Insights:")
             Enum.each(result.consciousness_insights, fn insight ->
               IO.puts("  • #{insight}")

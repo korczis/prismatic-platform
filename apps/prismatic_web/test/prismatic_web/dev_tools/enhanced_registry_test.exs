@@ -332,11 +332,11 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "retrieves widgets by type" do
       metrics_widgets = EnhancedRegistry.get_widgets_by_type(:metrics)
-      assert length(metrics_widgets) >= 1
+      assert metrics_widgets != []
       assert Enum.all?(metrics_widgets, &(&1.type == :metrics))
 
       chart_widgets = EnhancedRegistry.get_widgets_by_type(:chart)
-      assert length(chart_widgets) >= 1
+      assert chart_widgets != []
       assert Enum.all?(chart_widgets, &(&1.type == :chart))
 
       nonexistent_widgets = EnhancedRegistry.get_widgets_by_type(:nonexistent)
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "searches tools by description" do
       results = EnhancedRegistry.search_tools("performance")
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &String.contains?(&1.description, "performance"))
 
       results = EnhancedRegistry.search_tools("traffic")
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.DevTools.EnhancedRegistryTest do
 
     test "searches tools by category" do
       results = EnhancedRegistry.search_tools("database")
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &(&1.category == :database))
     end
 

@@ -193,7 +193,7 @@ defmodule SparklineWeb.DevSparklineConsoleSinglePersistenceTest do
         # Check if an analysis was created
         analyses = Repo.all(Analysis)
 
-        if length(analyses) > 0 do
+        if analyses != [] do
           analysis = hd(analyses)
 
           # Verify no background retries are happening

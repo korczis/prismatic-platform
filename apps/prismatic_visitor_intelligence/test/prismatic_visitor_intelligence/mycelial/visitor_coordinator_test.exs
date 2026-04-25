@@ -198,7 +198,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
 
       for {_field, info} <- fused.fused_data do
         assert is_list(info.sources)
-        assert length(info.sources) >= 1
+        assert info.sources != []
         assert is_integer(info.source_count)
         assert is_boolean(info.conflict)
         assert is_float(info.agreement_ratio)
@@ -218,7 +218,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
       {:ok, sources} = GenServer.call(name, {:optimal_sources, :ip_intelligence, []})
 
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
 
       # All returned sources should be IP intelligence sources
       ip_sources = [:maxmind, :ipinfo, :ipdata, :ip2location, :abuseipdb]
@@ -259,7 +259,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
       {:ok, sources} = GenServer.call(name, {:optimal_sources, :ip_intelligence, []})
 
       # MaxMind should be first (highest reliability, lowest latency)
-      if length(sources) > 0 do
+      if sources != [] do
         assert hd(sources) == :maxmind
       end
     end

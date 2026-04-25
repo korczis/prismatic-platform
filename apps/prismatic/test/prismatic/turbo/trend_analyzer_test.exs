@@ -65,7 +65,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
       sources = get_trend_sources()
 
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
 
       Enum.each(sources, fn source ->
         assert Map.has_key?(source, :id)
@@ -79,7 +79,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
       elixir_sources = Enum.filter(sources, &(&1.category == "elixir"))
 
       source_ids = Enum.map(elixir_sources, & &1.id)
-      assert "elixir_forum" in source_ids or length(elixir_sources) > 0
+      assert "elixir_forum" in source_ids or elixir_sources != []
     end
 
     test "phoenix sources are categorized" do
@@ -236,7 +236,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
       patterns = extract_patterns_from_trends(trends)
 
       assert is_list(patterns)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "filters by relevance threshold", context do
@@ -345,7 +345,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
 
       recommendations = generate_recommendations(trends)
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         rec = hd(recommendations)
         assert Map.has_key?(rec, :pattern) or Map.has_key?(rec, :trend_id)
       end
@@ -370,7 +370,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
 
       recommendations = generate_recommendations(trends)
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         # High relevance should be first
         first_rec = hd(recommendations)
         assert first_rec.trend_id == "high" or first_rec.relevance >= 0.5

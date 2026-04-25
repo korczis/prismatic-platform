@@ -100,7 +100,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
       end
 
       # All scenarios are covered in our error tests
-      assert length(error_scenarios) > 0
+      assert error_scenarios != []
     end
 
     test "all edge cases have test coverage" do
@@ -123,7 +123,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{edge_case}")
       end
 
-      assert length(edge_cases) > 0
+      assert edge_cases != []
     end
 
     test "all resource types have comprehensive test coverage" do
@@ -157,7 +157,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{format}")
       end
 
-      assert length(file_formats) > 0
+      assert file_formats != []
     end
 
     test "all Mix task commands have test coverage" do
@@ -191,7 +191,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{command}")
       end
 
-      assert length(mix_commands) > 0
+      assert mix_commands != []
     end
 
     test "all telemetry events have test coverage" do
@@ -210,7 +210,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{event}")
       end
 
-      assert length(telemetry_events) > 0
+      assert telemetry_events != []
     end
 
     test "all performance scenarios have test coverage" do
@@ -232,7 +232,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{scenario}")
       end
 
-      assert length(performance_scenarios) > 0
+      assert performance_scenarios != []
     end
 
     test "all integration scenarios have test coverage" do
@@ -255,7 +255,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{scenario}")
       end
 
-      assert length(integration_scenarios) > 0
+      assert integration_scenarios != []
     end
 
     test "all property-based test scenarios are covered" do
@@ -283,7 +283,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{scenario}")
       end
 
-      assert length(property_scenarios) > 0
+      assert property_scenarios != []
     end
 
     test "all documentation examples are tested" do
@@ -305,7 +305,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
         IO.puts("  ✅ #{example}")
       end
 
-      assert length(doc_examples) > 0
+      assert doc_examples != []
     end
   end
 

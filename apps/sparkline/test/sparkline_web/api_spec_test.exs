@@ -189,7 +189,7 @@ defmodule SparklineWeb.ApiSpecTest do
           if operation do
             assert Map.has_key?(operation, :tags), "Missing tags for operation"
             assert is_list(operation.tags), "Tags should be a list"
-            assert length(operation.tags) > 0, "Operation should have at least one tag"
+            assert operation.tags != [], "Operation should have at least one tag"
           end
         end)
       end)

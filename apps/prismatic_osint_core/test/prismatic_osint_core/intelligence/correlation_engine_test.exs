@@ -24,7 +24,7 @@ defmodule PrismaticOsintCore.Intelligence.CorrelationEngineTest do
       ]
 
       assert {:ok, result} = CorrelationEngine.correlate(findings)
-      assert length(result.entities) >= 1
+      assert result.entities != []
       assert result.statistics.total_findings == 2
       assert result.statistics.unique_entities >= 1
     end
@@ -111,7 +111,7 @@ defmodule PrismaticOsintCore.Intelligence.CorrelationEngineTest do
 
       assert {:ok, entities} = CorrelationEngine.resolve_entities(findings)
       assert is_list(entities)
-      assert length(entities) >= 1
+      assert entities != []
     end
   end
 
@@ -197,7 +197,7 @@ defmodule PrismaticOsintCore.Intelligence.CorrelationEngineTest do
 
       assert {:ok, timeline} = CorrelationEngine.build_timeline(findings)
       assert is_list(timeline.periods)
-      assert length(timeline.periods) >= 1
+      assert timeline.periods != []
     end
 
     test "handles empty findings" do

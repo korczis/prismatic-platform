@@ -221,7 +221,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerVisionTest do
           signal["source"] == "vision_analysis"
         end)
 
-      assert length(visual_signals) > 0
+      assert visual_signals != []
     end
 
     test "supports different vision providers via parameter", %{conn: conn} do

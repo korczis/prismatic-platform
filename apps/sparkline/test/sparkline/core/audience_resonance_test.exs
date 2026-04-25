@@ -227,7 +227,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
       result = AudienceResonance.analyze(@how_to_content, "linkedin")
 
       assert is_list(result.resonance_factors)
-      assert length(result.resonance_factors) > 0
+      assert result.resonance_factors != []
       assert length(result.resonance_factors) <= 5
 
       # Should mention actionability for builders
@@ -321,7 +321,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
 
       result = AudienceResonance.analyze(innovation_content, "linkedin")
 
-      assert length(result.cultural_signals) > 0
+      assert result.cultural_signals != []
       signals_text = Enum.join(result.cultural_signals, " ")
       assert String.contains?(String.downcase(signals_text), "innovat")
     end
@@ -330,7 +330,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
       community_content = "Together we can build a better community. Join us in this journey."
       result = AudienceResonance.analyze(community_content, "linkedin")
 
-      assert length(result.cultural_signals) > 0
+      assert result.cultural_signals != []
       signals_text = Enum.join(result.cultural_signals, " ")
       assert String.contains?(String.downcase(signals_text), "community")
     end
@@ -353,7 +353,7 @@ defmodule Sparkline.Core.AudienceResonanceTest do
       result = AudienceResonance.analyze(@technical_content, "linkedin")
 
       assert is_list(result.recommendations)
-      assert length(result.recommendations) > 0
+      assert result.recommendations != []
       assert length(result.recommendations) <= 5
     end
 

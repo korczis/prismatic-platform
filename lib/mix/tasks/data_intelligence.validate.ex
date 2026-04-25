@@ -199,7 +199,7 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
   defp show_hardcoded_values_assessment(validation_results) do
     hardcoded_claims = Enum.filter(validation_results, & &1.validation_status == :hardcoded)
 
-    if length(hardcoded_claims) > 0 do
+    if hardcoded_claims != [] do
       Mix.shell().info("📊 HARDCODED VALUES ASSESSMENT")
       Mix.shell().info("   Claims with Hardcoded Implementation: #{length(hardcoded_claims)}")
 

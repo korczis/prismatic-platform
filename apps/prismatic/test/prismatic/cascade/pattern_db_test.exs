@@ -7,7 +7,7 @@ defmodule Prismatic.CASCADE.PatternDBTest do
     test "returns patterns for valid domain" do
       patterns = PatternDB.get_patterns(:dialyzer)
       assert is_list(patterns)
-      assert length(patterns) > 0
+      assert patterns != []
       assert Enum.all?(patterns, &(&1.domain == :dialyzer))
     end
 
@@ -165,7 +165,7 @@ defmodule Prismatic.CASCADE.PatternDBTest do
       assert pattern.regex != nil
       assert pattern.fix_template != nil
       assert pattern.confidence == 0.95
-      assert length(pattern.examples) > 0
+      assert pattern.examples != []
     end
 
     test "memory safety patterns are critical severity" do

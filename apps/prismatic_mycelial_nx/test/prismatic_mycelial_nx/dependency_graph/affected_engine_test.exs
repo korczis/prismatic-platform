@@ -250,7 +250,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEngineTest do
       assert :a in path
 
       # Path should include at least A and one of its dependents
-      assert length(path) >= 1
+      assert path != []
     end
 
     test "leaf node ma kratkou cestu", %{dag: dag} do
@@ -266,7 +266,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEngineTest do
       {:ok, partitions} = AffectedEngine.partition_for_parallel(dag, [:a])
 
       assert is_list(partitions)
-      assert length(partitions) >= 1
+      assert partitions != []
 
       # Each partition should be a list
       Enum.each(partitions, fn partition ->

@@ -656,7 +656,7 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   end
 
   defp validate_response_actions(plan) do
-    if length(plan.response_actions) > 0 do
+    if plan.response_actions != [] do
       :ok
     else
       {:error, :no_response_actions}

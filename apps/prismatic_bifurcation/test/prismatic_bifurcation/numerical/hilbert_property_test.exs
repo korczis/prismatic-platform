@@ -179,7 +179,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
             expected_mid = Enum.slice(neg_cosine, start_idx..end_idx)
 
             # Calculate normalized correlation
-            if length(hilbert_mid) > 0 and length(expected_mid) > 0 do
+            if hilbert_mid != [] and expected_mid != [] do
               correlation = compute_correlation(hilbert_mid, expected_mid)
               # Correlation should be reasonably high (allowing for FFT artifacts)
               assert correlation > 0.7,
@@ -317,7 +317,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
         mid_end = n - div(n, 4) - 1
         mid_amplitudes = Enum.slice(amplitude, mid_start..mid_end)
 
-        if length(mid_amplitudes) > 0 do
+        if mid_amplitudes != [] do
           for amp <- mid_amplitudes do
             assert_in_delta amp, expected_amplitude, expected_amplitude * 0.15,
                    "Amplitude should be close to expected: #{expected_amplitude}"
@@ -726,7 +726,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
           h_combined_mid = Enum.slice(h_combined, mid_start..mid_end)
           h_sum_mid = Enum.slice(h_sum, mid_start..mid_end)
 
-          if length(h_combined_mid) > 0 do
+          if h_combined_mid != [] do
             correlation = compute_correlation(h_combined_mid, h_sum_mid)
             assert correlation > 0.85,
                    "Hilbert transform should be approximately linear"

@@ -652,7 +652,7 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
               "czech_ares",
               :erlang.term_to_binary(results),
               parsed_data: results,
-              supports: length(results) > 0,
+              supports: results != [],
               trust: 0.9
             )
 
@@ -1012,7 +1012,7 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
           end
         end)
 
-      assert length(received) >= 1
+      assert received != []
     end
   end
 
@@ -1081,7 +1081,7 @@ defmodule PrismaticOsintSources.Integration.OsintRealIntegrationTest do
                 Atom.to_string(name),
                 inspect(data),
                 parsed_data: data,
-                supports: length(data) > 0,
+                supports: data != [],
                 trust: 0.85
               )
 

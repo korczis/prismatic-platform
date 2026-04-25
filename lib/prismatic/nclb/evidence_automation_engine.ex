@@ -227,7 +227,7 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
       stale_sources: Enum.count(freshness_data, fn {_, data} ->
         data.staleness_seconds >= 60
       end),
-      average_staleness: if length(freshness_data) > 0 do
+      average_staleness: if freshness_data != [] do
         freshness_data
         |> Enum.map(fn {_, data} -> data.staleness_seconds end)
         |> Enum.sum()
@@ -661,7 +661,7 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
       Map.get(result, :success_rate, Map.get(result, :overall_performance, 0.0))
     end)
 
-    if length(success_rates) > 0 do
+    if success_rates != [] do
       Enum.sum(success_rates) / length(success_rates)
     else
       0.0

@@ -312,7 +312,7 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
       {:ok, history} = HistoryManager.get_recent_history(:rapid_fire, limit: 1000)
       # Some may be lost due to timestamp collision
-      assert length(history) >= 1
+      assert history != []
     end
 
     test "handles very old timestamps in analysis" do

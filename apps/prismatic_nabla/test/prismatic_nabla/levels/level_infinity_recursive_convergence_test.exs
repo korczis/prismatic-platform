@@ -30,7 +30,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
     test "returns a non-empty description string" do
       description = RecursiveConvergence.description()
       assert is_binary(description)
-      assert String.length(description) > 0
+      assert String.description != []
 
       assert String.contains?(description, "attractor") or
                String.contains?(description, "integration")
@@ -484,7 +484,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
       assert Map.has_key?(result.synthesis, :statement)
       assert is_binary(result.synthesis.statement)
-      assert String.length(result.synthesis.statement) > 0
+      assert String.result.synthesis.statement != []
     end
 
     test "synthesis includes insights" do
@@ -499,7 +499,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
       assert Map.has_key?(result.synthesis, :recommendations)
       assert is_list(result.synthesis.recommendations)
-      assert length(result.synthesis.recommendations) >= 1
+      assert result.synthesis.recommendations != []
     end
 
     test "synthesis has integrated_at timestamp" do
@@ -585,7 +585,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
       {:ok, result} = RecursiveConvergence.process(%{}, %{})
 
       # Should always have at least one recommendation
-      assert length(result.synthesis.recommendations) >= 1
+      assert result.synthesis.recommendations != []
     end
 
     test "recommendations have required fields" do

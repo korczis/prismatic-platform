@@ -202,7 +202,7 @@ defmodule Mix.Tasks.Nmnd.Enforce do
 
     fixable_violations = extract_fixable_violations(scan_results)
 
-    if length(fixable_violations) > 0 do
+    if fixable_violations != [] do
       Logger.info("Found #{length(fixable_violations)} auto-fixable violations")
 
       fixable_violations

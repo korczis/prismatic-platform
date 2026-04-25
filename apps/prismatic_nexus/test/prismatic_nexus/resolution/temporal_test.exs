@@ -43,7 +43,7 @@ defmodule PrismaticNexus.Resolution.TemporalTest do
       {:ok, _snap1} = Temporal.record_snapshot("entity_2", state_v1, "initial")
       {:ok, snap2} = Temporal.record_snapshot("entity_2", state_v2, "update")
 
-      assert length(snap2.changes) > 0
+      assert snap2.changes != []
       changed_fields = Enum.map(snap2.changes, & &1.field)
       assert :status in changed_fields or :confidence in changed_fields
     end

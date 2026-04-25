@@ -153,7 +153,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
 
       categories = package.data.data_categories
       assert is_list(categories)
-      assert length(categories) > 0
+      assert categories != []
 
       # Each category should have required fields
       Enum.each(categories, fn cat ->

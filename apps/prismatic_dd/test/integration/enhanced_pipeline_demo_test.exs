@@ -247,8 +247,8 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     assert File.dir?(Path.join([CaseStore.cases_dir(), case_metadata.id, "findings"]))
     assert File.dir?(Path.join([CaseStore.cases_dir(), case_metadata.id, "reports"]))
     assert File.dir?(Path.join([CaseStore.cases_dir(), case_metadata.id, "network"]))
-    assert length(findings_files) > 0
-    assert length(report_files) > 0
+    assert findings_files != []
+    assert report_files != []
     assert overall_risk in [:clean, :low, :medium, :high, :critical]
   end
 

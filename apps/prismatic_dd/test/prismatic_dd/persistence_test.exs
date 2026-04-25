@@ -111,7 +111,7 @@ defmodule PrismaticDd.PersistenceTest do
 
         investigations = Persistence.list_investigations()
         assert is_list(investigations)
-        assert length(investigations) > 0
+        assert investigations != []
       end
     end
 

@@ -89,7 +89,7 @@ defmodule PrismaticApi.Enterprise.MultiTenantTest do
       MultiTenant.create_tenant(%{name: "List #{:rand.uniform(10000)}"})
       tenants = MultiTenant.list_tenants()
       assert is_list(tenants)
-      assert length(tenants) >= 1
+      assert tenants != []
     end
   end
 

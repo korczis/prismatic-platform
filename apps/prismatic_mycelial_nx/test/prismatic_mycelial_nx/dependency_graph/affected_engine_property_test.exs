@@ -196,11 +196,11 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
       check all dag <- small_dag() do
         nodes = DAG.node_ids(dag)
 
-        if length(nodes) > 0 do
+        if nodes != [] do
           start_node = Enum.random(nodes)
           {:ok, path} = AffectedEngine.critical_path(dag, start_node)
 
-          if length(path) > 0 do
+          if path != [] do
             assert hd(path) == start_node,
               "Critical path should start with the changed module"
           end
@@ -213,7 +213,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
         nodes = DAG.node_ids(dag)
         all_nodes_set = MapSet.new(nodes)
 
-        if length(nodes) > 0 do
+        if nodes != [] do
           start_node = Enum.random(nodes)
           {:ok, path} = AffectedEngine.critical_path(dag, start_node)
 

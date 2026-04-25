@@ -115,7 +115,7 @@ defmodule Sparkline.Vision.PerceptionAnthropicIntegrationTest do
 
       # Verify text extraction fields are present
       assert mock_perception_result.extracted_text != ""
-      assert length(mock_perception_result.text_regions) > 0
+      assert mock_perception_result.text_regions != []
       assert mock_perception_result.ocr_confidence > 0.7
     end
 

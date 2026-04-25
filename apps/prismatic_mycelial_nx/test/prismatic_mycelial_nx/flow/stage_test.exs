@@ -259,7 +259,7 @@ defmodule PrismaticMycelialNx.Flow.StageTest do
         |> Stage.batch_by_domain(batch_size: 3, domain_fn: & &1.type)
         |> Enum.to_list()
 
-      assert length(result) > 0
+      assert result != []
     end
   end
 

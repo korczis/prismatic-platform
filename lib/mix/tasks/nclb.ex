@@ -107,7 +107,7 @@ defmodule Mix.Tasks.Nclb do
         print_metric("Collection Count", status.collection_count, opts)
         print_metric("Currently Collecting", status.collecting, opts)
 
-        if length(status.errors) > 0 do
+        if status.errors != [] do
           print_metric("Recent Errors", length(status.errors), opts)
         end
 
@@ -173,7 +173,7 @@ defmodule Mix.Tasks.Nclb do
           recent_claims = ClaimRegistry.get_claims_by_status(:pending)
                          |> Enum.take(5)
 
-          if length(recent_claims) > 0 do
+          if recent_claims != [] do
             Mix.shell().info("\nRecently discovered claims:")
             Enum.each(recent_claims, fn claim ->
               Mix.shell().info("  • #{claim.id}: #{claim.description}")
@@ -501,14 +501,14 @@ defmodule Mix.Tasks.Nclb do
     Mix.shell().info("  Validation Result: #{report.validation_result}")
     Mix.shell().info("  Confidence Score: #{report.confidence_score}")
 
-    if length(report.discrepancies) > 0 do
+    if report.discrepancies != [] do
       Mix.shell().info("  Discrepancies:")
       Enum.each(report.discrepancies, fn disc ->
         Mix.shell().info("    • #{disc}")
       end)
     end
 
-    if length(report.recommendations) > 0 do
+    if report.recommendations != [] do
       Mix.shell().info("  Recommendations:")
       Enum.each(report.recommendations, fn rec ->
         Mix.shell().info("    • #{rec}")
@@ -560,7 +560,7 @@ defmodule Mix.Tasks.Nclb do
 
       Mix.shell().info("Active validation jobs: #{length(active_jobs)}")
 
-      if length(active_jobs) == 0 do
+      if active_jobs == [] do
         {:halt, nil}
       else
         {:cont, nil}
@@ -609,7 +609,7 @@ defmodule Mix.Tasks.Nclb do
 
     Enum.each(categories, fn category ->
       claims = ClaimRegistry.get_claims_by_category(category)
-      if length(claims) > 0 do
+      if claims != [] do
         Mix.shell().info("  #{category}: #{length(claims)} claims")
 
         if opts[:verbose] do
@@ -672,7 +672,7 @@ defmodule Mix.Tasks.Nclb do
 
     all_claims = valid_claims ++ invalid_claims ++ pending_claims
 
-    if length(all_claims) > 0 do
+    if all_claims != [] do
       # Simple table output
       Mix.shell().info(String.pad_trailing("Claim ID", 25) <>
                       String.pad_trailing("Category", 15) <>

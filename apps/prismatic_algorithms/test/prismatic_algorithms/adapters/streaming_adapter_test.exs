@@ -156,7 +156,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
 
       results = Enum.to_list(stream)
 
-      assert length(results) > 0
+      assert results != []
       assert Enum.all?(results, fn r -> Map.has_key?(r, :window_index) end)
       assert Enum.all?(results, fn r -> Map.has_key?(r, :result) end)
     end

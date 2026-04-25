@@ -15,9 +15,9 @@ defmodule PrismaticLogicProlog.TracerTest do
       goal = {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}
       {solutions, trace} = Tracer.trace_query(kb, [goal])
 
-      assert length(solutions) >= 1
+      assert solutions != []
       assert is_list(trace)
-      assert length(trace) > 0
+      assert trace != []
 
       # Should contain at least a call event
       types = Enum.map(trace, & &1.type)
@@ -40,8 +40,8 @@ defmodule PrismaticLogicProlog.TracerTest do
       goal = {:compound, :grandparent, [{:atom, :tom}, {:var, "X"}]}
       {solutions, trace} = Tracer.trace_query(kb, [goal])
 
-      assert length(solutions) >= 1
-      assert length(trace) > 0
+      assert solutions != []
+      assert trace != []
 
       types = Enum.map(trace, & &1.type)
       assert :call in types
@@ -53,7 +53,7 @@ defmodule PrismaticLogicProlog.TracerTest do
       {solutions, trace} = Tracer.trace_query(kb, [goal])
 
       assert solutions == []
-      assert length(trace) > 0
+      assert trace != []
 
       types = Enum.map(trace, & &1.type)
       assert :call in types
@@ -71,7 +71,7 @@ defmodule PrismaticLogicProlog.TracerTest do
       goal = {:compound, :first, [{:var, "X"}]}
       {solutions, trace} = Tracer.trace_query(kb, [goal])
 
-      assert length(solutions) >= 1
+      assert solutions != []
 
       types = Enum.map(trace, & &1.type)
       assert :cut in types
@@ -236,7 +236,7 @@ defmodule PrismaticLogicProlog.TracerTest do
       assert result.total_inferences > 0
       assert result.result == :success
       assert is_list(result.solutions)
-      assert length(result.solutions) >= 1
+      assert result.solutions != []
       assert is_integer(result.duration_us)
       assert result.duration_us >= 0
       assert result.verbosity == :normal

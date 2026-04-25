@@ -168,7 +168,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGeneratorTest do
       immediate_recs =
         Enum.filter(briefing.recommendations, fn rec -> rec.priority == :immediate end)
 
-      assert length(immediate_recs) > 0
+      assert immediate_recs != []
     end
   end
 
@@ -285,7 +285,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGeneratorTest do
                BriefingGenerator.generate_executive_briefing(@valid_briefing_data, :restricted)
 
       assert is_list(briefing.risk_assessment.mitigation_strategies)
-      assert length(briefing.risk_assessment.mitigation_strategies) > 0
+      assert briefing.risk_assessment.mitigation_strategies != []
     end
   end
 
@@ -295,7 +295,7 @@ defmodule PrismaticCrisisIntelligence.BriefingGeneratorTest do
                BriefingGenerator.generate_executive_briefing(@valid_briefing_data, :restricted)
 
       assert is_list(briefing.next_steps)
-      assert length(briefing.next_steps) > 0
+      assert briefing.next_steps != []
       assert length(briefing.next_steps) <= 5
     end
   end

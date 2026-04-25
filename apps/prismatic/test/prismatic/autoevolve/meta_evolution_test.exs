@@ -469,7 +469,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolutionTest do
       alerts = Metrics.get_alert_status(pid)
       triggered_alerts = Enum.filter(alerts, & &1.triggered)
 
-      assert length(triggered_alerts) >= 1
+      assert triggered_alerts != []
       triggered_alert = List.first(triggered_alerts)
       assert triggered_alert.metric == :cpu_usage
       assert triggered_alert.current_value == 85.0
@@ -618,7 +618,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolutionTest do
       # Just verify it's a valid component with modified traits
       assert is_map(mutated)
       assert Map.has_key?(mutated, :genome)
-      assert length(mutated.genome.mutations) > 0
+      assert mutated.genome.mutations != []
 
       # But should maintain type and basic structure
       assert mutated.type == original.type

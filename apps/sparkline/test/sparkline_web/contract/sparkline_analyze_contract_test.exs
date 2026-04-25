@@ -471,7 +471,7 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
         response = json_response(conn, 200)
         rules = response["platform_intelligence"]["rules_applied"]
 
-        assert length(rules) > 0,
+        assert rules != [],
                "Platform #{platform} must have specific rules applied"
 
         # Validate platform-specific rules

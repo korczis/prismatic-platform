@@ -105,7 +105,7 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
   describe "sources_by_group/1" do
     test "returns sources for :forbes group" do
       {:ok, sources} = SourceRegistry.sources_by_group(:forbes)
-      assert length(sources) >= 1
+      assert sources != []
 
       Enum.each(sources, fn {_mod, config} ->
         assert config.group == :forbes
@@ -114,7 +114,7 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
 
     test "returns sources for :parliament group" do
       {:ok, sources} = SourceRegistry.sources_by_group(:parliament)
-      assert length(sources) >= 1
+      assert sources != []
 
       {_mod, config} = hd(sources)
       assert config.slug == "parliament"
@@ -205,12 +205,12 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
   describe "search_sources/1" do
     test "finds sources by name keyword" do
       {:ok, results} = SourceRegistry.search_sources("Forbes")
-      assert length(results) >= 1
+      assert results != []
 
       forbes_matches = Enum.filter(results, fn {_mod, config} ->
         String.contains?(config.name, "Forbes")
       end)
-      assert length(forbes_matches) >= 1
+      assert forbes_matches != []
     end
 
     test "search is case-insensitive" do
@@ -222,12 +222,12 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
 
     test "finds sources by tag" do
       {:ok, results} = SourceRegistry.search_sources("wealth")
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "finds sources by group name" do
       {:ok, results} = SourceRegistry.search_sources("parliament")
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "returns empty list for no matches" do
@@ -266,7 +266,7 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
       sources = SourceRegistry.sources_for(:person)
       assert is_list(sources)
 
-      if length(sources) > 0 do
+      if sources != [] do
         source = hd(sources)
         assert Map.has_key?(source, :module)
         assert Map.has_key?(source, :id)

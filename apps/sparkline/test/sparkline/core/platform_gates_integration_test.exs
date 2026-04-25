@@ -138,7 +138,7 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
       general_recs = strategy.general_recommendations
 
       assert is_list(general_recs)
-      assert length(general_recs) > 0
+      assert general_recs != []
       # Should mention quality improvements
       assert Enum.any?(general_recs, &String.contains?(&1, "quality"))
     end

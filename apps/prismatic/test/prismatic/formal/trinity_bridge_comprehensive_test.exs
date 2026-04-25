@@ -768,7 +768,7 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
       {:ok, result} = TrinityBridge.lean4_prove(bridge, theorems, context)
 
-      assert length(result.proofs_generated) > 0
+      assert result.proofs_generated != []
     end
 
     test "handles multiple theorems", %{bridge: bridge} do

@@ -115,7 +115,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPropertyTest do
           {:ok, child_specs} ->
             # Property: All child specs must be valid
             assert is_list(child_specs)
-            assert length(child_specs) > 0
+            assert child_specs != []
 
             for spec <- child_specs do
               assert is_map(spec)

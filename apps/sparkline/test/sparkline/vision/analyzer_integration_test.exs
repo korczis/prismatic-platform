@@ -79,11 +79,11 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
       assert result.confidence.final <= 0.35
 
       # Should have warnings
-      assert length(result.warnings) > 0
+      assert result.warnings != []
       assert Enum.any?(result.warnings, fn w -> w.type == :truth_laundering end)
 
       # Should have consumer recommendations
-      assert length(result.recommendations.for_consumers) > 0
+      assert result.recommendations.for_consumers != []
 
       assert Enum.any?(result.recommendations.for_consumers, fn rec ->
                String.contains?(rec, "verify") or String.contains?(rec, "Verify")
@@ -109,7 +109,7 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
       # Low-confidence regions should be marked
       # (In real implementation, this would depend on actual OCR confidence)
       if result.hallucination_guard.unreadable_count > 0 do
-        assert length(result.hallucination_guard.warnings) > 0
+        assert result.hallucination_guard.warnings != []
       end
 
       # Confidence should be adjusted based on readability
@@ -143,8 +143,8 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
 
         # Verify adjustments are tracked
         if result.confidence.final < test_case.base do
-          assert length(result.confidence.adjustments) > 0
-          assert String.length(result.confidence.provenance) > 0
+          assert result.confidence.adjustments != []
+          assert String.result.confidence.provenance != []
         end
       end
     end
@@ -193,7 +193,7 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
       assert result.algorithmic_analysis.amplification_potential >= 0.0
       assert result.algorithmic_analysis.amplification_potential <= 1.0
       assert is_list(result.algorithmic_analysis.educational_insights)
-      assert String.length(result.algorithmic_analysis.disclaimer) > 0
+      assert String.result.algorithmic_analysis.disclaimer != []
     end
 
     test "skipping safety checks when explicitly requested" do

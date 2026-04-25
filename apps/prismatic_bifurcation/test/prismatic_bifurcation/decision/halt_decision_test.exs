@@ -113,7 +113,7 @@ defmodule PrismaticBifurcation.Decision.HaltDecisionTest do
       result = HaltDecision.evaluate_halt_optimality(state, decision_state)
 
       assert is_list(result.resumption_conditions)
-      assert length(result.resumption_conditions) > 0
+      assert result.resumption_conditions != []
     end
 
     test "includes alternative actions" do
@@ -132,7 +132,7 @@ defmodule PrismaticBifurcation.Decision.HaltDecisionTest do
       result = HaltDecision.evaluate_halt_optimality(state, decision_state)
 
       assert is_binary(result.reasoning)
-      assert String.length(result.reasoning) > 0
+      assert String.result.reasoning != []
     end
   end
 

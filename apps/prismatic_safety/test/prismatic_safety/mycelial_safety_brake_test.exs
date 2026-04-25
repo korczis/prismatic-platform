@@ -186,7 +186,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
         MycelialSafetyBrake.activate_emergency_brake(operation_id, reason)
 
       history = MycelialSafetyBrake.get_brake_history(:last_24h)
-      assert length(history.brake_activations) >= 1
+      assert history.brake_activations != []
 
       brake_activation = Enum.find(history.brake_activations, &(&1.brake_id == brake_id))
       assert brake_activation != nil
@@ -409,7 +409,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
       history_24h = MycelialSafetyBrake.get_brake_history(:last_24h)
 
       # Recent operations should appear in both timeframes
-      assert length(history_1h.brake_activations) >= 1
+      assert history_1h.brake_activations != []
       assert length(history_24h.brake_activations) >= length(history_1h.brake_activations)
     end
 

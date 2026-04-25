@@ -79,7 +79,7 @@ defmodule PrismaticClaude.ResourceRegistryDoctestTest do
         # Test basic list
         agents = ResourceRegistry.list(:agent)
         assert is_list(agents)
-        assert length(agents) > 0
+        assert agents != []
 
         # Test list with limit
         limited_agents = ResourceRegistry.list(:agent, limit: 10)
@@ -350,7 +350,7 @@ defmodule PrismaticClaude.ResourceRegistryDoctestTest do
 
         # Search resources (documented)
         results = ResourceRegistry.search("orchestration")
-        assert length(results) > 0
+        assert results != []
 
         # Get stats (documented)
         stats = ResourceRegistry.stats()

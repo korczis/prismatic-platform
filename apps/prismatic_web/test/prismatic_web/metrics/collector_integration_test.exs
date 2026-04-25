@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       metric_name = :"latency_#{operation}"
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 10)
 
-      assert length(history) >= 1
+      assert history != []
       assert hd(history).value == duration
     end
 
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       metric_name = :"throughput_#{operation}"
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 10)
 
-      assert length(history) >= 1
+      assert history != []
       assert hd(history).value == count
     end
 
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       metric_name = :"error_#{operation}_#{error_type}"
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 10)
 
-      assert length(history) >= 1
+      assert history != []
       # Error count
       assert hd(history).value == 1
     end
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       metric_name = :"latency_#{operation}"
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 50)
 
-      assert length(history) >= 1
+      assert history != []
 
       # Phase 3: Analyze trends
       # Insert additional data for analysis

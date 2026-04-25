@@ -93,7 +93,7 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
       violations = NmndOptimizer.scan_files_optimized(files, :all, 4)
 
       assert is_list(violations)
-      assert length(violations) > 0
+      assert violations != []
 
       # Should find violations in test files
       file_names = Enum.map(violations, & &1.file) |> Enum.uniq()
@@ -147,7 +147,7 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
         )
 
       assert is_list(violations)
-      assert length(violations) > 0
+      assert violations != []
     end
 
     test "can disable caching", %{test_files: files} do
@@ -185,7 +185,7 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
         )
 
       assert is_list(violations)
-      assert length(violations) > 0
+      assert violations != []
     end
   end
 
@@ -196,7 +196,7 @@ defmodule Prismatic.Performance.NmndOptimizerTest do
       violations = NmndOptimizer.scan_file_optimized(file_path, :blocking)
 
       assert is_list(violations)
-      assert length(violations) > 0
+      assert violations != []
 
       # Should find TODO, FIXME, and not implemented violations
       patterns = Enum.map(violations, & &1.pattern)

@@ -478,14 +478,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       {:ok, active_evolutions} = ZeroDowntimeEvolution.list_active_evolutions()
       assert is_list(active_evolutions)
       # Initially should be empty
-      assert length(active_evolutions) == 0
+      assert active_evolutions == []
     end
 
     test "gets evolution history", %{evolution_system: evo_pid} do
       {:ok, history} = ZeroDowntimeEvolution.get_evolution_history()
       assert is_list(history)
       # Initially should be empty
-      assert length(history) == 0
+      assert history == []
 
       # Test with options
       {:ok, limited_history} = ZeroDowntimeEvolution.get_evolution_history(limit: 10)

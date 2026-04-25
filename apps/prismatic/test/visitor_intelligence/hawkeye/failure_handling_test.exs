@@ -102,7 +102,7 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
 
       # Verify message in dead letter queue
       {:ok, messages} = DeadLetterQueue.list_messages(limit: 1)
-      assert length(messages) > 0
+      assert messages != []
     end
   end
 
@@ -297,7 +297,7 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
       DeadLetterQueue.add(:validation, message, error, %{attempt: 1})
 
       {:ok, messages} = DeadLetterQueue.list_messages()
-      assert length(messages) > 0
+      assert messages != []
 
       [entry | _] = messages
       assert entry.stage == :validation
@@ -350,7 +350,7 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
 
       # Verify empty
       {:ok, messages} = DeadLetterQueue.list_messages()
-      assert length(messages) == 0
+      assert messages == []
     end
 
     test "provides metrics" do

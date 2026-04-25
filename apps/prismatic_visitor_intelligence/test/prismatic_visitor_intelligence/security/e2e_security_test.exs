@@ -435,7 +435,7 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
     end
   end
   defp json_depth(list, current) when is_list(list) do
-    if length(list) == 0 do
+    if list == [] do
       current
     else
       list

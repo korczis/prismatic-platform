@@ -70,7 +70,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       assert Map.has_key?(analysis, :confidence)
 
       # Should detect node2 as anomalous due to high resource usage
-      assert length(analysis.anomalies) > 0
+      assert analysis.anomalies != []
       anomaly_nodes = Enum.map(analysis.anomalies, & &1.node)
       assert :node2@localhost in anomaly_nodes
 
@@ -110,7 +110,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       Enum.each(analysis.clusters, fn cluster ->
         assert Map.has_key?(cluster, :nodes)
         assert Map.has_key?(cluster, :characteristics)
-        assert length(cluster.nodes) > 0
+        assert cluster.nodes != []
       end)
     end
 
@@ -145,7 +145,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
           trend.direction == :increasing
         end)
 
-      assert length(increasing_trends) > 0
+      assert increasing_trends != []
     end
   end
 
@@ -554,7 +554,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       assert updated_state != state
 
       # Should have some record of tuning process
-      assert length(updated_state.training_history) > 0
+      assert updated_state.training_history != []
     end
   end
 
@@ -637,7 +637,7 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       assert is_map(analysis)
 
       # Should detect these as anomalies
-      assert length(analysis.anomalies) > 0
+      assert analysis.anomalies != []
     end
   end
 

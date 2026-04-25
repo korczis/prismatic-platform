@@ -186,7 +186,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardianTest do
       status = EnhancedQualityGuardian.get_enhancement_status()
 
       # Emergency protocols should be active
-      assert length(status.emergency_protocols_active) > 0
+      assert status.emergency_protocols_active != []
       assert :cache_bust in status.emergency_protocols_active
       assert :trinity_gate_enforce in status.emergency_protocols_active
       assert :supreme_escalation in status.emergency_protocols_active

@@ -176,10 +176,10 @@ defmodule PrismaticDeduction.GraphTest do
       # Check neighbors
       c1_neighbors = Graph.neighbors(graph, "c1")
       assert length(c1_neighbors.outbound) == 1
-      assert length(c1_neighbors.inbound) == 0
+      assert c1_neighbors.inbound == []
 
       c2_neighbors = Graph.neighbors(graph, "c2")
-      assert length(c2_neighbors.outbound) == 0
+      assert c2_neighbors.outbound == []
       assert length(c2_neighbors.inbound) == 1
     end
   end

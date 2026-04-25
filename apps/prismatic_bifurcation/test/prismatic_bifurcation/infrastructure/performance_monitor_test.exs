@@ -108,7 +108,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorTest do
       :timer.sleep(50)
 
       alerts = PerformanceMonitor.get_alerts(server: monitor)
-      assert length(alerts) > 0
+      assert alerts != []
     end
   end
 
@@ -124,7 +124,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorTest do
 
       alerts = PerformanceMonitor.get_alerts(server: monitor)
 
-      assert length(alerts) > 0
+      assert alerts != []
       alert = hd(alerts)
       assert alert.metric == :latency
       assert alert.severity == :warning

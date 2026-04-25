@@ -742,7 +742,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
 
       Process.sleep(500)
       results = MCStage.Consumer.get_results(consumer)
-      assert length(results) > 0
+      assert results != []
     end
   end
 

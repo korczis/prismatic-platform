@@ -221,9 +221,9 @@ defmodule PrismaticDeduction.RulesExtendedTest do
           enable_r4: false
         )
 
-      assert length(findings.contradictions) == 0
-      assert length(findings.missing_requirements) == 0
-      assert length(findings.implied_missing) == 0
+      assert findings.contradictions == []
+      assert findings.missing_requirements == []
+      assert findings.implied_missing == []
     end
 
     test "high confidence threshold filters out low-confidence findings" do
@@ -240,11 +240,11 @@ defmodule PrismaticDeduction.RulesExtendedTest do
 
       # With default confidence (0.7), should find nothing
       findings_high = Rules.run(graph, min_confidence: 0.7)
-      assert length(findings_high.contradictions) == 0
+      assert findings_high.contradictions == []
 
       # With low confidence (0.3), should find contradiction
       findings_low = Rules.run(graph, min_confidence: 0.3)
-      assert length(findings_low.contradictions) > 0
+      assert findings_low.contradictions != []
     end
 
     test "high weight threshold filters out low-weight relations" do
@@ -257,11 +257,11 @@ defmodule PrismaticDeduction.RulesExtendedTest do
 
       # With high weight threshold, should find nothing
       findings_high = Rules.run(graph, min_weight: 0.5)
-      assert length(findings_high.contradictions) == 0
+      assert findings_high.contradictions == []
 
       # With low weight threshold, should find contradiction
       findings_low = Rules.run(graph, min_weight: 0.2)
-      assert length(findings_low.contradictions) > 0
+      assert findings_low.contradictions != []
     end
   end
 
@@ -295,7 +295,7 @@ defmodule PrismaticDeduction.RulesExtendedTest do
       findings = Rules.run(graph)
 
       # Different scopes should not be compatible, so no contradiction
-      assert length(findings.contradictions) == 0
+      assert findings.contradictions == []
     end
 
     test "claims with global scope trigger contradictions with any scope" do
@@ -327,7 +327,7 @@ defmodule PrismaticDeduction.RulesExtendedTest do
       findings = Rules.run(graph)
 
       # Global scope is compatible with any scope
-      assert length(findings.contradictions) > 0
+      assert findings.contradictions != []
     end
   end
 end

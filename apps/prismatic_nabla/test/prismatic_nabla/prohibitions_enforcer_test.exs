@@ -399,7 +399,7 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
 
       assert {:violations, list} = result
       assert is_list(list)
-      assert length(list) >= 1
+      assert list != []
 
       violation_ids = Enum.map(list, fn {id, _} -> id end)
       # Should contain multiple violations
@@ -447,7 +447,7 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
       result = ProhibitionsEnforcer.violated?(:speculation, output)
 
       assert {true, details} = result
-      assert length(details.unsupported_claims) > 0
+      assert details.unsupported_claims != []
     end
 
     test "false_certainty - returns false for justified confidence" do
@@ -704,7 +704,7 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
 
       {:blocked, refusal} = ProhibitionsEnforcer.enforce(output)
 
-      assert length(refusal.alternatives) > 0
+      assert refusal.alternatives != []
       assert Enum.all?(refusal.alternatives, &is_binary/1)
     end
 
@@ -761,7 +761,7 @@ defmodule PrismaticNabla.ProhibitionsEnforcerTest do
       entry = ProhibitionsEnforcer.audit_log(output)
 
       assert entry.result == :violation
-      assert length(entry.violations) >= 1
+      assert entry.violations != []
     end
 
     test "generates consistent fingerprint for same output" do

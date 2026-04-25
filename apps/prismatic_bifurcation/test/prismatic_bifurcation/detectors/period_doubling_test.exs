@@ -353,7 +353,7 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoublingTest do
 
       cascade_analysis = result.evidence.cascade_analysis
       assert is_list(cascade_analysis.period_sequence)
-      assert length(cascade_analysis.period_sequence) > 0
+      assert cascade_analysis.period_sequence != []
     end
 
     test "computes Feigenbaum ratio for cascade" do

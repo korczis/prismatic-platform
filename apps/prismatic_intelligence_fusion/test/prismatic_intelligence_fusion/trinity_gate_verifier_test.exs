@@ -102,7 +102,7 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
 
       assert {:error, result} = TrinityGateVerifier.verify(session_id, fusion_state, :strict)
       assert result.status == :failed
-      assert length(result.violations) > 0
+      assert result.violations != []
     end
 
     test "verify/3 passes incomplete session at permissive level" do

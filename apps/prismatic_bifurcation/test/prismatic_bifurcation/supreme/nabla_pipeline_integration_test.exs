@@ -91,10 +91,10 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
       assert is_list(state.provenance)
 
       # Verify beliefs were formed
-      assert length(state.beliefs) > 0
+      assert state.beliefs != []
 
       # Verify timestamps tracked
-      assert length(state.timestamps) > 0
+      assert state.timestamps != []
 
       # Verify provenance maintained
       assert length(state.provenance) >= 2
@@ -168,7 +168,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
 
       # Should have processed L0 through L7
       assert state.current_level == :l7_paradox_mapping
-      assert length(state.beliefs) > 0
+      assert state.beliefs != []
     end
 
     test "process_to_level/3 works for each individual level" do
@@ -313,7 +313,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
 
       assert result.current_level == :l0_raw_perception
       assert is_list(result.beliefs)
-      assert length(result.beliefs) > 0
+      assert result.beliefs != []
     end
 
     test "L1 (Belief Formation) forms beliefs with confidence" do
@@ -339,7 +339,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
       assert result.current_level == :l2_recursive_belief
 
       # Should have more beliefs (original + meta)
-      assert length(result.beliefs) > 0
+      assert result.beliefs != []
     end
 
     test "L3 (Emotional Modulation) adjusts confidence by urgency" do
@@ -520,7 +520,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
           gate_result.axiom_status
           |> Enum.filter(fn {_axiom, status} -> status == :violated end)
 
-        assert length(violated_axioms) > 0
+        assert violated_axioms != []
       end
     end
 
@@ -683,7 +683,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
         timestamps = result.epistemic_state.timestamps
 
         # Should have at least initial timestamp
-        assert length(timestamps) >= 1
+        assert timestamps != []
 
         # All should be DateTime structs
         Enum.each(timestamps, fn ts ->

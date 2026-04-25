@@ -137,7 +137,7 @@ defmodule PrismaticOsintNetwork.Integration.NetworkToolsIntegrationTest do
         )
 
       assert result.tool == :http_probe
-      assert length(result.results.probes) >= 1
+      assert result.results.probes != []
     end
 
     test "extracts headers from response" do

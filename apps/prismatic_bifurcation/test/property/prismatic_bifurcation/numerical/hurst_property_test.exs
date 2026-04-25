@@ -380,7 +380,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
         case Hurst.analyze(data) do
           {:ok, %{methods_successful: methods}} ->
             # At least one method should succeed
-            assert length(methods) >= 1
+            assert methods != []
 
           {:error, _} ->
             :ok

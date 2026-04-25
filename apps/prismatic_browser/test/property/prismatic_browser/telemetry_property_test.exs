@@ -40,7 +40,7 @@ defmodule PrismaticBrowser.TelemetryPropertyTest do
               metadata <- metadata_gen() do
       # Validate event name structure
       assert is_list(event_name)
-      assert length(event_name) >= 1
+      assert event_name != []
       assert length(event_name) <= 4
       assert Enum.all?(event_name, &is_atom/1)
 

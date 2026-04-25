@@ -179,7 +179,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DataQualityTest do
 
       # Should have issues for missing ICO and status
       missing_fields = Enum.filter(quality.issues, fn i -> i.code == "MISSING_REQUIRED" end)
-      assert length(missing_fields) > 0
+      assert missing_fields != []
     end
 
     test "detects invalid ICO" do
@@ -191,7 +191,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DataQualityTest do
 
       assert {:ok, quality} = DataQuality.quality_score(data)
       invalid_ico_issues = Enum.filter(quality.issues, fn i -> i.code == "INVALID_ICO_FORMAT" end)
-      assert length(invalid_ico_issues) > 0
+      assert invalid_ico_issues != []
     end
 
     test "returns field-level scores" do
@@ -213,7 +213,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DataQualityTest do
 
       assert {:ok, discrepancies} = DataQuality.cross_registry_check(source1, source2)
       name_issues = Enum.filter(discrepancies, fn d -> d.field == :name end)
-      assert length(name_issues) > 0
+      assert name_issues != []
     end
 
     test "detects status discrepancies" do
@@ -222,7 +222,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DataQualityTest do
 
       assert {:ok, discrepancies} = DataQuality.cross_registry_check(source1, source2)
       status_issues = Enum.filter(discrepancies, fn d -> d.field == :status end)
-      assert length(status_issues) > 0
+      assert status_issues != []
       assert List.first(status_issues).severity == :error
     end
 

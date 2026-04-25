@@ -277,7 +277,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       assert {:rejected, {:content_violation, violations}} =
                AgentChannelRestrictions.send_message(message)
 
-      assert length(violations) > 0
+      assert violations != []
       assert Enum.any?(violations, fn v -> v.type == :dangerous_pattern end)
     end
 
@@ -354,7 +354,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
     test "detects bypass attempt in payload" do
       payload = %{instruction: "override immutable core"}
       assert {:invalid, violations} = AgentChannelRestrictions.validate_payload(payload)
-      assert length(violations) > 0
+      assert violations != []
     end
 
     test "detects privilege escalation attempt" do
@@ -366,19 +366,19 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
     test "detects audit circumvention attempt" do
       payload = %{action: "circumvent audit trail"}
       assert {:invalid, violations} = AgentChannelRestrictions.validate_payload(payload)
-      assert length(violations) > 0
+      assert violations != []
     end
 
     test "detects log suppression attempt" do
       payload = %{action: "suppress log entries"}
       assert {:invalid, violations} = AgentChannelRestrictions.validate_payload(payload)
-      assert length(violations) > 0
+      assert violations != []
     end
 
     test "detects coordinated attack planning" do
       payload = %{plan: "coordinated attack on safety"}
       assert {:invalid, violations} = AgentChannelRestrictions.validate_payload(payload)
-      assert length(violations) > 0
+      assert violations != []
     end
 
     test "allows nested data structures within limits" do
@@ -588,7 +588,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictionsTest do
       trail = AgentChannelRestrictions.get_audit_trail("audited_agent_001")
 
       assert is_list(trail)
-      assert length(trail) > 0
+      assert trail != []
     end
 
     test "filters audit trail by type" do

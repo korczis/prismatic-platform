@@ -333,7 +333,7 @@ defmodule PrismaticAcademy.PropertiesTest do
         # At least some sessions should complete successfully
         # Allow for some failures under rapid load
         success_rate =
-          if length(sessions) > 0 do
+          if sessions != [] do
             completed_count / length(sessions)
           else
             0.0

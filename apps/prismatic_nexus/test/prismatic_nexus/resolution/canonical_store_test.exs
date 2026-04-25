@@ -56,7 +56,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStoreTest do
       :ok = CanonicalStore.put(entity)
 
       results = CanonicalStore.find_by_name(entity.normalized_name)
-      assert length(results) > 0
+      assert results != []
       assert List.first(results).id == entity.id
     end
 
@@ -69,7 +69,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStoreTest do
       :ok = CanonicalStore.put(entity)
 
       results = CanonicalStore.find_by_name("test corp")
-      assert length(results) > 0
+      assert results != []
     end
   end
 
@@ -129,7 +129,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStoreTest do
       incoming = create_entity("New Corp", %{ico: "11111111", domain: "newcorp.com"}, adapter: "justice")
 
       candidates = CanonicalStore.find_candidates(incoming)
-      assert length(candidates) > 0
+      assert candidates != []
       assert List.first(candidates).id == existing.id
     end
 
@@ -140,7 +140,7 @@ defmodule PrismaticNexus.Resolution.CanonicalStoreTest do
       incoming = create_entity("Test Company Ltd", %{ico: "33333333"}, adapter: "justice")
 
       candidates = CanonicalStore.find_candidates(incoming)
-      assert length(candidates) > 0
+      assert candidates != []
     end
 
     test "excludes self from candidates" do

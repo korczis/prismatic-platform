@@ -290,7 +290,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       if result.primary_role && result.primary_role.role do
         role_name = result.primary_role.role
         assert is_binary(role_name)
-        assert String.length(role_name) > 0
+        assert String.role_name != []
         # Should not contain underscores (formatted from atom)
         refute String.contains?(role_name, "_")
       end
@@ -303,7 +303,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert is_list(result.reasoning)
-      if length(result.reasoning) > 0 do
+      if result.reasoning != [] do
         assert Enum.all?(result.reasoning, &is_binary/1)
       end
     end
@@ -320,7 +320,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       # Reasoning should reference observed patterns
       reasoning_text = Enum.join(result.reasoning, " ")
-      assert String.length(reasoning_text) > 0
+      assert String.reasoning_text != []
     end
   end
 
@@ -338,7 +338,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       visitor_data = build_engaged_visitor()
       result = RoleHypothesisEngine.infer_role(visitor_data)
 
-      if Map.has_key?(result, :recommendations) && length(result.recommendations) > 0 do
+      if Map.has_key?(result, :recommendations) && result.recommendations != [] do
         Enum.each(result.recommendations, fn rec ->
           assert is_binary(rec)
           assert String.length(rec) > 5  # Not too short
@@ -469,7 +469,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       if result.abstention do
         assert is_binary(result.abstention.reason)
-        assert String.length(result.abstention.reason) > 0
+        assert String.result.abstention.reason != []
       end
     end
   end

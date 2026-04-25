@@ -107,7 +107,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegrationTest do
       ]
 
       anomalies = AnomalyIntegration.pattern_deviations(evidence)
-      assert length(anomalies) >= 1
+      assert anomalies != []
 
       outlier = Enum.find(anomalies, fn a -> String.contains?(a.id, "outlier") end)
       assert outlier != nil
@@ -221,7 +221,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegrationTest do
 
       anomalies = AnomalyIntegration.temporal_anomalies(evidence)
       cluster_anomalies = Enum.filter(anomalies, &String.contains?(&1.id, "cluster"))
-      assert length(cluster_anomalies) >= 1
+      assert cluster_anomalies != []
     end
 
     test "detects large gaps" do
@@ -237,7 +237,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegrationTest do
 
       anomalies = AnomalyIntegration.temporal_anomalies(evidence)
       gap_anomalies = Enum.filter(anomalies, &String.contains?(&1.id, "gap"))
-      assert length(gap_anomalies) >= 1
+      assert gap_anomalies != []
     end
 
     test "ignores items without timestamps" do
@@ -274,7 +274,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegrationTest do
       ]
 
       conflicts = AnomalyIntegration.cross_source_conflicts(evidence)
-      assert length(conflicts) >= 1
+      assert conflicts != []
       assert hd(conflicts).type == :cross_source_conflict
     end
 

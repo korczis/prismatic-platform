@@ -434,7 +434,7 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
 
       Enum.each(result.conclusions, fn conclusion ->
         assert is_binary(conclusion.explanation)
-        assert String.length(conclusion.explanation) > 0
+        assert String.conclusion.explanation != []
       end)
     end
   end
@@ -469,7 +469,7 @@ defmodule PrismaticNabla.ReasoningCoordinatorTest do
         ReasoningCoordinator.sync_with_epistemic_state(coordinator, epistemic_state)
 
       evidence = ReasoningCoordinator.get_evidence(updated)
-      assert length(evidence) >= 1
+      assert evidence != []
     end
 
     test "handles empty epistemic state", %{coordinator: coordinator} do

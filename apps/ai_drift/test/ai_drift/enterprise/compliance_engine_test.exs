@@ -66,7 +66,7 @@ defmodule AiDrift.Enterprise.ComplianceEngineTest do
 
       # GDPR requires minimum threshold of 0.99, our test policy has lower threshold
       if gdpr_assessment.compliant == false do
-        assert length(gdpr_assessment.violations) > 0
+        assert gdpr_assessment.violations != []
         violation_text = Enum.join(gdpr_assessment.violations, " ")
         assert String.contains?(violation_text, "threshold") or
                String.contains?(violation_text, "minimum")
@@ -93,7 +93,7 @@ defmodule AiDrift.Enterprise.ComplianceEngineTest do
 
       assert length(recommendations) >= 0  # May be empty for compliant policies
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         # Recommendations should be actionable strings
         Enum.each(recommendations, fn rec ->
           assert is_binary(rec)

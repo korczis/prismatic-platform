@@ -38,7 +38,7 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
     test "detects trackers on known tracker domains" do
       {:ok, detection} = Detector.scan_for_trackers("session-ga", "https://google-analytics.com/collect")
 
-      assert length(detection.detected_trackers) > 0
+      assert detection.detected_trackers != []
       tracker_names = Enum.map(detection.detected_trackers, & &1.name)
       assert Enum.any?(tracker_names, fn name -> String.contains?(name, "Google Analytics") end)
     end
@@ -46,13 +46,13 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
     test "detects trackers on Facebook domains" do
       {:ok, detection} = Detector.scan_for_trackers("session-fb", "https://connect.facebook.net/en/sdk.js")
 
-      assert length(detection.detected_trackers) > 0
+      assert detection.detected_trackers != []
     end
 
     test "returns no trackers for clean domains" do
       {:ok, detection} = Detector.scan_for_trackers("session-clean", "https://example.com")
 
-      assert length(detection.detected_trackers) == 0
+      assert detection.detected_trackers == []
       assert detection.privacy_impact == :none
       assert detection.privacy_impact_score == 0.0
     end
@@ -61,7 +61,7 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
       url = "https://example.com/page?utm_source=google&gclid=abc123&fbclid=xyz"
       {:ok, detection} = Detector.scan_for_trackers("session-params", url)
 
-      assert length(detection.detected_trackers) > 0
+      assert detection.detected_trackers != []
       names = Enum.map(detection.detected_trackers, & &1.name)
       assert Enum.any?(names, fn name -> String.contains?(name, "UTM") end)
       assert Enum.any?(names, fn name -> String.contains?(name, "Google Click") end)
@@ -102,7 +102,7 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
       {:ok, detection} = Detector.scan_for_trackers("session-rec", "https://google-analytics.com/ga.js")
 
       assert is_list(detection.recommendations)
-      assert length(detection.recommendations) > 0
+      assert detection.recommendations != []
     end
 
     test "metadata includes scan timing" do
@@ -149,7 +149,7 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
 
       {:ok, detection} = Detector.scan_for_trackers("session-fp", "https://example.com", context)
 
-      assert length(detection.detected_trackers) > 0
+      assert detection.detected_trackers != []
       names = Enum.map(detection.detected_trackers, & &1.name)
       assert Enum.any?(names, fn n -> String.contains?(n, "Fingerprinting") end)
     end
@@ -161,7 +161,7 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
 
       assert result.fingerprinting_detected == true
       assert result.risk_level in [:high, :critical]
-      assert length(result.techniques) > 0
+      assert result.techniques != []
     end
 
     test "returns no fingerprinting for clean domains" do
@@ -284,7 +284,7 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
 
       # Each category should have entries
       for {_cat, entries} <- db do
-        assert length(entries) > 0
+        assert entries != []
 
         for {domain, name, severity} <- entries do
           assert is_binary(domain)
@@ -300,7 +300,7 @@ defmodule PrismaticTracking.Tracking.DetectorTest do
       patterns = Detector.get_fingerprinting_patterns()
 
       assert is_list(patterns)
-      assert length(patterns) > 0
+      assert patterns != []
 
       for pattern <- patterns do
         assert is_binary(pattern)

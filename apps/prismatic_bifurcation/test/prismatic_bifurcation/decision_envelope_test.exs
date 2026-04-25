@@ -419,7 +419,7 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
       }
 
       violations = DecisionEnvelope.violations(envelope)
-      assert length(violations) > 0
+      assert violations != []
     end
   end
 end

@@ -32,7 +32,7 @@ defmodule PrismaticApi.Discovery.DdLabsAcademyIntegrationTest do
 
     test "PrismaticDd has discoverable endpoints" do
       endpoints = Scanner.scan_module(PrismaticDd)
-      assert length(endpoints) > 0
+      assert endpoints != []
 
       # Verify key CRUD endpoints are discovered
       action_names = Enum.map(endpoints, & &1.action_name)
@@ -99,7 +99,7 @@ defmodule PrismaticApi.Discovery.DdLabsAcademyIntegrationTest do
 
     test "PrismaticLabs has discoverable endpoints" do
       endpoints = Scanner.scan_module(PrismaticLabs)
-      assert length(endpoints) > 0
+      assert endpoints != []
 
       action_names = Enum.map(endpoints, & &1.action_name)
       # Labs should expose session management functions
@@ -131,7 +131,7 @@ defmodule PrismaticApi.Discovery.DdLabsAcademyIntegrationTest do
 
     test "PrismaticAcademy has discoverable endpoints" do
       endpoints = Scanner.scan_module(PrismaticAcademy)
-      assert length(endpoints) > 0
+      assert endpoints != []
 
       action_names = Enum.map(endpoints, & &1.action_name)
       assert "list_cases" in action_names

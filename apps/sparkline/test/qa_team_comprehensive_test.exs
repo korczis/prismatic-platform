@@ -145,7 +145,7 @@ defmodule Sparkline.QATeamComprehensiveTest do
       assert zkb_report.template == :zkb_2024
       assert zkb_report.language == :cs
       assert is_list(zkb_report.sections)
-      assert length(zkb_report.recommendations) > 0
+      assert zkb_report.recommendations != []
     end
   end
 

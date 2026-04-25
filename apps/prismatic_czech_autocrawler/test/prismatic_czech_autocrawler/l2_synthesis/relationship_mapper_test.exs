@@ -697,7 +697,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapperTest do
       # Should detect the cycle and handle gracefully
       assert result.network_stats.cycles_detected >= 1
       # Should still map the relationship
-      assert length(result.relationships) >= 1
+      assert result.relationships != []
       assert result.network_stats.max_depth <= opts[:depth]
     end
   end

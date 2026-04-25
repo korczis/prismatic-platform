@@ -92,7 +92,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngineTest do
 
       assert result.satisfied
       assert is_list(result.explanation)
-      assert length(result.explanation) > 0
+      assert result.explanation != []
     end
 
     test "provides explanation for unsatisfied goals", %{engine: engine} do
@@ -116,7 +116,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngineTest do
 
       assert result.satisfied
       # Verbose output should have more lines
-      assert length(result.explanation) >= 1
+      assert result.explanation != []
     end
   end
 

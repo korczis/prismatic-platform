@@ -614,7 +614,7 @@ defmodule Prismatic.Safety.RealityTestingFrameworkTest do
 
       result = RealityTestingFramework.comprehensive_reality_check(content)
 
-      assert length(result.claim_verifications) >= 1
+      assert result.claim_verifications != []
     end
   end
 

@@ -109,7 +109,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegrationTest do
 
       # I5: Source provenance
       assert is_binary(envelope.source)
-      assert String.length(envelope.source) > 0
+      assert String.envelope.source != []
 
       # I14: Sealed
       assert envelope.sealed == true
@@ -142,7 +142,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegrationTest do
       {:ok, result} = OrchestrateIntegration.dispatch_with_dil(command)
 
       # Should have at least one checkpoint from post-execution
-      assert length(result.checkpoints) >= 1
+      assert result.checkpoints != []
     end
 
     @tag skip: "Requires running Orchestrator processes"
@@ -212,7 +212,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegrationTest do
 
       {:ok, validation} = OrchestrateIntegration.pre_validate_command(command)
 
-      assert length(validation.recommendations) > 0
+      assert validation.recommendations != []
       assert Enum.any?(validation.recommendations, &String.contains?(&1, "breaking down"))
     end
 

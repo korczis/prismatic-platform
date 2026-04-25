@@ -151,7 +151,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerTest do
       ast = {:when, [], [{:is_atom, [], [{:x, [], nil}]}, {:is_atom, [], [{:x, [], nil}]}]}
       guards = AstAnalyzer.extract_guards(ast)
 
-      assert length(guards) > 0
+      assert guards != []
     end
 
     test "returns empty list for function without guards" do
@@ -210,7 +210,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerTest do
 
       cases = AstAnalyzer.infer_test_cases_from_spec(spec)
 
-      assert length(cases) > 0
+      assert cases != []
       assert Enum.all?(cases, fn c -> is_list(c.inputs) end)
     end
 

@@ -75,7 +75,7 @@ defmodule Prismatic.Singularity.LessonsLearnedTest do
       {:ok, recs} = LessonsLearned.recommendations()
 
       failing_recs = Enum.filter(recs, &(&1.pattern_key == pattern_key))
-      assert length(failing_recs) > 0
+      assert failing_recs != []
       assert hd(failing_recs).type == :needs_new_strategy
       assert hd(failing_recs).priority == :high
     end

@@ -423,7 +423,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonMediumTest do
           max_depth: 50
         )
 
-      assert length(solutions) > 0
+      assert solutions != []
     end
 
     test "count recursive solutions", %{kb: kb} do

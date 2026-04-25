@@ -261,7 +261,7 @@ defmodule PrismaticBifurcation.AlertingTest do
 
       weak_signal_factors = Enum.filter(risk.factors, &(&1.factor == :weak_signal))
 
-      assert length(weak_signal_factors) > 0
+      assert weak_signal_factors != []
     end
 
     test "factors include context factors when system_context provided" do
@@ -453,7 +453,7 @@ defmodule PrismaticBifurcation.AlertingTest do
 
       immediate = Enum.filter(interventions, &(&1.priority == :immediate))
 
-      assert length(immediate) > 0
+      assert immediate != []
     end
   end
 
@@ -574,7 +574,7 @@ defmodule PrismaticBifurcation.AlertingTest do
       alert = Alerting.create_alert(@hopf_detection, risk, config)
 
       assert is_binary(alert.alert_id)
-      assert String.length(alert.alert_id) > 0
+      assert String.alert.alert_id != []
       assert String.starts_with?(alert.alert_id, "alert_")
     end
 
@@ -668,7 +668,7 @@ defmodule PrismaticBifurcation.AlertingTest do
 
       alert = Alerting.create_alert(@crisis_detection, risk, config)
 
-      assert length(alert.recommendations) > 0
+      assert alert.recommendations != []
       assert alert.level in [:high, :critical]
     end
   end
@@ -715,7 +715,7 @@ defmodule PrismaticBifurcation.AlertingTest do
       config = Alerting.default_alert_config()
 
       assert is_list(config.escalation_rules)
-      assert length(config.escalation_rules) > 0
+      assert config.escalation_rules != []
     end
 
     test "notification_channels contains expected channels" do
@@ -752,7 +752,7 @@ defmodule PrismaticBifurcation.AlertingTest do
       summary = Alerting.format_alert_summary(alert)
 
       assert is_binary(summary)
-      assert String.length(summary) > 0
+      assert String.summary != []
     end
 
     test "summary contains alert level" do
@@ -837,7 +837,7 @@ defmodule PrismaticBifurcation.AlertingTest do
       alert = Alerting.create_alert(@hopf_detection, risk, config)
 
       # Only check if recommendations exist
-      if length(alert.recommendations) > 0 do
+      if alert.recommendations != [] do
         summary = Alerting.format_alert_summary(alert)
         assert String.contains?(summary, "Recommended Action:")
       end
@@ -1025,7 +1025,7 @@ defmodule PrismaticBifurcation.AlertingTest do
 
       # Verify workflow produces valid results
       assert risk.level in [:high, :critical]
-      assert length(interventions) > 0
+      assert interventions != []
       assert time_estimate == :imminent or is_integer(time_estimate)
       assert is_binary(summary)
       assert String.length(summary) > 100

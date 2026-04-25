@@ -112,7 +112,7 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
 
         assert result.metadata.target_type == unquote(type)
         assert is_binary(result.title)
-        assert String.length(result.content) > 0
+        assert String.result.content != []
       end
     end
   end
@@ -260,9 +260,9 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
         assert is_binary(example.title)
         assert is_binary(example.code)
         assert is_binary(example.explanation)
-        assert String.length(example.title) > 0
-        assert String.length(example.code) > 0
-        assert String.length(example.explanation) > 0
+        assert String.example.title != []
+        assert String.example.code != []
+        assert String.example.explanation != []
       end
     end
 
@@ -332,7 +332,7 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
 
       step = List.first(path.steps)
       assert is_list(step.learning_objectives)
-      assert length(step.learning_objectives) > 0
+      assert step.learning_objectives != []
     end
 
     test "steps include estimated_minutes" do

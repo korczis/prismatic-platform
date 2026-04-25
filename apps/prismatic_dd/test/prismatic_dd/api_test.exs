@@ -496,7 +496,7 @@ defmodule PrismaticDd.ApiTest do
     test "list_cases with nil returns all" do
       {:ok, _} = PrismaticDd.create_case("All Cases Test")
       all = PrismaticDd.list_cases(nil)
-      assert length(all) >= 1
+      assert all != []
     end
   end
 

@@ -163,7 +163,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationPropertyTest do
                 max_runs: 30 do
         {:ok, proof} = FormalVerification.verify_hopf_bifurcation(eigenvalues, jacobian, parameters)
 
-        assert length(proof.proof_steps) > 0
+        assert proof.proof_steps != []
         Enum.each(proof.proof_steps, fn step ->
           assert is_map(step)
           assert Map.has_key?(step, :name)
@@ -182,7 +182,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationPropertyTest do
         {:ok, proof} = FormalVerification.verify_hopf_bifurcation(eigenvalues, jacobian, parameters)
 
         assert is_list(proof.mathematical_basis)
-        assert length(proof.mathematical_basis) > 0
+        assert proof.mathematical_basis != []
         assert Enum.all?(proof.mathematical_basis, &is_binary/1)
       end
     end
@@ -578,7 +578,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationPropertyTest do
         {:ok, normal_form} = FormalVerification.compute_normal_form(jacobian, bifurcation_type)
 
         assert is_list(normal_form.residual_terms)
-        assert length(normal_form.residual_terms) > 0
+        assert normal_form.residual_terms != []
       end
     end
   end

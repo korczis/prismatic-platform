@@ -60,7 +60,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
     test "returns a non-empty string" do
       name = RecursiveBelief.name()
       assert is_binary(name)
-      assert String.length(name) > 0
+      assert String.name != []
     end
   end
 
@@ -90,7 +90,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       assert is_map(result)
       assert is_list(result.meta_beliefs)
-      assert length(result.meta_beliefs) > 0
+      assert result.meta_beliefs != []
     end
 
     test "constructs belief graph" do
@@ -203,7 +203,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       {:ok, result} = RecursiveBelief.process(input, %{})
 
-      assert length(result.meta_beliefs) > 0
+      assert result.meta_beliefs != []
     end
 
     test "extracts beliefs from :previous_output nested structure" do
@@ -212,7 +212,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       {:ok, result} = RecursiveBelief.process(input, %{})
 
-      assert length(result.meta_beliefs) > 0
+      assert result.meta_beliefs != []
     end
 
     test "extracts beliefs from :dependency_outputs Level 1" do
@@ -221,7 +221,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       {:ok, result} = RecursiveBelief.process(input, %{})
 
-      assert length(result.meta_beliefs) > 0
+      assert result.meta_beliefs != []
     end
 
     test "extracts beliefs from raw list" do
@@ -229,7 +229,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       {:ok, result} = RecursiveBelief.process(beliefs, %{})
 
-      assert length(result.meta_beliefs) > 0
+      assert result.meta_beliefs != []
     end
 
     test "handles empty input gracefully" do
@@ -259,7 +259,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
       meta_beliefs = RecursiveBelief.build_meta_beliefs(beliefs, %{})
 
       assert is_list(meta_beliefs)
-      assert length(meta_beliefs) > 0
+      assert meta_beliefs != []
     end
 
     test "meta-belief has :meta type" do
@@ -441,7 +441,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       graph = RecursiveBelief.construct_belief_graph(beliefs)
 
-      if length(graph.edges) > 0 do
+      if graph.edges != [] do
         edge = hd(graph.edges)
         assert Map.has_key?(edge, :from)
         assert Map.has_key?(edge, :to)
@@ -676,7 +676,7 @@ defmodule PrismaticNabla.Levels.RecursiveBeliefTest do
 
       {:ok, result} = RecursiveBelief.process(level_1_output, %{})
 
-      assert length(result.meta_beliefs) > 0
+      assert result.meta_beliefs != []
       assert result.metadata.original_belief_count == 2
     end
   end

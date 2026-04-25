@@ -145,7 +145,7 @@ defmodule PrismaticNabla.RefusalTest do
       assert response.reason == :speculation_requested
       assert is_binary(response.explanation)
       assert is_list(response.alternatives)
-      assert length(response.alternatives) > 0
+      assert response.alternatives != []
     end
 
     test "returns structured response for oversimplification" do
@@ -195,7 +195,7 @@ defmodule PrismaticNabla.RefusalTest do
       alternatives = Refusal.suggest_alternative(request)
 
       assert is_list(alternatives)
-      assert length(alternatives) > 0
+      assert alternatives != []
     end
 
     test "provides alternatives for certainty requests" do

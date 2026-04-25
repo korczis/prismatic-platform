@@ -240,7 +240,7 @@ defmodule PrismaticDd.Decision.InputNormalizerTest do
     test "extracts European date format (DD.MM.YYYY)" do
       text = "Registered on 15.03.2025 in Prague."
       result = InputNormalizer.extract_temporal_markers(text)
-      assert length(result) >= 1
+      assert result != []
       assert ~U[2025-03-15 00:00:00Z] in result
     end
 

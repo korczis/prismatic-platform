@@ -179,7 +179,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetectorTest do
       assert drift_analysis.risk_level == :critical
       assert drift_analysis.risk_score > 0.7
       assert drift_analysis.intervention_required == true
-      assert length(drift_analysis.recommendations) > 0
+      assert drift_analysis.recommendations != []
     end
 
     test "recognizes healthy psychological patterns" do
@@ -420,7 +420,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetectorTest do
       Process.sleep(100)
 
       assert {:ok, analysis} = L2DependencyDetector.analyze_dependency_patterns(user_id)
-      assert length(analysis.recommendations) > 0
+      assert analysis.recommendations != []
 
       # Should include recommendations for reducing dependency
       recommendation_text = Enum.join(analysis.recommendations, " ")

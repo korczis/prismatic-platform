@@ -308,7 +308,7 @@ defmodule PrismaticNabla.TestHelpers do
           length(output.signals) == 4 && :textual in output.modalities_detected
         end,
         level_1: fn output ->
-          length(output.beliefs) > 0 && output.confidence > 0.5
+          output.beliefs != [] && output.confidence > 0.5
         end,
         level_4: fn output ->
           is_number(output.consistency_score) && output.contradiction_count >= 0
@@ -342,7 +342,7 @@ defmodule PrismaticNabla.TestHelpers do
         level_4: fn output ->
           output.contradiction_count >= 1 &&
             output.consistency_score < 1.0 &&
-            length(output.contradictions) > 0
+            output.contradictions != []
         end,
         level_10: fn output ->
           # Should detect crisis and attempt decomposition

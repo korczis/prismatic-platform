@@ -371,7 +371,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
           from t in UserToken, where: t.user_id == ^user.id and t.context == "reset_password"
         )
 
-      assert length(tokens) > 0
+      assert tokens != []
     end
 
     test "handles malformed email gracefully", %{conn: conn} do
@@ -477,7 +477,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       tokens =
         Repo.all(from t in UserToken, where: t.user_id == ^user.id and t.context == "confirm")
 
-      assert length(tokens) > 0
+      assert tokens != []
     end
   end
 

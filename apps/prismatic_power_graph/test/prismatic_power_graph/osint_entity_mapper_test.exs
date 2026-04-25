@@ -60,7 +60,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
     test "handles list data" do
       result = Map.put(@base_result, :data, [%{"ico" => "12345678", "nazev" => "Test s.r.o."}])
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "handles map data with :items key" do
@@ -68,7 +68,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
         Map.put(@base_result, :data, %{items: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "handles map data with :results key" do
@@ -78,7 +78,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
         })
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "handles map data with :data key" do
@@ -86,7 +86,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
         Map.put(@base_result, :data, %{data: [%{"ico" => "12345678", "nazev" => "Test s.r.o."}]})
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "handles map data with :findings key" do
@@ -96,13 +96,13 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
         })
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "handles raw map data (wrapped as single item)" do
       result = Map.put(@base_result, :data, %{"ico" => "12345678", "nazev" => "Test s.r.o."})
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
     end
 
     test "handles nil data gracefully" do
@@ -428,7 +428,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
       person = Enum.find(entities, &(&1.type == :person))
       assert person != nil
     end
@@ -446,7 +446,7 @@ defmodule PrismaticPowerGraph.OsintEntityMapperTest do
       result = Map.put(result, :data, data)
 
       assert {:ok, %{entities: entities}} = OsintEntityMapper.map(result)
-      assert length(entities) >= 1
+      assert entities != []
       org = Enum.find(entities, &(&1.type == :organization))
       assert org != nil
     end

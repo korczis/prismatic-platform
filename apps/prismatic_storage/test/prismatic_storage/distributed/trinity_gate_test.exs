@@ -86,7 +86,7 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
 
       # Should have specific structural issues reported
       assert is_list(structural_layer.issues)
-      assert length(structural_layer.issues) > 0
+      assert structural_layer.issues != []
 
       # Overall should fail
       assert result.overall_valid == false
@@ -280,7 +280,7 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
 
       # Should have specific risk factors identified
       assert is_list(risk.risk_factors)
-      assert length(risk.risk_factors) > 0
+      assert risk.risk_factors != []
     end
 
     test "validate_topology_change/2 considers node addition safety" do
@@ -378,7 +378,7 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
       # Should have specific safety concerns
       safety_concerns = result.safety_concerns
       assert is_list(safety_concerns)
-      assert length(safety_concerns) > 0
+      assert safety_concerns != []
 
       dangerous_text = Enum.join(safety_concerns, " ")
 
@@ -657,7 +657,7 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
       # Should have validation errors reported
       structural = result.validation_layers.structural
       assert structural.valid == false
-      assert length(structural.issues) > 0
+      assert structural.issues != []
     end
 
     test "handles very large cluster configurations" do

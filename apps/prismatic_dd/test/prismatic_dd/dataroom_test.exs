@@ -12,7 +12,7 @@ defmodule PrismaticDd.DataroomTest do
     test "standard_checklist/0 is accessible via facade" do
       checklist = Dataroom.standard_checklist()
       assert is_list(checklist)
-      assert length(checklist) > 0
+      assert checklist != []
     end
 
     test "authorized?/2 is accessible via facade" do

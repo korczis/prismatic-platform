@@ -419,7 +419,7 @@ defmodule Prismatic.NclbComplianceCertifier do
     # Get all evidence supporting this claim
     supporting_evidence = :ets.lookup(@evidence_registry_table, claim_id)
 
-    if length(supporting_evidence) == 0 do
+    if supporting_evidence == [] do
       %{
         claim_id: claim_id,
         claim: claim,
@@ -619,7 +619,7 @@ defmodule Prismatic.NclbComplianceCertifier do
                 String.contains?(result.claim_text || "", "COSMIC CLEARANCE")
               end)
 
-              if length(cosmic_clearance_claims) > 0 do
+              if cosmic_clearance_claims != [] do
                 avg_evidence_ratio = cosmic_clearance_claims
                 |> Enum.map(& &1.evidence_ratio)
                 |> Enum.sum()
@@ -857,7 +857,7 @@ defmodule Prismatic.NclbComplianceCertifier do
 
     missing_evidence_types = required_evidence_types -- available_evidence_types
 
-    gaps = if length(missing_evidence_types) > 0 do
+    gaps = if missing_evidence_types != [] do
       gaps ++ Enum.map(missing_evidence_types, fn missing_type ->
         "Missing required evidence type: #{missing_type}"
       end)
@@ -1026,7 +1026,7 @@ defmodule Prismatic.NclbComplianceCertifier do
       }
     end)
 
-    overall_evidence_quality = if length(type_assessments) > 0 do
+    overall_evidence_quality = if type_assessments != [] do
       total_quality = type_assessments
       |> Enum.map(& &1.quality_score)
       |> Enum.sum()
@@ -1085,7 +1085,7 @@ defmodule Prismatic.NclbComplianceCertifier do
 
     # Recommendations for unsubstantiated claims
     unsubstantiated = Enum.filter(claim_validations, &(&1.claim_status == :unsubstantiated))
-    recommendations = if length(unsubstantiated) > 0 do
+    recommendations = if unsubstantiated != [] do
       recommendations ++ ["Address #{length(unsubstantiated)} unsubstantiated claims by providing evidence or removing claims"]
     else
       recommendations
@@ -1101,7 +1101,7 @@ defmodule Prismatic.NclbComplianceCertifier do
 
     # Recommendations for contradicted claims
     contradicted = Enum.filter(claim_validations, &(&1.claim_status == :contradicted))
-    recommendations = if length(contradicted) > 0 do
+    recommendations = if contradicted != [] do
       recommendations ++ ["Resolve #{length(contradicted)} contradicted claims - either provide correct evidence or revise claims"]
     else
       recommendations

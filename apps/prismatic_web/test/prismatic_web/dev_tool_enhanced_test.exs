@@ -540,7 +540,7 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
 
       # Search should find the tool
       results = EnhancedRegistry.search_tools("test")
-      assert length(results) >= 1
+      assert results != []
 
       found_tool = Enum.find(results, &(&1.slug == "valid-test"))
       assert found_tool

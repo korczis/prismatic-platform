@@ -51,7 +51,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
           elem(conn.to, 0) == :glossary
         end)
 
-      assert length(glossary_connections) > 0
+      assert glossary_connections != []
 
       # Verify specific expected connections
       expected_terms = ["osint", "intelligence", "synthesis", "signals"]
@@ -179,11 +179,11 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       {:ok, recommendations} = InterconnectionEngine.get_recommendations(user.id, context)
 
       # Should have recommendations
-      assert length(recommendations) > 0
+      assert recommendations != []
 
       # Should include glossary recommendations
       glossary_recs = Enum.filter(recommendations, &(&1.content_type == :glossary))
-      assert length(glossary_recs) > 0
+      assert glossary_recs != []
 
       # Recommendations should have required fields
       for rec <- glossary_recs do
@@ -241,7 +241,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
 
       {:ok, initial_recs} = InterconnectionEngine.get_recommendations(user_id, initial_context)
 
-      if length(initial_recs) > 0 do
+      if initial_recs != [] do
         # Simulate positive feedback on a recommendation
         rec = List.first(initial_recs)
 
@@ -450,7 +450,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
       end
 
       # Clusters should group related content together
-      assert length(clusters) > 0
+      assert clusters != []
     end
   end
 
@@ -534,7 +534,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
 
       # User's previous interactions should influence recommendations
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      assert recommendations != []
     end
   end
 

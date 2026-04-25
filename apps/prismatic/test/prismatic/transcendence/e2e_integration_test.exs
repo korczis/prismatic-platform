@@ -192,7 +192,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
 
       assert escalation_result.status == :escalated
       assert escalation_result.notification_sent == true
-      assert length(escalation_result.channels_notified) > 0
+      assert escalation_result.channels_notified != []
 
       # Test 4: Emergency alert handling (bypasses deduplication)
       emergency_alert = %{

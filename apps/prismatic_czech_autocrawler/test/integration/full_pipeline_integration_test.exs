@@ -167,7 +167,7 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
       # Should have detailed error reporting
       assert Map.has_key?(result, :validation_errors)
       assert Map.has_key?(result, :quality_warnings)
-      assert length(result.validation_errors) >= 1
+      assert result.validation_errors != []
 
       GenServer.stop(pipeline)
     end
@@ -211,7 +211,7 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
       l3_insights = result2.l3_insights
       assert Map.has_key?(l3_insights, :performance_prediction)
       assert Map.has_key?(l3_insights, :optimization_opportunities)
-      assert length(l3_insights.optimization_opportunities) >= 1
+      assert l3_insights.optimization_opportunities != []
 
       GenServer.stop(pipeline)
     end

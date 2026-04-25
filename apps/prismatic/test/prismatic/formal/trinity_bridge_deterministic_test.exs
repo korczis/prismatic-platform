@@ -158,7 +158,7 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       assert verdict_node.confidence <= 1.0
 
       # Verify verdict has dependencies
-      assert length(verdict_node.dependencies) > 0
+      assert verdict_node.dependencies != []
 
       # Validate each IR node
       for ir_node <- ir_nodes do
@@ -222,7 +222,7 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
         # Verify phases are consistent
         phases = TrinityRouter.routing_to_phases(expected_decision)
         assert is_list(phases)
-        assert length(phases) > 0
+        assert phases != []
 
         # Verify explanation is consistent
         explanation1 = TrinityRouter.explain_routing(claim_text, context, expected_decision)
@@ -431,7 +431,7 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
       assert is_float(verdict.confidence)
       assert verdict.provenance == :trinity_bridge
       assert is_list(verdict.dependencies)
-      assert length(verdict.dependencies) > 0
+      assert verdict.dependencies != []
       assert %DateTime{} = verdict.timestamp
       assert verdict.version != nil
 

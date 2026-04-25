@@ -5,7 +5,7 @@ defmodule PrismaticNexusTest do
     test "returns a version string" do
       version = PrismaticNexus.version()
       assert is_binary(version)
-      assert String.length(version) > 0
+      assert String.version != []
     end
   end
 
@@ -22,7 +22,7 @@ defmodule PrismaticNexusTest do
     test "entity_types is a non-empty list" do
       %{entity_types: types} = PrismaticNexus.status()
       assert is_list(types)
-      assert length(types) > 0
+      assert types != []
       assert :company in types
       assert :person in types
     end

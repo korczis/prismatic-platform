@@ -207,7 +207,7 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
           # Should have at least some traits populated
           trait_values = Map.values(trait_group) |> Enum.filter(&is_number/1)
 
-          assert length(trait_values) > 0,
+          assert trait_values != [],
                  "#{category} should contain at least one numeric trait value"
         end
       end
@@ -217,7 +217,7 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
       dominant_traits = analysis_traits["dominant_traits"]
       assert is_list(dominant_traits), "dominant_traits should be a list"
 
-      assert length(dominant_traits) > 0,
+      assert dominant_traits != [],
              "dominant_traits should not be empty for deterministic content"
 
       # Verify each dominant trait has required fields with real values
@@ -309,7 +309,7 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
       dominant_traits = analysis_traits["dominant_traits"]
       assert is_list(dominant_traits), "dominant_traits should be a list"
 
-      assert length(dominant_traits) > 0,
+      assert dominant_traits != [],
              "dominant_traits should not be empty for emotional content"
 
       # Extract trait names from dominant_traits

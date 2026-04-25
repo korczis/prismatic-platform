@@ -93,7 +93,7 @@ defmodule PrismaticPerimeter.DashboardAPITest do
               _ -> false
             end)
 
-          assert length(get_dashboard_docs) > 0
+          assert get_dashboard_docs != []
 
         {:error, _} ->
           assert true
@@ -109,7 +109,7 @@ defmodule PrismaticPerimeter.DashboardAPITest do
               _ -> false
             end)
 
-          assert length(docs) > 0
+          assert docs != []
 
         {:error, _} ->
           assert true
@@ -125,7 +125,7 @@ defmodule PrismaticPerimeter.DashboardAPITest do
               _ -> false
             end)
 
-          assert length(docs) > 0
+          assert docs != []
 
         {:error, _} ->
           assert true
@@ -141,7 +141,7 @@ defmodule PrismaticPerimeter.DashboardAPITest do
               _ -> false
             end)
 
-          assert length(docs) > 0
+          assert docs != []
 
         {:error, _} ->
           assert true

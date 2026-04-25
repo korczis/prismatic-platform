@@ -442,7 +442,7 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       assert result.score >= 0
 
       # Should process valid events
-      assert length(result.signals) > 0
+      assert result.signals != []
     end
   end
 

@@ -152,7 +152,7 @@ defmodule PrismaticPrisc.Vault.SecretStorageTest do
       assert length(first_release) == 1
 
       {:ok, second_release} = SecretStorage.release_for_phase(2)
-      assert length(second_release) == 0
+      assert second_release == []
     end
 
     test "only specified phase secrets released" do

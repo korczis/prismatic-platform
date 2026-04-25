@@ -214,7 +214,7 @@ defmodule PrismaticIntelligenceFusion.ProductionPipelineIntegrationTest do
              )
 
       assert is_list(case_ids)
-      assert length(case_ids) >= 1
+      assert case_ids != []
       assert Enum.all?(case_ids, &is_binary/1)
     end
   end
@@ -256,7 +256,7 @@ defmodule PrismaticIntelligenceFusion.ProductionPipelineIntegrationTest do
 
         {:error, verification} ->
           assert verification.session_id == session_id
-          assert length(verification.violations) > 0
+          assert verification.violations != []
       end
     end
 

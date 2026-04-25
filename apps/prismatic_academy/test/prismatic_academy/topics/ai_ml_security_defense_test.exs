@@ -545,7 +545,7 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
             String.contains?(exercise["description"], "Lean4")
         end)
 
-      assert length(formal_verification_exercises) >= 1
+      assert formal_verification_exercises != []
     end
 
     test "interactive components support Lean4 integration" do
@@ -557,7 +557,7 @@ defmodule PrismaticAcademy.Topics.AiMlSecurityDefenseTest do
             (component["integration"] && component["integration"]["lean4_server"] == true)
         end)
 
-      assert length(lean4_components) >= 1
+      assert lean4_components != []
     end
   end
 end

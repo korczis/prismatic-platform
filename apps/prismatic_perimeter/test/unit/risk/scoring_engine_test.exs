@@ -381,7 +381,7 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
       {:ok, result} = ScoringEngine.calculate("example.com", data)
 
       # Should have recommendations for factors below threshold
-      assert length(result.recommendations) > 0
+      assert result.recommendations != []
 
       Enum.each(result.recommendations, fn rec ->
         assert is_binary(rec)
@@ -401,7 +401,7 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
       {:ok, result} = ScoringEngine.calculate("example.com", data)
 
       # Should have recommendations for low-scoring factors
-      if length(result.recommendations) > 0 do
+      if result.recommendations != [] do
         # Recommendations should be actionable strings
         Enum.each(result.recommendations, fn rec ->
           assert is_binary(rec)

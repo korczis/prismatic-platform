@@ -25,7 +25,7 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       assert is_binary(review_details.review_id)
       assert review_details.priority in [:critical, :urgent, :standard]
       assert review_details.status == :pending_assignment
-      assert length(review_details.triggers) > 0
+      assert review_details.triggers != []
     end
 
     test "triggers mandatory review for individual targeting" do

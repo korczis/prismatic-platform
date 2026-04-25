@@ -420,7 +420,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
     high_risk_factors = if license_violations > 0, do: ["license_violations" | high_risk_factors], else: high_risk_factors
 
     # Source changes
-    high_risk_factors = if length(source_changes) > 0, do: ["source_changes" | high_risk_factors], else: high_risk_factors
+    high_risk_factors = if source_changes != [], do: ["source_changes" | high_risk_factors], else: high_risk_factors
 
     case length(high_risk_factors) do
       0 -> "LOW"
@@ -547,7 +547,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
     Mix.shell().info("  • Changed: #{drift.summary.changed_count}")
     Mix.shell().info("  • Risk level: #{colorize_risk(drift.risk_assessment)}")
 
-    if length(report.recommendations) > 0 do
+    if report.recommendations != [] do
       Mix.shell().info([
         :cyan, "\n💡 RECOMMENDATIONS\n", :reset
       ])

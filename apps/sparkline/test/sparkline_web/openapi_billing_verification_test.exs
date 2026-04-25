@@ -20,7 +20,7 @@ defmodule SparklineWeb.OpenAPIBillingVerificationTest do
         # Check first 5 billing endpoints
         |> Enum.take(5)
 
-      assert length(billing_paths) > 0, "Should have billing endpoints in OpenAPI spec"
+      assert billing_paths != [], "Should have billing endpoints in OpenAPI spec"
 
       for path <- billing_paths do
         path_spec = openapi_json["paths"][path]

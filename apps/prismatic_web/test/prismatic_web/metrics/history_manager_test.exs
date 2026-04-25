@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
         |> File.ls!()
         |> Enum.filter(&String.contains?(&1, "metrics-history"))
 
-      assert length(session_files) >= 1
+      assert session_files != []
 
       # Verify the saved file contains valid JSON with serialized metrics
       latest_file =
@@ -741,7 +741,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       end)
 
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 100)
-      assert length(history) >= 1
+      assert history != []
     end
 
     test "eviction actually triggers and removes oldest entries" do
@@ -779,7 +779,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
       # Verify the newest entries survived (oldest were evicted)
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 5)
-      assert length(history) >= 1
+      assert history != []
       # The trigger entry (999.0) should be present
       assert Enum.any?(history, fn e -> e.value == 999.0 end)
     end

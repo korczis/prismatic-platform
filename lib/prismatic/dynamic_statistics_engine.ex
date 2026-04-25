@@ -534,7 +534,7 @@ defmodule Prismatic.DynamicStatisticsEngine do
   defp get_compilation_status do
     # Check if _build exists and has compiled beam files
     beam_files = Path.wildcard("_build/dev/lib/prismatic/**/*.beam")
-    if length(beam_files) > 0, do: :success, else: :unknown
+    if beam_files != [], do: :success, else: :unknown
   end
 
   defp get_warnings_count do
@@ -629,7 +629,7 @@ defmodule Prismatic.DynamicStatisticsEngine do
     case File.ls(cover_dir) do
       {:ok, files} ->
         html_files = Enum.filter(files, &String.ends_with?(&1, ".html"))
-        if length(html_files) > 0 do
+        if html_files != [] do
           # Parse the summary from excoveralls/cover output if available
           parse_coverage_from_report(cover_dir, html_files)
         else
@@ -733,7 +733,7 @@ defmodule Prismatic.DynamicStatisticsEngine do
     ]
 
     active = modules
-    |> Enum.filter(fn {_, files} -> length(files) > 0 end)
+    |> Enum.filter(fn {_, files} -> files != [] end)
     |> Enum.map(fn {name, _} -> name end)
 
     case length(active) do

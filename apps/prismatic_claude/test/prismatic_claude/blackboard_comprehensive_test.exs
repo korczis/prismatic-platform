@@ -113,7 +113,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       # Verify stored in hot memory
       entries = :ets.tab2list(@hot_memory)
-      assert length(entries) >= 1
+      assert entries != []
 
       {_key, entry} = Enum.find(entries, fn {_k, e} -> e.type == :nutrient_entry end)
       assert entry.uuid == context.uuid
@@ -177,7 +177,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
       Blackboard.record_routing_decision(context, routing_plan)
 
       patterns = :ets.lookup(@patterns, :routing_strategy)
-      assert length(patterns) >= 1
+      assert patterns != []
     end
 
     test "increments routing_decisions stat" do
@@ -233,7 +233,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
       Blackboard.record_agent_trace("task-1", "agent-x", :init, 50.0)
 
       patterns = :ets.lookup(@patterns, :agent_performance)
-      assert length(patterns) >= 1
+      assert patterns != []
     end
 
     test "increments agent_traces stat" do
@@ -280,7 +280,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
       Blackboard.record_response_archive("task-1", build_response(), 0.9)
 
       patterns = :ets.lookup(@patterns, :response_quality)
-      assert length(patterns) >= 1
+      assert patterns != []
     end
 
     test "increments response_archives stat" do
@@ -333,7 +333,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
       Blackboard.record_evolution_log(1, [], [], [0.5])
 
       patterns = :ets.lookup(@patterns, :evolution_trend)
-      assert length(patterns) >= 1
+      assert patterns != []
     end
 
     test "increments evolution_logs stat" do
@@ -476,7 +476,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.get_memories(:nutrient_entry)
 
-      assert length(result) >= 1
+      assert result != []
       {_key, entry} = hd(result)
       assert entry.type == :nutrient_entry
     end
@@ -486,7 +486,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.get_memories(:evolution_log)
 
-      assert length(result) >= 1
+      assert result != []
       {_key, entry} = hd(result)
       assert entry.type == :evolution_log
     end
@@ -496,7 +496,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.get_memories(:agent_trace, :last_hour)
 
-      assert length(result) >= 1
+      assert result != []
     end
 
     test "filters by time range :last_24h" do
@@ -504,7 +504,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.get_memories(:agent_trace, :last_24h)
 
-      assert length(result) >= 1
+      assert result != []
     end
 
     test "filters by time range :last_week" do
@@ -512,7 +512,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.get_memories(:agent_trace, :last_week)
 
-      assert length(result) >= 1
+      assert result != []
     end
 
     test "returns memories sorted by timestamp descending" do
@@ -543,7 +543,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.search_patterns(:agent_performance)
 
-      assert length(result) >= 1
+      assert result != []
       assert Enum.all?(result, &Map.has_key?(&1, :agent_id))
     end
 
@@ -553,7 +553,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.search_patterns(:agent_performance, %{agent_id: "agent-alpha"})
 
-      assert length(result) >= 1
+      assert result != []
       assert Enum.all?(result, &(&1.agent_id == "agent-alpha"))
     end
 
@@ -711,7 +711,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
 
       result = Blackboard.replay_memory_pattern(:agent_trace, :last_hour)
 
-      assert length(result.timeline) >= 1
+      assert result.timeline != []
     end
 
     test "includes insights analysis" do

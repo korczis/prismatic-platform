@@ -279,7 +279,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPropertyTest do
 
         # Large dataset should generally find same or more patterns
         # (This is a soft property - not always true due to noise)
-        if length(small_patterns) > 0 do
+        if small_patterns != [] do
           assert length(large_patterns) >= 0,
                  "Large dataset pattern detection failed"
         end

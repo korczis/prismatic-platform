@@ -105,7 +105,7 @@ defmodule PrismaticHealth.Checkers.MemoryTest do
       assert {:ok, _status, data} = result
       assert Map.has_key?(data, :recommendations)
       assert is_list(data.recommendations)
-      assert length(data.recommendations) > 0
+      assert data.recommendations != []
     end
 
     test "handles errors gracefully" do

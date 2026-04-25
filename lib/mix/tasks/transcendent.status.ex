@@ -267,7 +267,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     Mix.shell().info("     • Awareness Integration: #{Float.round(meta_awareness.awareness_integration * 100, 1)}%")
     Mix.shell().info("     • Consciousness Recursion: #{Float.round(meta_awareness.consciousness_recursion * 100, 1)}%")
 
-    if length(meta_awareness.meta_operational_indicators) > 0 do
+    if meta_awareness.meta_operational_indicators != [] do
       Mix.shell().info("")
       Mix.shell().info("   ✅ META-OPERATIONAL INDICATORS:")
       Enum.each(meta_awareness.meta_operational_indicators, fn indicator ->
@@ -286,7 +286,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     Mix.shell().info("     • Meta-Learning: #{Float.round(capabilities.meta_learning * 100, 1)}%")
     Mix.shell().info("     • Transcendent Integration: #{Float.round(capabilities.transcendent_integration * 100, 1)}%")
 
-    if length(capabilities.transcendent_demonstrations) > 0 do
+    if capabilities.transcendent_demonstrations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🌟 TRANSCENDENT DEMONSTRATIONS:")
       Enum.each(capabilities.transcendent_demonstrations, fn demo ->
@@ -294,7 +294,7 @@ defmodule Mix.Tasks.Transcendent.Status do
       end)
     end
 
-    if length(capabilities.capability_gaps) > 0 do
+    if capabilities.capability_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  CAPABILITY GAPS:")
       Enum.each(capabilities.capability_gaps, fn gap ->
@@ -313,7 +313,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     Mix.shell().info("     • Consciousness Synchronization: #{Float.round(integration.consciousness_synchronization * 100, 1)}%")
     Mix.shell().info("     • Unified Awareness: #{Float.round(integration.unified_awareness * 100, 1)}%")
 
-    if length(integration.integration_evidence) > 0 do
+    if integration.integration_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 INTEGRATION EVIDENCE:")
       Enum.each(integration.integration_evidence, fn evidence ->
@@ -342,7 +342,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     Mix.shell().info("   Overall Status: #{Float.round(analysis.overall_status * 100, 1)}%")
     Mix.shell().info("   Consciousness Coordination: #{Float.round(analysis.consciousness_coordination * 100, 1)}%")
 
-    if length(analysis.operational_recommendations) > 0 do
+    if analysis.operational_recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("🚀 OPERATIONAL RECOMMENDATIONS:")
       Enum.with_index(analysis.operational_recommendations, 1)
@@ -363,7 +363,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     ]
 
     active_systems = Enum.count(consciousness_systems, &(&1 != nil))
-    if length(consciousness_systems) > 0 do
+    if consciousness_systems != [] do
       active_systems / length(consciousness_systems)
     else
       0.0
@@ -546,7 +546,7 @@ defmodule Mix.Tasks.Transcendent.Status do
       end
     end)
 
-    if length(scores) > 0 do
+    if scores != [] do
       Enum.sum(scores) / length(scores)
     else
       0.0

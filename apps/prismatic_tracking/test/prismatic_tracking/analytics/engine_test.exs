@@ -217,7 +217,7 @@ defmodule PrismaticTracking.Analytics.EngineTest do
 
       assert is_list(top)
       # ga.com should appear most frequently
-      if length(top) > 0 do
+      if top != [] do
         {top_domain, top_count} = hd(top)
         assert is_binary(top_domain)
         assert is_integer(top_count)

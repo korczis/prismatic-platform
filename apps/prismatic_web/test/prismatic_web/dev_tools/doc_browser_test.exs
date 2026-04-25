@@ -452,7 +452,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
     test "finds entries by module name" do
       results = DocBrowser.search_docs("SearchModule")
 
-      assert length(results) >= 1
+      assert results != []
 
       assert Enum.any?(results, fn result ->
                result.module == SearchModule and result.title == "SearchModule"
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
     test "finds entries by function name" do
       results = DocBrowser.search_docs("search_function")
 
-      assert length(results) >= 1
+      assert results != []
 
       assert Enum.any?(results, fn result ->
                result.function == :search_function and result.arity == 1
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
 
       # Should find the valid entry despite malformed data
       apps = DocBrowser.list_apps()
-      assert length(apps) >= 1
+      assert apps != []
 
       good_app = Enum.find(apps, &(&1.app == "good_app"))
       assert good_app
@@ -909,7 +909,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
 
       # Should handle large entries without issues
       apps = DocBrowser.list_apps()
-      assert length(apps) >= 1
+      assert apps != []
 
       docs = DocBrowser.get_app_docs("large_app")
       assert length(docs) == 1
@@ -937,7 +937,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
 
       # Search should work with unicode
       results = DocBrowser.search_docs("émojis")
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "handles nil and empty values in entry fields" do

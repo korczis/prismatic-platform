@@ -65,7 +65,7 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
               String.contains?(h.id, "PaymentMetrics")
             end)
 
-          assert length(payment_handlers) >= 1
+          assert payment_handlers != []
       end
     end
 
@@ -128,7 +128,7 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
           # Application manages the process - verify it's alive and handlers work
           assert Process.alive?(Process.whereis(PaymentMetrics))
           handlers = :telemetry.list_handlers(@webhook_counter)
-          assert length(handlers) >= 1
+          assert handlers != []
       end
     end
 
@@ -142,7 +142,7 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
           # Verify handlers are attached
           handlers_before = :telemetry.list_handlers(@webhook_counter)
-          assert length(handlers_before) > 0
+          assert handlers_before != []
 
           # Stop the GenServer
           GenServer.stop(pid, :normal)
@@ -167,7 +167,7 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
               String.contains?(h.id, "PaymentMetrics")
             end)
 
-          assert length(payment_handlers) >= 1
+          assert payment_handlers != []
       end
     end
   end

@@ -37,7 +37,7 @@ defmodule PrismaticOsintNetwork.Discovery.NmapIntegrationTest do
         )
 
       assert is_list(results)
-      assert length(results) >= 1
+      assert results != []
 
       # Check host structure
       Enum.each(results, fn host ->

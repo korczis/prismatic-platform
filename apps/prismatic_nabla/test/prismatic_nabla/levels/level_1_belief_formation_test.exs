@@ -94,7 +94,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
 
       {:ok, result} = BeliefFormation.process(input)
 
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
       belief = List.first(result.beliefs)
       assert belief.type in [:factual, :goal, :meta, :normative, :hypothetical]
       assert is_binary(belief.id)
@@ -111,7 +111,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
 
       {:ok, result} = BeliefFormation.process(input)
 
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
       belief = List.first(result.beliefs)
       assert is_map(belief.content)
       assert Map.has_key?(belief.content, :subject)
@@ -145,7 +145,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       {:ok, result} = BeliefFormation.process(input)
 
       belief = List.first(result.beliefs)
-      assert length(belief.derived_from) >= 1
+      assert belief.derived_from != []
 
       # All derived_from IDs should match signal IDs
       signal_ids = Enum.map(signals, & &1.id)
@@ -183,7 +183,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       assert result.confidence >= 0.0 and result.confidence <= 1.0
 
       # Should still create beliefs from the signals
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
     end
 
     test "processes multi-modal and single-modal evidence" do
@@ -213,8 +213,8 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       assert result2.confidence >= 0.0 and result2.confidence <= 1.0
 
       # Both should create beliefs
-      assert length(result1.beliefs) >= 1
-      assert length(result2.beliefs) >= 1
+      assert result1.beliefs != []
+      assert result2.beliefs != []
     end
 
     test "confidence bounds are enforced" do
@@ -250,7 +250,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       {:ok, result} = BeliefFormation.process(input)
 
       factual_beliefs = Enum.filter(result.beliefs, &(&1.type == :factual))
-      assert length(factual_beliefs) >= 1
+      assert factual_beliefs != []
     end
 
     test "categorizes goal-oriented statements as goal beliefs" do
@@ -266,7 +266,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       # API may categorize signals differently - verify beliefs are created
       assert is_list(result.beliefs)
       # If beliefs were created, verify they have valid types
-      if length(result.beliefs) > 0 do
+      if result.beliefs != [] do
         belief_types = Enum.map(result.beliefs, & &1.type)
         assert Enum.all?(belief_types, &(&1 in [:factual, :goal, :meta, :normative, :causal]))
       end
@@ -302,7 +302,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       {:ok, result} = BeliefFormation.process(input)
 
       # Should create beliefs from all signals
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
 
       # Each belief should have a type
       Enum.each(result.beliefs, fn belief ->
@@ -415,7 +415,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       {:ok, result} = BeliefFormation.process(input)
 
       # API may not create beliefs from single signal
-      if length(result.beliefs) > 0 do
+      if result.beliefs != [] do
         belief = List.first(result.beliefs)
         assert is_map(belief.content)
         # Should have subject-predicate-value structure
@@ -472,7 +472,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
 
       {time_micro, {:ok, result}} = :timer.tc(fn -> BeliefFormation.process(input) end)
 
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
       # Should complete in reasonable time (< 100ms)
       assert time_micro < 100_000
     end
@@ -527,7 +527,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       {:ok, result} = BeliefFormation.process(input)
 
       # Should create beliefs and handle confidence appropriately
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
       assert result.confidence >= 0.0
       assert result.confidence <= 1.0
     end
@@ -584,7 +584,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
       {:ok, result} = BeliefFormation.process(input_with_deps)
 
       # Should create beliefs despite contradictions (conflict resolution at higher levels)
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
     end
 
     test "processes benchmark scenario efficiently" do
@@ -601,7 +601,7 @@ defmodule PrismaticNabla.Levels.BeliefFormationTest do
           BeliefFormation.process(input_with_deps)
         end)
 
-      assert length(result.beliefs) >= 1
+      assert result.beliefs != []
       # Should meet performance target (200ms = 200,000 microseconds)
       target_time = scenario.performance_targets.level_1 * 1000
       assert time_micro < target_time

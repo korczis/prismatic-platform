@@ -244,7 +244,7 @@ defmodule PrismaticDeduction.RulesTest do
       findings = Rules.run(graph, min_confidence: 0.7, scope_strict: true)
 
       # Should not detect contradiction across incompatible scopes
-      assert length(findings.contradictions) == 0
+      assert findings.contradictions == []
     end
   end
 
@@ -315,7 +315,7 @@ defmodule PrismaticDeduction.RulesTest do
       findings = Rules.run(graph, min_weight: 0.5)
 
       # Should not detect due to weak relation
-      assert length(findings.missing_requirements) == 0
+      assert findings.missing_requirements == []
     end
   end
 
@@ -363,7 +363,7 @@ defmodule PrismaticDeduction.RulesTest do
       # Disable R2 (direct contradictions)
       findings = Rules.run(graph, enable_r2: false, min_confidence: 0.7)
 
-      assert length(findings.contradictions) == 0
+      assert findings.contradictions == []
     end
 
     test "validates option ranges" do
@@ -388,7 +388,7 @@ defmodule PrismaticDeduction.RulesTest do
 
       findings = Rules.run(graph, evolution_mode: true)
 
-      if length(findings.contradictions) > 0 do
+      if findings.contradictions != [] do
         contradiction = List.first(findings.contradictions)
         assert Map.has_key?(contradiction.meta, :evolution_pattern)
         assert Map.has_key?(contradiction.meta, :dil_integration_hook)
@@ -403,7 +403,7 @@ defmodule PrismaticDeduction.RulesTest do
 
       findings = Rules.run(graph, evolution_mode: true)
 
-      if length(findings.contradictions) > 0 do
+      if findings.contradictions != [] do
         contradiction = List.first(findings.contradictions)
         # Verify evolution hooks are present
         assert is_map(contradiction.meta)

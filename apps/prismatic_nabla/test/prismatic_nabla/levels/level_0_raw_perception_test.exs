@@ -122,7 +122,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
 
       for input <- inputs do
         {:ok, result} = RawPerception.process(input)
-        assert length(result.modalities_detected) >= 1
+        assert result.modalities_detected != []
 
         assert Enum.all?(
                  result.modalities_detected,
@@ -158,7 +158,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
       {:ok, result} = RawPerception.process(input)
       # API creates signals from input, doesn't preserve input structure
       assert is_list(result.signals)
-      assert length(result.signals) >= 1
+      assert result.signals != []
     end
 
     test "encoding contains correct signal count" do
@@ -228,7 +228,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
       # API doesn't calculate modality distribution, but does count signals
       # Input is processed as structured
       assert result.encoding.signal_count == 1
-      assert length(result.signals) >= 1
+      assert result.signals != []
     end
 
     test "provides confidence statistics" do
@@ -313,7 +313,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
       {time_micro, {:ok, result}} = :timer.tc(fn -> RawPerception.process(large_input) end)
 
       # API produces signals from the input
-      assert length(result.signals) >= 1
+      assert result.signals != []
       # Should complete within reasonable time (< 100ms)
       assert time_micro < 100_000
     end
@@ -341,7 +341,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
       assert {:ok, result} = RawPerception.process(input)
       # API processes entire input as structured, creates 1 signal
       assert is_list(result.signals)
-      assert length(result.signals) >= 1
+      assert result.signals != []
     end
   end
 
@@ -377,7 +377,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
 
       # Verify basic output structure
       assert is_list(result.signals)
-      assert length(result.signals) >= 1
+      assert result.signals != []
       assert is_list(result.modalities_detected)
     end
 
@@ -387,7 +387,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
       {:ok, result} = RawPerception.process(scenario.initial_input)
 
       # API processes structured input and produces signals
-      assert length(result.signals) >= 1
+      assert result.signals != []
       # Input is a map, so structured modality is expected
       assert :structured in result.modalities_detected
     end
@@ -401,7 +401,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionTest do
         end)
 
       # API produces signals from structured input
-      assert length(result.signals) >= 1
+      assert result.signals != []
       # Should meet performance target (100ms = 100,000 microseconds)
       target_time = scenario.performance_targets.level_0 * 1000
       assert time_micro < target_time

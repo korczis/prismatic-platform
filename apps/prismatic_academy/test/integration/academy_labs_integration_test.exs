@@ -387,8 +387,8 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
       low_confidence_evidence = Enum.filter(recorded_evidence, &(&1.confidence < 0.7))
 
       # Progress should reflect evidence quality
-      assert length(high_confidence_evidence) > 0
-      assert length(low_confidence_evidence) > 0
+      assert high_confidence_evidence != []
+      assert low_confidence_evidence != []
     end
 
     test "handles concurrent evidence recording", %{users: users} do

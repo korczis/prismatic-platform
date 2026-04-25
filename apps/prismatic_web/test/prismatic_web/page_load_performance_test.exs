@@ -378,7 +378,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
 
     test "health endpoint is included with stricter budget" do
       health = Enum.filter(@all_routes, fn {_p, _l, cat} -> cat == :health end)
-      assert length(health) >= 1, "Health endpoint must be included in performance tests"
+      assert health != [], "Health endpoint must be included in performance tests"
 
       assert @health_check_budget_ms < @server_render_budget_ms,
              "Health budget (#{@health_check_budget_ms}ms) must be stricter than " <>

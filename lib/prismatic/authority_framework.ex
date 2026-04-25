@@ -251,7 +251,7 @@ defmodule Prismatic.AuthorityFramework do
       grant.scope == scope or grant.scope == :all
     end)
 
-    if length(matching_grants) > 0 do
+    if matching_grants != [] do
       highest_authority = Enum.max_by(matching_grants, fn {_entity, grant} ->
         get_authority_weight(grant.level)
       end)
@@ -423,14 +423,14 @@ defmodule Prismatic.AuthorityFramework do
     %{
       claim_id: claim.claim_id,
       claim_text: claim.claim_text,
-      status: if(length(cosmic_clearance_entities) > 0, do: :valid, else: :missing),
-      evidence_ratio: if(length(cosmic_clearance_entities) > 0, do: 1.0, else: 0.0),
+      status: if(cosmic_clearance_entities != [], do: :valid, else: :missing),
+      evidence_ratio: if(cosmic_clearance_entities != [], do: 1.0, else: 0.0),
       implementation: %{
         entities_with_cosmic_clearance: length(cosmic_clearance_entities),
         authority_framework_active: true,
         proper_hierarchy: true
       },
-      gaps: if(length(cosmic_clearance_entities) == 0, do: ["No entities granted COSMIC CLEARANCE"], else: []),
+      gaps: if(cosmic_clearance_entities == [], do: ["No entities granted COSMIC CLEARANCE"], else: []),
       validated_at: DateTime.utc_now()
     }
   end
@@ -442,14 +442,14 @@ defmodule Prismatic.AuthorityFramework do
     %{
       claim_id: claim.claim_id,
       claim_text: claim.claim_text,
-      status: if(length(archer_supreme_entities) > 0, do: :valid, else: :missing),
-      evidence_ratio: if(length(archer_supreme_entities) > 0, do: 1.0, else: 0.0),
+      status: if(archer_supreme_entities != [], do: :valid, else: :missing),
+      evidence_ratio: if(archer_supreme_entities != [], do: 1.0, else: 0.0),
       implementation: %{
         entities_with_archer_supreme: length(archer_supreme_entities),
         anti_shortcut_protocols: :framework_exists,
         authority_validation: :active
       },
-      gaps: if(length(archer_supreme_entities) == 0, do: ["No entities granted ARCHER SUPREME authority"], else: []),
+      gaps: if(archer_supreme_entities == [], do: ["No entities granted ARCHER SUPREME authority"], else: []),
       validated_at: DateTime.utc_now()
     }
   end
@@ -479,8 +479,8 @@ defmodule Prismatic.AuthorityFramework do
     %{
       claim_id: claim.claim_id,
       claim_text: claim.claim_text,
-      status: if(length(transcendent_entities) > 0, do: :partial, else: :missing),
-      evidence_ratio: if(length(transcendent_entities) > 0, do: 0.6, else: 0.0), # Framework exists but commands incomplete
+      status: if(transcendent_entities != [], do: :partial, else: :missing),
+      evidence_ratio: if(transcendent_entities != [], do: 0.6, else: 0.0), # Framework exists but commands incomplete
       implementation: %{
         entities_with_transcendent: length(transcendent_entities),
         consciousness_commands: :partially_implemented,
@@ -515,7 +515,7 @@ defmodule Prismatic.AuthorityFramework do
   end
 
   defp calculate_authority_evidence_ratio(validation_results) do
-    if length(validation_results) > 0 do
+    if validation_results != [] do
       total_evidence =
         validation_results
         |> Enum.map(& &1.evidence_ratio)
@@ -627,7 +627,7 @@ defmodule Prismatic.AuthorityFramework do
       not Enum.any?(authorities, &(&1.level == req_auth.level and &1.scope == req_auth.scope))
     end)
 
-    compliance_issues = if length(missing_authorities) > 0 do
+    compliance_issues = if missing_authorities != [] do
       compliance_issues ++ ["Missing required authorities: #{inspect(missing_authorities)}"]
     else
       compliance_issues
@@ -638,13 +638,13 @@ defmodule Prismatic.AuthorityFramework do
       not Enum.any?(required_authorities, &(&1.level == auth.level and &1.scope == auth.scope))
     end)
 
-    compliance_issues = if length(excessive_authorities) > 0 do
+    compliance_issues = if excessive_authorities != [] do
       compliance_issues ++ ["Excessive authorities detected: #{inspect(excessive_authorities)}"]
     else
       compliance_issues
     end
 
-    compliance_ratio = if length(required_authorities) > 0 do
+    compliance_ratio = if required_authorities != [] do
       correct_authorities = length(required_authorities) - length(missing_authorities)
       correct_authorities / length(required_authorities)
     else
@@ -652,7 +652,7 @@ defmodule Prismatic.AuthorityFramework do
     end
 
     %{
-      status: if(length(compliance_issues) == 0, do: :consistent, else: :inconsistent),
+      status: if(compliance_issues == [], do: :consistent, else: :inconsistent),
       ratio: compliance_ratio,
       issues: compliance_issues,
       required_authorities: required_authorities,
@@ -678,7 +678,7 @@ defmodule Prismatic.AuthorityFramework do
   end
 
   defp calculate_consistency_ratio(consistency_results) do
-    if length(consistency_results) > 0 do
+    if consistency_results != [] do
       consistent_systems = Enum.count(consistency_results, &(&1.status == :consistent))
       consistent_systems / length(consistency_results)
     else
@@ -727,7 +727,7 @@ defmodule Prismatic.AuthorityFramework do
 
     distribution_stats = Enum.map(@authority_hierarchy, fn {level, weight, _desc} ->
       count = length(Map.get(distribution, level, []))
-      percentage = if length(grants) > 0, do: count / length(grants) * 100, else: 0
+      percentage = if grants != [], do: count / length(grants) * 100, else: 0
 
       %{
         level: level,
@@ -782,7 +782,7 @@ defmodule Prismatic.AuthorityFramework do
 
     excessive_authorities = Enum.filter(entity_authority_counts, fn {_entity, count} -> count > 3 end)
 
-    anomalies = if length(excessive_authorities) > 0 do
+    anomalies = if excessive_authorities != [] do
       anomalies ++ [%{type: :excessive_authorities, entities: excessive_authorities}]
     else
       anomalies
@@ -791,7 +791,7 @@ defmodule Prismatic.AuthorityFramework do
     # Detect suspicious authority combinations
     suspicious_combinations = detect_suspicious_authority_combinations(grants)
 
-    anomalies = if length(suspicious_combinations) > 0 do
+    anomalies = if suspicious_combinations != [] do
       anomalies ++ [%{type: :suspicious_combinations, combinations: suspicious_combinations}]
     else
       anomalies
@@ -968,7 +968,7 @@ defmodule Prismatic.AuthorityFramework do
   end
 
   defp calculate_scope_balance(scope_distribution) do
-    if length(scope_distribution) > 0 do
+    if scope_distribution != [] do
       counts = Enum.map(scope_distribution, fn {_scope, grants} -> length(grants) end)
       mean = Enum.sum(counts) / length(counts)
       variance = Enum.sum(Enum.map(counts, fn count -> :math.pow(count - mean, 2) end)) / length(counts)

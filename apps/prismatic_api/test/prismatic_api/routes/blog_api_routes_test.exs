@@ -313,7 +313,7 @@ defmodule PrismaticApi.Routes.BlogApiRoutesTest do
       body = json_response(conn, 200)
       categories = body["data"]["categories"]
       assert is_list(categories)
-      assert length(categories) >= 1
+      assert categories != []
 
       for cat <- categories do
         assert is_binary(cat["name"])
@@ -327,7 +327,7 @@ defmodule PrismaticApi.Routes.BlogApiRoutesTest do
       body = json_response(conn, 200)
       tags = body["data"]["tags"]
       assert is_list(tags)
-      assert length(tags) >= 1
+      assert tags != []
     end
 
     test "category counts sum to total", %{conn: conn} do

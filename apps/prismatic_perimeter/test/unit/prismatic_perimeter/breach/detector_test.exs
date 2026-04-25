@@ -68,7 +68,7 @@ defmodule PrismaticPerimeter.Breach.DetectorTest do
       {:ok, result} = Detector.detect("example.com")
 
       assert result.breach_summary.total_breaches > 0
-      assert length(result.breaches) > 0
+      assert result.breaches != []
 
       first_breach = hd(result.breaches)
       assert Map.has_key?(first_breach, :name)
@@ -172,7 +172,7 @@ defmodule PrismaticPerimeter.Breach.DetectorTest do
     test "marks active threats when dark web mentions exist" do
       {:ok, result} = Detector.detect("example.com")
 
-      if length(result.dark_web_mentions) > 0 do
+      if result.dark_web_mentions != [] do
         assert result.risk_assessment.active_threats == true
       end
     end

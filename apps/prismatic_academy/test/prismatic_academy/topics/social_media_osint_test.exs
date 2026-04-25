@@ -87,7 +87,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       objectives = config.learning_objectives
 
       assert is_list(objectives)
-      assert length(objectives) > 0
+      assert objectives != []
 
       # Each objective should be a meaningful string
       for objective <- objectives do
@@ -104,7 +104,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       evidence_types = config.evidence_types
 
       assert is_list(evidence_types)
-      assert length(evidence_types) > 0
+      assert evidence_types != []
 
       for evidence_type <- evidence_types do
         assert is_binary(evidence_type)
@@ -177,13 +177,13 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
           Map.has_key?(section_data, :interactive_components)
         end)
 
-      assert length(sections_with_components) >= 1,
+      assert sections_with_components != [],
              "At least one content section should reference interactive components"
 
       for {_section, section_data} <- sections_with_components do
         referenced_components = section_data.interactive_components
         assert is_list(referenced_components)
-        assert length(referenced_components) > 0
+        assert referenced_components != []
 
         # All referenced components should be strings
         for component <- referenced_components do
@@ -267,7 +267,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       exercises = SocialMediaOSINT.get_exercises()
 
       assert is_list(exercises)
-      assert length(exercises) > 0
+      assert exercises != []
 
       for exercise <- exercises do
         assert is_map(exercise)
@@ -432,7 +432,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
           "liveview_component" ->
             # LiveView components should specify functionality
             props_keys = Map.keys(props)
-            assert length(props_keys) > 0
+            assert props_keys != []
 
           "decision_tree_component" ->
             # Decision tree should have scenarios or framework
@@ -474,7 +474,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       assessments = SocialMediaOSINT.get_assessments()
 
       assert is_list(assessments)
-      assert length(assessments) > 0
+      assert assessments != []
 
       for assessment <- assessments do
         assert is_map(assessment)
@@ -678,7 +678,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       assert length(exercises) >= 3, "Intermediate topic should have multiple exercises"
 
       # Should have prerequisites
-      assert length(config.interconnections.prerequisites) > 0,
+      assert config.interconnections.prerequisites != [],
              "Intermediate topic should have prerequisites"
     end
   end
@@ -695,23 +695,23 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       for field <- string_fields do
         value = Map.get(config, field)
         assert is_binary(value)
-        assert String.length(value) > 0
+        assert String.value != []
       end
 
       # Content fields
       for {_key, section} <- content do
         assert is_binary(section.title)
-        assert String.length(section.title) > 0
+        assert String.section.title != []
         assert is_binary(section.content)
-        assert String.length(section.content) > 0
+        assert String.section.content != []
       end
 
       # Exercise fields
       for exercise <- exercises do
         assert is_binary(exercise.id)
-        assert String.length(exercise.id) > 0
+        assert String.exercise.id != []
         assert is_binary(exercise.title)
-        assert String.length(exercise.title) > 0
+        assert String.exercise.title != []
       end
     end
 
@@ -742,7 +742,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
         for item <- list_value do
           assert is_binary(item)
-          assert String.length(item) > 0
+          assert String.item != []
         end
       end
 
@@ -752,7 +752,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
         for item <- items do
           assert is_binary(item)
-          assert String.length(item) > 0
+          assert String.item != []
         end
       end
     end

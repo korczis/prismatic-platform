@@ -673,7 +673,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
 
       # The hub should have been detected (fan_in + fan_out = 20 > 10)
       hub_patterns = Enum.filter(patterns, &(&1.type == :hub_module))
-      assert length(hub_patterns) >= 1
+      assert hub_patterns != []
 
       [hp] = hub_patterns
       assert hp.source_domain == :web
@@ -681,7 +681,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
       # The hub also connects >= 3 domains, so it might also be a bridge
       bridge_patterns = Enum.filter(patterns, &(&1.type == :bridge_module))
 
-      if length(bridge_patterns) > 0 do
+      if bridge_patterns != [] do
         [bp] = bridge_patterns
         assert length(bp.metadata.domains) >= 3
       end
@@ -1027,7 +1027,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
 
       # 1000 changes should extract in under 50ms
       assert time_us < 50_000
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     @tag :benchmark

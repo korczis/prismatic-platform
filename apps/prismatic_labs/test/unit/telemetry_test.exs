@@ -65,7 +65,7 @@ defmodule PrismaticLabs.TelemetryTest do
         matching =
           Enum.filter(events, fn e -> e.name == [:prismatic_labs, event_name] end)
 
-        assert length(matching) >= 1,
+        assert matching != [],
                "Expected at least 1 event for #{event_name}, got #{length(matching)}"
       end
     end

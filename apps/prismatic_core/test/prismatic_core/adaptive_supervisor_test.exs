@@ -190,7 +190,7 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       {:ok, child_specs} = AdaptiveSupervisor.evolve_topology(load_pattern, performance_metrics)
 
       assert is_list(child_specs)
-      assert length(child_specs) >= 1
+      assert child_specs != []
 
       # Verify child specs structure
       for spec <- child_specs do
@@ -610,7 +610,7 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       Process.sleep(6000)  # Wait for metrics collection
 
       updated_state = AdaptiveSupervisor.get_state(adaptive_pid)
-      assert length(updated_state.metrics_history) > 0
+      assert updated_state.metrics_history != []
 
       GenServer.stop(adaptive_pid)
     end
@@ -725,7 +725,7 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
         case AdaptiveSupervisor.evolve_topology(random_load, random_perf) do
           {:ok, child_specs} ->
-            assert length(child_specs) > 0  # Should always suggest at least one worker
+            assert child_specs != []  # Should always suggest at least one worker
 
           {:error, _reason} ->
             # Error is acceptable for some edge cases

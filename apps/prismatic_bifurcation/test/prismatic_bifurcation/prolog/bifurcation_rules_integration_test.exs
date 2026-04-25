@@ -66,7 +66,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRulesIntegrationTest do
 
           # If Lyapunov is positive, we expect some bifurcation type
           if lyapunov_exp > 0.01 do
-            assert length(types) > 0
+            assert types != []
           end
 
         {:error, _reason} ->

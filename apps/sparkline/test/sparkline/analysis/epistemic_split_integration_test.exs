@@ -111,7 +111,7 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
       assert split.model_confidence < 0.6
 
       # Should have epistemic warnings
-      assert length(split.epistemic_warnings) > 0
+      assert split.epistemic_warnings != []
 
       # Warnings should mention platform or model confidence
       warnings_text = Enum.join(split.epistemic_warnings, " ")

@@ -154,7 +154,7 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
       {:ok, result} = SaddleNode.detect(detector, time_series)
 
       # Evidence should contain multiple variance changes
-      assert length(result.evidence.variance_changes) > 0
+      assert result.evidence.variance_changes != []
     end
   end
 

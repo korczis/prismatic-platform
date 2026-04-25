@@ -220,7 +220,7 @@ defmodule Prismatic.VisitorIntelligenceTest do
 
       assert is_list(results)
       # Should have data for at least the recent hours with activity
-      assert length(results) > 0
+      assert results != []
 
       # Check structure of results
       first = List.first(results)

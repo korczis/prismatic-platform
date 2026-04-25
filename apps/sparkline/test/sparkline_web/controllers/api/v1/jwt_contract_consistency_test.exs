@@ -262,7 +262,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
 
       # Should have counterfactual suggestions
       assert is_list(counterfactuals)
-      assert length(counterfactuals) > 0
+      assert counterfactuals != []
 
       # Each counterfactual should be well-formatted
       for cf <- counterfactuals do
@@ -336,7 +336,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
             recommended = platform_intel["recommended_platforms"] || []
 
             # Primary platform should match input or be in recommended list
-            if primary && primary != platform && length(recommended) > 0 do
+            if primary && primary != platform && recommended != [] do
               # If primary differs from input, input should still be in recommended
               _platform_names = Enum.map(recommended, & &1["platform"])
               # This is best-effort: input platform might not be recommended if not suitable
@@ -359,7 +359,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
             end
 
             # Primary platform should be top recommended (if in list)
-            if length(recommended) > 0 do
+            if recommended != [] do
               _top_platform = hd(recommended)["platform"]
               # Primary should typically be the top recommended
               # (unless overridden by user input platform)
@@ -497,7 +497,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
   defp assert_counterfactual_formatting(counterfactuals) do
     assert is_list(counterfactuals), "Counterfactuals should be a list"
 
-    if length(counterfactuals) > 0 do
+    if counterfactuals != [] do
       cf = hd(counterfactuals)
       assert cf["explanation"] =~ ~r/could|would|improve/i
       assert cf["explanation"] =~ ~r/\d+(\.\d+)?%/
@@ -508,7 +508,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
     primary = platform_intel["primary_platform"]
     recommended = platform_intel["recommended_platforms"] || []
 
-    if primary != input_platform and length(recommended) > 0 do
+    if primary != input_platform and recommended != [] do
       platform_names = Enum.map(recommended, & &1["platform"])
 
       assert input_platform in [primary | platform_names],

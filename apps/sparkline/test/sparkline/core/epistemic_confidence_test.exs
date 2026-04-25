@@ -82,7 +82,7 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
       result = EpistemicConfidence.split_confidence(features, context)
 
       assert result.content_confidence < 0.5
-      assert length(result.recommendations) > 0
+      assert result.recommendations != []
     end
 
     test "familiar domain content gets high model confidence" do
@@ -116,7 +116,7 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
       result = EpistemicConfidence.split_confidence(features, context)
 
       assert result.model_confidence < 0.6
-      assert length(result.epistemic_warnings) > 0
+      assert result.epistemic_warnings != []
       assert Enum.any?(result.epistemic_warnings, &String.contains?(&1, "Model confidence low"))
     end
 
@@ -191,7 +191,7 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
       result = EpistemicConfidence.split_confidence(features, context)
 
       assert is_list(result.recommendations)
-      assert length(result.recommendations) > 0
+      assert result.recommendations != []
       # Should recommend improvements for low quality content
       assert Enum.any?(result.recommendations, fn rec ->
                String.contains?(rec, "evidence") or
@@ -289,7 +289,7 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
       result = EpistemicConfidence.split_confidence(features, context)
 
-      assert length(result.epistemic_warnings) > 0
+      assert result.epistemic_warnings != []
       warnings_text = Enum.join(result.epistemic_warnings, " ")
 
       # Should warn about various issues
@@ -319,7 +319,7 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
       result = EpistemicConfidence.split_confidence(features, context)
 
       # Should have no or minimal warnings for high-quality familiar content
-      assert length(result.epistemic_warnings) == 0
+      assert result.epistemic_warnings == []
     end
 
     test "appropriate recommendations when content good but model uncertain" do
@@ -350,7 +350,7 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
 
       # Should recommend monitoring due to uncertainty OR get general improvement recommendations
       # Should have some recommendations
-      assert length(result.recommendations) > 0
+      assert result.recommendations != []
       # At least one recommendation should be relevant
       assert Enum.any?(result.recommendations, fn rec ->
                String.contains?(rec, "monitor") or

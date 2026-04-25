@@ -139,7 +139,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       {:ok, results} = UNSanctions.search("Islamic State", limit: 10)
 
       assert is_list(results)
-      assert length(results) >= 1
+      assert results != []
 
       [first | _] = results
       assert is_map(first)
@@ -199,7 +199,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       assert result.match == true
       assert result.confidence in [:high, :medium, :low]
       assert is_list(result.matches)
-      assert length(result.matches) >= 1
+      assert result.matches != []
       assert result.source == "UN Security Council Sanctions"
       assert %DateTime{} = result.screened_at
     end
@@ -272,7 +272,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       assert result.match == true
       assert result.confidence in [:high, :medium, :low]
       assert is_list(result.matches)
-      assert length(result.matches) >= 1
+      assert result.matches != []
     end
 
     test "returns no match for clean entity" do
@@ -487,7 +487,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
       entries_with_dates =
         Enum.filter(list, fn entry -> entry.listing_date != nil end)
 
-      assert length(entries_with_dates) >= 1
+      assert entries_with_dates != []
 
       Enum.each(entries_with_dates, fn entry ->
         assert %Date{} = entry.listing_date
@@ -504,7 +504,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctionsTest do
           entry.places_of_birth != [] and entry.places_of_birth != nil
         end)
 
-      assert length(entries_with_pob) >= 1
+      assert entries_with_pob != []
     end
   end
 end

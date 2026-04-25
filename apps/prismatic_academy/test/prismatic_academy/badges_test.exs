@@ -16,7 +16,7 @@ defmodule PrismaticAcademy.BadgesTest do
   describe "list_badges/0" do
     test "returns all badge definitions" do
       badges = Badges.list_badges()
-      assert length(badges) > 0
+      assert badges != []
       assert is_list(badges)
     end
 
@@ -223,7 +223,7 @@ defmodule PrismaticAcademy.BadgesTest do
       }
 
       awarded = Badges.auto_award("auto-user-1", progress)
-      assert length(awarded) > 0
+      assert awarded != []
 
       awarded_ids = Enum.map(awarded, & &1.badge_id)
       assert "osint-analyst-bronze" in awarded_ids
@@ -250,7 +250,7 @@ defmodule PrismaticAcademy.BadgesTest do
       }
 
       first_awards = Badges.auto_award("auto-user-3", progress)
-      assert length(first_awards) > 0
+      assert first_awards != []
 
       second_awards = Badges.auto_award("auto-user-3", progress)
       assert second_awards == []

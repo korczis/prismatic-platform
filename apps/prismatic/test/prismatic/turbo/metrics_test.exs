@@ -467,7 +467,7 @@ defmodule Prismatic.Turbo.MetricsTest do
       report = generate_summary_report(metrics)
 
       assert is_binary(report)
-      assert String.contains?(report, "execution") or String.length(report) > 0
+      assert String.contains?(report, "execution") or String.report != []
     end
   end
 
@@ -521,7 +521,7 @@ defmodule Prismatic.Turbo.MetricsTest do
       :ok = archive_metrics(context.metrics, archive_dir)
 
       files = File.ls!(archive_dir)
-      assert length(files) > 0
+      assert files != []
 
       File.rm_rf!(archive_dir)
     end
@@ -603,7 +603,7 @@ defmodule Prismatic.Turbo.MetricsTest do
     Map.put(metrics, :percentiles, percentiles)
   end
 
-  defp compute_percentiles(durations) when length(durations) == 0 do
+  defp compute_percentiles(durations) when durations == [] do
     %{p50: 0, p95: 0, p99: 0}
   end
 
@@ -743,7 +743,7 @@ defmodule Prismatic.Turbo.MetricsTest do
   defp calculate_avg_relevance(metrics) do
     scores = metrics.trends.relevance_scores
 
-    if length(scores) > 0 do
+    if scores != [] do
       Enum.sum(scores) / length(scores)
     else
       0.0
@@ -817,7 +817,7 @@ defmodule Prismatic.Turbo.MetricsTest do
       end)
 
     avg_success_rate =
-      if length(metrics_list) > 0 do
+      if metrics_list != [] do
         Enum.sum(Enum.map(metrics_list, & &1.success_rate)) / length(metrics_list)
       else
         0.0

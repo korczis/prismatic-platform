@@ -430,7 +430,7 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       Task.await(broadcast_task, 5000)
 
       received_events = receive_all_events([], 1000)
-      assert length(received_events) > 0
+      assert received_events != []
     end
   end
 
@@ -479,7 +479,7 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       assert events_received >= total_expected * 0.3
 
       received_messages = receive_all_events([], 2000)
-      assert length(received_messages) > 0
+      assert received_messages != []
       assert length(received_messages) <= events_received
     end
 
@@ -1024,7 +1024,7 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
       assert events_processed >= total_events * 0.8
 
       received_events = receive_all_events([], 2000)
-      assert length(received_events) > 0
+      assert received_events != []
 
       Enum.each(received_events, fn event ->
         assert is_map(event)

@@ -131,7 +131,7 @@ defmodule Mix.Tasks.GitTreesEnforcementTest do
       """
 
       violations = scan_content_for_patterns(test_content, "test_file.ex")
-      assert length(violations) > 0, "Scanner should detect Path.wildcard"
+      assert violations != [], "Scanner should detect Path.wildcard"
     end
 
     test "scan ignores whitelisted paths" do

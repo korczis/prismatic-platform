@@ -127,7 +127,7 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinatorTest do
       assert is_map(state.osint_results)
       assert is_list(state.academy_cases)
       assert is_list(state.evidence_chain)
-      assert length(state.evidence_chain) >= 1  # Should have initialization event
+      assert state.evidence_chain != []  # Should have initialization event
     end
 
     test "automatically advances through workflow phases" do
@@ -217,7 +217,7 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinatorTest do
       :timer.sleep(500)
 
       assert {:ok, state} = SessionCoordinator.get_state(pid)
-      assert length(state.evidence_chain) > 0
+      assert state.evidence_chain != []
 
       # Verify evidence chain has valid timestamps (chain is stored newest-first via prepend)
       timestamps = Enum.map(state.evidence_chain, & &1.timestamp)
@@ -286,7 +286,7 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinatorTest do
       assert {:ok, state} = SessionCoordinator.get_state(pid)
 
       # Should still have evidence chain tracking
-      assert length(state.evidence_chain) > 0
+      assert state.evidence_chain != []
     end
   end
 

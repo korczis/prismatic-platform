@@ -139,7 +139,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.PipelineTest do
       assert inferred.decision_maker_likelihood >= 0.0
       assert inferred.decision_maker_likelihood <= 1.0
       assert is_list(inferred.suggested_actions)
-      assert length(inferred.suggested_actions) > 0
+      assert inferred.suggested_actions != []
     end
   end
 
@@ -184,7 +184,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.PipelineTest do
       Process.sleep(50)
 
       messages = DeadLetterQueue.list(10)
-      assert length(messages) > 0
+      assert messages != []
       assert List.first(messages).event_id == "evt_123"
     end
 

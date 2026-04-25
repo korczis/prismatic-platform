@@ -164,7 +164,7 @@ defmodule PrismaticSystem.AutoHealTest do
       )
 
       history = AutoHeal.get_recovery_history(nil, 10)
-      assert length(history) >= 1
+      assert history != []
 
       entry = hd(history)
       assert entry.action == :free_resources
@@ -285,7 +285,7 @@ defmodule PrismaticSystem.AutoHealTest do
 
     test "returns generic actions for unknown classifications" do
       actions = AutoHeal.get_available_actions(:unknown)
-      assert length(actions) >= 1
+      assert actions != []
     end
 
     test "action maps have expected structure" do

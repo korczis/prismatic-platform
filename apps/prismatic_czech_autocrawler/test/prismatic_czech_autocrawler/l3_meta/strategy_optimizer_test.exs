@@ -99,7 +99,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
                strategy_changes: changes
              } = strategy
 
-      assert is_list(recommendations) and length(recommendations) > 0
+      assert is_list(recommendations) and recommendations != []
       assert improvement.throughput >= 0.0
       assert confidence >= 0.0 and confidence <= 1.0
       assert is_map(changes)

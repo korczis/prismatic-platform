@@ -534,7 +534,7 @@ defmodule PrismaticLogicProlog.CutTest do
       stream = Resolution.resolve(kb, [goal], %{})
       solutions = Enum.to_list(stream)
 
-      assert length(solutions) >= 1
+      assert solutions != []
       colors = Enum.map(solutions, fn sol -> sol["C"] end)
       assert {:atom, :unknown} in colors
     end
@@ -576,7 +576,7 @@ defmodule PrismaticLogicProlog.CutTest do
       goal_b = {:compound, :ordinary, [{:atom, :b}]}
       stream_b = Resolution.resolve(kb, [goal_b], %{})
       solutions_b = Enum.to_list(stream_b)
-      assert length(solutions_b) >= 1
+      assert solutions_b != []
     end
   end
 

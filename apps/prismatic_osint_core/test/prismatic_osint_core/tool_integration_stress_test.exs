@@ -263,7 +263,7 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
         |> Enum.filter(&(&1.status == :success))
         |> Enum.map(& &1.total_time)
 
-      if length(successful_times) > 0 do
+      if successful_times != [] do
         avg_execution_time = Enum.sum(successful_times) / length(successful_times)
         max_execution_time = Enum.max(successful_times)
 
@@ -508,7 +508,7 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
                     :get_tool ->
                       {:ok, tools} = ToolRegistry.list_tools()
 
-                      if length(tools) > 0 do
+                      if tools != [] do
                         {_mod, config} = Enum.random(tools)
                         :timer.tc(&ToolRegistry.get_tool/1, [config.slug])
                       else

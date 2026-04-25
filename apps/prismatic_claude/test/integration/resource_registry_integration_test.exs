@@ -85,7 +85,7 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
         osint_agents = ResourceRegistry.list(:agent, filter: fn entry ->
           get_in(entry.parsed_metadata, ["domain"]) == "osint"
         end)
-        assert length(osint_agents) >= 1
+        assert osint_agents != []
 
         # Verify metadata was parsed correctly
         {:ok, osint_agent} = ResourceRegistry.lookup(:agent, "osint-specialist")

@@ -22,7 +22,7 @@ defmodule PrismaticBrowserOrchestrator.ApprovalGateTest do
     assert approval_id =~ ~r/^apr_/
 
     pending = ApprovalGate.list_pending()
-    assert length(pending) >= 1
+    assert pending != []
     assert Enum.any?(pending, &(&1.id == approval_id))
   end
 

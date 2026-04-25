@@ -326,7 +326,7 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
 
       # Should contain deployment2 (still pending) but not deployment1 (executed)
       pending_ids = Enum.map(pending_deployments, & &1.id)
-      assert length(pending_deployments) >= 1
+      assert pending_deployments != []
 
       # At least one should be pending
       assert Enum.any?(pending_deployments, fn d -> d.status == :pending end)
@@ -472,7 +472,7 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
       Task.await(task, 30_000)
 
       # Verify progress was tracked
-      assert length(progress_snapshots) > 0
+      assert progress_snapshots != []
 
       # Progress should show some advancement
       if length(progress_snapshots) > 1 do
@@ -499,7 +499,7 @@ defmodule Prismatic.Transcendence.Production.DeploymentTest do
       # Check logs
       {:ok, final_status} = Deployment.get_deployment_status(deployment.id)
 
-      assert length(final_status.latest_logs) > 0
+      assert final_status.latest_logs != []
 
       # Logs should contain relevant information
       log_text = Enum.join(final_status.latest_logs, " ")

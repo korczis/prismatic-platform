@@ -216,7 +216,7 @@ defmodule PrismaticWeb.API.AcademyControllerTest do
 
       # Fallback should provide meaningful sample data
       assert is_list(recommendations)
-      assert length(recommendations) >= 1
+      assert recommendations != []
 
       # Verify sample data quality
       if recommendations != [] do

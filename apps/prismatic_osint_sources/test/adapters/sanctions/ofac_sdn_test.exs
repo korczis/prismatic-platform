@@ -559,7 +559,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnTest do
         {:ok, screening} ->
           if screening.match do
             assert screening.confidence in [:high, :medium, :low]
-            assert length(screening.matches) > 0
+            assert screening.matches != []
 
             # Check match structure
             [first_match | _] = screening.matches

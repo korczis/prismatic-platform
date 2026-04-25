@@ -399,7 +399,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     {:ok, %{
       pillar: "3NL",
-      status: if(length(violations) == 0, do: :compliant, else: :violations),
+      status: if(violations == [], do: :compliant, else: :violations),
       compliance_score: compliance_score,
       critical_violations: critical_violations,
       major_violations: major_violations,
@@ -429,7 +429,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     {:ok, %{
       pillar: "NMND",
-      status: if(length(violations) == 0, do: :compliant, else: :violations),
+      status: if(violations == [], do: :compliant, else: :violations),
       compliance_score: compliance_score,
       critical_violations: critical_violations,
       major_violations: major_violations,
@@ -459,7 +459,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     {:ok, %{
       pillar: "NWB",
-      status: if(length(violations) == 0, do: :compliant, else: :violations),
+      status: if(violations == [], do: :compliant, else: :violations),
       compliance_score: compliance_score,
       critical_violations: critical_violations,
       major_violations: major_violations,
@@ -489,7 +489,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     {:ok, %{
       pillar: "FLLM",
-      status: if(length(violations) == 0, do: :compliant, else: :violations),
+      status: if(violations == [], do: :compliant, else: :violations),
       compliance_score: compliance_score,
       critical_violations: critical_violations,
       major_violations: major_violations,
@@ -519,7 +519,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     {:ok, %{
       pillar: "M5M",
-      status: if(length(violations) == 0, do: :compliant, else: :violations),
+      status: if(violations == [], do: :compliant, else: :violations),
       compliance_score: compliance_score,
       critical_violations: critical_violations,
       major_violations: major_violations,
@@ -752,7 +752,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
       acc + length(result[:violations] || [])
     end)
 
-    avg_compliance = if length(pillar_results) > 0 do
+    avg_compliance = if pillar_results != [] do
       Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
         acc + (result[:compliance_score] || 0)
       end) / length(pillar_results)
@@ -837,7 +837,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
       Mix.shell().info("    #{status_icon} #{pillar}: #{result.compliance_score}% compliance")
 
-      if result[:violations] && length(result.violations) > 0 do
+      if result[:violations] && result.violations != [] do
         Enum.each(result.violations, fn violation ->
           Mix.shell().info("       • #{violation}")
         end)
@@ -892,7 +892,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
           Mix.shell().info("  #{status_icon} #{pillar}: #{result.compliance_score}%")
 
-          if result[:violations] && length(result.violations) > 0 do
+          if result[:violations] && result.violations != [] do
             Enum.each(result.violations, fn violation ->
               Mix.shell().info("     • #{violation}")
             end)
@@ -904,7 +904,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
       Mix.shell().info("📊 Pillar Compliance: #{results.compliance_score}%")
       Mix.shell().info("📋 Status: #{results.status}")
 
-      if results[:violations] && length(results.violations) > 0 do
+      if results[:violations] && results.violations != [] do
         Mix.shell().info("\n⚠️  Violations:")
         Enum.each(results.violations, fn violation ->
           Mix.shell().info("  • #{violation}")

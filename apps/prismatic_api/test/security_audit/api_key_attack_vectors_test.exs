@@ -644,7 +644,7 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
       # The key ID should not be exposed in list operations to unauthorized users
       other_user_keys = ApiKeyManager.list_keys("different_user")
 
-      assert length(other_user_keys) == 0,
+      assert other_user_keys == [],
              "Unauthorized user should not see any keys"
 
       # Cleanup

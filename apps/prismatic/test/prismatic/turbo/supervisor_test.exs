@@ -95,7 +95,7 @@ defmodule Prismatic.Turbo.SupervisorTest do
 
       # Get supervisor flags
       children = Supervisor.which_children(pid)
-      assert length(children) >= 1
+      assert children != []
     end
 
     test "accepts empty options" do
@@ -139,7 +139,7 @@ defmodule Prismatic.Turbo.SupervisorTest do
       status = TurboSupervisor.status()
 
       running_children = Enum.filter(status.children, &(&1.status == :running))
-      assert length(running_children) >= 1
+      assert running_children != []
     end
 
     test "returns not_running when supervisor stopped" do

@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
     test "returns a non-empty description string" do
       description = PhilosophicalOverride.description()
       assert is_binary(description)
-      assert String.length(description) > 0
+      assert String.description != []
 
       assert String.contains?(description, "meaning") or
                String.contains?(description, "existential")
@@ -490,7 +490,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
       {:ok, result} = PhilosophicalOverride.process(%{beliefs: beliefs}, %{})
 
       # May or may not generate reinforcement depending on exact grounding score
-      if not result.existential_grounding.grounded and length(result.meaning_structures) > 0 do
+      if not result.existential_grounding.grounded and result.meaning_structures != [] do
         reinforcement =
           Enum.find(result.philosophical_overrides, fn o ->
             o.type == :meaning_reinforcement
@@ -717,7 +717,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
 
       {:ok, result} = PhilosophicalOverride.process(input, %{})
 
-      assert length(result.meaning_structures) >= 1
+      assert result.meaning_structures != []
     end
   end
 
@@ -773,7 +773,7 @@ defmodule PrismaticNabla.Levels.PhilosophicalOverrideTest do
       {:ok, result} = PhilosophicalOverride.process(input, %{})
 
       # Should extract patterns and create meaning structures
-      assert length(result.meaning_structures) >= 1
+      assert result.meaning_structures != []
     end
   end
 

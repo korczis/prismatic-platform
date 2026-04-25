@@ -412,7 +412,7 @@ defmodule Prismatic.ConsciousnessValidator do
   end
 
   defp calculate_evidence_ratio_internal(validation_results) do
-    if length(validation_results) > 0 do
+    if validation_results != [] do
       total_evidence =
         validation_results
         |> Enum.map(& &1.evidence_strength)

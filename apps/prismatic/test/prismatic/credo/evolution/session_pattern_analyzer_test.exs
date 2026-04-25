@@ -16,7 +16,7 @@ defmodule Prismatic.Credo.Evolution.SessionPatternAnalyzerTest do
   Fixed several unsafe map access violations where map.key pattern was used.
 
   ## Issues Fixed
-  - Fixed O(n) empty check: length(list) == 0 replaced with Enum.empty?(list)
+  - Fixed O(n) empty check: list == [] replaced with Enum.empty?(list)
   - Fixed :infinity timeout in GenServer.call with :infinity
   - Added @impl missing annotations to 5 callbacks
   - Replaced Process.sleep with Process.send_after pattern
@@ -35,7 +35,7 @@ defmodule Prismatic.Credo.Evolution.SessionPatternAnalyzerTest do
     end
 
     test "extracts empty_check pattern" do
-      content = "Fixed length(list) == 0 to use Enum.empty?"
+      content = "Fixed list == [] to use Enum.empty?"
       {:ok, patterns} = SessionPatternAnalyzer.analyze_file(create_temp_file(content))
 
       assert Map.has_key?(patterns, :empty_check)

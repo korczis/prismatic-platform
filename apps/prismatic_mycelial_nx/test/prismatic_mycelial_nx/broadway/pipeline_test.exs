@@ -195,7 +195,7 @@ defmodule PrismaticMycelialNx.Broadway.PipelineTest do
       Process.sleep(200)
 
       events = GenStage.call(consumer, :get_events)
-      assert length(events) > 0
+      assert events != []
       assert :counters.get(counter, 1) > 0
 
       GenStage.stop(consumer)

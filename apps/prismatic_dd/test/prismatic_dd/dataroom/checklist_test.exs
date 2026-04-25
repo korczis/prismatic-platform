@@ -12,7 +12,7 @@ defmodule PrismaticDd.Dataroom.ChecklistTest do
     test "returns non-empty list" do
       checklist = Checklist.standard_checklist()
       assert is_list(checklist)
-      assert length(checklist) > 0
+      assert checklist != []
     end
 
     test "all entries have required fields" do

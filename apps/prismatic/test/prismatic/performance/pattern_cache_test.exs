@@ -180,10 +180,10 @@ defmodule Prismatic.Performance.PatternCacheTest do
       patterns = PatternCache.list_category_patterns(:blocking_patterns)
 
       assert is_list(patterns)
-      assert length(patterns) > 0
+      assert patterns != []
 
       # Check pattern structure
-      if length(patterns) > 0 do
+      if patterns != [] do
         pattern = List.first(patterns)
         assert Map.has_key?(pattern, :name)
         assert Map.has_key?(pattern, :regex)

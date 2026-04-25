@@ -520,7 +520,7 @@ defmodule Mix.Tasks.Predictive.Quality do
   end
 
   defp show_healing_recommendations(recommendations) do
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       Mix.shell().info("   ✅ No healing actions required - platform health optimal")
     else
       Enum.with_index(recommendations, 1)
@@ -549,7 +549,7 @@ defmodule Mix.Tasks.Predictive.Quality do
     Mix.shell().info("   Recommended Priority Actions: #{length(prediction.recommended_actions)}")
     Mix.shell().info("")
 
-    if length(prediction.recommended_actions) > 0 do
+    if prediction.recommended_actions != [] do
       Mix.shell().info("🚀 PRIORITY ACTIONS:")
       Enum.with_index(prediction.recommended_actions, 1)
       |> Enum.each(fn {action, index} ->
@@ -606,7 +606,7 @@ defmodule Mix.Tasks.Predictive.Quality do
   end
 
   defp calculate_risk_score(issues) do
-    if length(issues) == 0 do
+    if issues == [] do
       0.0
     else
       weighted_risk = issues

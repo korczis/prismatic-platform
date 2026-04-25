@@ -141,7 +141,7 @@ defmodule PrismaticDd.Decision.BehavioralModelTest do
 
       assert {:ok, [profile]} = BehavioralModel.profile_actors(actors, inputs)
       # Should find indicators from the first input but not the second
-      assert length(profile.evidence_indicators) > 0
+      assert profile.evidence_indicators != []
     end
   end
 

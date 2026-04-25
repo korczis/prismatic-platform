@@ -379,7 +379,7 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
              } = json_response(conn, 200)
 
       assert is_list(test_cards)
-      assert length(test_cards) > 0
+      assert test_cards != []
 
       # Check first test card structure
       first_card = List.first(test_cards)

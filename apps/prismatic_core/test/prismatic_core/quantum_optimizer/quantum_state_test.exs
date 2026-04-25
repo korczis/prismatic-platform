@@ -232,7 +232,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
 
       # With uniform superposition, should see both values with some regularity
       # (Though randomness means this isn't guaranteed in small samples)
-      assert length(unique_values) >= 1
+      assert unique_values != []
     end
   end
 

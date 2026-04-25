@@ -215,11 +215,11 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
 
       # Both should provide frequency information
       assert is_list(fft_result)
-      assert length(fft_result) > 0
+      assert fft_result != []
 
       # DWT levels contain detail coefficients
       assert is_list(dwt_result.levels)
-      assert length(dwt_result.levels) > 0
+      assert dwt_result.levels != []
     end
 
     test "FFT spectral peaks correlate with wavelet detail coefficients" do
@@ -275,7 +275,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
       {:ok, wavelet_analysis} = WeakSignals.analyze(signal)
 
       # Both capture frequency evolution
-      assert length(inst_freq) > 0
+      assert inst_freq != []
       assert length(wavelet_analysis.signals) >= 0
     end
 
@@ -308,7 +308,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
       {:ok, weak_analysis} = WeakSignals.analyze(signal)
 
       # Both should process the signal
-      assert length(amplitude) > 0
+      assert amplitude != []
       assert Map.has_key?(dwt_result, :final_approximation)
       assert length(weak_analysis.signals) >= 0
     end
@@ -534,7 +534,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
 
       # All provide valid, complementary information
       assert is_number(spectral_info.centroid)
-      assert length(inst_amplitude) > 0
+      assert inst_amplitude != []
       assert length(weak_analysis.signals) >= 0
     end
   end

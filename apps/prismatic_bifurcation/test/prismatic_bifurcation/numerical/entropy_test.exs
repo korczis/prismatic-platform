@@ -592,7 +592,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
       {:ok, mse} = Entropy.multiscale_entropy(random, scales: 1..3, m: 2)
 
       # Random signals typically have higher entropy at fine scales
-      assert length(mse.scales) > 0
+      assert mse.scales != []
       assert Enum.all?(mse.entropies, &is_float/1)
     end
 
@@ -606,7 +606,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
         r: 0.2 * std
       )
 
-      assert length(mse.scales) >= 1
+      assert mse.scales != []
     end
   end
 

@@ -177,7 +177,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
           |> File.ls!()
           |> Enum.filter(&String.ends_with?(&1, ".pl"))
 
-        assert length(files) >= 1, "Expected at least 1 Prolog file, found #{length(files)}"
+        assert files != [], "Expected at least 1 Prolog file, found #{length(files)}"
 
         # Verify each file has valid Prolog content
         for file <- files do

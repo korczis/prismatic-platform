@@ -48,7 +48,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
 
       # Should have failed gates
       failed_gates = Enum.filter(decision.audit_trail, &(&1.status == :failed))
-      assert length(failed_gates) > 0
+      assert failed_gates != []
     end
 
     test "enforces critical NMND level thresholds" do
@@ -88,7 +88,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
       # Should fail data validation gate
       data_gate = Enum.find(decision.audit_trail, &(&1.gate == :data_validation))
       assert data_gate.status == :failed
-      assert length(data_gate.details.missing_fields) > 0
+      assert data_gate.details.missing_fields != []
     end
 
     test "validates multiple source requirement" do
@@ -264,7 +264,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
       # Verify audit trail
       audit_trail = result.audit_trail
       assert is_list(audit_trail)
-      assert length(audit_trail) > 0
+      assert audit_trail != []
     end
 
     test "fails pipeline at specific stages" do
@@ -343,7 +343,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
 
       # Should have at least one failed gate
       failed_gates = Enum.filter(decision.audit_trail, &(&1.status == :failed))
-      assert length(failed_gates) > 0
+      assert failed_gates != []
     end
 
     test "gate execution order is consistent" do

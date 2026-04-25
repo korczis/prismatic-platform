@@ -52,7 +52,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
       # Test AIAD agent assignment based on 3NL output
       assert is_map(analysis_result.fused)
       assert analysis_result.fused.confidence > 0.8
-      assert length(analysis_result.fused.action_items) > 0
+      assert analysis_result.fused.action_items != []
     end
 
     test "3NL fused results map to appropriate AIAD agents" do
@@ -80,7 +80,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
 
       # Verify agent lists are non-empty
       for {_type, agents} <- agent_mapping do
-        assert length(agents) > 0
+        assert agents != []
       end
     end
 
@@ -247,7 +247,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
 
       assert is_list(action_items)
       # Should extract multiple action items
-      assert length(action_items) >= 1
+      assert action_items != []
     end
 
     test "classify_action_items categorizes by type and priority" do
@@ -392,7 +392,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
 
       for agent <- supreme_agents do
         assert is_binary(agent)
-        assert String.length(agent) > 0
+        assert String.agent != []
       end
     end
   end
@@ -525,7 +525,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
 
       assert is_map(coordination_context)
       assert coordination_context.event.type == :pipeline_failure
-      assert length(expected_agents) > 0
+      assert expected_agents != []
     end
 
     test "Scenario 3: Quality score drop → mycelial propagation → healing" do

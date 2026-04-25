@@ -223,7 +223,7 @@ defmodule PrismaticBlackboard.PersistenceTest do
       assert length(all_entries) == 2
 
       {:ok, recent_entries} = Persistence.replay_log(log_path, since: cutoff)
-      assert length(recent_entries) >= 1
+      assert recent_entries != []
     end
 
     test "replay with limit", %{test_dir: dir} do
@@ -354,7 +354,7 @@ defmodule PrismaticBlackboard.PersistenceTest do
         File.ls!(dir)
         |> Enum.filter(&String.starts_with?(&1, "nobackup.aol.bak"))
 
-      assert length(backup_files) == 0
+      assert backup_files == []
     end
 
     test "handles clear operations during compaction", %{test_dir: dir} do

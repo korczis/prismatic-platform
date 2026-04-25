@@ -386,7 +386,7 @@ defmodule PrismaticNabla.LeanBridgeIntegrationTest do
 
           if propositions do
             belief_props = propositions.beliefs
-            assert length(belief_props) > 0
+            assert belief_props != []
           end
 
         {:error, _} ->

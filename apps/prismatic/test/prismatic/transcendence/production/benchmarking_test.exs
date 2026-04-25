@@ -350,7 +350,7 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       # Should not detect regression for small changes
       assert analysis.regression_detected == false
       assert analysis.severity == :low
-      assert length(analysis.significant_changes) == 0
+      assert analysis.significant_changes == []
     end
 
     test "analyze_performance_regression/2 with performance regression" do
@@ -385,11 +385,11 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       # Should detect regression
       assert analysis.regression_detected == true
       assert analysis.severity in [:medium, :high, :critical]
-      assert length(analysis.significant_changes) > 0
+      assert analysis.significant_changes != []
 
       # Should have recommendations
       assert is_list(analysis.recommendations)
-      assert length(analysis.recommendations) > 0
+      assert analysis.recommendations != []
 
       # Check significant changes structure
       for change <- analysis.significant_changes do
@@ -501,7 +501,7 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
 
       # Should only contain completed benchmarks
       assert Enum.all!(completed_results, fn r -> r.status == :completed end)
-      assert length(completed_results) > 0
+      assert completed_results != []
     end
   end
 
@@ -695,7 +695,7 @@ defmodule Prismatic.Transcendence.Production.BenchmarkingTest do
       # Should have optimization opportunities
       assert Map.has_key!(result.performance_profile, :optimization_opportunities)
       assert is_list(result.performance_profile.optimization_opportunities)
-      assert length(result.performance_profile.optimization_opportunities) > 0
+      assert result.performance_profile.optimization_opportunities != []
     end
   end
 

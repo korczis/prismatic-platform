@@ -455,7 +455,7 @@ defmodule Mix.Tasks.Nmnd.Validate do
       |> Enum.each(fn severity ->
         violations = Map.get(results.violations_by_severity, severity, [])
 
-        if length(violations) > 0 do
+        if violations != [] do
           Mix.shell().info("")
           Mix.shell().info("#{severity_emoji(severity)} #{String.upcase(to_string(severity))} (#{length(violations)} violations):")
 

@@ -59,7 +59,7 @@ defmodule CrisisTraining.VideoScenarioEngineTest do
 
       assert state.scenario_id == "hostage_negotiation_basic"
       assert state.current_segment == 0
-      assert length(state.video_segments) > 0
+      assert state.video_segments != []
 
       # Check first segment structure
       first_segment = List.first(state.video_segments)
@@ -434,7 +434,7 @@ defmodule CrisisTraining.VideoScenarioEngineTest do
         {:ok, assessment} = VideoScenarioEngine.complete_scenario(user_id)
 
         # Should have coaching recommendations
-        assert length(assessment.coaching_recommendations) > 0
+        assert assessment.coaching_recommendations != []
 
         # Check for decision quality coaching
         decision_coaching =

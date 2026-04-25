@@ -111,7 +111,7 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
       assert updated_state.cluster_state == new_state
 
       # Should trigger layer updates
-      assert length(updated_state.logic_layer.facts) > 0
+      assert updated_state.logic_layer.facts != []
     end
   end
 
@@ -424,7 +424,7 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
       state = :sys.get_state(ThreeNLCoordinator)
 
       # Logic layer should have processed the facts
-      assert length(state.logic_layer.facts) > 0
+      assert state.logic_layer.facts != []
     end
 
     test "neural layer learning integration" do
@@ -446,7 +446,7 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
       state = :sys.get_state(ThreeNLCoordinator)
 
       # Neural layer should have learning data
-      assert length(state.optimization_history) > 0
+      assert state.optimization_history != []
       assert state.neural_layer.learning_data != []
     end
 

@@ -810,7 +810,7 @@ defmodule Mix.Tasks.Domain.Forensics do
     Mix.shell().info("Analysis Duration: #{results.analysis_duration_ms}ms")
     Mix.shell().info("Modules Completed: #{results.summary.modules_completed}")
 
-    if length(results.errors) > 0 do
+    if results.errors != [] do
       Mix.shell().info("Modules Failed: #{results.summary.modules_failed}")
     end
 

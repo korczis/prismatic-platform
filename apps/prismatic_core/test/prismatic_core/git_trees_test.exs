@@ -16,7 +16,7 @@ defmodule PrismaticCore.GitTreesTest do
     test "lists files in a valid path" do
       assert {:ok, files} = GitTrees.list_files("lib/")
       assert is_list(files)
-      assert length(files) > 0
+      assert files != []
       assert Enum.all?(files, &is_binary/1)
     end
 
@@ -51,7 +51,7 @@ defmodule PrismaticCore.GitTreesTest do
     test "handles root path" do
       assert {:ok, files} = GitTrees.list_files(".")
       assert is_list(files)
-      assert length(files) > 0
+      assert files != []
     end
   end
 
@@ -98,7 +98,7 @@ defmodule PrismaticCore.GitTreesTest do
     test "finds files matching regex" do
       assert {:ok, files} = GitTrees.find_files("test/", ~r/_test\.exs$/)
       assert is_list(files)
-      assert length(files) > 0
+      assert files != []
       assert Enum.all?(files, &String.ends_with?(&1, "_test.exs"))
     end
 
@@ -106,7 +106,7 @@ defmodule PrismaticCore.GitTreesTest do
       assert {:ok, files} = GitTrees.find_files(".", ~r/\.md$/)
       assert is_list(files)
       # Should find at least README or CLAUDE.md
-      assert length(files) >= 1
+      assert files != []
     end
 
     test "returns empty list for non-matching pattern" do
@@ -154,7 +154,7 @@ defmodule PrismaticCore.GitTreesTest do
       assert time_us < 500_000, "list_files took #{time_us / 1000}ms, expected < 500ms"
 
       # Should return files
-      assert length(files) > 0
+      assert files != []
     end
 
     @tag timeout: 10_000
@@ -176,7 +176,7 @@ defmodule PrismaticCore.GitTreesTest do
       assert time_us < 500_000, "find_files took #{time_us / 1000}ms, expected < 500ms"
 
       # Should find files
-      assert length(files) > 0
+      assert files != []
     end
   end
 
@@ -215,7 +215,7 @@ defmodule PrismaticCore.GitTreesTest do
       assert {:ok, matches} = GitTrees.grep_files("lib/", "defmodule")
 
       assert is_list(matches)
-      assert length(matches) > 0
+      assert matches != []
 
       # Each match should have required fields
       Enum.each(matches, fn match ->

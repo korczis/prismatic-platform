@@ -199,7 +199,7 @@ defmodule PrismaticMycelialNx.Pipeline.ProducerTest do
       Process.sleep(100)
 
       collected = PrismaticMycelialNx.Pipeline.ProducerTest.CollectorConsumer.get_events(consumer)
-      assert length(collected) > 0
+      assert collected != []
 
       GenStage.stop(consumer)
       Producer.stop(producer)

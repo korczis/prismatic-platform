@@ -65,7 +65,7 @@ defmodule Prismatic.IntelligenceFusionHelpers do
   def assert_session_data_lineage(session) do
     # Should have OSINT findings
     osint_findings = session.workflow_state.metadata.osint_findings || []
-    assert length(osint_findings) > 0, "Expected OSINT findings in session lineage"
+    assert osint_findings != [], "Expected OSINT findings in session lineage"
 
     # Should have DD entity
     dd_entity = session.workflow_state.metadata.dd_entity

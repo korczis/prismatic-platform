@@ -53,7 +53,7 @@ defmodule Prismatic.Mycelium.LivingTest do
       :ok = Introspection.record_decision(:test_decision, %{data: 1}, {:ok, :success})
 
       state = Introspection.get_state()
-      assert length(state.decision_history) > 0
+      assert state.decision_history != []
     end
 
     test "analyze_decision_history returns patterns" do
@@ -151,7 +151,7 @@ defmodule Prismatic.Mycelium.LivingTest do
       :ok = LiveAST.learn_pattern(pattern, %{source: :test})
 
       patterns = LiveAST.get_learned_patterns()
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "get_stats returns engine statistics" do
@@ -501,7 +501,7 @@ defmodule Prismatic.Mycelium.LivingTest do
 
       # Check decision was recorded
       {:ok, decision_analysis} = Introspection.analyze_decision_history()
-      assert length(decision_analysis.patterns) > 0
+      assert decision_analysis.patterns != []
     end
   end
 end

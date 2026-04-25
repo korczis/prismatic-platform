@@ -20,7 +20,7 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
 
       assert is_list(cases)
       # Cases should have relevance scoring
-      if length(cases) > 0 do
+      if cases != [] do
         first_case = List.first(cases)
         assert Map.has_key?(first_case, :relevance_score)
         assert Map.has_key?(first_case, :learning_value)
@@ -36,7 +36,7 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
 
       assert is_list(recommendations)
       # Should return structured recommendations
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         first_rec = List.first(recommendations)
         assert Map.has_key?(first_rec, :topic_slug)
         assert Map.has_key?(first_rec, :relevance_score)
@@ -208,7 +208,7 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
       assert length(recommendations) <= 3
 
       # Check recommendation structure if any exist
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         rec = List.first(recommendations)
         assert Map.has_key?(rec, :type)
         assert Map.has_key?(rec, :priority)
@@ -271,7 +271,7 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
       # Should return cases relevant to OSINT work
       relevant_types = [:person_investigation, :domain_investigation, :threat_assessment]
 
-      if length(cases) > 0 do
+      if cases != [] do
         # Check that returned cases have appropriate investigation types
         case_types =
           Enum.map(cases, fn case_data ->
@@ -286,7 +286,7 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
     test "Security topics map to threat assessment cases" do
       {:ok, cases} = DdIntegration.get_relevant_cases("advanced-threat-hunting")
 
-      if length(cases) > 0 do
+      if cases != [] do
         # Threat hunting should map to security-related cases
         security_types = [:threat_assessment, :security_audit, :incident_investigation]
 
@@ -305,7 +305,7 @@ defmodule PrismaticAcademy.AcademyDdIntegrationTest do
       # Test person investigation → OSINT topics
       {:ok, recommendations} = AcademyIntegration.get_learning_recommendations("test_case_456")
 
-      if length(recommendations) > 0 do
+      if recommendations != [] do
         # Should suggest OSINT and security-related topics
         topic_categories = Enum.map(recommendations, & &1.skill_category)
         relevant_categories = [:osint_analysis, :social_network_analysis, :general_analysis]

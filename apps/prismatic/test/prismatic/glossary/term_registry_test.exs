@@ -189,7 +189,7 @@ defmodule Prismatic.Glossary.TermRegistryTest do
     test "finds terms by category" do
       {:ok, results} = TermRegistry.search_terms("elixir")
       # "elixir" appears in GenServer's category and Phoenix's description
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "finds terms by tag" do

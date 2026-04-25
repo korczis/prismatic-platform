@@ -138,7 +138,7 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
 
       # Should have warnings about platform and weak signals
       assert is_list(result.epistemic_warnings)
-      assert length(result.epistemic_warnings) > 0
+      assert result.epistemic_warnings != []
     end
 
     test "confidence never exceeds 0.95 cap" do

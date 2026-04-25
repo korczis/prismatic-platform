@@ -197,7 +197,7 @@ defmodule PrismaticSupervisor.DependencyResolverTest do
     test "detects two-node cycle" do
       graph = %{a: [:b], b: [:a]}
       assert {:cycles, cycles} = DependencyResolver.detect_cycles(graph)
-      assert length(cycles) >= 1
+      assert cycles != []
       # The cycle should contain both a and b
       all_cycle_nodes = cycles |> List.flatten() |> Enum.uniq() |> Enum.sort()
       assert :a in all_cycle_nodes
@@ -207,7 +207,7 @@ defmodule PrismaticSupervisor.DependencyResolverTest do
     test "detects three-node cycle" do
       graph = %{a: [:b], b: [:c], c: [:a]}
       assert {:cycles, cycles} = DependencyResolver.detect_cycles(graph)
-      assert length(cycles) >= 1
+      assert cycles != []
     end
 
     test "detects cycle in graph with acyclic parts" do

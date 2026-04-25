@@ -35,7 +35,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerDirectRegressionTest do
 
     # Verify results
     assert is_list(formatted_plans)
-    assert length(formatted_plans) > 0
+    assert formatted_plans != []
 
     # Verify plan IDs are strings
     Enum.each(formatted_plans, fn plan ->

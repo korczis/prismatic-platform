@@ -100,7 +100,7 @@ defmodule PrismaticOsintNetwork.InfrastructureMapperTest do
 
       if not Enum.empty?(cloudflare_providers) do
         cf = List.first(cloudflare_providers)
-        assert length(cf.evidence) >= 1
+        assert cf.evidence != []
       end
     end
   end

@@ -550,7 +550,7 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
 
       assert plans_conn.status == 200
       plans = Jason.decode!(plans_conn.resp_body)["plans"]
-      assert length(plans) > 0
+      assert plans != []
 
       # Step 3: Create checkout session (isolated from provider)
       checkout_conn =

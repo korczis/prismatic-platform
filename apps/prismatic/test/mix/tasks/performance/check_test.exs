@@ -7,7 +7,7 @@ defmodule Mix.Tasks.Performance.CheckTest do
     test "returns a non-empty list of route tuples" do
       routes = Check.routes()
       assert is_list(routes)
-      assert length(routes) > 0
+      assert routes != []
     end
 
     test "each route has {path, budget_ms, category} shape" do
@@ -24,7 +24,7 @@ defmodule Mix.Tasks.Performance.CheckTest do
         Check.routes()
         |> Enum.filter(fn {path, _, _} -> String.contains?(path, "health") end)
 
-      assert length(health_routes) >= 1
+      assert health_routes != []
 
       for {_path, budget_ms, _cat} <- health_routes do
         assert budget_ms <= 10

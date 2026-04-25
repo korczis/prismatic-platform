@@ -197,7 +197,7 @@ defmodule PrismaticDd.Decision.SourceReliabilityTest do
       }
 
       anomalies = SourceReliability.detect_anomalies(inputs, consensus)
-      assert length(anomalies) >= 1
+      assert anomalies != []
 
       outlier_anomaly = Enum.find(anomalies, &(&1.source_id == "outlier"))
       assert outlier_anomaly != nil

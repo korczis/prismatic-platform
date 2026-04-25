@@ -389,7 +389,7 @@ defmodule PrismaticDd.Decision.ExplanationTest do
 
       explanation = Explanation.explain(dc, scorecard, recommendation, [], [])
 
-      assert length(explanation.counterfactuals) > 0
+      assert explanation.counterfactuals != []
       scenarios = Enum.map(explanation.counterfactuals, & &1.scenario)
       assert Enum.any?(scenarios, &(&1 =~ "negative legal"))
     end

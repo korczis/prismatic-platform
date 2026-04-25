@@ -57,7 +57,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
     test "returns a non-empty list" do
       list = Parliament.static_mp_seed_list()
       assert is_list(list)
-      assert length(list) > 0
+      assert list != []
     end
 
     test "contains MPs from all major parties" do
@@ -126,7 +126,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
     test "some MPs have additional roles" do
       list = Parliament.static_mp_seed_list()
       mps_with_roles = Enum.filter(list, fn mp -> mp.additional_roles != [] end)
-      assert length(mps_with_roles) > 0
+      assert mps_with_roles != []
 
       # Check PM is tagged
       fiala = Enum.find(list, fn mp -> mp.name == "Petr Fiala" end)
@@ -170,17 +170,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
     test "returns {:ok, list} with default options" do
       assert {:ok, mps} = Parliament.list_mps()
       assert is_list(mps)
-      assert length(mps) > 0
+      assert mps != []
     end
 
     test "respects the limit option" do
       assert {:ok, mps_5} = Parliament.list_mps(limit: 5)
       assert length(mps_5) <= 5
-      assert length(mps_5) > 0
+      assert mps_5 != []
 
       assert {:ok, mps_10} = Parliament.list_mps(limit: 10)
       assert length(mps_10) <= 10
-      assert length(mps_10) > 0
+      assert mps_10 != []
 
       # Verify limit actually constrains when data is large
       assert {:ok, all_mps} = Parliament.list_mps()
@@ -192,7 +192,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
 
     test "filters by party" do
       assert {:ok, ods_mps} = Parliament.list_mps(party: "ODS")
-      assert length(ods_mps) > 0
+      assert ods_mps != []
 
       for mp <- ods_mps do
         assert mp.party == "ODS"
@@ -231,7 +231,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
       {:ok, results} = Parliament.search("Babis")
 
       # Search depends on list_mps succeeding; may be empty if circuit breaker is open
-      if length(results) > 0 do
+      if results != [] do
         first = hd(results)
         assert first.source == :czech_parliament
         assert is_binary(first.source_id)
@@ -250,7 +250,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
       {:ok, results} = Parliament.search("Babis")
 
       # Search depends on list_mps succeeding
-      if length(results) > 0 do
+      if results != [] do
         result = hd(results)
         assert is_map(result.metadata)
         assert Map.has_key?(result.metadata, :party)

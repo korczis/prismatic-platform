@@ -330,7 +330,7 @@ defmodule PrismaticDeduction.DIL.AdapterTest do
       report = Adapter.generate_verification_report(findings)
 
       assert is_list(report.recommendations)
-      assert length(report.recommendations) > 0
+      assert report.recommendations != []
     end
 
     test "uses custom session ID" do

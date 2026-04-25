@@ -83,7 +83,7 @@ defmodule SparklineWeb.DevSparklineConsoleUIRegressionTest do
 
       # 1. Gate data should be properly normalized and accessible
       assert is_list(normalized_gates)
-      assert length(normalized_gates) > 0
+      assert normalized_gates != []
 
       # Check that LinkedIn gate data is properly normalized
       linkedin_gate = Enum.find(normalized_gates, fn g -> g.platform == "linkedin" end)

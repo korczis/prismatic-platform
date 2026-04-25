@@ -28,7 +28,7 @@ defmodule PrismaticClaude.SessionHooksTest do
       hooks = SessionHooks.default_hooks()
 
       assert is_list(hooks)
-      assert length(hooks) > 0
+      assert hooks != []
 
       # Each hook should be a tuple of {event, callback, options}
       assert Enum.all?(hooks, fn hook ->

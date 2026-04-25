@@ -667,7 +667,7 @@ defmodule PrismaticBifurcation.EnsembleTest do
       health = Ensemble.validate_ensemble(config, [detector])
 
       assert is_list(health.recommendations)
-      assert length(health.recommendations) > 0
+      assert health.recommendations != []
     end
 
     test "detects invalid configuration" do

@@ -465,7 +465,7 @@ defmodule PrismaticClaude.ResourceRegistry.LoaderTest do
 
         # Should load the real file, may or may not load symlink
         assert result.total_loaded >= 1
-        assert length(result.agents) >= 1
+        assert result.agents != []
 
         # At least one agent should have the real content
         assert Enum.any?(result.agents, &(&1.content == "real content"))

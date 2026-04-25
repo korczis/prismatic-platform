@@ -269,7 +269,7 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
       {:ok, topology} = GenServer.call(name, :get_topology)
 
       hub_edges = Enum.filter(topology.edges, &(&1.from == :hub))
-      assert length(hub_edges) >= 1
+      assert hub_edges != []
     end
 
     test "includes signal flow edges after propagation", %{name: name} do
@@ -288,7 +288,7 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
       {:ok, topology} = GenServer.call(name, :get_topology)
 
       signal_edges = Enum.filter(topology.edges, &(&1.type == :signal_flow))
-      assert length(signal_edges) >= 1
+      assert signal_edges != []
     end
 
     test "calculates network density", %{name: name} do

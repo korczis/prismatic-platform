@@ -345,7 +345,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
         # All should succeed or all should have valid structure
         valid_results = Enum.filter(results, fn {_, count} -> is_integer(count) end)
-        assert length(valid_results) >= 1, "At least one wavelet should succeed"
+        assert valid_results != [], "At least one wavelet should succeed"
       end
     end
   end

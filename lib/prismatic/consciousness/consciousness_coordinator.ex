@@ -394,7 +394,7 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
 
     # Handle anomalies if self-healing is enabled
     new_state =
-      if state.self_healing_enabled and length(anomalies) > 0 do
+      if state.self_healing_enabled and anomalies != [] do
         Enum.reduce(anomalies, state, &handle_anomaly_recovery(&2, &1))
       else
         state

@@ -24,7 +24,7 @@ defmodule Prismatic3NLTest do
       {:ok, result} = Prismatic3NL.process("Hello, how are you?", context)
 
       assert result.language == :en
-      assert length(result.tokens) > 0
+      assert result.tokens != []
       assert result.intent.intent == :greeting
       assert is_binary(result.response)
     end
@@ -65,7 +65,7 @@ defmodule Prismatic3NLTest do
       )
 
       # Entities should be extracted
-      assert length(result.entities) > 0
+      assert result.entities != []
       assert Enum.any?(result.entities, &(&1.type == :email))
     end
   end
@@ -152,7 +152,7 @@ defmodule Prismatic3NLTest do
       {:ok, response} = Prismatic3NL.generate_response("Hello", %{})
 
       assert is_binary(response)
-      assert String.length(response) > 0
+      assert String.response != []
     end
 
     test "stream/4 streams response" do

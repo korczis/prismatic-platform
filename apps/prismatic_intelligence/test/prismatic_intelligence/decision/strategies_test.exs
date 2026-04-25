@@ -36,7 +36,7 @@ defmodule PrismaticIntelligence.Decision.StrategiesTest do
       assert selected.label == "High confidence"
       assert confidence > 0.0 and confidence <= 1.0
       assert is_list(trace)
-      assert length(trace) > 0
+      assert trace != []
     end
 
     test "considers evidence in evaluation" do

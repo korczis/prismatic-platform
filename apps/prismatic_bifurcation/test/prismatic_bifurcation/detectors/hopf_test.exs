@@ -227,7 +227,7 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
       freq_analysis = result.evidence.frequency_analysis
       dominant_freqs = freq_analysis.dominant_frequencies
 
-      assert length(dominant_freqs) > 0
+      assert dominant_freqs != []
 
       # Just verify we can extract a frequency - exact match depends on FFT implementation
       detected_freq = List.first(dominant_freqs).frequency

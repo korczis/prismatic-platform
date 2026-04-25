@@ -530,7 +530,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
         val_a < val_b
       end)
 
-    all_better_or_equal and at_least_one_strictly_better and length(keys) > 0
+    all_better_or_equal and at_least_one_strictly_better and keys != []
   end
 
   defp is_valid_distribution?({dist_type, params}) when is_atom(dist_type) and is_map(params) do

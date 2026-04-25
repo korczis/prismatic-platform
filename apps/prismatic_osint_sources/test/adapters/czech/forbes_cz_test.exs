@@ -48,7 +48,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCzTest do
     test "returns a non-empty list" do
       list = ForbesCz.static_rich_list()
       assert is_list(list)
-      assert length(list) > 0
+      assert list != []
     end
 
     test "returns at least 50 entries" do
@@ -101,11 +101,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCzTest do
 
     test "all entries have non-empty companies list" do
       for person <- ForbesCz.static_rich_list() do
-        assert length(person.companies) > 0
+        assert person.companies != []
 
         Enum.each(person.companies, fn company ->
           assert is_binary(company)
-          assert String.length(company) > 0
+          assert String.company != []
         end)
       end
     end
@@ -135,7 +135,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCzTest do
     test "returns {:ok, list} with default options" do
       assert {:ok, list} = ForbesCz.list_richest()
       assert is_list(list)
-      assert length(list) > 0
+      assert list != []
     end
 
     test "respects the limit option" do
@@ -173,7 +173,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCzTest do
   describe "search/2" do
     test "finds a known person by name" do
       assert {:ok, results} = ForbesCz.search("Komarek")
-      assert length(results) > 0
+      assert results != []
 
       first = hd(results)
       assert first.source == :forbes_cz
@@ -186,7 +186,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCzTest do
 
     test "finds person by company name" do
       assert {:ok, results} = ForbesCz.search("REDACTED Group")
-      assert length(results) > 0
+      assert results != []
     end
 
     test "returns empty list for unknown query" do

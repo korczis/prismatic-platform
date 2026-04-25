@@ -390,7 +390,7 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
       {:ok, result} = EthicalResonance.process(input, %{})
 
-      assert length(result.ethical_conflicts) == 0
+      assert result.ethical_conflicts == []
     end
 
     test "detects conflicts between ethically divergent beliefs" do
@@ -418,7 +418,7 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
       {:ok, result} = EthicalResonance.process(input, %{})
 
-      if length(result.ethical_conflicts) > 0 do
+      if result.ethical_conflicts != [] do
         conflict = hd(result.ethical_conflicts)
         assert Map.has_key?(conflict, :belief_a)
         assert Map.has_key?(conflict, :belief_b)
@@ -435,7 +435,7 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
 
       {:ok, result} = EthicalResonance.process(input, %{})
 
-      if length(result.ethical_conflicts) > 0 do
+      if result.ethical_conflicts != [] do
         conflict = hd(result.ethical_conflicts)
         assert conflict.type == :value_conflict
         assert %DateTime{} = conflict.detected_at
@@ -869,7 +869,7 @@ defmodule PrismaticNabla.Levels.EthicalResonanceTest do
       {:ok, result} = EthicalResonance.process(input, %{})
 
       # Should have violations due to prohibited actions
-      assert Enum.any?(result.evaluations, fn e -> length(e.violations) > 0 end)
+      assert Enum.any?(result.evaluations, fn e -> e.violations != [] end)
     end
 
     test "multi-framework evaluation scenario" do

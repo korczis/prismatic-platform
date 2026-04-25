@@ -269,7 +269,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       # Search for Google
       results = MeilisearchIndexer.search(indexer, "Google", %{})
 
-      assert length(results.hits) >= 1
+      assert results.hits != []
       google_result = List.first(results.hits)
       assert google_result["name"] =~ "Google"
       assert google_result["ico"] == "25596641"
@@ -289,11 +289,11 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
       # Search without diacritics should find entity with diacritics
       results1 = MeilisearchIndexer.search(indexer, "Skoda", %{})
-      assert length(results1.hits) >= 1
+      assert results1.hits != []
 
       # Search with diacritics should also work
       results2 = MeilisearchIndexer.search(indexer, "Škoda", %{})
-      assert length(results2.hits) >= 1
+      assert results2.hits != []
 
       # Both searches should return same entity
       assert List.first(results1.hits)["ico"] == List.first(results2.hits)["ico"]
@@ -363,7 +363,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       # Search with typos
       # Missing 'l'
       typo_results = MeilisearchIndexer.search(indexer, "Googel", %{})
-      assert length(typo_results.hits) >= 1
+      assert typo_results.hits != []
 
       google_result = List.first(typo_results.hits)
       assert google_result["name"] =~ "Google"
@@ -371,7 +371,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
       # Multiple typos
       # Missing 'o'
       multi_typo_results = MeilisearchIndexer.search(indexer, "Microsft", %{})
-      assert length(multi_typo_results.hits) >= 1
+      assert multi_typo_results.hits != []
 
       microsoft_result = List.first(multi_typo_results.hits)
       assert microsoft_result["name"] =~ "Microsoft"
@@ -380,17 +380,17 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
     test "performs prefix and phrase searches", %{indexer: indexer} do
       # Prefix search
       prefix_results = MeilisearchIndexer.search(indexer, "Goog", %{})
-      assert length(prefix_results.hits) >= 1
+      assert prefix_results.hits != []
       assert List.first(prefix_results.hits)["name"] =~ "Google"
 
       # Phrase search
       phrase_results = MeilisearchIndexer.search(indexer, "\"Czech Republic\"", %{})
-      assert length(phrase_results.hits) >= 1
+      assert phrase_results.hits != []
       assert List.first(phrase_results.hits)["name"] =~ "Czech Republic"
 
       # Partial phrase search
       partial_phrase_results = MeilisearchIndexer.search(indexer, "\"Bohemia Interactive\"", %{})
-      assert length(partial_phrase_results.hits) >= 1
+      assert partial_phrase_results.hits != []
     end
   end
 
@@ -439,7 +439,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
 
       # Old name should no longer be found
       old_results = MeilisearchIndexer.search(indexer, "Initial Company", %{})
-      assert length(old_results.hits) == 0
+      assert old_results.hits == []
     end
 
     test "handles concurrent updates correctly", %{indexer: indexer} do
@@ -614,7 +614,7 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
         {:error, :server_unavailable} ->
           # Should queue for retry
           queued_operations = MeilisearchIndexer.get_queued_operations(indexer)
-          assert length(queued_operations) >= 1
+          assert queued_operations != []
 
         {:error, reason} ->
           # Other errors should be descriptive

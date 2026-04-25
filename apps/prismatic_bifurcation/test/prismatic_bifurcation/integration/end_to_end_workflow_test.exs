@@ -128,7 +128,7 @@ defmodule PrismaticBifurcation.Integration.EndToEndWorkflowTest do
       if result.bifurcation_type == :hopf do
         eigenvalues = Map.get(result.evidence, :eigenvalues, [])
 
-        if length(eigenvalues) > 0 do
+        if eigenvalues != [] do
           {:ok, proof} = VerificationBridge.verify_bifurcation_type(:hopf, eigenvalues)
           assert proof.verified == true
         end
@@ -262,7 +262,7 @@ defmodule PrismaticBifurcation.Integration.EndToEndWorkflowTest do
       # Step 2: Create embedding
       {:ok, embedded} = TakensEmbedding.embed(signal, embedding_dim: min(dim, 3), delay: delay)
 
-      assert length(embedded) > 0
+      assert embedded != []
 
       # Step 3: Poincare section analysis
       if length(hd(embedded)) >= 2 do
@@ -438,7 +438,7 @@ defmodule PrismaticBifurcation.Integration.EndToEndWorkflowTest do
       eigenvalues = Map.get(result.evidence, :eigenvalues, [])
 
       # If eigenvalues available, verify through Lean4 bridge
-      if length(eigenvalues) > 0 and result.bifurcation_type == :hopf do
+      if eigenvalues != [] and result.bifurcation_type == :hopf do
         {:ok, proof} = VerificationBridge.verify_bifurcation_type(:hopf, eigenvalues)
         assert proof.verified == true
         assert proof.theorem == :hopf_detection_correct

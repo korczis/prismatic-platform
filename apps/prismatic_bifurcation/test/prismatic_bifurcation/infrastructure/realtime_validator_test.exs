@@ -35,7 +35,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorTest do
 
       assert {:ok, validation} = result
       assert validation.valid == false
-      assert length(validation.issues) > 0
+      assert validation.issues != []
 
       missing_field_issue = Enum.find(validation.issues, fn i -> i.type == :missing_fields end)
       assert missing_field_issue != nil

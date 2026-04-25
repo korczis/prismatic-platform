@@ -123,7 +123,7 @@ defmodule Mix.Tasks.Archer.ScanShortcuts do
         display_violations(violations, verbose)
     end
 
-    if length(violations) > 0 do
+    if violations != [] do
       System.halt(1)
     end
   end

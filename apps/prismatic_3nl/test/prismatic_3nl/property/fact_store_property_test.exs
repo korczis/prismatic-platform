@@ -233,7 +233,7 @@ defmodule Prismatic3NL.L1Logic.FactStore.PropertyTest do
         {:ok, store} = FactStore.start_link(max_facts: 1_000)
 
         # Skip if args is empty (no first arg to index)
-        if length(args) > 0 do
+        if args != [] do
           FactStore.assert(store, predicate, args)
 
           first_arg = hd(args)
@@ -485,7 +485,7 @@ defmodule Prismatic3NL.L1Logic.FactStore.PropertyTest do
         # Export should contain the predicate name
         assert String.contains?(export, Atom.to_string(predicate))
         # Export should end with a period (Prolog syntax)
-        if String.length(export) > 0 do
+        if String.export != [] do
           assert String.contains?(export, ".")
         end
 

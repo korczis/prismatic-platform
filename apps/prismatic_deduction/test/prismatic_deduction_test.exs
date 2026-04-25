@@ -134,7 +134,7 @@ defmodule PrismaticDeductionTest do
       graph = %{graph | edges_out: Map.put(graph.edges_out, "c1", [bad_relation])}
 
       assert {:error, errors} = PrismaticDeduction.validate_graph(graph)
-      assert length(errors) > 0
+      assert errors != []
       assert List.first(errors) =~ "non-existent claim"
     end
   end
@@ -249,13 +249,13 @@ defmodule PrismaticDeductionTest do
       export = PrismaticDeduction.export_session(graph, findings)
 
       # 7. Verify export structure
-      assert length(export.blackboard_frames) > 0
-      assert length(export.storage_entities) > 0
+      assert export.blackboard_frames != []
+      assert export.storage_entities != []
 
       # 8. Check adaptation suggestions
       suggestions = export.adaptation_suggestions
 
-      if length(suggestions) > 0 do
+      if suggestions != [] do
         assert List.first(suggestions).type == :conflict_resolution
       end
     end

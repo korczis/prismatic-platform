@@ -369,7 +369,7 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
       {:ok, state} = Streaming.get_stream_state(stream_id)
 
       # Should have collected samples
-      assert length(state.samples) > 0
+      assert state.samples != []
 
       Streaming.stop_stream(stream_id)
     end

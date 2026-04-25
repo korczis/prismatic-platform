@@ -325,7 +325,7 @@ defmodule PrismaticCrisis.PsychProfilerTest do
       assert profile.stress_level == :low
 
       # Triggers should accumulate across rounds
-      assert length(profile.hot_buttons) >= 1
+      assert profile.hot_buttons != []
     end
   end
 

@@ -7,7 +7,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionSimpleTest do
     text = "Hello world this is a longer text input for testing signal extraction"
     assert {:ok, result} = RawPerception.process(text)
     assert result.modalities_detected == [:textual]
-    assert length(result.signals) > 0
+    assert result.signals != []
     assert is_number(result.confidence)
     assert %DateTime{} = result.timestamp
   end
@@ -25,7 +25,7 @@ defmodule PrismaticNabla.Levels.RawPerceptionSimpleTest do
     input = %{key: "value", nested: %{inner: "data"}}
     assert {:ok, result} = RawPerception.process(input)
     assert result.modalities_detected == [:structured]
-    assert length(result.signals) > 0
+    assert result.signals != []
     assert result.confidence > 0
   end
 

@@ -52,7 +52,7 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
       end
 
       # At least some results should differ (unless visitor has no events)
-      if length(visitor.events) > 0 do
+      if visitor.events != [] do
         scores = Enum.map(results, & &1.score)
         unique_scores = Enum.uniq(scores)
         assert length(unique_scores) > 1 or length(seeds) < 3,

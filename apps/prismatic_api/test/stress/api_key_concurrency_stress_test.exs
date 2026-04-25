@@ -60,7 +60,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
   describe "STRESS: High-concurrency validation" do
     @tag timeout: 30_000
     test "1000 concurrent validations maintain consistency", %{test_keys: test_keys} do
-      if length(test_keys) == 0 do
+      if test_keys == [] do
         # Skip if no test keys available
         assert true
       else
@@ -117,12 +117,12 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
           results |> Enum.map(fn {_id, _result, time} -> time end) |> Enum.filter(&(&1 > 0))
 
         avg_validation_time =
-          if length(validation_times) > 0,
+          if validation_times != [],
             do: Enum.sum(validation_times) / length(validation_times),
             else: 0
 
         max_validation_time =
-          if length(validation_times) > 0, do: Enum.max(validation_times), else: 0
+          if validation_times != [], do: Enum.max(validation_times), else: 0
 
         Logger.info(
           "Performance stats: avg=#{trunc(avg_validation_time)}μs, max=#{max_validation_time}μs"
@@ -130,7 +130,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
 
         # Assert system remained stable
         assert timeouts == 0, "#{timeouts} validation requests timed out"
-        assert length(successful_results) > 0, "No successful validations under stress"
+        assert successful_results != [], "No successful validations under stress"
 
         # Performance assertions (adjust based on system capabilities)
         # 50ms
@@ -326,7 +326,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
              "Key collision detected: #{length(successful_keys)} generated, #{length(unique_keys)} unique"
 
       # Performance analysis
-      if length(generation_times) > 0 do
+      if generation_times != [] do
         avg_gen_time = Enum.sum(generation_times) / length(generation_times)
         max_gen_time = Enum.max(generation_times)
         min_gen_time = Enum.min(generation_times)
@@ -419,7 +419,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
       # Phase 3: Verify system still responsive
       Logger.info("Phase 3: Verifying system responsiveness after cleanup")
 
-      if length(cache_test_keys) > 0 do
+      if cache_test_keys != [] do
         {test_key, _user_id} = hd(cache_test_keys)
         response_start = System.monotonic_time(:microsecond)
         result = ApiKeyManager.validate_key(test_key)
@@ -534,7 +534,7 @@ defmodule PrismaticApi.Stress.ApiKeyConcurrencyStressTest do
         op_times =
           Enum.map(op_results, fn {_id, _op, _result, time} -> time end) |> Enum.filter(&(&1 > 0))
 
-        if length(op_times) > 0 do
+        if op_times != [] do
           avg_time = Enum.sum(op_times) / length(op_times)
           max_time = Enum.max(op_times)
 

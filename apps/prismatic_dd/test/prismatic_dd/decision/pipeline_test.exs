@@ -121,7 +121,7 @@ defmodule PrismaticDd.Decision.PipelineTest do
       assert {:error, {:stage_failed, :validate, {:validation_failed, errors}}} =
                Pipeline.run(dc, bad_evidence, [])
 
-      assert length(errors) > 0
+      assert errors != []
     end
 
     test "rejects evidence with missing direction" do
@@ -376,7 +376,7 @@ defmodule PrismaticDd.Decision.PipelineTest do
       assert result.uncertainty.total > 0.3,
              "Sparse evidence should have high total uncertainty"
 
-      assert length(result.uncertainty.limiting_factors) > 0,
+      assert result.uncertainty.limiting_factors != [],
              "Should identify limiting factors"
     end
   end

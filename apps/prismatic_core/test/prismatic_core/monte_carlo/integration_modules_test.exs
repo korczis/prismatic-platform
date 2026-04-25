@@ -374,7 +374,7 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
         param_bounds: %{x: {0, 100}}
       )
 
-      assert length(result.generation_stats) >= 1
+      assert result.generation_stats != []
 
       stat = hd(result.generation_stats)
       assert Map.has_key?(stat, :generation)
@@ -651,7 +651,7 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
 
       # Verify pattern stored
       {:ok, patterns} = MycelialIntegration.harvest_patterns("cross_test")
-      assert length(patterns) >= 1
+      assert patterns != []
     end
 
     test "MENDEL + Societies workflow" do

@@ -487,7 +487,7 @@ defmodule Mix.Tasks.Nmnd.Report do
         recommendations
       end
 
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       ["Continue maintaining excellent NMND compliance"]
     else
       recommendations
@@ -617,7 +617,7 @@ defmodule Mix.Tasks.Nmnd.Report do
 
     %{
       regression_count: length(regressions),
-      largest_regression: if(length(regressions) > 0, do: 15, else: 0),
+      largest_regression: if(regressions != [], do: 15, else: 0),
       regression_patterns: ["Introduction of new features without complete implementation"]
     }
   end

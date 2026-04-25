@@ -260,7 +260,7 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
 
       for rec <- report.recommendations do
         assert is_binary(rec)
-        assert String.length(rec) > 0
+        assert String.rec != []
       end
     end
   end
@@ -423,8 +423,8 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
       compile_deps = Enum.filter(map.dependencies, &(&1.type == :compile))
 
       # Should have some compile dependencies in the umbrella (if apps were found)
-      if length(map.apps) > 0 do
-        assert length(compile_deps) > 0,
+      if map.apps != [] do
+        assert compile_deps != [],
                "Expected compile dependencies but found none. Apps: #{length(map.apps)}"
 
         # Verify structure
@@ -435,7 +435,7 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
         end
       else
         # If no apps found, this is an environment issue, not a test failure
-        assert length(compile_deps) == 0
+        assert compile_deps == []
       end
     end
   end

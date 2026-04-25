@@ -329,7 +329,7 @@ defmodule Mix.Tasks.Generation21 do
     Mix.shell().info("📈 Performance Metrics:")
     display_metrics(report.metrics)
 
-    if length(report.recommendations) > 0 do
+    if report.recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("💡 Recommendations:")
       for rec <- report.recommendations do

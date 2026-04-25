@@ -34,7 +34,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSignerSecurityTest do
       # After signing, we can list keys to verify keys exist
       {:ok, keys} = AuditSigner.list_keys()
       assert is_list(keys)
-      assert length(keys) > 0
+      assert keys != []
 
       # Verify key structure
       Enum.each(keys, fn key ->
@@ -192,7 +192,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSignerSecurityTest do
       {:ok, keys} = AuditSigner.list_keys()
 
       assert is_list(keys)
-      assert length(keys) > 0
+      assert keys != []
 
       Enum.each(keys, fn key ->
         assert is_binary(key.key_id)

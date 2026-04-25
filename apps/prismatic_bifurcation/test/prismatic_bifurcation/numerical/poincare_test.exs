@@ -106,7 +106,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
 
       # Circular trajectory crosses x=0 twice per period
-      assert length(intersections) > 0
+      assert intersections != []
     end
 
     test "detects positive and negative crossings" do
@@ -126,7 +126,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
 
-      assert length(intersections) > 0
+      assert intersections != []
     end
 
     test "intersection points are on the section" do
@@ -173,7 +173,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       {:ok, result} = Poincare.first_return_map(trajectory, section, direction: :positive)
 
-      assert length(result.pairs) > 0
+      assert result.pairs != []
       assert result.num_returns > 0
     end
 
@@ -220,7 +220,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       {:ok, fixed_points} = Poincare.find_fixed_points(trajectory, section, tolerance: 0.1)
 
-      assert length(fixed_points) > 0
+      assert fixed_points != []
     end
 
     test "fixed points have correct structure" do
@@ -375,7 +375,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
       {:ok, bifurcations} = Poincare.detect_bifurcations(bifurcation_data)
 
       assert is_list(bifurcations)
-      assert length(bifurcations) > 0
+      assert bifurcations != []
     end
 
     test "bifurcation structures contain required fields" do
@@ -403,7 +403,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
       {:ok, bifurcations} = Poincare.detect_bifurcations(bifurcation_data)
 
       period_doublings = Enum.filter(bifurcations, &(&1.type == :period_doubling))
-      assert length(period_doublings) > 0
+      assert period_doublings != []
     end
   end
 
@@ -420,7 +420,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       assert stats.mean > 0
       assert stats.std >= 0
-      assert length(stats.return_times) > 0
+      assert stats.return_times != []
     end
 
     test "periodic trajectory has consistent return times" do
@@ -532,7 +532,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
 
-      assert length(intersections) > 0
+      assert intersections != []
     end
   end
 
@@ -547,7 +547,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       # Find intersections
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
-      assert length(intersections) > 0
+      assert intersections != []
 
       # Compute return map
       {:ok, return_map} = Poincare.first_return_map(trajectory, section, direction: :positive)
@@ -598,7 +598,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
 
-      assert length(intersections) > 0
+      assert intersections != []
     end
 
     test "radial section works for 2D trajectories" do

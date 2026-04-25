@@ -173,7 +173,7 @@ defmodule PrismaticOsintBusinessFinancial.Level2.IntegrationTest do
       assert {:ok, network} = NetworkBuilder.build_network(profile)
       assert network.root.id == "12345678"
       assert network.root.type == :company
-      assert length(network.nodes) >= 1
+      assert network.nodes != []
       assert is_list(network.edges)
       assert network.depth == 2
       assert %DateTime{} = network.built_at

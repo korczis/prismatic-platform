@@ -132,7 +132,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
       {:ok, results} = EUSanctions.search("Gazprom", limit: 10)
 
       assert is_list(results)
-      assert length(results) >= 1
+      assert results != []
 
       [first | _] = results
       assert is_map(first)
@@ -192,7 +192,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
       assert result.match == true
       assert result.confidence in [:high, :medium, :low]
       assert is_list(result.matches)
-      assert length(result.matches) >= 1
+      assert result.matches != []
       assert result.source == "EU Consolidated Sanctions List"
       assert %DateTime{} = result.screened_at
     end
@@ -260,7 +260,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctionsTest do
       assert result.match == true
       assert result.confidence in [:high, :medium, :low]
       assert is_list(result.matches)
-      assert length(result.matches) >= 1
+      assert result.matches != []
     end
 
     test "returns no match for clean entity" do

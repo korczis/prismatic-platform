@@ -45,7 +45,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SenateTest do
     test "returns {:ok, list} with default options" do
       assert {:ok, senators} = Senate.list_senators()
       assert is_list(senators)
-      assert length(senators) > 0
+      assert senators != []
     end
 
     test "returns a reasonable number of senators" do
@@ -138,7 +138,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SenateTest do
       for senator <- senators do
         # Most constituencies follow pattern "Name (number)"
         assert is_binary(senator.constituency)
-        assert String.length(senator.constituency) > 0
+        assert String.senator.constituency != []
       end
     end
   end
@@ -150,7 +150,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SenateTest do
   describe "search/2" do
     test "finds a known senator by name" do
       assert {:ok, results} = Senate.search("Vystrcil")
-      assert length(results) > 0
+      assert results != []
 
       first = hd(results)
       assert first.source == :czech_senate
@@ -163,7 +163,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SenateTest do
 
     test "finds senators by party name" do
       assert {:ok, results} = Senate.search("ODS")
-      assert length(results) > 0
+      assert results != []
     end
 
     test "returns empty list for unknown query" do

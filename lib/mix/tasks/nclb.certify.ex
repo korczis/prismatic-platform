@@ -206,7 +206,7 @@ defmodule Mix.Tasks.Nclb.Certify do
       Mix.shell().info("     Text: #{validation_result.claim.claim_text}")
     end
 
-    if length(validation_result.supporting_evidence) > 0 do
+    if validation_result.supporting_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 SUPPORTING EVIDENCE:")
       Enum.each(validation_result.supporting_evidence, fn evidence ->
@@ -216,7 +216,7 @@ defmodule Mix.Tasks.Nclb.Certify do
       end)
     end
 
-    if Map.has_key?(validation_result, :evidence_validations) and length(validation_result.evidence_validations) > 0 do
+    if Map.has_key?(validation_result, :evidence_validations) and validation_result.evidence_validations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🔍 EVIDENCE VALIDATION RESULTS:")
       Enum.each(validation_result.evidence_validations, fn ev_validation ->
@@ -224,7 +224,7 @@ defmodule Mix.Tasks.Nclb.Certify do
         Mix.shell().info("     #{validation_symbol} #{ev_validation.evidence_id}")
         Mix.shell().info("        Score: #{Float.round(ev_validation.validation_score * 100, 1)}%")
 
-        if Map.has_key?(ev_validation, :validation_issues) and length(ev_validation.validation_issues) > 0 do
+        if Map.has_key?(ev_validation, :validation_issues) and ev_validation.validation_issues != [] do
           Enum.each(ev_validation.validation_issues, fn issue ->
             Mix.shell().info("        Issue: #{issue}")
           end)
@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Nclb.Certify do
       end)
     end
 
-    if length(validation_result.evidence_gaps) > 0 do
+    if validation_result.evidence_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  EVIDENCE GAPS:")
       Enum.each(validation_result.evidence_gaps, fn gap ->
@@ -308,7 +308,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("     #{integration_symbol} Integration Compliant: #{if(integration.integration_compliant, do: "YES", else: "NO")}")
     Mix.shell().info("     Integration Score: #{integration.integration_score}%")
 
-    if length(integration.critical_issues) > 0 do
+    if integration.critical_issues != [] do
       Mix.shell().info("     Critical Issues: #{length(integration.critical_issues)}")
       Enum.each(integration.critical_issues, fn issue ->
         Mix.shell().info("       • #{issue}")
@@ -325,7 +325,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("")
 
     # Recommendations
-    if length(report.certification_recommendations) > 0 do
+    if report.certification_recommendations != [] do
       Mix.shell().info("   💡 CERTIFICATION RECOMMENDATIONS")
       Enum.with_index(report.certification_recommendations, 1)
       |> Enum.each(fn {recommendation, index} ->
@@ -335,12 +335,12 @@ defmodule Mix.Tasks.Nclb.Certify do
     end
 
     # Detailed Claim Validations (top issues)
-    if length(report.detailed_claim_validations) > 0 do
+    if report.detailed_claim_validations != [] do
       problematic_claims = Enum.filter(report.detailed_claim_validations, fn validation ->
         validation.claim_status != :verified
       end)
 
-      if length(problematic_claims) > 0 do
+      if problematic_claims != [] do
         Mix.shell().info("   ⚠️  CLAIMS REQUIRING ATTENTION")
         Enum.take(problematic_claims, 5) # Show top 5 issues
         |> Enum.each(fn validation ->
@@ -355,7 +355,7 @@ defmodule Mix.Tasks.Nclb.Certify do
           Mix.shell().info("        Status: #{String.upcase(to_string(validation.claim_status))}")
           Mix.shell().info("        Evidence: #{validation.evidence_ratio}%")
 
-          if length(validation.evidence_gaps) > 0 do
+          if validation.evidence_gaps != [] do
             Mix.shell().info("        Top Gap: #{hd(validation.evidence_gaps)}")
           end
         end)
@@ -393,7 +393,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("")
 
     # Recommendations
-    if length(results.certification_recommendations) > 0 do
+    if results.certification_recommendations != [] do
       Mix.shell().info("💡 CERTIFICATION RECOMMENDATIONS")
       show_certification_recommendations(results.certification_recommendations)
       Mix.shell().info("")
@@ -455,7 +455,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     unsubstantiated_symbol = if current.unsubstantiated_ratio <= criteria.maximum_unsubstantiated_ratio, do: "✅", else: "❌"
     Mix.shell().info("     #{unsubstantiated_symbol} Unsubstantiated Ratio: #{Float.round(current.unsubstantiated_ratio * 100, 1)}% (max: #{Float.round(criteria.maximum_unsubstantiated_ratio * 100, 1)}%)")
 
-    if length(assessment.certification_gaps) > 0 do
+    if assessment.certification_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  CERTIFICATION GAPS:")
       Enum.each(assessment.certification_gaps, fn gap ->
@@ -479,7 +479,7 @@ defmodule Mix.Tasks.Nclb.Certify do
       Mix.shell().info("     Evidence Sources Validated: #{evidence.evidence_sources_validated}")
     end
 
-    if length(integration.critical_issues) > 0 do
+    if integration.critical_issues != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚨 CRITICAL INTEGRATION ISSUES:")
       Enum.each(integration.critical_issues, fn issue ->
@@ -493,7 +493,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("   Total Evidence Sources: #{evidence_quality.total_evidence_sources}")
     Mix.shell().info("   High Quality Sources: #{evidence_quality.high_quality_sources}")
 
-    if length(evidence_quality.evidence_type_assessments) > 0 do
+    if evidence_quality.evidence_type_assessments != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 EVIDENCE TYPE BREAKDOWN:")
       Enum.each(evidence_quality.evidence_type_assessments, fn assessment ->
@@ -522,7 +522,7 @@ defmodule Mix.Tasks.Nclb.Certify do
       validation.claim_status != :verified
     end)
 
-    if length(problematic_claims) > 0 do
+    if problematic_claims != [] do
       Mix.shell().info("   ⚠️  CLAIMS REQUIRING ATTENTION (#{length(problematic_claims)}):")
       Enum.each(problematic_claims, fn validation ->
         status_symbol = case validation.claim_status do
@@ -538,7 +538,7 @@ defmodule Mix.Tasks.Nclb.Certify do
         Mix.shell().info("        Evidence Ratio: #{Float.round(validation.evidence_ratio * 100, 1)}%")
         Mix.shell().info("        Supporting Evidence: #{length(validation.supporting_evidence)}")
 
-        if length(validation.evidence_gaps) > 0 do
+        if validation.evidence_gaps != [] do
           Mix.shell().info("        Top Gaps: #{Enum.take(validation.evidence_gaps, 2) |> Enum.join(", ")}")
         end
 
@@ -551,7 +551,7 @@ defmodule Mix.Tasks.Nclb.Certify do
       validation.claim_status == :verified
     end)
 
-    if length(verified_claims) > 0 do
+    if verified_claims != [] do
       Mix.shell().info("   ✅ VERIFIED CLAIMS (#{length(verified_claims)}):")
       Enum.each(verified_claims, fn validation ->
         Mix.shell().info("     • #{validation.claim_id} (#{Float.round(validation.evidence_ratio * 100, 1)}% evidence)")

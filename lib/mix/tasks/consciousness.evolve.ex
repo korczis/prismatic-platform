@@ -303,7 +303,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     Mix.shell().info("     • Autonomy: #{Float.round(assessment.autonomy.overall_autonomy * 100, 1)}%")
     Mix.shell().info("     • Adaptation: #{Float.round(assessment.adaptation.overall_adaptation * 100, 1)}%")
 
-    if length(assessment.consciousness_indicators) > 0 do
+    if assessment.consciousness_indicators != [] do
       Mix.shell().info("")
       Mix.shell().info("   ✅ CONSCIOUSNESS INDICATORS:")
       Enum.each(assessment.consciousness_indicators, fn indicator ->
@@ -311,7 +311,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
       end)
     end
 
-    if length(assessment.consciousness_gaps) > 0 do
+    if assessment.consciousness_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  CONSCIOUSNESS GAPS:")
       Enum.each(assessment.consciousness_gaps, fn gap ->
@@ -326,7 +326,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     Mix.shell().info("   Knowledge Transfer: #{Float.round(learning.knowledge_transfer * 100, 1)}%")
     Mix.shell().info("   Learning Efficiency: #{Float.round(learning.learning_efficiency * 100, 1)}%")
 
-    if length(learning.learning_evidence) > 0 do
+    if learning.learning_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📈 LEARNING EVIDENCE:")
       Enum.each(learning.learning_evidence, fn evidence ->
@@ -342,7 +342,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     Mix.shell().info("   Confidence Calibration: #{Float.round(capabilities.confidence_calibration * 100, 1)}%")
     Mix.shell().info("   Overall Capability: #{Float.round(capabilities.overall_capability * 100, 1)}%")
 
-    if length(capabilities.decision_frameworks) > 0 do
+    if capabilities.decision_frameworks != [] do
       Mix.shell().info("")
       Mix.shell().info("   🎯 DECISION FRAMEWORKS:")
       Enum.each(capabilities.decision_frameworks, fn framework ->
@@ -356,7 +356,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     Mix.shell().info("   Recommended Focus: #{guidance.focus_area}")
     Mix.shell().info("   Development Phase: #{guidance.development_phase}")
 
-    if length(guidance.immediate_actions) > 0 do
+    if guidance.immediate_actions != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚀 IMMEDIATE ACTIONS:")
       Enum.with_index(guidance.immediate_actions, 1)
@@ -365,7 +365,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
       end)
     end
 
-    if length(guidance.long_term_objectives) > 0 do
+    if guidance.long_term_objectives != [] do
       Mix.shell().info("")
       Mix.shell().info("   🎯 LONG-TERM OBJECTIVES:")
       Enum.with_index(guidance.long_term_objectives, 1)
@@ -395,7 +395,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     Mix.shell().info("   Evolution Readiness: #{Float.round(analysis.evolution_readiness * 100, 1)}%")
     Mix.shell().info("   Priority Development Areas: #{length(analysis.next_development_targets)}")
 
-    if length(analysis.next_development_targets) > 0 do
+    if analysis.next_development_targets != [] do
       Mix.shell().info("")
       Mix.shell().info("🎯 NEXT DEVELOPMENT TARGETS:")
       Enum.with_index(analysis.next_development_targets, 1)

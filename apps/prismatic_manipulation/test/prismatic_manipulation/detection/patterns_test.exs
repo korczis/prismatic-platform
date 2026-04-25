@@ -6,7 +6,7 @@ defmodule PrismaticManipulation.Detection.PatternsTest do
   describe "for_technique/2" do
     test "returns patterns for cognitive anchoring" do
       patterns = Patterns.for_technique(:cognitive, :anchoring)
-      assert length(patterns) > 0
+      assert patterns != []
       assert Enum.all?(patterns, &is_map/1)
       assert Enum.all?(patterns, &Map.has_key?(&1, :regex))
       assert Enum.all?(patterns, &Map.has_key?(&1, :weight))
@@ -14,22 +14,22 @@ defmodule PrismaticManipulation.Detection.PatternsTest do
 
     test "returns patterns for emotional fear" do
       patterns = Patterns.for_technique(:emotional, :fear)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "returns patterns for social polarization" do
       patterns = Patterns.for_technique(:social, :polarization)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "returns patterns for informational gaslighting" do
       patterns = Patterns.for_technique(:informational, :gaslighting)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "returns patterns for technical dark_patterns" do
       patterns = Patterns.for_technique(:technical, :dark_patterns)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "returns empty list for unknown category/subcategory" do
@@ -84,7 +84,7 @@ defmodule PrismaticManipulation.Detection.PatternsTest do
 
       assert length(matches) == length(patterns)
       positive = Enum.filter(matches, & &1.matched)
-      assert length(positive) > 0
+      assert positive != []
     end
 
     test "matches scarcity patterns" do
@@ -164,7 +164,7 @@ defmodule PrismaticManipulation.Detection.PatternsTest do
       matches = Patterns.match_all(patterns, content)
       positive = Enum.filter(matches, & &1.matched)
 
-      assert length(positive) == 0
+      assert positive == []
     end
 
     test "respects false positive filters" do
@@ -185,7 +185,7 @@ defmodule PrismaticManipulation.Detection.PatternsTest do
       matches = Patterns.match_all(patterns, content)
       positive = Enum.filter(matches, & &1.matched)
 
-      assert length(positive) > 0
+      assert positive != []
     end
   end
 

@@ -56,7 +56,7 @@ defmodule PrismaticNexus.Resolution.EngineTest do
       {:ok, result} = Engine.resolve(entity)
 
       timeline = Temporal.timeline(result.entity.id)
-      assert length(timeline) >= 1
+      assert timeline != []
     end
   end
 

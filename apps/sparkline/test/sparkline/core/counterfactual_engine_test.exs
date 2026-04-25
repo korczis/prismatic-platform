@@ -64,7 +64,7 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
           String.starts_with?(s.change, "headline_")
         end)
 
-      if length(headline_scenarios) > 0 do
+      if headline_scenarios != [] do
         scenario = List.first(headline_scenarios)
         assert scenario.delta > 0
         assert scenario.confidence > 0
@@ -142,7 +142,7 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
           String.starts_with?(s.change, "format_")
         end)
 
-      if length(format_scenarios) > 0 do
+      if format_scenarios != [] do
         scenario = List.first(format_scenarios)
         assert scenario.delta > 0
         assert scenario.confidence > 0
@@ -218,7 +218,7 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       assert is_list(result.implementation_roadmap)
       assert length(result.implementation_roadmap) == length(result.counterfactuals)
 
-      if length(result.implementation_roadmap) > 0 do
+      if result.implementation_roadmap != [] do
         first_step = List.first(result.implementation_roadmap)
         assert first_step.step == 1
         assert first_step.action
@@ -365,7 +365,7 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       scenarios = CounterfactualEngine.generate_all_scenarios(base, features, "instagram", 9)
 
       # Should generate multiple scenario types
-      assert length(scenarios) > 0
+      assert scenarios != []
 
       change_types = scenarios |> Enum.map(& &1.change) |> Enum.uniq()
 

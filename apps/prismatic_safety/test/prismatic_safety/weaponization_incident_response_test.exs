@@ -266,7 +266,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
 
       status = WeaponizationIncidentResponse.get_incident_status(incident_id)
 
-      assert length(status.timeline) >= 1
+      assert status.timeline != []
       assert Enum.any?(status.timeline, fn event -> event.event == :detected end)
     end
   end
@@ -321,7 +321,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
           assert is_map(containment_details)
           status = WeaponizationIncidentResponse.get_incident_status(incident_id)
           assert status.state == :contained
-          assert length(status.containment_actions) >= 1
+          assert status.containment_actions != []
 
         {:escalated, incident_id, _} ->
           # Still valid - some critical incidents may need human review
@@ -441,7 +441,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
 
       assert is_list(evidence)
       # Initial evidence + additional
-      assert length(evidence) >= 1
+      assert evidence != []
     end
 
     test "fails evidence preservation for non-existent incident" do
@@ -502,7 +502,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
       assert Map.has_key?(escalation_details, :escalated_at)
 
       status = WeaponizationIncidentResponse.get_incident_status(incident_id)
-      assert length(status.escalation_history) >= 1
+      assert status.escalation_history != []
     end
 
     test "tracks escalation history" do
@@ -1090,7 +1090,7 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponseTest do
 
       # Evidence should be preserved (NO DOUBTS - complete documentation)
       evidence = WeaponizationIncidentResponse.get_evidence(incident_id)
-      assert length(evidence) >= 1
+      assert evidence != []
 
       Enum.each(evidence, fn e ->
         assert e.integrity_verified == true

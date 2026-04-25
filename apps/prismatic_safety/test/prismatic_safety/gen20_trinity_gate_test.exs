@@ -320,7 +320,7 @@ defmodule Prismatic.Safety.Gen20.TrinityGateTest do
       result = TrinityGate.validate_consciousness_operation(operation)
       # Warnings are accumulated as [{layer, [warnings]}] tuples
       assert {:ok, :passed_with_warnings, warnings} = result
-      assert length(warnings) >= 1
+      assert warnings != []
     end
   end
 

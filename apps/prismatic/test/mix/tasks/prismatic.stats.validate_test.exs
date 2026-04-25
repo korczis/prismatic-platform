@@ -239,7 +239,7 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
     test "finds at least some claims from CLAUDE.md" do
       claims = Validate.extract_all_claims(project_root())
       claude_claims = Enum.filter(claims, &(&1.file == "CLAUDE.md"))
-      assert length(claude_claims) > 0, "Expected to find claims in CLAUDE.md"
+      assert claude_claims != [], "Expected to find claims in CLAUDE.md"
     end
   end
 

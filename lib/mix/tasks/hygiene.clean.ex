@@ -414,7 +414,7 @@ defmodule Mix.Tasks.Hygiene.Clean do
 
         contaminated_staged = Enum.filter(staged_files, &is_contaminated_file?/1)
 
-        if length(contaminated_staged) > 0 do
+        if contaminated_staged != [] do
           Mix.shell().error("#{IO.ANSI.red()}🚨 Git staging contamination detected:#{IO.ANSI.reset()}")
 
           Enum.each(contaminated_staged, fn file ->
@@ -518,7 +518,7 @@ defmodule Mix.Tasks.Hygiene.Clean do
       |> Enum.frequencies()
       |> Enum.sort_by(fn {_ext, count} -> count end, &>=/2)
 
-    if length(extensions) > 0 do
+    if extensions != [] do
       Mix.shell().info("  File type breakdown:")
 
       Enum.each(extensions, fn {ext, count} ->

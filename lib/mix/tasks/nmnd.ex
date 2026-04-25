@@ -401,7 +401,7 @@ defmodule Mix.Tasks.Nmnd do
         files_with_violations: violations |> Enum.map(& &1.file) |> Enum.uniq() |> length(),
         total_files: length(files),
         percentage:
-          if(length(files) > 0,
+          if(files != [],
             do:
               Float.round(
                 (length(files) - (violations |> Enum.map(& &1.file) |> Enum.uniq() |> length())) /

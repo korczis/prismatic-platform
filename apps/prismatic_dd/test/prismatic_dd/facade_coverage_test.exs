@@ -177,7 +177,7 @@ defmodule PrismaticDd.FacadeCoverageTest do
       {:ok, _} = PrismaticDd.create_relationship(p.id, c.id, :director_of)
 
       rels = PrismaticDd.list_relationships()
-      assert length(rels) >= 1
+      assert rels != []
     end
   end
 
@@ -209,7 +209,7 @@ defmodule PrismaticDd.FacadeCoverageTest do
     test "returns sources for company type" do
       sources = PrismaticDd.sources_for_target(:company)
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
     end
 
     test "returns sources for person type" do
@@ -222,7 +222,7 @@ defmodule PrismaticDd.FacadeCoverageTest do
     test "returns company OSINT sources" do
       sources = PrismaticDd.available_osint_sources(:company)
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
     end
 
     test "returns person OSINT sources" do
@@ -309,7 +309,7 @@ defmodule PrismaticDd.FacadeCoverageTest do
 
       active = CaseStore.list(:active)
       assert Enum.all?(active, &(&1.status == :active))
-      assert length(active) >= 1
+      assert active != []
     end
 
     test "returns empty for unused status" do

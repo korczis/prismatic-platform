@@ -83,14 +83,14 @@ defmodule PrismaticDd.Case.StoreTest do
       assert length(results) >= 2
 
       results = Store.search("Alpha")
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "case-insensitive search" do
       {:ok, _} = Store.save(Case.new("UPPERCASE CASE"))
 
       results = Store.search("uppercase")
-      assert length(results) >= 1
+      assert results != []
     end
   end
 

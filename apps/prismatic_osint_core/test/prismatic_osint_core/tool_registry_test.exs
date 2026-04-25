@@ -74,7 +74,7 @@ defmodule PrismaticOsintCore.ToolRegistryTest do
 
       # Verify searchable text is indexed
       search_entries = :ets.tab2list(:osint_search)
-      assert length(search_entries) > 0
+      assert search_entries != []
 
       # Verify category is indexed
       assert :ets.lookup(:osint_categories, :czech) != []

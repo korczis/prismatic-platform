@@ -217,12 +217,12 @@ defmodule PrismaticDeduction.StorageExtendedTest do
 
     test "query by from claim_id", %{graph_id: graph_id} do
       assert {:ok, relations} = Storage.query_relations(graph_id, {:from, "c1"})
-      assert length(relations) >= 1
+      assert relations != []
     end
 
     test "query by to claim_id", %{graph_id: graph_id} do
       assert {:ok, relations} = Storage.query_relations(graph_id, {:to, "c3"})
-      assert length(relations) >= 1
+      assert relations != []
     end
 
     test "query by weight gte threshold", %{graph_id: graph_id} do
@@ -233,7 +233,7 @@ defmodule PrismaticDeduction.StorageExtendedTest do
 
     test "query by weight lte threshold", %{graph_id: graph_id} do
       assert {:ok, relations} = Storage.query_relations(graph_id, {:weight, {:lte, 0.5}})
-      assert length(relations) >= 1
+      assert relations != []
       assert Enum.all?(relations, fn r -> r.weight <= 0.5 end)
     end
 
@@ -362,7 +362,7 @@ defmodule PrismaticDeduction.StorageExtendedTest do
     test "query/2 with {:graph, id, query} queries claims", %{graph_id: graph_id} do
       assert {:ok, claims} = Storage.query(:adapter, {:graph, graph_id, :all})
       assert is_list(claims)
-      assert length(claims) >= 1
+      assert claims != []
     end
 
     test "query/2 with {:relations, id, query} queries relations", %{graph_id: graph_id} do

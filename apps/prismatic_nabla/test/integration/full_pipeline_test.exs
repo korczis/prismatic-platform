@@ -334,7 +334,7 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
       assert is_binary(failure.explanation)
 
       assert is_list(failure.remediation)
-      assert length(failure.remediation) > 0
+      assert failure.remediation != []
     end
 
     test "failure detection from context" do
@@ -483,7 +483,7 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
       alternatives = Refusal.suggest_alternative(request)
 
       assert is_list(alternatives)
-      assert length(alternatives) > 0
+      assert alternatives != []
     end
 
     test "generates structured refusal response" do

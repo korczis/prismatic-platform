@@ -123,7 +123,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
       {:ok, reconstructed} = DWT.reconstruct(decomposition)
 
       # Reconstruction should be close to original
-      assert length(reconstructed) > 0
+      assert reconstructed != []
 
       # Check signal preservation (allowing for boundary effects)
       original_energy = signal |> Enum.map(&(&1 * &1)) |> Enum.sum()
@@ -155,7 +155,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
       assert is_list(weak_signals)
 
       # If signals are detected, verify structure
-      if length(weak_signals) > 0 do
+      if weak_signals != [] do
         first_signal = hd(weak_signals)
         assert Map.has_key?(first_signal, :location)
         assert Map.has_key?(first_signal, :type)
@@ -178,7 +178,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
       {:ok, weak_signals} = DWT.analyze_weak_signals(decomposition)
 
       # Should detect the oscillation onset
-      assert length(weak_signals) > 0
+      assert weak_signals != []
     end
 
     test "respects minimum persistence parameter" do
@@ -206,7 +206,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
       assert is_list(weak_signals)
 
       # If signals are detected, they should have valid types
-      if length(weak_signals) > 0 do
+      if weak_signals != [] do
         signal_types = Enum.map(weak_signals, & &1.type)
 
         # All types should be valid classification atoms
@@ -296,7 +296,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
       {:ok, signal} = DWT.events_to_signal(events, resolution: 5000)
 
       assert is_list(signal)
-      assert length(signal) > 0
+      assert signal != []
 
       # Should count events in each bin
       assert Enum.all?(signal, &(&1 >= 0))
@@ -313,7 +313,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
       {:ok, signal} = DWT.events_to_signal(events, resolution: 5000, aggregation: :sum)
 
       assert is_list(signal)
-      assert length(signal) > 0
+      assert signal != []
     end
 
     test "handles different aggregation methods" do

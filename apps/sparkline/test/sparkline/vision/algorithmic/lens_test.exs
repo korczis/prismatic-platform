@@ -100,7 +100,7 @@ defmodule Sparkline.Vision.Algorithmic.LensTest do
       assert {:ok, result} = Lens.analyze_amplification(perception_result)
 
       assert is_list(result.educational_insights)
-      assert length(result.educational_insights) > 0
+      assert result.educational_insights != []
 
       # Should have insights about detected features
       insights_text = Enum.join(result.educational_insights, " ")
@@ -114,7 +114,7 @@ defmodule Sparkline.Vision.Algorithmic.LensTest do
       assert {:ok, result} = Lens.analyze_amplification(perception_result)
 
       assert is_list(result.warnings)
-      assert length(result.warnings) > 0
+      assert result.warnings != []
 
       # Should always include the general warning
       warnings_text = Enum.join(result.warnings, " ")
@@ -189,8 +189,8 @@ defmodule Sparkline.Vision.Algorithmic.LensTest do
       assert {:ok, without_warnings} =
                Lens.analyze_amplification(perception_result, include_warnings: false)
 
-      assert length(with_warnings.warnings) > 0
-      assert length(without_warnings.warnings) == 0
+      assert with_warnings.warnings != []
+      assert without_warnings.warnings == []
     end
 
     test "handles perception results without text" do
@@ -347,7 +347,7 @@ defmodule Sparkline.Vision.Algorithmic.LensTest do
 
       # Should include warnings (content may vary based on implementation)
       assert is_list(result.warnings)
-      assert length(result.warnings) > 0
+      assert result.warnings != []
     end
   end
 

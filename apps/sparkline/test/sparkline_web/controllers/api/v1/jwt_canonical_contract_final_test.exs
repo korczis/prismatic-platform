@@ -140,11 +140,11 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       # INVARIANT: decision alignment with interpretation
       case decision do
         "revise_content" ->
-          assert is_list(failure_reasons) and length(failure_reasons) > 0,
+          assert is_list(failure_reasons) and failure_reasons != [],
                  "revise_content decision should have non-empty failure_reasons"
 
         "approve_content" ->
-          assert is_list(failure_reasons) and length(failure_reasons) == 0,
+          assert is_list(failure_reasons) and failure_reasons == [],
                  "approve_content decision should have empty failure_reasons"
 
         _ ->

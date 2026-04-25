@@ -19,7 +19,7 @@ defmodule PrismaticDd.InvestigationTest do
     test "returns company sources for :company type" do
       sources = Investigation.available_sources(:company)
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
       assert PrismaticOsintSources.Adapters.Czech.Ares in sources
       assert PrismaticOsintSources.Adapters.Czech.OrRegistry in sources
       assert PrismaticOsintSources.Adapters.Czech.Isir in sources
@@ -31,7 +31,7 @@ defmodule PrismaticDd.InvestigationTest do
     test "returns person sources for :person type" do
       sources = Investigation.available_sources(:person)
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
       assert PrismaticOsintSources.Adapters.Czech.CourtCases in sources
       assert PrismaticOsintSources.Adapters.Czech.Executors in sources
       assert PrismaticOsintSources.Adapters.Czech.Isir in sources

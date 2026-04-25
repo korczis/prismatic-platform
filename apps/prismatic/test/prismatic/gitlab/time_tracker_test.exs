@@ -112,7 +112,7 @@ defmodule Prismatic.GitLab.TimeTrackerTest do
       {:ok, _} = TimeTracker.stop_session()
 
       sessions = TimeTracker.completed_sessions()
-      assert length(sessions) >= 1
+      assert sessions != []
     end
   end
 

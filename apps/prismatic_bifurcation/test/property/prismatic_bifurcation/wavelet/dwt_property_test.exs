@@ -317,7 +317,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
         {:ok, reconstructed} = DWT.reconstruct(decomp)
 
         assert is_list(reconstructed)
-        assert length(reconstructed) > 0
+        assert reconstructed != []
         assert Enum.all?(reconstructed, &is_number/1)
       end
     end
@@ -406,7 +406,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
         {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
         {:ok, weak_signals} = DWT.analyze_weak_signals(decomp)
 
-        if length(weak_signals) > 0 do
+        if weak_signals != [] do
           first_signal = hd(weak_signals)
 
           assert Map.has_key?(first_signal, :location)
@@ -619,7 +619,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
         {:ok, signal} = DWT.events_to_signal(events, resolution: resolution, aggregation: aggregation)
 
         assert is_list(signal)
-        assert length(signal) > 0
+        assert signal != []
         assert Enum.all?(signal, &is_number/1)
       end
     end
@@ -674,7 +674,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
         # Reconstruct
         {:ok, reconstructed} = DWT.reconstruct(decomp)
         assert is_list(reconstructed)
-        assert length(reconstructed) > 0
+        assert reconstructed != []
       end
     end
 
@@ -729,7 +729,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
         {:ok, decomp_ax} = DWT.decompose(scaled_signal, wavelet, levels: 2)
 
         # Compare first level detail coefficients
-        if length(decomp_x.levels) > 0 and length(decomp_ax.levels) > 0 do
+        if decomp_x.levels != [] and decomp_ax.levels != [] do
           detail_x = hd(decomp_x.levels).detail
           detail_ax = hd(decomp_ax.levels).detail
 
@@ -766,7 +766,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
         signal = for _ <- 1..length, do: :rand.uniform()
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: levels)
 
-        if length(decomp.levels) > 0 do
+        if decomp.levels != [] do
           # First level approximation should be roughly half the signal length
           # (accounting for filter boundary effects)
           first_level = hd(decomp.levels)

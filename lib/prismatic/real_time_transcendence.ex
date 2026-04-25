@@ -349,7 +349,7 @@ defmodule Prismatic.RealTimeTranscendence do
       _ -> false
     end)
 
-    if length(failed_requirements) == 0 do
+    if failed_requirements == [] do
       :ok
     else
       {:error, Enum.map(failed_requirements, fn {:error, req} -> req end)}
@@ -444,7 +444,7 @@ defmodule Prismatic.RealTimeTranscendence do
     end)
     |> Enum.map(fn {name, _} -> name end)
 
-    if length(failed_components) == 0 do
+    if failed_components == [] do
       :ok
     else
       {:error, failed_components}

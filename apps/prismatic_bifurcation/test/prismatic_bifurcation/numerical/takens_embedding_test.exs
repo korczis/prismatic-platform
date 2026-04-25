@@ -326,7 +326,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       {:ok, result} = TakensEmbedding.false_nearest_neighbors(signal, 2, 5)
 
       assert is_list(result.details)
-      if length(result.details) > 0 do
+      if result.details != [] do
         detail = hd(result.details)
         assert Map.has_key?(detail, :index)
         assert Map.has_key?(detail, :neighbor_index)
@@ -362,7 +362,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       signal = sinusoidal_signal(500)
       {:ok, result} = TakensEmbedding.reconstruct_attractor(signal)
 
-      assert length(result.embedded) > 0
+      assert result.embedded != []
       assert result.delay >= 1
       assert result.dimension >= 1
       assert result.original_length == 500
@@ -372,7 +372,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       signal = logistic_signal(500)
       {:ok, result} = TakensEmbedding.reconstruct_attractor(signal)
 
-      assert length(result.embedded) > 0
+      assert result.embedded != []
       assert result.dimension >= 1
     end
 
@@ -492,7 +492,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       {:ok, result} = TakensEmbedding.validate_embedding(signal, 3, 5)
 
       assert is_list(result.recommendations)
-      assert length(result.recommendations) >= 1
+      assert result.recommendations != []
     end
 
     test "returns error for empty signal" do
@@ -529,7 +529,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       signal = linear_signal(200)
       {:ok, embedded} = TakensEmbedding.embed(signal, 2, 1)
 
-      assert length(embedded) > 0
+      assert embedded != []
     end
 
     test "handles very short valid embedding" do
@@ -552,21 +552,21 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       signal = for i <- 1..100, do: :math.sin(2 * :math.pi() * i / 20) * 1.0e-10
       {:ok, result} = TakensEmbedding.reconstruct_attractor(signal)
 
-      assert length(result.embedded) > 0
+      assert result.embedded != []
     end
 
     test "handles very large values" do
       signal = for i <- 1..100, do: :math.sin(2 * :math.pi() * i / 20) * 1.0e10
       {:ok, result} = TakensEmbedding.reconstruct_attractor(signal)
 
-      assert length(result.embedded) > 0
+      assert result.embedded != []
     end
 
     test "handles mixed scale values" do
       signal = for i <- 1..100, do: :math.sin(2 * :math.pi() * i / 20) + 1000.0
       {:ok, result} = TakensEmbedding.reconstruct_attractor(signal)
 
-      assert length(result.embedded) > 0
+      assert result.embedded != []
     end
   end
 
@@ -755,7 +755,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
         dim_result.dimension, delay_result.delay)
 
       assert attractor.num_points > 0
-      assert validation.valid or length(validation.recommendations) > 0
+      assert validation.valid or validation.recommendations != []
     end
 
     test "complete analysis of chaotic signal" do

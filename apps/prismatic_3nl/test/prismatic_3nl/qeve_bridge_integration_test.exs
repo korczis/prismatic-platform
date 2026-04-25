@@ -159,7 +159,7 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
       {:ok, session2} = QeveBridge.add_statement(session, "First statement")
 
       assert session2.logical_context != ""
-      assert String.length(session2.logical_context) > 0
+      assert String.session2.logical_context != []
     end
 
     test "verify_conversation processes accumulated beliefs" do

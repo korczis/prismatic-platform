@@ -47,7 +47,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
           endpoint["app"] == "academy" or endpoint["app"] == "prismatic_academy"
         end)
 
-      assert length(academy_endpoints) > 0, "No Academy endpoints discovered"
+      assert academy_endpoints != [], "No Academy endpoints discovered"
 
       # Verify required Academy endpoints are present
       required_endpoints = [
@@ -121,7 +121,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
           String.contains?(path, "academy") or String.contains?(path, "prismatic_academy")
         end)
 
-      assert length(academy_paths) > 0, "No Academy paths in OpenAPI spec"
+      assert academy_paths != [], "No Academy paths in OpenAPI spec"
 
       # Verify path structure
       for path <- academy_paths do
@@ -136,7 +136,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
             method in ["get", "post", "put", "delete", "patch"]
           end)
 
-        assert length(http_methods) > 0, "No HTTP methods defined for #{path}"
+        assert http_methods != [], "No HTTP methods defined for #{path}"
       end
     end
   end
@@ -154,7 +154,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
       cases = data["cases"] || data
 
-      if length(cases) > 0 do
+      if cases != [] do
         # Verify case structure
         for case_summary <- cases do
           assert is_binary(case_summary["slug"])
@@ -175,7 +175,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
 
       cases = list_data["cases"] || list_data
 
-      if length(cases) > 0 do
+      if cases != [] do
         case_slug = List.first(cases)["slug"]
 
         # Get specific case details
@@ -792,7 +792,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
       successful_results = Enum.filter(results, fn {status, _duration} -> status == 200 end)
       durations = Enum.map(successful_results, fn {_status, duration} -> duration end)
 
-      if length(durations) > 0 do
+      if durations != [] do
         avg_duration = Enum.sum(durations) / length(durations)
         max_duration = Enum.max(durations)
 

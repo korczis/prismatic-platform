@@ -546,7 +546,7 @@ defmodule PrismaticPerimeter.Security.InputValidatorTest do
       ]
 
       assert {:error, errors} = InputValidator.validate_all(validations)
-      assert length(errors) >= 1
+      assert errors != []
     end
 
     test "returns all errors when multiple validations fail" do

@@ -474,7 +474,7 @@ defmodule PrismaticAcademy.Topics.DevOpsSecurityPipelineTest do
             (component["integration"] && component["integration"]["blackboard_pattern"] == true)
         end)
 
-      assert length(blackboard_components) >= 1
+      assert blackboard_components != []
     end
   end
 end

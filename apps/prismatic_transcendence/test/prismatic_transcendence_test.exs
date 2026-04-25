@@ -65,7 +65,7 @@ defmodule PrismaticTranscendenceTest do
     test "deploy_market_forecasting/0 returns market forecasts" do
       assert {:ok, forecasts} = PrismaticTranscendence.deploy_market_forecasting()
       assert is_list(forecasts)
-      assert length(forecasts) > 0
+      assert forecasts != []
 
       forecast = List.first(forecasts)
       assert forecast.forecast_horizon_months >= 18
@@ -83,7 +83,7 @@ defmodule PrismaticTranscendenceTest do
       assert {:ok, opportunities} = PrismaticTranscendence.identify_breakthrough_opportunities()
       assert is_list(opportunities)
 
-      if length(opportunities) > 0 do
+      if opportunities != [] do
         opportunity = List.first(opportunities)
         assert opportunity.transcendence_potential >= 0.85
       end
@@ -261,7 +261,7 @@ defmodule PrismaticTranscendenceTest do
       # Verify strategic components
       assert is_list(supremacy.strategic_advantage_assessment)
       assert is_list(supremacy.next_actions)
-      assert length(supremacy.next_actions) > 0
+      assert supremacy.next_actions != []
 
       # Verify next actions structure
       action = List.first(supremacy.next_actions)
@@ -281,11 +281,11 @@ defmodule PrismaticTranscendenceTest do
       assert {:ok, supremacy} = PrismaticTranscendence.deploy_market_supremacy()
 
       advantages = supremacy.strategic_advantage_assessment
-      assert length(advantages) > 0
+      assert advantages != []
       assert Enum.all?(advantages, &is_binary/1)
 
       next_actions = supremacy.next_actions
-      assert length(next_actions) > 0
+      assert next_actions != []
 
       assert Enum.all?(next_actions, fn action ->
                action.priority in [:high, :medium, :low] and

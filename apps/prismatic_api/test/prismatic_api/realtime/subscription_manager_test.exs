@@ -137,7 +137,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
       SubscriptionManager.subscribe(self(), "api:storage")
       subscribers = SubscriptionManager.subscribers_for("api:storage")
 
-      assert length(subscribers) >= 1
+      assert subscribers != []
       assert Enum.any?(subscribers, fn s -> s.pid == self() end)
     end
 
@@ -145,7 +145,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
       SubscriptionManager.subscribe(self(), "api:*")
       subscribers = SubscriptionManager.subscribers_for("api:storage")
 
-      assert length(subscribers) >= 1
+      assert subscribers != []
       assert Enum.any?(subscribers, fn s -> s.pid == self() end)
     end
 
@@ -153,7 +153,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
       SubscriptionManager.subscribe(self(), "api:storage:*")
       subscribers = SubscriptionManager.subscribers_for("api:storage:get")
 
-      assert length(subscribers) >= 1
+      assert subscribers != []
     end
 
     test "does not return non-matching subscribers" do
@@ -367,7 +367,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
 
       # Verify subscription exists
       subscriptions = SubscriptionManager.subscriptions_for(subscriber_pid)
-      assert length(subscriptions) >= 1
+      assert subscriptions != []
 
       # Kill the process
       send(subscriber_pid, :die)

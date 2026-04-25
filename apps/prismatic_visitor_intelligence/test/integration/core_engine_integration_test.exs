@@ -136,7 +136,7 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
       assert result.platform_gates.input_distribution == result.distribution.beta_params
 
       # Platform Gates influence Counterfactuals
-      assert length(result.counterfactuals.scenarios) > 0
+      assert result.counterfactuals.scenarios != []
 
       # Counterfactuals affect Audience Resonance
       assert result.audience_resonance.counterfactual_weight > 0
@@ -320,7 +320,7 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
         counterfactuals: %{scenarios: scenarios})
 
       # Should identify audience segments
-      assert length(resonance.segments) > 0
+      assert resonance.segments != []
       assert resonance.primary_segment
       assert resonance.resonance_score >= 0
 

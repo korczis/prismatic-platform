@@ -38,7 +38,7 @@ defmodule PrismaticPerimeter.AttackSurface.MonitorTest do
 
       # Verify metadata indicates real data
       assert surface.metadata.real_data == true
-      assert length(surface.metadata.sources_queried) > 0
+      assert surface.metadata.sources_queried != []
       assert surface.metadata.coverage > 0
     end
 
@@ -79,7 +79,7 @@ defmodule PrismaticPerimeter.AttackSurface.MonitorTest do
       assert Map.has_key?(first_ip, :asn)
 
       # Check certificate data format (similar to Censys)
-      if length(surface.assets.certificates) > 0 do
+      if surface.assets.certificates != [] do
         [first_cert | _] = surface.assets.certificates
         assert Map.has_key?(first_cert, :domain)
         assert Map.has_key?(first_cert, :issuer)
@@ -89,7 +89,7 @@ defmodule PrismaticPerimeter.AttackSurface.MonitorTest do
       end
 
       # Check host data format
-      if length(surface.assets.hosts) > 0 do
+      if surface.assets.hosts != [] do
         [first_host | _] = surface.assets.hosts
         assert Map.has_key?(first_host, :hostname)
         assert Map.has_key?(first_host, :ip)

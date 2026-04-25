@@ -558,7 +558,7 @@ defmodule PrismaticLabs.CoverageBoostTest do
       terminated_events =
         Enum.filter(events, fn e -> e.name == [:prismatic_labs, :sandbox_terminated] end)
 
-      assert length(terminated_events) >= 1
+      assert terminated_events != []
     end
   end
 
@@ -1346,7 +1346,7 @@ defmodule PrismaticLabs.CoverageBoostTest do
       exceeded_events =
         Enum.filter(events, fn e -> e.name == [:prismatic_labs, :resource_limit_exceeded] end)
 
-      assert length(exceeded_events) >= 1
+      assert exceeded_events != []
     end
   end
 
@@ -1363,7 +1363,7 @@ defmodule PrismaticLabs.CoverageBoostTest do
       created_events =
         Enum.filter(events, fn e -> e.name == [:prismatic_labs, :sandbox_created] end)
 
-      assert length(created_events) >= 1
+      assert created_events != []
     end
 
     test "emits sandbox_terminated with proper measurements" do
@@ -1378,7 +1378,7 @@ defmodule PrismaticLabs.CoverageBoostTest do
       terminated_events =
         Enum.filter(events, fn e -> e.name == [:prismatic_labs, :sandbox_terminated] end)
 
-      assert length(terminated_events) >= 1
+      assert terminated_events != []
     end
   end
 
@@ -1701,7 +1701,7 @@ defmodule PrismaticLabs.CoverageBoostTest do
       warning_events =
         Enum.filter(events, fn e -> e.name == [:prismatic_labs, :resource_warning] end)
 
-      assert length(warning_events) >= 1
+      assert warning_events != []
     end
   end
 
@@ -1720,7 +1720,7 @@ defmodule PrismaticLabs.CoverageBoostTest do
       {:ok, session} = PrismaticLabs.create_session(attrs)
 
       sessions = PrismaticLabs.list_active_sessions()
-      assert length(sessions) >= 1
+      assert sessions != []
 
       session_info = Enum.find(sessions, &(&1.session_id == session.id))
       assert session_info != nil

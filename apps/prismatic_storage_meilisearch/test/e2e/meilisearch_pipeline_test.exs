@@ -533,7 +533,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
 
       # Verify highlighting in formatted fields
       formatted_hits = Enum.filter(result["hits"], & &1["_formatted"])
-      assert length(formatted_hits) > 0
+      assert formatted_hits != []
 
       Enum.each(formatted_hits, fn hit ->
         if hit["_formatted"]["title"] do

@@ -288,7 +288,7 @@ defmodule PrismaticNabla.Core.BlackboardTest do
 
       # Query outside time range
       {:ok, results} = Blackboard.query(bb, %{from_timestamp: future})
-      assert length(results) == 0
+      assert results == []
     end
 
     test "queries with limit", %{blackboard: bb} do

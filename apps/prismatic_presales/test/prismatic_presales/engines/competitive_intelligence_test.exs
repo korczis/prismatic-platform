@@ -221,7 +221,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
     test "alert structure contains required fields" do
       {:ok, alerts} = CompetitiveIntelligence.get_alerts()
 
-      if length(alerts) > 0 do
+      if alerts != [] do
         alert = List.first(alerts)
         assert Map.has_key?(alert, :severity) or Map.has_key?(alert, "severity")
       end
@@ -398,7 +398,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
     test "competitor profiles have required fields" do
       {:ok, result} = CompetitiveIntelligence.research("TestCorp")
 
-      if length(result.competitors) > 0 do
+      if result.competitors != [] do
         competitor = List.first(result.competitors)
 
         # Check for expected fields
@@ -457,7 +457,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
 
       Enum.each(result.win_themes, fn theme ->
         assert is_binary(theme)
-        assert String.length(theme) > 0
+        assert String.theme != []
       end)
     end
   end

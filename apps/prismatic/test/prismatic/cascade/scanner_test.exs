@@ -16,7 +16,7 @@ defmodule Prismatic.CASCADE.ScannerTest do
     File.write!(test_file, """
     defmodule TestViolations do
       def check_empty(list) do
-        if length(list) > 0 do
+        if list != [] do
           :not_empty
         else
           :empty
@@ -57,7 +57,7 @@ defmodule Prismatic.CASCADE.ScannerTest do
           r.pattern.id == "D8-LENGTH-CHECK"
         end)
 
-      assert length(length_violations) >= 1
+      assert length_violations != []
     end
 
     test "detects String.to_atom pattern", %{test_file: test_file} do
@@ -68,7 +68,7 @@ defmodule Prismatic.CASCADE.ScannerTest do
           r.pattern.id == "D7-STRING-TO-ATOM"
         end)
 
-      assert length(atom_violations) >= 1
+      assert atom_violations != []
     end
 
     test "detects unsafe map access pattern", %{test_file: test_file} do
@@ -79,7 +79,7 @@ defmodule Prismatic.CASCADE.ScannerTest do
           r.pattern.id == "D13-UNSAFE-BRACKET"
         end)
 
-      assert length(map_violations) >= 1
+      assert map_violations != []
     end
 
     test "returns empty list for file with no violations", %{fixtures_path: fixtures_path} do
@@ -96,7 +96,7 @@ defmodule Prismatic.CASCADE.ScannerTest do
 
       # Filter out low-confidence patterns
       high_conf_results = Enum.filter(results, &(&1.confidence >= 0.90))
-      assert length(high_conf_results) == 0
+      assert high_conf_results == []
 
       File.rm!(clean_file)
     end

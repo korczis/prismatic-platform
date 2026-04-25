@@ -432,7 +432,7 @@ defmodule PrismaticBifurcation.Lean4.CrossSystemIntegrationTest do
 
       assert result.passed == false
       assert result.theorem == :trinity_gate_single_failure_blocks
-      assert length(result.failed_layers) > 0
+      assert result.failed_layers != []
     end
   end
 

@@ -103,7 +103,7 @@ defmodule PrismaticClaude.SessionLifecycleTest do
       assert :ok = SessionLifecycle.register_hook(:session_start, test_fn, description: "Test hook")
 
       hooks = SessionLifecycle.list_hooks(:session_start)
-      assert length(hooks) >= 1
+      assert hooks != []
       assert Enum.any?(hooks, fn h -> h.description == "Test hook" end)
     end
 
@@ -122,7 +122,7 @@ defmodule PrismaticClaude.SessionLifecycleTest do
       assert :ok = SessionLifecycle.register_hook(:post_command, test_fn)
 
       hooks = SessionLifecycle.list_hooks(:post_command)
-      assert length(hooks) >= 1
+      assert hooks != []
     end
 
     test "registers a hook for session_end event" do
@@ -131,7 +131,7 @@ defmodule PrismaticClaude.SessionLifecycleTest do
       assert :ok = SessionLifecycle.register_hook(:session_end, test_fn)
 
       hooks = SessionLifecycle.list_hooks(:session_end)
-      assert length(hooks) >= 1
+      assert hooks != []
     end
 
     test "sorts hooks by priority" do

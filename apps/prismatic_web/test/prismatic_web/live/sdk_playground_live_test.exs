@@ -478,7 +478,7 @@ defmodule PrismaticWeb.SdkPlaygroundLiveTest do
       render_hook(view, "send_websocket_message", %{"message" => "hello"})
 
       # Message should be added to history
-      assert length(view.assigns.websocket_messages) >= 1
+      assert view.assigns.websocket_messages != []
     end
 
     @tag :capture_log

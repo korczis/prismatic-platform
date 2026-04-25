@@ -21,7 +21,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       file = write_tmp(source)
       {:ok, violations} = AstEnforcer.check_file(file)
 
-      assert length(violations) >= 1
+      assert violations != []
       assert hd(violations).violation_type == :string_to_atom
       assert hd(violations).doctrine == :zero
       assert hd(violations).pillar == :zero
@@ -60,7 +60,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       file = write_tmp(source)
       {:ok, violations} = AstEnforcer.check_file(file)
 
-      assert length(violations) >= 1
+      assert violations != []
       assert Enum.any?(violations, &(&1.violation_type == :bare_rescue))
 
       File.rm!(file)
@@ -172,10 +172,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
   end
 
   describe "check_file/1 - PERF doctrine" do
-    test "detects length(x) == 0" do
+    test "detects x == []" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: length(list) == 0
+        def bad(list), do: list == []
       end
       """
 
@@ -190,10 +190,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       File.rm!(file)
     end
 
-    test "detects length(x) > 0" do
+    test "detects x != []" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: length(list) > 0
+        def bad(list), do: list != []
       end
       """
 
@@ -375,7 +375,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = """
       # PERF:EXEMPT
       defmodule TestMod do
-        def bad(list), do: length(list) == 0
+        def bad(list), do: list == []
       end
       """
 
@@ -418,7 +418,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       # ZERO:EXEMPT
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: length(list) == 0
+        def bad_perf(list), do: list == []
       end
       """
 
@@ -429,7 +429,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       zero_violations = Enum.filter(violations, &(&1.doctrine == :zero))
       perf_violations = Enum.filter(violations, &(&1.doctrine == :perf))
       assert zero_violations == []
-      assert length(perf_violations) >= 1
+      assert perf_violations != []
 
       File.rm!(file)
     end
@@ -445,7 +445,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
 
       source2 = ~S"""
       defmodule Mod2 do
-        def bad(list), do: length(list) == 0
+        def bad(list), do: list == []
       end
       """
 
@@ -484,7 +484,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       f2 = write_tmp(dirty)
 
       violations = AstEnforcer.check_files([f1, f2])
-      assert length(violations) >= 1
+      assert violations != []
       assert Enum.all?(violations, &(&1.file == f2))
 
       File.rm!(f1)
@@ -495,7 +495,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: length(list) == 0
+        def bad_perf(list), do: list == []
       end
       """
 
@@ -516,7 +516,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: length(list) == 0
+        def bad_perf(list), do: list == []
         def bad_seal(code), do: Code.eval_string(code)
       end
       """
@@ -538,7 +538,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: length(list) == 0
+        def bad_perf(list), do: list == []
         def bad_seal(code), do: Code.eval_string(code)
       end
       """
@@ -561,7 +561,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule BadModule do
         def atom_bad(x), do: String.to_atom(x)
         def sleep_bad, do: Process.sleep(100)
-        def length_bad(list), do: length(list) == 0
+        def length_bad(list), do: list == []
         def eval_bad(code), do: Code.eval_string(code)
       end
       """

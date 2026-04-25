@@ -330,7 +330,7 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
           IO.puts("  Results returned: #{length(results)}")
           IO.puts("  Time: #{Float.round(list_time_ms, 2)}ms")
 
-          if length(results) > 0 do
+          if results != [] do
             time_per_result = list_time_ms / length(results)
             IO.puts("  Time per result: #{Float.round(time_per_result, 3)}ms")
           end

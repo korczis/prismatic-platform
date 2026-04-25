@@ -258,7 +258,7 @@ defmodule PrismaticPowerGraph.GraphAnalyticsTest do
                GraphAnalytics.relationship_strength(entity1.id, entity2.id)
 
       assert is_binary(interp)
-      assert String.length(interp) > 0
+      assert String.interp != []
     end
 
     test "company-to-person strength is computed correctly" do

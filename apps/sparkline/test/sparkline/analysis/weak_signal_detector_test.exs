@@ -409,7 +409,7 @@ defmodule Sparkline.Analysis.WeakSignalDetectorTest do
       signals = WeakSignalDetector.detect(content, features)
 
       # Should still detect signals properly
-      assert length(signals) > 0
+      assert signals != []
 
       # Should detect list format from special characters
       format_signal = Enum.find(signals, &(&1.type == :format))

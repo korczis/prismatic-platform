@@ -212,7 +212,7 @@ defmodule Prismatic.Turbo.PatternLibraryTest do
         find_matching_patterns(patterns, content)
         |> Enum.sort_by(& &1.effectiveness, :desc)
 
-      if length(matches) > 0 do
+      if matches != [] do
         assert hd(matches).id == "high"
       end
     end

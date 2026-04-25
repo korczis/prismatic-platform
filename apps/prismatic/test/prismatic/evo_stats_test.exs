@@ -68,7 +68,7 @@ defmodule Prismatic.EvoStatsTest do
 
       assert Map.has_key?(result, :robustness_metrics)
       assert result.variance_threshold != nil
-      assert length(result.robust_solutions) > 0
+      assert result.robust_solutions != []
     end
 
     test "pareto_optimize/3 handles multi-objective optimization" do
@@ -85,7 +85,7 @@ defmodule Prismatic.EvoStatsTest do
 
       assert Map.has_key?(result, :pareto_front)
       assert Map.has_key?(result, :hypervolume)
-      assert length(result.pareto_front) > 0
+      assert result.pareto_front != []
     end
 
     test "distributed_evolve/4 coordinates across network" do
@@ -431,7 +431,7 @@ defmodule Prismatic.EvoStatsTest do
         )
 
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      assert recommendations != []
       assert Map.has_key?(updated_guide, :performance_history)
 
       Enum.each(recommendations, fn rec ->
@@ -496,7 +496,7 @@ defmodule Prismatic.EvoStatsTest do
 
       events = collect_telemetry_events([])
 
-      assert length(events) > 0
+      assert events != []
 
       assert Enum.any?(events, fn {event, _, _} ->
                event == [:evo_stats, :generation, :completed]

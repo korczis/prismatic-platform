@@ -105,12 +105,12 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       for {module, config} <- tools do
         violations = validate_tool_production_config(module, config)
 
-        if length(violations) > 0 do
+        if violations != [] do
           configuration_violations = [{module, violations} | configuration_violations]
         end
       end
 
-      assert length(configuration_violations) == 0,
+      assert configuration_violations == [],
              "PRODUCTION BLOCKER: Configuration violations found:\n#{format_violations(configuration_violations)}"
     end
 
@@ -121,12 +121,12 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       for {module, config} <- tools do
         violations = validate_tool_behavior_compliance(module, config)
 
-        if length(violations) > 0 do
+        if violations != [] do
           behavior_violations = [{module, violations} | behavior_violations]
         end
       end
 
-      assert length(behavior_violations) == 0,
+      assert behavior_violations == [],
              "PRODUCTION BLOCKER: Behavior violations found:\n#{format_violations(behavior_violations)}"
     end
   end
@@ -334,7 +334,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
                        "Tool #{config.slug} (#{category}) with #{test_case.description}: invalid status #{run.status}"
 
                 if run.status == :failed do
-                  assert is_binary(run.error) and String.length(run.error) > 0,
+                  assert is_binary(run.error) and String.run.error != [],
                          "Tool #{config.slug} (#{category}) failed but no error message"
                 end
 

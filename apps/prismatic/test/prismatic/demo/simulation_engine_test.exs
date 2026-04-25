@@ -30,7 +30,7 @@ defmodule Prismatic.Demo.SimulationEngineTest do
       assert result._trace.data_source == :synthetic
       assert result._trace.operation == :osint_email
       assert is_list(result._trace.decision_path)
-      assert length(result._trace.decision_path) > 0
+      assert result._trace.decision_path != []
     end
 
     test "returns ok tuple with result and trace for dd_company" do

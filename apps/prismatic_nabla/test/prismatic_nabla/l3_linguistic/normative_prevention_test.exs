@@ -78,7 +78,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
     test "includes suggestions when violations found" do
       {:ok, result} = NormativePrevention.analyze("You must definitely do this always")
 
-      assert length(result.suggestions) > 0
+      assert result.suggestions != []
     end
 
     test "calculates severity score correctly" do
@@ -96,15 +96,15 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       {:ok, result} = NormativePrevention.reframe("This is definitely the solution")
 
       refute String.contains?(result.reframed, "definitely")
-      assert String.length(result.reframed) > 0
-      assert length(result.changes) > 0
+      assert String.result.reframed != []
+      assert result.changes != []
     end
 
     test "reframes imperative commands" do
       {:ok, result} = NormativePrevention.reframe("You must update your settings")
 
       refute String.contains?(String.downcase(result.reframed), "you must")
-      assert length(result.changes) > 0
+      assert result.changes != []
     end
 
     test "preserves safe text unchanged" do
@@ -151,7 +151,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       {:ok, violations} =
         PatternMatcher.find_violations(tokens, "This is definitely correct", %{})
 
-      assert length(violations) >= 1
+      assert violations != []
       assert Enum.any?(violations, &(&1.matched_text == "definitely"))
     end
 
@@ -160,7 +160,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       tokens = tokenize(text)
       {:ok, violations} = PatternMatcher.find_violations(tokens, text, %{})
 
-      assert length(violations) >= 1
+      assert violations != []
     end
 
     test "detects semantic violations" do
@@ -169,7 +169,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       {:ok, violations} = PatternMatcher.find_violations(tokens, text, %{})
 
       # Should detect implicit imperative
-      assert length(violations) >= 1
+      assert violations != []
     end
 
     test "handles empty text" do
@@ -184,7 +184,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
 
       # Should have no or minimal violations
       critical = Enum.filter(violations, &(&1.severity in [:critical, :high]))
-      assert length(critical) == 0
+      assert critical == []
     end
   end
 
@@ -316,7 +316,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       {:ok, result} = Rewriter.reframe_text("This is definitely correct", violations)
 
       refute String.contains?(result.reframed, "definitely")
-      assert length(result.changes) >= 1
+      assert result.changes != []
     end
 
     test "handles multiple violations" do
@@ -328,7 +328,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
       {:ok, result} =
         Rewriter.reframe_text("Certainly this is true and you must agree", violations)
 
-      assert length(result.changes) >= 1
+      assert result.changes != []
     end
 
     test "preserves meaning while reframing" do
@@ -350,7 +350,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
 
       alternatives = Rewriter.suggest_alternatives("definitely", violation)
 
-      assert length(alternatives) > 0
+      assert alternatives != []
       assert Enum.all?(alternatives, &Map.has_key?(&1, :text))
       assert Enum.all?(alternatives, &Map.has_key?(&1, :confidence))
     end
@@ -485,7 +485,7 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
 
       # Reframe
       {:ok, reframed} = NormativePrevention.reframe(text)
-      assert String.length(reframed.reframed) > 0
+      assert String.reframed.reframed != []
 
       # Validate reframe
       {:ok, validation} = Rewriter.validate_rewrite(text, reframed.reframed)

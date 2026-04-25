@@ -435,7 +435,7 @@ defmodule PrismaticBifurcation.Numerical.HurstTest do
       data = white_noise(512)
       {:ok, result} = Hurst.analyze(data)
 
-      assert length(result.methods_successful) > 0
+      assert result.methods_successful != []
       assert :rs in result.methods_successful or :dfa in result.methods_successful
     end
 

@@ -339,7 +339,7 @@ defmodule PrismaticOSINTTest do
 
       # Group runs by status to verify filter works
       statuses = Enum.map(all_runs, & &1.status) |> Enum.uniq()
-      assert length(statuses) > 0
+      assert statuses != []
 
       for status <- statuses do
         {:ok, filtered} = PrismaticOSINT.list_runs(status: status)
@@ -396,7 +396,7 @@ defmodule PrismaticOSINTTest do
 
     test "searches by description" do
       {:ok, results} = PrismaticOSINT.search_tools("testing the facade")
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "handles empty query" do

@@ -805,7 +805,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
       []
     end
 
-    avg_insert_time = if length(insert_times) > 0 do
+    avg_insert_time = if insert_times != [] do
       Enum.sum(insert_times) / length(insert_times)
     else
       nil
@@ -868,7 +868,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
       recommendations
     end
 
-    if length(recommendations) == 0 do
+    if recommendations == [] do
       ["Table is optimally configured"]
     else
       recommendations

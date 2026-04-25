@@ -38,7 +38,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
 
       # Verify scenarios structure
       assert is_list(scenarios)
-      assert length(scenarios) > 0
+      assert scenarios != []
 
       Enum.each(scenarios, fn scenario ->
         assert %{
@@ -70,7 +70,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
 
       # Verify next steps structure
       assert is_list(next_steps)
-      assert length(next_steps) > 0
+      assert next_steps != []
 
       Enum.each(next_steps, fn next_step ->
         assert %{

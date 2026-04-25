@@ -48,7 +48,7 @@ defmodule Sparkline.Analysis.WeakSignalDetectorNilSafetyTest do
       result = WeakSignalDetector.detect(content, features)
 
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
 
       # Should detect timing signals
       timing_signal = Enum.find(result, fn s -> s.type == :timing end)

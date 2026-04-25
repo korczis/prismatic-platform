@@ -160,7 +160,7 @@ defmodule AiDrift.OptimizationUnitTest do
 
       # Check that we have a Pareto front
       assert is_list(result.pareto_solutions)
-      assert length(result.pareto_solutions) >= 1
+      assert result.pareto_solutions != []
 
       # Check constraint satisfaction for all Pareto solutions
       Enum.each(result.pareto_solutions, fn solution ->

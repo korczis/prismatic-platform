@@ -191,7 +191,7 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
       alice_goals = Enum.filter(result.goal_attributions, &(&1.agent_id == :Alice))
 
-      assert length(alice_goals) >= 1
+      assert alice_goals != []
     end
 
     test "infers goals from goal-type beliefs" do
@@ -210,7 +210,7 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
       alice_goals = Enum.filter(result.goal_attributions, &(&1.agent_id == :Alice))
 
-      assert length(alice_goals) >= 1
+      assert alice_goals != []
     end
 
     test "infers goals from predicate keywords (wants, desires, intends)" do
@@ -228,7 +228,7 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
       bob_goals = Enum.filter(result.goal_attributions, &(&1.agent_id == :Bob))
 
-      assert length(bob_goals) >= 1
+      assert bob_goals != []
     end
 
     test "goal attributions include confidence decay" do
@@ -403,7 +403,7 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
       # Relationships may or may not be detected based on the specific implementation
       # The test verifies the structure when relationships exist
-      if length(result.relationships) > 0 do
+      if result.relationships != [] do
         assert is_atom(hd(result.relationships).type)
       end
     end
@@ -422,7 +422,7 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
       {:ok, result} = SocialInference.process(input, %{})
 
       # Verify relationship structure when present
-      if length(result.relationships) > 0 do
+      if result.relationships != [] do
         rel = hd(result.relationships)
         assert Map.has_key?(rel, :agent_a)
         assert Map.has_key?(rel, :agent_b)
@@ -460,7 +460,7 @@ defmodule PrismaticNabla.Levels.SocialInferenceTest do
 
       {:ok, result} = SocialInference.process(input, %{})
 
-      if length(result.relationships) > 0 do
+      if result.relationships != [] do
         assert Enum.all?(result.relationships, fn r -> is_integer(r.evidence_count) end)
       end
     end

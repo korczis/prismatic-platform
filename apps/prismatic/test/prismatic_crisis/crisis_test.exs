@@ -285,7 +285,7 @@ defmodule PrismaticCrisis.CrisisTest do
       create_template!(%{category: "negotiation", difficulty: "expert", is_active: true})
 
       results = Crisis.list_templates(category: "emergency", difficulty: "expert")
-      assert length(results) >= 1
+      assert results != []
       assert Enum.all?(results, &(&1.category == "emergency" and &1.difficulty == "expert"))
     end
   end
@@ -806,7 +806,7 @@ defmodule PrismaticCrisis.CrisisTest do
 
       # First check awards badges
       first_badges = Crisis.check_and_award_badges(user_id, progress)
-      assert length(first_badges) > 0
+      assert first_badges != []
 
       # Second check should not re-award
       second_badges = Crisis.check_and_award_badges(user_id, progress)

@@ -347,7 +347,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       insights = ViralityScorerV2.generate_insights(result)
 
       assert is_list(insights)
-      assert length(insights) > 0
+      assert insights != []
       assert Enum.all?(insights, &is_binary/1)
     end
   end

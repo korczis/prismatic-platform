@@ -270,7 +270,7 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
     test "complete system startup and component discovery", %{registry: _registry} do
       # Verify all components are running
       tools = EnhancedRegistry.list_enhanced_tools()
-      assert length(tools) >= 1
+      assert tools != []
 
       # Find our integration test tool
       integration_tool = Enum.find(tools, &(&1.slug == "integration-test"))
@@ -301,14 +301,14 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
 
       # 2. Registry can search for the tool
       search_results = EnhancedRegistry.search_tools("integration")
-      assert length(search_results) >= 1
+      assert search_results != []
 
       found_tool = Enum.find(search_results, &(&1.slug == "integration-test"))
       assert found_tool
 
       # 3. Tool search integration
       {:ok, tool_search_results} = IntegrationTestTool.search("integration test")
-      assert length(tool_search_results) >= 1
+      assert tool_search_results != []
 
       # 4. Performance metrics integration
       metrics = IntegrationTestTool.get_performance_metrics()
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
 
       {:ok, events} = IntegrationTestTool.get_realtime_data("integration_events")
       assert is_list(events.recent_events)
-      assert length(events.recent_events) >= 1
+      assert events.recent_events != []
 
       # Simulate broadcasting data
       Phoenix.PubSub.broadcast(
@@ -411,11 +411,11 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
 
       # Registry-level search
       registry_results = EnhancedRegistry.search_tools("integration")
-      assert length(registry_results) >= 1
+      assert registry_results != []
 
       # Tool-level search
       {:ok, tool_results} = IntegrationTestTool.search("integration test")
-      assert length(tool_results) >= 1
+      assert tool_results != []
 
       # Search result structure validation
       for result <- tool_results do
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
 
       # Registry should still work
       tools = EnhancedRegistry.list_enhanced_tools()
-      assert length(tools) >= 1
+      assert tools != []
 
       # Other operations should continue working
       {:ok, valid_data} = IntegrationTestTool.get_realtime_data("integration_updates")
@@ -736,7 +736,7 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
 
       # System should still be in a consistent state
       tools = EnhancedRegistry.list_enhanced_tools()
-      assert length(tools) >= 1
+      assert tools != []
 
       integration_tool = Enum.find(tools, &(&1.slug == "integration-test"))
       assert integration_tool
@@ -771,7 +771,7 @@ defmodule PrismaticWeb.DevToolsIntegrationTest do
       # Verify recovery - registry auto-discovers tools on init plus our manual registration
       recovered_tools = EnhancedRegistry.list_enhanced_tools()
       # At least our test tool should be present
-      assert length(recovered_tools) >= 1
+      assert recovered_tools != []
 
       integration_tool = Enum.find(recovered_tools, &(&1.slug == "integration-test"))
       assert integration_tool

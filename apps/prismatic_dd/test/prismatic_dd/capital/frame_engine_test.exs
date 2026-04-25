@@ -44,7 +44,7 @@ defmodule PrismaticDd.Capital.FrameEngineTest do
     test "returns a list of tuples" do
       params = FrameEngine.scoring_parameters()
       assert is_list(params)
-      assert length(params) > 0
+      assert params != []
 
       for {key, _value} <- params do
         assert is_binary(key)

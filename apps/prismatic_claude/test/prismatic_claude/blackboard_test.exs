@@ -88,7 +88,7 @@ defmodule PrismaticClaude.BlackboardTest do
 
       # Verify it was stored
       memories = Blackboard.get_memories(:nutrient_entry, :all)
-      assert length(memories) > 0
+      assert memories != []
     end
 
     test "records with map content" do
@@ -143,7 +143,7 @@ defmodule PrismaticClaude.BlackboardTest do
 
       # Verify pattern was stored
       patterns = Blackboard.search_patterns(:routing_strategy)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "handles different strategies" do
@@ -203,7 +203,7 @@ defmodule PrismaticClaude.BlackboardTest do
 
       # Verify pattern was stored
       patterns = Blackboard.search_patterns(:agent_performance)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "records agent trace with minimal parameters" do
@@ -246,7 +246,7 @@ defmodule PrismaticClaude.BlackboardTest do
       assert :ok = Blackboard.record_response_archive("task-003", response, 0.92)
 
       patterns = Blackboard.search_patterns(:response_quality)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "records response without quality score (estimated)" do
@@ -318,7 +318,7 @@ defmodule PrismaticClaude.BlackboardTest do
       assert :ok = Blackboard.record_evolution_log(42, mutations, selections, fitness_scores)
 
       patterns = Blackboard.search_patterns(:evolution_trend)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "records evolution log with empty data" do
@@ -408,7 +408,7 @@ defmodule PrismaticClaude.BlackboardTest do
       Blackboard.record_agent_trace("mem-task", "agent", :test, 100.0)
 
       memories = Blackboard.get_memories(:agent_trace, :all)
-      assert length(memories) > 0
+      assert memories != []
     end
 
     test "filters by time range" do
@@ -433,7 +433,7 @@ defmodule PrismaticClaude.BlackboardTest do
       Blackboard.record_agent_trace("hot-mem", "agent", :test, 100.0)
 
       memories = Blackboard.get_memories(:agent_trace, :all)
-      assert length(memories) > 0
+      assert memories != []
     end
 
     test "sorts by timestamp descending" do
@@ -471,7 +471,7 @@ defmodule PrismaticClaude.BlackboardTest do
       Blackboard.record_routing_decision(context, routing_plan)
 
       patterns = Blackboard.search_patterns(:routing_strategy)
-      assert length(patterns) > 0
+      assert patterns != []
     end
 
     test "applies filters" do

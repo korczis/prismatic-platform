@@ -518,7 +518,7 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
         # Create mock rollback points without git operations
         {final_stack, _} =
           Enum.reduce(operations, {[], 0}, fn op, {stack, count} ->
-            if rem(count, 3) == 0 and length(stack) > 0 do
+            if rem(count, 3) == 0 and stack != [] do
               # Simulate rollback by removing from stack
               n_to_remove = min(op, length(stack))
               new_stack = Enum.drop(stack, n_to_remove)

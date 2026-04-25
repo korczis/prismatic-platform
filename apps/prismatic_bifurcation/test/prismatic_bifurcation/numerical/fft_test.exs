@@ -144,7 +144,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
 
       {:ok, psd} = FFT.welch(signal, window_size: 128, overlap: 0.5)
 
-      assert length(psd) > 0
+      assert psd != []
       assert Enum.all?(psd, fn p -> p >= 0 end)
     end
 
@@ -152,7 +152,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       signal = [1.0, 2.0, 3.0, 4.0]
       {:ok, psd} = FFT.welch(signal, window_size: 256)
 
-      assert length(psd) > 0
+      assert psd != []
     end
   end
 
@@ -198,7 +198,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       psd = [0.1, 0.5, 1.0, 0.5, 0.1, 0.2, 0.8, 0.2, 0.1]
       peaks = FFT.find_peaks(psd, 0.5)
 
-      assert length(peaks) >= 1
+      assert peaks != []
 
       # First peak should be at index 2 or 6 (the two maxima)
       peak_indices = Enum.map(peaks, fn {idx, _} -> idx end)

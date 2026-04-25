@@ -145,7 +145,7 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
       {:ok, result} = Crisis.detect(detector, time_series)
 
       # Should detect range expansion
-      assert length(result.evidence.window_ranges) > 0
+      assert result.evidence.window_ranges != []
     end
 
     test "lyapunov approximation handles divergent series" do

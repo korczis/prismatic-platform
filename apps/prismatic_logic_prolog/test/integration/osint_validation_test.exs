@@ -549,7 +549,7 @@ defmodule PrismaticLogicProlog.Integration.OsintValidationTest do
           end
         end)
 
-      assert length(high_cred) >= 1
+      assert high_cred != []
     end
 
     test "detects impossible travel time", %{kb: kb} do

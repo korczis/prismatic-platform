@@ -31,7 +31,7 @@ defmodule PrismaticAcademyComprehensiveTest do
     test "returns ok tuple with list of cases" do
       assert {:ok, cases} = PrismaticAcademy.list_cases()
       assert is_list(cases)
-      assert length(cases) > 0
+      assert cases != []
     end
 
     test "all cases have required fields" do
@@ -80,7 +80,7 @@ defmodule PrismaticAcademyComprehensiveTest do
       assert {:ok, result} = PrismaticAcademy.list_cases_filtered(%{}, %{})
       assert Map.has_key?(result, :topics)
       assert is_list(result.topics)
-      assert length(result.topics) > 0
+      assert result.topics != []
     end
 
     test "filters by difficulty" do
@@ -126,7 +126,7 @@ defmodule PrismaticAcademyComprehensiveTest do
       assert {:ok, result} = PrismaticAcademy.list_cases_filtered(filters, %{})
 
       # At least one result should contain "osint" related content
-      assert length(result.topics) > 0
+      assert result.topics != []
     end
 
     property "pagination parameters are validated" do
@@ -149,7 +149,7 @@ defmodule PrismaticAcademyComprehensiveTest do
       assert {:ok, topics} = PrismaticAcademy.search_cases("osint")
       assert is_list(topics)
       # Should find at least OSINT-related topics
-      assert length(topics) > 0
+      assert topics != []
     end
 
     test "returns empty list for no matches" do
@@ -201,7 +201,7 @@ defmodule PrismaticAcademyComprehensiveTest do
 
       # Should have at least some of the expected categories
       overlap = Enum.filter(expected_categories, &(&1 in available_categories))
-      assert length(overlap) > 0
+      assert overlap != []
     end
 
     test "difficulties include all levels" do

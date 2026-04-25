@@ -25,7 +25,7 @@ defmodule PrismaticAcademy.LearningPathsTest do
       assert path.topic == "elixir_basics"
       assert path.difficulty == :intermediate
       assert is_list(path.steps)
-      assert length(path.steps) > 0
+      assert path.steps != []
       assert length(path.steps) <= 5
       assert path.estimated_minutes > 0
     end
@@ -57,7 +57,7 @@ defmodule PrismaticAcademy.LearningPathsTest do
         assert is_integer(step.estimated_minutes)
         assert step.estimated_minutes > 0
         assert is_list(step.learning_objectives)
-        assert length(step.learning_objectives) > 0
+        assert step.learning_objectives != []
       end)
     end
 

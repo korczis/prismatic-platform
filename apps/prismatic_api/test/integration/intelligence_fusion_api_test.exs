@@ -491,7 +491,7 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
       # list_sessions should have 0 parameters
       list_sessions_ep = Enum.find(endpoints, &(&1.function == :list_sessions))
       assert list_sessions_ep.arity == 0
-      assert length(list_sessions_ep.param_specs) == 0
+      assert list_sessions_ep.param_specs == []
     end
 
     test "return specs are properly extracted and mapped" do

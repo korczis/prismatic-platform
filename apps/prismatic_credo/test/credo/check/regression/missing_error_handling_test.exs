@@ -311,7 +311,7 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       issues1 = run_check(MissingErrorHandling, code_with_issue)
       issues2 = run_check(MissingErrorHandling, code_without_issue)
 
-      assert length(issues1) >= 1
+      assert issues1 != []
       assert issues2 == []
     end
   end

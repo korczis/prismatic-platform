@@ -6,7 +6,7 @@ defmodule PrismaticNexus.Resolution.RulesTest do
   describe "all_rules/0" do
     test "returns non-empty list of enabled rules" do
       rules = Rules.all_rules()
-      assert length(rules) > 0
+      assert rules != []
       assert Enum.all?(rules, & &1.enabled)
     end
 
@@ -34,19 +34,19 @@ defmodule PrismaticNexus.Resolution.RulesTest do
   describe "for_entity_type/1" do
     test "returns rules for :company type" do
       rules = Rules.for_entity_type(:company)
-      assert length(rules) > 0
+      assert rules != []
       assert Enum.all?(rules, fn r -> r.entity_type == :company or r.entity_type == :any end)
     end
 
     test "returns rules for :person type" do
       rules = Rules.for_entity_type(:person)
-      assert length(rules) > 0
+      assert rules != []
       assert Enum.all?(rules, fn r -> r.entity_type == :person or r.entity_type == :any end)
     end
 
     test "returns rules for :domain type" do
       rules = Rules.for_entity_type(:domain)
-      assert length(rules) > 0
+      assert rules != []
     end
 
     test "returns only :any rules for unknown type" do

@@ -158,7 +158,7 @@ defmodule PrismaticWeb.DdSessionReportControllerTest do
           route.plug == PrismaticWeb.DdSessionReportController
         end)
 
-      assert length(routes) >= 1
+      assert routes != []
 
       report_route = hd(routes)
       assert report_route.verb == :get

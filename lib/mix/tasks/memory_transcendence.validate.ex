@@ -706,7 +706,7 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     display_performance_highlights(report.detailed_results)
 
     # Recommendations
-    if length(report.recommendations) > 0 do
+    if report.recommendations != [] do
       Mix.shell().info("\n💡 Recommendations:")
       Enum.each(report.recommendations, fn rec ->
         Mix.shell().info("  • #{rec}")
@@ -739,7 +739,7 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
                   |> Enum.filter(& &1.success)
                   |> Enum.map(& &1.response_time_ms)
 
-    if length(valid_times) > 0 do
+    if valid_times != [] do
       Enum.sum(valid_times) / length(valid_times)
     else
       0.0
@@ -751,7 +751,7 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
                   |> Enum.filter(& &1.success)
                   |> Enum.map(& &1.response_time_ms)
 
-    if length(valid_times) > 0 do
+    if valid_times != [] do
       Enum.max(valid_times)
     else
       0.0
@@ -790,7 +790,7 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
              |> Enum.map(fn {_category, result} -> result[:grade] end)
              |> Enum.filter(&(&1 != nil))
 
-    if length(grades) > 0 do
+    if grades != [] do
       grade_scores = Enum.map(grades, &grade_to_score/1)
       avg_score = Enum.sum(grade_scores) / length(grade_scores)
       score_to_grade(avg_score)

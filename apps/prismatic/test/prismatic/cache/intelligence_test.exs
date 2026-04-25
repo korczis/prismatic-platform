@@ -160,7 +160,7 @@ defmodule Prismatic.Cache.IntelligenceTest do
           r.type == :warm and String.contains?(r.key, key)
         end)
 
-      assert length(warm_recs) > 0
+      assert warm_recs != []
     end
 
     test "recommends TTL extension for stable patterns", %{pid: _pid} do
@@ -182,7 +182,7 @@ defmodule Prismatic.Cache.IntelligenceTest do
           r.type == :extend_ttl and String.contains?(r.key, key)
         end)
 
-      assert length(extend_recs) > 0
+      assert extend_recs != []
     end
   end
 

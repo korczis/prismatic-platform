@@ -36,7 +36,7 @@ defmodule PrismaticSupervisor.DomainSupervisorTest do
     test "returns a list of domain atoms" do
       order = DomainSupervisor.startup_order()
       assert is_list(order)
-      assert length(order) > 0
+      assert order != []
       Enum.each(order, fn domain -> assert is_atom(domain) end)
     end
 
@@ -148,7 +148,7 @@ defmodule PrismaticSupervisor.DomainSupervisorTest do
       {:ok, status} = DomainSupervisor.domain_status(:platform)
       assert is_list(status.apps)
       # platform domain should have some apps
-      assert length(status.apps) > 0
+      assert status.apps != []
 
       Supervisor.stop(pid, :normal)
     end

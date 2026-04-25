@@ -490,7 +490,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
         end)
 
       # Benchmark free (no-auth) adapters
-      if length(free_adapters) > 0 do
+      if free_adapters != [] do
         IO.puts("🆓 Benchmarking #{length(free_adapters)} free (no-auth) adapters...")
 
         free_benchmarks =
@@ -513,7 +513,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
       end
 
       # Report paid adapters (require real API keys)
-      if length(paid_adapters) > 0 do
+      if paid_adapters != [] do
         IO.puts(
           "\n💰 #{length(paid_adapters)} adapters require API keys (benchmark with real credentials):"
         )
@@ -597,7 +597,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintBenchmarksTest do
           end
         end)
 
-      if length(free_adapters) > 0 do
+      if free_adapters != [] do
         IO.puts("\n⚡ Throughput Test (operations per second):")
 
         for {adapter, opts} <- free_adapters do

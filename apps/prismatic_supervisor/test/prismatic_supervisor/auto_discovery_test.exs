@@ -90,7 +90,7 @@ defmodule PrismaticSupervisor.AutoDiscoveryTest do
     test "returns {:ok, apps} list" do
       {:ok, apps} = AutoDiscovery.discover()
       assert is_list(apps)
-      assert length(apps) > 0
+      assert apps != []
     end
 
     test "each app has required fields" do

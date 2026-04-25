@@ -57,7 +57,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "returns a non-empty list" do
       sources = SourceRegistry.all_sources()
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
     end
 
     test "returns exactly 13 registered sources" do
@@ -72,7 +72,7 @@ defmodule PrismaticDd.SourceRegistryTest do
         assert is_binary(source.category), "category must be a string, got: #{inspect(source.category)}"
         assert is_atom(source.region), "region must be an atom, got: #{inspect(source.region)}"
         assert is_list(source.target_types), "target_types must be a list, got: #{inspect(source.target_types)}"
-        assert length(source.target_types) > 0, "target_types must not be empty for #{source.id}"
+        assert source.target_types != [], "target_types must not be empty for #{source.id}"
         assert is_binary(source.description), "description must be a string, got: #{inspect(source.description)}"
       end
     end
@@ -120,7 +120,7 @@ defmodule PrismaticDd.SourceRegistryTest do
 
     test "all source descriptions are non-empty strings" do
       for source <- SourceRegistry.all_sources() do
-        assert String.length(source.description) > 0,
+        assert String.source.description != [],
           "Description must not be empty for #{source.id}"
       end
     end
@@ -152,7 +152,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "returns sources for :company target type" do
       sources = SourceRegistry.sources_for(:company)
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
     end
 
     test "all returned company sources include :company in target_types" do
@@ -165,7 +165,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "returns sources for :person target type" do
       sources = SourceRegistry.sources_for(:person)
       assert is_list(sources)
-      assert length(sources) > 0
+      assert sources != []
     end
 
     test "all returned person sources include :person in target_types" do
@@ -266,14 +266,14 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "returns module atoms for :company" do
       modules = SourceRegistry.source_modules_for(:company)
       assert is_list(modules)
-      assert length(modules) > 0
+      assert modules != []
       assert Enum.all?(modules, &is_atom/1)
     end
 
     test "returns module atoms for :person" do
       modules = SourceRegistry.source_modules_for(:person)
       assert is_list(modules)
-      assert length(modules) > 0
+      assert modules != []
       assert Enum.all?(modules, &is_atom/1)
     end
 
@@ -330,7 +330,7 @@ defmodule PrismaticDd.SourceRegistryTest do
       for {category, sources} <- grouped do
         assert is_binary(category)
         assert is_list(sources)
-        assert length(sources) > 0
+        assert sources != []
       end
     end
 

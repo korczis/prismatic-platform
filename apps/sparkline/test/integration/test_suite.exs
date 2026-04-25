@@ -274,7 +274,7 @@ defmodule SparklineWeb.Integration.TestSuite do
           not Enum.member?(endpoints_with_specs, endpoint)
         end)
 
-      if length(missing_specs) > 0 do
+      if missing_specs != [] do
         IO.puts(
           IO.ANSI.yellow() <> "\n⚠️  WARNING: Endpoints missing OpenAPI specs:" <> IO.ANSI.reset()
         )
@@ -285,7 +285,7 @@ defmodule SparklineWeb.Integration.TestSuite do
       end
 
       %{
-        compliant: length(missing_specs) == 0,
+        compliant: missing_specs == [],
         missing_specs: missing_specs
       }
     end

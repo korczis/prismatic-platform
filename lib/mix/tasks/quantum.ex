@@ -223,7 +223,7 @@ defmodule Mix.Tasks.Quantum.Analyze do
     ])
 
     # Recommendations
-    if length(assessment.recommendations) > 0 do
+    if assessment.recommendations != [] do
       Mix.shell().info([
         "\n💡 Recommendations:"
       ])

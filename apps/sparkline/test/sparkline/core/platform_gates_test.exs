@@ -176,7 +176,7 @@ defmodule Sparkline.Core.PlatformGatesTest do
 
       assert is_list(results.summary.recommended_platforms)
       # Should recommend at least one platform or :none
-      assert length(results.summary.recommended_platforms) > 0
+      assert results.summary.recommended_platforms != []
     end
 
     test "calculates reach multipliers correctly" do
@@ -289,7 +289,7 @@ defmodule Sparkline.Core.PlatformGatesTest do
 
       strategies = PlatformGates.suggest_posting_strategy(high_prob_results)
       assert is_list(strategies.general_recommendations)
-      assert length(strategies.general_recommendations) > 0
+      assert strategies.general_recommendations != []
 
       assert strategies.general_recommendations
              |> Enum.at(0)

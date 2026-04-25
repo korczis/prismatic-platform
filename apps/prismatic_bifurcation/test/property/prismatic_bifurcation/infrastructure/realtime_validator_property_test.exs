@@ -227,7 +227,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
         # If L2 is invalid, L1 with same detection shouldn't be more valid
         if not l2_result.valid do
-          assert length(l1_result.issues) + length(l2_result.issues) >= 1
+          assert length(l1_result.issues) + l2_result.issues != []
         end
       after
         GenServer.stop(pid)
@@ -410,7 +410,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
         {:ok, result} = RealtimeValidator.validate(incomplete, server: pid, level: :l1)
 
         # Should fail due to missing fields
-        assert result.valid == false or length(result.warnings) > 0
+        assert result.valid == false or result.warnings != []
       after
         GenServer.stop(pid)
       end

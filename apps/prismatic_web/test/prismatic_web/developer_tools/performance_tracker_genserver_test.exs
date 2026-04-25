@@ -220,7 +220,7 @@ defmodule PrismaticWeb.DeveloperTools.PerformanceTrackerGenServerTest do
 
       metrics = PerformanceTracker.list_endpoint_metrics()
       assert is_list(metrics)
-      assert length(metrics) >= 1
+      assert metrics != []
     end
   end
 
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.DeveloperTools.PerformanceTrackerGenServerTest do
 
       history = PerformanceTracker.get_request_history()
       assert is_list(history)
-      assert length(history) >= 1
+      assert history != []
     end
 
     @tag :capture_log

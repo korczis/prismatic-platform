@@ -120,7 +120,7 @@ defmodule PrismaticIntelligence.IntegrationTest do
         assert decision.confidence > 0.0,
           "Strategy #{strategy} produced zero confidence"
 
-        assert length(decision.reasoning_trace) > 0,
+        assert decision.reasoning_trace != [],
           "Strategy #{strategy} produced no reasoning trace"
 
         # Evaluate

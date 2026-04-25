@@ -31,7 +31,7 @@ defmodule PrismaticApi.Spec.ApiSpecTest do
 
       spec = ApiSpec.spec()
 
-      assert length(spec.servers) >= 1
+      assert spec.servers != []
       assert Enum.any?(spec.servers, fn s -> String.contains?(s.url, "localhost:4004") end)
     end
 

@@ -380,7 +380,7 @@ defmodule PrismaticWeb.QualityReports.StoreTest do
 
       Process.sleep(50)
       coverage = Store.get_coverage_summary()
-      assert length(coverage) >= 1
+      assert coverage != []
 
       File.rm!(path)
     end

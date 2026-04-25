@@ -45,7 +45,7 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
 
       # Step 3: Find dominant frequency
       peaks = FFT.find_peaks(psd, 0.1)
-      assert length(peaks) >= 1
+      assert peaks != []
       {dominant_bin, dominant_power} = hd(peaks)
       assert dominant_power > 0.0
       assert dominant_bin >= 0
@@ -88,7 +88,7 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
 
       # Apply windowing and compute Welch PSD
       {:ok, welch_psd} = FFT.welch(signal, window_size: 64, overlap: 0.5, window: :hanning)
-      assert length(welch_psd) > 0
+      assert welch_psd != []
 
       # Validate all PSD values are non-negative
       assert Enum.all?(welch_psd, fn p -> p >= 0.0 end)
@@ -173,7 +173,7 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       delay = 1
       embedded = Lyapunov.time_delay_embedding(logistic_signal, embedding_dim, delay)
 
-      assert length(embedded) > 0
+      assert embedded != []
       assert length(hd(embedded)) == embedding_dim
 
       # Step 2: Estimate Lyapunov exponent
@@ -437,7 +437,7 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
 
       embedded = Lyapunov.time_delay_embedding(henon, embedding_dim, delay)
 
-      assert length(embedded) > 0
+      assert embedded != []
       assert length(hd(embedded)) == embedding_dim
 
       # Verify delay estimation is reasonable

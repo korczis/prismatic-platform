@@ -182,7 +182,7 @@ defmodule PrismaticTracking.TelemetryTest do
 
           handlers = :telemetry.list_handlers(@session_started)
           tracking_handlers = Enum.filter(handlers, fn h -> h.id == "prismatic-tracking-handler" end)
-          assert length(tracking_handlers) >= 1
+          assert tracking_handlers != []
       end
     end
   end

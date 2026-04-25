@@ -32,7 +32,7 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
 
       # Phase 2: Tool Selection
       {:ok, tools} = ToolRegistry.list_tools()
-      assert length(tools) > 0
+      assert tools != []
 
       # Select first available tool for testing
       {_module, tool_config} = hd(tools)
@@ -455,7 +455,7 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
           active_tools: List.delete(ui_state.active_tools, selected_tool)
       }
 
-      assert length(ui_state.results) > 0
+      assert ui_state.results != []
       assert selected_tool not in ui_state.active_tools
 
       # Investigation completion event
@@ -465,7 +465,7 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
       # Phase 5: Validate Final UI State
       assert ui_state.investigation_status == :completed
       assert ui_state.progress_percentage == 100
-      assert length(ui_state.results) > 0
+      assert ui_state.results != []
       assert ui_state.active_tools == []
 
       # Phase 6: Validate UI Responsiveness (events arrived in order and timely)

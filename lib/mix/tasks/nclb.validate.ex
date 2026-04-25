@@ -136,7 +136,7 @@ defmodule Mix.Tasks.Nclb.Validate do
     Mix.shell().info("   Status: #{summary.compliance_status} | #{summary.health_status}")
     Mix.shell().info("")
 
-    if length(summary.top_issues) > 0 do
+    if summary.top_issues != [] do
       Mix.shell().info("⚠️  TOP ISSUES:")
       Enum.each(summary.top_issues, fn issue ->
         Mix.shell().info("   • #{issue.system}: #{Float.round(issue.evidence_ratio * 100, 1)}% evidence")
@@ -222,7 +222,7 @@ defmodule Mix.Tasks.Nclb.Validate do
       result.validation_result.status == :error
     end)
 
-    if length(error_systems) > 0 do
+    if error_systems != [] do
       Mix.shell().info("   ❌ Systems with Errors:")
       Enum.each(error_systems, fn system ->
         Mix.shell().info("     • #{system.system}: #{system.validation_result.error}")
@@ -235,7 +235,7 @@ defmodule Mix.Tasks.Nclb.Validate do
   defp show_recommendations_and_actions(results) do
     summary = results.summary
 
-    if length(summary.top_issues) > 0 do
+    if summary.top_issues != [] do
       Mix.shell().info("🔧 CRITICAL ISSUES REQUIRING ATTENTION")
       Enum.with_index(summary.top_issues, 1)
       |> Enum.each(fn {issue, index} ->
@@ -667,7 +667,7 @@ defmodule Mix.Tasks.Nclb.Validate do
   defp apply_auto_fixes(results, opts) do
     invalid_claims = Enum.filter(results.validated_claims, &(&1.status == :invalid))
 
-    if length(invalid_claims) > 0 do
+    if invalid_claims != [] do
       if opts[:verbose] do
         Mix.shell().info("🔧 Applying auto-fixes to #{length(invalid_claims)} invalid claims...")
       end

@@ -17,7 +17,7 @@ defmodule Mix.Tasks.Doctrine.AstCheckTest do
       shortdoc = Keyword.get(attrs, :shortdoc)
       assert shortdoc != nil
       assert is_list(shortdoc)
-      assert length(shortdoc) > 0
+      assert shortdoc != []
     end
 
     test "has moduledoc" do

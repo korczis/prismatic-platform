@@ -243,7 +243,7 @@ defmodule PrismaticMonteCarlo.TrinityIntegrationTest do
         data: %{
           scores: MonteCarlo.sample_n(:normal, 1000, mean: 75, std: 10)
         },
-        properties: [fn d -> length(d.scores) > 0 end],
+        properties: [fn d -> d.scores != [] end],
         confidence_target: 0.95
       }
 

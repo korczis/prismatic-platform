@@ -12,7 +12,7 @@ defmodule Prismatic.MCP.AgentInvokerTest do
       {:ok, agents} = AgentInvoker.list_agents()
 
       assert is_list(agents)
-      assert length(agents) > 0
+      assert agents != []
 
       first = hd(agents)
       assert Map.has_key?(first, :type)

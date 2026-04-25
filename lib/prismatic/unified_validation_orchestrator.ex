@@ -390,7 +390,7 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   defp calculate_current_integration_health do
     all_health_data = :ets.tab2list(@integration_health_table)
 
-    if length(all_health_data) > 0 do
+    if all_health_data != [] do
       healthy_count = Enum.count(all_health_data, fn {_system, result} ->
         result.validation_result.status == :healthy
       end)

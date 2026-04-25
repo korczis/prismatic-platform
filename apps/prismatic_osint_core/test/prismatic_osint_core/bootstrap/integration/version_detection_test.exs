@@ -20,7 +20,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.VersionDetectionTest do
         assert is_list(version_cmd),
                "Tool '#{tool[:name]}' version_cmd should be a list"
 
-        assert length(version_cmd) > 0,
+        assert version_cmd != [],
                "Tool '#{tool[:name]}' version_cmd should not be empty"
       end
     end

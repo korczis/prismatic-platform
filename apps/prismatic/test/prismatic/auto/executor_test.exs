@@ -19,7 +19,7 @@ defmodule Prismatic.Auto.ExecutorTest do
       assert analyzed.analysis.issue_type == :bug_fix
       assert analyzed.analysis.suggested_type == "fix"
       assert analyzed.analysis.estimated_complexity in [:simple, :moderate, :complex, :critical]
-      assert length(analyzed.progress_log) > 0
+      assert analyzed.progress_log != []
     end
 
     test "analyzes a feature request" do

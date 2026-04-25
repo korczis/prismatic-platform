@@ -69,7 +69,7 @@ defmodule PrismaticDd.Decision.ScoringEngineTest do
       result = ScoringEngine.compute(evidence)
 
       assert result.contradiction_index > 0.0
-      assert length(result.contradictions) > 0
+      assert result.contradictions != []
     end
 
     test "missing evidence is tracked" do

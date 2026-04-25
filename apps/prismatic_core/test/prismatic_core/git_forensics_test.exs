@@ -171,7 +171,7 @@ defmodule PrismaticCore.GitForensicsTest do
       {:ok, clusters} = GitForensics.cluster_commits(@sample_commits)
 
       assert is_list(clusters)
-      assert length(clusters) > 0
+      assert clusters != []
 
       # Verify cluster structure
       Enum.each(clusters, fn cluster ->
@@ -211,7 +211,7 @@ defmodule PrismaticCore.GitForensicsTest do
       {:ok, clusters} = GitForensics.cluster_commits(@sample_commits)
 
       Enum.each(clusters, fn cluster ->
-        assert length(cluster.commits) > 0
+        assert cluster.commits != []
       end)
     end
 
@@ -315,7 +315,7 @@ defmodule PrismaticCore.GitForensicsTest do
       fatigue_signals = Enum.filter(signals, fn s -> s.level == :fatigue end)
 
       # Should detect revert and hotfix patterns
-      assert length(chaos_signals) > 0 or length(fatigue_signals) > 0
+      assert chaos_signals != [] or fatigue_signals != []
     end
 
     test "detects fatigue signals from WIP commits" do
@@ -324,7 +324,7 @@ defmodule PrismaticCore.GitForensicsTest do
       fatigue_signals = Enum.filter(signals, fn s -> s.level == :fatigue end)
 
       # Should detect WIP and hack patterns
-      assert length(fatigue_signals) > 0
+      assert fatigue_signals != []
     end
 
     test "handles empty commit list" do
@@ -517,7 +517,7 @@ defmodule PrismaticCore.GitForensicsTest do
       verdict = GitForensics.generate_verdict(@sample_commits, clusters, signals)
 
       assert is_binary(verdict)
-      assert String.length(verdict) > 0
+      assert String.verdict != []
     end
 
     test "generates cynical verdict with style parameter" do
@@ -570,7 +570,7 @@ defmodule PrismaticCore.GitForensicsTest do
       verdict = GitForensics.generate_verdict(@sample_commits, clusters, signals, :cynical)
 
       # Verdict should reference the number of commits
-      assert String.contains?(verdict, "#{length(@sample_commits)}") or String.length(verdict) > 0
+      assert String.contains?(verdict, "#{length(@sample_commits)}") or String.verdict != []
     end
   end
 

@@ -8,7 +8,7 @@ defmodule Sparkline.Analysis.ViralityScorerNilSafetyTest do
       result = ViralityScorer.generate_insights(nil)
 
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
       assert hd(result) == "Unable to generate virality insights"
     end
 

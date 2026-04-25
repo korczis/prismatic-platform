@@ -219,8 +219,8 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       interconnections = unified_session.interconnected_content
       assert Map.has_key?(interconnections, :labs)
       assert Map.has_key?(interconnections, :glossary)
-      assert length(interconnections.labs) > 0
-      assert length(interconnections.glossary) > 0
+      assert interconnections.labs != []
+      assert interconnections.glossary != []
     end
 
     test "executes lab chain with state preservation" do
@@ -251,7 +251,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       # Verify state preservation between labs
       assert length(chain_result.execution_results) == 2
       # At least transition between labs
-      assert length(chain_result.state_transitions) >= 1
+      assert chain_result.state_transitions != []
 
       # Verify evidence aggregation
       evidence = chain_result.aggregated_evidence
@@ -441,7 +441,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify recommendations are contextually relevant
       primary_terms = recommendations.primary_terms
-      assert length(primary_terms) > 0
+      assert primary_terms != []
 
       # Should include security-related terms
       term_slugs = Enum.map(primary_terms, & &1.slug)
@@ -485,7 +485,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
       upcoming = disclosure_plan.upcoming_terms
       advanced = disclosure_plan.advanced_terms
 
-      assert length(immediate) > 0
+      assert immediate != []
       assert length(upcoming) >= length(immediate)
       assert length(advanced) >= 0
 
@@ -542,7 +542,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify term detection
       detected = cross_references.detected_terms
-      assert length(detected) > 0
+      assert detected != []
 
       # Should detect security-related terms from content
       detected_slugs = Enum.map(detected, & &1.slug)
@@ -591,17 +591,17 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify node structure
       nodes = concept_map.nodes
-      assert length(nodes) > 0
+      assert nodes != []
 
       topic_nodes = Enum.filter(nodes, &(&1.type == :topic))
       term_nodes = Enum.filter(nodes, &(&1.type == :term))
 
-      assert length(topic_nodes) > 0
-      assert length(term_nodes) > 0
+      assert topic_nodes != []
+      assert term_nodes != []
 
       # Verify edge relationships
       edges = concept_map.edges
-      assert length(edges) > 0
+      assert edges != []
 
       # Should have topic-term connections
       topic_term_edges =
@@ -609,7 +609,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
           edge.source_type == :topic and edge.target_type == :term
         end)
 
-      assert length(topic_term_edges) > 0
+      assert topic_term_edges != []
 
       # Verify clustering
       clusters = concept_map.clusters
@@ -645,7 +645,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify domain-specific content
       domain_terms = domain_glossary.domain_terms
-      assert length(domain_terms) > 0
+      assert domain_terms != []
 
       # Should be security-focused terms
       security_terms =
@@ -655,7 +655,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
             term.domain == :security
         end)
 
-      assert length(security_terms) > 0
+      assert security_terms != []
 
       # Verify difficulty progression
       difficulty_levels = domain_glossary.difficulty_levels
@@ -744,7 +744,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify breadcrumb trail
       breadcrumbs = navigation_result.breadcrumb_trail
-      assert length(breadcrumbs) > 0
+      assert breadcrumbs != []
       assert hd(breadcrumbs).system == :academy
       assert List.last(breadcrumbs).system == :labs
 
@@ -799,15 +799,15 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify next steps recommendations
       next_steps = recommendations.next_steps
-      assert length(next_steps) > 0
+      assert next_steps != []
 
       # Should suggest hands-on practice (user preference + low practical skills)
       lab_recommendations = Enum.filter(next_steps, &(&1.system == :labs))
-      assert length(lab_recommendations) > 0
+      assert lab_recommendations != []
 
       # Should suggest related concepts
       glossary_recommendations = Enum.filter(next_steps, &(&1.system == :glossary))
-      assert length(glossary_recommendations) > 0
+      assert glossary_recommendations != []
 
       # Verify recommendation reasoning
       reasoning = recommendations.reasoning
@@ -869,7 +869,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
 
       # Verify path structure
       segments = optimized_path.path_segments
-      assert length(segments) > 0
+      assert segments != []
 
       # Should address identified gaps
       practical_segments =
@@ -877,7 +877,7 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
           segment.content_type == :lab or segment.focus == :hands_on_experience
         end)
 
-      assert length(practical_segments) > 0
+      assert practical_segments != []
 
       # Verify time allocation
       time_allocation = optimized_path.time_allocation

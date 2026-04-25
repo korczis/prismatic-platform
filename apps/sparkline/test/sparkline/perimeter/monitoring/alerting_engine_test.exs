@@ -22,7 +22,7 @@ defmodule Sparkline.Perimeter.Monitoring.AlertingEngineTest do
 
       alerts = AlertingEngine.analyze_changes(changes, monitor_config)
 
-      assert length(alerts) > 0
+      assert alerts != []
       assert Enum.any?(alerts, &(&1.severity == :critical))
       assert Enum.any?(alerts, &(&1.type == :vulnerability))
     end
@@ -41,7 +41,7 @@ defmodule Sparkline.Perimeter.Monitoring.AlertingEngineTest do
 
       alerts = AlertingEngine.analyze_changes(changes, monitor_config)
 
-      assert length(alerts) > 0
+      assert alerts != []
       assert Enum.any?(alerts, &(&1.type == :exposure_change))
       assert Enum.any?(alerts, &(&1.severity == :critical))
     end
@@ -58,7 +58,7 @@ defmodule Sparkline.Perimeter.Monitoring.AlertingEngineTest do
 
       alerts = AlertingEngine.analyze_changes(changes, monitor_config)
 
-      assert length(alerts) > 0
+      assert alerts != []
       assert Enum.any?(alerts, &(&1.type == :network_change))
       assert Enum.any?(alerts, &(&1.severity == :critical))
     end

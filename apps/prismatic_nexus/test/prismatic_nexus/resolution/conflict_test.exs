@@ -21,7 +21,7 @@ defmodule PrismaticNexus.Resolution.ConflictTest do
       }
 
       conflicts = Conflict.detect_conflicts(entity_a, entity_b)
-      assert length(conflicts) > 0
+      assert conflicts != []
 
       field_names = Enum.map(conflicts, & &1.field)
       assert :status in field_names

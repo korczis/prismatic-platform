@@ -177,7 +177,7 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
 
       # Should handle mixed content properly
       weak_signals = Sparkline.Analysis.WeakSignalDetector.detect(input.content, features)
-      assert length(weak_signals) > 0
+      assert weak_signals != []
 
       # Build comprehensive trait profile
       trait_profile = Sparkline.Analysis.TraitProfileBuilder.build(features, weak_signals)

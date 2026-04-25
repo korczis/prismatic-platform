@@ -531,7 +531,7 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
 
       {result, _state} = run_pipeline_direct(pid, "problem-content")
       assert {:ok, enhancements} = result
-      assert length(enhancements) > 0
+      assert enhancements != []
     end
 
     test "pipeline increments pipeline_runs counter", %{pid: pid} do
@@ -558,7 +558,7 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
       GenServer.call(pid, {:run_pipeline, "history-content"})
 
       {:ok, history} = GenServer.call(pid, {:get_history, "history-content"})
-      assert length(history) > 0
+      assert history != []
     end
 
     test "high confidence enhancements are auto-applied", %{pid: pid} do

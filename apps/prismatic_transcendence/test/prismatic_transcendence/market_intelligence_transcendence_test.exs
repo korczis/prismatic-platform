@@ -15,7 +15,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
     test "deploy_market_forecasting/0 returns market forecasts with 18+ month horizon" do
       assert {:ok, forecasts} = MarketIntelligenceTranscendence.deploy_market_forecasting()
       assert is_list(forecasts)
-      assert length(forecasts) > 0
+      assert forecasts != []
 
       # Verify forecast structure and 18+ month horizon
       forecast = List.first(forecasts)
@@ -54,7 +54,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
       assert is_list(opportunities)
 
-      if length(opportunities) > 0 do
+      if opportunities != [] do
         opportunity = List.first(opportunities)
         assert opportunity.transcendence_potential >= 0.85
         assert Map.has_key?(opportunity, :opportunity_description)
@@ -107,7 +107,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
       assert is_list(regulatory_predictions)
 
-      if length(regulatory_predictions) > 0 do
+      if regulatory_predictions != [] do
         prediction = List.first(regulatory_predictions)
         assert Map.has_key?(prediction, :type)
         assert Map.has_key?(prediction, :predictions)
@@ -201,10 +201,10 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
                MarketIntelligenceTranscendence.execute_competitive_intelligence()
 
       # Verify actionable components
-      assert length(intelligence.opportunity_gaps) > 0
+      assert intelligence.opportunity_gaps != []
       assert Map.has_key?(intelligence.intelligence_summary, :strategic_recommendations)
       assert is_list(intelligence.intelligence_summary.strategic_recommendations)
-      assert length(intelligence.intelligence_summary.strategic_recommendations) > 0
+      assert intelligence.intelligence_summary.strategic_recommendations != []
     end
 
     test "market domination strategy includes implementation details" do
@@ -213,7 +213,7 @@ defmodule PrismaticTranscendence.MarketIntelligenceTranscendenceTest do
 
       # Verify implementation components
       assert is_list(strategy.implementation_timeline)
-      assert length(strategy.implementation_timeline) > 0
+      assert strategy.implementation_timeline != []
 
       timeline_phase = List.first(strategy.implementation_timeline)
       assert Map.has_key?(timeline_phase, :phase)

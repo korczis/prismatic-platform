@@ -136,7 +136,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       assert :ok = AutonomousEngine.emergency_stop(pid, "Critical failure")
 
       audit_trail = AutonomousEngine.get_audit_trail(pid)
-      assert length(audit_trail) > 0
+      assert audit_trail != []
 
       emergency_entry = Enum.find(audit_trail, &(&1.event_type == :emergency_stop))
       assert emergency_entry != nil
@@ -196,7 +196,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngineTest do
       audit_trail = AutonomousEngine.get_audit_trail(pid)
 
       # Should have at least the emergency stop entry
-      assert length(audit_trail) > 0
+      assert audit_trail != []
     end
 
     test "limits audit trail to 1000 entries", %{pid: pid} do

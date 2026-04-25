@@ -94,13 +94,13 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
     test "risk trend handles invalid months" do
       assert {:ok, trend} = RiskAssessor.calculate_risk_trend("EU123", months: 0)
       assert is_list(trend)
-      assert length(trend) == 0
+      assert trend == []
     end
 
     test "risk recommendations always present for every level" do
       assert {:ok, risk} = Domain.calculate_risk("EU123456789")
       assert is_list(risk.recommendations)
-      assert length(risk.recommendations) >= 1
+      assert risk.recommendations != []
     end
   end
 

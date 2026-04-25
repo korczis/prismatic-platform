@@ -213,7 +213,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
       {:ok, survivors} = GenServer.call(name, {:select_survivors, assessments})
 
       assert is_list(survivors)
-      assert length(survivors) >= 1
+      assert survivors != []
 
       # Elites should be included
       survivor_domains = Enum.map(survivors, & &1.domain)
@@ -305,7 +305,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
       {:ok, report} = GenServer.call(name, :generation_report)
 
       assert report.current_generation == 1
-      assert length(report.fitness_trend) >= 1
+      assert report.fitness_trend != []
       assert report.last_evolution != nil
     end
 

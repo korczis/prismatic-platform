@@ -473,7 +473,7 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicatorTest do
 
       measurement = ConsciousnessIndicator.measure_self_reference(beliefs, %{})
 
-      assert length(measurement.evidence) > 0
+      assert measurement.evidence != []
       evidence = hd(measurement.evidence)
       assert evidence.type == :belief_count
     end
@@ -543,7 +543,7 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicatorTest do
 
       measurement = ConsciousnessIndicator.measure_intentionality(beliefs, %{})
 
-      assert length(measurement.evidence) > 0
+      assert measurement.evidence != []
       evidence = hd(measurement.evidence)
       assert evidence.type == :goal_structure
     end

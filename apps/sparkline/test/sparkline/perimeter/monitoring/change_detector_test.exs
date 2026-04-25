@@ -146,7 +146,7 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetectorTest do
 
       analysis = ChangeDetector.analyze_change_patterns(history)
 
-      assert length(analysis.anomalies) > 0
+      assert analysis.anomalies != []
       assert hd(analysis.anomalies).risk_score == 0.9
     end
   end

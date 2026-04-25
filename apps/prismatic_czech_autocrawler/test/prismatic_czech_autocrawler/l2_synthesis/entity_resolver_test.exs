@@ -565,7 +565,7 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverTest do
 
       assert {:ok, result} = EntityResolver.resolve_entities(malformed_entities, opts)
       # At least the good entity
-      assert length(result.resolved_entities) >= 1
+      assert result.resolved_entities != []
       assert result.statistics.malformed_count >= 2
     end
   end

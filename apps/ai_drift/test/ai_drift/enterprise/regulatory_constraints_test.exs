@@ -299,7 +299,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
       assert {:ok, compliance} = RegulatoryConstraints.check_compliance(constraints, decision_config)
 
       assert compliance.compliant == false
-      assert length(compliance.violations) > 0
+      assert compliance.violations != []
 
       violation = Enum.find(compliance.violations, &String.contains?(&1, "Threshold"))
       assert violation != nil
@@ -399,7 +399,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
       assert {:ok, compliance} = RegulatoryConstraints.check_compliance(constraints, decision_config)
 
       assert compliance.compliant == false
-      assert length(compliance.violations) > 0  # Should have violations for missing docs/audit
+      assert compliance.violations != []  # Should have violations for missing docs/audit
     end
   end
 
@@ -489,7 +489,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
       # Should be a list of formatted requirement strings
       assert is_list(doc_requirements)
-      assert length(doc_requirements) > 0
+      assert doc_requirements != []
 
       # Each item should indicate requirement status
       for requirement <- doc_requirements do

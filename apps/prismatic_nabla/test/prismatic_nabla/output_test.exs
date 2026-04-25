@@ -230,7 +230,7 @@ defmodule PrismaticNabla.OutputTest do
       {:ok, output} = Output.generate(hypothesis, %{})
 
       assert is_list(output.confidence_boundaries.would_change_if)
-      assert length(output.confidence_boundaries.would_change_if) > 0
+      assert output.confidence_boundaries.would_change_if != []
     end
 
     test "includes would_invalidate_if conditions" do
@@ -238,7 +238,7 @@ defmodule PrismaticNabla.OutputTest do
       {:ok, output} = Output.generate(hypothesis, %{})
 
       assert is_list(output.confidence_boundaries.would_invalidate_if)
-      assert length(output.confidence_boundaries.would_invalidate_if) > 0
+      assert output.confidence_boundaries.would_invalidate_if != []
     end
 
     test "includes current factors" do

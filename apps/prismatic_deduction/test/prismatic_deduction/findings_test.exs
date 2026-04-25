@@ -152,7 +152,7 @@ defmodule PrismaticDeduction.FindingsTest do
 
       assert length(filtered.contradictions) == 1
       assert length(filtered.missing_requirements) == 1
-      assert length(filtered.implied_missing) == 0
+      assert filtered.implied_missing == []
     end
   end
 

@@ -46,7 +46,7 @@ defmodule SparklineWeb.Api.V1.StratifiedCounterfactualsTest do
       tier_1 = get_in(response, ["extensions", "counterfactuals", "stratified", "tier_1"])
 
       assert is_list(tier_1)
-      assert length(tier_1) > 0
+      assert tier_1 != []
 
       # Verify each Tier 1 item has concrete content
       Enum.each(tier_1, fn item ->
@@ -105,7 +105,7 @@ defmodule SparklineWeb.Api.V1.StratifiedCounterfactualsTest do
 
       tier_2 = get_in(response, ["extensions", "counterfactuals", "stratified", "tier_2"])
 
-      if tier_2 && length(tier_2) > 0 do
+      if tier_2 && tier_2 != [] do
         Enum.each(tier_2, fn item ->
           content = item["content"]
 
@@ -129,7 +129,7 @@ defmodule SparklineWeb.Api.V1.StratifiedCounterfactualsTest do
 
       tier_3 = get_in(response, ["extensions", "counterfactuals", "stratified", "tier_3"])
 
-      if tier_3 && length(tier_3) > 0 do
+      if tier_3 && tier_3 != [] do
         Enum.each(tier_3, fn item ->
           content = item["content"]
           type = item["type"]

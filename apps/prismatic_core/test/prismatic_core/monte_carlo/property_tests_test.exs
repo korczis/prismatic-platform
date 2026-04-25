@@ -190,7 +190,7 @@ defmodule PrismaticCore.MonteCarlo.PropertyTestsTest do
 
       # All results should be maps - verify structure
       assert is_list(result.samples)
-      assert length(result.samples) > 0
+      assert result.samples != []
 
       # Check that meta_confidence is bounded for all samples
       bounded_count =

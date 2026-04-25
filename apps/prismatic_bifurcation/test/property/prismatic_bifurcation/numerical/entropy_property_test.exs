@@ -506,7 +506,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
         case Entropy.multiscale_entropy(data, scales: scales) do
           {:ok, %{scales: s, entropies: e}} ->
-            assert length(s) > 0, "Should have at least one valid scale"
+            assert s != [], "Should have at least one valid scale"
             assert length(s) == length(e), "Scales and entropies should have same length"
 
           {:error, _} ->

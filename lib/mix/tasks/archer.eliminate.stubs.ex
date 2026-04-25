@@ -74,7 +74,7 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
 
       stub_violations = conduct_comprehensive_audit(opts)
 
-      if opts[:strict] && length(stub_violations) > 0 do
+      if opts[:strict] && stub_violations != [] do
         print_strict_failure(stub_violations)
         System.halt(1)
       end
@@ -338,7 +338,7 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
 
     critical_violations = Enum.filter(violations, &(&1.severity == :critical))
 
-    if length(critical_violations) > 0 do
+    if critical_violations != [] do
       Mix.shell().info([
         IO.ANSI.red(),
         "⚠️  #{length(critical_violations)} critical violations require manual review",
@@ -353,7 +353,7 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
 
     minor_violations = Enum.filter(violations, &(&1.severity in [:major, :minor]))
 
-    if length(minor_violations) > 0 do
+    if minor_violations != [] do
       Mix.shell().info([
         IO.ANSI.yellow(),
         "🔧 Auto-fixing #{length(minor_violations)} minor violations",

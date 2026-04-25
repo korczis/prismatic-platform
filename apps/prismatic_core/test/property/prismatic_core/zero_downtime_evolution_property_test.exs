@@ -452,7 +452,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
         checkpoint_ids = for {:ok, id} <- results, do: id
 
         # Property: All successful checkpoint IDs should be unique
-        if length(checkpoint_ids) > 0 do
+        if checkpoint_ids != [] do
           assert length(checkpoint_ids) == length(Enum.uniq(checkpoint_ids))
 
           # Property: All IDs should be properly formatted

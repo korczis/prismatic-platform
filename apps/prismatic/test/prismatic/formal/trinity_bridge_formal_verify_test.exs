@@ -1047,7 +1047,7 @@ defmodule Prismatic.Formal.TrinityBridgeFormalVerifyTest do
         |> Enum.map(fn [_, name] -> name end)
 
       # Verify we have theorems
-      assert length(theorems) > 0, "Should have theorem definitions"
+      assert theorems != [], "Should have theorem definitions"
 
       # Verify file has proper theorem structure (multiline := by patterns)
       # Each theorem should eventually have := by (proof) or := value (direct definition)

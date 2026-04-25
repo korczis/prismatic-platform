@@ -674,7 +674,7 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegrationTest do
 
       # Verify recorded in ETS
       frames = :ets.lookup(:bifurcation_frames, frame_id)
-      assert length(frames) > 0
+      assert frames != []
       {_id, frame_record} = List.first(frames)
       assert frame_record.action_taken == :hard_stop
       # The reason field is stored directly in the record, not in metadata
@@ -864,7 +864,7 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegrationTest do
     test "creates fork with empty description list" do
       {:ok, branches} = StackModeIntegration.create_bifurcation_fork(25, [])
 
-      assert length(branches) == 0
+      assert branches == []
     end
 
     test "fork preserves description and hypothesis" do
@@ -1194,7 +1194,7 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegrationTest do
         {:hard_stop, _, data} ->
           Enum.each(data.recovery_options, fn option ->
             assert is_binary(option.description)
-            assert String.length(option.description) > 0
+            assert String.option.description != []
           end)
 
         _ ->

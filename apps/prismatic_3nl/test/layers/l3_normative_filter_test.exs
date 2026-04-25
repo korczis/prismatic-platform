@@ -25,7 +25,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
 
       for text <- forbidden_texts do
         assert {:violations, violations} = L3NormativeFilter.detect_normative_patterns(text)
-        assert length(violations) > 0
+        assert violations != []
       end
     end
 
@@ -49,7 +49,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
       uncertain_text = "Perhaps this might be considered, though I don't know for certain, and uncertainty remains about the conclusion"
 
       assert {:clean, indicators} = L3NormativeFilter.detect_normative_patterns(uncertain_text)
-      assert length(indicators) > 0
+      assert indicators != []
     end
   end
 
@@ -67,7 +67,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
         L3NormativeFilter.scan_and_filter_output(normative_text)
 
       assert filtered_text != normative_text
-      assert length(violations) > 0
+      assert violations != []
       # Filtered text should be less authoritative
       refute String.contains?(filtered_text, ["must", "required"])
     end
@@ -195,7 +195,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
 
       stats = L3NormativeFilter.get_statistics()
 
-      assert length(stats.common_violation_patterns) > 0
+      assert stats.common_violation_patterns != []
       # Should identify "must" and "should" patterns as common
       pattern_descriptions = Enum.map(stats.common_violation_patterns, & &1.pattern)
       assert Enum.any?(pattern_descriptions, &String.contains?(&1, "must"))
@@ -306,7 +306,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
 
       # Should provide detailed violation information
       assert is_list(violations)
-      assert length(violations) > 0
+      assert violations != []
 
       for violation <- violations do
         assert is_map(violation)

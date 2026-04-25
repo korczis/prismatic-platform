@@ -52,7 +52,7 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
       check all dag <- Gen.dag(min_nodes: 2, max_nodes: 20) do
         nodes = DAG.nodes(dag)
 
-        if length(nodes) > 0 do
+        if nodes != [] do
           node_to_remove = Enum.random(nodes)
           initial_count = DAG.node_count(dag)
 

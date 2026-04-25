@@ -66,7 +66,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
       {:ok, ranked_sources} = MLIntelligence.route_query(@ico_query)
 
       assert is_list(ranked_sources)
-      assert length(ranked_sources) > 0
+      assert ranked_sources != []
 
       first = hd(ranked_sources)
       assert Map.has_key?(first, :source)
@@ -142,21 +142,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
       {:ok, ranked_sources} = MLIntelligence.route_query(@ico_query, strategy: :fastest)
 
       assert is_list(ranked_sources)
-      assert length(ranked_sources) > 0
+      assert ranked_sources != []
     end
 
     test "uses reliable strategy" do
       {:ok, ranked_sources} = MLIntelligence.route_query(@ico_query, strategy: :reliable)
 
       assert is_list(ranked_sources)
-      assert length(ranked_sources) > 0
+      assert ranked_sources != []
     end
 
     test "uses intelligent strategy by default" do
       {:ok, ranked_sources} = MLIntelligence.route_query(@ico_query, strategy: :intelligent)
 
       assert is_list(ranked_sources)
-      assert length(ranked_sources) > 0
+      assert ranked_sources != []
     end
 
     test "handles empty query" do

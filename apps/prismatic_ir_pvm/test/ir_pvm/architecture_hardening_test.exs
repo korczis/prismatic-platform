@@ -657,14 +657,14 @@ defmodule IRPVM.ArchitectureHardeningTest do
       {:ok, ctx} = ArchitectureHardening.create_hardened_context()
 
       {:ok, manifests} = ArchitectureHardening.list_execution_manifests(ctx.execution_id)
-      assert length(manifests) >= 1
+      assert manifests != []
     end
 
     test "creates initial checksum when enabled" do
       {:ok, ctx} = ArchitectureHardening.create_hardened_context()
 
       {:ok, checksums} = ArchitectureHardening.get_execution_checksums(ctx.execution_id)
-      assert length(checksums) >= 1
+      assert checksums != []
     end
 
     test "stores session context" do

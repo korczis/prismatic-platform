@@ -98,7 +98,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzerTest do
 
       assert structure.has_tables == true
       assert structure.has_forms == false
-      assert length(entities) >= 1
+      assert entities != []
       assert score >= 0.8
     end
 

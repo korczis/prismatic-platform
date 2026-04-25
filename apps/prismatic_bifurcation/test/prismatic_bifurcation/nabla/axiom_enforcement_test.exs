@@ -497,7 +497,7 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcementTest do
       report = AxiomEnforcement.full_compliance_report(detection)
 
       refute report.compliant
-      assert length(report.violations) > 0
+      assert report.violations != []
     end
 
     test "includes timestamp in report" do

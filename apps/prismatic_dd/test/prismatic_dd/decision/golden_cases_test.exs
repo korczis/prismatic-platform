@@ -245,7 +245,7 @@ defmodule PrismaticDd.Decision.GoldenCasesTest do
       assert result.scorecard.confidence < 0.5,
              "Minimal evidence should produce low confidence, got: #{result.scorecard.confidence}"
 
-      assert length(result.uncertainty.limiting_factors) > 0,
+      assert result.uncertainty.limiting_factors != [],
              "Should identify limiting factors for sparse evidence"
 
       # Evidence completeness dimension should penalize heavily
@@ -411,7 +411,7 @@ defmodule PrismaticDd.Decision.GoldenCasesTest do
              "Single strong negative should prevent clean proceed, got: #{result.recommendation.verdict}"
 
       # Should detect the legal contradiction
-      assert length(result.scorecard.contradictions) > 0,
+      assert result.scorecard.contradictions != [],
              "Should detect contradiction in legal category"
 
       legal_contradiction =

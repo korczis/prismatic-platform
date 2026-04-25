@@ -47,7 +47,7 @@ defmodule Prismatic.Agents.CoordinatorTest do
     test "returns a non-empty list of string agent IDs" do
       agents = Coordinator.list_agents()
       assert is_list(agents)
-      assert length(agents) > 0
+      assert agents != []
       assert Enum.all?(agents, &is_binary/1)
     end
   end

@@ -362,7 +362,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngineTest do
       assert Map.has_key?(envelope.evidence, :bifurcation_type)
       assert Map.has_key?(envelope.evidence, :platform_impact_severity)
       assert is_list(envelope.uncertainty_sources)
-      assert length(envelope.uncertainty_sources) > 0
+      assert envelope.uncertainty_sources != []
     end
   end
 

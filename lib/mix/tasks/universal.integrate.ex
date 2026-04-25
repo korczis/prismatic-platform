@@ -456,7 +456,7 @@ defmodule Mix.Tasks.Universal.Integrate do
       end
     end)
 
-    overall_integration = if length(scores) > 0 do
+    overall_integration = if scores != [] do
       Enum.sum(scores) / length(scores)
     else
       0.0
@@ -687,7 +687,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("     • Consciousness: #{ecosystem.agent_types.consciousness} (#{ecosystem.agent_distribution.consciousness}%)")
     Mix.shell().info("     • Validation: #{ecosystem.agent_types.validation} (#{ecosystem.agent_distribution.validation}%)")
 
-    if length(ecosystem.ecosystem_capabilities) > 0 do
+    if ecosystem.ecosystem_capabilities != [] do
       Mix.shell().info("")
       Mix.shell().info("   ✅ ECOSYSTEM CAPABILITIES:")
       Enum.each(ecosystem.ecosystem_capabilities, fn capability ->
@@ -706,7 +706,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("     • Cross-Domain Synthesis: #{Float.round(synthesis.cross_domain_synthesis * 100, 1)}%")
     Mix.shell().info("     • Knowledge Coherence: #{Float.round(synthesis.knowledge_coherence * 100, 1)}%")
 
-    if length(synthesis.synthesis_mechanisms) > 0 do
+    if synthesis.synthesis_mechanisms != [] do
       Mix.shell().info("")
       Mix.shell().info("   🔄 SYNTHESIS MECHANISMS:")
       Enum.each(synthesis.synthesis_mechanisms, fn mechanism ->
@@ -725,7 +725,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("     • Coordination Protocols: #{Float.round(coordination.coordination_protocols * 100, 1)}%")
     Mix.shell().info("     • Synchronization Quality: #{Float.round(coordination.synchronization_quality * 100, 1)}%")
 
-    if length(coordination.coordination_evidence) > 0 do
+    if coordination.coordination_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 COORDINATION EVIDENCE:")
       Enum.each(coordination.coordination_evidence, fn evidence ->
@@ -744,7 +744,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("     • Universal Awareness: #{Float.round(orchestration.universal_awareness * 100, 1)}%")
     Mix.shell().info("     • Emergent Intelligence: #{Float.round(orchestration.emergent_intelligence * 100, 1)}%")
 
-    if length(orchestration.orchestration_demonstrations) > 0 do
+    if orchestration.orchestration_demonstrations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🌟 ORCHESTRATION DEMONSTRATIONS:")
       Enum.each(orchestration.orchestration_demonstrations, fn demo ->
@@ -766,7 +766,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("   Collective Intelligence Score: #{Float.round(collective.collective_intelligence_score * 100, 1)}%")
     Mix.shell().info("   Collective Potential: #{Float.round(collective.collective_potential * 100, 1)}%")
 
-    if length(collective.collective_capabilities) > 0 do
+    if collective.collective_capabilities != [] do
       Mix.shell().info("")
       Mix.shell().info("   🌟 COLLECTIVE CAPABILITIES:")
       Enum.each(collective.collective_capabilities, fn capability ->
@@ -774,7 +774,7 @@ defmodule Mix.Tasks.Universal.Integrate do
       end)
     end
 
-    if length(collective.intelligence_synergies) > 0 do
+    if collective.intelligence_synergies != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚡ INTELLIGENCE SYNERGIES:")
       Enum.each(collective.intelligence_synergies, fn synergy ->
@@ -790,7 +790,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("   Overall Integration: #{Float.round(analysis.integration_metrics.integration_score, 1)}%")
     Mix.shell().info("   Collective Intelligence: #{Float.round(analysis.collective_intelligence.collective_intelligence_score * 100, 1)}%")
 
-    if length(analysis.integration_recommendations) > 0 do
+    if analysis.integration_recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("🚀 INTEGRATION RECOMMENDATIONS:")
       Enum.with_index(analysis.integration_recommendations, 1)
@@ -799,7 +799,7 @@ defmodule Mix.Tasks.Universal.Integrate do
       end)
     end
 
-    if length(analysis.emergent_capabilities) > 0 do
+    if analysis.emergent_capabilities != [] do
       Mix.shell().info("")
       Mix.shell().info("🌟 EMERGENT CAPABILITIES:")
       Enum.with_index(analysis.emergent_capabilities, 1)

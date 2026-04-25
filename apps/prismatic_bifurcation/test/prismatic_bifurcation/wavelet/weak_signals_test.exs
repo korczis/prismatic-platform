@@ -170,7 +170,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsTest do
 
       assert is_list(detection_format)
 
-      if length(detection_format) > 0 do
+      if detection_format != [] do
         first = hd(detection_format)
 
         assert Map.has_key?(first, :signal_type)
@@ -214,7 +214,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsTest do
       # Take a few predictions
       predictions = Enum.take(monitor_stream, 3)
 
-      assert length(predictions) > 0
+      assert predictions != []
 
       for prediction <- predictions do
         case prediction do

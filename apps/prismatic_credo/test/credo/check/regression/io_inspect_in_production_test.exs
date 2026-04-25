@@ -21,7 +21,7 @@ defmodule Credo.Check.Regression.IoInspectInProductionTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = IoInspectInProduction.run(source)
 
-      assert length(issues) >= 1
+      assert issues != []
       assert List.first(issues).trigger == "IO.inspect"
     end
 
@@ -108,7 +108,7 @@ defmodule Credo.Check.Regression.IoInspectInProductionTest do
       source = create_source_with_path(code, "lib/my_lib.ex")
       issues = IoInspectInProduction.run(source)
 
-      assert length(issues) >= 1
+      assert issues != []
       issue = List.first(issues)
       assert issue.message =~ "IO.inspect"
       assert issue.message =~ "Logger"
