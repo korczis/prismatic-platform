@@ -12,15 +12,15 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  import PrismaticCore.MonteCarlo.PropertyGenerators
+  import PrismaticCore.MonteCarlo.TestBehaviour.Helpers
+  import PrismaticCore.MonteCarlo.TestFactories
+
   alias PrismaticCore.MonteCarlo
+  alias PrismaticCore.MonteCarlo.{AIADIntegration, MendelIntegration, MycelialIntegration, SocietiesIntegration}
   alias PrismaticCore.MonteCarlo.{Flow, Streaming}
   alias PrismaticCore.MonteCarlo.GenStage, as: MCStage
-  alias PrismaticCore.MonteCarlo.{AIADIntegration, MycelialIntegration, MendelIntegration, SocietiesIntegration}
   alias PrismaticCore.MonteCarlo.TestSuite
-
-  import PrismaticCore.MonteCarlo.PropertyGenerators
-  import PrismaticCore.MonteCarlo.TestFactories
-  import PrismaticCore.MonteCarlo.TestBehaviour.Helpers
 
   # ============================================================================
   # Test Suite Orchestration Tests
@@ -37,7 +37,8 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    @tag :skip  # Skip performance tests in CI - requires full infrastructure
+    # Skip performance tests in CI - requires full infrastructure
+    @tag :skip
     test "run_performance_tests completes" do
       # Use very permissive thresholds for CI
       thresholds = %{
@@ -45,6 +46,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
         simulate_1000: 5000,
         statistics_1000: 1000
       }
+
       result = TestSuite.run_performance_tests(thresholds: thresholds, iterations: 1)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
@@ -99,7 +101,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "samples always bounded" do
-      check all params <- uniform_params() do
+      check all(params <- uniform_params()) do
         sample = MonteCarlo.sample(:uniform, params)
         assert sample >= params[:min]
         assert sample <= params[:max]
@@ -131,8 +133,10 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "68-95-99.7 rule" do
-      check all mean <- float(min: -50, max: 50),
-                std <- float(min: 1, max: 10) do
+      check all(
+              mean <- float(min: -50, max: 50),
+              std <- float(min: 1, max: 10)
+            ) do
         samples = MonteCarlo.sample_n(:normal, 500, mean: mean, std: std)
         within_1_std = Enum.count(samples, &(abs(&1 - mean) <= std))
         # Should be approximately 68%
@@ -174,7 +178,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "samples always in [0, 1]" do
-      check all params <- beta_params() do
+      check all(params <- beta_params()) do
         sample = MonteCarlo.sample(:beta, params)
         assert sample >= 0 and sample <= 1
       end
@@ -205,7 +209,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "samples always non-negative" do
-      check all params <- exponential_params() do
+      check all(params <- exponential_params()) do
         sample = MonteCarlo.sample(:exponential, params)
         assert sample >= 0
       end
@@ -227,7 +231,8 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "small lambda (rare events)" do
       samples = MonteCarlo.sample_n(:poisson, 1000, lambda: 0.5)
       zeros = Enum.count(samples, &(&1 == 0))
-      assert zeros > 400  # About 60% should be 0
+      # About 60% should be 0
+      assert zeros > 400
     end
 
     test "large lambda (normal approximation)" do
@@ -237,7 +242,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "samples always non-negative" do
-      check all params <- poisson_params() do
+      check all(params <- poisson_params()) do
         sample = MonteCarlo.sample(:poisson, params)
         assert sample >= 0
       end
@@ -267,7 +272,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "samples are binary" do
-      check all params <- bernoulli_params() do
+      check all(params <- bernoulli_params()) do
         sample = MonteCarlo.sample(:bernoulli, params)
         assert sample in [0.0, 1.0]
       end
@@ -364,7 +369,11 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     test "tracks execution time" do
-      sim_fn = fn _i, _p -> :timer.sleep(1); 1 end
+      sim_fn = fn _i, _p ->
+        :timer.sleep(1)
+        1
+      end
+
       {:ok, result} = MonteCarlo.simulate(sim_fn, %{}, iterations: 5)
 
       assert result.execution_time_ms >= 5
@@ -382,12 +391,14 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
   describe "simulate_until_converged/3 - complete coverage" do
     test "converges with constant function" do
       sim_fn = fn _i, _p -> 100.0 end
-      {:ok, result} = MonteCarlo.simulate_until_converged(sim_fn, %{},
-        convergence_threshold: 0.01,
-        min_iterations: 100,
-        max_iterations: 5000,
-        batch_size: 100
-      )
+
+      {:ok, result} =
+        MonteCarlo.simulate_until_converged(sim_fn, %{},
+          convergence_threshold: 0.01,
+          min_iterations: 100,
+          max_iterations: 5000,
+          batch_size: 100
+        )
 
       assert result.converged == true
       assert result.iterations <= 1000
@@ -396,35 +407,41 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "respects max_iterations" do
       # Highly variable function
       sim_fn = fn i, _p -> rem(i, 2) * 1000.0 end
-      {:ok, result} = MonteCarlo.simulate_until_converged(sim_fn, %{},
-        convergence_threshold: 0.0001,
-        min_iterations: 100,
-        max_iterations: 500,
-        batch_size: 100
-      )
+
+      {:ok, result} =
+        MonteCarlo.simulate_until_converged(sim_fn, %{},
+          convergence_threshold: 0.0001,
+          min_iterations: 100,
+          max_iterations: 500,
+          batch_size: 100
+        )
 
       assert result.iterations <= 500
     end
 
     test "respects min_iterations" do
       sim_fn = fn _i, _p -> 1.0 end
-      {:ok, result} = MonteCarlo.simulate_until_converged(sim_fn, %{},
-        min_iterations: 1000,
-        max_iterations: 5000,
-        batch_size: 100
-      )
+
+      {:ok, result} =
+        MonteCarlo.simulate_until_converged(sim_fn, %{},
+          min_iterations: 1000,
+          max_iterations: 5000,
+          batch_size: 100
+        )
 
       assert result.iterations >= 1000
     end
 
     test "includes convergence metadata" do
       sim_fn = fn _i, _p -> 50.0 end
-      {:ok, result} = MonteCarlo.simulate_until_converged(sim_fn, %{},
-        convergence_threshold: 0.05,
-        min_iterations: 100,
-        max_iterations: 2000,
-        seed: 123
-      )
+
+      {:ok, result} =
+        MonteCarlo.simulate_until_converged(sim_fn, %{},
+          convergence_threshold: 0.05,
+          min_iterations: 100,
+          max_iterations: 2000,
+          seed: 123
+        )
 
       assert result.metadata.convergence_threshold == 0.05
       assert result.metadata.seed == 123
@@ -500,7 +517,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
       {ci95_low, ci95_high} = stats.confidence_interval_95
       {ci99_low, ci99_high} = stats.confidence_interval_99
 
-      assert (ci99_high - ci99_low) >= (ci95_high - ci95_low)
+      assert ci99_high - ci99_low >= ci95_high - ci95_low
     end
 
     test "handles empty list" do
@@ -527,6 +544,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
         %{value: 20, text: "b"},
         %{value: 30, text: "c"}
       ]
+
       stats = MonteCarlo.compute_statistics(samples)
       assert stats.mean == 20.0
     end
@@ -618,9 +636,14 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
       base_params = %{base: 100, multiplier: 1.0}
       values = [0.5, 1.0, 1.5, 2.0]
 
-      {:ok, results} = MonteCarlo.sensitivity_analysis(
-        sim_fn, base_params, :multiplier, values, iterations: 100
-      )
+      {:ok, results} =
+        MonteCarlo.sensitivity_analysis(
+          sim_fn,
+          base_params,
+          :multiplier,
+          values,
+          iterations: 100
+        )
 
       assert length(results) == 4
       means = Enum.map(results, & &1.result.statistics.mean)
@@ -702,9 +725,14 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "parallel sensitivity analysis" do
       sim_fn = fn _i, params -> params.x * :rand.uniform() end
 
-      {:ok, results} = Flow.sensitivity_analysis(
-        sim_fn, %{x: 1}, :x, [1, 5, 10], iterations: 100
-      )
+      {:ok, results} =
+        Flow.sensitivity_analysis(
+          sim_fn,
+          %{x: 1},
+          :x,
+          [1, 5, 10],
+          iterations: 100
+        )
 
       assert length(results) == 3
     end
@@ -729,16 +757,15 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "produces samples" do
       sim_fn = fn i, _params -> i * 2 end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        batch_size: 10,
-        max_iterations: 50
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          batch_size: 10,
+          max_iterations: 50
+        )
 
-      {:ok, consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{producer, max_demand: 20}]
-      )
+      {:ok, consumer} = MCStage.Consumer.start_link(subscribe_to: [{producer, max_demand: 20}])
 
       Process.sleep(500)
       results = MCStage.Consumer.get_results(consumer)
@@ -750,12 +777,13 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "runs complete pipeline" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, result} = MCStage.pipeline(
-        simulation_fn: sim_fn,
-        params: %{},
-        iterations: 100,
-        batch_size: 20
-      )
+      {:ok, result} =
+        MCStage.pipeline(
+          simulation_fn: sim_fn,
+          params: %{},
+          iterations: 100,
+          batch_size: 20
+        )
 
       assert Map.has_key?(result, :statistics)
       assert result.statistics.mean > 0
@@ -775,7 +803,8 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
       assert length(samples) == 100
     end
 
-    @tag :skip  # Stats stream has different return format in production
+    # Stats stream has different return format in production
+    @tag :skip
     test "create_stats_stream provides running stats" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
       stream = Streaming.create_stats_stream(sim_fn, %{}, max_iterations: 50)
@@ -839,9 +868,13 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "mycelial_ensemble_simulate runs distributed simulation" do
       sim_fn = fn _i, _p -> :rand.uniform() * 100 end
 
-      {:ok, result} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{}, nodes: 3, iterations_per_node: 100
-      )
+      {:ok, result} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 3,
+          iterations_per_node: 100
+        )
 
       assert result.total_iterations == 300
       assert length(result.node_results) == 3
@@ -849,20 +882,22 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     test "propagate_simulation_pattern stores pattern" do
-      pattern_id = "test_pattern_#{:rand.uniform(10000)}"
+      pattern_id = "test_pattern_#{:rand.uniform(10_000)}"
 
-      {:ok, id} = MycelialIntegration.propagate_simulation_pattern(
-        pattern_id,
-        %{domain: "test", params: %{x: 1}},
-        %{accuracy: 0.95}
-      )
+      {:ok, id} =
+        MycelialIntegration.propagate_simulation_pattern(
+          pattern_id,
+          %{domain: "test", params: %{x: 1}},
+          %{accuracy: 0.95}
+        )
 
       assert id == pattern_id
     end
 
     test "harvest_patterns retrieves patterns" do
       # First propagate a pattern
-      pattern_id = "harvest_test_#{:rand.uniform(10000)}"
+      pattern_id = "harvest_test_#{:rand.uniform(10_000)}"
+
       MycelialIntegration.propagate_simulation_pattern(
         pattern_id,
         %{domain: "test_domain"},
@@ -892,18 +927,20 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
       end
 
       fitness_fn = fn _params, result ->
-        -abs(result.statistics.mean - 50)  # Maximize closeness to 50
+        # Maximize closeness to 50
+        -abs(result.statistics.mean - 50)
       end
 
-      {:ok, result} = MendelIntegration.evolve_simulation_params(
-        %{target: 20},
-        fitness_fn,
-        generations: 3,
-        population_size: 5,
-        simulation_fn: sim_fn,
-        mc_iterations: 50,
-        param_bounds: %{target: {0, 100}}
-      )
+      {:ok, result} =
+        MendelIntegration.evolve_simulation_params(
+          %{target: 20},
+          fitness_fn,
+          generations: 3,
+          population_size: 5,
+          simulation_fn: sim_fn,
+          mc_iterations: 50,
+          param_bounds: %{target: {0, 100}}
+        )
 
       assert Map.has_key?(result, :best_params)
       assert Map.has_key?(result, :best_fitness)
@@ -915,25 +952,27 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
         MonteCarlo.sample(:normal, mean: params.x, std: 10)
       end
 
-      {:ok, result} = MendelIntegration.optimize_for_metric(
-        %{x: 10},
-        :maximize_mean,
-        sim_fn,
-        generations: 2,
-        population_size: 5,
-        mc_iterations: 30,
-        param_bounds: %{x: {0, 100}}
-      )
+      {:ok, result} =
+        MendelIntegration.optimize_for_metric(
+          %{x: 10},
+          :maximize_mean,
+          sim_fn,
+          generations: 2,
+          population_size: 5,
+          mc_iterations: 30,
+          param_bounds: %{x: {0, 100}}
+        )
 
       assert result.best_fitness > 0
     end
 
     test "returns error without simulation_fn" do
-      assert {:error, :simulation_fn_required} = MendelIntegration.evolve_simulation_params(
-        %{x: 1},
-        fn _, _ -> 0 end,
-        []
-      )
+      assert {:error, :simulation_fn_required} =
+               MendelIntegration.evolve_simulation_params(
+                 %{x: 1},
+                 fn _, _ -> 0 end,
+                 []
+               )
     end
   end
 
@@ -945,13 +984,14 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "society_simulate runs voting simulation" do
       sim_fn = fn _i, _p -> :rand.uniform() * 100 end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "test-society",
-        voting: :democratic,
-        agents: 3,
-        iterations: 100
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "test-society",
+          voting: :democratic,
+          agents: 3,
+          iterations: 100
+        )
 
       assert result.decision in [:approve, :reject, :no_consensus]
       assert result.confidence >= 0 and result.confidence <= 1
@@ -960,16 +1000,18 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     test "weighted voting works" do
-      sim_fn = fn _i, _p -> 150 end  # High return
+      # High return
+      sim_fn = fn _i, _p -> 150 end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "test-society",
-        voting: :weighted,
-        decision_threshold: 100,
-        agents: 3,
-        iterations: 50
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "test-society",
+          voting: :weighted,
+          decision_threshold: 100,
+          agents: 3,
+          iterations: 50
+        )
 
       assert result.decision in [:approve, :reject, :no_consensus]
     end
@@ -1016,7 +1058,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
 
   describe "property-based comprehensive tests" do
     property "statistics invariants hold" do
-      check all samples <- list_of(float(min: -1000, max: 1000), min_length: 2, max_length: 100) do
+      check all(samples <- list_of(float(min: -1000, max: 1000), min_length: 2, max_length: 100)) do
         stats = MonteCarlo.compute_statistics(samples)
 
         # Mean is average
@@ -1036,7 +1078,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "simulation produces correct iteration count" do
-      check all iterations <- integer(10..500) do
+      check all(iterations <- integer(10..500)) do
         sim_fn = fn _i, _p -> :rand.uniform() end
         {:ok, result} = MonteCarlo.simulate(sim_fn, %{}, iterations: iterations)
         assert result.iterations == iterations
@@ -1044,7 +1086,7 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "seed produces reproducible results" do
-      check all seed <- positive_integer() do
+      check all(seed <- positive_integer()) do
         sim_fn = fn _i, _p -> :rand.uniform() end
         {:ok, r1} = MonteCarlo.simulate(sim_fn, %{}, iterations: 20, seed: seed)
         {:ok, r2} = MonteCarlo.simulate(sim_fn, %{}, iterations: 20, seed: seed)
@@ -1053,8 +1095,10 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     end
 
     property "histogram counts sum to approximately sample count" do
-      check all samples <- list_of(float(min: 1, max: 99), min_length: 10, max_length: 200),
-                bins <- integer(2..20) do
+      check all(
+              samples <- list_of(float(min: 1, max: 99), min_length: 10, max_length: 200),
+              bins <- integer(2..20)
+            ) do
         hist = MonteCarlo.histogram(samples, bins)
         total = Enum.sum(Enum.map(hist, & &1.count))
         # Allow for some edge cases where samples might fall outside bin boundaries
@@ -1107,11 +1151,12 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
       end
 
       # 2. Run simulation
-      {:ok, result} = MonteCarlo.simulate(
-        risk_sim,
-        %{vol: 0.2, exposure: 1_000_000, credit: 500_000},
-        iterations: 5000
-      )
+      {:ok, result} =
+        MonteCarlo.simulate(
+          risk_sim,
+          %{vol: 0.2, exposure: 1_000_000, credit: 500_000},
+          iterations: 5000
+        )
 
       # 3. Analyze results
       assert result.statistics.mean > 0
@@ -1128,9 +1173,13 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 100, std: 15) end
 
       # Run distributed simulation
-      {:ok, ensemble} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{}, nodes: 3, iterations_per_node: 500
-      )
+      {:ok, ensemble} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 3,
+          iterations_per_node: 500
+        )
 
       # Verify aggregation
       assert ensemble.total_iterations == 1500
@@ -1146,11 +1195,12 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
     test "portfolio scenario factory" do
       scenario = portfolio_scenario(:moderate)
 
-      {:ok, result} = MonteCarlo.simulate(
-        scenario.sim_fn,
-        scenario.params,
-        scenario.opts
-      )
+      {:ok, result} =
+        MonteCarlo.simulate(
+          scenario.sim_fn,
+          scenario.params,
+          scenario.opts
+        )
 
       assert result.statistics.mean > scenario.expected_min
       assert result.statistics.mean < scenario.expected_max

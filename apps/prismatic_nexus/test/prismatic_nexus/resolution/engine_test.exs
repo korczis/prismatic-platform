@@ -20,11 +20,12 @@ defmodule PrismaticNexus.Resolution.EngineTest do
     category = Keyword.get(opts, :category, :czech)
     adapter = Keyword.get(opts, :adapter, "czech_ares")
 
-    evidence = Evidence.new(
-      source_adapter: adapter,
-      source_category: category,
-      confidence: Keyword.get(opts, :confidence, 0.95)
-    )
+    evidence =
+      Evidence.new(
+        source_adapter: adapter,
+        source_category: category,
+        confidence: Keyword.get(opts, :confidence, 0.95)
+      )
 
     {:ok, entity} = Canonical.new(type, name, identifiers, evidence: [evidence])
     entity
@@ -67,8 +68,12 @@ defmodule PrismaticNexus.Resolution.EngineTest do
       {:ok, result_v1} = Engine.resolve(entity_v1)
 
       # Resolve a second entity with the same ICO from different source
-      entity_v2 = create_entity("Navigara AI s.r.o.", %{ico: "21893641"},
-        adapter: "czech_justice", category: :czech, confidence: 0.90)
+      entity_v2 =
+        create_entity("Navigara AI s.r.o.", %{ico: "21893641"},
+          adapter: "czech_justice",
+          category: :czech,
+          confidence: 0.90
+        )
 
       {:ok, result_v2} = Engine.resolve(entity_v2)
 
@@ -101,8 +106,8 @@ defmodule PrismaticNexus.Resolution.EngineTest do
 
   describe "resolve/1 - different entity types" do
     test "resolves domain entities" do
-      entity = create_entity("example.com", %{domain: "example.com"},
-        type: :domain, category: :global, adapter: "shodan")
+      entity =
+        create_entity("example.com", %{domain: "example.com"}, type: :domain, category: :global, adapter: "shodan")
 
       assert {:ok, result} = Engine.resolve(entity)
       assert result.action == :created
@@ -110,8 +115,7 @@ defmodule PrismaticNexus.Resolution.EngineTest do
     end
 
     test "resolves person entities" do
-      entity = create_entity("Jan Novak", %{name: "Jan Novak", country: "CZ"},
-        type: :person, category: :czech)
+      entity = create_entity("Jan Novak", %{name: "Jan Novak", country: "CZ"}, type: :person, category: :czech)
 
       assert {:ok, result} = Engine.resolve(entity)
       assert result.action == :created
@@ -119,8 +123,12 @@ defmodule PrismaticNexus.Resolution.EngineTest do
     end
 
     test "resolves email entities" do
-      entity = create_entity("info@example.com", %{email: "info@example.com"},
-        type: :email, category: :global, adapter: "hunter")
+      entity =
+        create_entity("info@example.com", %{email: "info@example.com"},
+          type: :email,
+          category: :global,
+          adapter: "hunter"
+        )
 
       assert {:ok, result} = Engine.resolve(entity)
       assert result.action == :created

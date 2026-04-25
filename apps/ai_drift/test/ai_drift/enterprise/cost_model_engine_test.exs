@@ -1,8 +1,8 @@
 defmodule AiDrift.Enterprise.CostModelEngineTest do
   use ExUnit.Case, async: true
 
-  alias AiDrift.Enterprise.CostModelEngine
   alias AiDrift.Enterprise.{CostModel, RegulatoryConstraints}
+  alias AiDrift.Enterprise.CostModelEngine
 
   describe "create/1" do
     test "creates SOX compliance engine with valid configuration" do
@@ -141,7 +141,8 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
         framework: :sox,
         business_impact: valid_business_impact(),
         confidence_requirements: %{
-          minimum_threshold: 0.90,  # Below SOX minimum of 0.95
+          # Below SOX minimum of 0.95
+          minimum_threshold: 0.90,
           uncertainty_tolerance: 0.02,
           confidence_level: 0.99
         }
@@ -156,7 +157,8 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
         framework: :gdpr,
         business_impact: valid_business_impact(),
         confidence_requirements: %{
-          minimum_threshold: 0.95,  # Below GDPR minimum of 0.99
+          # Below GDPR minimum of 0.99
+          minimum_threshold: 0.95,
           uncertainty_tolerance: 0.01,
           confidence_level: 0.999
         }
@@ -169,26 +171,27 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
   describe "derive_threshold/2" do
     setup do
-      {:ok, engine} = CostModelEngine.create(%{
-        framework: :sox,
-        business_impact: %{
-          false_negative: %{
-            financial_loss: 100_000,
-            regulatory_fine: 200_000,
-            reputation_damage: 50_000
+      {:ok, engine} =
+        CostModelEngine.create(%{
+          framework: :sox,
+          business_impact: %{
+            false_negative: %{
+              financial_loss: 100_000,
+              regulatory_fine: 200_000,
+              reputation_damage: 50_000
+            },
+            false_positive: %{
+              operational_cost: 10_000,
+              investigation_cost: 5_000,
+              resource_allocation: 2_000
+            }
           },
-          false_positive: %{
-            operational_cost: 10_000,
-            investigation_cost: 5_000,
-            resource_allocation: 2_000
+          confidence_requirements: %{
+            minimum_threshold: 0.95,
+            uncertainty_tolerance: 0.02,
+            confidence_level: 0.99
           }
-        },
-        confidence_requirements: %{
-          minimum_threshold: 0.95,
-          uncertainty_tolerance: 0.02,
-          confidence_level: 0.99
-        }
-      })
+        })
 
       calibration_data = %{
         calibration_data: %{method: :platt, params: %{a: 1.0, b: 0.0}},
@@ -243,14 +246,15 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
     test "handles high false positive costs", %{calibration_data: calibration_data} do
       # Create engine where false positives are very expensive
-      {:ok, engine} = CostModelEngine.create(%{
-        framework: :custom,
-        business_impact: %{
-          false_negative: %{financial_loss: 10_000, regulatory_fine: 0, reputation_damage: 0},
-          false_positive: %{operational_cost: 100_000, investigation_cost: 50_000, resource_allocation: 0}
-        },
-        confidence_requirements: %{minimum_threshold: 0.5, uncertainty_tolerance: 0.05, confidence_level: 0.95}
-      })
+      {:ok, engine} =
+        CostModelEngine.create(%{
+          framework: :custom,
+          business_impact: %{
+            false_negative: %{financial_loss: 10_000, regulatory_fine: 0, reputation_damage: 0},
+            false_positive: %{operational_cost: 100_000, investigation_cost: 50_000, resource_allocation: 0}
+          },
+          confidence_requirements: %{minimum_threshold: 0.5, uncertainty_tolerance: 0.05, confidence_level: 0.95}
+        })
 
       assert {:ok, result} = CostModelEngine.derive_threshold(engine, calibration_data)
 
@@ -262,14 +266,15 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
   describe "evaluate_decision/2" do
     setup do
-      {:ok, engine} = CostModelEngine.create(%{
-        framework: :sox,
-        business_impact: %{
-          false_negative: %{financial_loss: 100_000, regulatory_fine: 50_000, reputation_damage: 25_000},
-          false_positive: %{operational_cost: 5_000, investigation_cost: 2_000, resource_allocation: 1_000}
-        },
-        confidence_requirements: %{minimum_threshold: 0.95, uncertainty_tolerance: 0.02, confidence_level: 0.99}
-      })
+      {:ok, engine} =
+        CostModelEngine.create(%{
+          framework: :sox,
+          business_impact: %{
+            false_negative: %{financial_loss: 100_000, regulatory_fine: 50_000, reputation_damage: 25_000},
+            false_positive: %{operational_cost: 5_000, investigation_cost: 2_000, resource_allocation: 1_000}
+          },
+          confidence_requirements: %{minimum_threshold: 0.95, uncertainty_tolerance: 0.02, confidence_level: 0.99}
+        })
 
       %{engine: engine}
     end
@@ -283,13 +288,16 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
       assert {:ok, result} = CostModelEngine.evaluate_decision(engine, decision_input)
 
-      assert result.decision == true  # Above threshold
+      # Above threshold
+      assert result.decision == true
       assert result.probability == 0.98
       assert result.threshold == 0.95
       assert result.cost_assessment.risk_type == :false_positive_risk
-      assert result.cost_assessment.expected_cost < 1000  # Low FP risk
+      # Low FP risk
+      assert result.cost_assessment.expected_cost < 1000
       assert result.confidence_assessment.meets_minimum == true
-      assert result.regulatory_notes == []  # No violations
+      # No violations
+      assert result.regulatory_notes == []
     end
 
     test "evaluates low-confidence negative decision", %{engine: engine} do
@@ -301,25 +309,31 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
       assert {:ok, result} = CostModelEngine.evaluate_decision(engine, decision_input)
 
-      assert result.decision == false  # Below threshold
+      # Below threshold
+      assert result.decision == false
       assert result.cost_assessment.risk_type == :false_negative_risk
-      assert result.cost_assessment.expected_cost > 50_000  # High FN risk (0.6 * 175000)
+      # High FN risk (0.6 * 175000)
+      assert result.cost_assessment.expected_cost > 50_000
       assert result.confidence_assessment.meets_minimum == false
-      assert result.regulatory_notes != []  # Has violations
+      # Has violations
+      assert result.regulatory_notes != []
     end
 
     test "evaluates borderline decision at threshold", %{engine: engine} do
       decision_input = %{
-        probability: 0.95,  # Exactly at threshold
+        # Exactly at threshold
+        probability: 0.95,
         threshold: 0.95,
         case_metadata: %{case_id: "TEST_003", timestamp: DateTime.utc_now()}
       }
 
       assert {:ok, result} = CostModelEngine.evaluate_decision(engine, decision_input)
 
-      assert result.decision == true  # At threshold counts as positive
+      # At threshold counts as positive
+      assert result.decision == true
       assert result.confidence_assessment.meets_minimum == true
-      assert result.cost_assessment.expected_cost < 1000  # Minimal FP risk
+      # Minimal FP risk
+      assert result.cost_assessment.expected_cost < 1000
     end
 
     test "includes comprehensive cost assessment", %{engine: engine} do
@@ -375,11 +389,12 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
   describe "update_business_impact/2" do
     setup do
-      {:ok, engine} = CostModelEngine.create(%{
-        framework: :sox,
-        business_impact: valid_business_impact(),
-        confidence_requirements: valid_confidence_requirements()
-      })
+      {:ok, engine} =
+        CostModelEngine.create(%{
+          framework: :sox,
+          business_impact: valid_business_impact(),
+          confidence_requirements: valid_confidence_requirements()
+        })
 
       %{engine: engine}
     end
@@ -387,25 +402,35 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
     test "updates business impact successfully", %{engine: engine} do
       new_impact = %{
         false_negative: %{
-          financial_loss: 200_000,  # Increased
-          regulatory_fine: 150_000,  # Increased
-          reputation_damage: 75_000   # Increased
+          # Increased
+          financial_loss: 200_000,
+          # Increased
+          regulatory_fine: 150_000,
+          # Increased
+          reputation_damage: 75_000
         },
         false_positive: %{
-          operational_cost: 7_500,    # Increased
-          investigation_cost: 3_000,   # Increased
-          resource_allocation: 1_500   # Increased
+          # Increased
+          operational_cost: 7_500,
+          # Increased
+          investigation_cost: 3_000,
+          # Increased
+          resource_allocation: 1_500
         }
       }
 
       assert {:ok, updated_engine} = CostModelEngine.update_business_impact(engine, new_impact)
 
       assert updated_engine.business_impact == new_impact
-      assert updated_engine.cost_model.cost_fn == 425_000  # Sum of FN costs
-      assert updated_engine.cost_model.cost_fp == 12_000   # Sum of FP costs
+      # Sum of FN costs
+      assert updated_engine.cost_model.cost_fn == 425_000
+      # Sum of FP costs
+      assert updated_engine.cost_model.cost_fp == 12_000
       assert updated_engine.updated_at != engine.updated_at
-      assert updated_engine.id == engine.id  # Same engine ID
-      assert updated_engine.framework == engine.framework  # Same framework
+      # Same engine ID
+      assert updated_engine.id == engine.id
+      # Same framework
+      assert updated_engine.framework == engine.framework
     end
 
     test "validates framework compatibility with new costs", %{engine: engine} do
@@ -430,7 +455,8 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
       # Regulatory constraints should remain the same
       assert updated_engine.regulatory_constraints.minimum_threshold ==
-             engine.regulatory_constraints.minimum_threshold
+               engine.regulatory_constraints.minimum_threshold
+
       assert updated_engine.confidence_requirements == engine.confidence_requirements
     end
   end
@@ -466,8 +492,14 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
     test "Bayes threshold is always between 0 and 1" do
       # Test with various cost combinations
       cost_combinations = [
-        {1, 1}, {1, 10}, {10, 1}, {100, 1}, {1, 100},
-        {1000, 1}, {1, 1000}, {50_000, 10_000}
+        {1, 1},
+        {1, 10},
+        {10, 1},
+        {100, 1},
+        {1, 100},
+        {1000, 1},
+        {1, 1000},
+        {50_000, 10_000}
       ]
 
       for {cost_fn, cost_fp} <- cost_combinations do
@@ -476,11 +508,12 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
           false_positive: %{operational_cost: cost_fp, investigation_cost: 0, resource_allocation: 0}
         }
 
-        {:ok, engine} = CostModelEngine.create(%{
-          framework: :custom,
-          business_impact: business_impact,
-          confidence_requirements: %{minimum_threshold: 0.5, uncertainty_tolerance: 0.1, confidence_level: 0.9}
-        })
+        {:ok, engine} =
+          CostModelEngine.create(%{
+            framework: :custom,
+            business_impact: business_impact,
+            confidence_requirements: %{minimum_threshold: 0.5, uncertainty_tolerance: 0.1, confidence_level: 0.9}
+          })
 
         {:ok, result} = CostModelEngine.derive_threshold(engine, %{})
 
@@ -503,20 +536,22 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
           false_positive: %{operational_cost: 1000, investigation_cost: 0, resource_allocation: 0}
         }
 
-        confidence_reqs = case framework do
-          :sox -> %{minimum_threshold: 0.95, uncertainty_tolerance: 0.02, confidence_level: 0.99}
-          :gdpr -> %{minimum_threshold: 0.99, uncertainty_tolerance: 0.01, confidence_level: 0.999}
-          :basel_iii -> %{minimum_threshold: 0.975, uncertainty_tolerance: 0.015, confidence_level: 0.995}
-          :iso_27001 -> %{minimum_threshold: 0.95, uncertainty_tolerance: 0.02, confidence_level: 0.99}
-          :pci_dss -> %{minimum_threshold: 0.98, uncertainty_tolerance: 0.015, confidence_level: 0.99}
-          :hipaa -> %{minimum_threshold: 0.99, uncertainty_tolerance: 0.01, confidence_level: 0.999}
-        end
+        confidence_reqs =
+          case framework do
+            :sox -> %{minimum_threshold: 0.95, uncertainty_tolerance: 0.02, confidence_level: 0.99}
+            :gdpr -> %{minimum_threshold: 0.99, uncertainty_tolerance: 0.01, confidence_level: 0.999}
+            :basel_iii -> %{minimum_threshold: 0.975, uncertainty_tolerance: 0.015, confidence_level: 0.995}
+            :iso_27001 -> %{minimum_threshold: 0.95, uncertainty_tolerance: 0.02, confidence_level: 0.99}
+            :pci_dss -> %{minimum_threshold: 0.98, uncertainty_tolerance: 0.015, confidence_level: 0.99}
+            :hipaa -> %{minimum_threshold: 0.99, uncertainty_tolerance: 0.01, confidence_level: 0.999}
+          end
 
-        {:ok, engine} = CostModelEngine.create(%{
-          framework: framework,
-          business_impact: business_impact,
-          confidence_requirements: confidence_reqs
-        })
+        {:ok, engine} =
+          CostModelEngine.create(%{
+            framework: framework,
+            business_impact: business_impact,
+            confidence_requirements: confidence_reqs
+          })
 
         {:ok, result} = CostModelEngine.derive_threshold(engine, %{})
 
@@ -531,21 +566,24 @@ defmodule AiDrift.Enterprise.CostModelEngineTest do
 
       fn_costs = [1_000, 5_000, 10_000, 50_000]
 
-      thresholds = for fn_cost <- fn_costs do
-        business_impact = %{
-          false_negative: %{financial_loss: fn_cost, regulatory_fine: 0, reputation_damage: 0},
-          false_positive: %{operational_cost: base_fp_cost, investigation_cost: 0, resource_allocation: 0}
-        }
+      thresholds =
+        for fn_cost <- fn_costs do
+          business_impact = %{
+            false_negative: %{financial_loss: fn_cost, regulatory_fine: 0, reputation_damage: 0},
+            false_positive: %{operational_cost: base_fp_cost, investigation_cost: 0, resource_allocation: 0}
+          }
 
-        {:ok, engine} = CostModelEngine.create(%{
-          framework: :custom,  # No regulatory floor
-          business_impact: business_impact,
-          confidence_requirements: %{minimum_threshold: 0.1, uncertainty_tolerance: 0.1, confidence_level: 0.9}
-        })
+          {:ok, engine} =
+            CostModelEngine.create(%{
+              # No regulatory floor
+              framework: :custom,
+              business_impact: business_impact,
+              confidence_requirements: %{minimum_threshold: 0.1, uncertainty_tolerance: 0.1, confidence_level: 0.9}
+            })
 
-        {:ok, result} = CostModelEngine.derive_threshold(engine, %{})
-        result.optimal_threshold
-      end
+          {:ok, result} = CostModelEngine.derive_threshold(engine, %{})
+          result.optimal_threshold
+        end
 
       # As FN costs increase, optimal threshold should decrease (more sensitive to catch positives)
       assert thresholds == Enum.sort(thresholds, :desc)

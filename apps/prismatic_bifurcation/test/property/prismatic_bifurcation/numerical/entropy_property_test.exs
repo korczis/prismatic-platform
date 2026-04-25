@@ -43,7 +43,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   end
 
   defp generate_periodic_signal(n, period) do
-    for i <- 1..n, do: :math.sin(2 * :math.pi * i / period)
+    for i <- 1..n, do: :math.sin(2 * :math.pi() * i / period)
   end
 
   defp white_noise(n) do
@@ -72,6 +72,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   defp generate_logistic_map(n, r) do
     :rand.seed(:exsss, {:erlang.unique_integer([:positive]), 44, 125})
     x0 = :rand.uniform()
+
     Enum.scan(1..(n - 1), x0, fn _, x -> r * x * (1 - x) end)
     |> then(&[x0 | &1])
   end
@@ -83,7 +84,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "sample entropy properties" do
     @tag :property
     property "sample entropy is non-negative" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         data = generate_white_noise(n)
 
         case Entropy.sample_entropy(data, 2, 0.2) do
@@ -102,8 +103,10 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "constant signal has near-zero sample entropy" do
-      check all n <- StreamData.integer(30..100),
-                value <- StreamData.float(min: 0.1, max: 10.0) do
+      check all(
+              n <- StreamData.integer(30..100),
+              value <- StreamData.float(min: 0.1, max: 10.0)
+            ) do
         data = List.duplicate(value, n)
         # For constant data with r > 0, all templates match
         # Result depends on implementation specifics
@@ -112,7 +115,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
           {:ok, se} when is_float(se) ->
             # Should be low for constant data
             assert se < 2.0,
-              "Constant signal should have low sample entropy"
+                   "Constant signal should have low sample entropy"
 
           _ ->
             :ok
@@ -122,8 +125,10 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "periodic signal has lower entropy than random" do
-      check all n <- StreamData.integer(100..200),
-                period <- StreamData.integer(10..20) do
+      check all(
+              n <- StreamData.integer(100..200),
+              period <- StreamData.integer(10..20)
+            ) do
         periodic = generate_periodic_signal(n, period)
         random = generate_white_noise(n)
 
@@ -133,13 +138,12 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
         r_periodic = 0.2 * std_periodic
         r_random = 0.2 * std_random
 
-        case {Entropy.sample_entropy(periodic, 2, r_periodic),
-              Entropy.sample_entropy(random, 2, r_random)} do
+        case {Entropy.sample_entropy(periodic, 2, r_periodic), Entropy.sample_entropy(random, 2, r_random)} do
           {{:ok, se_periodic}, {:ok, se_random}} when is_float(se_periodic) and is_float(se_random) ->
             # Periodic should generally have lower entropy
             # Note: not strict due to parameter sensitivity
             assert se_periodic < se_random + 1.0,
-              "Periodic signal should have lower/equal entropy than random"
+                   "Periodic signal should have lower/equal entropy than random"
 
           _ ->
             :ok
@@ -149,7 +153,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "sample entropy requires sufficient data" do
-      check all n <- StreamData.integer(1..5) do
+      check all(n <- StreamData.integer(1..5)) do
         data = generate_white_noise(n)
         result = Entropy.sample_entropy(data, 2, 0.2)
         assert match?({:error, _}, result)
@@ -164,13 +168,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "permutation entropy properties" do
     @tag :property
     property "normalized permutation entropy is in [0, 1]" do
-      check all n <- StreamData.integer(20..100) do
+      check all(n <- StreamData.integer(20..100)) do
         data = generate_white_noise(n)
 
         case Entropy.permutation_entropy(data, 3, normalize: true) do
           {:ok, pe} ->
             assert pe >= 0.0 - @epsilon and pe <= 1.0 + @epsilon,
-              "Normalized PE should be in [0, 1], got #{pe}"
+                   "Normalized PE should be in [0, 1], got #{pe}"
 
           {:error, _} ->
             :ok
@@ -180,14 +184,14 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "monotonic signal has zero permutation entropy" do
-      check all n <- StreamData.integer(20..100) do
+      check all(n <- StreamData.integer(20..100)) do
         # Strictly monotonic: only one permutation pattern
         data = for i <- 1..n, do: i * 1.0
 
         case Entropy.permutation_entropy(data, 3, normalize: true) do
           {:ok, pe} ->
             assert pe < 0.1,
-              "Monotonic signal should have near-zero PE, got #{pe}"
+                   "Monotonic signal should have near-zero PE, got #{pe}"
 
           {:error, _} ->
             :ok
@@ -197,13 +201,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "random signal has high permutation entropy" do
-      check all n <- StreamData.integer(100..200) do
+      check all(n <- StreamData.integer(100..200)) do
         data = generate_white_noise(n)
 
         case Entropy.permutation_entropy(data, 3, normalize: true) do
           {:ok, pe} ->
             assert pe > 0.8,
-              "Random signal should have high PE (> 0.8), got #{pe}"
+                   "Random signal should have high PE (> 0.8), got #{pe}"
 
           {:error, _} ->
             :ok
@@ -213,8 +217,10 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "PE increases with embedding dimension for structured signals" do
-      check all n <- StreamData.integer(50..100),
-                period <- StreamData.integer(8..15) do
+      check all(
+              n <- StreamData.integer(50..100),
+              period <- StreamData.integer(8..15)
+            ) do
         data = generate_periodic_signal(n, period)
 
         # Compare PE at different dimensions
@@ -232,7 +238,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "PE requires m >= 2" do
-      check all n <- StreamData.integer(10..50) do
+      check all(n <- StreamData.integer(10..50)) do
         data = generate_white_noise(n)
         result = Entropy.permutation_entropy(data, 1)
         assert match?({:error, :invalid_dimension}, result)
@@ -247,13 +253,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "spectral entropy properties" do
     @tag :property
     property "normalized spectral entropy is in [0, 1]" do
-      check all n <- StreamData.integer(32..128) do
+      check all(n <- StreamData.integer(32..128)) do
         data = generate_white_noise(n)
 
         case Entropy.spectral_entropy(data, normalize: true) do
           {:ok, se} ->
             assert se >= 0.0 - @epsilon and se <= 1.0 + @epsilon,
-              "Normalized spectral entropy should be in [0, 1], got #{se}"
+                   "Normalized spectral entropy should be in [0, 1], got #{se}"
 
           {:error, _} ->
             :ok
@@ -263,15 +269,17 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "pure sinusoid has low spectral entropy" do
-      check all n <- StreamData.integer(64..128),
-                period <- StreamData.integer(4..16) do
+      check all(
+              n <- StreamData.integer(64..128),
+              period <- StreamData.integer(4..16)
+            ) do
         # Pure sine wave - single dominant frequency
         data = generate_periodic_signal(n, period)
 
         case Entropy.spectral_entropy(data, normalize: true) do
           {:ok, se} ->
             assert se < 0.6,
-              "Pure sinusoid should have low spectral entropy, got #{se}"
+                   "Pure sinusoid should have low spectral entropy, got #{se}"
 
           {:error, _} ->
             :ok
@@ -281,13 +289,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "white noise has high spectral entropy" do
-      check all n <- StreamData.integer(64..256) do
+      check all(n <- StreamData.integer(64..256)) do
         data = generate_white_noise(n)
 
         case Entropy.spectral_entropy(data, normalize: true) do
           {:ok, se} ->
             assert se > 0.6,
-              "White noise should have high spectral entropy, got #{se}"
+                   "White noise should have high spectral entropy, got #{se}"
 
           {:error, _} ->
             :ok
@@ -297,7 +305,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "spectral entropy requires sufficient data" do
-      check all n <- StreamData.integer(1..3) do
+      check all(n <- StreamData.integer(1..3)) do
         data = generate_white_noise(n)
         result = Entropy.spectral_entropy(data)
         assert match?({:error, _}, result)
@@ -312,14 +320,14 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "mutual information properties" do
     @tag :property
     property "mutual information is non-negative" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n)
 
         case Entropy.mutual_information(x, y) do
           {:ok, mi} ->
             assert mi >= -@epsilon,
-              "Mutual information must be non-negative, got #{mi}"
+                   "Mutual information must be non-negative, got #{mi}"
 
           {:error, _} ->
             :ok
@@ -329,15 +337,14 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "mutual information is symmetric: I(X;Y) = I(Y;X)" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n)
 
-        case {Entropy.mutual_information(x, y),
-              Entropy.mutual_information(y, x)} do
+        case {Entropy.mutual_information(x, y), Entropy.mutual_information(y, x)} do
           {{:ok, mi_xy}, {:ok, mi_yx}} ->
             assert abs(mi_xy - mi_yx) < @tolerance,
-              "MI should be symmetric: I(X;Y)=#{mi_xy}, I(Y;X)=#{mi_yx}"
+                   "MI should be symmetric: I(X;Y)=#{mi_xy}, I(Y;X)=#{mi_yx}"
 
           _ ->
             :ok
@@ -347,14 +354,14 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "identical signals have maximum mutual information" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         data = generate_white_noise(n)
 
         case Entropy.mutual_information(data, data) do
           {:ok, mi} ->
             # MI(X;X) = H(X) which is maximum
             assert mi > 0,
-              "Identical signals should have positive MI"
+                   "Identical signals should have positive MI"
 
           {:error, _} ->
             :ok
@@ -364,13 +371,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "normalized MI of identical signals is 1" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         data = generate_white_noise(n)
 
         case Entropy.mutual_information(data, data, normalize: true) do
           {:ok, nmi} ->
             assert abs(nmi - 1.0) < @tolerance,
-              "Normalized MI of identical signals should be 1, got #{nmi}"
+                   "Normalized MI of identical signals should be 1, got #{nmi}"
 
           {:error, _} ->
             :ok
@@ -380,7 +387,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "mutual information requires same length signals" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n + 5)
         result = Entropy.mutual_information(x, y)
@@ -396,14 +403,14 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "conditional entropy properties" do
     @tag :property
     property "conditional entropy is non-negative" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n)
 
         case Entropy.conditional_entropy(x, y) do
           {:ok, ce} ->
             assert ce >= -@epsilon,
-              "Conditional entropy must be non-negative, got #{ce}"
+                   "Conditional entropy must be non-negative, got #{ce}"
 
           {:error, _} ->
             :ok
@@ -413,13 +420,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "H(X|X) = 0 for identical signals" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         data = generate_white_noise(n)
 
         case Entropy.conditional_entropy(data, data) do
           {:ok, ce} ->
             assert ce < @tolerance,
-              "H(X|X) should be 0, got #{ce}"
+                   "H(X|X) should be 0, got #{ce}"
 
           {:error, _} ->
             :ok
@@ -429,7 +436,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "conditional entropy chain rule: H(X|Y) <= H(X)" do
-      check all n <- StreamData.integer(50..100) do
+      check all(n <- StreamData.integer(50..100)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n)
 
@@ -441,7 +448,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
           {:ok, h_x_given_y} ->
             # Allow some tolerance due to estimation
             assert h_x_given_y <= h_x + @tolerance,
-              "H(X|Y) should be <= H(X): #{h_x_given_y} <= #{h_x}"
+                   "H(X|Y) should be <= H(X): #{h_x_given_y} <= #{h_x}"
 
           {:error, _} ->
             :ok
@@ -451,7 +458,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "conditional entropy requires same length" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n + 3)
         result = Entropy.conditional_entropy(x, y)
@@ -467,14 +474,14 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "transfer entropy properties" do
     @tag :property
     property "transfer entropy is non-negative" do
-      check all n <- StreamData.integer(50..100) do
+      check all(n <- StreamData.integer(50..100)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n)
 
         case Entropy.transfer_entropy(x, y) do
           {:ok, te} ->
             assert te >= -@epsilon,
-              "Transfer entropy must be non-negative, got #{te}"
+                   "Transfer entropy must be non-negative, got #{te}"
 
           {:error, _} ->
             :ok
@@ -484,7 +491,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "transfer entropy requires sufficient data" do
-      check all n <- StreamData.integer(1..5) do
+      check all(n <- StreamData.integer(1..5)) do
         x = generate_white_noise(n)
         y = generate_white_noise(n)
         result = Entropy.transfer_entropy(x, y)
@@ -500,7 +507,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "multiscale entropy properties" do
     @tag :property
     property "MSE returns entropy values for all requested scales" do
-      check all n <- StreamData.integer(200..400) do
+      check all(n <- StreamData.integer(200..400)) do
         data = generate_white_noise(n)
         scales = 1..5
 
@@ -517,14 +524,15 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "MSE entropies are non-negative (for valid results)" do
-      check all n <- StreamData.integer(200..400) do
+      check all(n <- StreamData.integer(200..400)) do
         data = generate_white_noise(n)
 
         case Entropy.multiscale_entropy(data, scales: 1..3) do
           {:ok, %{entropies: entropies}} ->
             valid_entropies = Enum.filter(entropies, &is_float/1)
+
             assert Enum.all?(valid_entropies, fn e -> e >= 0.0 end),
-              "MSE entropies should be non-negative"
+                   "MSE entropies should be non-negative"
 
           {:error, _} ->
             :ok
@@ -540,13 +548,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "Kolmogorov entropy properties" do
     @tag :property
     property "K2 entropy is non-negative" do
-      check all n <- StreamData.integer(100..200) do
+      check all(n <- StreamData.integer(100..200)) do
         data = generate_white_noise(n)
 
         case Entropy.kolmogorov_entropy(data) do
           {:ok, k2} ->
             assert k2 >= -@epsilon,
-              "Kolmogorov entropy must be non-negative, got #{k2}"
+                   "Kolmogorov entropy must be non-negative, got #{k2}"
 
           {:error, _} ->
             :ok
@@ -556,15 +564,17 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "periodic signal has low K2 entropy" do
-      check all n <- StreamData.integer(200..400),
-                period <- StreamData.integer(10..20) do
+      check all(
+              n <- StreamData.integer(200..400),
+              period <- StreamData.integer(10..20)
+            ) do
         data = generate_periodic_signal(n, period)
 
         case Entropy.kolmogorov_entropy(data) do
           {:ok, k2} ->
             # Periodic motion should have K2 close to 0
             assert k2 < 1.0,
-              "Periodic signal should have low K2, got #{k2}"
+                   "Periodic signal should have low K2, got #{k2}"
 
           {:error, _} ->
             :ok
@@ -580,13 +590,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
   describe "approximate entropy properties" do
     @tag :property
     property "approximate entropy is non-negative" do
-      check all n <- StreamData.integer(30..100) do
+      check all(n <- StreamData.integer(30..100)) do
         data = generate_white_noise(n)
 
         case Entropy.approximate_entropy(data, 2, 0.2) do
           {:ok, ae} ->
             assert ae >= -@epsilon,
-              "Approximate entropy must be non-negative, got #{ae}"
+                   "Approximate entropy must be non-negative, got #{ae}"
 
           {:error, _} ->
             :ok
@@ -596,18 +606,17 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
 
     @tag :property
     property "ApEn relates to SampEn for long signals" do
-      check all n <- StreamData.integer(100..200) do
+      check all(n <- StreamData.integer(100..200)) do
         data = generate_white_noise(n)
         std = standard_deviation(data)
         r = 0.2 * std
 
-        case {Entropy.approximate_entropy(data, 2, r),
-              Entropy.sample_entropy(data, 2, r)} do
+        case {Entropy.approximate_entropy(data, 2, r), Entropy.sample_entropy(data, 2, r)} do
           {{:ok, apen}, {:ok, sampen}} when is_float(sampen) ->
             # For long signals, ApEn and SampEn should be similar
             # ApEn tends to be slightly higher due to self-matches
             assert apen >= sampen - @tolerance,
-              "ApEn should be >= SampEn (both measure regularity)"
+                   "ApEn should be >= SampEn (both measure regularity)"
 
           _ ->
             :ok
@@ -634,7 +643,8 @@ defmodule PrismaticBifurcation.Numerical.EntropyPropertyTest do
     step = range / bins
 
     # Bin the data
-    bin_counts = signal
+    bin_counts =
+      signal
       |> Enum.map(fn x -> trunc((x - min_val) / step) end)
       |> Enum.map(fn b -> min(b, bins - 1) end)
       |> Enum.frequencies()

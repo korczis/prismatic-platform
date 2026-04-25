@@ -12,11 +12,11 @@ defmodule PrismaticMycelialNx.Evolution.EvolutionBenchmarkTest do
   use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.Evolution.{
-    Strategy,
-    SafetyGate,
+    Metrics,
     QualityValidator,
     Rollback,
-    Metrics
+    SafetyGate,
+    Strategy
   }
 
   @moduletag :benchmark
@@ -182,14 +182,15 @@ defmodule PrismaticMycelialNx.Evolution.EvolutionBenchmarkTest do
   @tag :benchmark
   test "safety gate benchmark" do
     analysis = %{
-      recommendations: Enum.map(1..100, fn i ->
-        %{
-          type: :code_transformation,
-          priority: Enum.random([:low, :medium, :high, :critical]),
-          estimated_impact: :rand.uniform() * 0.5,
-          description: "Recommendation #{i}"
-        }
-      end),
+      recommendations:
+        Enum.map(1..100, fn i ->
+          %{
+            type: :code_transformation,
+            priority: Enum.random([:low, :medium, :high, :critical]),
+            estimated_impact: :rand.uniform() * 0.5,
+            description: "Recommendation #{i}"
+          }
+        end),
       affected_modules: Enum.map(1..20, fn i -> :"Module#{i}" end)
     }
 
@@ -378,9 +379,10 @@ defmodule PrismaticMycelialNx.Evolution.EvolutionBenchmarkTest do
   @tag :benchmark
   test "safety gate latency percentiles" do
     analysis = %{
-      recommendations: Enum.map(1..10, fn i ->
-        %{type: :code_transformation, priority: :low, description: "Rec #{i}"}
-      end),
+      recommendations:
+        Enum.map(1..10, fn i ->
+          %{type: :code_transformation, priority: :low, description: "Rec #{i}"}
+        end),
       affected_modules: []
     }
 

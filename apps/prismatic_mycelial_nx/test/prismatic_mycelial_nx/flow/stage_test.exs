@@ -5,8 +5,8 @@ defmodule PrismaticMycelialNx.Flow.StageTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMycelialNx.Flow.Stage
   alias PrismaticMycelialNx.Cache.Store
+  alias PrismaticMycelialNx.Flow.Stage
 
   describe "map_with_cache/3" do
     setup do

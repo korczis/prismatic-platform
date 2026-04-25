@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Doctrine.Validate do
+  @shortdoc "Validate universal doctrine compliance (3NL+NMND+NWB+FLLM+M5M+NCLB)"
+
   @moduledoc """
   Universal Doctrine Validation - 3NL+NMND+NWB+FLLM+M5M+NCLB
 
@@ -56,8 +58,6 @@ defmodule Mix.Tasks.Doctrine.Validate do
   """
   use Mix.Task
 
-  @shortdoc "Validate universal doctrine compliance (3NL+NMND+NWB+FLLM+M5M+NCLB)"
-
   @doctrine_pillars [
     {"3NL", "Three-Nested-Loops Architecture"},
     {"NMND", "No Mercy, No Doubts Execution"},
@@ -112,26 +112,24 @@ defmodule Mix.Tasks.Doctrine.Validate do
   # Main validation logic
 
   defp perform_doctrine_validation(opts, _args) do
-    try do
-      print_header("Universal Doctrine Validation", opts)
-      print_doctrine_overview(opts)
+    print_header("Universal Doctrine Validation", opts)
+    print_doctrine_overview(opts)
 
-      validation_scope = determine_validation_scope(opts)
-      validation_config = build_validation_config(opts)
+    validation_scope = determine_validation_scope(opts)
+    validation_config = build_validation_config(opts)
 
-      if opts[:dry_run] do
-        perform_dry_run_validation(validation_scope, opts)
-      else
-        perform_actual_validation(validation_scope, validation_config, opts)
-      end
-    rescue
-      e ->
-        {:error, "Doctrine validation execution failed: #{inspect(e)}"}
+    if opts[:dry_run] do
+      perform_dry_run_validation(validation_scope, opts)
+    else
+      perform_actual_validation(validation_scope, validation_config, opts)
     end
+  rescue
+    e ->
+      {:error, "Doctrine validation execution failed: #{inspect(e)}"}
   end
 
   defp print_doctrine_overview(opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("🏛️  Universal Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB")
       Mix.shell().info("    Authority: ARCHER SUPREME (COSMIC CLEARANCE)")
       Mix.shell().info("    Compliance: ULTRA-MANDATORY")
@@ -143,6 +141,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
   defp determine_validation_scope(opts) do
     if opts[:pillar] do
       pillar_name = String.upcase(opts[:pillar])
+
       if pillar_exists?(pillar_name) do
         {:pillar, pillar_name}
       else
@@ -196,14 +195,19 @@ defmodule Mix.Tasks.Doctrine.Validate do
     case pillar_name do
       "3NL" ->
         analyze_3nl_dry_run(opts)
+
       "NMND" ->
         analyze_nmnd_dry_run(opts)
+
       "NWB" ->
         analyze_nwb_dry_run(opts)
+
       "FLLM" ->
         analyze_fllm_dry_run(opts)
+
       "M5M" ->
         analyze_m5m_dry_run(opts)
+
       "NCLB" ->
         analyze_nclb_dry_run(opts)
     end
@@ -212,6 +216,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
   defp analyze_all_pillars_dry_run(opts) do
     Enum.each(@doctrine_pillars, fn {name, description} ->
       Mix.shell().info("  #{name}: #{description}")
+
       if opts[:verbose] do
         analyze_pillar_dry_run(name, opts)
       end
@@ -269,24 +274,26 @@ defmodule Mix.Tasks.Doctrine.Validate do
     validation_start_time = System.monotonic_time(:millisecond)
 
     # Execute validation based on scope
-    validation_results = case scope do
-      {:pillar, pillar_name} ->
-        validate_single_pillar(pillar_name, config, opts)
+    validation_results =
+      case scope do
+        {:pillar, pillar_name} ->
+          validate_single_pillar(pillar_name, config, opts)
 
-      :all ->
-        validate_all_pillars(config, opts)
-    end
+        :all ->
+          validate_all_pillars(config, opts)
+      end
 
     case validation_results do
       {:ok, results} ->
         validation_end_time = System.monotonic_time(:millisecond)
         duration_ms = validation_end_time - validation_start_time
 
-        final_results = Map.merge(results, %{
-          validation_duration_ms: duration_ms,
-          scope: scope,
-          config: config
-        })
+        final_results =
+          Map.merge(results, %{
+            validation_duration_ms: duration_ms,
+            scope: scope,
+            config: config
+          })
 
         # Apply auto-fixes if requested
         if config.enable_auto_fix do
@@ -313,14 +320,19 @@ defmodule Mix.Tasks.Doctrine.Validate do
     case pillar_name do
       "3NL" ->
         validate_3nl_pillar(config, opts)
+
       "NMND" ->
         validate_nmnd_pillar(config, opts)
+
       "NWB" ->
         validate_nwb_pillar(config, opts)
+
       "FLLM" ->
         validate_fllm_pillar(config, opts)
+
       "M5M" ->
         validate_m5m_pillar(config, opts)
+
       "NCLB" ->
         validate_nclb_pillar(config, opts)
     end
@@ -331,48 +343,55 @@ defmodule Mix.Tasks.Doctrine.Validate do
       Mix.shell().info("🔍 Validating all doctrine pillars...")
     end
 
-    pillar_results = Enum.map(@doctrine_pillars, fn {name, _} ->
-      if opts[:verbose] do
-        Mix.shell().info("  🔍 Validating #{name}...")
-      end
+    pillar_results =
+      Enum.map(@doctrine_pillars, fn {name, _} ->
+        if opts[:verbose] do
+          Mix.shell().info("  🔍 Validating #{name}...")
+        end
 
-      case validate_single_pillar(name, config, opts) do
-        {:ok, result} -> {name, result}
-        {:error, reason} -> {name, %{status: :error, error: reason}}
-      end
-    end)
+        case validate_single_pillar(name, config, opts) do
+          {:ok, result} -> {name, result}
+          {:error, reason} -> {name, %{status: :error, error: reason}}
+        end
+      end)
 
     # Aggregate results
-    all_results = Enum.into(pillar_results, %{})
+    all_results = Map.new(pillar_results)
 
     total_pillars = length(@doctrine_pillars)
-    compliant_pillars = Enum.count(pillar_results, fn {_, result} ->
-      result[:status] != :error and result[:compliance_score] >= 95
-    end)
 
-    critical_violations = Enum.count(pillar_results, fn {_, result} ->
-      result[:critical_violations] > 0
-    end)
+    compliant_pillars =
+      Enum.count(pillar_results, fn {_, result} ->
+        result[:status] != :error and result[:compliance_score] >= 95
+      end)
 
-    major_violations = Enum.count(pillar_results, fn {_, result} ->
-      result[:major_violations] > 0
-    end)
+    critical_violations =
+      Enum.count(pillar_results, fn {_, result} ->
+        result[:critical_violations] > 0
+      end)
 
-    overall_compliance = if total_pillars > 0 do
-      compliant_pillars / total_pillars * 100
-    else
-      0.0
-    end
+    major_violations =
+      Enum.count(pillar_results, fn {_, result} ->
+        result[:major_violations] > 0
+      end)
 
-    {:ok, %{
-      pillar_results: all_results,
-      total_pillars: total_pillars,
-      compliant_pillars: compliant_pillars,
-      overall_compliance: overall_compliance,
-      critical_violations: critical_violations,
-      major_violations: major_violations,
-      validation_summary: build_validation_summary(pillar_results)
-    }}
+    overall_compliance =
+      if total_pillars > 0 do
+        compliant_pillars / total_pillars * 100
+      else
+        0.0
+      end
+
+    {:ok,
+     %{
+       pillar_results: all_results,
+       total_pillars: total_pillars,
+       compliant_pillars: compliant_pillars,
+       overall_compliance: overall_compliance,
+       critical_violations: critical_violations,
+       major_violations: major_violations,
+       validation_summary: build_validation_summary(pillar_results)
+     }}
   end
 
   # Individual pillar validation implementations
@@ -395,16 +414,18 @@ defmodule Mix.Tasks.Doctrine.Validate do
     critical_violations = Enum.count(violations, &String.contains?(&1, "critical"))
     major_violations = Enum.count(violations, &String.contains?(&1, "major"))
 
-    compliance_score = calculate_compliance_score(violations, 15) # Max 15 potential violations
+    # Max 15 potential violations
+    compliance_score = calculate_compliance_score(violations, 15)
 
-    {:ok, %{
-      pillar: "3NL",
-      status: if(violations == [], do: :compliant, else: :violations),
-      compliance_score: compliance_score,
-      critical_violations: critical_violations,
-      major_violations: major_violations,
-      violations: violations
-    }}
+    {:ok,
+     %{
+       pillar: "3NL",
+       status: if(violations == [], do: :compliant, else: :violations),
+       compliance_score: compliance_score,
+       critical_violations: critical_violations,
+       major_violations: major_violations,
+       violations: violations
+     }}
   end
 
   defp validate_nmnd_pillar(config, opts) do
@@ -427,14 +448,15 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     compliance_score = calculate_compliance_score(violations, 10)
 
-    {:ok, %{
-      pillar: "NMND",
-      status: if(violations == [], do: :compliant, else: :violations),
-      compliance_score: compliance_score,
-      critical_violations: critical_violations,
-      major_violations: major_violations,
-      violations: violations
-    }}
+    {:ok,
+     %{
+       pillar: "NMND",
+       status: if(violations == [], do: :compliant, else: :violations),
+       compliance_score: compliance_score,
+       critical_violations: critical_violations,
+       major_violations: major_violations,
+       violations: violations
+     }}
   end
 
   defp validate_nwb_pillar(config, opts) do
@@ -457,14 +479,15 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     compliance_score = calculate_compliance_score(violations, 8)
 
-    {:ok, %{
-      pillar: "NWB",
-      status: if(violations == [], do: :compliant, else: :violations),
-      compliance_score: compliance_score,
-      critical_violations: critical_violations,
-      major_violations: major_violations,
-      violations: violations
-    }}
+    {:ok,
+     %{
+       pillar: "NWB",
+       status: if(violations == [], do: :compliant, else: :violations),
+       compliance_score: compliance_score,
+       critical_violations: critical_violations,
+       major_violations: major_violations,
+       violations: violations
+     }}
   end
 
   defp validate_fllm_pillar(config, opts) do
@@ -487,14 +510,15 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     compliance_score = calculate_compliance_score(violations, 12)
 
-    {:ok, %{
-      pillar: "FLLM",
-      status: if(violations == [], do: :compliant, else: :violations),
-      compliance_score: compliance_score,
-      critical_violations: critical_violations,
-      major_violations: major_violations,
-      violations: violations
-    }}
+    {:ok,
+     %{
+       pillar: "FLLM",
+       status: if(violations == [], do: :compliant, else: :violations),
+       compliance_score: compliance_score,
+       critical_violations: critical_violations,
+       major_violations: major_violations,
+       violations: violations
+     }}
   end
 
   defp validate_m5m_pillar(config, opts) do
@@ -517,60 +541,65 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
     compliance_score = calculate_compliance_score(violations, 6)
 
-    {:ok, %{
-      pillar: "M5M",
-      status: if(violations == [], do: :compliant, else: :violations),
-      compliance_score: compliance_score,
-      critical_violations: critical_violations,
-      major_violations: major_violations,
-      violations: violations
-    }}
+    {:ok,
+     %{
+       pillar: "M5M",
+       status: if(violations == [], do: :compliant, else: :violations),
+       compliance_score: compliance_score,
+       critical_violations: critical_violations,
+       major_violations: major_violations,
+       violations: violations
+     }}
   end
 
   defp validate_nclb_pillar(config, opts) do
     # Leverage existing NCLB validation system
     case Mix.Task.run("nclb.validate", ["--format", "json"]) do
       0 ->
-        {:ok, %{
-          pillar: "NCLB",
-          status: :compliant,
-          compliance_score: 100,
-          critical_violations: 0,
-          major_violations: 0,
-          violations: []
-        }}
+        {:ok,
+         %{
+           pillar: "NCLB",
+           status: :compliant,
+           compliance_score: 100,
+           critical_violations: 0,
+           major_violations: 0,
+           violations: []
+         }}
 
       1 ->
         # Some claims invalid
-        {:ok, %{
-          pillar: "NCLB",
-          status: :violations,
-          compliance_score: 75,
-          critical_violations: 0,
-          major_violations: 1,
-          violations: ["Some platform claims lack evidence validation"]
-        }}
+        {:ok,
+         %{
+           pillar: "NCLB",
+           status: :violations,
+           compliance_score: 75,
+           critical_violations: 0,
+           major_violations: 1,
+           violations: ["Some platform claims lack evidence validation"]
+         }}
 
       _ ->
-        {:ok, %{
-          pillar: "NCLB",
-          status: :error,
-          compliance_score: 0,
-          critical_violations: 1,
-          major_violations: 0,
-          violations: ["NCLB validation system failed"]
-        }}
+        {:ok,
+         %{
+           pillar: "NCLB",
+           status: :error,
+           compliance_score: 0,
+           critical_violations: 1,
+           major_violations: 0,
+           violations: ["NCLB validation system failed"]
+         }}
     end
   rescue
     _ ->
-      {:ok, %{
-        pillar: "NCLB",
-        status: :violations,
-        compliance_score: 50,
-        critical_violations: 0,
-        major_violations: 1,
-        violations: ["NCLB validation not available"]
-      }}
+      {:ok,
+       %{
+         pillar: "NCLB",
+         status: :violations,
+         compliance_score: 50,
+         critical_violations: 0,
+         major_violations: 1,
+         violations: ["NCLB validation not available"]
+       }}
   end
 
   # Validation helper functions
@@ -748,17 +777,19 @@ defmodule Mix.Tasks.Doctrine.Validate do
   end
 
   defp build_validation_summary(pillar_results) do
-    total_violations = Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
-      acc + length(result[:violations] || [])
-    end)
-
-    avg_compliance = if pillar_results != [] do
+    total_violations =
       Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
-        acc + (result[:compliance_score] || 0)
-      end) / length(pillar_results)
-    else
-      0
-    end
+        acc + length(result[:violations] || [])
+      end)
+
+    avg_compliance =
+      if pillar_results == [] do
+        0
+      else
+        Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
+          acc + (result[:compliance_score] || 0)
+        end) / length(pillar_results)
+      end
 
     %{
       total_violations: total_violations,
@@ -768,13 +799,15 @@ defmodule Mix.Tasks.Doctrine.Validate do
   end
 
   defp determine_overall_status(pillar_results) do
-    critical_count = Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
-      acc + (result[:critical_violations] || 0)
-    end)
+    critical_count =
+      Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
+        acc + (result[:critical_violations] || 0)
+      end)
 
-    major_count = Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
-      acc + (result[:major_violations] || 0)
-    end)
+    major_count =
+      Enum.reduce(pillar_results, 0, fn {_, result}, acc ->
+        acc + (result[:major_violations] || 0)
+      end)
 
     cond do
       critical_count > 0 -> :critical_violations
@@ -828,12 +861,14 @@ defmodule Mix.Tasks.Doctrine.Validate do
     Mix.shell().info("  Status: #{report_data.validation_summary.overall_status}")
 
     Mix.shell().info("\n  Pillar Results:")
+
     Enum.each(report_data.pillar_results, fn {pillar, result} ->
-      status_icon = case result.status do
-        :compliant -> "✅"
-        :violations -> "⚠️"
-        :error -> "❌"
-      end
+      status_icon =
+        case result.status do
+          :compliant -> "✅"
+          :violations -> "⚠️"
+          :error -> "❌"
+        end
 
       Mix.shell().info("    #{status_icon} #{pillar}: #{result.compliance_score}% compliance")
 
@@ -846,10 +881,13 @@ defmodule Mix.Tasks.Doctrine.Validate do
   end
 
   defp display_results(results, opts) do
-    unless results[:status] == :dry_run_completed do
-      case Map.get(results, :config, %{}) |> Map.get(:output_format, "table") do
+    if results[:status] != :dry_run_completed do
+      Map.get(results, :config, %{})
+      |> Map.get(:output_format, "table")
+      |> case do
         "json" ->
           display_json_results(results)
+
         _ ->
           display_table_results(results, opts)
       end
@@ -862,11 +900,12 @@ defmodule Mix.Tasks.Doctrine.Validate do
     if Map.has_key?(results, :overall_compliance) do
       Mix.shell().info("📊 Overall Compliance: #{results.overall_compliance}%")
 
-      status_icon = case results.validation_summary.overall_status do
-        :compliant -> "✅"
-        :major_violations -> "⚠️"
-        :critical_violations -> "❌"
-      end
+      status_icon =
+        case results.validation_summary.overall_status do
+          :compliant -> "✅"
+          :major_violations -> "⚠️"
+          :critical_violations -> "❌"
+        end
 
       Mix.shell().info("📋 Status: #{status_icon} #{results.validation_summary.overall_status}")
       Mix.shell().info("⏱️  Duration: #{results.validation_duration_ms}ms")
@@ -883,12 +922,14 @@ defmodule Mix.Tasks.Doctrine.Validate do
       # Show pillar details
       if opts[:verbose] do
         Mix.shell().info("\n📋 Pillar Details:")
+
         Enum.each(results.pillar_results, fn {pillar, result} ->
-          status_icon = case result.status do
-            :compliant -> "✅"
-            :violations -> "⚠️"
-            :error -> "❌"
-          end
+          status_icon =
+            case result.status do
+              :compliant -> "✅"
+              :violations -> "⚠️"
+              :error -> "❌"
+            end
 
           Mix.shell().info("  #{status_icon} #{pillar}: #{result.compliance_score}%")
 
@@ -906,6 +947,7 @@ defmodule Mix.Tasks.Doctrine.Validate do
 
       if results[:violations] && results.violations != [] do
         Mix.shell().info("\n⚠️  Violations:")
+
         Enum.each(results.violations, fn violation ->
           Mix.shell().info("  • #{violation}")
         end)
@@ -951,13 +993,13 @@ defmodule Mix.Tasks.Doctrine.Validate do
   end
 
   defp print_header(title, opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("\n" <> IO.ANSI.bright() <> "=== #{title} ===" <> IO.ANSI.reset())
     end
   end
 
   defp print_section(title, opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("\n" <> IO.ANSI.yellow() <> "#{title}:" <> IO.ANSI.reset())
     end
   end

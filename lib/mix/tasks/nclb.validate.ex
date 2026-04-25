@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Nclb.Validate do
+  @shortdoc "Comprehensive NCLB platform validation"
+
   @moduledoc """
   Comprehensive NCLB (No Claim Left Behind) Platform Validation.
 
@@ -23,28 +25,28 @@ defmodule Mix.Tasks.Nclb.Validate do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Comprehensive NCLB platform validation"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        summary: :boolean,
-        health: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        s: :summary,
-        h: :health,
-        j: :json,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          summary: :boolean,
+          health: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          s: :summary,
+          h: :health,
+          j: :json,
+          v: :verbose
+        ]
+      )
 
     if opts[:json] do
       run_json_validation()
@@ -138,13 +140,16 @@ defmodule Mix.Tasks.Nclb.Validate do
 
     if summary.top_issues != [] do
       Mix.shell().info("⚠️  TOP ISSUES:")
+
       Enum.each(summary.top_issues, fn issue ->
         Mix.shell().info("   • #{issue.system}: #{Float.round(issue.evidence_ratio * 100, 1)}% evidence")
       end)
+
       Mix.shell().info("")
     end
 
     Mix.shell().info("💡 RECOMMENDATIONS:")
+
     Enum.with_index(summary.recommendations, 1)
     |> Enum.each(fn {rec, index} ->
       Mix.shell().info("   #{index}. #{rec}")
@@ -172,6 +177,7 @@ defmodule Mix.Tasks.Nclb.Validate do
     else
       Mix.shell().info("   ❌ Platform has unsubstantiated claims")
     end
+
     Mix.shell().info("")
   end
 
@@ -179,11 +185,12 @@ defmodule Mix.Tasks.Nclb.Validate do
     Mix.shell().info("🔍 SYSTEM-BY-SYSTEM VALIDATION")
 
     Enum.each(results.validation_results, fn system_result ->
-      status_symbol = case system_result.validation_result.status do
-        :healthy -> "✅"
-        :error -> "❌"
-        :unknown -> "⚠️"
-      end
+      status_symbol =
+        case system_result.validation_result.status do
+          :healthy -> "✅"
+          :error -> "❌"
+          :unknown -> "⚠️"
+        end
 
       compliance_symbol = if system_result.nclb_compliant, do: "📋", else: "🚨"
 
@@ -211,19 +218,23 @@ defmodule Mix.Tasks.Nclb.Validate do
     Mix.shell().info("   Health Score: #{Float.round(health_score * 100, 1)}%")
     Mix.shell().info("   Status: #{format_status_with_symbol(health_status)}")
 
-    healthy_count = Enum.count(results.validation_results, fn result ->
-      result.validation_result.status == :healthy
-    end)
+    healthy_count =
+      Enum.count(results.validation_results, fn result ->
+        result.validation_result.status == :healthy
+      end)
+
     total_count = length(results.validation_results)
 
     Mix.shell().info("   Healthy Systems: #{healthy_count}/#{total_count}")
 
-    error_systems = Enum.filter(results.validation_results, fn result ->
-      result.validation_result.status == :error
-    end)
+    error_systems =
+      Enum.filter(results.validation_results, fn result ->
+        result.validation_result.status == :error
+      end)
 
     if error_systems != [] do
       Mix.shell().info("   ❌ Systems with Errors:")
+
       Enum.each(error_systems, fn system ->
         Mix.shell().info("     • #{system.system}: #{system.validation_result.error}")
       end)
@@ -237,6 +248,7 @@ defmodule Mix.Tasks.Nclb.Validate do
 
     if summary.top_issues != [] do
       Mix.shell().info("🔧 CRITICAL ISSUES REQUIRING ATTENTION")
+
       Enum.with_index(summary.top_issues, 1)
       |> Enum.each(fn {issue, index} ->
         Mix.shell().info("   #{index}. #{String.upcase(to_string(issue.system))}")
@@ -244,25 +256,29 @@ defmodule Mix.Tasks.Nclb.Validate do
         Mix.shell().info("      Evidence Ratio: #{Float.round(issue.evidence_ratio * 100, 1)}%")
         Mix.shell().info("      Details: #{issue.details}")
       end)
+
       Mix.shell().info("")
     end
 
     Mix.shell().info("💡 ACTIONABLE RECOMMENDATIONS")
+
     Enum.with_index(summary.recommendations, 1)
     |> Enum.each(fn {rec, index} ->
       Mix.shell().info("   #{index}. #{rec}")
     end)
+
     Mix.shell().info("")
   end
 
   defp show_health_status(health) do
-    health_symbol = case health.status do
-      :excellent -> "🟢"
-      :healthy -> "🟢"
-      :degraded -> "🟡"
-      :critical -> "🔴"
-      :unknown -> "⚪"
-    end
+    health_symbol =
+      case health.status do
+        :excellent -> "🟢"
+        :healthy -> "🟢"
+        :degraded -> "🟡"
+        :critical -> "🔴"
+        :unknown -> "⚪"
+      end
 
     Mix.shell().info("   #{health_symbol} Overall Health: #{Float.round(health.health_score * 100, 1)}%")
     Mix.shell().info("   Healthy Systems: #{health.healthy_systems}/#{health.total_systems}")
@@ -305,6 +321,7 @@ defmodule Mix.Tasks.Nclb.Validate do
   defp format_datetime(%DateTime{} = dt) do
     DateTime.to_iso8601(dt) |> String.slice(0, 19)
   end
+
   defp format_datetime(_), do: "N/A"
 
   defp determine_validation_scope(opts) do
@@ -387,12 +404,14 @@ defmodule Mix.Tasks.Nclb.Validate do
 
     if opts[:verbose] do
       Enum.each(claims, fn claim ->
-        status_icon = case claim.validation_status do
-          :valid -> "✅"
-          :invalid -> "❌"
-          :pending -> "⏳"
-          _ -> "❓"
-        end
+        status_icon =
+          case claim.validation_status do
+            :valid -> "✅"
+            :invalid -> "❌"
+            :pending -> "⏳"
+            _ -> "❓"
+          end
+
         Mix.shell().info("    #{status_icon} #{claim.id}: #{claim.description}")
       end)
     end
@@ -412,14 +431,17 @@ defmodule Mix.Tasks.Nclb.Validate do
       ]
 
       detected_claims = []
+
       Enum.each(claim_patterns, fn pattern ->
         matches = Regex.scan(pattern, content)
+
         Enum.each(matches, fn match ->
           detected_claims = [List.first(match) | detected_claims]
         end)
       end)
 
       Mix.shell().info("  Detected #{length(detected_claims)} potential claims:")
+
       Enum.each(detected_claims, fn claim ->
         Mix.shell().info("    • #{claim}")
       end)
@@ -441,6 +463,7 @@ defmodule Mix.Tasks.Nclb.Validate do
     if opts[:verbose] do
       categories = ClaimRegistry.get_claim_categories()
       Mix.shell().info("\n  Claims by Category:")
+
       Enum.each(categories, fn {category, count} ->
         Mix.shell().info("    #{category}: #{count}")
       end)
@@ -458,51 +481,53 @@ defmodule Mix.Tasks.Nclb.Validate do
     # Step 1: Prepare validation environment
     preparation_result = prepare_validation_environment(config, opts)
 
-    if preparation_result != :ok do
-      {:error, "Validation environment preparation failed"}
+    if preparation_result == :ok do
+      # Step 2: Execute validation based on scope
+      validation_results =
+        case scope do
+          {:claim, claim_id} ->
+            validate_single_claim(claim_id, config, opts)
+
+          {:category, category} ->
+            validate_claims_by_category(category, config, opts)
+
+          {:file, file_path} ->
+            validate_claims_in_file(file_path, config, opts)
+
+          :all ->
+            validate_all_claims(config, opts)
+        end
+
+      # Step 3: Process validation results
+      case validation_results do
+        {:ok, results} ->
+          validation_end_time = System.monotonic_time(:millisecond)
+          duration_ms = validation_end_time - validation_start_time
+
+          final_results =
+            Map.merge(results, %{
+              validation_duration_ms: duration_ms,
+              scope: scope,
+              config: config
+            })
+
+          # Step 4: Apply auto-fixes if requested
+          if config.enable_auto_fix do
+            apply_auto_fixes(final_results, opts)
+          end
+
+          # Step 5: Generate report if requested
+          if config.generate_report do
+            generate_validation_report(final_results, opts)
+          end
+
+          {:ok, final_results}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
     else
-    # Step 2: Execute validation based on scope
-    validation_results = case scope do
-      {:claim, claim_id} ->
-        validate_single_claim(claim_id, config, opts)
-
-      {:category, category} ->
-        validate_claims_by_category(category, config, opts)
-
-      {:file, file_path} ->
-        validate_claims_in_file(file_path, config, opts)
-
-      :all ->
-        validate_all_claims(config, opts)
-    end
-
-    # Step 3: Process validation results
-    case validation_results do
-      {:ok, results} ->
-        validation_end_time = System.monotonic_time(:millisecond)
-        duration_ms = validation_end_time - validation_start_time
-
-        final_results = Map.merge(results, %{
-          validation_duration_ms: duration_ms,
-          scope: scope,
-          config: config
-        })
-
-        # Step 4: Apply auto-fixes if requested
-        if config.enable_auto_fix do
-          apply_auto_fixes(final_results, opts)
-        end
-
-        # Step 5: Generate report if requested
-        if config.generate_report do
-          generate_validation_report(final_results, opts)
-        end
-
-        {:ok, final_results}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+      {:error, "Validation environment preparation failed"}
     end
   end
 
@@ -512,37 +537,42 @@ defmodule Mix.Tasks.Nclb.Validate do
     end
 
     # Force evidence refresh if requested
-    refresh_result = if config.force_refresh do
-      if opts[:verbose] do
-        Mix.shell().info("  🔄 Forcing evidence refresh...")
-      end
+    refresh_result =
+      if config.force_refresh do
+        if opts[:verbose] do
+          Mix.shell().info("  🔄 Forcing evidence refresh...")
+        end
 
-      case EvidenceCollector.force_collection_all() do
-        :ok ->
-          if opts[:verbose], do: Mix.shell().info("  ✅ Evidence refresh completed")
-          :ok
-        {:error, reason} ->
-          Mix.shell().error("  ❌ Evidence refresh failed: #{reason}")
-          {:error, "Evidence refresh failed"}
+        case EvidenceCollector.force_collection_all() do
+          :ok ->
+            if opts[:verbose], do: Mix.shell().info("  ✅ Evidence refresh completed")
+            :ok
+
+          {:error, reason} ->
+            Mix.shell().error("  ❌ Evidence refresh failed: #{reason}")
+            {:error, "Evidence refresh failed"}
+        end
+      else
+        :ok
       end
-    else
-      :ok
-    end
 
     case refresh_result do
-      {:error, _} = err -> err
+      {:error, _} = err ->
+        err
+
       _ ->
         # Verify system readiness
         system_health = check_system_health()
-        if system_health != :healthy do
-          Mix.shell().error("❌ NCLB system not healthy: #{system_health}")
-          {:error, "System health check failed"}
-        else
+
+        if system_health == :healthy do
           if opts[:verbose] do
             Mix.shell().info("  ✅ Validation environment ready")
           end
 
           :ok
+        else
+          Mix.shell().error("❌ NCLB system not healthy: #{system_health}")
+          {:error, "System health check failed"}
         end
     end
   end
@@ -560,13 +590,14 @@ defmodule Mix.Tasks.Nclb.Validate do
           Mix.shell().info("  Confidence: #{result.confidence_score}%")
         end
 
-        {:ok, %{
-          validated_claims: [result],
-          total_claims: 1,
-          valid_claims: if(result.status == :valid, do: 1, else: 0),
-          invalid_claims: if(result.status == :invalid, do: 1, else: 0),
-          pending_claims: if(result.status == :pending, do: 1, else: 0)
-        }}
+        {:ok,
+         %{
+           validated_claims: [result],
+           total_claims: 1,
+           valid_claims: if(result.status == :valid, do: 1, else: 0),
+           invalid_claims: if(result.status == :invalid, do: 1, else: 0),
+           pending_claims: if(result.status == :pending, do: 1, else: 0)
+         }}
 
       {:error, reason} ->
         {:error, "Claim validation failed: #{reason}"}
@@ -627,40 +658,42 @@ defmodule Mix.Tasks.Nclb.Validate do
     total_claims = length(claims)
 
     if total_claims == 0 do
-      {:ok, %{
-        validated_claims: [],
-        total_claims: 0,
-        valid_claims: 0,
-        invalid_claims: 0,
-        pending_claims: 0
-      }}
+      {:ok,
+       %{
+         validated_claims: [],
+         total_claims: 0,
+         valid_claims: 0,
+         invalid_claims: 0,
+         pending_claims: 0
+       }}
     else
+      validation_results =
+        Enum.map(claims, fn claim ->
+          if opts[:verbose] do
+            Mix.shell().info("  🔍 Validating: #{claim.id}")
+          end
 
-    validation_results = Enum.map(claims, fn claim ->
-      if opts[:verbose] do
-        Mix.shell().info("  🔍 Validating: #{claim.id}")
-      end
+          case ValidationPipeline.validate_claim(claim.id) do
+            {:ok, result} -> result
+            {:error, reason} -> %{claim_id: claim.id, status: :error, error: reason}
+          end
+        end)
 
-      case ValidationPipeline.validate_claim(claim.id) do
-        {:ok, result} -> result
-        {:error, reason} -> %{claim_id: claim.id, status: :error, error: reason}
-      end
-    end)
+      # Aggregate results
+      valid_count = Enum.count(validation_results, &(&1.status == :valid))
+      invalid_count = Enum.count(validation_results, &(&1.status == :invalid))
+      pending_count = Enum.count(validation_results, &(&1.status == :pending))
+      error_count = Enum.count(validation_results, &(&1.status == :error))
 
-    # Aggregate results
-    valid_count = Enum.count(validation_results, &(&1.status == :valid))
-    invalid_count = Enum.count(validation_results, &(&1.status == :invalid))
-    pending_count = Enum.count(validation_results, &(&1.status == :pending))
-    error_count = Enum.count(validation_results, &(&1.status == :error))
-
-    {:ok, %{
-      validated_claims: validation_results,
-      total_claims: total_claims,
-      valid_claims: valid_count,
-      invalid_claims: invalid_count,
-      pending_claims: pending_count,
-      error_claims: error_count
-    }}
+      {:ok,
+       %{
+         validated_claims: validation_results,
+         total_claims: total_claims,
+         valid_claims: valid_count,
+         invalid_claims: invalid_count,
+         pending_claims: pending_count,
+         error_claims: error_count
+       }}
     end
   end
 
@@ -740,11 +773,13 @@ defmodule Mix.Tasks.Nclb.Validate do
     case GenServer.whereis(Prismatic.NCLB.ClaimRegistry) do
       nil ->
         Mix.shell().info("🔄 Starting NCLB system...")
+
         case Application.ensure_all_started(:prismatic) do
           {:ok, _} ->
             # Wait a moment for system to initialize
             Process.sleep(2000)
             :ok
+
           {:error, reason} ->
             Mix.shell().error("❌ Failed to start NCLB system: #{inspect(reason)}")
             System.halt(3)
@@ -756,36 +791,39 @@ defmodule Mix.Tasks.Nclb.Validate do
   end
 
   defp check_system_health do
-    try do
-      # Check core components
-      components = [
-        Prismatic.NCLB.ClaimRegistry,
-        Prismatic.NCLB.EvidenceCollector,
-        Prismatic.NCLB.ValidationPipeline
-      ]
+    # Check core components
+    components = [
+      Prismatic.NCLB.ClaimRegistry,
+      Prismatic.NCLB.EvidenceCollector,
+      Prismatic.NCLB.ValidationPipeline
+    ]
 
-      all_healthy = Enum.all?(components, fn component ->
+    all_healthy =
+      Enum.all?(components, fn component ->
         case GenServer.whereis(component) do
           nil -> false
           _pid -> true
         end
       end)
 
-      if all_healthy, do: :healthy, else: :degraded
-    rescue
-      _ -> :unhealthy
-    end
+    if all_healthy, do: :healthy, else: :degraded
+  rescue
+    _ -> :unhealthy
   end
 
   defp display_results(results, opts) do
-    unless results[:status] == :dry_run_completed do
+    if results[:status] != :dry_run_completed do
       print_section("Validation Results", opts)
 
-      case Map.get(results, :config, %{}) |> Map.get(:output_format, "table") do
+      Map.get(results, :config, %{})
+      |> Map.get(:output_format, "table")
+      |> case do
         "json" ->
           display_json_results(results)
+
         "csv" ->
           display_csv_results(results)
+
         _ ->
           display_table_results(results, opts)
       end
@@ -807,11 +845,13 @@ defmodule Mix.Tasks.Nclb.Validate do
       Mix.shell().info("  ⏱️  Duration: #{results.validation_duration_ms}ms")
     end
 
-    success_rate = if results.total_claims > 0 do
-      results.valid_claims / results.total_claims * 100
-    else
-      100.0
-    end
+    success_rate =
+      if results.total_claims > 0 do
+        results.valid_claims / results.total_claims * 100
+      else
+        100.0
+      end
+
     Mix.shell().info("  📈 Success Rate: #{Float.round(success_rate, 1)}%")
 
     # Show detailed results if requested
@@ -819,13 +859,14 @@ defmodule Mix.Tasks.Nclb.Validate do
       Mix.shell().info("\n📋 Detailed Results:")
 
       Enum.each(results.validated_claims, fn result ->
-        status_icon = case result.status do
-          :valid -> "✅"
-          :invalid -> "❌"
-          :pending -> "⏳"
-          :error -> "🚫"
-          _ -> "❓"
-        end
+        status_icon =
+          case result.status do
+            :valid -> "✅"
+            :invalid -> "❌"
+            :pending -> "⏳"
+            :error -> "🚫"
+            _ -> "❓"
+          end
 
         Mix.shell().info("  #{status_icon} #{result.claim_id}")
 
@@ -853,9 +894,10 @@ defmodule Mix.Tasks.Nclb.Validate do
   defp generate_csv_report(results) do
     header = "claim_id,status,confidence_score,validation_time,error\n"
 
-    rows = Enum.map(results.validated_claims || [], fn result ->
-      "#{result.claim_id},#{result.status},#{result[:confidence_score] || ""},#{result[:validation_time_ms] || ""},#{result[:error] || ""}"
-    end)
+    rows =
+      Enum.map(results.validated_claims || [], fn result ->
+        "#{result.claim_id},#{result.status},#{result[:confidence_score] || ""},#{result[:validation_time_ms] || ""},#{result[:error] || ""}"
+      end)
 
     header <> Enum.join(rows, "\n")
   end
@@ -900,18 +942,19 @@ defmodule Mix.Tasks.Nclb.Validate do
   end
 
   defp print_header(title, opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("\n" <> IO.ANSI.bright() <> "=== #{title} ===" <> IO.ANSI.reset())
     end
   end
 
   defp print_section(title, opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("\n" <> IO.ANSI.yellow() <> "#{title}:" <> IO.ANSI.reset())
     end
   end
 
   defp format_datetime(nil), do: "Never"
+
   defp format_datetime(datetime) do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S UTC")
   end

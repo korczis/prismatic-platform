@@ -213,9 +213,7 @@ defmodule PrismaticPerimeterWeb.Reporting.AuditSignerSecurityTest do
 
   describe "create_self_signed_certificate/1" do
     test "creates certificate with subject" do
-      {:ok, cert} = AuditSigner.create_self_signed_certificate(
-        subject: "CN=Test,O=Test Org,C=CZ"
-      )
+      {:ok, cert} = AuditSigner.create_self_signed_certificate(subject: "CN=Test,O=Test Org,C=CZ")
 
       assert is_binary(cert)
       assert String.contains?(cert, "CERTIFICATE")
@@ -234,6 +232,7 @@ defmodule PrismaticPerimeterWeb.Reporting.AuditSignerSecurityTest do
       Test certificate content
       -----END CERTIFICATE-----
       """
+
       {:ok, valid} = AuditSigner.validate_certificate(cert)
       assert valid == true
     end

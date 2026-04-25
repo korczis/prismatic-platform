@@ -72,11 +72,20 @@ defmodule PrismaticNexus.Resolution.RulesTest do
       entity_b = %{identifiers: %{ico: "22222222"}, attributes: %{}, type: :company}
 
       # Use only exact ICO rule
-      rules = [%{
-        id: "test_ico", name: "Test", entity_type: :company,
-        match_strategy: :exact, merge_strategy: :prefer_higher_confidence,
-        priority: 1, threshold: 1.0, fields: [:ico], enabled: true, metadata: %{}
-      }]
+      rules = [
+        %{
+          id: "test_ico",
+          name: "Test",
+          entity_type: :company,
+          match_strategy: :exact,
+          merge_strategy: :prefer_higher_confidence,
+          priority: 1,
+          threshold: 1.0,
+          fields: [:ico],
+          enabled: true,
+          metadata: %{}
+        }
+      ]
 
       assert {:error, :no_match} = Rules.evaluate_match(entity_a, entity_b, rules)
     end
@@ -106,12 +115,20 @@ defmodule PrismaticNexus.Resolution.RulesTest do
       entity_a = %{normalized_name: "navigara ai sro", identifiers: %{}, type: :company}
       entity_b = %{normalized_name: "navigara ai sro", identifiers: %{}, type: :company}
 
-      rules = [%{
-        id: "test_fuzzy", name: "Test Fuzzy", entity_type: :company,
-        match_strategy: :fuzzy, merge_strategy: :prefer_higher_confidence,
-        priority: 10, threshold: 0.85, fields: [:normalized_name],
-        enabled: true, metadata: %{}
-      }]
+      rules = [
+        %{
+          id: "test_fuzzy",
+          name: "Test Fuzzy",
+          entity_type: :company,
+          match_strategy: :fuzzy,
+          merge_strategy: :prefer_higher_confidence,
+          priority: 10,
+          threshold: 0.85,
+          fields: [:normalized_name],
+          enabled: true,
+          metadata: %{}
+        }
+      ]
 
       assert {:ok, result} = Rules.evaluate_match(entity_a, entity_b, rules)
       assert result.matched
@@ -122,12 +139,20 @@ defmodule PrismaticNexus.Resolution.RulesTest do
       entity_a = %{normalized_name: "navigara ai", identifiers: %{}, type: :company}
       entity_b = %{normalized_name: "completely different company", identifiers: %{}, type: :company}
 
-      rules = [%{
-        id: "test_fuzzy", name: "Test Fuzzy", entity_type: :company,
-        match_strategy: :fuzzy, merge_strategy: :prefer_higher_confidence,
-        priority: 10, threshold: 0.85, fields: [:normalized_name],
-        enabled: true, metadata: %{}
-      }]
+      rules = [
+        %{
+          id: "test_fuzzy",
+          name: "Test Fuzzy",
+          entity_type: :company,
+          match_strategy: :fuzzy,
+          merge_strategy: :prefer_higher_confidence,
+          priority: 10,
+          threshold: 0.85,
+          fields: [:normalized_name],
+          enabled: true,
+          metadata: %{}
+        }
+      ]
 
       assert {:error, :no_match} = Rules.evaluate_match(entity_a, entity_b, rules)
     end
@@ -138,12 +163,20 @@ defmodule PrismaticNexus.Resolution.RulesTest do
       entity_a = %{normalized_name: "test company", identifiers: %{}, attributes: %{country: "CZ"}, type: :company}
       entity_b = %{normalized_name: "test company", identifiers: %{}, attributes: %{country: "CZ"}, type: :company}
 
-      rules = [%{
-        id: "test_composite", name: "Test Composite", entity_type: :company,
-        match_strategy: :composite, merge_strategy: :prefer_higher_confidence,
-        priority: 20, threshold: 0.80, fields: [:normalized_name, :country],
-        enabled: true, metadata: %{}
-      }]
+      rules = [
+        %{
+          id: "test_composite",
+          name: "Test Composite",
+          entity_type: :company,
+          match_strategy: :composite,
+          merge_strategy: :prefer_higher_confidence,
+          priority: 20,
+          threshold: 0.80,
+          fields: [:normalized_name, :country],
+          enabled: true,
+          metadata: %{}
+        }
+      ]
 
       assert {:ok, result} = Rules.evaluate_match(entity_a, entity_b, rules)
       assert result.matched
@@ -155,12 +188,20 @@ defmodule PrismaticNexus.Resolution.RulesTest do
       entity_a = %{references: ["ref1", "ref2", "ref3"], metadata: %{}}
       entity_b = %{references: ["ref2", "ref3", "ref4"], metadata: %{}}
 
-      rules = [%{
-        id: "test_xref", name: "Test XRef", entity_type: :any,
-        match_strategy: :cross_reference, merge_strategy: :manual_review,
-        priority: 30, threshold: 0.40, fields: [:references],
-        enabled: true, metadata: %{}
-      }]
+      rules = [
+        %{
+          id: "test_xref",
+          name: "Test XRef",
+          entity_type: :any,
+          match_strategy: :cross_reference,
+          merge_strategy: :manual_review,
+          priority: 30,
+          threshold: 0.40,
+          fields: [:references],
+          enabled: true,
+          metadata: %{}
+        }
+      ]
 
       assert {:ok, result} = Rules.evaluate_match(entity_a, entity_b, rules)
       assert result.matched
@@ -171,12 +212,20 @@ defmodule PrismaticNexus.Resolution.RulesTest do
       entity_a = %{references: ["ref1"], metadata: %{}}
       entity_b = %{references: ["ref2"], metadata: %{}}
 
-      rules = [%{
-        id: "test_xref", name: "Test XRef", entity_type: :any,
-        match_strategy: :cross_reference, merge_strategy: :manual_review,
-        priority: 30, threshold: 0.75, fields: [:references],
-        enabled: true, metadata: %{}
-      }]
+      rules = [
+        %{
+          id: "test_xref",
+          name: "Test XRef",
+          entity_type: :any,
+          match_strategy: :cross_reference,
+          merge_strategy: :manual_review,
+          priority: 30,
+          threshold: 0.75,
+          fields: [:references],
+          enabled: true,
+          metadata: %{}
+        }
+      ]
 
       assert {:error, :no_match} = Rules.evaluate_match(entity_a, entity_b, rules)
     end
@@ -188,10 +237,16 @@ defmodule PrismaticNexus.Resolution.RulesTest do
       entity_b = %{identifiers: %{ico: "12345"}}
 
       rule = %{
-        id: "test", name: "Test", entity_type: :company,
-        match_strategy: :exact, merge_strategy: :prefer_higher_confidence,
-        priority: 1, threshold: 1.0, fields: [:ico],
-        enabled: true, metadata: %{}
+        id: "test",
+        name: "Test",
+        entity_type: :company,
+        match_strategy: :exact,
+        merge_strategy: :prefer_higher_confidence,
+        priority: 1,
+        threshold: 1.0,
+        fields: [:ico],
+        enabled: true,
+        metadata: %{}
       }
 
       result = Rules.evaluate_single_rule(entity_a, entity_b, rule)

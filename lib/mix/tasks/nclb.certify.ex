@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Nclb.Certify do
+  @shortdoc "NCLB platform certification and compliance validation"
+
   @moduledoc """
   NCLB (No Claim Left Behind) Platform Certification.
 
@@ -22,30 +24,30 @@ defmodule Mix.Tasks.Nclb.Certify do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "NCLB platform certification and compliance validation"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        claim: :string,
-        status: :boolean,
-        report: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        c: :claim,
-        s: :status,
-        r: :report,
-        j: :json,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          claim: :string,
+          status: :boolean,
+          report: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          c: :claim,
+          s: :status,
+          r: :report,
+          j: :json,
+          v: :verbose
+        ]
+      )
 
     if opts[:json] do
       run_json_certification(opts)
@@ -185,13 +187,14 @@ defmodule Mix.Tasks.Nclb.Certify do
   end
 
   defp show_claim_validation_result(validation_result) do
-    claim_status_symbol = case validation_result.claim_status do
-      :verified -> "✅"
-      :partial -> "⚠️"
-      :unsubstantiated -> "❌"
-      :contradicted -> "🚫"
-      :unknown -> "❓"
-    end
+    claim_status_symbol =
+      case validation_result.claim_status do
+        :verified -> "✅"
+        :partial -> "⚠️"
+        :unsubstantiated -> "❌"
+        :contradicted -> "🚫"
+        :unknown -> "❓"
+      end
 
     Mix.shell().info("   #{claim_status_symbol} Status: #{String.upcase(to_string(validation_result.claim_status))}")
     Mix.shell().info("   Evidence Ratio: #{Float.round(validation_result.evidence_ratio * 100, 1)}%")
@@ -209,6 +212,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     if validation_result.supporting_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 SUPPORTING EVIDENCE:")
+
       Enum.each(validation_result.supporting_evidence, fn evidence ->
         Mix.shell().info("     • #{evidence.evidence_id} (#{evidence.evidence_type})")
         Mix.shell().info("       Source: #{evidence.source_system}")
@@ -219,6 +223,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     if Map.has_key?(validation_result, :evidence_validations) and validation_result.evidence_validations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🔍 EVIDENCE VALIDATION RESULTS:")
+
       Enum.each(validation_result.evidence_validations, fn ev_validation ->
         validation_symbol = if ev_validation.evidence_valid, do: "✅", else: "❌"
         Mix.shell().info("     #{validation_symbol} #{ev_validation.evidence_id}")
@@ -235,6 +240,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     if validation_result.evidence_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  EVIDENCE GAPS:")
+
       Enum.each(validation_result.evidence_gaps, fn gap ->
         Mix.shell().info("     • #{gap}")
       end)
@@ -242,12 +248,13 @@ defmodule Mix.Tasks.Nclb.Certify do
   end
 
   defp show_certification_status(status) do
-    level_symbol = case status.compliance_level do
-      :certified -> "🏆"
-      :provisional -> "🏅"
-      :non_compliant -> "❌"
-      :unknown -> "❓"
-    end
+    level_symbol =
+      case status.compliance_level do
+        :certified -> "🏆"
+        :provisional -> "🏅"
+        :non_compliant -> "❌"
+        :unknown -> "❓"
+      end
 
     eligible_symbol = if status.certification_eligible, do: "✅", else: "❌"
 
@@ -255,7 +262,10 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("   Overall Compliance Score: #{Float.round(status.overall_compliance_score * 100, 1)}%")
     Mix.shell().info("   Total Claims: #{status.total_claims}")
     Mix.shell().info("   Verified Claims: #{status.verified_claims}")
-    Mix.shell().info("   #{eligible_symbol} Certification Eligible: #{if(status.certification_eligible, do: "YES", else: "NO")}")
+
+    Mix.shell().info(
+      "   #{eligible_symbol} Certification Eligible: #{if(status.certification_eligible, do: "YES", else: "NO")}"
+    )
 
     if status.certification_count > 0 do
       Mix.shell().info("   Certification Count: #{status.certification_count}")
@@ -268,6 +278,7 @@ defmodule Mix.Tasks.Nclb.Certify do
   defp show_certification_report(report) do
     if Map.has_key?(report, :error) do
       Mix.shell().error("   ❌ #{report.error}")
+
       if Map.has_key?(report, :recommendation) do
         Mix.shell().info("   💡 #{report.recommendation}")
       end
@@ -280,12 +291,14 @@ defmodule Mix.Tasks.Nclb.Certify do
     # Certification Summary
     Mix.shell().info("   📊 CERTIFICATION SUMMARY")
     summary = report.certification_summary
-    level_symbol = case summary.compliance_level do
-      :certified -> "🏆"
-      :provisional -> "🏅"
-      :non_compliant -> "❌"
-      :unknown -> "❓"
-    end
+
+    level_symbol =
+      case summary.compliance_level do
+        :certified -> "🏆"
+        :provisional -> "🏅"
+        :non_compliant -> "❌"
+        :unknown -> "❓"
+      end
 
     Mix.shell().info("     #{level_symbol} Compliance Level: #{String.upcase(to_string(summary.compliance_level))}")
     Mix.shell().info("     Overall Score: #{summary.overall_compliance_score}%")
@@ -296,7 +309,11 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("   📋 CLAIM ANALYSIS")
     claim_analysis = report.claim_analysis
     Mix.shell().info("     Total Claims: #{claim_analysis.total_claims}")
-    Mix.shell().info("     Verified Claims: #{claim_analysis.verified_claims} (#{claim_analysis.verification_percentage}%)")
+
+    Mix.shell().info(
+      "     Verified Claims: #{claim_analysis.verified_claims} (#{claim_analysis.verification_percentage}%)"
+    )
+
     Mix.shell().info("     Unsubstantiated Claims: #{claim_analysis.unsubstantiated_claims}")
     Mix.shell().info("     Evidence Ratio: #{claim_analysis.evidence_ratio}%")
     Mix.shell().info("")
@@ -305,15 +322,21 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("   🔗 INTEGRATION STATUS")
     integration = report.integration_status
     integration_symbol = if integration.integration_compliant, do: "✅", else: "❌"
-    Mix.shell().info("     #{integration_symbol} Integration Compliant: #{if(integration.integration_compliant, do: "YES", else: "NO")}")
+
+    Mix.shell().info(
+      "     #{integration_symbol} Integration Compliant: #{if(integration.integration_compliant, do: "YES", else: "NO")}"
+    )
+
     Mix.shell().info("     Integration Score: #{integration.integration_score}%")
 
     if integration.critical_issues != [] do
       Mix.shell().info("     Critical Issues: #{length(integration.critical_issues)}")
+
       Enum.each(integration.critical_issues, fn issue ->
         Mix.shell().info("       • #{issue}")
       end)
     end
+
     Mix.shell().info("")
 
     # Evidence Assessment
@@ -327,29 +350,34 @@ defmodule Mix.Tasks.Nclb.Certify do
     # Recommendations
     if report.certification_recommendations != [] do
       Mix.shell().info("   💡 CERTIFICATION RECOMMENDATIONS")
+
       Enum.with_index(report.certification_recommendations, 1)
       |> Enum.each(fn {recommendation, index} ->
         Mix.shell().info("     #{index}. #{recommendation}")
       end)
+
       Mix.shell().info("")
     end
 
     # Detailed Claim Validations (top issues)
     if report.detailed_claim_validations != [] do
-      problematic_claims = Enum.filter(report.detailed_claim_validations, fn validation ->
-        validation.claim_status != :verified
-      end)
+      problematic_claims =
+        Enum.filter(report.detailed_claim_validations, fn validation ->
+          validation.claim_status != :verified
+        end)
 
       if problematic_claims != [] do
         Mix.shell().info("   ⚠️  CLAIMS REQUIRING ATTENTION")
-        Enum.take(problematic_claims, 5) # Show top 5 issues
+        # Show top 5 issues
+        Enum.take(problematic_claims, 5)
         |> Enum.each(fn validation ->
-          status_symbol = case validation.claim_status do
-            :partial -> "⚠️"
-            :unsubstantiated -> "❌"
-            :contradicted -> "🚫"
-            _ -> "❓"
-          end
+          status_symbol =
+            case validation.claim_status do
+              :partial -> "⚠️"
+              :unsubstantiated -> "❌"
+              :contradicted -> "🚫"
+              _ -> "❓"
+            end
 
           Mix.shell().info("     #{status_symbol} #{validation.claim_id}")
           Mix.shell().info("        Status: #{String.upcase(to_string(validation.claim_status))}")
@@ -406,21 +434,28 @@ defmodule Mix.Tasks.Nclb.Certify do
   end
 
   defp show_overall_certification_status(results) do
-    level_symbol = case results.compliance_level do
-      :certified -> "🏆"
-      :provisional -> "🏅"
-      :non_compliant -> "❌"
-      :unknown -> "❓"
-    end
+    level_symbol =
+      case results.compliance_level do
+        :certified -> "🏆"
+        :provisional -> "🏅"
+        :non_compliant -> "❌"
+        :unknown -> "❓"
+      end
 
     Mix.shell().info("🎯 OVERALL CERTIFICATION STATUS")
     Mix.shell().info("   #{level_symbol} Compliance Level: #{String.upcase(to_string(results.compliance_level))}")
     Mix.shell().info("   Overall Compliance Score: #{Float.round(results.overall_compliance_score * 100, 1)}%")
     Mix.shell().info("   Total Claims: #{results.total_claims}")
-    Mix.shell().info("   Verified Claims: #{results.verified_claims} (#{Float.round(results.verified_claims / results.total_claims * 100, 1)}%)")
+
+    Mix.shell().info(
+      "   Verified Claims: #{results.verified_claims} (#{Float.round(results.verified_claims / results.total_claims * 100, 1)}%)"
+    )
 
     eligible_symbol = if results.certification_assessment.certification_eligible, do: "✅", else: "❌"
-    Mix.shell().info("   #{eligible_symbol} Certification Eligible: #{if(results.certification_assessment.certification_eligible, do: "YES", else: "NO")}")
+
+    Mix.shell().info(
+      "   #{eligible_symbol} Certification Eligible: #{if(results.certification_assessment.certification_eligible, do: "YES", else: "NO")}"
+    )
   end
 
   defp show_compliance_metrics(metrics) do
@@ -436,7 +471,10 @@ defmodule Mix.Tasks.Nclb.Certify do
 
   defp show_certification_assessment(assessment) do
     eligible_symbol = if assessment.certification_eligible, do: "✅", else: "❌"
-    Mix.shell().info("   #{eligible_symbol} Certification Eligible: #{if(assessment.certification_eligible, do: "YES", else: "NO")}")
+
+    Mix.shell().info(
+      "   #{eligible_symbol} Certification Eligible: #{if(assessment.certification_eligible, do: "YES", else: "NO")}"
+    )
 
     Mix.shell().info("")
     Mix.shell().info("   📋 ELIGIBILITY CRITERIA:")
@@ -445,19 +483,30 @@ defmodule Mix.Tasks.Nclb.Certify do
 
     # Compliance Score Criterion
     compliance_symbol = if current.compliance_score >= criteria.minimum_compliance_score, do: "✅", else: "❌"
-    Mix.shell().info("     #{compliance_symbol} Compliance Score: #{Float.round(current.compliance_score * 100, 1)}% (min: #{Float.round(criteria.minimum_compliance_score * 100, 1)}%)")
+
+    Mix.shell().info(
+      "     #{compliance_symbol} Compliance Score: #{Float.round(current.compliance_score * 100, 1)}% (min: #{Float.round(criteria.minimum_compliance_score * 100, 1)}%)"
+    )
 
     # Evidence Ratio Criterion
     evidence_symbol = if current.evidence_ratio >= criteria.minimum_evidence_ratio, do: "✅", else: "❌"
-    Mix.shell().info("     #{evidence_symbol} Evidence Ratio: #{Float.round(current.evidence_ratio * 100, 1)}% (min: #{Float.round(criteria.minimum_evidence_ratio * 100, 1)}%)")
+
+    Mix.shell().info(
+      "     #{evidence_symbol} Evidence Ratio: #{Float.round(current.evidence_ratio * 100, 1)}% (min: #{Float.round(criteria.minimum_evidence_ratio * 100, 1)}%)"
+    )
 
     # Unsubstantiated Ratio Criterion
-    unsubstantiated_symbol = if current.unsubstantiated_ratio <= criteria.maximum_unsubstantiated_ratio, do: "✅", else: "❌"
-    Mix.shell().info("     #{unsubstantiated_symbol} Unsubstantiated Ratio: #{Float.round(current.unsubstantiated_ratio * 100, 1)}% (max: #{Float.round(criteria.maximum_unsubstantiated_ratio * 100, 1)}%)")
+    unsubstantiated_symbol =
+      if current.unsubstantiated_ratio <= criteria.maximum_unsubstantiated_ratio, do: "✅", else: "❌"
+
+    Mix.shell().info(
+      "     #{unsubstantiated_symbol} Unsubstantiated Ratio: #{Float.round(current.unsubstantiated_ratio * 100, 1)}% (max: #{Float.round(criteria.maximum_unsubstantiated_ratio * 100, 1)}%)"
+    )
 
     if assessment.certification_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  CERTIFICATION GAPS:")
+
       Enum.each(assessment.certification_gaps, fn gap ->
         Mix.shell().info("     • #{gap}")
       end)
@@ -466,7 +515,11 @@ defmodule Mix.Tasks.Nclb.Certify do
 
   defp show_integration_compliance(integration) do
     compliant_symbol = if integration.integration_compliant, do: "✅", else: "❌"
-    Mix.shell().info("   #{compliant_symbol} Integration Compliant: #{if(integration.integration_compliant, do: "YES", else: "NO")}")
+
+    Mix.shell().info(
+      "   #{compliant_symbol} Integration Compliant: #{if(integration.integration_compliant, do: "YES", else: "NO")}"
+    )
+
     Mix.shell().info("   Integration Score: #{Float.round(integration.integration_score * 100, 1)}%")
 
     if Map.has_key?(integration, :system_integration_evidence) do
@@ -482,6 +535,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     if integration.critical_issues != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚨 CRITICAL INTEGRATION ISSUES:")
+
       Enum.each(integration.critical_issues, fn issue ->
         Mix.shell().info("     • #{issue}")
       end)
@@ -496,6 +550,7 @@ defmodule Mix.Tasks.Nclb.Certify do
     if evidence_quality.evidence_type_assessments != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 EVIDENCE TYPE BREAKDOWN:")
+
       Enum.each(evidence_quality.evidence_type_assessments, fn assessment ->
         quality_symbol = if assessment.quality_score > 0.8, do: "🟢", else: "🟡"
         Mix.shell().info("     #{quality_symbol} #{String.upcase(to_string(assessment.evidence_type))}")
@@ -518,19 +573,22 @@ defmodule Mix.Tasks.Nclb.Certify do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
     # Show problematic claims
-    problematic_claims = Enum.filter(results.claim_validations, fn validation ->
-      validation.claim_status != :verified
-    end)
+    problematic_claims =
+      Enum.filter(results.claim_validations, fn validation ->
+        validation.claim_status != :verified
+      end)
 
     if problematic_claims != [] do
       Mix.shell().info("   ⚠️  CLAIMS REQUIRING ATTENTION (#{length(problematic_claims)}):")
+
       Enum.each(problematic_claims, fn validation ->
-        status_symbol = case validation.claim_status do
-          :partial -> "⚠️"
-          :unsubstantiated -> "❌"
-          :contradicted -> "🚫"
-          _ -> "❓"
-        end
+        status_symbol =
+          case validation.claim_status do
+            :partial -> "⚠️"
+            :unsubstantiated -> "❌"
+            :contradicted -> "🚫"
+            _ -> "❓"
+          end
 
         Mix.shell().info("     #{status_symbol} #{validation.claim_id}")
         Mix.shell().info("        Category: #{validation.claim.category}")
@@ -547,22 +605,27 @@ defmodule Mix.Tasks.Nclb.Certify do
     end
 
     # Show successful claims summary
-    verified_claims = Enum.filter(results.claim_validations, fn validation ->
-      validation.claim_status == :verified
-    end)
+    verified_claims =
+      Enum.filter(results.claim_validations, fn validation ->
+        validation.claim_status == :verified
+      end)
 
     if verified_claims != [] do
       Mix.shell().info("   ✅ VERIFIED CLAIMS (#{length(verified_claims)}):")
+
       Enum.each(verified_claims, fn validation ->
         Mix.shell().info("     • #{validation.claim_id} (#{Float.round(validation.evidence_ratio * 100, 1)}% evidence)")
       end)
+
       Mix.shell().info("")
     end
   end
 
   defp format_datetime(nil), do: "Never"
+
   defp format_datetime(%DateTime{} = dt) do
     DateTime.to_iso8601(dt) |> String.slice(0, 19) |> String.replace("T", " ")
   end
+
   defp format_datetime(_), do: "Invalid"
 end

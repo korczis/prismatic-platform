@@ -144,8 +144,10 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P1: record_metric always returns :ok for valid inputs", %{monitor: monitor} do
-    check all metric <- metric_name_gen(),
-              value <- positive_metric_value_gen() do
+    check all(
+            metric <- metric_name_gen(),
+            value <- positive_metric_value_gen()
+          ) do
       result = PerformanceMonitor.record_metric(metric, value, server: monitor)
       assert result == :ok
     end
@@ -153,7 +155,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P2: metric count increases monotonically with recordings", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(1, 20) do
+    check all(values <- metric_values_list_gen(1, 20)) do
       # Reset state
       PerformanceMonitor.reset(server: monitor)
 
@@ -173,7 +175,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P3: sum of recorded values equals sum in stats", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(1, 20) do
+    check all(values <- metric_values_list_gen(1, 20)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :sum_test
 
@@ -193,7 +195,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P4: min/max bounds are correctly tracked", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(1, 20) do
+    check all(values <- metric_values_list_gen(1, 20)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :bounds_test
 
@@ -214,7 +216,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P5: mean calculation is correct", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(1, 20) do
+    check all(values <- metric_values_list_gen(1, 20)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :mean_test
 
@@ -237,7 +239,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P6: record_metrics creates entries for all provided metrics", %{monitor: monitor} do
-    check all metrics_map <- metrics_map_gen() do
+    check all(metrics_map <- metrics_map_gen()) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.record_metrics(metrics_map, server: monitor)
@@ -254,7 +256,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P7: batch recording values match individual values", %{monitor: monitor} do
-    check all metrics_map <- metrics_map_gen() do
+    check all(metrics_map <- metrics_map_gen()) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.record_metrics(metrics_map, server: monitor)
@@ -272,13 +274,15 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
   @tag :property
   property "P8: batch metrics share same timestamp (consistency)", %{monitor: monitor} do
     # Use a generator that always produces at least 2 entries to avoid filter narrowing
-    check all metrics_map <-
-                StreamData.map_of(
-                  metric_name_gen(),
-                  positive_metric_value_gen(),
-                  min_length: 2,
-                  max_length: 5
-                ) do
+    check all(
+            metrics_map <-
+              StreamData.map_of(
+                metric_name_gen(),
+                positive_metric_value_gen(),
+                min_length: 2,
+                max_length: 5
+              )
+          ) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.record_metrics(metrics_map, server: monitor)
@@ -308,9 +312,11 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P9: set_threshold always returns :ok for valid inputs", %{monitor: monitor} do
-    check all metric <- metric_name_gen(),
-              threshold <- threshold_value_gen(),
-              severity <- severity_gen() do
+    check all(
+            metric <- metric_name_gen(),
+            threshold <- threshold_value_gen(),
+            severity <- severity_gen()
+          ) do
       result = PerformanceMonitor.set_threshold(metric, threshold, severity, server: monitor)
       assert result == :ok
     end
@@ -318,9 +324,11 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P10: exceeding threshold triggers alert with correct severity", %{monitor: monitor} do
-    check all metric <- metric_name_gen(),
-              threshold <- StreamData.integer(10..100),
-              severity <- severity_gen() do
+    check all(
+            metric <- metric_name_gen(),
+            threshold <- StreamData.integer(10..100),
+            severity <- severity_gen()
+          ) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.set_threshold(metric, threshold, severity, server: monitor)
@@ -342,8 +350,10 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P11: values below threshold do not trigger alerts", %{monitor: monitor} do
-    check all metric <- metric_name_gen(),
-              threshold <- StreamData.integer(100..1000) do
+    check all(
+            metric <- metric_name_gen(),
+            threshold <- StreamData.integer(100..1000)
+          ) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.set_threshold(metric, threshold, :warning, server: monitor)
@@ -362,9 +372,11 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P12: alerts contain all required fields", %{monitor: monitor} do
-    check all metric <- metric_name_gen(),
-              threshold <- StreamData.integer(10..100),
-              severity <- severity_gen() do
+    check all(
+            metric <- metric_name_gen(),
+            threshold <- StreamData.integer(10..100),
+            severity <- severity_gen()
+          ) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.set_threshold(metric, threshold, severity, server: monitor)
@@ -388,8 +400,10 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P13: acknowledged alerts remain in list with acknowledged: true", %{monitor: monitor} do
-    check all metric <- metric_name_gen(),
-              threshold <- StreamData.integer(10..100) do
+    check all(
+            metric <- metric_name_gen(),
+            threshold <- StreamData.integer(10..100)
+          ) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.set_threshold(metric, threshold, :warning, server: monitor)
@@ -419,7 +433,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
     {:ok, monitor} =
       PerformanceMonitor.start_link(name: :"prop_ack_#{:erlang.unique_integer([:positive])}")
 
-    check all fake_id <- StreamData.string(:alphanumeric, min_length: 10, max_length: 30) do
+    check all(fake_id <- StreamData.string(:alphanumeric, min_length: 10, max_length: 30)) do
       result = PerformanceMonitor.acknowledge_alert(fake_id, server: monitor)
       assert result == {:error, :not_found}
     end
@@ -433,7 +447,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P15: percentiles are ordered (p50 <= p95 <= p99)", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(10, 50) do
+    check all(values <- metric_values_list_gen(10, 50)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :percentile_order_test
 
@@ -452,7 +466,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P16: percentiles are within min/max bounds", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(10, 50) do
+    check all(values <- metric_values_list_gen(10, 50)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :percentile_bounds_test
 
@@ -475,7 +489,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P17: mean is within min/max bounds", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(1, 50) do
+    check all(values <- metric_values_list_gen(1, 50)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :mean_bounds_test
 
@@ -494,7 +508,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P18: single value metric has equal min/max/mean", %{monitor: monitor} do
-    check all value <- positive_metric_value_gen() do
+    check all(value <- positive_metric_value_gen()) do
       PerformanceMonitor.reset(server: monitor)
       metric = :single_value_test
 
@@ -511,7 +525,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P19: last_value is always the most recently recorded", %{monitor: monitor} do
-    check all values <- metric_values_list_gen(2, 20) do
+    check all(values <- metric_values_list_gen(2, 20)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :last_value_test
 
@@ -534,7 +548,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P20: reset clears all metrics completely", %{monitor: monitor} do
-    check all metrics_map <- metrics_map_gen() do
+    check all(metrics_map <- metrics_map_gen()) do
       # Add some metrics
       :ok = PerformanceMonitor.record_metrics(metrics_map, server: monitor)
       :timer.sleep(50)
@@ -552,8 +566,10 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P21: reset clears all alerts", %{monitor: monitor} do
-    check all metric <- metric_name_gen(),
-              threshold <- StreamData.integer(10..100) do
+    check all(
+            metric <- metric_name_gen(),
+            threshold <- StreamData.integer(10..100)
+          ) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.set_threshold(metric, threshold, :warning, server: monitor)
@@ -572,12 +588,15 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P22: get_metrics with filter returns subset", %{monitor: monitor} do
-    check all metrics_map <- StreamData.map_of(
-                 metric_name_gen(),
-                 positive_metric_value_gen(),
-                 min_length: 3,
-                 max_length: 5
-               ) do
+    check all(
+            metrics_map <-
+              StreamData.map_of(
+                metric_name_gen(),
+                positive_metric_value_gen(),
+                min_length: 3,
+                max_length: 5
+              )
+          ) do
       PerformanceMonitor.reset(server: monitor)
 
       :ok = PerformanceMonitor.record_metrics(metrics_map, server: monitor)
@@ -594,7 +613,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P23: report contains required fields", %{monitor: monitor} do
-    check all time_range <- time_range_gen() do
+    check all(time_range <- time_range_gen()) do
       PerformanceMonitor.reset(server: monitor)
       PerformanceMonitor.record_metric(:test, 100, server: monitor)
       :timer.sleep(30)
@@ -621,11 +640,15 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P24: time/3 returns function result unchanged", %{monitor: monitor} do
-    check all input <- StreamData.integer(1..1000) do
+    check all(input <- StreamData.integer(1..1000)) do
       result =
-        PerformanceMonitor.time(:timing_test, fn ->
-          {:computed, input * 2}
-        end, server: monitor)
+        PerformanceMonitor.time(
+          :timing_test,
+          fn ->
+            {:computed, input * 2}
+          end,
+          server: monitor
+        )
 
       assert result == {:computed, input * 2}
     end
@@ -633,14 +656,18 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P25: time/3 records positive duration", %{monitor: monitor} do
-    check all _ <- StreamData.constant(:ok) do
+    check all(_ <- StreamData.constant(:ok)) do
       PerformanceMonitor.reset(server: monitor)
       metric = :duration_test
 
-      PerformanceMonitor.time(metric, fn ->
-        :timer.sleep(1)
-        :done
-      end, server: monitor)
+      PerformanceMonitor.time(
+        metric,
+        fn ->
+          :timer.sleep(1)
+          :done
+        end,
+        server: monitor
+      )
 
       :timer.sleep(50)
 
@@ -651,8 +678,10 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P26: concurrent recordings maintain data integrity", %{monitor: monitor} do
-    check all num_tasks <- StreamData.integer(2..10),
-              values_per_task <- StreamData.integer(1..5) do
+    check all(
+            num_tasks <- StreamData.integer(2..10),
+            values_per_task <- StreamData.integer(1..5)
+          ) do
       PerformanceMonitor.reset(server: monitor)
       metric = :concurrent_test
 
@@ -680,7 +709,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorPropertyTest do
 
   @tag :property
   property "P27: callback registration returns :ok", %{monitor: monitor} do
-    check all _ <- StreamData.constant(:ok) do
+    check all(_ <- StreamData.constant(:ok)) do
       callback = fn _alert -> :processed end
       result = PerformanceMonitor.register_alert_callback(callback, server: monitor)
       assert result == :ok

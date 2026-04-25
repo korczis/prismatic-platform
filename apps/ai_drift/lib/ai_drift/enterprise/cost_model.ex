@@ -53,32 +53,32 @@ defmodule AiDrift.Enterprise.CostModel do
   @type cost_component :: non_neg_integer()
 
   @type false_negative_costs :: %{
-    financial_loss: cost_component(),
-    regulatory_fine: cost_component(),
-    reputation_damage: cost_component()
-  }
+          financial_loss: cost_component(),
+          regulatory_fine: cost_component(),
+          reputation_damage: cost_component()
+        }
 
   @type false_positive_costs :: %{
-    operational_cost: cost_component(),
-    investigation_cost: cost_component(),
-    resource_allocation: cost_component()
-  }
+          operational_cost: cost_component(),
+          investigation_cost: cost_component(),
+          resource_allocation: cost_component()
+        }
 
   @type business_impact :: %{
-    false_negative: false_negative_costs(),
-    false_positive: false_positive_costs()
-  }
+          false_negative: false_negative_costs(),
+          false_positive: false_positive_costs()
+        }
 
   @type t :: %__MODULE__{
-    cost_fn: float(),
-    cost_fp: float(),
-    fn_components: false_negative_costs(),
-    fp_components: false_positive_costs(),
-    total_cost_range: float(),
-    cost_ratio: float(),
-    created_at: DateTime.t(),
-    metadata: map()
-  }
+          cost_fn: float(),
+          cost_fp: float(),
+          fn_components: false_negative_costs(),
+          fp_components: false_positive_costs(),
+          total_cost_range: float(),
+          cost_ratio: float(),
+          created_at: DateTime.t(),
+          metadata: map()
+        }
 
   defstruct [
     :cost_fn,
@@ -122,7 +122,6 @@ defmodule AiDrift.Enterprise.CostModel do
     with {:ok, cost_fn} <- aggregate_costs(fn_costs),
          {:ok, cost_fp} <- aggregate_costs(fp_costs),
          {:ok, _} <- validate_costs(cost_fn, cost_fp) do
-
       total_range = cost_fn + cost_fp
       cost_ratio = if cost_fp > 0, do: cost_fn / cost_fp, else: :infinity
 
@@ -138,8 +137,6 @@ defmodule AiDrift.Enterprise.CostModel do
       }
 
       {:ok, model}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -164,7 +161,8 @@ defmodule AiDrift.Enterprise.CostModel do
     if cost_fp + cost_fn > 0 do
       cost_fp / (cost_fp + cost_fn)
     else
-      0.5  # Fallback to neutral threshold if costs are zero
+      # Fallback to neutral threshold if costs are zero
+      0.5
     end
   end
 
@@ -187,44 +185,49 @@ defmodule AiDrift.Enterprise.CostModel do
       cost_assessment.risk_type             # => :false_negative_risk
   """
   @spec evaluate_decision(t(), float(), boolean()) :: {:ok, map()} | {:error, term()}
-  def evaluate_decision(%__MODULE__{} = model, probability, decision) when is_float(probability) and is_boolean(decision) do
-    with {:ok, _} <- validate_probability(probability) do
+  def evaluate_decision(%__MODULE__{} = model, probability, decision)
+      when is_float(probability) and is_boolean(decision) do
+    case validate_probability(probability) do
+      {:ok, _} ->
+        {expected_cost, primary_risk} =
+          if decision do
+            # Positive decision: risk of false positive
+            fp_risk = 1.0 - probability
+            cost = fp_risk * model.cost_fp
+            {cost, :false_positive_risk}
+          else
+            # Negative decision: risk of false negative
+            fn_risk = probability
+            cost = fn_risk * model.cost_fn
+            {cost, :false_negative_risk}
+          end
 
-      {expected_cost, primary_risk} = if decision do
-        # Positive decision: risk of false positive
-        fp_risk = 1.0 - probability
-        cost = fp_risk * model.cost_fp
-        {cost, :false_positive_risk}
-      else
-        # Negative decision: risk of false negative
-        fn_risk = probability
-        cost = fn_risk * model.cost_fn
-        {cost, :false_negative_risk}
-      end
+        # Calculate cost efficiency relative to worst case
+        worst_case_cost = max(model.cost_fp, model.cost_fn)
 
-      # Calculate cost efficiency relative to worst case
-      worst_case_cost = max(model.cost_fp, model.cost_fn)
-      cost_efficiency = if worst_case_cost > 0 do
-        (worst_case_cost - expected_cost) / worst_case_cost
-      else
-        1.0
-      end
+        cost_efficiency =
+          if worst_case_cost > 0 do
+            (worst_case_cost - expected_cost) / worst_case_cost
+          else
+            1.0
+          end
 
-      cost_assessment = %{
-        expected_cost: expected_cost,
-        risk_type: primary_risk,
-        cost_efficiency: cost_efficiency,
-        confidence_level: if(decision, do: probability, else: 1.0 - probability),
-        cost_breakdown: %{
-          false_positive_exposure: (1.0 - probability) * model.cost_fp,
-          false_negative_exposure: probability * model.cost_fn
-        },
-        decision_quality: calculate_decision_quality(model, probability, decision)
-      }
+        cost_assessment = %{
+          expected_cost: expected_cost,
+          risk_type: primary_risk,
+          cost_efficiency: cost_efficiency,
+          confidence_level: if(decision, do: probability, else: 1.0 - probability),
+          cost_breakdown: %{
+            false_positive_exposure: (1.0 - probability) * model.cost_fp,
+            false_negative_exposure: probability * model.cost_fn
+          },
+          decision_quality: calculate_decision_quality(model, probability, decision)
+        }
 
-      {:ok, cost_assessment}
-    else
-      {:error, reason} -> {:error, reason}
+        {:ok, cost_assessment}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -263,7 +266,6 @@ defmodule AiDrift.Enterprise.CostModel do
 
     with {:ok, _} <- validate_probability(current_threshold),
          {:ok, _} <- validate_positive(delta) do
-
       threshold_high = min(1.0, current_threshold + delta)
       threshold_low = max(0.0, current_threshold - delta)
 
@@ -286,8 +288,6 @@ defmodule AiDrift.Enterprise.CostModel do
       }
 
       {:ok, sensitivity}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -374,8 +374,10 @@ defmodule AiDrift.Enterprise.CostModel do
   defp estimate_threshold_cost(%__MODULE__{} = model, threshold) do
     # Simplified cost estimation - would use actual calibration data in practice
     # Assumes linear relationship between threshold and FPR/TPR
-    fpr_estimate = 1.0 - threshold  # Simplified
-    tpr_estimate = threshold        # Simplified
+    # Simplified
+    fpr_estimate = 1.0 - threshold
+    # Simplified
+    tpr_estimate = threshold
 
     fnr_estimate = 1.0 - tpr_estimate
 

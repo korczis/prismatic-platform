@@ -237,7 +237,9 @@ defmodule Mix.Tasks.Fllm.Validate do
   end
 
   defp validate_documentation(opts) do
-    if opts[:component_only], do: %{violations: 0, files_checked: 0, status: :skipped}, else: do_validate_documentation()
+    if opts[:component_only],
+      do: %{violations: 0, files_checked: 0, status: :skipped},
+      else: do_validate_documentation()
   end
 
   defp do_validate_documentation do
@@ -255,10 +257,10 @@ defmodule Mix.Tasks.Fllm.Validate do
           files_checked = files_checked + 1
           content = File.read!(file)
 
-          if not (String.contains?(content, "FLLM") or String.contains?(content, "Flowbite LLM")) do
-            [{:missing_fllm_doctrine, file, "Missing FLLM doctrine integration"} | acc]
-          else
+          if String.contains?(content, "FLLM") or String.contains?(content, "Flowbite LLM") do
             acc
+          else
+            [{:missing_fllm_doctrine, file, "Missing FLLM doctrine integration"} | acc]
           end
         else
           acc

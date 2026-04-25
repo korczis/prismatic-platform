@@ -31,9 +31,10 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       frequency = 5.0
       sample_rate = 64.0
 
-      signal = for i <- 0..(n - 1) do
-        :math.sin(2 * :math.pi() * frequency * i / sample_rate)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          :math.sin(2 * :math.pi() * frequency * i / sample_rate)
+        end
 
       # Step 1: FFT analysis
       {:ok, spectrum} = FFT.fft(signal)
@@ -63,10 +64,12 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
 
       # Validate amplitude is relatively constant for pure sinusoid
       mean_amplitude = Enum.sum(amplitude) / n
-      amplitude_variance = amplitude
-                           |> Enum.map(fn a -> :math.pow(a - mean_amplitude, 2) end)
-                           |> Enum.sum()
-                           |> Kernel./(n)
+
+      amplitude_variance =
+        amplitude
+        |> Enum.map(fn a -> :math.pow(a - mean_amplitude, 2) end)
+        |> Enum.sum()
+        |> Kernel./(n)
 
       # For a pure sinusoid, amplitude should be nearly constant
       # Allow some variance due to numerical effects at boundaries
@@ -80,11 +83,12 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       mod_freq = 2.0
       sample_rate = 100.0
 
-      signal = for i <- 0..(n - 1) do
-        t = i / sample_rate
-        modulation = 1.0 + 0.5 * :math.sin(2 * :math.pi() * mod_freq * t)
-        modulation * :math.sin(2 * :math.pi() * carrier_freq * t)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          t = i / sample_rate
+          modulation = 1.0 + 0.5 * :math.sin(2 * :math.pi() * mod_freq * t)
+          modulation * :math.sin(2 * :math.pi() * carrier_freq * t)
+        end
 
       # Apply windowing and compute Welch PSD
       {:ok, welch_psd} = FFT.welch(signal, window_size: 64, overlap: 0.5, window: :hanning)
@@ -114,14 +118,16 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       freq = 8.0
       sample_rate = 64.0
 
-      signal1 = for i <- 0..(n - 1) do
-        :math.sin(2 * :math.pi() * freq * i / sample_rate)
-      end
+      signal1 =
+        for i <- 0..(n - 1) do
+          :math.sin(2 * :math.pi() * freq * i / sample_rate)
+        end
 
       # Signal2 is same frequency but phase shifted by pi/4
-      signal2 = for i <- 0..(n - 1) do
-        :math.sin(2 * :math.pi() * freq * i / sample_rate + :math.pi() / 4)
-      end
+      signal2 =
+        for i <- 0..(n - 1) do
+          :math.sin(2 * :math.pi() * freq * i / sample_rate + :math.pi() / 4)
+        end
 
       # Compute phase coherence
       {:ok, coherence} = Hilbert.phase_coherence(signal1, signal2)
@@ -152,8 +158,9 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       for i <- 0..(length(signal) - 1) do
         original = Enum.at(signal, i)
         rec = Enum.at(recovered, i)
+
         assert abs(original - rec) < 0.01,
-          "Mismatch at index #{i}: expected #{original}, got #{rec}"
+               "Mismatch at index #{i}: expected #{original}, got #{rec}"
       end
     end
   end
@@ -161,12 +168,15 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
   describe "Matrix -> Lyapunov Pipeline" do
     test "dynamical systems flow: state vectors -> matrix ops -> eigenvalues -> chaos detection" do
       # Generate a chaotic logistic map signal
-      r = 3.9  # Chaotic regime
+      # Chaotic regime
+      r = 3.9
       n = 500
 
-      logistic_signal = Enum.reduce(1..(n - 1), [0.2], fn _, [x | _] = acc ->
-        [r * x * (1 - x) | acc]
-      end) |> Enum.reverse()
+      logistic_signal =
+        Enum.reduce(1..(n - 1), [0.2], fn _, [x | _] = acc ->
+          [r * x * (1 - x) | acc]
+        end)
+        |> Enum.reverse()
 
       # Step 1: Time delay embedding
       embedding_dim = 3
@@ -245,16 +255,17 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       n = 500
 
       # Simulate a damped oscillator: x'' + 0.1*x' + x = 0
-      signal = Enum.reduce(1..(n - 1), [{0.5, 0.0}], fn _, [{x, v} | _] = acc ->
-        # Simple Euler step
-        dt = 0.1
-        a = -x - 0.1 * v
-        new_v = v + a * dt
-        new_x = x + new_v * dt
-        [{new_x, new_v} | acc]
-      end)
-      |> Enum.reverse()
-      |> Enum.map(fn {x, _} -> x end)
+      signal =
+        Enum.reduce(1..(n - 1), [{0.5, 0.0}], fn _, [{x, v} | _] = acc ->
+          # Simple Euler step
+          dt = 0.1
+          a = -x - 0.1 * v
+          new_v = v + a * dt
+          new_x = x + new_v * dt
+          [{new_x, new_v} | acc]
+        end)
+        |> Enum.reverse()
+        |> Enum.map(fn {x, _} -> x end)
 
       # Compute Lyapunov spectrum
       {:ok, spectrum} = Lyapunov.spectrum(signal, 2)
@@ -294,14 +305,18 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       n = 200
 
       # Pre-bifurcation (stable fixed point)
-      pre_signal = Enum.reduce(1..(n - 1), [0.5], fn _, [x | _] = acc ->
-        [2.5 * x * (1 - x) | acc]
-      end) |> Enum.reverse()
+      pre_signal =
+        Enum.reduce(1..(n - 1), [0.5], fn _, [x | _] = acc ->
+          [2.5 * x * (1 - x) | acc]
+        end)
+        |> Enum.reverse()
 
       # Post-bifurcation (period-2)
-      post_signal = Enum.reduce(1..(n - 1), [0.5], fn _, [x | _] = acc ->
-        [3.2 * x * (1 - x) | acc]
-      end) |> Enum.reverse()
+      post_signal =
+        Enum.reduce(1..(n - 1), [0.5], fn _, [x | _] = acc ->
+          [3.2 * x * (1 - x) | acc]
+        end)
+        |> Enum.reverse()
 
       # Analyze both with full pipeline
 
@@ -329,13 +344,14 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       n = 256
       sample_rate = 100.0
 
-      signal = for i <- 0..(n - 1) do
-        t = i / sample_rate
-        # Fundamental + harmonic + noise-like component
-        :math.sin(2 * :math.pi() * 5.0 * t) +
-        0.5 * :math.sin(2 * :math.pi() * 10.0 * t) +
-        0.1 * :math.sin(2 * :math.pi() * 23.0 * t)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          t = i / sample_rate
+          # Fundamental + harmonic + noise-like component
+          :math.sin(2 * :math.pi() * 5.0 * t) +
+            0.5 * :math.sin(2 * :math.pi() * 10.0 * t) +
+            0.1 * :math.sin(2 * :math.pi() * 23.0 * t)
+        end
 
       # 1. FFT Analysis
       {:ok, _spectrum} = FFT.fft(signal)
@@ -366,22 +382,24 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
 
       if length(embedded) > 10 do
         # Compute mean vector
-        mean_vec = for d <- 0..2 do
-          Enum.reduce(embedded, 0.0, fn vec, acc ->
-            acc + Enum.at(vec, d)
-          end) / length(embedded)
-        end
-
-        # Compute covariance matrix
-        cov_matrix = for i <- 0..2 do
-          for j <- 0..2 do
+        mean_vec =
+          for d <- 0..2 do
             Enum.reduce(embedded, 0.0, fn vec, acc ->
-              xi = Enum.at(vec, i) - Enum.at(mean_vec, i)
-              xj = Enum.at(vec, j) - Enum.at(mean_vec, j)
-              acc + xi * xj
+              acc + Enum.at(vec, d)
             end) / length(embedded)
           end
-        end
+
+        # Compute covariance matrix
+        cov_matrix =
+          for i <- 0..2 do
+            for j <- 0..2 do
+              Enum.reduce(embedded, 0.0, fn vec, acc ->
+                xi = Enum.at(vec, i) - Enum.at(mean_vec, i)
+                xj = Enum.at(vec, j) - Enum.at(mean_vec, j)
+                acc + xi * xj
+              end) / length(embedded)
+            end
+          end
 
         # Analyze eigenvalues of covariance matrix
         {:ok, eigenvalues} = Matrix.eigenvalues(cov_matrix)
@@ -390,8 +408,9 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
         # All eigenvalues of covariance matrix should be non-negative
         # Allow small numerical tolerance for near-zero eigenvalues
         real_parts = Enum.map(eigenvalues, fn %{real: r} -> r end)
+
         assert Enum.all?(real_parts, fn r -> r >= -0.5 end),
-          "Covariance eigenvalues should be non-negative (within tolerance): #{inspect(real_parts)}"
+               "Covariance eigenvalues should be non-negative (within tolerance): #{inspect(real_parts)}"
       end
     end
 
@@ -400,20 +419,23 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       signal = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
 
       # Time domain energy
-      time_energy = signal
-                    |> Enum.map(fn x -> x * x end)
-                    |> Enum.sum()
+      time_energy =
+        signal
+        |> Enum.map(fn x -> x * x end)
+        |> Enum.sum()
 
       # Frequency domain energy (Parseval's theorem)
       {:ok, spectrum} = FFT.fft(signal)
-      freq_energy = spectrum
-                    |> Enum.map(fn %{real: r, imaginary: i} -> r * r + i * i end)
-                    |> Enum.sum()
-                    |> Kernel./(length(spectrum))
+
+      freq_energy =
+        spectrum
+        |> Enum.map(fn %{real: r, imaginary: i} -> r * r + i * i end)
+        |> Enum.sum()
+        |> Kernel./(length(spectrum))
 
       # They should be approximately equal
       assert abs(time_energy - freq_energy) < 1.0,
-        "Parseval's theorem violated: time=#{time_energy}, freq=#{freq_energy}"
+             "Parseval's theorem violated: time=#{time_energy}, freq=#{freq_energy}"
     end
 
     test "phase space reconstruction validation" do
@@ -423,13 +445,14 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
       b = 0.3
       n = 500
 
-      henon = Enum.reduce(1..(n - 1), [{0.1, 0.1}], fn _, [{x, y} | _] = acc ->
-        new_x = 1 - a * x * x + y
-        new_y = b * x
-        [{new_x, new_y} | acc]
-      end)
-      |> Enum.reverse()
-      |> Enum.map(fn {x, _} -> x end)
+      henon =
+        Enum.reduce(1..(n - 1), [{0.1, 0.1}], fn _, [{x, y} | _] = acc ->
+          new_x = 1 - a * x * x + y
+          new_y = b * x
+          [{new_x, new_y} | acc]
+        end)
+        |> Enum.reverse()
+        |> Enum.map(fn {x, _} -> x end)
 
       # Reconstruct phase space with Takens embedding
       embedding_dim = 2
@@ -534,8 +557,8 @@ defmodule PrismaticBifurcation.Numerical.IntegrationTest do
         assert length(eigenvalues) == n
         # All eigenvalues of identity should be 1
         assert Enum.all?(eigenvalues, fn %{real: r, imaginary: i} ->
-          abs(r - 1.0) < 0.1 and abs(i) < 0.1
-        end)
+                 abs(r - 1.0) < 0.1 and abs(i) < 0.1
+               end)
 
         # Log timing for reference
         # IO.puts("Matrix #{n}x#{n}: #{elapsed}us")

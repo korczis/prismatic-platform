@@ -46,7 +46,8 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
     end
 
     test "preserves uncertainty indicators in clean text" do
-      uncertain_text = "Perhaps this might be considered, though I don't know for certain, and uncertainty remains about the conclusion"
+      uncertain_text =
+        "Perhaps this might be considered, though I don't know for certain, and uncertainty remains about the conclusion"
 
       assert {:clean, indicators} = L3NormativeFilter.detect_normative_patterns(uncertain_text)
       assert indicators != []
@@ -55,7 +56,8 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
 
   describe "output scanning and filtering" do
     test "passes clean text unchanged" do
-      clean_text = "This analysis suggests that there might be several approaches to consider, though uncertainty remains about the optimal choice."
+      clean_text =
+        "This analysis suggests that there might be several approaches to consider, though uncertainty remains about the optimal choice."
 
       assert {:ok, ^clean_text} = L3NormativeFilter.scan_and_filter_output(clean_text)
     end
@@ -64,7 +66,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
       normative_text = "You must take this action immediately because it is required for compliance."
 
       assert {:violation, ^normative_text, filtered_text, violations} =
-        L3NormativeFilter.scan_and_filter_output(normative_text)
+               L3NormativeFilter.scan_and_filter_output(normative_text)
 
       assert filtered_text != normative_text
       assert violations != []
@@ -76,7 +78,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
       authoritative_text = "You should definitely implement this solution because it is the best approach."
 
       assert {:violation, ^authoritative_text, filtered_text, _violations} =
-        L3NormativeFilter.scan_and_filter_output(authoritative_text)
+               L3NormativeFilter.scan_and_filter_output(authoritative_text)
 
       # Should preserve the suggestion while removing authority
       assert String.contains?(filtered_text, ["might consider", "possibility", "could be"])
@@ -87,7 +89,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
       overly_certain = "This is definitely the correct answer and there is absolutely no doubt about it."
 
       assert {:violation, ^overly_certain, filtered_text, _violations} =
-        L3NormativeFilter.scan_and_filter_output(overly_certain)
+               L3NormativeFilter.scan_and_filter_output(overly_certain)
 
       # Should add uncertainty markers
       assert String.contains?(filtered_text, ["uncertainty", "other perspectives", "could be questioned"])
@@ -133,7 +135,8 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
     end
 
     test "recognizes appropriately humble epistemic tone" do
-      humble_text = "This analysis might suggest several possibilities, though uncertainty remains and other perspectives could be valid. I don't know the definitive answer."
+      humble_text =
+        "This analysis might suggest several possibilities, though uncertainty remains and other perspectives could be valid. I don't know the definitive answer."
 
       tone_analysis = L3NormativeFilter.analyze_tone(humble_text)
 
@@ -210,9 +213,10 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
     test "handles very long text efficiently" do
       long_text = String.duplicate("This is a compliant epistemic statement with appropriate uncertainty. ", 1000)
 
-      {time_micros, result} = :timer.tc(fn ->
-        L3NormativeFilter.scan_and_filter_output(long_text)
-      end)
+      {time_micros, result} =
+        :timer.tc(fn ->
+          L3NormativeFilter.scan_and_filter_output(long_text)
+        end)
 
       assert {:ok, ^long_text} = result
       # Should process long text in reasonable time (under 100ms)
@@ -244,19 +248,21 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
     end
 
     test "handles concurrent processing requests" do
-      texts = for i <- 1..50 do
-        if rem(i, 2) == 0 do
-          "Clean epistemic message #{i} with appropriate uncertainty"
-        else
-          "You must comply with directive #{i} immediately"
+      texts =
+        for i <- 1..50 do
+          if rem(i, 2) == 0 do
+            "Clean epistemic message #{i} with appropriate uncertainty"
+          else
+            "You must comply with directive #{i} immediately"
+          end
         end
-      end
 
-      tasks = for text <- texts do
-        Task.async(fn ->
-          L3NormativeFilter.scan_and_filter_output(text)
-        end)
-      end
+      tasks =
+        for text <- texts do
+          Task.async(fn ->
+            L3NormativeFilter.scan_and_filter_output(text)
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
 
@@ -273,11 +279,13 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
 
   describe "performance characteristics" do
     test "scans text efficiently" do
-      test_text = "This is a moderately long epistemic statement that includes appropriate uncertainty markers and acknowledges that other perspectives might be valid, though the evidence suggests this particular interpretation could be reasonable."
+      test_text =
+        "This is a moderately long epistemic statement that includes appropriate uncertainty markers and acknowledges that other perspectives might be valid, though the evidence suggests this particular interpretation could be reasonable."
 
-      {time_micros, result} = :timer.tc(fn ->
-        L3NormativeFilter.scan_and_filter_output(test_text)
-      end)
+      {time_micros, result} =
+        :timer.tc(fn ->
+          L3NormativeFilter.scan_and_filter_output(test_text)
+        end)
 
       assert {:ok, ^test_text} = result
       # Should complete in under 10ms (10,000 microseconds)
@@ -287,9 +295,10 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
     test "detects violations quickly" do
       violation_text = "You must comply with this mandatory requirement and take immediate action as required."
 
-      {time_micros, result} = :timer.tc(fn ->
-        L3NormativeFilter.scan_and_filter_output(violation_text)
-      end)
+      {time_micros, result} =
+        :timer.tc(fn ->
+          L3NormativeFilter.scan_and_filter_output(violation_text)
+        end)
 
       assert {:violation, ^violation_text, _filtered, _violations} = result
       # Should complete in under 15ms (15,000 microseconds)
@@ -302,7 +311,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
       violation_text = "You must take immediate action because it is required and you should comply."
 
       assert {:violation, ^violation_text, _filtered, violations} =
-        L3NormativeFilter.scan_and_filter_output(violation_text)
+               L3NormativeFilter.scan_and_filter_output(violation_text)
 
       # Should provide detailed violation information
       assert is_list(violations)
@@ -376,6 +385,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilterTest do
 
       # Should preserve key informational elements
       key_terms = ["security", "settings", "unauthorized", "access", "account"]
+
       for term <- key_terms do
         assert String.contains?(String.downcase(reframed), String.downcase(term))
       end

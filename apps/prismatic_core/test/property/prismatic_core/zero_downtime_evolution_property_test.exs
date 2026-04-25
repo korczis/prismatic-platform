@@ -26,9 +26,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
   defp app_list_generator do
     gen all(
-      app_count <- integer(1..20),
-      apps <- list_of(atom(:alphanumeric), length: app_count)
-    ) do
+          app_count <- integer(1..20),
+          apps <- list_of(atom(:alphanumeric), length: app_count)
+        ) do
       Enum.uniq(apps)
     end
   end
@@ -49,11 +49,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
   defp architecture_evolution_opts_generator do
     gen all(
-      from_arch <- architecture_generator(),
-      to_arch <- architecture_generator(),
-      strategy <- evolution_strategy_generator(),
-      safety_level <- safety_level_generator()
-    ) do
+          from_arch <- architecture_generator(),
+          to_arch <- architecture_generator(),
+          strategy <- evolution_strategy_generator(),
+          safety_level <- safety_level_generator()
+        ) do
       [
         from: from_arch,
         to: to_arch,
@@ -69,12 +69,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
   defp column_definition_generator do
     gen all(
-      column_name <- atom(:alphanumeric),
-      column_type <- one_of([:string, :integer, :boolean, :jsonb, :text, :float]),
-      has_default <- boolean(),
-      default_value <- one_of([nil, string(:printable), integer(), boolean()])
-    ) do
+          column_name <- atom(:alphanumeric),
+          column_type <- one_of([:string, :integer, :boolean, :jsonb, :text, :float]),
+          has_default <- boolean(),
+          default_value <- one_of([nil, string(:printable), integer(), boolean()])
+        ) do
       base = {column_name, column_type}
+
       if has_default && default_value != nil do
         {column_name, column_type, default: default_value}
       else
@@ -112,10 +113,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
   defp schema_migration_opts_generator do
     gen all(
-      table <- table_name_generator(),
-      changes <- list_of(schema_change_generator(), min_length: 1, max_length: 5),
-      strategy <- migration_strategy_generator()
-    ) do
+          table <- table_name_generator(),
+          changes <- list_of(schema_change_generator(), min_length: 1, max_length: 5),
+          strategy <- migration_strategy_generator()
+        ) do
       [
         table: table,
         changes: changes,
@@ -125,33 +126,34 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
   end
 
   defp module_atom_generator do
-    gen all(prefix <- one_of(["Test", "Mock", "Example"]),
-            suffix <- string(:alphanumeric, min_length: 3, max_length: 10)) do
+    gen all(
+          prefix <- one_of(["Test", "Mock", "Example"]),
+          suffix <- string(:alphanumeric, min_length: 3, max_length: 10)
+        ) do
       String.to_atom("#{prefix}#{String.capitalize(suffix)}")
     end
   end
 
   defp module_spec_generator do
     gen all(
-      old_module <- module_atom_generator(),
-      new_module <- module_atom_generator()
-    ) do
+          old_module <- module_atom_generator(),
+          new_module <- module_atom_generator()
+        ) do
       {old_module, new_implementation: new_module}
     end
   end
 
   defp safety_checks_generator do
-    list_of(one_of([:health, :performance, :functionality, :compatibility]),
-            min_length: 0, max_length: 4)
+    list_of(one_of([:health, :performance, :functionality, :compatibility]), min_length: 0, max_length: 4)
     |> map(&Enum.uniq/1)
   end
 
   defp module_evolution_opts_generator do
     gen all(
-      modules <- list_of(module_spec_generator(), min_length: 1, max_length: 5),
-      safety_checks <- safety_checks_generator(),
-      strategy <- one_of([:dependency_order, :parallel, :sequential])
-    ) do
+          modules <- list_of(module_spec_generator(), min_length: 1, max_length: 5),
+          safety_checks <- safety_checks_generator(),
+          strategy <- one_of([:dependency_order, :parallel, :sequential])
+        ) do
       [
         modules: modules,
         safety_checks: safety_checks,
@@ -161,28 +163,33 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
   end
 
   defp evolution_plan_generator do
-    list_of(one_of([
-      tuple({constant(:add_application), atom(:alphanumeric)}),
-      tuple({constant(:remove_application), atom(:alphanumeric)}),
-      tuple({constant(:modify_schema), table_name_generator(), list_of(atom(:alphanumeric))}),
-      tuple({constant(:hot_load_module), module_atom_generator(), module_atom_generator()}),
-      tuple({constant(:restructure_supervision), atom(:alphanumeric), one_of([:one_for_one, :one_for_all, :rest_for_one])})
-    ]), min_length: 0, max_length: 10)
+    list_of(
+      one_of([
+        tuple({constant(:add_application), atom(:alphanumeric)}),
+        tuple({constant(:remove_application), atom(:alphanumeric)}),
+        tuple({constant(:modify_schema), table_name_generator(), list_of(atom(:alphanumeric))}),
+        tuple({constant(:hot_load_module), module_atom_generator(), module_atom_generator()}),
+        tuple(
+          {constant(:restructure_supervision), atom(:alphanumeric), one_of([:one_for_one, :one_for_all, :rest_for_one])}
+        )
+      ]),
+      min_length: 0,
+      max_length: 10
+    )
   end
 
   ## Core Properties
 
   describe "evolution ID generation properties" do
     property "architecture evolution IDs are unique and well-formed" do
-      check all(
-        opts_list <- list_of(architecture_evolution_opts_generator(), min_length: 2, max_length: 10)
-      ) do
-        evolution_ids = for opts <- opts_list do
-          case ZeroDowntimeEvolution.evolve_architecture(opts) do
-            {:ok, evolution_id} -> evolution_id
-            {:error, _} -> nil
+      check all(opts_list <- list_of(architecture_evolution_opts_generator(), min_length: 2, max_length: 10)) do
+        evolution_ids =
+          for opts <- opts_list do
+            case ZeroDowntimeEvolution.evolve_architecture(opts) do
+              {:ok, evolution_id} -> evolution_id
+              {:error, _} -> nil
+            end
           end
-        end
 
         valid_ids = Enum.filter(evolution_ids, & &1)
 
@@ -193,21 +200,21 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
         for id <- valid_ids do
           assert String.starts_with?(id, "arch_")
           assert is_binary(id)
-          assert String.length(id) > 10  # Should be reasonably long
+          # Should be reasonably long
+          assert String.length(id) > 10
         end
       end
     end
 
     property "schema evolution IDs follow naming convention" do
-      check all(
-        opts_list <- list_of(schema_migration_opts_generator(), min_length: 1, max_length: 5)
-      ) do
-        evolution_ids = for opts <- opts_list do
-          case ZeroDowntimeEvolution.hot_migrate_data(opts) do
-            {:ok, evolution_id} -> evolution_id
-            {:error, _} -> nil
+      check all(opts_list <- list_of(schema_migration_opts_generator(), min_length: 1, max_length: 5)) do
+        evolution_ids =
+          for opts <- opts_list do
+            case ZeroDowntimeEvolution.hot_migrate_data(opts) do
+              {:ok, evolution_id} -> evolution_id
+              {:error, _} -> nil
+            end
           end
-        end
 
         valid_ids = Enum.filter(evolution_ids, & &1)
 
@@ -223,15 +230,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
     end
 
     property "module evolution IDs are properly formatted" do
-      check all(
-        opts_list <- list_of(module_evolution_opts_generator(), min_length: 1, max_length: 3)
-      ) do
-        evolution_ids = for opts <- opts_list do
-          case ZeroDowntimeEvolution.hot_load_modules(opts[:modules], Keyword.delete(opts, :modules)) do
-            {:ok, evolution_id} -> evolution_id
-            {:error, _} -> nil
+      check all(opts_list <- list_of(module_evolution_opts_generator(), min_length: 1, max_length: 3)) do
+        evolution_ids =
+          for opts <- opts_list do
+            case ZeroDowntimeEvolution.hot_load_modules(opts[:modules], Keyword.delete(opts, :modules)) do
+              {:ok, evolution_id} -> evolution_id
+              {:error, _} -> nil
+            end
           end
-        end
 
         valid_ids = Enum.filter(evolution_ids, & &1)
 
@@ -245,12 +251,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
     property "checkpoint IDs are unique and properly formatted" do
       check all(count <- integer(1..10)) do
-        checkpoint_ids = for _i <- 1..count do
-          case ZeroDowntimeEvolution.create_evolution_checkpoint() do
-            {:ok, checkpoint_id} -> checkpoint_id
-            {:error, _} -> nil
+        checkpoint_ids =
+          for _i <- 1..count do
+            case ZeroDowntimeEvolution.create_evolution_checkpoint() do
+              {:ok, checkpoint_id} -> checkpoint_id
+              {:error, _} -> nil
+            end
           end
-        end
 
         valid_ids = Enum.filter(checkpoint_ids, & &1)
 
@@ -261,7 +268,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
         for id <- valid_ids do
           assert String.starts_with?(id, "checkpoint_")
           assert is_binary(id)
-          assert String.length(id) > 15  # Should include timestamp
+          # Should include timestamp
+          assert String.length(id) > 15
         end
       end
     end
@@ -310,14 +318,21 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
     property "risk level correlates with plan complexity" do
       check all(
-        simple_plan <- list_of(tuple({constant(:add_application), atom(:alphanumeric)}),
-                               min_length: 1, max_length: 2),
-        complex_plan <- list_of(one_of([
-          tuple({constant(:modify_schema), table_name_generator(), list_of(atom(:alphanumeric))}),
-          tuple({constant(:hot_load_module), module_atom_generator(), module_atom_generator()}),
-          tuple({constant(:restructure_supervision), atom(:alphanumeric), one_of([:one_for_one, :one_for_all])})
-        ]), min_length: 5, max_length: 15)
-      ) do
+              simple_plan <-
+                list_of(tuple({constant(:add_application), atom(:alphanumeric)}), min_length: 1, max_length: 2),
+              complex_plan <-
+                list_of(
+                  one_of([
+                    tuple({constant(:modify_schema), table_name_generator(), list_of(atom(:alphanumeric))}),
+                    tuple({constant(:hot_load_module), module_atom_generator(), module_atom_generator()}),
+                    tuple(
+                      {constant(:restructure_supervision), atom(:alphanumeric), one_of([:one_for_one, :one_for_all])}
+                    )
+                  ]),
+                  min_length: 5,
+                  max_length: 15
+                )
+            ) do
         simple_safety = ZeroDowntimeEvolution.verify_evolution_safety(simple_plan)
         complex_safety = ZeroDowntimeEvolution.verify_evolution_safety(complex_plan)
 
@@ -334,9 +349,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
   describe "evolution status properties" do
     property "non-existent evolution IDs return not_found error" do
       check all(
-        fake_id_parts <- list_of(string(:alphanumeric, min_length: 1, max_length: 10),
-                                 min_length: 3, max_length: 5)
-      ) do
+              fake_id_parts <-
+                list_of(string(:alphanumeric, min_length: 1, max_length: 10), min_length: 3, max_length: 5)
+            ) do
         fake_id = Enum.join(fake_id_parts, "_")
 
         # Property: Non-existent IDs should return :not_found
@@ -373,12 +388,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
     property "evolution history maintains temporal ordering" do
       check all(
-        history_opts <- one_of([
-          constant([]),
-          list_of(tuple({constant(:limit), integer(1..100)}), max_length: 1),
-          list_of(tuple({constant(:type), one_of([:architecture, :schema, :module])}), max_length: 1)
-        ])
-      ) do
+              history_opts <-
+                one_of([
+                  constant([]),
+                  list_of(tuple({constant(:limit), integer(1..100)}), max_length: 1),
+                  list_of(tuple({constant(:type), one_of([:architecture, :schema, :module])}), max_length: 1)
+                ])
+            ) do
         {:ok, history} = ZeroDowntimeEvolution.get_evolution_history(history_opts)
 
         # Property: History must always be a list
@@ -398,6 +414,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
         # Property: If entries have timestamps, they should be ordered (newest first)
         timestamps = for entry <- history, Map.has_key?(entry, :completed_at), do: entry.completed_at
+
         if length(timestamps) > 1 do
           assert timestamps == Enum.sort(timestamps, &(DateTime.compare(&1, &2) != :lt))
         end
@@ -408,9 +425,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
   describe "rollback properties" do
     property "rollback to non-existent checkpoint returns error" do
       check all(
-        fake_checkpoint_parts <- list_of(string(:alphanumeric, min_length: 1, max_length: 8),
-                                        min_length: 2, max_length: 4)
-      ) do
+              fake_checkpoint_parts <-
+                list_of(string(:alphanumeric, min_length: 1, max_length: 8), min_length: 2, max_length: 4)
+            ) do
         fake_checkpoint_id = "checkpoint_" <> Enum.join(fake_checkpoint_parts, "_")
         reason = "Property test rollback"
 
@@ -423,9 +440,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
     property "rollback reason is preserved in error cases" do
       check all(
-        reason <- string(:printable, min_length: 1, max_length: 100),
-        fake_evolution_id <- string(:alphanumeric, min_length: 10, max_length: 50)
-      ) do
+              reason <- string(:printable, min_length: 1, max_length: 100),
+              fake_evolution_id <- string(:alphanumeric, min_length: 10, max_length: 50)
+            ) do
         result = ZeroDowntimeEvolution.rollback_evolution(fake_evolution_id, reason)
 
         # Property: Should return consistent error for non-existent evolution
@@ -440,11 +457,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
     property "concurrent checkpoint creation produces unique IDs" do
       check all(concurrency_level <- integer(2..8)) do
         # Create checkpoints concurrently
-        tasks = for _i <- 1..concurrency_level do
-          Task.async(fn ->
-            ZeroDowntimeEvolution.create_evolution_checkpoint()
-          end)
-        end
+        tasks =
+          for _i <- 1..concurrency_level do
+            Task.async(fn ->
+              ZeroDowntimeEvolution.create_evolution_checkpoint()
+            end)
+          end
 
         results = Task.await_many(tasks, 10_000)
 
@@ -467,18 +485,19 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
     @tag :concurrent
     property "concurrent evolution status queries are consistent" do
       check all(
-        evolution_opts <- architecture_evolution_opts_generator(),
-        query_count <- integer(2..5)
-      ) do
+              evolution_opts <- architecture_evolution_opts_generator(),
+              query_count <- integer(2..5)
+            ) do
         # Start an evolution
         case ZeroDowntimeEvolution.evolve_architecture(evolution_opts) do
           {:ok, evolution_id} ->
             # Query status concurrently
-            query_tasks = for _i <- 1..query_count do
-              Task.async(fn ->
-                ZeroDowntimeEvolution.get_evolution_status(evolution_id)
-              end)
-            end
+            query_tasks =
+              for _i <- 1..query_count do
+                Task.async(fn ->
+                  ZeroDowntimeEvolution.get_evolution_status(evolution_id)
+                end)
+              end
 
             query_results = Task.await_many(query_tasks, 5_000)
 
@@ -510,32 +529,35 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
     @tag :concurrent
     property "concurrent evolution creation respects capacity limits" do
       check all(
-        evolution_count <- integer(3..10),
-        evolution_opts <- list_of(architecture_evolution_opts_generator(),
-                                  min_length: 3, max_length: 10)
-      ) do
+              evolution_count <- integer(3..10),
+              evolution_opts <- list_of(architecture_evolution_opts_generator(), min_length: 3, max_length: 10)
+            ) do
         # Try to create many evolutions concurrently
-        evolution_tasks = for opts <- Enum.take(evolution_opts, evolution_count) do
-          Task.async(fn ->
-            ZeroDowntimeEvolution.evolve_architecture(opts)
-          end)
-        end
+        evolution_tasks =
+          for opts <- Enum.take(evolution_opts, evolution_count) do
+            Task.async(fn ->
+              ZeroDowntimeEvolution.evolve_architecture(opts)
+            end)
+          end
 
         results = Task.await_many(evolution_tasks, 15_000)
 
         successful = Enum.count(results, fn {status, _} -> status == :ok end)
-        capacity_errors = Enum.count(results, fn
-          {:error, :capacity_exceeded} -> true
-          {:error, reason} when is_binary(reason) and reason =~ "capacity" -> true
-          _ -> false
-        end)
+
+        capacity_errors =
+          Enum.count(results, fn
+            {:error, :capacity_exceeded} -> true
+            {:error, reason} when is_binary(reason) and reason =~ "capacity" -> true
+            _ -> false
+          end)
 
         # Property: System should handle capacity gracefully
         # Some should succeed, some may be rejected due to capacity
         assert successful + capacity_errors == length(results)
 
         # Property: At least one should succeed if capacity allows
-        if evolution_count <= 2 do  # Within default capacity limit
+        # Within default capacity limit
+        if evolution_count <= 2 do
           assert successful >= 1
         end
       end
@@ -573,9 +595,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
     property "checkpoint data integrity" do
       check all(checkpoint_count <- integer(1..5)) do
         # Create multiple checkpoints
-        checkpoint_results = for _i <- 1..checkpoint_count do
-          ZeroDowntimeEvolution.create_evolution_checkpoint()
-        end
+        checkpoint_results =
+          for _i <- 1..checkpoint_count do
+            ZeroDowntimeEvolution.create_evolution_checkpoint()
+          end
 
         successful_checkpoints = for {:ok, id} <- checkpoint_results, do: id
 
@@ -584,11 +607,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
         for checkpoint_id <- successful_checkpoints do
           assert String.starts_with?(checkpoint_id, "checkpoint_")
-          assert String.length(checkpoint_id) > 15  # Should include timestamp and random part
+          # Should include timestamp and random part
+          assert String.length(checkpoint_id) > 15
 
           # Property: Checkpoint ID should contain reasonable timestamp
           [_prefix, timestamp_part | _rest] = String.split(checkpoint_id, "_")
-          assert String.length(timestamp_part) >= 8  # Basic timestamp validation
+          # Basic timestamp validation
+          assert String.length(timestamp_part) >= 8
         end
       end
     end
@@ -598,16 +623,18 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
     property "evolution ID generation is monotonic within type" do
       check all(evolution_count <- integer(2..8)) do
         # Create multiple architecture evolutions
-        evolution_tasks = for i <- 1..evolution_count do
-          Task.async(fn ->
-            opts = [
-              from: %{apps: [:"monotonic_test_#{i}"]},
-              to: %{apps: [:"monotonic_test_#{i}", :"service_#{i}"]},
-              strategy: :gradual
-            ]
-            ZeroDowntimeEvolution.evolve_architecture(opts)
-          end)
-        end
+        evolution_tasks =
+          for i <- 1..evolution_count do
+            Task.async(fn ->
+              opts = [
+                from: %{apps: [:"monotonic_test_#{i}"]},
+                to: %{apps: [:"monotonic_test_#{i}", :"service_#{i}"]},
+                strategy: :gradual
+              ]
+
+              ZeroDowntimeEvolution.evolve_architecture(opts)
+            end)
+          end
 
         results = Task.await_many(evolution_tasks, 10_000)
         evolution_ids = for {:ok, id} <- results, do: id
@@ -615,13 +642,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
         if length(evolution_ids) > 1 do
           # Property: Evolution IDs should contain increasing timestamps
           # (allowing for some tolerance due to concurrent creation)
-          timestamps = for id <- evolution_ids do
-            # Extract timestamp from ID format: "arch_YYYYMMDDHHMMSS_random"
-            case String.split(id, "_") do
-              ["arch", timestamp_part | _] -> timestamp_part
-              _ -> "0"
+          timestamps =
+            for id <- evolution_ids do
+              # Extract timestamp from ID format: "arch_YYYYMMDDHHMMSS_random"
+              case String.split(id, "_") do
+                ["arch", timestamp_part | _] -> timestamp_part
+                _ -> "0"
+              end
             end
-          end
 
           # Timestamps should generally be in ascending order or very close
           sorted_timestamps = Enum.sort(timestamps)
@@ -636,12 +664,14 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
     property "safety risk assessment is consistent" do
       check all(evolution_plan <- evolution_plan_generator()) do
         # Run safety assessment multiple times
-        assessments = for _i <- 1..3 do
-          ZeroDowntimeEvolution.verify_evolution_safety(evolution_plan)
-        end
+        assessments =
+          for _i <- 1..3 do
+            ZeroDowntimeEvolution.verify_evolution_safety(evolution_plan)
+          end
 
         # Property: Same plan should produce same assessment
         first_assessment = hd(assessments)
+
         for assessment <- assessments do
           assert assessment.safe == first_assessment.safe
           assert assessment.risk_level == first_assessment.risk_level
@@ -687,9 +717,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
   describe "error handling properties" do
     property "malformed inputs produce consistent errors" do
       check all(
-        malformed_from <- one_of([nil, "not_a_map", 123, []]),
-        malformed_to <- one_of([nil, "not_a_map", 456, %{}])
-      ) do
+              malformed_from <- one_of([nil, "not_a_map", 123, []]),
+              malformed_to <- one_of([nil, "not_a_map", 456, %{}])
+            ) do
         malformed_opts = [
           from: malformed_from,
           to: malformed_to,
@@ -706,6 +736,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
         case result do
           {:error, reason} ->
             assert is_atom(reason) || is_binary(reason)
+
           _ ->
             :ok
         end
@@ -714,20 +745,22 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
     property "system handles resource exhaustion gracefully" do
       check all(
-        overload_count <- integer(10..30),
-        _random_seed <- integer()
-      ) do
+              overload_count <- integer(10..30),
+              _random_seed <- integer()
+            ) do
         # Try to overwhelm system with rapid requests
-        overload_tasks = for i <- 1..overload_count do
-          Task.async(fn ->
-            opts = [
-              from: %{apps: [:"overload_#{i}"]},
-              to: %{apps: [:"overload_#{i}", :"service_#{i}"]},
-              strategy: :immediate
-            ]
-            ZeroDowntimeEvolution.evolve_architecture(opts)
-          end)
-        end
+        overload_tasks =
+          for i <- 1..overload_count do
+            Task.async(fn ->
+              opts = [
+                from: %{apps: [:"overload_#{i}"]},
+                to: %{apps: [:"overload_#{i}", :"service_#{i}"]},
+                strategy: :immediate
+              ]
+
+              ZeroDowntimeEvolution.evolve_architecture(opts)
+            end)
+          end
 
         results = Task.await_many(overload_tasks, 20_000)
 
@@ -749,9 +782,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
   describe "temporal consistency properties" do
     property "evolution timestamps are reasonable" do
       check all(
-        evolution_opts <- architecture_evolution_opts_generator(),
-        _iteration <- integer(1..3)  # Repeat test multiple times
-      ) do
+              evolution_opts <- architecture_evolution_opts_generator(),
+              # Repeat test multiple times
+              _iteration <- integer(1..3)
+            ) do
         start_time = System.system_time(:millisecond)
 
         case ZeroDowntimeEvolution.evolve_architecture(evolution_opts) do
@@ -767,7 +801,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionPropertyTest do
 
                   # Property: Start time should be close to when we called the function
                   time_diff = abs(started_at_ms - start_time)
-                  assert time_diff < 5000  # Within 5 seconds
+                  # Within 5 seconds
+                  assert time_diff < 5000
                 end
 
               {:error, :not_found} ->

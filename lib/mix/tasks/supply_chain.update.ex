@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.SupplyChain.Update do
+  @shortdoc "Safe dependency update with automated testing"
+
   @moduledoc """
   Safe dependency update with automated testing and rollback capabilities.
 
@@ -49,19 +51,18 @@ defmodule Mix.Tasks.SupplyChain.Update do
 
   require Logger
 
-  @shortdoc "Safe dependency update with automated testing"
-
   @impl Mix.Task
   def run(args) do
-    {opts, args} = OptionParser.parse!(args,
-      strict: [
-        minor_only: :boolean,
-        security_only: :boolean,
-        dry_run: :boolean,
-        skip_tests: :boolean,
-        force: :boolean
-      ]
-    )
+    {opts, args} =
+      OptionParser.parse!(args,
+        strict: [
+          minor_only: :boolean,
+          security_only: :boolean,
+          dry_run: :boolean,
+          skip_tests: :boolean,
+          force: :boolean
+        ]
+      )
 
     package_name = List.first(args)
     minor_only = opts[:minor_only] || false
@@ -189,16 +190,19 @@ defmodule Mix.Tasks.SupplyChain.Update do
     available_updates =
       hex_output
       |> String.split("\n", trim: true)
-      |> Enum.drop(1) # Skip header
+      # Skip header
+      |> Enum.drop(1)
       |> Enum.map(&parse_hex_outdated_line/1)
-      |> Enum.filter(& &1) # Remove nil entries
+      # Remove nil entries
+      |> Enum.filter(& &1)
 
     # Filter by package if specified
-    available_updates = if context.package_name do
-      Enum.filter(available_updates, &(&1.name == context.package_name))
-    else
-      available_updates
-    end
+    available_updates =
+      if context.package_name do
+        Enum.filter(available_updates, &(&1.name == context.package_name))
+      else
+        available_updates
+      end
 
     Mix.shell().info("🔍 Found #{length(available_updates)} potential updates")
 
@@ -215,6 +219,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
           status: String.trim(status),
           is_security: String.contains?(status, "security")
         }
+
       _ ->
         nil
     end
@@ -224,16 +229,17 @@ defmodule Mix.Tasks.SupplyChain.Update do
     updates = context.available_updates
 
     # Apply filters
-    filtered_updates = cond do
-      context.security_only ->
-        Enum.filter(updates, & &1.is_security)
+    filtered_updates =
+      cond do
+        context.security_only ->
+          Enum.filter(updates, & &1.is_security)
 
-      context.minor_only ->
-        Enum.filter(updates, &is_minor_or_patch_update?(&1.current, &1.latest))
+        context.minor_only ->
+          Enum.filter(updates, &is_minor_or_patch_update?(&1.current, &1.latest))
 
-      true ->
-        updates
-    end
+        true ->
+          updates
+      end
 
     # Check each update for safety
     safe_updates =
@@ -258,6 +264,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
     case {current_parts, latest_parts} do
       {{c_major, c_minor, _}, {l_major, l_minor, _}} ->
         l_major == c_major && (l_minor == c_minor || l_minor == c_minor + 1)
+
       _ ->
         false
     end
@@ -267,6 +274,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
     case String.split(version_string, ".") do
       [major, minor, patch | _] ->
         {String.to_integer(major), String.to_integer(minor), String.to_integer(patch)}
+
       _ ->
         nil
     end
@@ -322,6 +330,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
         case update_dependency(update) do
           :ok ->
             %{update | status: :success, applied_at: DateTime.utc_now()}
+
           {:error, reason} ->
             %{update | status: :failed, error: reason}
         end
@@ -331,9 +340,11 @@ defmodule Mix.Tasks.SupplyChain.Update do
 
     if failed_updates != [] && !context.force_update do
       Mix.shell().error("❌ #{length(failed_updates)} updates failed")
+
       Enum.each(failed_updates, fn update ->
         Mix.shell().error("  • #{update.name}: #{update.error}")
       end)
+
       throw({:update_failed, "Update application failed", context})
     end
 
@@ -354,40 +365,47 @@ defmodule Mix.Tasks.SupplyChain.Update do
   defp run_post_update_validation(context) do
     if context.skip_tests do
       Mix.shell().info("⚠️  Skipping post-update validation (tests disabled)")
-      return context
+      return(context)
     end
 
     Mix.shell().info("🧪 Running post-update validation...")
 
     # Compile check
     Mix.shell().info("  🔧 Compiling...")
+
     case System.cmd("mix", ["compile", "--warnings-as-errors"], stderr_to_stdout: true) do
       {_output, 0} ->
         Mix.shell().info("    ✅ Compilation successful")
+
       {error, _} ->
         throw({:update_failed, "Compilation failed: #{error}", context})
     end
 
     # Test execution
     Mix.shell().info("  🧪 Running tests...")
+
     case System.cmd("mix", ["test"], stderr_to_stdout: true) do
       {_output, 0} ->
         Mix.shell().info("    ✅ Tests passed")
+
       {error, _} ->
         throw({:update_failed, "Tests failed: #{error}", context})
     end
 
     # Quality checks
     Mix.shell().info("  🎯 Running quality checks...")
+
     case System.cmd("mix", ["credo", "--strict"], stderr_to_stdout: true) do
       {_output, 0} ->
         Mix.shell().info("    ✅ Quality checks passed")
+
       {_output, _} ->
         Mix.shell().info("    ⚠️  Quality warnings (non-blocking)")
     end
 
     # Post-update security scan
     Mix.shell().info("  🔒 Running post-update security scan...")
+
     case System.cmd("mix", ["supply_chain.audit", "--json"], stderr_to_stdout: true) do
       {output, 0} ->
         case Jason.decode(output) do
@@ -397,6 +415,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
             if audit_results["summary"]["overall_status"] != "PASS" do
               # Check if security posture improved or degraded
               pre_audit = Map.get(context, :pre_update_audit, %{})
+
               if security_posture_degraded?(pre_audit, audit_results) do
                 throw({:update_failed, "Security posture degraded after updates", context})
               end
@@ -441,7 +460,9 @@ defmodule Mix.Tasks.SupplyChain.Update do
     generate_update_report(context)
 
     Mix.shell().info([
-      :green, "\n🎉 SUPPLY CHAIN UPDATE COMPLETE\n", :reset,
+      :green,
+      "\n🎉 SUPPLY CHAIN UPDATE COMPLETE\n",
+      :reset,
       "   • Packages updated: #{length(context.applied_updates)}\n",
       "   • Security status: ✅ VALIDATED\n",
       "   • Tests: ✅ PASSING\n",
@@ -460,6 +481,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
     Mix.shell().info("🔄 Performing rollback...")
 
     backup_dir = Map.get(context, :backup_dir)
+
     if backup_dir && File.exists?(backup_dir) do
       # Restore backed up files
       backup_dir
@@ -484,7 +506,9 @@ defmodule Mix.Tasks.SupplyChain.Update do
 
   defp print_dry_run_results(updates) do
     Mix.shell().info([
-      :cyan, "\n📋 DRY RUN - PROPOSED UPDATES\n", :reset,
+      :cyan,
+      "\n📋 DRY RUN - PROPOSED UPDATES\n",
+      :reset,
       "================================\n"
     ])
 

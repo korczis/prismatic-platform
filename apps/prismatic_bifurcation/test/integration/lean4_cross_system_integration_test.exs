@@ -290,12 +290,9 @@ defmodule PrismaticBifurcation.Lean4.CrossSystemIntegrationTest do
 
       # Trinity Gate context from Prolog
       trinity_context = %{
-        structural:
-          if(prolog_logic_result.structural_valid, do: :passed, else: :failed),
-        logical:
-          if(prolog_logic_result.logical_consistent, do: :passed, else: :failed),
-        formal:
-          if(prolog_logic_result.formal_proof_required, do: :passed, else: :failed),
+        structural: if(prolog_logic_result.structural_valid, do: :passed, else: :failed),
+        logical: if(prolog_logic_result.logical_consistent, do: :passed, else: :failed),
+        formal: if(prolog_logic_result.formal_proof_required, do: :passed, else: :failed),
         consciousness: :passed
       }
 

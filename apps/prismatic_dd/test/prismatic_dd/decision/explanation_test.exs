@@ -127,11 +127,13 @@ defmodule PrismaticDd.Decision.ExplanationTest do
       dc = build_case()
       scorecard = build_scorecard()
       recommendation = build_recommendation()
+
       evidence = [
         build_evidence("Valid registration", "legal", "positive", 0.9),
         build_evidence("Tax arrears", "financial", "negative", 0.8),
         build_evidence("Good reputation", "reputation", "positive", 0.6)
       ]
+
       hypotheses = [
         build_hypothesis("Legitimate business", "opportunity", 0.5, 0.7),
         build_hypothesis("Compliance risk", "risk", 0.3, 0.2)
@@ -267,10 +269,12 @@ defmodule PrismaticDd.Decision.ExplanationTest do
 
     test "computes weighted contributions correctly" do
       dc = build_case()
-      scorecard = build_scorecard(%{
-        legal_compliance_score: 40,
-        legal_weight: 0.30
-      })
+
+      scorecard =
+        build_scorecard(%{
+          legal_compliance_score: 40,
+          legal_weight: 0.30
+        })
 
       explanation = Explanation.explain(dc, scorecard, nil, [], [])
 
@@ -280,18 +284,20 @@ defmodule PrismaticDd.Decision.ExplanationTest do
 
     test "classifies drivers correctly" do
       dc = build_case()
-      scorecard = build_scorecard(%{
-        legal_compliance_score: 70,
-        financial_operational_score: 20,
-        integrity_transparency_score: 50,
-        evidence_completeness_score: 50,
-        dimension_details: %{
-          "legal_compliance" => %{"count" => 3},
-          "financial_operational" => %{"count" => 2},
-          "integrity_transparency" => %{"count" => 1},
-          "evidence_completeness" => %{"count" => 0}
-        }
-      })
+
+      scorecard =
+        build_scorecard(%{
+          legal_compliance_score: 70,
+          financial_operational_score: 20,
+          integrity_transparency_score: 50,
+          evidence_completeness_score: 50,
+          dimension_details: %{
+            "legal_compliance" => %{"count" => 3},
+            "financial_operational" => %{"count" => 2},
+            "integrity_transparency" => %{"count" => 1},
+            "evidence_completeness" => %{"count" => 0}
+          }
+        })
 
       explanation = Explanation.explain(dc, scorecard, nil, [], [])
 

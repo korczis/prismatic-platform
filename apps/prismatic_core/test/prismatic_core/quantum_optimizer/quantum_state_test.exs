@@ -1,8 +1,9 @@
 defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
   use ExUnit.Case, async: true
-  doctest PrismaticCore.QuantumOptimizer.QuantumState
 
   alias PrismaticCore.QuantumOptimizer.QuantumState
+
+  doctest PrismaticCore.QuantumOptimizer.QuantumState
 
   describe "from_problem/1" do
     test "creates quantum state from simple problem" do
@@ -34,6 +35,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
 
       # All amplitudes should have equal magnitude (uniform superposition)
       expected_amplitude = 1.0 / :math.sqrt(6)
+
       state.amplitudes
       |> Map.values()
       |> Enum.each(fn {real, imag} ->
@@ -72,8 +74,10 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
       problem = %{
         variables: [:x, :y],
         search_space: %{
-          x: 0..200,    # Large range
-          y: 0..200     # Large range - would create 40,000+ states
+          # Large range
+          x: 0..200,
+          # Large range - would create 40,000+ states
+          y: 0..200
         }
       }
 
@@ -96,6 +100,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
       case result do
         {:ok, state} ->
           assert state.dimension >= 0
+
         {:error, _} ->
           # Acceptable to error on empty problem
           :ok
@@ -128,11 +133,12 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
       assert map_size(evolved_state.phases) == map_size(state.phases)
 
       # Amplitudes should still be normalized
-      total_probability = evolved_state.amplitudes
-      |> Map.values()
-      |> Enum.reduce(0.0, fn {real, imag}, acc ->
-        acc + real * real + imag * imag
-      end)
+      total_probability =
+        evolved_state.amplitudes
+        |> Map.values()
+        |> Enum.reduce(0.0, fn {real, imag}, acc ->
+          acc + real * real + imag * imag
+        end)
 
       assert_in_delta(total_probability, 1.0, 0.001)
     end
@@ -145,7 +151,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
         entanglements: %{},
         coherence_time: 100,
         measurement_count: 0,
-        creation_time: System.system_time(:millisecond) - 200,  # Created 200ms ago, coherent for 100ms
+        # Created 200ms ago, coherent for 100ms
+        creation_time: System.system_time(:millisecond) - 200,
         dimension: 1,
         normalization: 1.0
       }
@@ -155,17 +162,19 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
 
     test "maintains normalization after evolution", %{state: state, hamiltonian: hamiltonian} do
       # Evolve multiple steps
-      final_state = Enum.reduce(1..10, state, fn _step, current_state ->
-        {:ok, evolved_state} = QuantumState.evolve(current_state, hamiltonian, 0.01)
-        evolved_state
-      end)
+      final_state =
+        Enum.reduce(1..10, state, fn _step, current_state ->
+          {:ok, evolved_state} = QuantumState.evolve(current_state, hamiltonian, 0.01)
+          evolved_state
+        end)
 
       # Should still be normalized
-      total_probability = final_state.amplitudes
-      |> Map.values()
-      |> Enum.reduce(0.0, fn {real, imag}, acc ->
-        acc + real * real + imag * imag
-      end)
+      total_probability =
+        final_state.amplitudes
+        |> Map.values()
+        |> Enum.reduce(0.0, fn {real, imag}, acc ->
+          acc + real * real + imag * imag
+        end)
 
       assert_in_delta(total_probability, 1.0, 0.001)
     end
@@ -215,10 +224,11 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
       {:ok, state} = QuantumState.from_problem(problem)
 
       # Take multiple measurements (each creates new measurement)
-      measurements = Enum.map(1..10, fn _ ->
-        {:ok, {measured_state, probability}} = QuantumState.measure(state, :objective)
-        {measured_state.x, probability}
-      end)
+      measurements =
+        Enum.map(1..10, fn _ ->
+          {:ok, {measured_state, probability}} = QuantumState.measure(state, :objective)
+          {measured_state.x, probability}
+        end)
 
       # All measurements should be valid
       Enum.each(measurements, fn {value, probability} ->
@@ -274,28 +284,35 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
     test "finds most probable state", %{state: initial_state} do
       # Modify state to have one clearly dominant amplitude
       dominant_state = %{x: 1, y: 0}
-      modified_amplitudes = initial_state.amplitudes
-      |> Map.put(dominant_state, {0.9, 0.0})  # High amplitude
-      |> Map.new(fn {basis_state, amplitude} ->
-        if basis_state == dominant_state do
-          {basis_state, amplitude}
-        else
-          {basis_state, {0.1, 0.0}}  # Low amplitude for others
-        end
-      end)
+
+      modified_amplitudes =
+        initial_state.amplitudes
+        # High amplitude
+        |> Map.put(dominant_state, {0.9, 0.0})
+        |> Map.new(fn {basis_state, amplitude} ->
+          if basis_state == dominant_state do
+            {basis_state, amplitude}
+          else
+            # Low amplitude for others
+            {basis_state, {0.1, 0.0}}
+          end
+        end)
 
       # Normalize
-      norm_squared = modified_amplitudes
-      |> Map.values()
-      |> Enum.reduce(0.0, fn {real, imag}, acc ->
-        acc + real * real + imag * imag
-      end)
+      norm_squared =
+        modified_amplitudes
+        |> Map.values()
+        |> Enum.reduce(0.0, fn {real, imag}, acc ->
+          acc + real * real + imag * imag
+        end)
 
       norm = :math.sqrt(norm_squared)
-      normalized_amplitudes = modified_amplitudes
-      |> Map.new(fn {state, {real, imag}} ->
-        {state, {real / norm, imag / norm}}
-      end)
+
+      normalized_amplitudes =
+        modified_amplitudes
+        |> Map.new(fn {state, {real, imag}} ->
+          {state, {real / norm, imag / norm}}
+        end)
 
       modified_state = %{initial_state | amplitudes: normalized_amplitudes}
 
@@ -303,7 +320,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
 
       # Should find the dominant state
       assert solution.solution == dominant_state
-      assert solution.probability > 0.5  # Should have high probability
+      # Should have high probability
+      assert solution.probability > 0.5
     end
   end
 
@@ -341,9 +359,11 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
     end
 
     test "accumulates multiple entanglements", %{state: state} do
-      entangled_state = state
-      |> QuantumState.entangle(:x, :y, 0.6)
-      |> QuantumState.entangle(:x, :z, 0.4)  # Note: z not in original variables
+      entangled_state =
+        state
+        |> QuantumState.entangle(:x, :y, 0.6)
+        # Note: z not in original variables
+        |> QuantumState.entangle(:x, :z, 0.4)
 
       assert map_size(entangled_state.entanglements) == 2
       assert entangled_state.entanglements[{:x, :y}] == 0.6
@@ -406,11 +426,12 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
       {:ok, state} = QuantumState.from_problem(problem)
 
       # Calculate total probability
-      total_probability = state.amplitudes
-      |> Map.values()
-      |> Enum.reduce(0.0, fn {real, imag}, acc ->
-        acc + real * real + imag * imag
-      end)
+      total_probability =
+        state.amplitudes
+        |> Map.values()
+        |> Enum.reduce(0.0, fn {real, imag}, acc ->
+          acc + real * real + imag * imag
+        end)
 
       assert_in_delta(total_probability, 1.0, 0.001)
     end
@@ -428,7 +449,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
 
       # Should track creation time
       assert state.creation_time <= System.system_time(:millisecond)
-      assert state.creation_time > System.system_time(:millisecond) - 1000  # Created within last second
+      # Created within last second
+      assert state.creation_time > System.system_time(:millisecond) - 1000
     end
 
     test "tracks measurements" do
@@ -452,7 +474,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
   describe "error handling" do
     test "handles invalid problem gracefully" do
       invalid_problem = %{
-        variables: [:x],
+        variables: [:x]
         # Missing search_space
       }
 
@@ -463,7 +485,8 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumStateTest do
     test "handles evolution errors gracefully" do
       # Create minimal state
       state = %QuantumState{
-        amplitudes: %{},  # Empty amplitudes
+        # Empty amplitudes
+        amplitudes: %{},
         phases: %{},
         entanglements: %{},
         coherence_time: 1000,

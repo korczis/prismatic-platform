@@ -180,57 +180,66 @@ defmodule PrismaticBifurcation.AlertingTest do
     test "system context affects risk score" do
       base_risk = Alerting.assess_risk(@hopf_detection)
 
-      critical_context_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{criticality: :critical, users_affected: 50_000}
-      )
+      critical_context_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{criticality: :critical, users_affected: 50_000}
+        )
 
       assert critical_context_risk.score >= base_risk.score
     end
 
     test "criticality modifier increases risk" do
-      low_crit_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{criticality: :low}
-      )
+      low_crit_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{criticality: :low}
+        )
 
-      high_crit_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{criticality: :critical}
-      )
+      high_crit_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{criticality: :critical}
+        )
 
       assert high_crit_risk.score >= low_crit_risk.score
     end
 
     test "users_affected modifier increases risk" do
-      few_users_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{users_affected: 50}
-      )
+      few_users_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{users_affected: 50}
+        )
 
-      many_users_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{users_affected: 100_000}
-      )
+      many_users_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{users_affected: 100_000}
+        )
 
       assert many_users_risk.score >= few_users_risk.score
     end
 
     test "system_load modifier affects risk" do
-      low_load_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{system_load: 0.2}
-      )
+      low_load_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{system_load: 0.2}
+        )
 
-      high_load_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{system_load: 0.95}
-      )
+      high_load_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{system_load: 0.95}
+        )
 
       assert high_load_risk.score >= low_load_risk.score
     end
 
     test "business_impact modifier affects risk" do
-      low_impact_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{business_impact: :low}
-      )
+      low_impact_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{business_impact: :low}
+        )
 
-      critical_impact_risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{business_impact: :critical}
-      )
+      critical_impact_risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{business_impact: :critical}
+        )
 
       assert critical_impact_risk.score >= low_impact_risk.score
     end
@@ -265,9 +274,10 @@ defmodule PrismaticBifurcation.AlertingTest do
     end
 
     test "factors include context factors when system_context provided" do
-      risk = Alerting.assess_risk(@hopf_detection,
-        system_context: %{criticality: :high}
-      )
+      risk =
+        Alerting.assess_risk(@hopf_detection,
+          system_context: %{criticality: :high}
+        )
 
       factor_types = Enum.map(risk.factors, & &1.factor)
 
@@ -317,7 +327,7 @@ defmodule PrismaticBifurcation.AlertingTest do
       for intervention <- interventions do
         for key <- required_keys do
           assert Map.has_key?(intervention, key),
-            "Intervention missing key: #{key}"
+                 "Intervention missing key: #{key}"
         end
       end
     end
@@ -381,13 +391,9 @@ defmodule PrismaticBifurcation.AlertingTest do
     end
 
     test "complexity_limit option filters interventions" do
-      all_interventions = Alerting.recommend_interventions(@hopf_detection, %{},
-        complexity_limit: :high
-      )
+      all_interventions = Alerting.recommend_interventions(@hopf_detection, %{}, complexity_limit: :high)
 
-      low_only = Alerting.recommend_interventions(@hopf_detection, %{},
-        complexity_limit: :low
-      )
+      low_only = Alerting.recommend_interventions(@hopf_detection, %{}, complexity_limit: :low)
 
       # Low complexity filter should return fewer or equal interventions
       assert length(low_only) <= length(all_interventions)
@@ -399,29 +405,21 @@ defmodule PrismaticBifurcation.AlertingTest do
     end
 
     test "time_constraint option filters interventions" do
-      _unlimited = Alerting.recommend_interventions(@hopf_detection, %{},
-        time_constraint: :unlimited
-      )
+      _unlimited = Alerting.recommend_interventions(@hopf_detection, %{}, time_constraint: :unlimited)
 
-      short_window = Alerting.recommend_interventions(@hopf_detection, %{},
-        time_constraint: 60
-      )
+      short_window = Alerting.recommend_interventions(@hopf_detection, %{}, time_constraint: 60)
 
       # Short time window should filter out longer interventions
       for intervention <- short_window do
         assert intervention.time_window == :immediate or
-               intervention.time_window <= 60
+                 intervention.time_window <= 60
       end
     end
 
     test "intervention_types option filters by type" do
-      all_types = Alerting.recommend_interventions(@hopf_detection, %{},
-        intervention_types: :all
-      )
+      all_types = Alerting.recommend_interventions(@hopf_detection, %{}, intervention_types: :all)
 
-      specific = Alerting.recommend_interventions(@hopf_detection, %{},
-        intervention_types: [:parameter_adjustment]
-      )
+      specific = Alerting.recommend_interventions(@hopf_detection, %{}, intervention_types: [:parameter_adjustment])
 
       assert length(specific) <= length(all_types)
 
@@ -494,13 +492,15 @@ defmodule PrismaticBifurcation.AlertingTest do
     test "confidence_threshold option changes :imminent threshold" do
       detection = %{@hopf_detection | confidence: 0.85}
 
-      high_threshold = Alerting.time_to_bifurcation(detection,
-        confidence_threshold: 0.9
-      )
+      high_threshold =
+        Alerting.time_to_bifurcation(detection,
+          confidence_threshold: 0.9
+        )
 
-      low_threshold = Alerting.time_to_bifurcation(detection,
-        confidence_threshold: 0.8
-      )
+      low_threshold =
+        Alerting.time_to_bifurcation(detection,
+          confidence_threshold: 0.8
+        )
 
       # With lower threshold, should be :imminent
       # With higher threshold, should not be :imminent
@@ -516,11 +516,17 @@ defmodule PrismaticBifurcation.AlertingTest do
 
       # Higher weight should result in shorter time estimate
       case {low_weight, high_weight} do
-        {:imminent, _} -> :ok
-        {_, :imminent} -> :ok
+        {:imminent, _} ->
+          :ok
+
+        {_, :imminent} ->
+          :ok
+
         {low, high} when is_integer(low) and is_integer(high) ->
           assert high <= low
-        _ -> :ok
+
+        _ ->
+          :ok
       end
     end
 
@@ -574,7 +580,7 @@ defmodule PrismaticBifurcation.AlertingTest do
       alert = Alerting.create_alert(@hopf_detection, risk, config)
 
       assert is_binary(alert.alert_id)
-      assert String.alert.alert_id != []
+      assert String.alert().alert_id != []
       assert String.starts_with?(alert.alert_id, "alert_")
     end
 
@@ -752,7 +758,7 @@ defmodule PrismaticBifurcation.AlertingTest do
       summary = Alerting.format_alert_summary(alert)
 
       assert is_binary(summary)
-      assert String.summary != []
+      assert String.summary() != []
     end
 
     test "summary contains alert level" do
@@ -806,6 +812,7 @@ defmodule PrismaticBifurcation.AlertingTest do
         time_to_bifurcation: 600,
         trend: :increasing
       }
+
       config = Alerting.default_alert_config()
       alert = Alerting.create_alert(@hopf_detection, risk, config)
 
@@ -823,6 +830,7 @@ defmodule PrismaticBifurcation.AlertingTest do
         time_to_bifurcation: :imminent,
         trend: :increasing
       }
+
       config = Alerting.default_alert_config()
       alert = Alerting.create_alert(@crisis_detection, risk, config)
 
@@ -852,6 +860,7 @@ defmodule PrismaticBifurcation.AlertingTest do
         time_to_bifurcation: 180,
         trend: :increasing
       }
+
       config = Alerting.default_alert_config()
       alert = Alerting.create_alert(@hopf_detection, risk, config)
 
@@ -869,6 +878,7 @@ defmodule PrismaticBifurcation.AlertingTest do
         time_to_bifurcation: 7200,
         trend: :stable
       }
+
       config = Alerting.default_alert_config()
       alert = Alerting.create_alert(@hopf_detection, risk, config)
 
@@ -968,6 +978,7 @@ defmodule PrismaticBifurcation.AlertingTest do
         time_to_bifurcation: :unknown,
         trend: :stable
       }
+
       config = Alerting.default_alert_config()
       alert = Alerting.create_alert(@none_detection, risk, config)
 
@@ -1003,15 +1014,17 @@ defmodule PrismaticBifurcation.AlertingTest do
       detection = @crisis_detection
 
       # Assess risk
-      risk = Alerting.assess_risk(detection,
-        system_context: %{criticality: :critical, users_affected: 10_000}
-      )
+      risk =
+        Alerting.assess_risk(detection,
+          system_context: %{criticality: :critical, users_affected: 10_000}
+        )
 
       # Get recommendations (use :high complexity to include crisis interventions)
-      interventions = Alerting.recommend_interventions(detection, %{},
-        complexity_limit: :high,
-        time_constraint: 300
-      )
+      interventions =
+        Alerting.recommend_interventions(detection, %{},
+          complexity_limit: :high,
+          time_constraint: 300
+        )
 
       # Get time estimate
       time_estimate = Alerting.time_to_bifurcation(detection)
@@ -1041,10 +1054,11 @@ defmodule PrismaticBifurcation.AlertingTest do
 
       config = Alerting.default_alert_config()
 
-      alerts = Enum.map(detections, fn detection ->
-        risk = Alerting.assess_risk(detection)
-        Alerting.create_alert(detection, risk, config)
-      end)
+      alerts =
+        Enum.map(detections, fn detection ->
+          risk = Alerting.assess_risk(detection)
+          Alerting.create_alert(detection, risk, config)
+        end)
 
       # All alert IDs should be unique
       alert_ids = Enum.map(alerts, & &1.alert_id)

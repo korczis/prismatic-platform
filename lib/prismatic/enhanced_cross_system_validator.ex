@@ -14,6 +14,7 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   """
 
   use GenServer
+
   require Logger
 
   # ETS tables for cross-system validation
@@ -25,13 +26,13 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   @type validation_status :: :healthy | :warning | :critical | :unknown
   @type system_name :: atom()
   @type validation_rule :: %{
-    rule_id: String.t(),
-    system_from: system_name(),
-    system_to: system_name(),
-    validation_type: atom(),
-    description: String.t(),
-    severity: :low | :medium | :high | :critical
-  }
+          rule_id: String.t(),
+          system_from: system_name(),
+          system_to: system_name(),
+          validation_type: atom(),
+          description: String.t(),
+          severity: :low | :medium | :high | :critical
+        }
 
   ## Client API
 
@@ -100,7 +101,8 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     }
 
     # Schedule periodic validation
-    Process.send_after(self(), :periodic_validation, 30_000) # 30 seconds
+    # 30 seconds
+    Process.send_after(self(), :periodic_validation, 30_000)
 
     Logger.info("✅ Enhanced Cross-System Validator initialized")
 
@@ -114,9 +116,9 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     validation_results = perform_comprehensive_validation()
 
     updated_state = %{
-      state |
-      last_validation: DateTime.utc_now(),
-      validation_count: state.validation_count + 1
+      state
+      | last_validation: DateTime.utc_now(),
+        validation_count: state.validation_count + 1
     }
 
     {:reply, {:ok, validation_results}, updated_state}
@@ -151,8 +153,8 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     healing_result = trigger_system_healing(system, issue_type)
 
     updated_state = %{
-      state |
-      healing_actions_taken: state.healing_actions_taken + 1
+      state
+      | healing_actions_taken: state.healing_actions_taken + 1
     }
 
     {:reply, {:ok, healing_result}, updated_state}
@@ -170,7 +172,8 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     end)
 
     # Schedule next validation
-    Process.send_after(self(), :periodic_validation, 60_000) # 1 minute
+    # 1 minute
+    Process.send_after(self(), :periodic_validation, 60_000)
 
     {:noreply, state}
   end
@@ -311,12 +314,13 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     evidence_validations = validate_evidence_consistency()
 
     # Calculate overall health
-    overall_health = calculate_overall_health([
-      system_validations,
-      integration_validations,
-      dependency_validations,
-      evidence_validations
-    ])
+    overall_health =
+      calculate_overall_health([
+        system_validations,
+        integration_validations,
+        dependency_validations,
+        evidence_validations
+      ])
 
     # Store validation results
     store_validation_results(overall_health)
@@ -351,40 +355,41 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   defp validate_individual_system(system) do
     system_module = get_system_module(system)
 
-    validation_result = try do
-      case Process.whereis(system_module) do
-        nil ->
+    validation_result =
+      try do
+        case Process.whereis(system_module) do
+          nil ->
+            %{
+              system: system,
+              status: :critical,
+              health_score: 0.0,
+              issues: ["System not running"],
+              evidence: %{process_status: :not_running}
+            }
+
+          pid ->
+            # System is running, validate its health
+            health_check = perform_system_health_check(system, pid)
+
+            %{
+              system: system,
+              status: health_check.status,
+              health_score: health_check.health_score,
+              issues: health_check.issues,
+              evidence: health_check.evidence,
+              response_time: health_check.response_time
+            }
+        end
+      rescue
+        error ->
           %{
             system: system,
             status: :critical,
             health_score: 0.0,
-            issues: ["System not running"],
-            evidence: %{process_status: :not_running}
-          }
-
-        pid ->
-          # System is running, validate its health
-          health_check = perform_system_health_check(system, pid)
-
-          %{
-            system: system,
-            status: health_check.status,
-            health_score: health_check.health_score,
-            issues: health_check.issues,
-            evidence: health_check.evidence,
-            response_time: health_check.response_time
+            issues: ["Validation error: #{inspect(error)}"],
+            evidence: %{error: inspect(error)}
           }
       end
-    rescue
-      error ->
-        %{
-          system: system,
-          status: :critical,
-          health_score: 0.0,
-          issues: ["Validation error: #{inspect(error)}"],
-          evidence: %{error: inspect(error)}
-        }
-    end
 
     # Store individual system validation result
     :ets.insert(@validation_results_table, {system, validation_result})
@@ -408,198 +413,185 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   defp perform_system_health_check(system, pid) do
     start_time = System.monotonic_time(:millisecond)
 
-    health_result = case system do
-      :dynamic_statistics_engine ->
-        check_dynamic_statistics_health(pid)
+    health_result =
+      case system do
+        :dynamic_statistics_engine ->
+          check_dynamic_statistics_health(pid)
 
-      :unified_validation_orchestrator ->
-        check_unified_orchestrator_health(pid)
+        :unified_validation_orchestrator ->
+          check_unified_orchestrator_health(pid)
 
-      :authority_framework ->
-        check_authority_framework_health(pid)
+        :authority_framework ->
+          check_authority_framework_health(pid)
 
-      :consciousness_validator ->
-        check_consciousness_validator_health(pid)
+        :consciousness_validator ->
+          check_consciousness_validator_health(pid)
 
-      :documentation_engine ->
-        check_documentation_engine_health(pid)
+        :documentation_engine ->
+          check_documentation_engine_health(pid)
 
-      :glossary_engine ->
-        check_glossary_engine_health(pid)
+        :glossary_engine ->
+          check_glossary_engine_health(pid)
 
-      :data_intelligence_validator ->
-        check_data_intelligence_health(pid)
+        :data_intelligence_validator ->
+          check_data_intelligence_health(pid)
 
-      _ ->
-        %{status: :unknown, health_score: 0.5, issues: ["Unknown system"], evidence: %{}}
-    end
+        _ ->
+          %{status: :unknown, health_score: 0.5, issues: ["Unknown system"], evidence: %{}}
+      end
 
     response_time = System.monotonic_time(:millisecond) - start_time
 
     Map.put(health_result, :response_time, response_time)
   end
 
+  # Check Dynamic Statistics Engine health
   defp check_dynamic_statistics_health(_pid) do
-    # Check Dynamic Statistics Engine health
-    try do
-      # This would call actual health check methods if available
-      %{
-        status: :healthy,
-        health_score: 0.95,
-        issues: [],
-        evidence: %{
-          real_time_stats: :operational,
-          ets_tables: :healthy,
-          update_frequency: :optimal
-        }
+    # This would call actual health check methods if available
+    %{
+      status: :healthy,
+      health_score: 0.95,
+      issues: [],
+      evidence: %{
+        real_time_stats: :operational,
+        ets_tables: :healthy,
+        update_frequency: :optimal
       }
-    rescue
-      _ ->
-        %{
-          status: :warning,
-          health_score: 0.7,
-          issues: ["Health check method not available"],
-          evidence: %{health_check: :limited}
-        }
-    end
+    }
+  rescue
+    _ ->
+      %{
+        status: :warning,
+        health_score: 0.7,
+        issues: ["Health check method not available"],
+        evidence: %{health_check: :limited}
+      }
   end
 
   defp check_unified_orchestrator_health(_pid) do
-    try do
-      %{
-        status: :healthy,
-        health_score: 0.90,
-        issues: [],
-        evidence: %{
-          validation_systems: 7,
-          coordination: :active,
-          health_monitoring: :operational
-        }
+    %{
+      status: :healthy,
+      health_score: 0.90,
+      issues: [],
+      evidence: %{
+        validation_systems: 7,
+        coordination: :active,
+        health_monitoring: :operational
       }
-    rescue
-      _ ->
-        %{
-          status: :warning,
-          health_score: 0.6,
-          issues: ["Orchestrator health check limited"],
-          evidence: %{health_check: :partial}
-        }
-    end
+    }
+  rescue
+    _ ->
+      %{
+        status: :warning,
+        health_score: 0.6,
+        issues: ["Orchestrator health check limited"],
+        evidence: %{health_check: :partial}
+      }
   end
 
   defp check_authority_framework_health(_pid) do
-    try do
-      %{
-        status: :healthy,
-        health_score: 0.88,
-        issues: [],
-        evidence: %{
-          authority_levels: :configured,
-          grants_table: :operational,
-          audit_trail: :active
-        }
+    %{
+      status: :healthy,
+      health_score: 0.88,
+      issues: [],
+      evidence: %{
+        authority_levels: :configured,
+        grants_table: :operational,
+        audit_trail: :active
       }
-    rescue
-      _ ->
-        %{
-          status: :warning,
-          health_score: 0.65,
-          issues: ["Authority framework health check limited"],
-          evidence: %{health_check: :basic}
-        }
-    end
+    }
+  rescue
+    _ ->
+      %{
+        status: :warning,
+        health_score: 0.65,
+        issues: ["Authority framework health check limited"],
+        evidence: %{health_check: :basic}
+      }
   end
 
   defp check_consciousness_validator_health(_pid) do
-    try do
-      %{
-        status: :healthy,
-        health_score: 0.85,
-        issues: [],
-        evidence: %{
-          consciousness_claims: :monitored,
-          validation_active: true,
-          evidence_ratio: :tracked
-        }
+    %{
+      status: :healthy,
+      health_score: 0.85,
+      issues: [],
+      evidence: %{
+        consciousness_claims: :monitored,
+        validation_active: true,
+        evidence_ratio: :tracked
       }
-    rescue
-      _ ->
-        %{
-          status: :warning,
-          health_score: 0.6,
-          issues: ["Consciousness validator health check limited"],
-          evidence: %{health_check: :minimal}
-        }
-    end
+    }
+  rescue
+    _ ->
+      %{
+        status: :warning,
+        health_score: 0.6,
+        issues: ["Consciousness validator health check limited"],
+        evidence: %{health_check: :minimal}
+      }
   end
 
   defp check_documentation_engine_health(_pid) do
-    try do
-      %{
-        status: :healthy,
-        health_score: 0.92,
-        issues: [],
-        evidence: %{
-          template_processing: :operational,
-          dynamic_content: :active,
-          update_mechanism: :functional
-        }
+    %{
+      status: :healthy,
+      health_score: 0.92,
+      issues: [],
+      evidence: %{
+        template_processing: :operational,
+        dynamic_content: :active,
+        update_mechanism: :functional
       }
-    rescue
-      _ ->
-        %{
-          status: :warning,
-          health_score: 0.7,
-          issues: ["Documentation engine health check limited"],
-          evidence: %{health_check: :partial}
-        }
-    end
+    }
+  rescue
+    _ ->
+      %{
+        status: :warning,
+        health_score: 0.7,
+        issues: ["Documentation engine health check limited"],
+        evidence: %{health_check: :partial}
+      }
   end
 
   defp check_glossary_engine_health(_pid) do
-    try do
-      %{
-        status: :healthy,
-        health_score: 0.88,
-        issues: [],
-        evidence: %{
-          glossary_discovery: :active,
-          term_validation: :operational,
-          cross_references: :tracked
-        }
+    %{
+      status: :healthy,
+      health_score: 0.88,
+      issues: [],
+      evidence: %{
+        glossary_discovery: :active,
+        term_validation: :operational,
+        cross_references: :tracked
       }
-    rescue
-      _ ->
-        %{
-          status: :warning,
-          health_score: 0.65,
-          issues: ["Glossary engine health check limited"],
-          evidence: %{health_check: :basic}
-        }
-    end
+    }
+  rescue
+    _ ->
+      %{
+        status: :warning,
+        health_score: 0.65,
+        issues: ["Glossary engine health check limited"],
+        evidence: %{health_check: :basic}
+      }
   end
 
   defp check_data_intelligence_health(_pid) do
-    try do
-      %{
-        status: :warning,
-        health_score: 0.40,
-        issues: ["OMEGA PAPA identified as facade implementation"],
-        evidence: %{
-          implementation_status: :facade,
-          evidence_ratio: 0.0,
-          authority_validation: :failed
-        }
+    %{
+      status: :warning,
+      health_score: 0.40,
+      issues: ["OMEGA PAPA identified as facade implementation"],
+      evidence: %{
+        implementation_status: :facade,
+        evidence_ratio: 0.0,
+        authority_validation: :failed
       }
-    rescue
-      _ ->
-        %{
-          status: :critical,
-          health_score: 0.2,
-          issues: ["Data intelligence validator not accessible"],
-          evidence: %{health_check: :failed}
-        }
-    end
+    }
+  rescue
+    _ ->
+      %{
+        status: :critical,
+        health_score: 0.2,
+        issues: ["Data intelligence validator not accessible"],
+        evidence: %{health_check: :failed}
+      }
   end
 
   defp validate_all_integrations do
@@ -615,17 +607,18 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     from_system_health = get_system_health(rule.system_from)
     to_system_health = get_system_health(rule.system_to)
 
-    integration_result = case {from_system_health.status, to_system_health.status} do
-      {:healthy, :healthy} ->
-        validate_specific_integration(rule, from_system_health, to_system_health)
+    integration_result =
+      case {from_system_health.status, to_system_health.status} do
+        {:healthy, :healthy} ->
+          validate_specific_integration(rule, from_system_health, to_system_health)
 
-      {from_status, to_status} ->
-        %{
-          status: :warning,
-          integration_score: 0.3,
-          issues: ["System health issues: #{from_status} → #{to_status}"]
-        }
-    end
+        {from_status, to_status} ->
+          %{
+            status: :warning,
+            integration_score: 0.3,
+            issues: ["System health issues: #{from_status} → #{to_status}"]
+          }
+      end
 
     %{
       rule_id: rule.rule_id,
@@ -725,20 +718,21 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     # Validate that system dependencies are healthy
     dependencies = :ets.tab2list(@system_dependencies_table)
 
-    dependency_validations = Enum.map(dependencies, fn {_key, dependency} ->
-      from_health = get_system_health(dependency.from)
-      to_health = get_system_health(dependency.to)
+    dependency_validations =
+      Enum.map(dependencies, fn {_key, dependency} ->
+        from_health = get_system_health(dependency.from)
+        to_health = get_system_health(dependency.to)
 
-      dependency_health = calculate_dependency_health(dependency, from_health, to_health)
+        dependency_health = calculate_dependency_health(dependency, from_health, to_health)
 
-      %{
-        from: dependency.from,
-        to: dependency.to,
-        relationship: dependency.relationship,
-        dependency_health: dependency_health,
-        validated_at: DateTime.utc_now()
-      }
-    end)
+        %{
+          from: dependency.from,
+          to: dependency.to,
+          relationship: dependency.relationship,
+          dependency_health: dependency_health,
+          validated_at: DateTime.utc_now()
+        }
+      end)
 
     %{
       total_dependencies: length(dependency_validations),
@@ -786,18 +780,19 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
       {:glossary_engine, :terminology_evidence}
     ]
 
-    evidence_validations = Enum.map(evidence_sources, fn {system, evidence_type} ->
-      system_health = get_system_health(system)
+    evidence_validations =
+      Enum.map(evidence_sources, fn {system, evidence_type} ->
+        system_health = get_system_health(system)
 
-      evidence_consistency = validate_evidence_source(system, evidence_type, system_health)
+        evidence_consistency = validate_evidence_source(system, evidence_type, system_health)
 
-      %{
-        system: system,
-        evidence_type: evidence_type,
-        evidence_consistency: evidence_consistency,
-        validated_at: DateTime.utc_now()
-      }
-    end)
+        %{
+          system: system,
+          evidence_type: evidence_type,
+          evidence_consistency: evidence_consistency,
+          validated_at: DateTime.utc_now()
+        }
+      end)
 
     %{
       total_evidence_sources: length(evidence_validations),
@@ -832,12 +827,11 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
     evidence_health = calculate_evidence_health_score(evidence_validations)
 
     # Calculate weighted overall health
-    overall_score = (
+    overall_score =
       system_health * 0.3 +
-      integration_health * 0.25 +
-      dependency_health * 0.25 +
-      evidence_health * 0.2
-    )
+        integration_health * 0.25 +
+        dependency_health * 0.25 +
+        evidence_health * 0.2
 
     %{
       health_score: overall_score,
@@ -853,20 +847,20 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   end
 
   defp calculate_system_health_score(system_validations) do
-    if system_validations != [] do
+    if system_validations == [] do
+      0.0
+    else
       total_score = Enum.sum(Enum.map(system_validations, & &1.health_score))
       total_score / length(system_validations)
-    else
-      0.0
     end
   end
 
   defp calculate_integration_health_score(integration_validations) do
-    if integration_validations != [] do
+    if integration_validations == [] do
+      1.0
+    else
       scores = Enum.map(integration_validations, & &1.integration_result.integration_score)
       Enum.sum(scores) / length(scores)
-    else
-      1.0
     end
   end
 
@@ -901,26 +895,32 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
 
     # Check for critical system issues
     critical_systems = Enum.filter(system_validations, &(&1.status == :critical))
-    critical_issues = if critical_systems != [] do
-      critical_issues ++ Enum.map(critical_systems, fn system ->
-        "Critical system issue: #{system.system}"
-      end)
-    else
-      critical_issues
-    end
+
+    critical_issues =
+      if critical_systems == [] do
+        critical_issues
+      else
+        critical_issues ++
+          Enum.map(critical_systems, fn system ->
+            "Critical system issue: #{system.system}"
+          end)
+      end
 
     # Check for critical integration issues
-    critical_integrations = Enum.filter(integration_validations, fn integration ->
-      integration.integration_result.status == :critical
-    end)
-
-    critical_issues = if critical_integrations != [] do
-      critical_issues ++ Enum.map(critical_integrations, fn integration ->
-        "Critical integration issue: #{integration.system_from} → #{integration.system_to}"
+    critical_integrations =
+      Enum.filter(integration_validations, fn integration ->
+        integration.integration_result.status == :critical
       end)
-    else
-      critical_issues
-    end
+
+    critical_issues =
+      if critical_integrations == [] do
+        critical_issues
+      else
+        critical_issues ++
+          Enum.map(critical_integrations, fn integration ->
+            "Critical integration issue: #{integration.system_from} → #{integration.system_to}"
+          end)
+      end
 
     critical_issues
   end
@@ -932,23 +932,26 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   defp generate_healing_recommendations(overall_health) do
     recommendations = []
 
-    recommendations = if overall_health.health_score < 0.8 do
-      recommendations ++ ["Investigate and resolve system health issues"]
-    else
-      recommendations
-    end
+    recommendations =
+      if overall_health.health_score < 0.8 do
+        recommendations ++ ["Investigate and resolve system health issues"]
+      else
+        recommendations
+      end
 
-    recommendations = if overall_health.critical_issues != [] do
-      recommendations ++ ["Address critical issues immediately: #{Enum.join(overall_health.critical_issues, ", ")}"]
-    else
-      recommendations
-    end
+    recommendations =
+      if overall_health.critical_issues == [] do
+        recommendations
+      else
+        recommendations ++ ["Address critical issues immediately: #{Enum.join(overall_health.critical_issues, ", ")}"]
+      end
 
-    recommendations = if overall_health.component_scores.integration_health < 0.8 do
-      recommendations ++ ["Improve cross-system integration patterns"]
-    else
-      recommendations
-    end
+    recommendations =
+      if overall_health.component_scores.integration_health < 0.8 do
+        recommendations ++ ["Improve cross-system integration patterns"]
+      else
+        recommendations
+      end
 
     recommendations ++ ["Continue monitoring and enhance validation coverage"]
   end
@@ -979,9 +982,10 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   defp get_system_integrations(system) do
     validation_rules = :ets.tab2list(@validation_rules_table)
 
-    relevant_rules = Enum.filter(validation_rules, fn {_rule_id, rule} ->
-      rule.system_from == system or rule.system_to == system
-    end)
+    relevant_rules =
+      Enum.filter(validation_rules, fn {_rule_id, rule} ->
+        rule.system_from == system or rule.system_to == system
+      end)
 
     Enum.map(relevant_rules, fn {_rule_id, rule} ->
       validate_integration_rule(rule)
@@ -989,13 +993,13 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   end
 
   defp calculate_system_integration_score(system_health, related_integrations) do
-    if related_integrations != [] do
+    if related_integrations == [] do
+      system_health.health_score
+    else
       integration_scores = Enum.map(related_integrations, & &1.integration_result.integration_score)
       average_integration = Enum.sum(integration_scores) / length(integration_scores)
 
       (system_health.health_score + average_integration) / 2
-    else
-      system_health.health_score
     end
   end
 
@@ -1017,11 +1021,12 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   defp get_current_system_dependencies do
     dependencies = :ets.tab2list(@system_dependencies_table)
 
-    dependency_map = Enum.reduce(dependencies, %{}, fn {_key, dependency}, acc ->
-      from_system = dependency.from
-      current_deps = Map.get(acc, from_system, [])
-      Map.put(acc, from_system, current_deps ++ [dependency.to])
-    end)
+    dependency_map =
+      Enum.reduce(dependencies, %{}, fn {_key, dependency}, acc ->
+        from_system = dependency.from
+        current_deps = Map.get(acc, from_system, [])
+        Map.put(acc, from_system, current_deps ++ [dependency.to])
+      end)
 
     %{
       total_systems: length(Map.keys(dependency_map)),
@@ -1120,7 +1125,9 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
 
     # Check for critical issues
     if validation_results.overall_health.status == :critical do
-      Logger.warning("Critical cross-system issues detected: #{inspect(validation_results.overall_health.critical_issues)}")
+      Logger.warning(
+        "Critical cross-system issues detected: #{inspect(validation_results.overall_health.critical_issues)}"
+      )
 
       # Trigger automatic healing for critical issues
       Enum.each(validation_results.overall_health.critical_issues, fn issue ->

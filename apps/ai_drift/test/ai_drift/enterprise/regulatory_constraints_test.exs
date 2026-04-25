@@ -46,8 +46,10 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
       # GDPR-specific requirements
       assert constraints.documentation_requirements.impact_assessment == true
-      assert constraints.documentation_requirements.executive_attestation == false  # Not required for GDPR
-      assert constraints.audit_requirements.external_audit == false  # Not required for GDPR
+      # Not required for GDPR
+      assert constraints.documentation_requirements.executive_attestation == false
+      # Not required for GDPR
+      assert constraints.audit_requirements.external_audit == false
       assert constraints.risk_constraints.privacy_impact_threshold == :high
 
       # Metadata should contain GDPR-specific information
@@ -167,7 +169,8 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
     test "enforces framework minimum thresholds" do
       # Try to create SOX constraints with threshold below minimum
       low_requirements = %{
-        minimum_threshold: 0.90,  # Below SOX minimum of 0.95
+        # Below SOX minimum of 0.95
+        minimum_threshold: 0.90,
         uncertainty_tolerance: 0.02,
         confidence_level: 0.99
       }
@@ -175,16 +178,20 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
       assert {:ok, constraints} = RegulatoryConstraints.for_framework(:sox, low_requirements)
 
       # Should be elevated to framework minimum
-      assert constraints.minimum_threshold == 0.95  # Elevated to SOX minimum
-      assert constraints.uncertainty_tolerance == 0.02  # User requirement respected
-      assert constraints.confidence_level == 0.99      # User requirement respected
+      # Elevated to SOX minimum
+      assert constraints.minimum_threshold == 0.95
+      # User requirement respected
+      assert constraints.uncertainty_tolerance == 0.02
+      # User requirement respected
+      assert constraints.confidence_level == 0.99
     end
 
     test "enforces framework maximum uncertainty tolerance" do
       # Try to create GDPR constraints with high uncertainty tolerance
       high_uncertainty_requirements = %{
         minimum_threshold: 0.99,
-        uncertainty_tolerance: 0.05,  # Above GDPR maximum of 0.01
+        # Above GDPR maximum of 0.01
+        uncertainty_tolerance: 0.05,
         confidence_level: 0.999
       }
 
@@ -192,7 +199,8 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
       # Should be reduced to framework maximum
       assert constraints.minimum_threshold == 0.99
-      assert constraints.uncertainty_tolerance == 0.01   # Reduced to GDPR maximum
+      # Reduced to GDPR maximum
+      assert constraints.uncertainty_tolerance == 0.01
       assert constraints.confidence_level == 0.999
     end
 
@@ -261,8 +269,10 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
     test "passes compliance for valid configuration", %{sox_constraints: constraints} do
       decision_config = %{
-        threshold: 0.96,     # Above minimum
-        uncertainty: 0.015,  # Below tolerance
+        # Above minimum
+        threshold: 0.96,
+        # Below tolerance
+        uncertainty: 0.015,
         documentation: %{
           impact_assessment: true,
           risk_evaluation: true,
@@ -290,7 +300,8 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
     test "fails compliance for threshold below minimum", %{sox_constraints: constraints} do
       decision_config = %{
-        threshold: 0.90,     # Below SOX minimum of 0.95
+        # Below SOX minimum of 0.95
+        threshold: 0.90,
         uncertainty: 0.015,
         documentation: %{impact_assessment: true},
         audit_trail: %{decision_logging: true}
@@ -311,7 +322,8 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
     test "fails compliance for uncertainty above tolerance", %{sox_constraints: constraints} do
       decision_config = %{
         threshold: 0.96,
-        uncertainty: 0.05,   # Above SOX tolerance of 0.02
+        # Above SOX tolerance of 0.02
+        uncertainty: 0.05,
         documentation: %{impact_assessment: true},
         audit_trail: %{decision_logging: true}
       }
@@ -331,10 +343,13 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
         threshold: 0.96,
         uncertainty: 0.015,
         documentation: %{
-          impact_assessment: false,  # Required for SOX
+          # Required for SOX
+          impact_assessment: false,
           risk_evaluation: true,
-          compliance_statement: false,  # Required for SOX
-          executive_attestation: false  # Required for SOX
+          # Required for SOX
+          compliance_statement: false,
+          # Required for SOX
+          executive_attestation: false
         },
         audit_trail: %{decision_logging: true}
       }
@@ -365,11 +380,15 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
           audit_trail: true
         },
         audit_trail: %{
-          decision_logging: false,      # Required for SOX
-          evidence_preservation: false, # Required for SOX
+          # Required for SOX
+          decision_logging: false,
+          # Required for SOX
+          evidence_preservation: false,
           periodic_review: true,
-          external_audit: false,       # Required for SOX
-          regulatory_reporting: false  # Required for SOX
+          # Required for SOX
+          external_audit: false,
+          # Required for SOX
+          regulatory_reporting: false
         }
       }
 
@@ -399,7 +418,8 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
       assert {:ok, compliance} = RegulatoryConstraints.check_compliance(constraints, decision_config)
 
       assert compliance.compliant == false
-      assert compliance.violations != []  # Should have violations for missing docs/audit
+      # Should have violations for missing docs/audit
+      assert compliance.violations != []
     end
   end
 
@@ -445,11 +465,16 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
       # Should include framework details
       assert String.contains?(impact_assessment, "sox")
-      assert String.contains?(impact_assessment, "0.95")  # Minimum threshold
-      assert String.contains?(impact_assessment, "0.02")  # Uncertainty tolerance
+      # Minimum threshold
+      assert String.contains?(impact_assessment, "0.95")
+      # Uncertainty tolerance
+      assert String.contains?(impact_assessment, "0.02")
     end
 
-    test "includes regulatory authority in compliance statement", %{sox_constraints: constraints, system_info: system_info} do
+    test "includes regulatory authority in compliance statement", %{
+      sox_constraints: constraints,
+      system_info: system_info
+    } do
       {:ok, docs} = RegulatoryConstraints.generate_compliance_docs(constraints, system_info)
 
       compliance_statement = docs.compliance_statement
@@ -512,14 +537,18 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
     test "updates requirements successfully", %{constraints: constraints} do
       new_requirements = %{
-        minimum_threshold: 0.97,  # Higher than before
-        uncertainty_tolerance: 0.015,  # Stricter than before
-        confidence_level: 0.995  # Higher than before
+        # Higher than before
+        minimum_threshold: 0.97,
+        # Stricter than before
+        uncertainty_tolerance: 0.015,
+        # Higher than before
+        confidence_level: 0.995
       }
 
       assert {:ok, updated_constraints} = RegulatoryConstraints.update_requirements(constraints, new_requirements)
 
-      assert updated_constraints.framework == :sox  # Same framework
+      # Same framework
+      assert updated_constraints.framework == :sox
       assert updated_constraints.minimum_threshold == 0.97
       assert updated_constraints.uncertainty_tolerance == 0.015
       assert updated_constraints.confidence_level == 0.995
@@ -528,17 +557,23 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
     test "maintains framework constraints during update", %{constraints: constraints} do
       # Try to update with requirements below SOX minimums
       new_requirements = %{
-        minimum_threshold: 0.90,  # Below SOX minimum
-        uncertainty_tolerance: 0.05,  # Above SOX maximum
-        confidence_level: 0.90    # Below SOX minimum
+        # Below SOX minimum
+        minimum_threshold: 0.90,
+        # Above SOX maximum
+        uncertainty_tolerance: 0.05,
+        # Below SOX minimum
+        confidence_level: 0.90
       }
 
       assert {:ok, updated_constraints} = RegulatoryConstraints.update_requirements(constraints, new_requirements)
 
       # Should be adjusted to meet SOX minimums
-      assert updated_constraints.minimum_threshold == 0.95  # SOX minimum
-      assert updated_constraints.uncertainty_tolerance == 0.02  # SOX maximum
-      assert updated_constraints.confidence_level == 0.99      # SOX minimum
+      # SOX minimum
+      assert updated_constraints.minimum_threshold == 0.95
+      # SOX maximum
+      assert updated_constraints.uncertainty_tolerance == 0.02
+      # SOX minimum
+      assert updated_constraints.confidence_level == 0.99
     end
 
     test "preserves documentation and audit requirements", %{constraints: constraints} do
@@ -566,8 +601,10 @@ defmodule AiDrift.Enterprise.RegulatoryConstraintsTest do
 
       for framework <- frameworks do
         confidence_requirements = %{
-          minimum_threshold: 0.99,  # High value that should work for all
-          uncertainty_tolerance: 0.01,  # Low value that should work for all
+          # High value that should work for all
+          minimum_threshold: 0.99,
+          # Low value that should work for all
+          uncertainty_tolerance: 0.01,
           confidence_level: 0.999
         }
 

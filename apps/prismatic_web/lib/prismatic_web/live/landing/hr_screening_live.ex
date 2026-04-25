@@ -20,6 +20,8 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.GlossaryTermLink
+
   require Logger
 
   @impl true
@@ -825,6 +827,22 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             >
               Mam dotaz
             </button>
+          </div>
+        </div>
+      </section>
+      
+    <!-- Related glossary terms -->
+      <section class="bg-slate-950 border-t border-slate-800 py-12" aria-label="Related glossary terms">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-slate-500 mb-4">
+            Related concepts
+          </h2>
+          <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            <.glossary_term_link slug="kyc" />
+            <.glossary_term_link slug="aml" />
+            <.glossary_term_link slug="compliance" />
+            <.glossary_term_link slug="registry" />
+            <.glossary_term_link slug="audit-trail" />
           </div>
         </div>
       </section>

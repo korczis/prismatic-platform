@@ -7,17 +7,16 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
     test "produces samples on demand via consumer" do
       sim_fn = fn i, _params -> i * 2 end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        batch_size: 10,
-        max_iterations: 100
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          batch_size: 10,
+          max_iterations: 100
+        )
 
       # Use a proper consumer to test
-      {:ok, consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{producer, max_demand: 20}]
-      )
+      {:ok, consumer} = MCStage.Consumer.start_link(subscribe_to: [{producer, max_demand: 20}])
 
       # Wait for processing
       wait_for_completion(consumer, 50)
@@ -31,15 +30,14 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
     test "respects max_iterations" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 20
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          max_iterations: 20
+        )
 
-      {:ok, consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{producer, max_demand: 100}]
-      )
+      {:ok, consumer} = MCStage.Consumer.start_link(subscribe_to: [{producer, max_demand: 100}])
 
       wait_for_completion(consumer, 20)
 
@@ -56,19 +54,21 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
         :math.sin(seed * 0.123 + i * 0.456) * 0.5 + 0.5
       end
 
-      {:ok, result1} = MCStage.pipeline(
-        simulation_fn: sim_fn,
-        params: %{seed: 12345},
-        iterations: 10,
-        seed: 12345
-      )
+      {:ok, result1} =
+        MCStage.pipeline(
+          simulation_fn: sim_fn,
+          params: %{seed: 12_345},
+          iterations: 10,
+          seed: 12_345
+        )
 
-      {:ok, result2} = MCStage.pipeline(
-        simulation_fn: sim_fn,
-        params: %{seed: 12345},
-        iterations: 10,
-        seed: 12345
-      )
+      {:ok, result2} =
+        MCStage.pipeline(
+          simulation_fn: sim_fn,
+          params: %{seed: 12_345},
+          iterations: 10,
+          seed: 12_345
+        )
 
       # Both should produce the same number of samples
       assert length(result1.samples) == length(result2.samples)
@@ -85,20 +85,20 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
     test "transforms events" do
       sim_fn = fn i, _params -> i end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 10
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          max_iterations: 10
+        )
 
-      {:ok, transformer} = MCStage.ProducerConsumer.start_link(
-        transform_fn: &(&1 * 10),
-        subscribe_to: [{producer, max_demand: 5}]
-      )
+      {:ok, transformer} =
+        MCStage.ProducerConsumer.start_link(
+          transform_fn: &(&1 * 10),
+          subscribe_to: [{producer, max_demand: 5}]
+        )
 
-      {:ok, consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{transformer, max_demand: 10}]
-      )
+      {:ok, consumer} = MCStage.Consumer.start_link(subscribe_to: [{transformer, max_demand: 10}])
 
       wait_for_completion(consumer, 10)
 
@@ -114,15 +114,14 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
     test "collects results" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 50
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          max_iterations: 50
+        )
 
-      {:ok, consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{producer, max_demand: 20}]
-      )
+      {:ok, consumer} = MCStage.Consumer.start_link(subscribe_to: [{producer, max_demand: 20}])
 
       wait_for_completion(consumer, 50)
 
@@ -134,15 +133,14 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
     test "computes statistics" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 100
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          max_iterations: 100
+        )
 
-      {:ok, consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{producer, max_demand: 50}]
-      )
+      {:ok, consumer} = MCStage.Consumer.start_link(subscribe_to: [{producer, max_demand: 50}])
 
       wait_for_completion(consumer, 100)
 
@@ -155,16 +153,18 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
     test "respects max_samples" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 200
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          max_iterations: 200
+        )
 
-      {:ok, consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{producer, max_demand: 100}],
-        max_samples: 50
-      )
+      {:ok, consumer} =
+        MCStage.Consumer.start_link(
+          subscribe_to: [{producer, max_demand: 100}],
+          max_samples: 50
+        )
 
       wait_for_completion(consumer, 50)
 
@@ -176,20 +176,22 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
       test_pid = self()
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, producer} = MCStage.Producer.start_link(
-        simulation_fn: sim_fn,
-        params: %{},
-        max_iterations: 20
-      )
+      {:ok, producer} =
+        MCStage.Producer.start_link(
+          simulation_fn: sim_fn,
+          params: %{},
+          max_iterations: 20
+        )
 
       callback = fn events, total ->
         send(test_pid, {:batch, length(events), total})
       end
 
-      {:ok, _consumer} = MCStage.Consumer.start_link(
-        subscribe_to: [{producer, max_demand: 10}],
-        callback: callback
-      )
+      {:ok, _consumer} =
+        MCStage.Consumer.start_link(
+          subscribe_to: [{producer, max_demand: 10}],
+          callback: callback
+        )
 
       assert_receive {:batch, _, _}, 1000
     end
@@ -199,12 +201,13 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
     test "runs complete pipeline" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, result} = MCStage.pipeline(
-        simulation_fn: sim_fn,
-        params: %{},
-        iterations: 100,
-        batch_size: 20
-      )
+      {:ok, result} =
+        MCStage.pipeline(
+          simulation_fn: sim_fn,
+          params: %{},
+          iterations: 100,
+          batch_size: 20
+        )
 
       assert Map.has_key?(result, :statistics)
       assert Map.has_key?(result, :samples)
@@ -215,12 +218,13 @@ defmodule PrismaticCore.MonteCarlo.GenStageTest do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
       for batch_size <- [5, 10, 25, 50] do
-        {:ok, result} = MCStage.pipeline(
-          simulation_fn: sim_fn,
-          params: %{},
-          iterations: 100,
-          batch_size: batch_size
-        )
+        {:ok, result} =
+          MCStage.pipeline(
+            simulation_fn: sim_fn,
+            params: %{},
+            iterations: 100,
+            batch_size: batch_size
+          )
 
         assert length(result.samples) == 100
       end

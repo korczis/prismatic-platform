@@ -27,7 +27,8 @@ defmodule PrismaticPerimeter.Reporting.PDFGeneratorTest do
       assert is_binary(result.pdf_data)
       assert is_binary(result.report_id)
       assert is_binary(result.hash)
-      assert String.length(result.hash) == 64  # SHA-256
+      # SHA-256
+      assert String.length(result.hash) == 64
       assert is_map(result.metadata)
     end
 
@@ -235,11 +236,12 @@ defmodule PrismaticPerimeter.Reporting.PDFGeneratorTest do
         assets: %{domains: ["example.com"]}
       }
 
-      {:ok, result} = PDFGenerator.generate_attack_surface_report(surface_data,
-        include_assets: false,
-        include_services: false,
-        include_vulnerabilities: false
-      )
+      {:ok, result} =
+        PDFGenerator.generate_attack_surface_report(surface_data,
+          include_assets: false,
+          include_services: false,
+          include_vulnerabilities: false
+        )
 
       assert is_binary(result.pdf_data)
     end
@@ -327,6 +329,7 @@ defmodule PrismaticPerimeter.Reporting.PDFGeneratorTest do
       {:ok, results} = PDFGenerator.batch_generate(reports)
 
       assert length(results) == 3
+
       Enum.each(results, fn result ->
         assert is_binary(result.pdf_data)
         assert is_binary(result.report_id)
@@ -444,10 +447,12 @@ defmodule PrismaticPerimeter.Reporting.PDFGeneratorTest do
       # PDF can be either raw binary (starts with %PDF-) or base64 encoded (from ChromicPDF)
       # Check for either format
       is_raw_pdf = String.starts_with?(result.pdf_data, "%PDF-")
-      is_base64_pdf = case Base.decode64(result.pdf_data) do
-        {:ok, decoded} -> String.starts_with?(decoded, "%PDF-")
-        :error -> false
-      end
+
+      is_base64_pdf =
+        case Base.decode64(result.pdf_data) do
+          {:ok, decoded} -> String.starts_with?(decoded, "%PDF-")
+          :error -> false
+        end
 
       assert is_raw_pdf or is_base64_pdf,
              "Expected PDF data to start with %PDF- or be base64-encoded PDF"
@@ -465,10 +470,12 @@ defmodule PrismaticPerimeter.Reporting.PDFGeneratorTest do
 
       # PDF can be either raw binary or base64 encoded
       is_raw_pdf = String.starts_with?(result.pdf_data, "%PDF-")
-      is_base64_pdf = case Base.decode64(result.pdf_data) do
-        {:ok, decoded} -> String.starts_with?(decoded, "%PDF-")
-        :error -> false
-      end
+
+      is_base64_pdf =
+        case Base.decode64(result.pdf_data) do
+          {:ok, decoded} -> String.starts_with?(decoded, "%PDF-")
+          :error -> false
+        end
 
       assert is_raw_pdf or is_base64_pdf,
              "Expected PDF data to start with %PDF- or be base64-encoded PDF"
@@ -488,9 +495,10 @@ defmodule PrismaticPerimeter.Reporting.PDFGeneratorTest do
       # Generate content with many lines
       large_content = %{
         title: "Large Report",
-        sections: Enum.map(1..100, fn i ->
-          "Section #{i}: Lorem ipsum dolor sit amet, consectetur adipiscing elit."
-        end)
+        sections:
+          Enum.map(1..100, fn i ->
+            "Section #{i}: Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+          end)
       }
 
       {:ok, result} = PDFGenerator.generate(large_content)

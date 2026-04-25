@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Nclb do
+  @shortdoc "Manage NCLB (No Claim Left Behind) system"
+
   @moduledoc """
   NCLB (No Claim Left Behind) management tasks.
 
@@ -44,14 +46,12 @@ defmodule Mix.Tasks.Nclb do
   """
   use Mix.Task
 
-  @shortdoc "Manage NCLB (No Claim Left Behind) system"
-
   alias Prismatic.NCLB.{
-    PlatformMetrics,
     ClaimRegistry,
+    DocUpdater,
     EvidenceCollector,
-    ValidationPipeline,
-    DocUpdater
+    PlatformMetrics,
+    ValidationPipeline
   }
 
   @switches [
@@ -170,11 +170,13 @@ defmodule Mix.Tasks.Nclb do
 
         if opts[:verbose] do
           # Show some example discovered claims
-          recent_claims = ClaimRegistry.get_claims_by_status(:pending)
-                         |> Enum.take(5)
+          recent_claims =
+            ClaimRegistry.get_claims_by_status(:pending)
+            |> Enum.take(5)
 
           if recent_claims != [] do
             Mix.shell().info("\nRecently discovered claims:")
+
             Enum.each(recent_claims, fn claim ->
               Mix.shell().info("  • #{claim.id}: #{claim.description}")
             end)
@@ -336,7 +338,8 @@ defmodule Mix.Tasks.Nclb do
           Mix.shell().info("✅ Documentation update initiated")
 
           if opts[:verbose] do
-            Process.sleep(5000)  # Wait for updates to complete
+            # Wait for updates to complete
+            Process.sleep(5000)
             show_update_results(opts)
           end
 
@@ -400,24 +403,24 @@ defmodule Mix.Tasks.Nclb do
       Mix.shell().error("❌ Cannot reset NCLB system in production environment")
     else
       if opts[:dry_run] do
-      Mix.shell().info("DRY RUN: Would reset NCLB system")
-      Mix.shell().info("  • Clear all claim registrations")
-      Mix.shell().info("  • Reset validation history")
-      Mix.shell().info("  • Clear evidence reports")
-      Mix.shell().info("  • Reset pipeline statistics")
-    else
-      Mix.shell().info("⚠️  Resetting NCLB system (development only)...")
+        Mix.shell().info("DRY RUN: Would reset NCLB system")
+        Mix.shell().info("  • Clear all claim registrations")
+        Mix.shell().info("  • Reset validation history")
+        Mix.shell().info("  • Clear evidence reports")
+        Mix.shell().info("  • Reset pipeline statistics")
+      else
+        Mix.shell().info("⚠️  Resetting NCLB system (development only)...")
 
-      unless opts[:force] do
-        if Mix.shell().yes?("This will clear all NCLB data. Continue?") do
+        if opts[:force] do
           perform_system_reset(opts)
         else
-          Mix.shell().info("Reset cancelled.")
+          if Mix.shell().yes?("This will clear all NCLB data. Continue?") do
+            perform_system_reset(opts)
+          else
+            Mix.shell().info("Reset cancelled.")
+          end
         end
-      else
-        perform_system_reset(opts)
       end
-    end
     end
 
     print_footer(opts)
@@ -430,49 +433,52 @@ defmodule Mix.Tasks.Nclb do
   end
 
   defp print_header(title, opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("\n" <> IO.ANSI.bright() <> "=== #{title} ===" <> IO.ANSI.reset())
     end
   end
 
   defp print_section(title, opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("\n" <> IO.ANSI.yellow() <> "#{title}:" <> IO.ANSI.reset())
     end
   end
 
   defp print_metric(label, value, opts) do
-    unless opts[:format] == "json" do
-      formatted_value = case value do
-        true -> "✅ Yes"
-        false -> "❌ No"
-        nil -> "N/A"
-        _ -> to_string(value)
-      end
+    if opts[:format] != "json" do
+      formatted_value =
+        case value do
+          true -> "✅ Yes"
+          false -> "❌ No"
+          nil -> "N/A"
+          _ -> to_string(value)
+        end
 
       Mix.shell().info("  #{label}: #{formatted_value}")
     end
   end
 
   defp print_error(message, opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().error("❌ #{message}")
     end
   end
 
   defp print_footer(opts) do
-    unless opts[:format] == "json" do
+    if opts[:format] != "json" do
       Mix.shell().info("")
     end
   end
 
   defp format_datetime(nil), do: "Never"
+
   defp format_datetime(datetime) do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S UTC")
   end
 
   defp calculate_success_rate(stats) do
     total = stats.total_validations
+
     if total > 0 do
       success_rate = stats.successful_validations / total * 100
       "#{Float.round(success_rate, 1)}%"
@@ -503,6 +509,7 @@ defmodule Mix.Tasks.Nclb do
 
     if report.discrepancies != [] do
       Mix.shell().info("  Discrepancies:")
+
       Enum.each(report.discrepancies, fn disc ->
         Mix.shell().info("    • #{disc}")
       end)
@@ -510,6 +517,7 @@ defmodule Mix.Tasks.Nclb do
 
     if report.recommendations != [] do
       Mix.shell().info("  Recommendations:")
+
       Enum.each(report.recommendations, fn rec ->
         Mix.shell().info("    • #{rec}")
       end)
@@ -522,11 +530,13 @@ defmodule Mix.Tasks.Nclb do
       Process.sleep(1000)
       summary = ClaimRegistry.get_validation_summary()
       validated = summary.valid + summary.invalid
-      percentage = if summary.total_claims > 0 do
-        validated / summary.total_claims * 100
-      else
-        0
-      end
+
+      percentage =
+        if summary.total_claims > 0 do
+          validated / summary.total_claims * 100
+        else
+          0
+        end
 
       Mix.shell().info("Progress: #{validated}/#{summary.total_claims} (#{Float.round(percentage, 1)}%)")
 
@@ -609,17 +619,20 @@ defmodule Mix.Tasks.Nclb do
 
     Enum.each(categories, fn category ->
       claims = ClaimRegistry.get_claims_by_category(category)
+
       if claims != [] do
         Mix.shell().info("  #{category}: #{length(claims)} claims")
 
         if opts[:verbose] do
           Enum.each(claims, fn claim ->
-            status_icon = case claim.validation_status do
-              :valid -> "✅"
-              :invalid -> "❌"
-              :pending -> "⏳"
-              _ -> "❓"
-            end
+            status_icon =
+              case claim.validation_status do
+                :valid -> "✅"
+                :invalid -> "❌"
+                :pending -> "⏳"
+                _ -> "❓"
+              end
+
             Mix.shell().info("    #{status_icon} #{claim.id}")
           end)
         end
@@ -651,6 +664,7 @@ defmodule Mix.Tasks.Nclb do
 
   defp list_available_claims(opts) do
     summary = ClaimRegistry.get_validation_summary()
+
     if summary.total_claims > 0 do
       Mix.shell().info("\nAvailable claims:")
       # This would list some example claim IDs
@@ -672,35 +686,41 @@ defmodule Mix.Tasks.Nclb do
 
     all_claims = valid_claims ++ invalid_claims ++ pending_claims
 
-    if all_claims != [] do
+    if all_claims == [] do
+      Mix.shell().info("No claims registered yet. Run 'mix nclb.discover' first.")
       # Simple table output
-      Mix.shell().info(String.pad_trailing("Claim ID", 25) <>
-                      String.pad_trailing("Category", 15) <>
-                      String.pad_trailing("Status", 10) <>
-                      "Description")
+    else
+      Mix.shell().info(
+        String.pad_trailing("Claim ID", 25) <>
+          String.pad_trailing("Category", 15) <>
+          String.pad_trailing("Status", 10) <>
+          "Description"
+      )
+
       Mix.shell().info(String.duplicate("-", 80))
 
       Enum.each(all_claims, fn claim ->
-        status_text = case claim.validation_status do
-          :valid -> "✅ Valid"
-          :invalid -> "❌ Invalid"
-          :pending -> "⏳ Pending"
-          _ -> "❓ Unknown"
-        end
+        status_text =
+          case claim.validation_status do
+            :valid -> "✅ Valid"
+            :invalid -> "❌ Invalid"
+            :pending -> "⏳ Pending"
+            _ -> "❓ Unknown"
+          end
 
-        Mix.shell().info(String.pad_trailing(claim.id, 25) <>
-                        String.pad_trailing(to_string(claim.category), 15) <>
-                        String.pad_trailing(status_text, 15) <>
-                        String.slice(claim.description, 0, 30))
+        Mix.shell().info(
+          String.pad_trailing(claim.id, 25) <>
+            String.pad_trailing(to_string(claim.category), 15) <>
+            String.pad_trailing(status_text, 15) <>
+            String.slice(claim.description, 0, 30)
+        )
       end)
-    else
-      Mix.shell().info("No claims registered yet. Run 'mix nclb.discover' first.")
     end
   end
 
   defp output_claims_json(opts) do
     # JSON output would be implemented here
-    Mix.shell().info("{\"message\": \"JSON output not implemented yet\"}")
+    Mix.shell().info(~s({"message": "JSON output not implemented yet"}))
   end
 
   defp output_claims_csv(opts) do

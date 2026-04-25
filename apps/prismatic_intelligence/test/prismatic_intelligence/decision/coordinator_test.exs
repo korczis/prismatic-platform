@@ -24,12 +24,13 @@ defmodule PrismaticIntelligence.Decision.CoordinatorTest do
       h1 = Hypothesis.new("Entity is legitimate", confidence: 0.7)
       h2 = Hypothesis.new("Entity is fraudulent", confidence: 0.3)
 
-      {:ok, decision} = Coordinator.decide(
-        "Is entity legitimate?",
-        [h1, h2],
-        [],
-        :bayesian
-      )
+      {:ok, decision} =
+        Coordinator.decide(
+          "Is entity legitimate?",
+          [h1, h2],
+          [],
+          :bayesian
+        )
 
       assert decision.status == :decided
       assert decision.selected != nil
@@ -45,12 +46,13 @@ defmodule PrismaticIntelligence.Decision.CoordinatorTest do
       h1 = Hypothesis.new("Option A", confidence: 0.5)
       h2 = Hypothesis.new("Option B", confidence: 0.5)
 
-      {:ok, decision} = Coordinator.decide(
-        "Which option?",
-        [h1, h2],
-        [],
-        :competing_hypotheses
-      )
+      {:ok, decision} =
+        Coordinator.decide(
+          "Which option?",
+          [h1, h2],
+          [],
+          :competing_hypotheses
+        )
 
       assert decision.status == :decided
       assert decision.strategy == :competing_hypotheses
@@ -60,14 +62,15 @@ defmodule PrismaticIntelligence.Decision.CoordinatorTest do
       h1 = Hypothesis.new("High risk", confidence: 0.6)
       h2 = Hypothesis.new("Low risk", confidence: 0.4)
 
-      {:ok, decision} = Coordinator.decide(
-        "Risk level?",
-        [h1, h2],
-        [],
-        :monte_carlo,
-        seed: 42,
-        iterations: 100
-      )
+      {:ok, decision} =
+        Coordinator.decide(
+          "Risk level?",
+          [h1, h2],
+          [],
+          :monte_carlo,
+          seed: 42,
+          iterations: 100
+        )
 
       assert decision.status == :decided
       assert decision.strategy == :monte_carlo

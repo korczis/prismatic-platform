@@ -144,7 +144,7 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
         # Verify adjustments are tracked
         if result.confidence.final < test_case.base do
           assert result.confidence.adjustments != []
-          assert String.result.confidence.provenance != []
+          assert String.result().confidence.provenance != []
         end
       end
     end
@@ -193,7 +193,7 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
       assert result.algorithmic_analysis.amplification_potential >= 0.0
       assert result.algorithmic_analysis.amplification_potential <= 1.0
       assert is_list(result.algorithmic_analysis.educational_insights)
-      assert String.result.algorithmic_analysis.disclaimer != []
+      assert String.result().algorithmic_analysis.disclaimer != []
     end
 
     test "skipping safety checks when explicitly requested" do

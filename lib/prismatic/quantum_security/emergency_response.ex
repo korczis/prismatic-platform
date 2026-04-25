@@ -40,9 +40,9 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   use GenServer
 
   alias Prismatic.QuantumSecurity.{
-    PostQuantumCrypto,
     AutonomousCryptoEvolution,
     CryptoTransitionEngine,
+    PostQuantumCrypto,
     QuantumThreatMonitor
   }
 
@@ -51,9 +51,12 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   require Logger
 
   # Emergency response timeouts
-  @emergency_activation_timeout_ms 30_000     # 30 seconds
-  @emergency_execution_timeout_ms 300_000     # 5 minutes
-  @lockdown_timeout_ms 600_000               # 10 minutes
+  # 30 seconds
+  @emergency_activation_timeout_ms 30_000
+  # 5 minutes
+  @emergency_execution_timeout_ms 300_000
+  # 10 minutes
+  @lockdown_timeout_ms 600_000
 
   # Authority levels
   @authority_levels [:monitoring_only, :emergency_response, :quantum_critical, :archer_supreme]
@@ -72,25 +75,25 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   @type authority_level :: atom()
 
   @type emergency_plan :: %{
-    plan_id: String.t(),
-    emergency_type: emergency_type(),
-    authority_level: authority_level(),
-    response_actions: list(),
-    execution_timeline: map(),
-    safety_overrides: list(),
-    notification_plan: map(),
-    rollback_procedure: map()
-  }
+          plan_id: String.t(),
+          emergency_type: emergency_type(),
+          authority_level: authority_level(),
+          response_actions: list(),
+          execution_timeline: map(),
+          safety_overrides: list(),
+          notification_plan: map(),
+          rollback_procedure: map()
+        }
 
   @type emergency_state :: %{
-    emergency_active: boolean(),
-    emergency_type: emergency_type(),
-    authority_level: authority_level(),
-    activation_time: DateTime.t(),
-    response_actions_completed: list(),
-    current_action: String.t(),
-    estimated_completion: DateTime.t()
-  }
+          emergency_active: boolean(),
+          emergency_type: emergency_type(),
+          authority_level: authority_level(),
+          activation_time: DateTime.t(),
+          response_actions_completed: list(),
+          current_action: String.t(),
+          estimated_completion: DateTime.t()
+        }
 
   # --- Public API ---
 
@@ -299,54 +302,51 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   # --- Private Functions ---
 
   defp create_emergency_response_plan(threat_type, context, state) do
-    try do
-      # Determine required authority level
-      authority_level = determine_required_authority(threat_type, context)
+    # Determine required authority level
+    authority_level = determine_required_authority(threat_type, context)
 
-      # Check if we have sufficient authority
-      if has_sufficient_authority?(authority_level, state.authority_level) do
-        plan_id = generate_emergency_plan_id()
+    # Check if we have sufficient authority
+    if has_sufficient_authority?(authority_level, state.authority_level) do
+      plan_id = generate_emergency_plan_id()
 
-        emergency_plan = %{
-          plan_id: plan_id,
-          emergency_type: threat_type,
-          authority_level: authority_level,
-          response_actions: create_response_actions(threat_type, context, state),
-          execution_timeline: create_execution_timeline(threat_type),
-          safety_overrides: determine_safety_overrides(threat_type, authority_level),
-          notification_plan: create_notification_plan(threat_type, context),
-          rollback_procedure: create_rollback_procedure(threat_type),
-          created_at: DateTime.utc_now(),
-          context: context
-        }
+      emergency_plan = %{
+        plan_id: plan_id,
+        emergency_type: threat_type,
+        authority_level: authority_level,
+        response_actions: create_response_actions(threat_type, context, state),
+        execution_timeline: create_execution_timeline(threat_type),
+        safety_overrides: determine_safety_overrides(threat_type, authority_level),
+        notification_plan: create_notification_plan(threat_type, context),
+        rollback_procedure: create_rollback_procedure(threat_type),
+        created_at: DateTime.utc_now(),
+        context: context
+      }
 
-        # Validate emergency plan
-        case validate_emergency_plan(emergency_plan, state) do
-          :ok -> {:ok, emergency_plan}
-          {:error, reason} -> {:error, reason}
-        end
-
-      else
-        {:error, {:insufficient_authority, %{required: authority_level, current: state.authority_level}}}
+      # Validate emergency plan
+      case validate_emergency_plan(emergency_plan, state) do
+        :ok -> {:ok, emergency_plan}
+        {:error, reason} -> {:error, reason}
       end
-
-    rescue
-      error ->
-        Logger.error("Failed to create emergency response plan: #{inspect(error)}")
-        {:error, {:plan_creation_failed, error}}
+    else
+      {:error, {:insufficient_authority, %{required: authority_level, current: state.authority_level}}}
     end
+  rescue
+    error ->
+      Logger.error("Failed to create emergency response plan: #{inspect(error)}")
+      {:error, {:plan_creation_failed, error}}
   end
 
   defp determine_required_authority(threat_type, context) do
-    base_authority = case threat_type do
-      :quantum_breakthrough_detected -> :quantum_critical
-      :cryptographic_break_detected -> :quantum_critical
-      :nation_state_quantum_attack -> :archer_supreme
-      :zero_day_quantum_vulnerability -> :quantum_critical
-      :platform_wide_security_failure -> :archer_supreme
-      :unknown_critical_threat -> :quantum_critical
-      _ -> :emergency_response
-    end
+    base_authority =
+      case threat_type do
+        :quantum_breakthrough_detected -> :quantum_critical
+        :cryptographic_break_detected -> :quantum_critical
+        :nation_state_quantum_attack -> :archer_supreme
+        :zero_day_quantum_vulnerability -> :quantum_critical
+        :platform_wide_security_failure -> :archer_supreme
+        :unknown_critical_threat -> :quantum_critical
+        _ -> :emergency_response
+      end
 
     # Escalate based on context
     threat_level = Map.get(context, :threat_level, 5)
@@ -433,19 +433,23 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
     actions = []
 
     # Add actions based on threat level
-    actions = case Map.get(context, :threat_level, 5) do
-      level when level >= 9 ->
-        [%{action: :maximum_security_escalation, priority: 0, timeout_seconds: 30} | actions]
-      level when level >= 7 ->
-        [%{action: :high_security_escalation, priority: 1, timeout_seconds: 60} | actions]
-      _ ->
-        actions
-    end
+    actions =
+      case Map.get(context, :threat_level, 5) do
+        level when level >= 9 ->
+          [%{action: :maximum_security_escalation, priority: 0, timeout_seconds: 30} | actions]
+
+        level when level >= 7 ->
+          [%{action: :high_security_escalation, priority: 1, timeout_seconds: 60} | actions]
+
+        _ ->
+          actions
+      end
 
     # Add actions based on affected systems
     case Map.get(context, :affected_systems) do
       systems when is_list(systems) and length(systems) > 5 ->
         [%{action: :coordinate_multi_system_response, priority: 2, timeout_seconds: 180} | actions]
+
       _ ->
         actions
     end
@@ -477,31 +481,44 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   end
 
   defp create_execution_timeline(threat_type) do
-    base_timeline = case threat_type do
-      type when type in [:quantum_breakthrough_detected, :nation_state_quantum_attack] ->
-        %{
-          immediate_response: 30,    # 30 seconds
-          primary_actions: 120,     # 2 minutes
-          secondary_actions: 180,   # 3 minutes
-          total_response: 300       # 5 minutes
-        }
+    base_timeline =
+      case threat_type do
+        type when type in [:quantum_breakthrough_detected, :nation_state_quantum_attack] ->
+          %{
+            # 30 seconds
+            immediate_response: 30,
+            # 2 minutes
+            primary_actions: 120,
+            # 3 minutes
+            secondary_actions: 180,
+            # 5 minutes
+            total_response: 300
+          }
 
-      type when type in [:cryptographic_break_detected, :zero_day_quantum_vulnerability] ->
-        %{
-          immediate_response: 60,    # 1 minute
-          primary_actions: 180,     # 3 minutes
-          secondary_actions: 240,   # 4 minutes
-          total_response: 300       # 5 minutes
-        }
+        type when type in [:cryptographic_break_detected, :zero_day_quantum_vulnerability] ->
+          %{
+            # 1 minute
+            immediate_response: 60,
+            # 3 minutes
+            primary_actions: 180,
+            # 4 minutes
+            secondary_actions: 240,
+            # 5 minutes
+            total_response: 300
+          }
 
-      _ ->
-        %{
-          immediate_response: 120,   # 2 minutes
-          primary_actions: 240,     # 4 minutes
-          secondary_actions: 300,   # 5 minutes
-          total_response: 300       # 5 minutes
-        }
-    end
+        _ ->
+          %{
+            # 2 minutes
+            immediate_response: 120,
+            # 4 minutes
+            primary_actions: 240,
+            # 5 minutes
+            secondary_actions: 300,
+            # 5 minutes
+            total_response: 300
+          }
+      end
 
     Map.put(base_timeline, :created_at, DateTime.utc_now())
   end
@@ -510,24 +527,30 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
     base_overrides = []
 
     # Add overrides based on threat type
-    threat_overrides = case threat_type do
-      :nation_state_quantum_attack ->
-        [:communication_restrictions, :audit_log_protection]
-      :platform_wide_security_failure ->
-        [:service_availability, :user_access_restrictions]
-      _ ->
-        []
-    end
+    threat_overrides =
+      case threat_type do
+        :nation_state_quantum_attack ->
+          [:communication_restrictions, :audit_log_protection]
+
+        :platform_wide_security_failure ->
+          [:service_availability, :user_access_restrictions]
+
+        _ ->
+          []
+      end
 
     # Add overrides based on authority level
-    authority_overrides = case authority_level do
-      :archer_supreme ->
-        [:all_performance_boundaries, :all_availability_boundaries]
-      :quantum_critical ->
-        [:quantum_performance_boundaries, :quantum_safety_boundaries]
-      _ ->
-        []
-    end
+    authority_overrides =
+      case authority_level do
+        :archer_supreme ->
+          [:all_performance_boundaries, :all_availability_boundaries]
+
+        :quantum_critical ->
+          [:quantum_performance_boundaries, :quantum_safety_boundaries]
+
+        _ ->
+          []
+      end
 
     base_overrides ++ threat_overrides ++ authority_overrides
   end
@@ -545,8 +568,10 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
     case threat_type do
       :nation_state_quantum_attack ->
         [:security_team, :executive_team, :incident_response_team, :government_liaisons]
+
       :platform_wide_security_failure ->
         [:operations_team, :engineering_team, :customer_support, :executive_team]
+
       _ ->
         [:security_team, :operations_team]
     end
@@ -558,8 +583,10 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
     case threat_level do
       level when level >= 9 ->
         [:board_of_directors, :regulatory_authorities, :law_enforcement]
+
       level when level >= 7 ->
         [:executive_team, :legal_team, :compliance_team]
+
       _ ->
         [:management_team]
     end
@@ -569,12 +596,14 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
     notifications = []
 
     # Add regulatory notifications
-    notifications = case threat_type do
-      type when type in [:nation_state_quantum_attack, :platform_wide_security_failure] ->
-        [:cisa, :national_cyber_security_centre, :sector_authorities | notifications]
-      _ ->
-        notifications
-    end
+    notifications =
+      case threat_type do
+        type when type in [:nation_state_quantum_attack, :platform_wide_security_failure] ->
+          [:cisa, :national_cyber_security_centre, :sector_authorities | notifications]
+
+        _ ->
+          notifications
+      end
 
     # Add customer notifications if needed
     if Map.get(context, :customer_impact, false) do
@@ -594,9 +623,12 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
       ],
       rollback_actions: create_rollback_actions(threat_type),
       rollback_timeline: %{
-        immediate_rollback: 30,    # 30 seconds
-        full_rollback: 120,       # 2 minutes
-        system_restoration: 300   # 5 minutes
+        # 30 seconds
+        immediate_rollback: 30,
+        # 2 minutes
+        full_rollback: 120,
+        # 5 minutes
+        system_restoration: 300
       },
       rollback_authority: :automatic
     }
@@ -614,6 +646,7 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
     case threat_type do
       :platform_wide_security_failure ->
         [%{action: :restore_service_availability, priority: 1} | base_actions]
+
       _ ->
         base_actions
     end
@@ -656,10 +689,10 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   end
 
   defp validate_response_actions(plan) do
-    if plan.response_actions != [] do
-      :ok
-    else
+    if plan.response_actions == [] do
       {:error, :no_response_actions}
+    else
+      :ok
     end
   end
 
@@ -678,7 +711,8 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   defp validate_timeline_feasibility(plan) do
     total_time = plan.execution_timeline.total_response
 
-    if total_time <= 300 do  # 5 minutes max
+    # 5 minutes max
+    if total_time <= 300 do
       :ok
     else
       {:error, :timeline_too_long}
@@ -686,59 +720,58 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   end
 
   defp execute_emergency_response(emergency_plan, state) do
-    try do
-      Logger.critical("Executing emergency response plan: #{emergency_plan.plan_id}")
+    Logger.critical("Executing emergency response plan: #{emergency_plan.plan_id}")
 
-      execution_start = DateTime.utc_now()
+    execution_start = DateTime.utc_now()
 
-      # Execute response actions in priority order
-      results = emergency_plan.response_actions
+    # Execute response actions in priority order
+    results =
+      emergency_plan.response_actions
       |> Enum.sort_by(& &1.priority)
       |> Enum.map(fn action ->
         execute_emergency_action(action, emergency_plan, state)
       end)
 
-      # Check if all actions succeeded
-      failed_actions = Enum.filter(results, fn result ->
+    # Check if all actions succeeded
+    failed_actions =
+      Enum.filter(results, fn result ->
         match?({:error, _}, result)
       end)
 
-      execution_end = DateTime.utc_now()
-      execution_duration = DateTime.diff(execution_end, execution_start, :second)
+    execution_end = DateTime.utc_now()
+    execution_duration = DateTime.diff(execution_end, execution_start, :second)
 
-      if Enum.empty?(failed_actions) do
-        execution_result = %{
-          plan_id: emergency_plan.plan_id,
-          success: true,
-          actions_executed: length(results),
-          execution_duration_seconds: execution_duration,
-          completed_at: execution_end,
-          action_results: results
-        }
+    if Enum.empty?(failed_actions) do
+      execution_result = %{
+        plan_id: emergency_plan.plan_id,
+        success: true,
+        actions_executed: length(results),
+        execution_duration_seconds: execution_duration,
+        completed_at: execution_end,
+        action_results: results
+      }
 
-        record_emergency_event(:emergency_response_completed, execution_result)
+      record_emergency_event(:emergency_response_completed, execution_result)
 
-        {:ok, execution_result}
-      else
-        execution_result = %{
-          plan_id: emergency_plan.plan_id,
-          success: false,
-          actions_executed: length(results) - length(failed_actions),
-          failed_actions: failed_actions,
-          execution_duration_seconds: execution_duration,
-          completed_at: execution_end
-        }
+      {:ok, execution_result}
+    else
+      execution_result = %{
+        plan_id: emergency_plan.plan_id,
+        success: false,
+        actions_executed: length(results) - length(failed_actions),
+        failed_actions: failed_actions,
+        execution_duration_seconds: execution_duration,
+        completed_at: execution_end
+      }
 
-        record_emergency_event(:emergency_response_failed, execution_result)
+      record_emergency_event(:emergency_response_failed, execution_result)
 
-        {:error, execution_result}
-      end
-
-    rescue
-      error ->
-        Logger.error("Emergency response execution crashed: #{inspect(error)}")
-        {:error, {:execution_crashed, error}}
+      {:error, execution_result}
     end
+  rescue
+    error ->
+      Logger.error("Emergency response execution crashed: #{inspect(error)}")
+      {:error, {:execution_crashed, error}}
   end
 
   defp execute_emergency_action(action, emergency_plan, state) do
@@ -746,54 +779,57 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
 
     Logger.info("Executing emergency action: #{action.action}")
 
-    result = case action.action do
-      :immediate_algorithm_upgrade ->
-        execute_algorithm_upgrade(emergency_plan, state)
+    result =
+      case action.action do
+        :immediate_algorithm_upgrade ->
+          execute_algorithm_upgrade(emergency_plan, state)
 
-      :maximize_quantum_resistance ->
-        execute_quantum_resistance_maximization(emergency_plan, state)
+        :maximize_quantum_resistance ->
+          execute_quantum_resistance_maximization(emergency_plan, state)
 
-      :emergency_key_rotation ->
-        execute_emergency_key_rotation(emergency_plan, state)
+        :emergency_key_rotation ->
+          execute_emergency_key_rotation(emergency_plan, state)
 
-      :disable_broken_algorithms ->
-        execute_algorithm_disabling(emergency_plan, state)
+        :disable_broken_algorithms ->
+          execute_algorithm_disabling(emergency_plan, state)
 
-      :emergency_algorithm_transition ->
-        execute_emergency_algorithm_transition(emergency_plan, state)
+        :emergency_algorithm_transition ->
+          execute_emergency_algorithm_transition(emergency_plan, state)
 
-      :activate_quantum_defense_mode ->
-        execute_quantum_defense_activation(emergency_plan, state)
+        :activate_quantum_defense_mode ->
+          execute_quantum_defense_activation(emergency_plan, state)
 
-      :emergency_platform_lockdown ->
-        execute_platform_lockdown(emergency_plan, state)
+        :emergency_platform_lockdown ->
+          execute_platform_lockdown(emergency_plan, state)
 
-      :notify_critical_stakeholders ->
-        execute_critical_notifications(emergency_plan, state)
+        :notify_critical_stakeholders ->
+          execute_critical_notifications(emergency_plan, state)
 
-      _ ->
-        execute_generic_emergency_action(action, emergency_plan, state)
-    end
+        _ ->
+          execute_generic_emergency_action(action, emergency_plan, state)
+      end
 
     action_end = DateTime.utc_now()
     action_duration = DateTime.diff(action_end, action_start, :second)
 
     case result do
       {:ok, action_result} ->
-        {:ok, %{
-          action: action.action,
-          result: action_result,
-          duration_seconds: action_duration,
-          completed_at: action_end
-        }}
+        {:ok,
+         %{
+           action: action.action,
+           result: action_result,
+           duration_seconds: action_duration,
+           completed_at: action_end
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          action: action.action,
-          error: reason,
-          duration_seconds: action_duration,
-          failed_at: action_end
-        }}
+        {:error,
+         %{
+           action: action.action,
+           error: reason,
+           duration_seconds: action_duration,
+           failed_at: action_end
+         }}
     end
   end
 
@@ -821,27 +857,31 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
 
   defp execute_quantum_resistance_maximization(_emergency_plan, _state) do
     # Set all quantum security parameters to maximum
-    {:ok, %{
-      quantum_resistance_level: 256,
-      algorithms_maximized: [:dilithium_5, :kyber_1024, :falcon_1024],
-      security_level: :maximum
-    }}
+    {:ok,
+     %{
+       quantum_resistance_level: 256,
+       algorithms_maximized: [:dilithium_5, :kyber_1024, :falcon_1024],
+       security_level: :maximum
+     }}
   end
 
   defp execute_emergency_key_rotation(_emergency_plan, _state) do
     # Rotate all cryptographic keys immediately
-    {:ok, %{
-      keys_rotated: [:signing_keys, :encryption_keys, :session_keys],
-      rotation_completed_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       keys_rotated: [:signing_keys, :encryption_keys, :session_keys],
+       rotation_completed_at: DateTime.utc_now()
+     }}
   end
 
   defp execute_algorithm_disabling(_emergency_plan, _state) do
     # Disable any algorithms identified as broken
-    {:ok, %{
-      disabled_algorithms: [:rsa, :ecdsa],  # Example broken algorithms
-      quantum_safe_only: true
-    }}
+    {:ok,
+     %{
+       # Example broken algorithms
+       disabled_algorithms: [:rsa, :ecdsa],
+       quantum_safe_only: true
+     }}
   end
 
   defp execute_emergency_algorithm_transition(emergency_plan, state) do
@@ -851,24 +891,26 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
 
   defp execute_quantum_defense_activation(_emergency_plan, _state) do
     # Activate maximum quantum defense measures
-    {:ok, %{
-      defense_mode: :maximum_quantum_protection,
-      measures_activated: [
-        :quantum_resistant_communications,
-        :enhanced_threat_monitoring,
-        :automatic_threat_response,
-        :quantum_safe_key_management
-      ]
-    }}
+    {:ok,
+     %{
+       defense_mode: :maximum_quantum_protection,
+       measures_activated: [
+         :quantum_resistant_communications,
+         :enhanced_threat_monitoring,
+         :automatic_threat_response,
+         :quantum_safe_key_management
+       ]
+     }}
   end
 
   defp execute_platform_lockdown(_emergency_plan, _state) do
     # Lock down platform for security
-    {:ok, %{
-      lockdown_active: true,
-      restricted_operations: [:user_access, :external_communications, :configuration_changes],
-      emergency_access_only: true
-    }}
+    {:ok,
+     %{
+       lockdown_active: true,
+       restricted_operations: [:user_access, :external_communications, :configuration_changes],
+       emergency_access_only: true
+     }}
   end
 
   defp execute_critical_notifications(emergency_plan, _state) do
@@ -876,26 +918,29 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
     notification_plan = emergency_plan.notification_plan
 
     immediate_notifications = notification_plan.immediate_notifications
+
     Enum.each(immediate_notifications, fn recipient ->
       send_emergency_notification_to_recipient(recipient, emergency_plan)
     end)
 
-    {:ok, %{
-      notifications_sent: length(immediate_notifications),
-      recipients: immediate_notifications,
-      sent_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       notifications_sent: length(immediate_notifications),
+       recipients: immediate_notifications,
+       sent_at: DateTime.utc_now()
+     }}
   end
 
   defp execute_generic_emergency_action(action, _emergency_plan, _state) do
     # Generic handler for unspecified actions
     Logger.warning("Executing generic emergency action: #{action.action}")
 
-    {:ok, %{
-      action: action.action,
-      executed: true,
-      note: "Generic emergency action execution"
-    }}
+    {:ok,
+     %{
+       action: action.action,
+       executed: true,
+       note: "Generic emergency action execution"
+     }}
   end
 
   defp select_maximum_security_algorithms(algorithms) do
@@ -911,8 +956,10 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
         }
       end)
     end)
-    |> Enum.filter(fn alg -> alg.security_level == 5 end)  # Maximum security level
-    |> Enum.take(3)  # Top 3 algorithms
+    # Maximum security level
+    |> Enum.filter(fn alg -> alg.security_level == 5 end)
+    # Top 3 algorithms
+    |> Enum.take(3)
   end
 
   defp send_emergency_notification_to_recipient(recipient, emergency_plan) do
@@ -939,11 +986,7 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
 
     new_stats = %{state.statistics | total_emergencies: state.statistics.total_emergencies + 1}
 
-    %{state |
-      emergency_active: true,
-      current_emergency: emergency_state,
-      statistics: new_stats
-    }
+    %{state | emergency_active: true, current_emergency: emergency_state, statistics: new_stats}
   end
 
   defp update_emergency_execution_state(execution_result, state) do
@@ -979,13 +1022,14 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   defp activate_lockdown_state(lockdown_result, state) do
     new_stats = %{state.statistics | lockdowns_triggered: state.statistics.lockdowns_triggered + 1}
 
-    %{state |
-      emergency_active: true,
-      current_emergency: %{
-        emergency_type: :security_lockdown,
-        lockdown_details: lockdown_result
-      },
-      statistics: new_stats
+    %{
+      state
+      | emergency_active: true,
+        current_emergency: %{
+          emergency_type: :security_lockdown,
+          lockdown_details: lockdown_result
+        },
+        statistics: new_stats
     }
   end
 
@@ -1011,11 +1055,12 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
 
     new_history = [emergency_record | state.emergency_history] |> Enum.take(50)
 
-    %{state |
-      emergency_active: false,
-      current_emergency: nil,
-      authority_level: :monitoring_only,
-      emergency_history: new_history
+    %{
+      state
+      | emergency_active: false,
+        current_emergency: nil,
+        authority_level: :monitoring_only,
+        emergency_history: new_history
     }
   end
 
@@ -1076,8 +1121,10 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   defp initialize_safety_boundaries do
     %{
       min_quantum_resistance_bits: 128,
-      max_performance_degradation: 0.50,  # 50% max in emergency
-      max_availability_impact: 0.30,      # 30% max availability impact
+      # 50% max in emergency
+      max_performance_degradation: 0.50,
+      # 30% max availability impact
+      max_availability_impact: 0.30,
       audit_logging_required: true,
       mathematical_proofs_required: true
     }
@@ -1119,7 +1166,8 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
 
   defp get_max_overrides_for_authority(authority_level) do
     case authority_level do
-      :archer_supreme -> 999  # Unlimited
+      # Unlimited
+      :archer_supreme -> 999
       :quantum_critical -> 10
       :emergency_response -> 5
       :monitoring_only -> 0

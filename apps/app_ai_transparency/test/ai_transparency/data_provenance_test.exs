@@ -108,7 +108,7 @@ defmodule AppAiTransparency.DataProvenanceTest do
       {:ok, _} = DataProvenance.track(%{entity_id: eid2, source: :other_source})
 
       assert {:ok, filtered} = DataProvenance.list(source: unique_source)
-      assert length(filtered) >= 1
+      assert filtered != []
       assert Enum.all?(filtered, fn r -> r.source == unique_source end)
     end
 
@@ -121,7 +121,7 @@ defmodule AppAiTransparency.DataProvenanceTest do
       {:ok, _} = DataProvenance.track(%{entity_id: eid2, source: :api})
 
       assert {:ok, filtered} = DataProvenance.list(entity_id_prefix: prefix)
-      assert length(filtered) >= 1
+      assert filtered != []
       assert Enum.all?(filtered, fn r -> String.starts_with?(r.entity_id, prefix) end)
     end
   end
@@ -133,7 +133,7 @@ defmodule AppAiTransparency.DataProvenanceTest do
 
       assert {:ok, chain} = DataProvenance.lineage(eid)
       assert is_list(chain)
-      assert length(chain) >= 1
+      assert chain != []
       assert hd(chain).entity_id == eid
     end
 

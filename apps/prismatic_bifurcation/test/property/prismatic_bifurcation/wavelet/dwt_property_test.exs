@@ -120,11 +120,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   end
 
   defp signals_approx_equal?(s1, s2, tolerance \\ @loose_epsilon) do
-    if length(s1) != length(s2) do
-      false
-    else
+    if length(s1) == length(s2) do
       Enum.zip(s1, s2)
       |> Enum.all?(fn {a, b} -> abs(a - b) < tolerance end)
+    else
+      false
     end
   end
 
@@ -135,7 +135,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "filter coefficient properties" do
     @tag :property
     property "filter coefficients have approximately unit energy (orthonormality)" do
-      check all wavelet <- gen_wavelet_type(), max_runs: 30 do
+      check all(wavelet <- gen_wavelet_type(), max_runs: 30) do
         {:ok, filters} = DWT.get_filters(wavelet)
 
         energy = filters.low_pass |> Enum.map(&(&1 * &1)) |> Enum.sum()
@@ -147,7 +147,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "low-pass and high-pass filters have same length" do
-      check all wavelet <- gen_wavelet_type(), max_runs: 30 do
+      check all(wavelet <- gen_wavelet_type(), max_runs: 30) do
         {:ok, filters} = DWT.get_filters(wavelet)
 
         assert length(filters.low_pass) == length(filters.high_pass),
@@ -157,7 +157,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "reconstruction filters have same length as decomposition filters" do
-      check all wavelet <- gen_wavelet_type(), max_runs: 30 do
+      check all(wavelet <- gen_wavelet_type(), max_runs: 30) do
         {:ok, filters} = DWT.get_filters(wavelet)
 
         assert length(filters.low_pass) == length(filters.low_pass_reconstruction)
@@ -167,7 +167,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "db4 has 8 coefficients, db6 has 12, db8 has 16" do
-      check all wavelet <- gen_wavelet_type(), max_runs: 30 do
+      check all(wavelet <- gen_wavelet_type(), max_runs: 30) do
         {:ok, filters} = DWT.get_filters(wavelet)
 
         expected_length =
@@ -183,7 +183,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "quadrature mirror filter relationship: g[n] = (-1)^n * h[L-1-n] pattern" do
-      check all wavelet <- gen_wavelet_type(), max_runs: 30 do
+      check all(wavelet <- gen_wavelet_type(), max_runs: 30) do
         {:ok, filters} = DWT.get_filters(wavelet)
 
         # Verify QMF relationship holds: high-pass is derived from low-pass
@@ -214,9 +214,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "decomposition properties" do
     @tag :property
     property "decomposition preserves wavelet type metadata" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(5, 7),
-                max_runs: 30 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(5, 7),
+              max_runs: 30
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 2)
         assert decomp.wavelet == wavelet
       end
@@ -224,10 +226,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "decomposition creates at most requested number of levels" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 8),
-                levels <- StreamData.integer(1..3),
-                max_runs: 30 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 8),
+              levels <- StreamData.integer(1..3),
+              max_runs: 30
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: levels)
         # DWT auto-adjusts levels based on signal length and filter size
         # so actual levels may be less than requested
@@ -239,10 +243,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "decomposition levels are ordered from 1 to N" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 8),
-                levels <- StreamData.integer(2..4),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 8),
+              levels <- StreamData.integer(2..4),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: levels)
 
         level_numbers = Enum.map(decomp.levels, & &1.level)
@@ -255,9 +261,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "approximation coefficients decrease in length at each level" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 8),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 8),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 3)
 
         if length(decomp.levels) > 1 do
@@ -274,10 +282,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "decomposition works with all boundary modes" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(5, 7),
-                boundary <- gen_boundary_mode(),
-                max_runs: 30 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(5, 7),
+              boundary <- gen_boundary_mode(),
+              max_runs: 30
+            ) do
         result = DWT.decompose(signal, wavelet, levels: 2, boundary: boundary)
         assert {:ok, _decomp} = result
       end
@@ -285,16 +295,18 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "empty signal returns error" do
-      check all wavelet <- gen_wavelet_type(), max_runs: 10 do
+      check all(wavelet <- gen_wavelet_type(), max_runs: 10) do
         assert {:error, :empty_signal} = DWT.decompose([], wavelet)
       end
     end
 
     @tag :property
     property "decomposition stores original signal" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(5, 7),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(5, 7),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 2)
 
         assert length(decomp.original) == length(signal),
@@ -310,9 +322,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "reconstruction properties" do
     @tag :property
     property "reconstruction produces a valid signal list" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(5, 7),
-                max_runs: 30 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(5, 7),
+              max_runs: 30
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 2)
         {:ok, reconstructed} = DWT.reconstruct(decomp)
 
@@ -324,9 +338,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "reconstruction preserves energy within tolerance" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_nonzero_signal(64),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_nonzero_signal(64),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 2)
         {:ok, reconstructed} = DWT.reconstruct(decomp)
 
@@ -345,9 +361,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "single-level decomposition can be reconstructed" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(5, 6),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(5, 6),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 1)
         result = DWT.reconstruct(decomp)
         assert {:ok, _reconstructed} = result
@@ -356,10 +374,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "multi-level decomposition can be reconstructed" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 8),
-                levels <- StreamData.integer(2..4),
-                max_runs: 20 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 8),
+              levels <- StreamData.integer(2..4),
+              max_runs: 20
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: levels)
         result = DWT.reconstruct(decomp)
         assert {:ok, _reconstructed} = result
@@ -374,9 +394,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "weak signal analysis properties" do
     @tag :property
     property "weak signal analysis returns a list" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 7),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 7),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 3)
         {:ok, weak_signals} = DWT.analyze_weak_signals(decomp)
 
@@ -386,9 +408,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "higher min_persistence yields fewer or equal signals" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 7),
-                max_runs: 20 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 7),
+              max_runs: 20
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 4)
 
         {:ok, signals_1} = DWT.analyze_weak_signals(decomp, min_persistence: 1)
@@ -402,7 +426,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "detected weak signals have required structure" do
-      check all signal <- gen_step_signal(128), max_runs: 10 do
+      check all(signal <- gen_step_signal(128), max_runs: 10) do
         {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
         {:ok, weak_signals} = DWT.analyze_weak_signals(decomp)
 
@@ -419,7 +443,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "weak signal types are valid classification atoms" do
-      check all signal <- gen_step_signal(128), max_runs: 10 do
+      check all(signal <- gen_step_signal(128), max_runs: 10) do
         {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
         {:ok, weak_signals} = DWT.analyze_weak_signals(decomp)
 
@@ -440,7 +464,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "weak signal confidence is in [0, 1]" do
-      check all signal <- gen_step_signal(128), max_runs: 10 do
+      check all(signal <- gen_step_signal(128), max_runs: 10) do
         {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
         {:ok, weak_signals} = DWT.analyze_weak_signals(decomp)
 
@@ -453,7 +477,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "weak signal bifurcation_relevance is in [0, 1]" do
-      check all signal <- gen_step_signal(128), max_runs: 10 do
+      check all(signal <- gen_step_signal(128), max_runs: 10) do
         {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
         {:ok, weak_signals} = DWT.analyze_weak_signals(decomp)
 
@@ -472,9 +496,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "energy analysis properties" do
     @tag :property
     property "total energy is non-negative" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 7),
-                max_runs: 30 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 7),
+              max_runs: 30
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 3)
         {:ok, energy} = DWT.energy_analysis(decomp)
 
@@ -484,10 +510,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "level energies count matches decomposition levels" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 8),
-                levels <- StreamData.integer(2..4),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 8),
+              levels <- StreamData.integer(2..4),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: levels)
         {:ok, energy} = DWT.energy_analysis(decomp)
 
@@ -499,9 +527,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "energy distribution sums to <= 1" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_nonzero_signal(128),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_nonzero_signal(128),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 4)
         {:ok, energy} = DWT.energy_analysis(decomp)
 
@@ -518,9 +548,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "entropy is non-negative" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 7),
-                max_runs: 30 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 7),
+              max_runs: 30
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 3)
         {:ok, energy} = DWT.energy_analysis(decomp)
 
@@ -530,10 +562,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "dominant scale is a valid level number" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_nonzero_signal(128),
-                levels <- StreamData.integer(2..4),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_nonzero_signal(128),
+              levels <- StreamData.integer(2..4),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: levels)
         {:ok, energy} = DWT.energy_analysis(decomp)
 
@@ -544,9 +578,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "level energies have correct structure" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 7),
-                max_runs: 25 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 7),
+              max_runs: 25
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 3)
         {:ok, energy} = DWT.energy_analysis(decomp)
 
@@ -568,9 +604,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "energy concentration properties" do
     @tag :property
     property "energy concentration is approximately in [0, 1]" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 8),
-                max_runs: 30 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 8),
+              max_runs: 30
+            ) do
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 4)
         {:ok, concentration} = DWT.energy_concentration(decomp)
 
@@ -586,7 +624,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
     property "sinusoidal signals have higher concentration than noise" do
       # This property may not always hold depending on the signal characteristics,
       # so we make it a softer assertion
-      check all length <- gen_power_of_2_length(7, 8), max_runs: 10 do
+      check all(length <- gen_power_of_2_length(7, 8), max_runs: 10) do
         # Sinusoidal signal
         sine_signal = for i <- 0..(length - 1), do: :math.sin(2 * :math.pi() * 0.1 * i)
         {:ok, sine_decomp} = DWT.decompose(sine_signal, :db4, levels: 4)
@@ -605,17 +643,19 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "events_to_signal properties" do
     @tag :property
     property "empty events return error" do
-      check all resolution <- StreamData.integer(100..10000), max_runs: 10 do
+      check all(resolution <- StreamData.integer(100..10_000), max_runs: 10) do
         assert {:error, :empty_events} = DWT.events_to_signal([], resolution: resolution)
       end
     end
 
     @tag :property
     property "events_to_signal produces valid signal" do
-      check all events <- gen_timestamp_events(10),
-                resolution <- StreamData.integer(50..500),
-                aggregation <- gen_aggregation_method(),
-                max_runs: 25 do
+      check all(
+              events <- gen_timestamp_events(10),
+              resolution <- StreamData.integer(50..500),
+              aggregation <- gen_aggregation_method(),
+              max_runs: 25
+            ) do
         {:ok, signal} = DWT.events_to_signal(events, resolution: resolution, aggregation: aggregation)
 
         assert is_list(signal)
@@ -626,9 +666,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "count aggregation produces non-negative values" do
-      check all events <- gen_timestamp_events(10),
-                resolution <- StreamData.integer(50..500),
-                max_runs: 20 do
+      check all(
+              events <- gen_timestamp_events(10),
+              resolution <- StreamData.integer(50..500),
+              max_runs: 20
+            ) do
         {:ok, signal} = DWT.events_to_signal(events, resolution: resolution, aggregation: :count)
 
         assert Enum.all?(signal, &(&1 >= 0.0))
@@ -637,9 +679,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "different aggregation methods produce different results (generally)" do
-      check all events <- gen_timestamp_events(10),
-                resolution <- StreamData.integer(50..200),
-                max_runs: 15 do
+      check all(
+              events <- gen_timestamp_events(10),
+              resolution <- StreamData.integer(50..200),
+              max_runs: 15
+            ) do
         {:ok, count_signal} = DWT.events_to_signal(events, resolution: resolution, aggregation: :count)
         {:ok, sum_signal} = DWT.events_to_signal(events, resolution: resolution, aggregation: :sum)
 
@@ -657,9 +701,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "workflow properties" do
     @tag :property
     property "complete DWT workflow: decompose -> analyze -> reconstruct" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_power_of_2_signal(6, 7),
-                max_runs: 20 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_power_of_2_signal(6, 7),
+              max_runs: 20
+            ) do
         # Decompose
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: 3)
 
@@ -680,9 +726,11 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
 
     @tag :property
     property "events -> signal -> DWT workflow" do
-      check all events <- gen_timestamp_events(20),
-                wavelet <- gen_wavelet_type(),
-                max_runs: 15 do
+      check all(
+              events <- gen_timestamp_events(20),
+              wavelet <- gen_wavelet_type(),
+              max_runs: 15
+            ) do
         # Convert events to signal
         {:ok, signal} = DWT.events_to_signal(events, resolution: 100)
 
@@ -717,10 +765,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "linearity properties" do
     @tag :property
     property "DWT is approximately linear: DWT(ax) ~ a*DWT(x) for detail coefficients" do
-      check all wavelet <- gen_wavelet_type(),
-                signal <- gen_nonzero_signal(64),
-                scalar <- StreamData.float(min: 0.5, max: 2.0),
-                max_runs: 15 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              signal <- gen_nonzero_signal(64),
+              scalar <- StreamData.float(min: 0.5, max: 2.0),
+              max_runs: 15
+            ) do
         # Decompose original signal
         {:ok, decomp_x} = DWT.decompose(signal, wavelet, levels: 2)
 
@@ -759,10 +809,12 @@ defmodule PrismaticBifurcation.Wavelet.DWTPropertyTest do
   describe "downsampling properties" do
     @tag :property
     property "approximation coefficients at level n have roughly length/2^n elements" do
-      check all wavelet <- gen_wavelet_type(),
-                length <- gen_power_of_2_length(6, 8),
-                levels <- StreamData.integer(1..3),
-                max_runs: 20 do
+      check all(
+              wavelet <- gen_wavelet_type(),
+              length <- gen_power_of_2_length(6, 8),
+              levels <- StreamData.integer(1..3),
+              max_runs: 20
+            ) do
         signal = for _ <- 1..length, do: :rand.uniform()
         {:ok, decomp} = DWT.decompose(signal, wavelet, levels: levels)
 

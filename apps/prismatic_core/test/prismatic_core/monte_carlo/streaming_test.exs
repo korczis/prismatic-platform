@@ -37,6 +37,7 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
 
     test "can be taken lazily" do
       call_count = :counters.new(1, [:atomics])
+
       sim_fn = fn i, _params ->
         :counters.add(call_count, 1, 1)
         i
@@ -49,7 +50,8 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
 
       # Should have called sim_fn approximately 10 times (may be slightly more due to chunking)
       count = :counters.get(call_count, 1)
-      assert count <= 100  # Much less than 1000
+      # Much less than 1000
+      assert count <= 100
     end
   end
 
@@ -95,11 +97,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "starts streaming simulation" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 10,
-        interval_ms: 50,
-        max_iterations: 100
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 10,
+          interval_ms: 50,
+          max_iterations: 100
+        )
 
       assert is_binary(stream_id)
       assert String.starts_with?(stream_id, "mc-stream-")
@@ -111,11 +114,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "stream generates samples over time" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 20,
-        interval_ms: 50,
-        max_iterations: 200
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 20,
+          interval_ms: 50,
+          max_iterations: 200
+        )
 
       # Wait for some batches
       Process.sleep(200)
@@ -132,11 +136,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "respects max_iterations" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 50,
-        interval_ms: 20,
-        max_iterations: 100
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 50,
+          interval_ms: 20,
+          max_iterations: 100
+        )
 
       # Wait for completion
       Process.sleep(500)
@@ -153,11 +158,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "stops running stream" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 10,
-        interval_ms: 100,
-        max_iterations: :infinity
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 10,
+          interval_ms: 100,
+          max_iterations: :infinity
+        )
 
       assert :ok = Streaming.stop_stream(stream_id)
 
@@ -174,11 +180,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "pauses and resumes stream" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 20,
-        interval_ms: 50,
-        max_iterations: :infinity
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 20,
+          interval_ms: 50,
+          max_iterations: :infinity
+        )
 
       # Let it run a bit
       Process.sleep(100)
@@ -214,11 +221,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "resume returns error if not paused" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 10,
-        interval_ms: 100,
-        max_iterations: :infinity
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 10,
+          interval_ms: 100,
+          max_iterations: :infinity
+        )
 
       assert {:error, :not_paused} = Streaming.resume_stream(stream_id)
 
@@ -230,11 +238,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "returns current statistics" do
       sim_fn = fn _i, _params -> MonteCarlo.sample(:normal, mean: 100, std: 10) end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 50,
-        interval_ms: 30,
-        max_iterations: 500
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 50,
+          interval_ms: 30,
+          max_iterations: 500
+        )
 
       # Wait for some samples
       Process.sleep(300)
@@ -254,11 +263,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "receives updates when subscribed" do
       sim_fn = fn _i, _params -> :rand.uniform() * 100 end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 20,
-        interval_ms: 50,
-        max_iterations: 200
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 20,
+          interval_ms: 50,
+          max_iterations: 200
+        )
 
       # Subscribe
       assert :ok = Streaming.subscribe(stream_id)
@@ -275,11 +285,12 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "stops receiving after unsubscribe" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 10,
-        interval_ms: 30,
-        max_iterations: :infinity
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 10,
+          interval_ms: 30,
+          max_iterations: :infinity
+        )
 
       Streaming.subscribe(stream_id)
 
@@ -307,17 +318,19 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "lists active streams" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id1} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 10,
-        interval_ms: 100,
-        max_iterations: :infinity
-      )
+      {:ok, stream_id1} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 10,
+          interval_ms: 100,
+          max_iterations: :infinity
+        )
 
-      {:ok, stream_id2} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 10,
-        interval_ms: 100,
-        max_iterations: :infinity
-      )
+      {:ok, stream_id2} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 10,
+          interval_ms: 100,
+          max_iterations: :infinity
+        )
 
       streams = Streaming.list_streams()
 
@@ -331,14 +344,16 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
 
   describe "convergence detection" do
     test "stream converges with stable function" do
-      sim_fn = fn _i, _params -> 50.0 end  # Constant
+      # Constant
+      sim_fn = fn _i, _params -> 50.0 end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 100,
-        interval_ms: 30,
-        max_iterations: :infinity,
-        convergence_threshold: 0.001
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 100,
+          interval_ms: 30,
+          max_iterations: :infinity,
+          convergence_threshold: 0.001
+        )
 
       # Wait for convergence
       Process.sleep(500)
@@ -356,12 +371,13 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "collects all samples when enabled" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 50,
-        interval_ms: 30,
-        max_iterations: 200,
-        collect_all_samples: true
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 50,
+          interval_ms: 30,
+          max_iterations: 200,
+          collect_all_samples: true
+        )
 
       # Wait for completion
       Process.sleep(500)
@@ -377,12 +393,13 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     test "limits samples when disabled" do
       sim_fn = fn _i, _params -> :rand.uniform() end
 
-      {:ok, stream_id} = Streaming.start_stream(sim_fn, %{},
-        batch_size: 200,
-        interval_ms: 20,
-        max_iterations: 5000,
-        collect_all_samples: false
-      )
+      {:ok, stream_id} =
+        Streaming.start_stream(sim_fn, %{},
+          batch_size: 200,
+          interval_ms: 20,
+          max_iterations: 5000,
+          collect_all_samples: false
+        )
 
       # Wait for several batches
       Process.sleep(300)
@@ -399,7 +416,7 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
   # Property tests
   describe "property tests" do
     property "lazy stream produces correct count" do
-      check all count <- integer(1..100) do
+      check all(count <- integer(1..100)) do
         sim_fn = fn i, _p -> i end
         stream = Streaming.create_lazy_stream(sim_fn, %{}, max_iterations: count)
         samples = Enum.to_list(stream)
@@ -408,7 +425,7 @@ defmodule PrismaticCore.MonteCarlo.StreamingTest do
     end
 
     property "stats stream provides valid statistics" do
-      check all count <- integer(10..50) do
+      check all(count <- integer(10..50)) do
         sim_fn = fn _i, _p -> :rand.uniform() * 100 end
         stream = Streaming.create_stats_stream(sim_fn, %{}, max_iterations: count)
         results = Enum.to_list(stream)

@@ -14,8 +14,8 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRulesIntegrationTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticBifurcation.Numerical.{DFA, FFT, Hilbert, Hurst, Lyapunov, Matrix, Statistics}
   alias PrismaticBifurcation.Prolog.BifurcationRules
-  alias PrismaticBifurcation.Numerical.{FFT, Hilbert, Lyapunov, Matrix, DFA, Hurst, Statistics}
 
   @moduletag :integration
 
@@ -496,7 +496,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRulesIntegrationTest do
       {:ok, stats} = Statistics.compute(time_series)
 
       # Use coefficient of variation as confidence measure
-      cv = if stats.mean != 0, do: stats.std_dev / abs(stats.mean), else: 1.0
+      cv = if stats.mean == 0, do: 1.0, else: stats.std_dev / abs(stats.mean)
       confidence = max(1.0 - min(cv, 1.0), 0.1)
 
       context = %{

@@ -15,10 +15,10 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
 
   use ExUnit.Case
 
-  alias PrismaticWeb.DD.CaseStore
   alias PrismaticDd.InvestigationWorkflow
   alias PrismaticDd.InvestigationWorkflow.FindingRecord
   alias PrismaticDd.InvestigationWorkflow.ReportGenerator
+  alias PrismaticWeb.DD.CaseStore
 
   @test_subject "REDACTED"
   @test_region "Prague"
@@ -85,14 +85,15 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     IO.puts("   ✨ Phase-based execution planning")
     IO.puts("   ✨ Duration estimation")
 
-    {:ok, plan} = InvestigationWorkflow.plan(
-      @test_subject,
-      :person,
-      country: @test_country,
-      region: @test_region,
-      birth_year: @test_birth_year,
-      expand_network: true
-    )
+    {:ok, plan} =
+      InvestigationWorkflow.plan(
+        @test_subject,
+        :person,
+        country: @test_country,
+        region: @test_region,
+        birth_year: @test_birth_year,
+        expand_network: true
+      )
 
     IO.puts("   ✅ Sources identified: #{length(plan.sources)}")
     IO.puts("   ✅ Phases planned: #{length(plan.phases)}")
@@ -124,19 +125,23 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     mock_findings
     |> Enum.with_index(1)
     |> Enum.each(fn {finding, idx} ->
-        finding_content = ReportGenerator.generate_finding_report(finding)
-        finding_filename = "#{Date.to_iso8601(Date.utc_today())}-#{String.pad_leading("#{idx}", 2, "0")}-#{finding.source_id}.md"
-        :ok = CaseStore.save_finding(case_metadata.id, finding_filename, finding_content)
+      finding_content = ReportGenerator.generate_finding_report(finding)
 
-        status_emoji = case finding.status do
+      finding_filename =
+        "#{Date.to_iso8601(Date.utc_today())}-#{String.pad_leading("#{idx}", 2, "0")}-#{finding.source_id}.md"
+
+      :ok = CaseStore.save_finding(case_metadata.id, finding_filename, finding_content)
+
+      status_emoji =
+        case finding.status do
           :clean -> "🟢"
           :hit -> "🔴"
           :blocked -> "🟡"
           :error -> "⚠️"
         end
 
-        IO.puts("   #{status_emoji} #{finding.source_name}: #{finding.status |> Atom.to_string() |> String.upcase()}")
-        IO.puts("      └─ findings/#{finding_filename}")
+      IO.puts("   #{status_emoji} #{finding.source_name}: #{finding.status |> Atom.to_string() |> String.upcase()}")
+      IO.puts("      └─ findings/#{finding_filename}")
     end)
 
     # Save structured findings as JSON for programmatic access
@@ -151,14 +156,15 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     IO.puts("   ✨ Network relationship diagram generation")
 
     # Generate comprehensive report
-    comprehensive_report = ReportGenerator.generate_comprehensive_report(
-      @test_subject,
-      case_metadata.id,
-      :person,
-      mock_findings,
-      region: @test_region,
-      birth_year: @test_birth_year
-    )
+    comprehensive_report =
+      ReportGenerator.generate_comprehensive_report(
+        @test_subject,
+        case_metadata.id,
+        :person,
+        mock_findings,
+        region: @test_region,
+        birth_year: @test_birth_year
+      )
 
     comprehensive_filename = "#{Date.to_iso8601(Date.utc_today())}-comprehensive-osint-report.md"
     :ok = CaseStore.save_report(case_metadata.id, comprehensive_filename, comprehensive_report)
@@ -168,12 +174,13 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     {mock_entities, mock_relationships} = generate_mock_network(@test_subject)
 
     # Generate network diagram
-    network_diagram = ReportGenerator.generate_network_diagram(
-      @test_subject,
-      :person,
-      mock_entities,
-      mock_relationships
-    )
+    network_diagram =
+      ReportGenerator.generate_network_diagram(
+        @test_subject,
+        :person,
+        mock_entities,
+        mock_relationships
+      )
 
     network_filename = "#{Date.to_iso8601(Date.utc_today())}-network-relationships.md"
     :ok = CaseStore.save_network(case_metadata.id, network_filename, network_diagram)
@@ -187,7 +194,8 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     {:ok, findings_files} = CaseStore.list_findings(case_metadata.id)
     {:ok, report_files} = CaseStore.list_reports(case_metadata.id)
 
-    total_files = length(findings_files) + length(report_files) + 1 # +1 for network
+    # +1 for network
+    total_files = length(findings_files) + length(report_files) + 1
 
     IO.puts("   📈 Files automatically generated: #{total_files}")
     IO.puts("      ├─ findings/: #{length(findings_files)} files")
@@ -195,8 +203,10 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     IO.puts("      └─ network/: 1 file")
 
     # Manual vs automated comparison
-    manual_time_estimate = 240 # 4 hours for manual REDACTED investigation
-    automated_time_estimate = plan.estimated_duration_s / 60 # Convert to minutes
+    # 4 hours for manual REDACTED investigation
+    manual_time_estimate = 240
+    # Convert to minutes
+    automated_time_estimate = plan.estimated_duration_s / 60
     time_savings = manual_time_estimate - automated_time_estimate
     efficiency_gain = (time_savings / manual_time_estimate * 100) |> Float.round(1)
 
@@ -227,13 +237,16 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
     IO.puts("   📊 Source completion stats:")
     IO.puts("      ├─ Completed: #{completed_sources}/#{length(mock_findings)}")
     IO.puts("      ├─ Blocked (manual needed): #{blocked_sources}")
-    IO.puts("      └─ Success rate: #{(completed_sources/length(mock_findings)*100) |> Float.round(1)}%")
+    IO.puts("      └─ Success rate: #{(completed_sources / length(mock_findings) * 100) |> Float.round(1)}%")
 
     # Network analysis preview
     IO.puts("   🕸️  Network analysis:")
     IO.puts("      ├─ Entities discovered: #{length(mock_entities)}")
     IO.puts("      ├─ Relationships mapped: #{length(mock_relationships)}")
-    IO.puts("      └─ Relationship types: #{mock_relationships |> Enum.map(&Map.get(&1, :label)) |> Enum.uniq() |> Enum.join(", ")}")
+
+    IO.puts(
+      "      └─ Relationship types: #{mock_relationships |> Enum.map(&Map.get(&1, :label)) |> Enum.uniq() |> Enum.join(", ")}"
+    )
 
     IO.puts("\n" <> String.duplicate("=", 80))
     IO.puts("✅ ENHANCED PIPELINE DEMONSTRATION COMPLETE")
@@ -273,9 +286,10 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
             since: "2015-03-15"
           }
         ]
-      ) |> Map.put(:risk_level, :medium)
-        |> Map.put(:duration_ms, 1234)
-        |> Map.put(:queried_at, now),
+      )
+      |> Map.put(:risk_level, :medium)
+      |> Map.put(:duration_ms, 1234)
+      |> Map.put(:queried_at, now),
 
       # Justice.cz - Commercial Register (CLEAN)
       FindingRecord.clean(
@@ -283,8 +297,9 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
         "Justice.cz (Commercial Register)",
         "Commercial Register",
         subject_name
-      ) |> Map.put(:duration_ms, 892)
-        |> Map.put(:queried_at, DateTime.add(now, 5, :second)),
+      )
+      |> Map.put(:duration_ms, 892)
+      |> Map.put(:queried_at, DateTime.add(now, 5, :second)),
 
       # ISIR - Insolvency Registry (CLEAN)
       FindingRecord.clean(
@@ -292,8 +307,9 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
         "ISIR (Insolvency Registry)",
         "Insolvency Registry",
         "#{subject_name}, #{@test_birth_year}"
-      ) |> Map.put(:duration_ms, 567)
-        |> Map.put(:queried_at, DateTime.add(now, 10, :second)),
+      )
+      |> Map.put(:duration_ms, 567)
+      |> Map.put(:queried_at, DateTime.add(now, 10, :second)),
 
       # RZP - Trade License Registry (HIT with licenses)
       FindingRecord.hit(
@@ -309,9 +325,10 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
             valid_from: "2018-06-01"
           }
         ]
-      ) |> Map.put(:risk_level, :low)
-        |> Map.put(:duration_ms, 1456)
-        |> Map.put(:queried_at, DateTime.add(now, 15, :second)),
+      )
+      |> Map.put(:risk_level, :low)
+      |> Map.put(:duration_ms, 1456)
+      |> Map.put(:queried_at, DateTime.add(now, 15, :second)),
 
       # Hlidac Statu - Government Watch (CLEAN)
       FindingRecord.clean(
@@ -319,8 +336,9 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
         "Hlidac Statu (Government Watch)",
         "Government Watch",
         "#{subject_name}, 12345678"
-      ) |> Map.put(:duration_ms, 2134)
-        |> Map.put(:queried_at, DateTime.add(now, 20, :second)),
+      )
+      |> Map.put(:duration_ms, 2134)
+      |> Map.put(:queried_at, DateTime.add(now, 20, :second)),
 
       # EU Sanctions (CLEAN)
       FindingRecord.clean(
@@ -328,8 +346,9 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
         "EU Sanctions List",
         "Sanctions",
         subject_name
-      ) |> Map.put(:duration_ms, 345)
-        |> Map.put(:queried_at, DateTime.add(now, 25, :second)),
+      )
+      |> Map.put(:duration_ms, 345)
+      |> Map.put(:queried_at, DateTime.add(now, 25, :second)),
 
       # OFAC SDN (CLEAN)
       FindingRecord.clean(
@@ -337,8 +356,9 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
         "OFAC SDN List",
         "Sanctions",
         subject_name
-      ) |> Map.put(:duration_ms, 423)
-        |> Map.put(:queried_at, DateTime.add(now, 30, :second)),
+      )
+      |> Map.put(:duration_ms, 423)
+      |> Map.put(:queried_at, DateTime.add(now, 30, :second)),
 
       # CUZK - Land Registry (BLOCKED - CAPTCHA)
       FindingRecord.blocked(
@@ -347,8 +367,9 @@ defmodule PrismaticDd.Integration.EnhancedPipelineDemoTest do
         "Land Registry",
         subject_name,
         "CAPTCHA protection - requires manual verification"
-      ) |> Map.put(:duration_ms, 156)
-        |> Map.put(:queried_at, DateTime.add(now, 35, :second))
+      )
+      |> Map.put(:duration_ms, 156)
+      |> Map.put(:queried_at, DateTime.add(now, 35, :second))
     ]
   end
 

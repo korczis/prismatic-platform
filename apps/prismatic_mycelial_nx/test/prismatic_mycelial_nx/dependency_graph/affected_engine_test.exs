@@ -141,7 +141,8 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEngineTest do
       }
 
       new_hashes = %{
-        :a => "hash1_changed",  # Changed!
+        # Changed!
+        :a => "hash1_changed",
         :b => "hash2",
         :c => "hash3",
         :d => "hash4",
@@ -166,7 +167,8 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEngineTest do
       new_hashes = %{
         :a => "hash1",
         :b => "hash2",
-        :c => "hash3"  # New!
+        # New!
+        :c => "hash3"
       }
 
       {:ok, result} = AffectedEngine.incremental_affected(dag, old_hashes, new_hashes)

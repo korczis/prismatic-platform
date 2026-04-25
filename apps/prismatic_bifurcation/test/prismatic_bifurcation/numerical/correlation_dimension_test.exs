@@ -21,14 +21,15 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
   doctest PrismaticBifurcation.Numerical.CorrelationDimension
 
   @epsilon 1.0e-6
-  @tolerance 0.5  # Correlation dimension estimates have inherent variance
+  # Correlation dimension estimates have inherent variance
+  @tolerance 0.5
 
   # ============================================================================
   # Test Data Generators
   # ============================================================================
 
   defp generate_periodic_signal(n, period \\ 20) do
-    for i <- 1..n, do: :math.sin(2 * :math.pi * i / period)
+    for i <- 1..n, do: :math.sin(2 * :math.pi() * i / period)
   end
 
   defp generate_logistic_map(n, r \\ 3.9, x0 \\ 0.1) do
@@ -40,6 +41,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
 
   defp generate_henon_map(n, a \\ 1.4, b \\ 0.3) do
     :rand.seed(:exsss, {1, 2, 3})
+
     Enum.reduce(1..(n - 1), [{0.1, 0.1}], fn _, [{x, y} | _] = acc ->
       new_x = 1.0 - a * x * x + y
       new_y = b * x
@@ -153,7 +155,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
       short_signal = [1.0, 2.0, 3.0]
 
       assert {:error, :insufficient_data} =
-        CorrelationDimension.correlation_integral(short_signal, [0.1, 0.2])
+               CorrelationDimension.correlation_integral(short_signal, [0.1, 0.2])
     end
 
     test "log_r values are monotonically increasing" do
@@ -236,7 +238,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
       short_signal = [1.0, 2.0, 3.0]
 
       assert {:error, :insufficient_data} =
-        CorrelationDimension.grassberger_procaccia(short_signal)
+               CorrelationDimension.grassberger_procaccia(short_signal)
     end
 
     test "respects custom embedding parameters" do
@@ -291,7 +293,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
 
     test "returns error for insufficient data" do
       assert {:error, :insufficient_data} =
-        CorrelationDimension.correlation_dimension([1.0, 2.0, 3.0])
+               CorrelationDimension.correlation_dimension([1.0, 2.0, 3.0])
     end
   end
 
@@ -315,7 +317,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
       short_signal = [1.0, 2.0, 3.0]
 
       assert {:error, :insufficient_data} =
-        CorrelationDimension.embedding_dimension_test(short_signal)
+               CorrelationDimension.embedding_dimension_test(short_signal)
     end
 
     @tag timeout: 120_000
@@ -325,7 +327,8 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
       # May timeout or fail for short signals, that's acceptable
       case CorrelationDimension.embedding_dimension_test(signal, max_dim: 3) do
         {:ok, opt_dim} -> assert opt_dim <= 3
-        {:error, _reason} -> assert true  # Accept errors for small datasets
+        # Accept errors for small datasets
+        {:error, _reason} -> assert true
       end
     end
   end
@@ -337,7 +340,8 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
   describe "scaling_region/2" do
     test "finds scaling region in linear data" do
       # Create perfectly linear log-log data
-      data = for i <- 1..10, do: {i * 0.5, i * 1.0}  # slope = 2
+      # slope = 2
+      data = for i <- 1..10, do: {i * 0.5, i * 1.0}
 
       {:ok, {r_min, r_max}} = CorrelationDimension.scaling_region(data)
 
@@ -349,7 +353,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
       short_data = [{0.0, 0.0}, {1.0, 1.0}]
 
       assert {:error, :insufficient_data} =
-        CorrelationDimension.scaling_region(short_data)
+               CorrelationDimension.scaling_region(short_data)
     end
 
     test "scaling region bounds are positive radii" do
@@ -399,7 +403,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
 
     test "returns error for insufficient data" do
       assert {:error, :insufficient_data} =
-        CorrelationDimension.box_counting_dimension([1.0])
+               CorrelationDimension.box_counting_dimension([1.0])
     end
   end
 
@@ -440,7 +444,7 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
 
     test "returns error for insufficient data" do
       assert {:error, :insufficient_data} =
-        CorrelationDimension.information_dimension([1.0, 2.0])
+               CorrelationDimension.information_dimension([1.0, 2.0])
     end
   end
 
@@ -473,13 +477,16 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
     test "handles signal with outliers" do
       # Signal with some outliers
       :rand.seed(:exsss, {1, 2, 3})
-      signal = for i <- 1..300 do
-        if rem(i, 50) == 0 do
-          1000.0  # outlier
-        else
-          :math.sin(2 * :math.pi * i / 20)
+
+      signal =
+        for i <- 1..300 do
+          if rem(i, 50) == 0 do
+            # outlier
+            1000.0
+          else
+            :math.sin(2 * :math.pi() * i / 20)
+          end
         end
-      end
 
       # Should still compute (algorithm should be somewhat robust)
       result = CorrelationDimension.correlation_dimension(signal)
@@ -558,26 +565,26 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
 
   describe "numerical stability" do
     test "handles very small values" do
-      signal = for i <- 1..300, do: :math.sin(2 * :math.pi * i / 20) * 1.0e-6
+      signal = for i <- 1..300, do: :math.sin(2 * :math.pi() * i / 20) * 1.0e-6
 
       {:ok, d2} = CorrelationDimension.correlation_dimension(signal)
 
       assert is_float(d2)
-      assert not is_nan(d2)
+      refute is_nan(d2)
       refute d2 == :infinity
     end
 
     test "handles very large values" do
-      signal = for i <- 1..300, do: :math.sin(2 * :math.pi * i / 20) * 1.0e6
+      signal = for i <- 1..300, do: :math.sin(2 * :math.pi() * i / 20) * 1.0e6
 
       {:ok, d2} = CorrelationDimension.correlation_dimension(signal)
 
       assert is_float(d2)
-      assert not is_nan(d2)
+      refute is_nan(d2)
     end
 
     test "handles mixed sign values" do
-      signal = for i <- 1..300, do: :math.sin(2 * :math.pi * i / 10) + :math.cos(3.7 * i / 10)
+      signal = for i <- 1..300, do: :math.sin(2 * :math.pi() * i / 10) + :math.cos(3.7 * i / 10)
 
       {:ok, d2} = CorrelationDimension.correlation_dimension(signal)
 
@@ -622,7 +629,8 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimensionTest do
   # ============================================================================
 
   defp is_nan(value) when is_float(value) do
-    value != value  # NaN is the only value that is not equal to itself
+    # NaN is the only value that is not equal to itself
+    value != value
   end
 
   defp is_nan(_), do: false

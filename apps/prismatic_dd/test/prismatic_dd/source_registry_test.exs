@@ -82,7 +82,9 @@ defmodule PrismaticDd.SourceRegistryTest do
 
       for source <- SourceRegistry.all_sources() do
         actual_keys = source |> Map.keys() |> MapSet.new()
-        assert actual_keys == expected_keys, "Source #{source.id} has unexpected keys: #{inspect(MapSet.difference(actual_keys, expected_keys))}"
+
+        assert actual_keys == expected_keys,
+               "Source #{source.id} has unexpected keys: #{inspect(MapSet.difference(actual_keys, expected_keys))}"
       end
     end
 
@@ -113,22 +115,22 @@ defmodule PrismaticDd.SourceRegistryTest do
       for source <- SourceRegistry.all_sources() do
         for t <- source.target_types do
           assert MapSet.member?(known_types, t),
-            "Unknown target type #{inspect(t)} in source #{source.id}"
+                 "Unknown target type #{inspect(t)} in source #{source.id}"
         end
       end
     end
 
     test "all source descriptions are non-empty strings" do
       for source <- SourceRegistry.all_sources() do
-        assert String.source.description != [],
-          "Description must not be empty for #{source.id}"
+        assert String.source().description != [],
+               "Description must not be empty for #{source.id}"
       end
     end
 
     test "all source IDs are lowercase snake_case" do
       for source <- SourceRegistry.all_sources() do
         assert source.id =~ ~r/^[a-z][a-z0-9_]*$/,
-          "Source ID #{inspect(source.id)} is not lowercase snake_case"
+               "Source ID #{inspect(source.id)} is not lowercase snake_case"
       end
     end
 
@@ -158,7 +160,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "all returned company sources include :company in target_types" do
       for source <- SourceRegistry.sources_for(:company) do
         assert :company in source.target_types,
-          "Source #{source.id} returned for :company but does not list :company in target_types"
+               "Source #{source.id} returned for :company but does not list :company in target_types"
       end
     end
 
@@ -171,7 +173,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "all returned person sources include :person in target_types" do
       for source <- SourceRegistry.sources_for(:person) do
         assert :person in source.target_types,
-          "Source #{source.id} returned for :person but does not list :person in target_types"
+               "Source #{source.id} returned for :person but does not list :person in target_types"
       end
     end
 
@@ -186,7 +188,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     end
 
     test "company sources include all company-only IDs" do
-      company_ids = SourceRegistry.sources_for(:company) |> Enum.map(& &1.id) |> MapSet.new()
+      company_ids = SourceRegistry.sources_for(:company) |> MapSet.new(& &1.id)
 
       for id <- @company_only_ids do
         assert MapSet.member?(company_ids, id), "Expected #{id} in company sources"
@@ -194,7 +196,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     end
 
     test "person sources include all person-only IDs" do
-      person_ids = SourceRegistry.sources_for(:person) |> Enum.map(& &1.id) |> MapSet.new()
+      person_ids = SourceRegistry.sources_for(:person) |> MapSet.new(& &1.id)
 
       for id <- @person_only_ids do
         assert MapSet.member?(person_ids, id), "Expected #{id} in person sources"
@@ -202,8 +204,8 @@ defmodule PrismaticDd.SourceRegistryTest do
     end
 
     test "shared sources appear in both :company and :person results" do
-      company_ids = SourceRegistry.sources_for(:company) |> Enum.map(& &1.id) |> MapSet.new()
-      person_ids = SourceRegistry.sources_for(:person) |> Enum.map(& &1.id) |> MapSet.new()
+      company_ids = SourceRegistry.sources_for(:company) |> MapSet.new(& &1.id)
+      person_ids = SourceRegistry.sources_for(:person) |> MapSet.new(& &1.id)
 
       for id <- @both_person_and_company_ids do
         assert MapSet.member?(company_ids, id), "Expected #{id} in company sources"
@@ -222,7 +224,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     end
 
     test "person-only sources do not appear in company results" do
-      company_ids = SourceRegistry.sources_for(:company) |> Enum.map(& &1.id) |> MapSet.new()
+      company_ids = SourceRegistry.sources_for(:company) |> MapSet.new(& &1.id)
 
       for id <- @person_only_ids do
         refute MapSet.member?(company_ids, id), "#{id} should not be in company sources"
@@ -230,7 +232,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     end
 
     test "company-only sources do not appear in person results" do
-      person_ids = SourceRegistry.sources_for(:person) |> Enum.map(& &1.id) |> MapSet.new()
+      person_ids = SourceRegistry.sources_for(:person) |> MapSet.new(& &1.id)
 
       for id <- @company_only_ids do
         refute MapSet.member?(person_ids, id), "#{id} should not be in person sources"
@@ -238,12 +240,14 @@ defmodule PrismaticDd.SourceRegistryTest do
     end
 
     test "union of company and person sources covers all sources" do
-      company_ids = SourceRegistry.sources_for(:company) |> Enum.map(& &1.id) |> MapSet.new()
-      person_ids = SourceRegistry.sources_for(:person) |> Enum.map(& &1.id) |> MapSet.new()
-      all_ids = SourceRegistry.all_sources() |> Enum.map(& &1.id) |> MapSet.new()
+      company_ids = SourceRegistry.sources_for(:company) |> MapSet.new(& &1.id)
+      person_ids = SourceRegistry.sources_for(:person) |> MapSet.new(& &1.id)
+      all_ids = SourceRegistry.all_sources() |> MapSet.new(& &1.id)
 
       union = MapSet.union(company_ids, person_ids)
-      assert union == all_ids, "Some sources not covered by company+person: #{inspect(MapSet.difference(all_ids, union))}"
+
+      assert union == all_ids,
+             "Some sources not covered by company+person: #{inspect(MapSet.difference(all_ids, union))}"
     end
 
     test "returned entries are valid source_entry maps" do
@@ -340,7 +344,7 @@ defmodule PrismaticDd.SourceRegistryTest do
       for {category, sources} <- grouped do
         for source <- sources do
           assert source.category == category,
-            "Source #{source.id} has category #{source.category} but is grouped under #{category}"
+                 "Source #{source.id} has category #{source.category} but is grouped under #{category}"
         end
       end
     end
@@ -398,7 +402,7 @@ defmodule PrismaticDd.SourceRegistryTest do
 
       for category <- Map.keys(grouped) do
         assert MapSet.member?(known, category),
-          "Unknown category #{inspect(category)} in company grouping"
+               "Unknown category #{inspect(category)} in company grouping"
       end
     end
   end
@@ -438,7 +442,7 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "finds every known source by id" do
       for id <- @all_known_ids do
         assert {:ok, source} = SourceRegistry.find_by_id(id),
-          "Expected to find source with id #{inspect(id)}"
+               "Expected to find source with id #{inspect(id)}"
 
         assert source.id == id
       end
@@ -483,11 +487,12 @@ defmodule PrismaticDd.SourceRegistryTest do
 
     test "preserves order of input IDs" do
       modules = SourceRegistry.ids_to_modules(["isir", "ares", "cnb"])
+
       assert modules == [
-        PrismaticOsintSources.Adapters.Czech.Isir,
-        PrismaticOsintSources.Adapters.Czech.Ares,
-        PrismaticOsintSources.Adapters.Czech.Cnb
-      ]
+               PrismaticOsintSources.Adapters.Czech.Isir,
+               PrismaticOsintSources.Adapters.Czech.Ares,
+               PrismaticOsintSources.Adapters.Czech.Cnb
+             ]
     end
 
     test "silently filters out unknown IDs" do
@@ -523,10 +528,11 @@ defmodule PrismaticDd.SourceRegistryTest do
     test "duplicate IDs produce duplicate modules" do
       modules = SourceRegistry.ids_to_modules(["ares", "ares"])
       assert length(modules) == 2
+
       assert modules == [
-        PrismaticOsintSources.Adapters.Czech.Ares,
-        PrismaticOsintSources.Adapters.Czech.Ares
-      ]
+               PrismaticOsintSources.Adapters.Czech.Ares,
+               PrismaticOsintSources.Adapters.Czech.Ares
+             ]
     end
 
     test "returned modules match find_by_id results" do

@@ -31,7 +31,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
   # ============================================================================
 
   defp generate_periodic_signal(n, period) do
-    for i <- 1..n, do: :math.sin(2 * :math.pi * i / period)
+    for i <- 1..n, do: :math.sin(2 * :math.pi() * i / period)
   end
 
   defp generate_constant_signal(n, value \\ 1.0) do
@@ -55,10 +55,12 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
   defp generate_logistic_map(n, r \\ 3.9, x0 \\ 0.1) do
     # Logistic map: x_{n+1} = r * x_n * (1 - x_n)
     # For r = 3.9, this is chaotic
-    {values, _} = Enum.reduce(1..n, {[], x0}, fn _, {acc, x} ->
-      x_next = r * x * (1 - x)
-      {[x_next | acc], x_next}
-    end)
+    {values, _} =
+      Enum.reduce(1..n, {[], x0}, fn _, {acc, x} ->
+        x_next = r * x * (1 - x)
+        {[x_next | acc], x_next}
+      end)
+
     Enum.reverse(values)
   end
 
@@ -104,7 +106,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
 
       # Periodic signals should have low entropy
       assert is_float(se) or se == :infinity
-      if is_float(se), do: assert se < 1.5
+      if is_float(se), do: assert(se < 1.5)
     end
 
     test "random signal has higher sample entropy than periodic" do
@@ -131,7 +133,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
 
       # Chaotic signals should have moderate to high entropy
       assert is_float(se) or se == :infinity
-      if is_float(se), do: assert se > 0.0
+      if is_float(se), do: assert(se > 0.0)
     end
 
     test "sample entropy is non-negative" do
@@ -140,7 +142,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
 
       {:ok, se} = Entropy.sample_entropy(signal, 2, 0.3 * std)
 
-      assert is_float(se) and se >= 0.0 or se == :infinity
+      assert (is_float(se) and se >= 0.0) or se == :infinity
     end
 
     test "larger tolerance yields lower entropy" do
@@ -302,7 +304,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
 
     test "pure sinusoid has low spectral entropy" do
       # Single frequency dominates
-      sine = for i <- 1..128, do: :math.sin(2 * :math.pi * i / 16)
+      sine = for i <- 1..128, do: :math.sin(2 * :math.pi() * i / 16)
 
       {:ok, se} = Entropy.spectral_entropy(sine)
 
@@ -328,14 +330,15 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
 
     test "sum of sinusoids has higher SE than pure sinusoid" do
       # Single frequency
-      single = for i <- 1..128, do: :math.sin(2 * :math.pi * i / 16)
+      single = for i <- 1..128, do: :math.sin(2 * :math.pi() * i / 16)
 
       # Multiple frequencies
-      multi = for i <- 1..128 do
-        :math.sin(2 * :math.pi * i / 16) +
-        :math.sin(2 * :math.pi * i / 8) +
-        :math.sin(2 * :math.pi * i / 32)
-      end
+      multi =
+        for i <- 1..128 do
+          :math.sin(2 * :math.pi() * i / 16) +
+            :math.sin(2 * :math.pi() * i / 8) +
+            :math.sin(2 * :math.pi() * i / 32)
+        end
 
       {:ok, se_single} = Entropy.spectral_entropy(single)
       {:ok, se_multi} = Entropy.spectral_entropy(multi)
@@ -531,9 +534,13 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
       # Create coupled signals: x depends on y
       :rand.seed(:exsss, {1, 2, 3})
       y = for _ <- 1..150, do: :rand.uniform()
-      x = [hd(y)] ++ Enum.zip_with(y, tl(y), fn y_prev, y_curr ->
-        0.5 * y_prev + 0.5 * y_curr + 0.1 * :rand.normal()
-      end)
+
+      x =
+        [hd(y)] ++
+          Enum.zip_with(y, tl(y), fn y_prev, y_curr ->
+            0.5 * y_prev + 0.5 * y_curr + 0.1 * :rand.normal()
+          end)
+
       x = Enum.take(x, 150)
 
       {:ok, te_y_to_x} = Entropy.transfer_entropy(x, y, k: 1, l: 1)
@@ -582,8 +589,8 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
 
       # Periodic signals should have consistently low entropy
       assert Enum.all?(mse.entropies, fn se ->
-        is_float(se) and se < 2.0
-      end)
+               is_float(se) and se < 2.0
+             end)
     end
 
     test "random signal has higher entropy at scale 1" do
@@ -600,11 +607,12 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
       signal = generate_logistic_map(500)
       std = Statistics.std_dev(signal)
 
-      {:ok, mse} = Entropy.multiscale_entropy(signal,
-        scales: [1, 2, 3],
-        m: 2,
-        r: 0.2 * std
-      )
+      {:ok, mse} =
+        Entropy.multiscale_entropy(signal,
+          scales: [1, 2, 3],
+          m: 2,
+          r: 0.2 * std
+        )
 
       assert mse.scales != []
     end
@@ -674,10 +682,11 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
       y = generate_random_signal(100, {4, 5, 6})
 
       # H(X)
-      h_x = Enum.frequencies(Enum.map(x, &round(&1 * 10)))
-           |> Map.values()
-           |> Enum.map(fn c -> -c/100 * :math.log(c/100) end)
-           |> Enum.sum()
+      h_x =
+        Enum.frequencies(Enum.map(x, &round(&1 * 10)))
+        |> Map.values()
+        |> Enum.map(fn c -> -c / 100 * :math.log(c / 100) end)
+        |> Enum.sum()
 
       {:ok, h_x_given_y} = Entropy.conditional_entropy(x, y)
 
@@ -724,7 +733,7 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
     end
 
     test "pure cosine spectral entropy is low" do
-      cosine = for i <- 1..256, do: :math.cos(2 * :math.pi * i / 32)
+      cosine = for i <- 1..256, do: :math.cos(2 * :math.pi() * i / 32)
 
       {:ok, se} = Entropy.spectral_entropy(cosine)
 
@@ -743,9 +752,10 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
       for n <- [100, 500, 1000] do
         signal = generate_random_signal(n)
 
-        {time_us, {:ok, _pe}} = :timer.tc(fn ->
-          Entropy.permutation_entropy(signal, 3)
-        end)
+        {time_us, {:ok, _pe}} =
+          :timer.tc(fn ->
+            Entropy.permutation_entropy(signal, 3)
+          end)
 
         # Should complete in reasonable time (< 1 second for n=1000)
         assert time_us < 1_000_000
@@ -757,9 +767,10 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
       signal = generate_random_signal(200)
       std = Statistics.std_dev(signal)
 
-      {time_us, result} = :timer.tc(fn ->
-        Entropy.sample_entropy(signal, 2, 0.2 * std)
-      end)
+      {time_us, result} =
+        :timer.tc(fn ->
+          Entropy.sample_entropy(signal, 2, 0.2 * std)
+        end)
 
       assert match?({:ok, _}, result)
       # Should complete in reasonable time
@@ -770,9 +781,10 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
     test "spectral entropy is fast" do
       signal = generate_random_signal(1024)
 
-      {time_us, {:ok, _se}} = :timer.tc(fn ->
-        Entropy.spectral_entropy(signal)
-      end)
+      {time_us, {:ok, _se}} =
+        :timer.tc(fn ->
+          Entropy.spectral_entropy(signal)
+        end)
 
       # FFT-based, should be fast
       assert time_us < 500_000
@@ -800,16 +812,16 @@ defmodule PrismaticBifurcation.Numerical.EntropyTest do
 
     test "entropy measures can be used for bifurcation detection" do
       # Simulate parameter sweep through bifurcation
-      entropies = for r <- [2.8, 3.2, 3.5, 3.8, 3.9] do
-        signal = generate_logistic_map(200, r)
-        {:ok, pe} = Entropy.permutation_entropy(signal, 3)
-        {r, pe}
-      end
+      entropies =
+        for r <- [2.8, 3.2, 3.5, 3.8, 3.9] do
+          signal = generate_logistic_map(200, r)
+          {:ok, pe} = Entropy.permutation_entropy(signal, 3)
+          {r, pe}
+        end
 
       # Entropy should generally increase with r (towards chaos)
       {_, pes} = Enum.unzip(entropies)
       assert Enum.all?(pes, fn pe -> pe >= 0.0 and pe <= 1.0 end)
     end
   end
-
 end

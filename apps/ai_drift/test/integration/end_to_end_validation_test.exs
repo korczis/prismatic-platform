@@ -8,11 +8,11 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
   use ExUnit.Case, async: true
 
   alias AiDrift.{
-    Policy,
     Calibrator,
-    Pipeline,
     Decision,
     Enterprise.ComplianceEngine,
+    Pipeline,
+    Policy,
     Production,
     Types
   }
@@ -59,23 +59,25 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
       training_labels = Enum.map(1..200, fn _ -> if :rand.uniform() > 0.5, do: 1, else: 0 end)
 
       # Train calibration parameters
-      {:ok, calibration_params} = Calibrator.train(
-        training_scores,
-        training_labels,
-        policy.calibration_method
-      )
+      {:ok, calibration_params} =
+        Calibrator.train(
+          training_scores,
+          training_labels,
+          policy.calibration_method
+        )
 
       # Verify calibration parameters are created
       assert %Calibrator.Params{} = calibration_params
       assert calibration_params.method == :platt
 
       # 3. PIPELINE INTEGRATION - Test 5-layer pipeline
-      {:ok, decision} = Pipeline.run(
-        reference_data,
-        observed_data,
-        policy,
-        calibration_params
-      )
+      {:ok, decision} =
+        Pipeline.run(
+          reference_data,
+          observed_data,
+          policy,
+          calibration_params
+        )
 
       # Verify decision structure
       assert %Decision{} = decision
@@ -86,12 +88,14 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
       assert is_boolean(decision.gates_passed)
 
       # 4. ENTERPRISE COMPLIANCE INTEGRATION - Test regulatory frameworks
-      compliance_frameworks = [:nis2, :gdpr]  # Use supported frameworks
+      # Use supported frameworks
+      compliance_frameworks = [:nis2, :gdpr]
 
-      {:ok, compliance_assessment} = ComplianceEngine.assess_policy(
-        policy,
-        compliance_frameworks
-      )
+      {:ok, compliance_assessment} =
+        ComplianceEngine.assess_policy(
+          policy,
+          compliance_frameworks
+        )
 
       # Verify compliance assessment structure
       assert Map.has_key?(compliance_assessment, :overall_compliant)
@@ -101,12 +105,13 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
       # 5. PERFORMANCE VERIFICATION - Test sub-100ms targets
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, fast_decision} = AiDrift.detect_fast(
-        reference_data,
-        observed_data,
-        policy,
-        calibration_params
-      )
+      {:ok, fast_decision} =
+        AiDrift.detect_fast(
+          reference_data,
+          observed_data,
+          policy,
+          calibration_params
+        )
 
       end_time = System.monotonic_time(:millisecond)
       decision_latency = end_time - start_time
@@ -129,28 +134,35 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
         confidence_level: 0.95,
         bootstrap_samples: 1000
       }
+
       {:ok, alt_policy} = Policy.new(alt_policy_attrs)
 
       # Simulate A/B test scenario
-      baseline_decisions = for _ <- 1..10 do
-        {:ok, d} = AiDrift.detect_fast(
-          reference_data,
-          observed_data,
-          policy,
-          calibration_params
-        )
-        d
-      end
+      baseline_decisions =
+        for _ <- 1..10 do
+          {:ok, d} =
+            AiDrift.detect_fast(
+              reference_data,
+              observed_data,
+              policy,
+              calibration_params
+            )
 
-      alternative_decisions = for _ <- 1..10 do
-        {:ok, d} = AiDrift.detect_fast(
-          reference_data,
-          observed_data,
-          alt_policy,
-          calibration_params
-        )
-        d
-      end
+          d
+        end
+
+      alternative_decisions =
+        for _ <- 1..10 do
+          {:ok, d} =
+            AiDrift.detect_fast(
+              reference_data,
+              observed_data,
+              alt_policy,
+              calibration_params
+            )
+
+          d
+        end
 
       # Verify A/B test data collection
       assert length(baseline_decisions) == 10
@@ -180,12 +192,13 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
 
       # Run multiple detection cycles
       for _ <- 1..50 do
-        {:ok, _decision} = AiDrift.detect_fast(
-          reference_data,
-          observed_data,
-          policy,
-          calibration_params
-        )
+        {:ok, _decision} =
+          AiDrift.detect_fast(
+            reference_data,
+            observed_data,
+            policy,
+            calibration_params
+          )
       end
 
       memory_after = :erlang.memory(:total)
@@ -207,7 +220,8 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
 
     test "compliance framework validation across all supported regulations" do
       # Test supported compliance frameworks
-      frameworks = [:nis2, :gdpr]  # Use supported frameworks
+      # Use supported frameworks
+      frameworks = [:nis2, :gdpr]
 
       policy_attrs = %{
         version: "compliance-test-1.0.0",
@@ -256,8 +270,8 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
       updated_threshold = updated_policy.cost_fp / (updated_policy.cost_fp + updated_policy.cost_fn)
 
       assert initial_threshold != updated_threshold
-      assert abs(initial_threshold - 5.0/55.0) < 0.001
-      assert abs(updated_threshold - 10.0/60.0) < 0.001
+      assert abs(initial_threshold - 5.0 / 55.0) < 0.001
+      assert abs(updated_threshold - 10.0 / 60.0) < 0.001
 
       # Test configuration validation - check policy structure
       assert initial_policy.version == "prod-test-1.0.0"
@@ -270,14 +284,16 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
 
       # Generate controlled test data with strong drift signal (2 std dev shift)
       reference_data = Enum.map(1..1000, fn _ -> :rand.normal(0.0, 1.0) end)
-      drifted_data = Enum.map(1..1000, fn _ -> :rand.normal(2.0, 1.0) end)  # Clear drift
+      # Clear drift
+      drifted_data = Enum.map(1..1000, fn _ -> :rand.normal(2.0, 1.0) end)
 
       # Use aggressive profile (floor 0.3) with cost_fn >> cost_fp to lower threshold
       # cost-derived threshold = 1.0 / (1.0 + 10.0) = 0.0909, floor = 0.3, final = 0.3
       policy_attrs = %{
         version: "statistical-test-1.0.0",
         cost_fp: 1.0,
-        cost_fn: 10.0,  # Higher cost of missing drift -> lower threshold
+        # Higher cost of missing drift -> lower threshold
+        cost_fn: 10.0,
         profile: :aggressive,
         tests: [:ks, :psi],
         calibration_method: :platt,
@@ -299,31 +315,38 @@ defmodule AiDrift.Integration.EndToEndValidationTest do
       training_scores = no_drift_scores ++ drift_scores
       training_labels = no_drift_labels ++ drift_labels
 
-      {:ok, calibration_params} = Calibrator.train(
-        training_scores,
-        training_labels,
-        policy.calibration_method
-      )
+      {:ok, calibration_params} =
+        Calibrator.train(
+          training_scores,
+          training_labels,
+          policy.calibration_method
+        )
 
       # Test with clear drift - should detect
-      {:ok, drift_decision} = Pipeline.run(
-        reference_data,
-        drifted_data,
-        policy,
-        calibration_params
-      )
+      {:ok, drift_decision} =
+        Pipeline.run(
+          reference_data,
+          drifted_data,
+          policy,
+          calibration_params
+        )
 
       # Test with no drift - should not detect
-      {:ok, no_drift_decision} = Pipeline.run(
-        reference_data,
-        reference_data,  # Same data = no drift
-        policy,
-        calibration_params
-      )
+      {:ok, no_drift_decision} =
+        Pipeline.run(
+          reference_data,
+          # Same data = no drift
+          reference_data,
+          policy,
+          calibration_params
+        )
 
       # Statistical validation
-      assert drift_decision.detected == true, "Failed to detect clear drift (probability: #{drift_decision.probability}, threshold: #{drift_decision.threshold})"
-      assert no_drift_decision.detected == false, "False positive on no-drift data (probability: #{no_drift_decision.probability}, threshold: #{no_drift_decision.threshold})"
+      assert drift_decision.detected == true,
+             "Failed to detect clear drift (probability: #{drift_decision.probability}, threshold: #{drift_decision.threshold})"
+
+      assert no_drift_decision.detected == false,
+             "False positive on no-drift data (probability: #{no_drift_decision.probability}, threshold: #{no_drift_decision.threshold})"
 
       # Confidence intervals should be present in uncertainty
       assert Map.has_key?(drift_decision.uncertainty, :ci_lower)

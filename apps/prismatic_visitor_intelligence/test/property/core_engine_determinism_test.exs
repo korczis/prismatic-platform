@@ -23,13 +23,15 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
             max_runs: 100
           ) do
       # Run multiple times with same seed
-      results = for _ <- 1..5 do
-        :rand.seed(:exsss, {seed, seed, seed})
-        CoreOrchestrator.process(visitor, mode: :core, seed: seed)
-      end
+      results =
+        for _ <- 1..5 do
+          :rand.seed(:exsss, {seed, seed, seed})
+          CoreOrchestrator.process(visitor, mode: :core, seed: seed)
+        end
 
       # All results should be identical
       first = hd(results)
+
       assert Enum.all?(tl(results), &(&1 == first)),
              "Non-deterministic output for seed #{seed}"
     end
@@ -41,10 +43,11 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
             seeds <- list_of(integer(1..999_999), min_length: 5, max_length: 10),
             max_runs: 50
           ) do
-      results = for seed <- seeds do
-        :rand.seed(:exsss, {seed, seed, seed})
-        CoreOrchestrator.process(visitor, mode: :core, seed: seed)
-      end
+      results =
+        for seed <- seeds do
+          :rand.seed(:exsss, {seed, seed, seed})
+          CoreOrchestrator.process(visitor, mode: :core, seed: seed)
+        end
 
       # All results should be valid
       for result <- results do
@@ -55,6 +58,7 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
       if visitor.events != [] do
         scores = Enum.map(results, & &1.score)
         unique_scores = Enum.uniq(scores)
+
         assert length(unique_scores) > 1 or length(seeds) < 3,
                "All seeds produced identical scores: #{inspect(scores)}"
       end
@@ -68,10 +72,11 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
             max_runs: 100
           ) do
       # Multiple runs with same seed
-      results = for _ <- 1..3 do
-        :rand.seed(:exsss, {seed, seed, seed})
-        CoreOrchestrator.process(visitor, mode: :lite, seed: seed)
-      end
+      results =
+        for _ <- 1..3 do
+          :rand.seed(:exsss, {seed, seed, seed})
+          CoreOrchestrator.process(visitor, mode: :lite, seed: seed)
+        end
 
       # All should be identical
       first = hd(results)
@@ -87,21 +92,23 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
             max_runs: 100
           ) do
       # Multiple runs with same seed
-      results = for _ <- 1..3 do
-        :rand.seed(:exsss, {seed, seed, seed})
-        CoreOrchestrator.process(visitor, mode: :core, seed: seed)
-      end
+      results =
+        for _ <- 1..3 do
+          :rand.seed(:exsss, {seed, seed, seed})
+          CoreOrchestrator.process(visitor, mode: :core, seed: seed)
+        end
 
       # All should be identical including CORE components
       first = hd(results)
+
       assert Enum.all?(tl(results), fn result ->
-        result == first and
-          result.distribution == first.distribution and
-          result.platform_gates == first.platform_gates and
-          result.counterfactuals == first.counterfactuals and
-          result.audience_resonance == first.audience_resonance and
-          result.epistemic == first.epistemic
-      end)
+               result == first and
+                 result.distribution == first.distribution and
+                 result.platform_gates == first.platform_gates and
+                 result.counterfactuals == first.counterfactuals and
+                 result.audience_resonance == first.audience_resonance and
+                 result.epistemic == first.epistemic
+             end)
     end
   end
 
@@ -176,12 +183,16 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
             max_runs: 50
           ) do
       # Run multiple times and measure
-      times = for _ <- 1..10 do
-        {time, _} = :timer.tc(fn ->
-          CoreOrchestrator.process(visitor, mode: mode)
-        end)
-        time / 1000.0  # Convert to ms
-      end
+      times =
+        for _ <- 1..10 do
+          {time, _} =
+            :timer.tc(fn ->
+              CoreOrchestrator.process(visitor, mode: mode)
+            end)
+
+          # Convert to ms
+          time / 1000.0
+        end
 
       avg_time = Enum.sum(times) / length(times)
       std_dev = calculate_std_dev(times, avg_time)
@@ -189,6 +200,7 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
       # Standard deviation should be low (consistent performance)
       # Allow higher variance for CORE mode
       max_std_dev = if mode == :core, do: 10.0, else: 5.0
+
       assert std_dev < max_std_dev,
              "Performance variance too high for #{mode}: std_dev=#{std_dev}ms"
     end
@@ -201,20 +213,28 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
             max_runs: 30
           ) do
       # Process concurrently with same seeds
-      results1 = visitors
-      |> Task.async_stream(fn visitor ->
-        :rand.seed(:exsss, {seed, seed, seed})
-        CoreOrchestrator.process(visitor, mode: :core, seed: seed)
-      end, max_concurrency: 5)
-      |> Enum.map(fn {:ok, result} -> result end)
+      results1 =
+        visitors
+        |> Task.async_stream(
+          fn visitor ->
+            :rand.seed(:exsss, {seed, seed, seed})
+            CoreOrchestrator.process(visitor, mode: :core, seed: seed)
+          end,
+          max_concurrency: 5
+        )
+        |> Enum.map(fn {:ok, result} -> result end)
 
       # Process again concurrently
-      results2 = visitors
-      |> Task.async_stream(fn visitor ->
-        :rand.seed(:exsss, {seed, seed, seed})
-        CoreOrchestrator.process(visitor, mode: :core, seed: seed)
-      end, max_concurrency: 5)
-      |> Enum.map(fn {:ok, result} -> result end)
+      results2 =
+        visitors
+        |> Task.async_stream(
+          fn visitor ->
+            :rand.seed(:exsss, {seed, seed, seed})
+            CoreOrchestrator.process(visitor, mode: :core, seed: seed)
+          end,
+          max_concurrency: 5
+        )
+        |> Enum.map(fn {:ok, result} -> result end)
 
       # Results should be identical despite concurrent execution
       assert results1 == results2
@@ -228,12 +248,15 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
             max_runs: 50
           ) do
       # Build visitors with increasing event counts
-      visitors = for i <- 1..event_count do
-        events = for j <- 1..i do
-          %{type: "pageview", url: "/page#{j}", timestamp: DateTime.utc_now()}
+      visitors =
+        for i <- 1..event_count do
+          events =
+            for j <- 1..i do
+              %{type: "pageview", url: "/page#{j}", timestamp: DateTime.utc_now()}
+            end
+
+          Map.put(base_visitor, :events, events)
         end
-        Map.put(base_visitor, :events, events)
-      end
 
       # Process all visitors
       results = Enum.map(visitors, &CoreOrchestrator.process(&1, mode: :lite))
@@ -271,9 +294,7 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
   end
 
   defp simple_visitor_generator do
-    gen all(
-          id <- string(:alphanumeric, min_length: 1, max_length: 20)
-        ) do
+    gen all(id <- string(:alphanumeric, min_length: 1, max_length: 20)) do
       %{
         id: id,
         ip: "192.168.1.1",
@@ -392,10 +413,11 @@ defmodule PrismaticVisitorIntelligence.Property.CoreEngineDeterminismTest do
 
   # Helper to calculate standard deviation
   defp calculate_std_dev(values, mean) do
-    variance = values
-    |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
-    |> Enum.sum()
-    |> Kernel./(length(values))
+    variance =
+      values
+      |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
+      |> Enum.sum()
+      |> Kernel./(length(values))
 
     :math.sqrt(variance)
   end

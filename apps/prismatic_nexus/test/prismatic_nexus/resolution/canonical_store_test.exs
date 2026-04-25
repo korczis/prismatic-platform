@@ -15,11 +15,12 @@ defmodule PrismaticNexus.Resolution.CanonicalStoreTest do
     category = Keyword.get(opts, :category, :czech)
     adapter = Keyword.get(opts, :adapter, "ares")
 
-    evidence = Evidence.new(
-      source_adapter: adapter,
-      source_category: category,
-      confidence: 0.95
-    )
+    evidence =
+      Evidence.new(
+        source_adapter: adapter,
+        source_category: category,
+        confidence: 0.95
+      )
 
     {:ok, entity} = Canonical.new(type, name, identifiers, evidence: [evidence])
     entity

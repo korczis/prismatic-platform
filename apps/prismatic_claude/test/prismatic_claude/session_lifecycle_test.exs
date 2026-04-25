@@ -18,11 +18,11 @@ defmodule PrismaticClaude.SessionLifecycleTest do
 
   setup do
     # Start with disabled default hooks for isolation
-    Application.put_env(:prismatic_claude, :session_hooks, [
+    Application.put_env(:prismatic_claude, :session_hooks,
       autoheal_enabled: false,
       autoevolve_enabled: false,
       quality_gates_enabled: false
-    ])
+    )
 
     # Stop any existing lifecycle process with retries
     stop_existing_lifecycle()
@@ -451,12 +451,13 @@ defmodule PrismaticClaude.SessionLifecycleTest do
       history = SessionLifecycle.execution_history()
 
       assert length(history) >= 2
+
       assert Enum.all?(history, fn h ->
-        Map.has_key?(h, :event) and
-        Map.has_key?(h, :timestamp) and
-        Map.has_key?(h, :duration_ms) and
-        Map.has_key?(h, :success)
-      end)
+               Map.has_key?(h, :event) and
+                 Map.has_key?(h, :timestamp) and
+                 Map.has_key?(h, :duration_ms) and
+                 Map.has_key?(h, :success)
+             end)
     end
 
     test "filters history by event type" do

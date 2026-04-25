@@ -6,6 +6,7 @@ defmodule AiDrift.Enterprise.PolicyVersion do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias AiDrift.Enterprise.Policy
@@ -15,31 +16,31 @@ defmodule AiDrift.Enterprise.PolicyVersion do
   @timestamps_opts [type: :utc_datetime]
 
   @type t :: %__MODULE__{
-    id: binary(),
-    policy_id: binary(),
-    version: String.t(),
-    cost_fp: float(),
-    cost_fn: float(),
-    profile: atom(),
-    tests: [atom()],
-    calibration_method: atom(),
-    metadata: map(),
-    active: boolean(),
-    inserted_at: DateTime.t(),
-    updated_at: DateTime.t()
-  }
+          id: binary(),
+          policy_id: binary(),
+          version: String.t(),
+          cost_fp: float(),
+          cost_fn: float(),
+          profile: atom(),
+          tests: [atom()],
+          calibration_method: atom(),
+          metadata: map(),
+          active: boolean(),
+          inserted_at: DateTime.t(),
+          updated_at: DateTime.t()
+        }
 
   schema "policy_versions" do
-    belongs_to :policy, Policy
+    belongs_to(:policy, Policy)
 
-    field :version, :string
-    field :cost_fp, :float
-    field :cost_fn, :float
-    field :profile, Ecto.Enum, values: [:conservative, :balanced, :aggressive]
-    field :tests, {:array, Ecto.Enum}, values: [:ks, :psi, :drift, :custom]
-    field :calibration_method, Ecto.Enum, values: [:platt, :isotonic, :bayesian]
-    field :metadata, :map, default: %{}
-    field :active, :boolean, default: false
+    field(:version, :string)
+    field(:cost_fp, :float)
+    field(:cost_fn, :float)
+    field(:profile, Ecto.Enum, values: [:conservative, :balanced, :aggressive])
+    field(:tests, {:array, Ecto.Enum}, values: [:ks, :psi, :drift, :custom])
+    field(:calibration_method, Ecto.Enum, values: [:platt, :isotonic, :bayesian])
+    field(:metadata, :map, default: %{})
+    field(:active, :boolean, default: false)
 
     timestamps(type: :utc_datetime)
   end
@@ -51,18 +52,29 @@ defmodule AiDrift.Enterprise.PolicyVersion do
   def changeset(%__MODULE__{} = policy_version, attrs) do
     policy_version
     |> cast(attrs, [
-      :policy_id, :version, :cost_fp, :cost_fn, :profile,
-      :tests, :calibration_method, :metadata, :active
+      :policy_id,
+      :version,
+      :cost_fp,
+      :cost_fn,
+      :profile,
+      :tests,
+      :calibration_method,
+      :metadata,
+      :active
     ])
     |> validate_required([
-      :policy_id, :version, :cost_fp, :cost_fn, :profile,
-      :tests, :calibration_method
+      :policy_id,
+      :version,
+      :cost_fp,
+      :cost_fn,
+      :profile,
+      :tests,
+      :calibration_method
     ])
     |> validate_number(:cost_fp, greater_than: 0)
     |> validate_number(:cost_fn, greater_than: 0)
     |> validate_length(:version, min: 1, max: 50)
-    |> validate_format(:version, ~r/^\d+\.\d+\.\d+(-\w+)?$/,
-                      message: "must be valid semantic version")
+    |> validate_format(:version, ~r/^\d+\.\d+\.\d+(-\w+)?$/, message: "must be valid semantic version")
     |> unique_constraint([:policy_id, :version])
     |> foreign_key_constraint(:policy_id)
   end

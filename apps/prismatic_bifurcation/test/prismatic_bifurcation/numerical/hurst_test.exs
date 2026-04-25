@@ -1,9 +1,10 @@
 defmodule PrismaticBifurcation.Numerical.HurstTest do
   use ExUnit.Case, async: true
-  doctest PrismaticBifurcation.Numerical.Hurst
 
-  alias PrismaticBifurcation.Numerical.Hurst
   alias PrismaticBifurcation.Numerical.DFA
+  alias PrismaticBifurcation.Numerical.Hurst
+
+  doctest PrismaticBifurcation.Numerical.Hurst
 
   # ============================================================================
   # Test Fixtures
@@ -26,6 +27,7 @@ defmodule PrismaticBifurcation.Numerical.HurstTest do
   defp anti_persistent_process(n, seed \\ {1, 2, 3}) do
     # Create anti-correlated signal: alternating with decay
     :rand.seed(:exsss, seed)
+
     for i <- 1..n do
       sign = if rem(i, 2) == 0, do: 1, else: -1
       sign * abs(:rand.normal()) * 0.8
@@ -193,11 +195,12 @@ defmodule PrismaticBifurcation.Numerical.HurstTest do
 
       # Our dfa_method handles alpha < 0.5 case (anti-persistent)
       # which DFA.alpha_to_hurst doesn't support
-      expected_h = cond do
-        alpha < 0.5 -> alpha
-        alpha >= 0.5 and alpha <= 1.0 -> alpha
-        alpha > 1.0 -> alpha - 1.0
-      end
+      expected_h =
+        cond do
+          alpha < 0.5 -> alpha
+          alpha >= 0.5 and alpha <= 1.0 -> alpha
+          alpha > 1.0 -> alpha - 1.0
+        end
 
       assert_in_delta h_hurst, expected_h, 0.001
     end
@@ -269,7 +272,8 @@ defmodule PrismaticBifurcation.Numerical.HurstTest do
       {:ok, rs_128} = Hurst.rescaled_range(data, 128)
 
       # R/S should generally increase with block size
-      assert rs_64 > rs_16 * 0.8  # Allow some variance
+      # Allow some variance
+      assert rs_64 > rs_16 * 0.8
       assert rs_128 > rs_64 * 0.8
     end
   end
@@ -466,11 +470,12 @@ defmodule PrismaticBifurcation.Numerical.HurstTest do
       {:ok, h_hurst} = Hurst.dfa_method(data)
 
       # Our dfa_method handles all alpha values including anti-persistent
-      expected_h = cond do
-        alpha < 0.5 -> alpha
-        alpha >= 0.5 and alpha <= 1.0 -> alpha
-        alpha > 1.0 -> alpha - 1.0
-      end
+      expected_h =
+        cond do
+          alpha < 0.5 -> alpha
+          alpha >= 0.5 and alpha <= 1.0 -> alpha
+          alpha > 1.0 -> alpha - 1.0
+        end
 
       assert_in_delta h_hurst, expected_h, 0.001
     end
@@ -565,13 +570,15 @@ defmodule PrismaticBifurcation.Numerical.HurstTest do
 
     test "handles mixed scale values" do
       :rand.seed(:exsss, {1, 2, 3})
-      data = for i <- 1..512 do
-        if rem(i, 2) == 0 do
-          :rand.normal() * 1000
-        else
-          :rand.normal() * 0.001
+
+      data =
+        for i <- 1..512 do
+          if rem(i, 2) == 0 do
+            :rand.normal() * 1000
+          else
+            :rand.normal() * 0.001
+          end
         end
-      end
 
       {:ok, h} = Hurst.estimate(data)
       assert is_float(h)

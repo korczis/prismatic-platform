@@ -235,9 +235,10 @@ defmodule PrismaticManipulation.Detection.PatternsTest do
     end
 
     test "respects max_patterns limit" do
-      matches = Enum.map(1..10, fn _ ->
-        %{matched: true, confidence_contribution: 0.3}
-      end)
+      matches =
+        Enum.map(1..10, fn _ ->
+          %{matched: true, confidence_contribution: 0.3}
+        end)
 
       # With default limit of 5, only top 5 should be considered
       confidence = Patterns.calculate_confidence(matches, 5)
@@ -245,9 +246,10 @@ defmodule PrismaticManipulation.Detection.PatternsTest do
     end
 
     test "caps confidence at 1.0" do
-      matches = Enum.map(1..20, fn _ ->
-        %{matched: true, confidence_contribution: 0.9}
-      end)
+      matches =
+        Enum.map(1..20, fn _ ->
+          %{matched: true, confidence_contribution: 0.9}
+        end)
 
       confidence = Patterns.calculate_confidence(matches)
       assert confidence <= 1.0

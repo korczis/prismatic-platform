@@ -1,9 +1,9 @@
 defmodule PrismaticBrowserOrchestrator.ApprovalGateTest do
   use ExUnit.Case, async: false
 
+  alias PrismaticBrowser.Types.Action
   alias PrismaticBrowserOrchestrator.ApprovalGate
   alias PrismaticBrowserOrchestrator.Types.PolicyDecision
-  alias PrismaticBrowser.Types.Action
 
   setup do
     case GenServer.whereis(ApprovalGate) do

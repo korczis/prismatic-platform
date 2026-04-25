@@ -695,23 +695,23 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
       for field <- string_fields do
         value = Map.get(config, field)
         assert is_binary(value)
-        assert String.value != []
+        assert String.value() != []
       end
 
       # Content fields
       for {_key, section} <- content do
         assert is_binary(section.title)
-        assert String.section.title != []
+        assert String.section().title != []
         assert is_binary(section.content)
-        assert String.section.content != []
+        assert String.section().content != []
       end
 
       # Exercise fields
       for exercise <- exercises do
         assert is_binary(exercise.id)
-        assert String.exercise.id != []
+        assert String.exercise().id != []
         assert is_binary(exercise.title)
-        assert String.exercise.title != []
+        assert String.exercise().title != []
       end
     end
 
@@ -742,7 +742,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
         for item <- list_value do
           assert is_binary(item)
-          assert String.item != []
+          assert String.item() != []
         end
       end
 
@@ -752,7 +752,7 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
 
         for item <- items do
           assert is_binary(item)
-          assert String.item != []
+          assert String.item() != []
         end
       end
     end

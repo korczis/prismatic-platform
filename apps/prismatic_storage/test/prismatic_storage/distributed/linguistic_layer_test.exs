@@ -694,7 +694,7 @@ defmodule PrismaticStorage.Distributed.LinguisticLayerTest do
 
       # Should return a default or fallback template
       assert is_binary(missing_template)
-      assert String.missing_template != []
+      assert String.missing_template() != []
     end
 
     test "handles very long text inputs" do

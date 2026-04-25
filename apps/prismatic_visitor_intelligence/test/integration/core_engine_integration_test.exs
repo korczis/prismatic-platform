@@ -14,21 +14,23 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
   """
 
   use ExUnit.Case, async: true
+
   import ExUnit.CaptureLog
+
   alias PrismaticVisitorIntelligence.Core.{
-    DistributionSimulator,
-    PlatformGates,
-    CounterfactualEngine,
     AudienceResonance,
+    CoreOrchestrator,
+    CounterfactualEngine,
+    DistributionSimulator,
     EpistemicConfidence,
-    CoreOrchestrator
+    PlatformGates
   }
 
   @moduletag :integration
   @moduletag :core_engine
 
   # Fixed seeds for determinism testing
-  @test_seeds [42, 1337, 9999, 12345, 67890]
+  @test_seeds [42, 1337, 9999, 12_345, 67_890]
 
   # Performance thresholds (milliseconds)
   @max_lite_latency 50
@@ -73,9 +75,10 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
       refute Map.has_key?(result, :epistemic)
 
       # Performance check
-      {time, _} = :timer.tc(fn ->
-        CoreOrchestrator.process(visitor, mode: :lite)
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          CoreOrchestrator.process(visitor, mode: :lite)
+        end)
 
       assert time / 1000 < @max_lite_latency
     end
@@ -108,20 +111,22 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
 
     test "Orchestration overhead stays within limits", %{visitor: visitor} do
       # Measure LITE mode baseline
-      {lite_time, lite_result} = :timer.tc(fn ->
-        CoreOrchestrator.process(visitor, mode: :lite)
-      end)
+      {lite_time, lite_result} =
+        :timer.tc(fn ->
+          CoreOrchestrator.process(visitor, mode: :lite)
+        end)
 
       # Measure CORE mode with orchestration
-      {core_time, core_result} = :timer.tc(fn ->
-        CoreOrchestrator.process(visitor, mode: :core)
-      end)
+      {core_time, core_result} =
+        :timer.tc(fn ->
+          CoreOrchestrator.process(visitor, mode: :core)
+        end)
 
       # Calculate orchestration overhead
       overhead = (core_time - lite_time) / 1000.0
 
       assert overhead < @max_orchestration_overhead,
-        "Orchestration overhead #{overhead}ms exceeds limit of #{@max_orchestration_overhead}ms"
+             "Orchestration overhead #{overhead}ms exceeds limit of #{@max_orchestration_overhead}ms"
 
       # Verify both modes produce valid results
       assert lite_result.score >= 0 and lite_result.score <= 100
@@ -150,9 +155,10 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
       # Simulate component failure
       visitor_with_error = Map.put(visitor, :force_error, true)
 
-      {result, log} = with_log(fn ->
-        CoreOrchestrator.process(visitor_with_error, mode: :core)
-      end)
+      {result, log} =
+        with_log(fn ->
+          CoreOrchestrator.process(visitor_with_error, mode: :core)
+        end)
 
       # Should fall back to LITE mode
       assert result.mode == :lite
@@ -184,16 +190,18 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
     test "Same input produces same output (100+ iterations)", %{visitor: visitor} do
       # Run with each test seed multiple times
       for seed <- @test_seeds do
-        results = for _ <- 1..20 do
-          :rand.seed(:exsss, {seed, seed, seed})
-          CoreOrchestrator.process(visitor, mode: :core, seed: seed)
-        end
+        results =
+          for _ <- 1..20 do
+            :rand.seed(:exsss, {seed, seed, seed})
+            CoreOrchestrator.process(visitor, mode: :core, seed: seed)
+          end
 
         # All results should be identical
         first = hd(results)
+
         for result <- tl(results) do
           assert result == first,
-            "Non-deterministic output detected with seed #{seed}"
+                 "Non-deterministic output detected with seed #{seed}"
         end
       end
     end
@@ -219,10 +227,11 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
     end
 
     test "Different seeds produce different (but valid) outputs", %{visitor: visitor} do
-      results = for seed <- @test_seeds do
-        :rand.seed(:exsss, {seed, seed, seed})
-        CoreOrchestrator.process(visitor, mode: :core, seed: seed)
-      end
+      results =
+        for seed <- @test_seeds do
+          :rand.seed(:exsss, {seed, seed, seed})
+          CoreOrchestrator.process(visitor, mode: :core, seed: seed)
+        end
 
       # Results should be different
       unique_scores = results |> Enum.map(& &1.score) |> Enum.uniq()
@@ -237,17 +246,19 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
     end
 
     test "Performance remains consistent across iterations", %{visitor: visitor} do
-      times = for _ <- 1..50 do
-        {time, _} = :timer.tc(fn ->
-          CoreOrchestrator.process(visitor, mode: :core)
-        end)
-        time / 1000.0  # Convert to milliseconds
-      end
+      times =
+        for _ <- 1..50 do
+          {time, _} =
+            :timer.tc(fn ->
+              CoreOrchestrator.process(visitor, mode: :core)
+            end)
+
+          # Convert to milliseconds
+          time / 1000.0
+        end
 
       avg_time = Enum.sum(times) / length(times)
-      std_dev = :math.sqrt(
-        Enum.sum(Enum.map(times, fn t -> :math.pow(t - avg_time, 2) end)) / length(times)
-      )
+      std_dev = :math.sqrt(Enum.sum(Enum.map(times, fn t -> :math.pow(t - avg_time, 2) end)) / length(times))
 
       # Standard deviation should be low (consistent performance)
       assert std_dev < 5.0, "Performance variance too high: std_dev=#{std_dev}ms"
@@ -264,6 +275,7 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
         ip: "172.16.0.1",
         events: []
       }
+
       {:ok, base_visitor: base_visitor}
     end
 
@@ -300,11 +312,15 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
       assert length(counterfactuals.scenarios) >= 3
 
       # High-impact scenario should exist
-      assert Enum.any?(counterfactuals.scenarios, & &1.impact == :high)
+      assert Enum.any?(counterfactuals.scenarios, &(&1.impact == :high))
 
       # Scenarios should reference gate states
-      linkedin_scenario = Enum.find(counterfactuals.scenarios,
-        & &1.dimension == :linkedin)
+      linkedin_scenario =
+        Enum.find(
+          counterfactuals.scenarios,
+          &(&1.dimension == :linkedin)
+        )
+
       assert linkedin_scenario
     end
 
@@ -316,8 +332,10 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
       ]
 
       # Calculate audience resonance
-      resonance = AudienceResonance.calculate(visitor,
-        counterfactuals: %{scenarios: scenarios})
+      resonance =
+        AudienceResonance.calculate(visitor,
+          counterfactuals: %{scenarios: scenarios}
+        )
 
       # Should identify audience segments
       assert resonance.segments != []
@@ -381,7 +399,7 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
         {min_score, max_score} = test_case.expected_score_range
 
         assert result.score >= min_score and result.score <= max_score,
-          "LITE mode regression: score #{result.score} outside expected range #{inspect(test_case.expected_score_range)}"
+               "LITE mode regression: score #{result.score} outside expected range #{inspect(test_case.expected_score_range)}"
       end
     end
 
@@ -415,26 +433,33 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
     test "Performance regression detection" do
       visitor = %{
         id: "perf_test",
-        events: Enum.map(1..10, fn i ->
-          %{type: "pageview", url: "/page#{i}", timestamp: DateTime.utc_now()}
-        end)
+        events:
+          Enum.map(1..10, fn i ->
+            %{type: "pageview", url: "/page#{i}", timestamp: DateTime.utc_now()}
+          end)
       }
 
       # Measure LITE performance
-      lite_times = for _ <- 1..20 do
-        {time, _} = :timer.tc(fn ->
-          CoreOrchestrator.process(visitor, mode: :lite)
-        end)
-        time / 1000.0
-      end
+      lite_times =
+        for _ <- 1..20 do
+          {time, _} =
+            :timer.tc(fn ->
+              CoreOrchestrator.process(visitor, mode: :lite)
+            end)
+
+          time / 1000.0
+        end
 
       # Measure CORE performance
-      core_times = for _ <- 1..20 do
-        {time, _} = :timer.tc(fn ->
-          CoreOrchestrator.process(visitor, mode: :core)
-        end)
-        time / 1000.0
-      end
+      core_times =
+        for _ <- 1..20 do
+          {time, _} =
+            :timer.tc(fn ->
+              CoreOrchestrator.process(visitor, mode: :core)
+            end)
+
+          time / 1000.0
+        end
 
       avg_lite = Enum.sum(lite_times) / length(lite_times)
       avg_core = Enum.sum(core_times) / length(core_times)
@@ -447,15 +472,16 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
 
       # CORE shouldn't be more than 2x slower than LITE
       assert avg_core / avg_lite < 2.5,
-        "CORE/LITE ratio regression: #{Float.round(avg_core / avg_lite, 2)}x"
+             "CORE/LITE ratio regression: #{Float.round(avg_core / avg_lite, 2)}x"
     end
 
     test "Memory usage regression" do
       visitor = %{
         id: "memory_test",
-        events: Enum.map(1..100, fn i ->
-          %{type: "event", data: "data_#{i}"}
-        end)
+        events:
+          Enum.map(1..100, fn i ->
+            %{type: "event", data: "data_#{i}"}
+          end)
       }
 
       # Measure memory before
@@ -473,7 +499,8 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
       mem_after = :erlang.memory(:processes)
 
       # Memory growth should be reasonable
-      mem_growth = (mem_after - mem_before) / 1_000_000  # Convert to MB
+      # Convert to MB
+      mem_growth = (mem_after - mem_before) / 1_000_000
       assert mem_growth < 50, "Memory regression: #{mem_growth}MB growth"
     end
   end
@@ -507,6 +534,7 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
 
     test "handles very long content without overflow" do
       long_string = String.duplicate("a", 10_000)
+
       visitor = %{
         id: "long_test",
         events: [
@@ -517,7 +545,8 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
 
       result = CoreOrchestrator.process(visitor, mode: :core)
       assert result.score >= 0
-      assert result.processing_time < 1000  # Should still be fast
+      # Should still be fast
+      assert result.processing_time < 1000
     end
 
     test "handles malformed input gracefully" do
@@ -544,27 +573,35 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
         events: []
       }
 
-      task = Task.async(fn ->
-        CoreOrchestrator.process(visitor, mode: :core, timeout: 100)
-      end)
+      task =
+        Task.async(fn ->
+          CoreOrchestrator.process(visitor, mode: :core, timeout: 100)
+        end)
 
       result = Task.await(task, 200)
 
       assert result.timeout == true or result.mode == :lite
-      assert Map.has_key?(result, :score)  # Should still return something
+      # Should still return something
+      assert Map.has_key?(result, :score)
     end
 
     test "handles concurrent processing without race conditions" do
-      visitors = for i <- 1..50 do
-        %{id: "concurrent_#{i}", events: [%{type: "test", index: i}]}
-      end
+      visitors =
+        for i <- 1..50 do
+          %{id: "concurrent_#{i}", events: [%{type: "test", index: i}]}
+        end
 
       # Process concurrently
-      results = visitors
-      |> Task.async_stream(fn visitor ->
-        CoreOrchestrator.process(visitor, mode: :core)
-      end, max_concurrency: 10, timeout: 5000)
-      |> Enum.map(fn {:ok, result} -> result end)
+      results =
+        visitors
+        |> Task.async_stream(
+          fn visitor ->
+            CoreOrchestrator.process(visitor, mode: :core)
+          end,
+          max_concurrency: 10,
+          timeout: 5000
+        )
+        |> Enum.map(fn {:ok, result} -> result end)
 
       # All should complete successfully
       assert length(results) == 50
@@ -585,9 +622,10 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
     test "component-level performance benchmarks" do
       visitor = %{
         id: "benchmark",
-        events: Enum.map(1..5, fn i ->
-          %{type: "event", index: i}
-        end)
+        events:
+          Enum.map(1..5, fn i ->
+            %{type: "event", index: i}
+          end)
       }
 
       benchmarks = %{
@@ -608,31 +646,38 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
         end
       }
 
-      results = for {name, func} <- benchmarks do
-        times = for _ <- 1..100 do
-          {time, _} = :timer.tc(func)
-          time / 1000.0
-        end
+      results =
+        for {name, func} <- benchmarks do
+          times =
+            for _ <- 1..100 do
+              {time, _} = :timer.tc(func)
+              time / 1000.0
+            end
 
-        {name, %{
-          min: Enum.min(times),
-          max: Enum.max(times),
-          avg: Enum.sum(times) / length(times),
-          p95: Enum.at(Enum.sort(times), round(length(times) * 0.95))
-        }}
-      end
+          {name,
+           %{
+             min: Enum.min(times),
+             max: Enum.max(times),
+             avg: Enum.sum(times) / length(times),
+             p95: Enum.at(Enum.sort(times), round(length(times) * 0.95))
+           }}
+        end
 
       # Verify performance thresholds
       for {component, stats} <- results do
         case component do
           :distribution_simulator ->
             assert stats.avg < 1, "Distribution simulator too slow: #{stats.avg}ms"
+
           :platform_gates ->
             assert stats.avg < 10, "Platform gates too slow: #{stats.avg}ms"
+
           :counterfactual_engine ->
             assert stats.avg < 70, "Counterfactual engine too slow: #{stats.avg}ms"
+
           :audience_resonance ->
             assert stats.avg < 5, "Audience resonance too slow: #{stats.avg}ms"
+
           :epistemic_confidence ->
             assert stats.avg < 3, "Epistemic confidence too slow: #{stats.avg}ms"
         end
@@ -640,6 +685,7 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
 
       # Log benchmark results
       IO.puts("\n=== Component Performance Benchmarks ===")
+
       for {component, stats} <- results do
         IO.puts("#{component}:")
         IO.puts("  Min: #{Float.round(stats.min, 2)}ms")
@@ -652,28 +698,34 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
     @tag :benchmark
     test "full pipeline performance under load" do
       # Generate varied test visitors
-      visitors = for i <- 1..1000 do
-        %{
-          id: "load_test_#{i}",
-          events: Enum.map(1..Enum.random(1..20), fn j ->
-            %{type: "event", index: j}
-          end)
-        }
-      end
+      visitors =
+        for i <- 1..1000 do
+          %{
+            id: "load_test_#{i}",
+            events:
+              Enum.map(1..Enum.random(1..20), fn j ->
+                %{type: "event", index: j}
+              end)
+          }
+        end
 
       # Measure LITE mode throughput
       lite_start = System.monotonic_time(:millisecond)
+
       for visitor <- visitors do
         CoreOrchestrator.process(visitor, mode: :lite)
       end
+
       lite_time = System.monotonic_time(:millisecond) - lite_start
       lite_throughput = 1000 / (lite_time / 1000.0)
 
       # Measure CORE mode throughput
       core_start = System.monotonic_time(:millisecond)
+
       for visitor <- visitors do
         CoreOrchestrator.process(visitor, mode: :core)
       end
+
       core_time = System.monotonic_time(:millisecond) - core_start
       core_throughput = 1000 / (core_time / 1000.0)
 
@@ -696,14 +748,16 @@ defmodule PrismaticVisitorIntelligence.Integration.CoreEngineIntegrationTest do
 
       # Process many visitors
       for batch <- 1..10 do
-        visitors = for i <- 1..100 do
-          %{
-            id: "mem_test_#{batch}_#{i}",
-            events: Enum.map(1..10, fn j ->
-              %{type: "event", data: "data_#{j}"}
-            end)
-          }
-        end
+        visitors =
+          for i <- 1..100 do
+            %{
+              id: "mem_test_#{batch}_#{i}",
+              events:
+                Enum.map(1..10, fn j ->
+                  %{type: "event", data: "data_#{j}"}
+                end)
+            }
+          end
 
         # Process batch
         Enum.each(visitors, &CoreOrchestrator.process(&1, mode: :core))

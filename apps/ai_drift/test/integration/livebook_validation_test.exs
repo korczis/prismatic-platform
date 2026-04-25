@@ -9,13 +9,14 @@ defmodule AiDrift.Integration.LivebookValidationTest do
 
   describe "Livebook Calibration Laboratory Integration" do
     test "livebook file structure and content validation" do
-      livebook_path = Path.join([
-        File.cwd!(),
-        "livebooks",
-        "domains",
-        "ai_drift_calibration",
-        "enterprise_calibration_laboratory.livemd"
-      ])
+      livebook_path =
+        Path.join([
+          File.cwd!(),
+          "livebooks",
+          "domains",
+          "ai_drift_calibration",
+          "enterprise_calibration_laboratory.livemd"
+        ])
 
       # Check if livebook exists
       assert File.exists?(livebook_path), "Livebook file not found at #{livebook_path}"
@@ -44,11 +45,12 @@ defmodule AiDrift.Integration.LivebookValidationTest do
       # Test the distributed node connection logic that would be used in livebook
 
       # Check if we can start a distributed node (may fail if epmd is not running)
-      node_result = case Node.start(:test_calibration_lab, :shortnames) do
-        {:ok, _} -> :started
-        {:error, {:already_started, _}} -> :already_running
-        {:error, _reason} -> :unavailable
-      end
+      node_result =
+        case Node.start(:test_calibration_lab, :shortnames) do
+          {:ok, _} -> :started
+          {:error, {:already_started, _}} -> :already_running
+          {:error, _reason} -> :unavailable
+        end
 
       assert node_result in [:started, :already_running, :unavailable]
 
@@ -94,6 +96,7 @@ defmodule AiDrift.Integration.LivebookValidationTest do
       end
 
       IO.puts("\n✅ Livebook dependencies validated:")
+
       for dep <- required_deps do
         IO.puts("  #{dep}: ✅")
       end
@@ -148,6 +151,7 @@ defmodule AiDrift.Integration.LivebookValidationTest do
       assert function_exported?(AiDrift.Calibrator, :train, 3)
 
       IO.puts("\n✅ Pipeline monitoring validated:")
+
       for {component, available} <- pipeline_status do
         status = if available, do: "✅", else: "❌"
         IO.puts("  #{component}: #{status}")
@@ -176,13 +180,15 @@ defmodule AiDrift.Integration.LivebookValidationTest do
       # Validate parameters are within bounds
       for {param, value} <- selected_params do
         {min_val, max_val} = parameter_bounds[param]
+
         assert value >= min_val and value <= max_val,
                "Parameter #{param} = #{value} outside bounds [#{min_val}, #{max_val}]"
       end
 
       # Calculate derived threshold
-      derived_threshold = selected_params.cost_fp /
-                         (selected_params.cost_fp + selected_params.cost_fn)
+      derived_threshold =
+        selected_params.cost_fp /
+          (selected_params.cost_fp + selected_params.cost_fn)
 
       assert derived_threshold > 0.0 and derived_threshold < 1.0
 

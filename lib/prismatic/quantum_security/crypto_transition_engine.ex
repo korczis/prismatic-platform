@@ -45,14 +45,20 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   require Logger
 
   # Transition timeouts
-  @emergency_transition_timeout_ms 300_000    # 5 minutes
-  @standard_transition_timeout_ms 1_800_000   # 30 minutes
-  @gradual_transition_timeout_ms 7_200_000    # 2 hours
+  # 5 minutes
+  @emergency_transition_timeout_ms 300_000
+  # 30 minutes
+  @standard_transition_timeout_ms 1_800_000
+  # 2 hours
+  @gradual_transition_timeout_ms 7_200_000
 
   # Performance thresholds
-  @max_latency_increase 0.20         # 20% max latency increase
-  @max_throughput_decrease 0.15      # 15% max throughput decrease
-  @max_error_rate_increase 0.05      # 5% max error rate increase
+  # 20% max latency increase
+  @max_latency_increase 0.20
+  # 15% max throughput decrease
+  @max_throughput_decrease 0.15
+  # 5% max error rate increase
+  @max_error_rate_increase 0.05
 
   # Validation thresholds
   @min_mathematical_proof_confidence 0.95
@@ -63,25 +69,25 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   @type transition_status :: :pending | :in_progress | :completed | :failed | :rolled_back
 
   @type transition_plan :: %{
-    plan_id: String.t(),
-    transition_type: transition_type(),
-    source_algorithms: list(),
-    target_algorithms: list(),
-    phases: list(),
-    safety_checks: list(),
-    rollback_plan: map(),
-    created_at: DateTime.t()
-  }
+          plan_id: String.t(),
+          transition_type: transition_type(),
+          source_algorithms: list(),
+          target_algorithms: list(),
+          phases: list(),
+          safety_checks: list(),
+          rollback_plan: map(),
+          created_at: DateTime.t()
+        }
 
   @type transition_state :: %{
-    plan: transition_plan(),
-    current_phase: transition_phase(),
-    status: transition_status(),
-    start_time: DateTime.t(),
-    performance_metrics: map(),
-    security_validations: map(),
-    errors: list()
-  }
+          plan: transition_plan(),
+          current_phase: transition_phase(),
+          status: transition_status(),
+          start_time: DateTime.t(),
+          performance_metrics: map(),
+          security_validations: map(),
+          errors: list()
+        }
 
   # --- Public API ---
 
@@ -322,33 +328,30 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   # --- Private Functions ---
 
   defp create_transition_plan(evolution_plan) do
-    try do
-      plan_id = generate_transition_id()
+    plan_id = generate_transition_id()
 
-      transition_plan = %{
-        plan_id: plan_id,
-        transition_type: determine_transition_type(evolution_plan),
-        source_algorithms: get_current_algorithms(),
-        target_algorithms: evolution_plan.target_algorithms,
-        phases: create_transition_phases(evolution_plan),
-        safety_checks: create_safety_checks(evolution_plan),
-        rollback_plan: create_rollback_plan(evolution_plan),
-        performance_requirements: extract_performance_requirements(evolution_plan),
-        security_requirements: extract_security_requirements(evolution_plan),
-        created_at: DateTime.utc_now()
-      }
+    transition_plan = %{
+      plan_id: plan_id,
+      transition_type: determine_transition_type(evolution_plan),
+      source_algorithms: get_current_algorithms(),
+      target_algorithms: evolution_plan.target_algorithms,
+      phases: create_transition_phases(evolution_plan),
+      safety_checks: create_safety_checks(evolution_plan),
+      rollback_plan: create_rollback_plan(evolution_plan),
+      performance_requirements: extract_performance_requirements(evolution_plan),
+      security_requirements: extract_security_requirements(evolution_plan),
+      created_at: DateTime.utc_now()
+    }
 
-      # Validate the plan
-      case validate_transition_plan_internal(transition_plan) do
-        :ok -> {:ok, transition_plan}
-        {:error, reason} -> {:error, reason}
-      end
-
-    rescue
-      error ->
-        Logger.error("Failed to create transition plan: #{inspect(error)}")
-        {:error, {:plan_creation_failed, error}}
+    # Validate the plan
+    case validate_transition_plan_internal(transition_plan) do
+      :ok -> {:ok, transition_plan}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error ->
+      Logger.error("Failed to create transition plan: #{inspect(error)}")
+      {:error, {:plan_creation_failed, error}}
   end
 
   defp create_emergency_transition_plan(target_algorithm, params) do
@@ -393,9 +396,10 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
     # Monitor transition progress
     monitor_transition_progress(task, transition_id, transition_plan.transition_type)
 
-    new_state = %{state |
-      active_transitions: new_active_transitions,
-      statistics: %{state.statistics | total_transitions: state.statistics.total_transitions + 1}
+    new_state = %{
+      state
+      | active_transitions: new_active_transitions,
+        statistics: %{state.statistics | total_transitions: state.statistics.total_transitions + 1}
     }
 
     # Record transition start
@@ -408,65 +412,62 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   end
 
   defp execute_transition_phases(transition_plan) do
-    try do
-      Logger.info("Starting transition execution: #{transition_plan.plan_id}")
+    Logger.info("Starting transition execution: #{transition_plan.plan_id}")
 
-      # Execute each phase sequentially
-      result =
-        transition_plan.phases
-        |> Enum.reduce_while({:ok, %{}}, fn phase, {:ok, acc_results} ->
-          case execute_transition_phase(phase, transition_plan, acc_results) do
-            {:ok, phase_result} ->
-              # Notify phase completion
-              send(__MODULE__, {:transition_phase_complete, transition_plan.plan_id, phase.name, phase_result})
+    # Execute each phase sequentially
+    result =
+      transition_plan.phases
+      |> Enum.reduce_while({:ok, %{}}, fn phase, {:ok, acc_results} ->
+        case execute_transition_phase(phase, transition_plan, acc_results) do
+          {:ok, phase_result} ->
+            # Notify phase completion
+            send(__MODULE__, {:transition_phase_complete, transition_plan.plan_id, phase.name, phase_result})
 
-              {:cont, {:ok, Map.put(acc_results, phase.name, phase_result)}}
+            {:cont, {:ok, Map.put(acc_results, phase.name, phase_result)}}
 
-            {:error, reason} ->
-              Logger.error("Transition phase #{phase.name} failed: #{inspect(reason)}")
-              {:halt, {:error, {phase.name, reason}}}
-          end
-        end)
+          {:error, reason} ->
+            Logger.error("Transition phase #{phase.name} failed: #{inspect(reason)}")
+            {:halt, {:error, {phase.name, reason}}}
+        end
+      end)
 
-      case result do
-        {:ok, all_results} ->
-          final_result = %{
-            status: :success,
-            completed_phases: all_results,
-            completed_at: DateTime.utc_now(),
-            new_algorithms: transition_plan.target_algorithms,
-            quantum_resistance_level: calculate_new_resistance_level(transition_plan.target_algorithms),
-            performance_impact: calculate_performance_impact(all_results)
-          }
-
-          send(__MODULE__, {:transition_complete, transition_plan.plan_id, final_result})
-          {:ok, final_result}
-
-        {:error, {failed_phase, reason}} ->
-          error_result = %{
-            status: :failed,
-            failed_phase: failed_phase,
-            error: reason,
-            failed_at: DateTime.utc_now()
-          }
-
-          send(__MODULE__, {:transition_complete, transition_plan.plan_id, error_result})
-          {:error, error_result}
-      end
-
-    rescue
-      error ->
-        Logger.error("Transition execution crashed: #{inspect(error)}")
-
-        crash_result = %{
-          status: :crashed,
-          error: error,
-          crashed_at: DateTime.utc_now()
+    case result do
+      {:ok, all_results} ->
+        final_result = %{
+          status: :success,
+          completed_phases: all_results,
+          completed_at: DateTime.utc_now(),
+          new_algorithms: transition_plan.target_algorithms,
+          quantum_resistance_level: calculate_new_resistance_level(transition_plan.target_algorithms),
+          performance_impact: calculate_performance_impact(all_results)
         }
 
-        send(__MODULE__, {:transition_complete, transition_plan.plan_id, crash_result})
-        {:error, crash_result}
+        send(__MODULE__, {:transition_complete, transition_plan.plan_id, final_result})
+        {:ok, final_result}
+
+      {:error, {failed_phase, reason}} ->
+        error_result = %{
+          status: :failed,
+          failed_phase: failed_phase,
+          error: reason,
+          failed_at: DateTime.utc_now()
+        }
+
+        send(__MODULE__, {:transition_complete, transition_plan.plan_id, error_result})
+        {:error, error_result}
     end
+  rescue
+    error ->
+      Logger.error("Transition execution crashed: #{inspect(error)}")
+
+      crash_result = %{
+        status: :crashed,
+        error: error,
+        crashed_at: DateTime.utc_now()
+      }
+
+      send(__MODULE__, {:transition_complete, transition_plan.plan_id, crash_result})
+      {:error, crash_result}
   end
 
   defp execute_transition_phase(phase, transition_plan, previous_results) do
@@ -474,25 +475,26 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
     start_time = System.monotonic_time(:millisecond)
 
-    result = case phase.name do
-      :preparation ->
-        execute_preparation_phase(phase, transition_plan)
+    result =
+      case phase.name do
+        :preparation ->
+          execute_preparation_phase(phase, transition_plan)
 
-      :deployment ->
-        execute_deployment_phase(phase, transition_plan, previous_results)
+        :deployment ->
+          execute_deployment_phase(phase, transition_plan, previous_results)
 
-      :validation ->
-        execute_validation_phase(phase, transition_plan, previous_results)
+        :validation ->
+          execute_validation_phase(phase, transition_plan, previous_results)
 
-      :completion ->
-        execute_completion_phase(phase, transition_plan, previous_results)
+        :completion ->
+          execute_completion_phase(phase, transition_plan, previous_results)
 
-      :rollback ->
-        execute_rollback_phase(phase, transition_plan, previous_results)
+        :rollback ->
+          execute_rollback_phase(phase, transition_plan, previous_results)
 
-      _ ->
-        {:error, :unknown_phase}
-    end
+        _ ->
+          {:error, :unknown_phase}
+      end
 
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
@@ -507,232 +509,220 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   end
 
   defp execute_preparation_phase(phase, transition_plan) do
-    try do
-      # Validate current system state
-      {:ok, current_state} = validate_current_system_state()
+    # Validate current system state
+    {:ok, current_state} = validate_current_system_state()
 
-      # Prepare target algorithms
-      {:ok, prepared_algorithms} = prepare_target_algorithms(transition_plan.target_algorithms)
+    # Prepare target algorithms
+    {:ok, prepared_algorithms} = prepare_target_algorithms(transition_plan.target_algorithms)
 
-      # Establish performance monitoring
-      {:ok, monitoring_setup} = setup_transition_monitoring(transition_plan)
+    # Establish performance monitoring
+    {:ok, monitoring_setup} = setup_transition_monitoring(transition_plan)
 
-      # Verify mathematical proofs
-      {:ok, proof_validations} = verify_mathematical_proofs(transition_plan.target_algorithms)
+    # Verify mathematical proofs
+    {:ok, proof_validations} = verify_mathematical_proofs(transition_plan.target_algorithms)
 
-      {:ok, %{
-        current_state: current_state,
-        prepared_algorithms: prepared_algorithms,
-        monitoring_setup: monitoring_setup,
-        proof_validations: proof_validations,
-        preparation_complete: true
-      }}
-
-    rescue
-      error ->
-        {:error, {:preparation_failed, error}}
-    end
+    {:ok,
+     %{
+       current_state: current_state,
+       prepared_algorithms: prepared_algorithms,
+       monitoring_setup: monitoring_setup,
+       proof_validations: proof_validations,
+       preparation_complete: true
+     }}
+  rescue
+    error ->
+      {:error, {:preparation_failed, error}}
   end
 
   defp execute_deployment_phase(phase, transition_plan, previous_results) do
-    try do
-      preparation_data = Map.get(previous_results, :preparation)
+    preparation_data = Map.get(previous_results, :preparation)
 
-      # Deploy new algorithms in parallel with existing ones
-      {:ok, deployment_result} = deploy_algorithms_parallel(
+    # Deploy new algorithms in parallel with existing ones
+    {:ok, deployment_result} =
+      deploy_algorithms_parallel(
         transition_plan.target_algorithms,
         preparation_data.prepared_algorithms
       )
 
-      # Start gradual traffic migration
-      {:ok, migration_result} = start_traffic_migration(
+    # Start gradual traffic migration
+    {:ok, migration_result} =
+      start_traffic_migration(
         transition_plan.source_algorithms,
         transition_plan.target_algorithms,
         transition_plan.transition_type
       )
 
-      # Monitor performance during deployment
-      {:ok, performance_data} = monitor_deployment_performance(deployment_result, migration_result)
+    # Monitor performance during deployment
+    {:ok, performance_data} = monitor_deployment_performance(deployment_result, migration_result)
 
-      {:ok, %{
-        deployment_result: deployment_result,
-        migration_result: migration_result,
-        performance_data: performance_data,
-        deployment_complete: true
-      }}
-
-    rescue
-      error ->
-        {:error, {:deployment_failed, error}}
-    end
+    {:ok,
+     %{
+       deployment_result: deployment_result,
+       migration_result: migration_result,
+       performance_data: performance_data,
+       deployment_complete: true
+     }}
+  rescue
+    error ->
+      {:error, {:deployment_failed, error}}
   end
 
   defp execute_validation_phase(phase, transition_plan, previous_results) do
-    try do
-      deployment_data = Map.get(previous_results, :deployment)
+    deployment_data = Map.get(previous_results, :deployment)
 
-      # Validate security properties
-      {:ok, security_validation} = validate_security_properties(
+    # Validate security properties
+    {:ok, security_validation} =
+      validate_security_properties(
         transition_plan.target_algorithms,
         deployment_data.deployment_result
       )
 
-      # Validate performance requirements
-      {:ok, performance_validation} = validate_performance_requirements(
+    # Validate performance requirements
+    {:ok, performance_validation} =
+      validate_performance_requirements(
         deployment_data.performance_data,
         transition_plan.performance_requirements
       )
 
-      # Run comprehensive algorithm tests
-      {:ok, algorithm_tests} = run_comprehensive_algorithm_tests(
-        transition_plan.target_algorithms
-      )
+    # Run comprehensive algorithm tests
+    {:ok, algorithm_tests} = run_comprehensive_algorithm_tests(transition_plan.target_algorithms)
 
-      # Verify mathematical proofs still hold
-      {:ok, proof_verification} = verify_post_deployment_proofs(
+    # Verify mathematical proofs still hold
+    {:ok, proof_verification} =
+      verify_post_deployment_proofs(
         transition_plan.target_algorithms,
         deployment_data
       )
 
-      # Check all validations passed
-      all_validations_passed = security_validation.passed and
-                              performance_validation.passed and
-                              algorithm_tests.passed and
-                              proof_verification.passed
+    # Check all validations passed
+    all_validations_passed =
+      security_validation.passed and
+        performance_validation.passed and
+        algorithm_tests.passed and
+        proof_verification.passed
 
-      if all_validations_passed do
-        {:ok, %{
-          security_validation: security_validation,
-          performance_validation: performance_validation,
-          algorithm_tests: algorithm_tests,
-          proof_verification: proof_verification,
-          validation_complete: true,
-          all_passed: true
-        }}
-      else
-        {:error, {:validation_failed, %{
+    if all_validations_passed do
+      {:ok,
+       %{
+         security_validation: security_validation,
+         performance_validation: performance_validation,
+         algorithm_tests: algorithm_tests,
+         proof_verification: proof_verification,
+         validation_complete: true,
+         all_passed: true
+       }}
+    else
+      {:error,
+       {:validation_failed,
+        %{
           security: security_validation,
           performance: performance_validation,
           algorithms: algorithm_tests,
           proofs: proof_verification
         }}}
-      end
-
-    rescue
-      error ->
-        {:error, {:validation_phase_failed, error}}
     end
+  rescue
+    error ->
+      {:error, {:validation_phase_failed, error}}
   end
 
   defp execute_completion_phase(phase, transition_plan, previous_results) do
-    try do
-      # Complete traffic migration to new algorithms
-      {:ok, final_migration} = complete_traffic_migration(
-        transition_plan.target_algorithms
-      )
+    # Complete traffic migration to new algorithms
+    {:ok, final_migration} = complete_traffic_migration(transition_plan.target_algorithms)
 
-      # Decommission old algorithms
-      {:ok, decommission_result} = decommission_old_algorithms(
-        transition_plan.source_algorithms
-      )
+    # Decommission old algorithms
+    {:ok, decommission_result} = decommission_old_algorithms(transition_plan.source_algorithms)
 
-      # Update system configuration
-      {:ok, config_update} = update_system_configuration(
-        transition_plan.target_algorithms
-      )
+    # Update system configuration
+    {:ok, config_update} = update_system_configuration(transition_plan.target_algorithms)
 
-      # Generate completion report
-      completion_report = generate_completion_report(
+    # Generate completion report
+    completion_report =
+      generate_completion_report(
         transition_plan,
         previous_results
       )
 
-      {:ok, %{
-        final_migration: final_migration,
-        decommission_result: decommission_result,
-        config_update: config_update,
-        completion_report: completion_report,
-        transition_complete: true
-      }}
-
-    rescue
-      error ->
-        {:error, {:completion_failed, error}}
-    end
+    {:ok,
+     %{
+       final_migration: final_migration,
+       decommission_result: decommission_result,
+       config_update: config_update,
+       completion_report: completion_report,
+       transition_complete: true
+     }}
+  rescue
+    error ->
+      {:error, {:completion_failed, error}}
   end
 
   defp execute_rollback_phase(phase, transition_plan, previous_results) do
-    try do
-      Logger.warning("Executing rollback phase for transition #{transition_plan.plan_id}")
+    Logger.warning("Executing rollback phase for transition #{transition_plan.plan_id}")
 
-      # Restore original algorithms
-      {:ok, restore_result} = restore_original_algorithms(
-        transition_plan.source_algorithms
-      )
+    # Restore original algorithms
+    {:ok, restore_result} = restore_original_algorithms(transition_plan.source_algorithms)
 
-      # Revert traffic migration
-      {:ok, revert_result} = revert_traffic_migration(
-        transition_plan.source_algorithms
-      )
+    # Revert traffic migration
+    {:ok, revert_result} = revert_traffic_migration(transition_plan.source_algorithms)
 
-      # Clean up new algorithms
-      {:ok, cleanup_result} = cleanup_failed_algorithms(
-        transition_plan.target_algorithms
-      )
+    # Clean up new algorithms
+    {:ok, cleanup_result} = cleanup_failed_algorithms(transition_plan.target_algorithms)
 
-      # Generate rollback report
-      rollback_report = generate_rollback_report(
+    # Generate rollback report
+    rollback_report =
+      generate_rollback_report(
         transition_plan,
         previous_results
       )
 
-      {:ok, %{
-        restore_result: restore_result,
-        revert_result: revert_result,
-        cleanup_result: cleanup_result,
-        rollback_report: rollback_report,
-        rollback_complete: true
-      }}
-
-    rescue
-      error ->
-        {:error, {:rollback_failed, error}}
-    end
+    {:ok,
+     %{
+       restore_result: restore_result,
+       revert_result: revert_result,
+       cleanup_result: cleanup_result,
+       rollback_report: rollback_report,
+       rollback_complete: true
+     }}
+  rescue
+    error ->
+      {:error, {:rollback_failed, error}}
   end
 
   # Helper functions for transition execution
 
   defp validate_current_system_state do
     # Validate current cryptographic system state
-    {:ok, %{
-      active_algorithms: get_current_algorithms(),
-      performance_baseline: get_current_performance_metrics(),
-      security_status: validate_current_security(),
-      system_health: check_system_health()
-    }}
+    {:ok,
+     %{
+       active_algorithms: get_current_algorithms(),
+       performance_baseline: get_current_performance_metrics(),
+       security_status: validate_current_security(),
+       system_health: check_system_health()
+     }}
   end
 
   defp prepare_target_algorithms(target_algorithms) do
     # Prepare and initialize target algorithms
-    prepared = target_algorithms
-    |> Enum.map(fn alg ->
-      case PostQuantumCrypto.generate_keypair(alg.algorithm, alg.variant) do
-        {:ok, keypair} ->
-          %{
-            algorithm: alg,
-            keypair: keypair,
-            initialized: true,
-            prepared_at: DateTime.utc_now()
-          }
+    prepared =
+      target_algorithms
+      |> Enum.map(fn alg ->
+        case PostQuantumCrypto.generate_keypair(alg.algorithm, alg.variant) do
+          {:ok, keypair} ->
+            %{
+              algorithm: alg,
+              keypair: keypair,
+              initialized: true,
+              prepared_at: DateTime.utc_now()
+            }
 
-        {:error, reason} ->
-          %{
-            algorithm: alg,
-            error: reason,
-            initialized: false
-          }
-      end
-    end)
+          {:error, reason} ->
+            %{
+              algorithm: alg,
+              error: reason,
+              initialized: false
+            }
+        end
+      end)
 
     if Enum.all?(prepared, & &1.initialized) do
       {:ok, prepared}
@@ -744,27 +734,29 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
   defp setup_transition_monitoring(transition_plan) do
     # Setup monitoring for the transition
-    {:ok, %{
-      performance_monitoring: true,
-      security_monitoring: true,
-      error_monitoring: true,
-      transition_id: transition_plan.plan_id,
-      monitoring_started: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       performance_monitoring: true,
+       security_monitoring: true,
+       error_monitoring: true,
+       transition_id: transition_plan.plan_id,
+       monitoring_started: DateTime.utc_now()
+     }}
   end
 
   defp verify_mathematical_proofs(target_algorithms) do
     # Verify mathematical proofs for target algorithms
-    proofs = target_algorithms
-    |> Enum.map(fn alg ->
-      case PostQuantumCrypto.validate_operation("proof_validation", %{algorithm: alg.algorithm, variant: alg.variant}) do
-        {:ok, validation} ->
-          %{algorithm: alg, validation: validation, verified: true}
+    proofs =
+      target_algorithms
+      |> Enum.map(fn alg ->
+        case PostQuantumCrypto.validate_operation("proof_validation", %{algorithm: alg.algorithm, variant: alg.variant}) do
+          {:ok, validation} ->
+            %{algorithm: alg, validation: validation, verified: true}
 
-        {:error, reason} ->
-          %{algorithm: alg, error: reason, verified: false}
-      end
-    end)
+          {:error, reason} ->
+            %{algorithm: alg, error: reason, verified: false}
+        end
+      end)
 
     if Enum.all?(proofs, & &1.verified) do
       {:ok, proofs}
@@ -775,83 +767,99 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
   defp deploy_algorithms_parallel(target_algorithms, prepared_algorithms) do
     # Deploy new algorithms in parallel with existing ones
-    deployment_results = prepared_algorithms
-    |> Enum.map(fn prepared ->
-      # Simulate algorithm deployment
-      %{
-        algorithm: prepared.algorithm,
-        deployed: true,
-        deployment_time: DateTime.utc_now(),
-        status: :active_parallel
-      }
-    end)
+    deployment_results =
+      prepared_algorithms
+      |> Enum.map(fn prepared ->
+        # Simulate algorithm deployment
+        %{
+          algorithm: prepared.algorithm,
+          deployed: true,
+          deployment_time: DateTime.utc_now(),
+          status: :active_parallel
+        }
+      end)
 
-    {:ok, %{
-      deployed_algorithms: deployment_results,
-      deployment_strategy: :parallel,
-      deployment_complete: true
-    }}
+    {:ok,
+     %{
+       deployed_algorithms: deployment_results,
+       deployment_strategy: :parallel,
+       deployment_complete: true
+     }}
   end
 
   defp start_traffic_migration(source_algorithms, target_algorithms, transition_type) do
     # Start gradual traffic migration
-    migration_rate = case transition_type do
-      :emergency -> 1.0    # Immediate 100%
-      :standard -> 0.1     # Start with 10%
-      :gradual -> 0.05     # Start with 5%
-    end
+    migration_rate =
+      case transition_type do
+        # Immediate 100%
+        :emergency -> 1.0
+        # Start with 10%
+        :standard -> 0.1
+        # Start with 5%
+        :gradual -> 0.05
+      end
 
-    {:ok, %{
-      migration_started: true,
-      initial_rate: migration_rate,
-      source_algorithms: source_algorithms,
-      target_algorithms: target_algorithms,
-      migration_start_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       migration_started: true,
+       initial_rate: migration_rate,
+       source_algorithms: source_algorithms,
+       target_algorithms: target_algorithms,
+       migration_start_time: DateTime.utc_now()
+     }}
   end
 
   defp monitor_deployment_performance(deployment_result, migration_result) do
     # Monitor performance during deployment
     metrics = %{
-      latency_increase: :rand.uniform() * 0.15,  # Random 0-15% increase
-      throughput_change: -:rand.uniform() * 0.10,  # Random 0-10% decrease
-      error_rate: :rand.uniform() * 0.02,  # Random 0-2% error rate
-      cpu_usage_increase: :rand.uniform() * 0.20,  # Random 0-20% increase
-      memory_usage_increase: :rand.uniform() * 0.15  # Random 0-15% increase
+      # Random 0-15% increase
+      latency_increase: :rand.uniform() * 0.15,
+      # Random 0-10% decrease
+      throughput_change: -:rand.uniform() * 0.10,
+      # Random 0-2% error rate
+      error_rate: :rand.uniform() * 0.02,
+      # Random 0-20% increase
+      cpu_usage_increase: :rand.uniform() * 0.20,
+      # Random 0-15% increase
+      memory_usage_increase: :rand.uniform() * 0.15
     }
 
-    {:ok, %{
-      metrics: metrics,
-      monitoring_active: true,
-      samples_collected: @min_performance_validation_samples,
-      monitoring_start: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       metrics: metrics,
+       monitoring_active: true,
+       samples_collected: @min_performance_validation_samples,
+       monitoring_start: DateTime.utc_now()
+     }}
   end
 
   defp validate_security_properties(target_algorithms, deployment_result) do
     # Validate security properties
-    validations = target_algorithms
-    |> Enum.map(fn alg ->
-      security_level = case alg.variant do
-        5 -> 256
-        3 -> 192
-        _ -> 128
-      end
+    validations =
+      target_algorithms
+      |> Enum.map(fn alg ->
+        security_level =
+          case alg.variant do
+            5 -> 256
+            3 -> 192
+            _ -> 128
+          end
 
-      %{
-        algorithm: alg.algorithm,
-        security_level: security_level,
-        quantum_resistance_verified: true,
-        mathematical_proof_valid: true
-      }
-    end)
+        %{
+          algorithm: alg.algorithm,
+          security_level: security_level,
+          quantum_resistance_verified: true,
+          mathematical_proof_valid: true
+        }
+      end)
 
-    {:ok, %{
-      validations: validations,
-      passed: true,
-      min_security_level: validations |> Enum.map(& &1.security_level) |> Enum.min(),
-      validation_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       validations: validations,
+       passed: true,
+       min_security_level: validations |> Enum.map(& &1.security_level) |> Enum.min(),
+       validation_time: DateTime.utc_now()
+     }}
   end
 
   defp validate_performance_requirements(performance_data, requirements) do
@@ -859,112 +867,125 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
     validations = %{
       latency_check: metrics.latency_increase <= Map.get(requirements, :max_latency_increase, @max_latency_increase),
-      throughput_check: abs(metrics.throughput_change) <= Map.get(requirements, :max_throughput_decrease, @max_throughput_decrease),
+      throughput_check:
+        abs(metrics.throughput_change) <= Map.get(requirements, :max_throughput_decrease, @max_throughput_decrease),
       error_rate_check: metrics.error_rate <= Map.get(requirements, :max_error_rate, @max_error_rate_increase)
     }
 
     all_passed = Enum.all?(validations, fn {_check, passed} -> passed end)
 
-    {:ok, %{
-      validations: validations,
-      passed: all_passed,
-      performance_metrics: metrics,
-      validation_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       validations: validations,
+       passed: all_passed,
+       performance_metrics: metrics,
+       validation_time: DateTime.utc_now()
+     }}
   end
 
   defp run_comprehensive_algorithm_tests(target_algorithms) do
     # Run comprehensive tests on algorithms
-    test_results = target_algorithms
-    |> Enum.map(fn alg ->
-      # Simulate comprehensive testing
-      %{
-        algorithm: alg.algorithm,
-        variant: alg.variant,
-        keypair_generation_test: true,
-        signing_test: Map.get(alg, :supports_signing, true),
-        verification_test: Map.get(alg, :supports_verification, true),
-        encryption_test: Map.get(alg, :supports_encryption, true),
-        performance_test: true,
-        security_test: true
-      }
-    end)
+    test_results =
+      target_algorithms
+      |> Enum.map(fn alg ->
+        # Simulate comprehensive testing
+        %{
+          algorithm: alg.algorithm,
+          variant: alg.variant,
+          keypair_generation_test: true,
+          signing_test: Map.get(alg, :supports_signing, true),
+          verification_test: Map.get(alg, :supports_verification, true),
+          encryption_test: Map.get(alg, :supports_encryption, true),
+          performance_test: true,
+          security_test: true
+        }
+      end)
 
-    all_passed = Enum.all?(test_results, fn result ->
-      Map.values(result) |> Enum.all?(fn value -> value == true or is_atom(value) end)
-    end)
+    all_passed =
+      Enum.all?(test_results, fn result ->
+        Map.values(result) |> Enum.all?(fn value -> value == true or is_atom(value) end)
+      end)
 
-    {:ok, %{
-      test_results: test_results,
-      passed: all_passed,
-      tests_run: length(target_algorithms) * 6,  # 6 tests per algorithm
-      test_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       test_results: test_results,
+       passed: all_passed,
+       # 6 tests per algorithm
+       tests_run: length(target_algorithms) * 6,
+       test_time: DateTime.utc_now()
+     }}
   end
 
   defp verify_post_deployment_proofs(target_algorithms, deployment_data) do
     # Verify mathematical proofs after deployment
-    {:ok, %{
-      proofs_verified: true,
-      algorithms_count: length(target_algorithms),
-      deployment_integrity_verified: true,
-      verification_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       proofs_verified: true,
+       algorithms_count: length(target_algorithms),
+       deployment_integrity_verified: true,
+       verification_time: DateTime.utc_now()
+     }}
   end
 
   defp complete_traffic_migration(target_algorithms) do
     # Complete migration to target algorithms
-    {:ok, %{
-      migration_complete: true,
-      traffic_percentage: 100.0,
-      active_algorithms: target_algorithms,
-      migration_end_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       migration_complete: true,
+       traffic_percentage: 100.0,
+       active_algorithms: target_algorithms,
+       migration_end_time: DateTime.utc_now()
+     }}
   end
 
   defp decommission_old_algorithms(source_algorithms) do
     # Safely decommission old algorithms
-    {:ok, %{
-      decommissioned_algorithms: source_algorithms,
-      decommission_time: DateTime.utc_now(),
-      cleanup_complete: true
-    }}
+    {:ok,
+     %{
+       decommissioned_algorithms: source_algorithms,
+       decommission_time: DateTime.utc_now(),
+       cleanup_complete: true
+     }}
   end
 
   defp update_system_configuration(target_algorithms) do
     # Update system configuration for new algorithms
-    {:ok, %{
-      configuration_updated: true,
-      active_algorithms: target_algorithms,
-      update_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       configuration_updated: true,
+       active_algorithms: target_algorithms,
+       update_time: DateTime.utc_now()
+     }}
   end
 
   defp restore_original_algorithms(source_algorithms) do
     # Restore original algorithms during rollback
-    {:ok, %{
-      restored_algorithms: source_algorithms,
-      restore_time: DateTime.utc_now(),
-      restoration_complete: true
-    }}
+    {:ok,
+     %{
+       restored_algorithms: source_algorithms,
+       restore_time: DateTime.utc_now(),
+       restoration_complete: true
+     }}
   end
 
   defp revert_traffic_migration(source_algorithms) do
     # Revert traffic back to original algorithms
-    {:ok, %{
-      traffic_reverted: true,
-      active_algorithms: source_algorithms,
-      revert_time: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       traffic_reverted: true,
+       active_algorithms: source_algorithms,
+       revert_time: DateTime.utc_now()
+     }}
   end
 
   defp cleanup_failed_algorithms(target_algorithms) do
     # Clean up failed algorithm deployment
-    {:ok, %{
-      cleaned_algorithms: target_algorithms,
-      cleanup_time: DateTime.utc_now(),
-      cleanup_complete: true
-    }}
+    {:ok,
+     %{
+       cleaned_algorithms: target_algorithms,
+       cleanup_time: DateTime.utc_now(),
+       cleanup_complete: true
+     }}
   end
 
   # Additional helper functions
@@ -1178,7 +1199,8 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
   defp calculate_security_improvements(_results) do
     # Calculate security improvements
-    1.5  # Example 50% improvement
+    # Example 50% improvement
+    1.5
   end
 
   defp determine_rollback_reason(results) do
@@ -1212,28 +1234,23 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
     Logger.warning("Triggering rollback for transition: #{transition.plan.plan_id}")
 
     # Update transition status
-    updated_transition = %{transition |
-      status: :rolling_back,
-      current_phase: :rollback
-    }
+    updated_transition = %{transition | status: :rolling_back, current_phase: :rollback}
 
     # Execute rollback phase
-    rollback_task = Task.async(fn ->
-      execute_transition_phase(
-        %{name: :rollback, duration_minutes: 5},
-        transition.plan,
-        %{}
-      )
-    end)
+    rollback_task =
+      Task.async(fn ->
+        execute_transition_phase(
+          %{name: :rollback, duration_minutes: 5},
+          transition.plan,
+          %{}
+        )
+      end)
 
     # Update state
     new_active_transitions = Map.put(state.active_transitions, transition.plan.plan_id, updated_transition)
     new_stats = %{state.statistics | rollbacks_triggered: state.statistics.rollbacks_triggered + 1}
 
-    new_state = %{state |
-      active_transitions: new_active_transitions,
-      statistics: new_stats
-    }
+    new_state = %{state | active_transitions: new_active_transitions, statistics: new_stats}
 
     # Monitor rollback
     monitor_rollback_progress(rollback_task, transition.plan.plan_id)
@@ -1245,9 +1262,10 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
     Logger.info("Phase #{phase} completed for transition #{transition.plan.plan_id}")
 
     # Update transition state
-    updated_transition = %{transition |
-      current_phase: get_next_phase(phase, transition.plan),
-      performance_metrics: Map.merge(transition.performance_metrics, extract_performance_metrics(result))
+    updated_transition = %{
+      transition
+      | current_phase: get_next_phase(phase, transition.plan),
+        performance_metrics: Map.merge(transition.performance_metrics, extract_performance_metrics(result))
     }
 
     new_active_transitions = Map.put(state.active_transitions, transition.plan.plan_id, updated_transition)
@@ -1258,31 +1276,36 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
   defp finalize_transition(transition, final_result, state) do
     # Move transition from active to completed
-    completed_transition = %{transition |
-      status: case final_result.status do
-        :success -> :completed
-        :failed -> :failed
-        :crashed -> :failed
-        _ -> :failed
-      end,
-      final_result: final_result
+    completed_transition = %{
+      transition
+      | status:
+          case final_result.status do
+            :success -> :completed
+            :failed -> :failed
+            :crashed -> :failed
+            _ -> :failed
+          end,
+        final_result: final_result
     }
 
     new_active_transitions = Map.delete(state.active_transitions, transition.plan.plan_id)
     new_completed_transitions = [completed_transition | state.completed_transitions] |> Enum.take(100)
 
     # Update statistics
-    new_stats = case final_result.status do
-      :success ->
-        %{state.statistics | successful_transitions: state.statistics.successful_transitions + 1}
-      _ ->
-        %{state.statistics | failed_transitions: state.statistics.failed_transitions + 1}
-    end
+    new_stats =
+      case final_result.status do
+        :success ->
+          %{state.statistics | successful_transitions: state.statistics.successful_transitions + 1}
 
-    new_state = %{state |
-      active_transitions: new_active_transitions,
-      completed_transitions: new_completed_transitions,
-      statistics: new_stats
+        _ ->
+          %{state.statistics | failed_transitions: state.statistics.failed_transitions + 1}
+      end
+
+    new_state = %{
+      state
+      | active_transitions: new_active_transitions,
+        completed_transitions: new_completed_transitions,
+        statistics: new_stats
     }
 
     # Record transition completion
@@ -1310,14 +1333,15 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
   defp establish_performance_baselines do
     # Establish baseline performance metrics
-    {:ok, %{
-      latency_baseline: %{p50: 10.5, p95: 25.2, p99: 45.8},
-      throughput_baseline: %{rps: 1000, peak_rps: 1500},
-      error_rate_baseline: 0.001,
-      cpu_usage_baseline: 0.35,
-      memory_usage_baseline: 0.45,
-      established_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       latency_baseline: %{p50: 10.5, p95: 25.2, p99: 45.8},
+       throughput_baseline: %{rps: 1000, peak_rps: 1500},
+       error_rate_baseline: 0.001,
+       cpu_usage_baseline: 0.35,
+       memory_usage_baseline: 0.45,
+       established_at: DateTime.utc_now()
+     }}
   end
 
   defp get_current_performance_metrics do
@@ -1351,16 +1375,18 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   end
 
   defp monitor_transition_progress(task, transition_id, transition_type) do
-    timeout = case transition_type do
-      :emergency -> @emergency_transition_timeout_ms
-      :standard -> @standard_transition_timeout_ms
-      :gradual -> @gradual_transition_timeout_ms
-    end
+    timeout =
+      case transition_type do
+        :emergency -> @emergency_transition_timeout_ms
+        :standard -> @standard_transition_timeout_ms
+        :gradual -> @gradual_transition_timeout_ms
+      end
 
     spawn_link(fn ->
       case Task.await(task, timeout) do
         {:ok, result} ->
           send(__MODULE__, {:transition_complete, transition_id, result})
+
         {:error, result} ->
           send(__MODULE__, {:transition_complete, transition_id, result})
       end
@@ -1369,9 +1395,11 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
 
   defp monitor_rollback_progress(task, transition_id) do
     spawn_link(fn ->
-      case Task.await(task, 300_000) do  # 5 minute timeout for rollback
+      # 5 minute timeout for rollback
+      case Task.await(task, 300_000) do
         {:ok, result} ->
           send(__MODULE__, {:transition_phase_complete, transition_id, :rollback, result})
+
         {:error, result} ->
           send(__MODULE__, {:transition_phase_complete, transition_id, :rollback, result})
       end
@@ -1409,6 +1437,7 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   end
 
   defp schedule_baseline_establishment do
-    Process.send_after(self(), :establish_baselines, 30_000)  # 30 seconds
+    # 30 seconds
+    Process.send_after(self(), :establish_baselines, 30_000)
   end
 end

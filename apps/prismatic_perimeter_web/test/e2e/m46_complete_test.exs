@@ -6,6 +6,7 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
   Issue #1309 - E2E workflow tests and performance benchmarks
   """
   use ExUnit.Case, async: true
+
   import ExUnit.CaptureLog
 
   alias PrismaticPerimeterWeb
@@ -42,16 +43,18 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
 
       # Performance check
       elapsed_ms = System.monotonic_time(:millisecond) - start_time
+
       assert elapsed_ms < @performance_threshold_ms,
-        "Discovery workflow took #{elapsed_ms}ms, expected < #{@performance_threshold_ms}ms"
+             "Discovery workflow took #{elapsed_ms}ms, expected < #{@performance_threshold_ms}ms"
     end
 
     test "continuous monitoring workflow with change detection" do
       # Start monitoring
-      assert {:ok, monitor_id} = PrismaticPerimeterWeb.start_monitoring(@test_domain,
-        check_interval: 5,
-        alert_threshold: :medium
-      )
+      assert {:ok, monitor_id} =
+               PrismaticPerimeterWeb.start_monitoring(@test_domain,
+                 check_interval: 5,
+                 alert_threshold: :medium
+               )
 
       # Verify monitoring is active
       assert {:ok, status} = PrismaticPerimeterWeb.get_monitoring_status(monitor_id)
@@ -93,9 +96,11 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
 
     test "compliance assessment workflow for NIS2 and ZKB" do
       # Multi-framework assessment
-      assert {:ok, assessment} = PrismaticPerimeterWeb.assess_compliance(@test_domain,
-        [:nis2, :zkb_264_2025]
-      )
+      assert {:ok, assessment} =
+               PrismaticPerimeterWeb.assess_compliance(
+                 @test_domain,
+                 [:nis2, :zkb_264_2025]
+               )
 
       # Verify NIS2 compliance
       nis2 = assessment.nis2
@@ -143,14 +148,15 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       domains = Enum.map(1..10, fn i -> "test#{i}.example.com" end)
 
       # Parallel discovery
-      tasks = Enum.map(domains, fn domain ->
-        Task.async(fn ->
-          start = System.monotonic_time(:millisecond)
-          result = PrismaticPerimeterWeb.discover(domain, depth: :shallow)
-          elapsed = System.monotonic_time(:millisecond) - start
-          {domain, result, elapsed}
+      tasks =
+        Enum.map(domains, fn domain ->
+          Task.async(fn ->
+            start = System.monotonic_time(:millisecond)
+            result = PrismaticPerimeterWeb.discover(domain, depth: :shallow)
+            elapsed = System.monotonic_time(:millisecond) - start
+            {domain, result, elapsed}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 30_000)
 
@@ -161,7 +167,8 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       end)
 
       # Calculate average
-      avg_time = results
+      avg_time =
+        results
         |> Enum.map(fn {_, _, elapsed} -> elapsed end)
         |> Enum.sum()
         |> Kernel./(length(results))
@@ -172,14 +179,18 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
     @tag :benchmark
     test "monitoring scalability" do
       # Start multiple monitors
-      monitor_ids = Enum.map(1..50, fn i ->
-        domain = "monitor#{i}.example.com"
-        {:ok, id} = PrismaticPerimeterWeb.start_monitoring(domain,
-          check_interval: 60,
-          alert_threshold: :high
-        )
-        {domain, id}
-      end)
+      monitor_ids =
+        Enum.map(1..50, fn i ->
+          domain = "monitor#{i}.example.com"
+
+          {:ok, id} =
+            PrismaticPerimeterWeb.start_monitoring(domain,
+              check_interval: 60,
+              alert_threshold: :high
+            )
+
+          {domain, id}
+        end)
 
       # Verify all active
       Enum.each(monitor_ids, fn {domain, id} ->
@@ -199,18 +210,19 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       # Measure aggregation time for various domains
       domains = ["google.com", "microsoft.com", "amazon.com", "cloudflare.com"]
 
-      results = Enum.map(domains, fn domain ->
-        start = System.monotonic_time(:millisecond)
-        {:ok, intel} = PrismaticPerimeterWeb.threat_intelligence(domain)
-        elapsed = System.monotonic_time(:millisecond) - start
+      results =
+        Enum.map(domains, fn domain ->
+          start = System.monotonic_time(:millisecond)
+          {:ok, intel} = PrismaticPerimeterWeb.threat_intelligence(domain)
+          elapsed = System.monotonic_time(:millisecond) - start
 
-        {domain, length(intel.iocs), elapsed}
-      end)
+          {domain, length(intel.iocs), elapsed}
+        end)
 
       # Verify performance
       Enum.each(results, fn {domain, ioc_count, elapsed} ->
         assert elapsed < 5000,
-          "TI aggregation for #{domain} (#{ioc_count} IOCs) took #{elapsed}ms"
+               "TI aggregation for #{domain} (#{ioc_count} IOCs) took #{elapsed}ms"
       end)
     end
 
@@ -219,14 +231,15 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       domains = Enum.map(1..20, fn i -> "rating#{i}.example.com" end)
 
       # Concurrent rating calculations
-      tasks = Enum.map(domains, fn domain ->
-        Task.async(fn ->
-          start = System.monotonic_time(:millisecond)
-          result = PrismaticPerimeterWeb.security_rating(domain)
-          elapsed = System.monotonic_time(:millisecond) - start
-          {result, elapsed}
+      tasks =
+        Enum.map(domains, fn domain ->
+          Task.async(fn ->
+            start = System.monotonic_time(:millisecond)
+            result = PrismaticPerimeterWeb.security_rating(domain)
+            elapsed = System.monotonic_time(:millisecond) - start
+            {result, elapsed}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 30_000)
 
@@ -243,21 +256,22 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
     @tag :stress
     test "full workflow under heavy load" do
       # Simulate 100 concurrent requests
-      tasks = Enum.map(1..100, fn i ->
-        Task.async(fn ->
-          domain = "stress#{i}.example.com"
+      tasks =
+        Enum.map(1..100, fn i ->
+          Task.async(fn ->
+            domain = "stress#{i}.example.com"
 
-          # Full workflow
-          with {:ok, _} <- PrismaticPerimeterWeb.discover(domain, depth: :shallow),
-               {:ok, _} <- PrismaticPerimeterWeb.assess_risk(domain),
-               {:ok, _} <- PrismaticPerimeterWeb.security_rating(domain),
-               {:ok, _} <- PrismaticPerimeterWeb.assess_compliance(domain, [:nis2]) do
-            :ok
-          else
-            error -> {:error, error}
-          end
+            # Full workflow
+            with {:ok, _} <- PrismaticPerimeterWeb.discover(domain, depth: :shallow),
+                 {:ok, _} <- PrismaticPerimeterWeb.assess_risk(domain),
+                 {:ok, _} <- PrismaticPerimeterWeb.security_rating(domain),
+                 {:ok, _} <- PrismaticPerimeterWeb.assess_compliance(domain, [:nis2]) do
+              :ok
+            else
+              error -> {:error, error}
+            end
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 60_000)
 
@@ -266,7 +280,7 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       success_rate = success_count / length(results) * 100
 
       assert success_rate >= 95.0,
-        "Success rate #{success_rate}% below 95% threshold"
+             "Success rate #{success_rate}% below 95% threshold"
     end
   end
 end

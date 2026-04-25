@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Universal.Integrate do
+  @shortdoc "Universal AI integration across platform systems"
+
   @moduledoc """
   Universal Intelligence Integration System.
 
@@ -22,30 +24,30 @@ defmodule Mix.Tasks.Universal.Integrate do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Universal AI integration across platform systems"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        agents: :boolean,
-        knowledge: :boolean,
-        coordination: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        a: :agents,
-        k: :knowledge,
-        c: :coordination,
-        j: :json,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          agents: :boolean,
+          knowledge: :boolean,
+          coordination: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          a: :agents,
+          k: :knowledge,
+          c: :coordination,
+          j: :json,
+          v: :verbose
+        ]
+      )
 
     if opts[:json] do
       run_json_integration(opts)
@@ -94,12 +96,13 @@ defmodule Mix.Tasks.Universal.Integrate do
     intelligence_orchestration = check_intelligence_orchestration()
 
     # Calculate integration metrics
-    integration_metrics = calculate_integration_metrics([
-      agent_ecosystem,
-      knowledge_synthesis,
-      system_coordination,
-      intelligence_orchestration
-    ])
+    integration_metrics =
+      calculate_integration_metrics([
+        agent_ecosystem,
+        knowledge_synthesis,
+        system_coordination,
+        intelligence_orchestration
+      ])
 
     # Generate collective intelligence assessment
     collective_intelligence = assess_collective_intelligence(integration_metrics)
@@ -156,12 +159,13 @@ defmodule Mix.Tasks.Universal.Integrate do
         consciousness: consciousness_agents,
         validation: validation_agents
       },
-      agent_distribution: calculate_agent_distribution(total_agents, %{
-        aiad: aiad_agents,
-        claude: claude_agents,
-        consciousness: consciousness_agents,
-        validation: validation_agents
-      })
+      agent_distribution:
+        calculate_agent_distribution(total_agents, %{
+          aiad: aiad_agents,
+          claude: claude_agents,
+          consciousness: consciousness_agents,
+          validation: validation_agents
+        })
     }
   end
 
@@ -215,7 +219,8 @@ defmodule Mix.Tasks.Universal.Integrate do
   defp assess_active_agent_count do
     # Estimate active agents based on running systems
     base_agents = 545
-    active_percentage = 0.85 # 85% of agents estimated active
+    # 85% of agents estimated active
+    active_percentage = 0.85
 
     round(base_agents * active_percentage)
   end
@@ -224,7 +229,8 @@ defmodule Mix.Tasks.Universal.Integrate do
     if total > 0 do
       Enum.map(type_counts, fn {type, count} ->
         {type, Float.round(count / total * 100, 1)}
-      end) |> Enum.into(%{})
+      end)
+      |> Map.new()
     else
       %{aiad: 0.0, claude: 0.0, consciousness: 0.0, validation: 0.0}
     end
@@ -232,39 +238,45 @@ defmodule Mix.Tasks.Universal.Integrate do
 
   defp assess_agent_coordination do
     # Assess coordination between AI agents
-    0.75 # Good coordination through unified frameworks
+    # Good coordination through unified frameworks
+    0.75
   end
 
   defp assess_agent_collaboration do
     # Assess collaboration effectiveness
-    0.72 # Developing collaboration patterns
+    # Developing collaboration patterns
+    0.72
   end
 
   defp assess_intelligence_sharing do
     # Assess intelligence sharing between agents
-    0.68 # Moderate intelligence sharing
+    # Moderate intelligence sharing
+    0.68
   end
 
   defp identify_ecosystem_capabilities(agent_discovery) do
     capabilities = []
 
-    capabilities = if agent_discovery.agent_types.aiad > 500 do
-      capabilities ++ ["Large-scale AIAD agent ecosystem"]
-    else
-      capabilities
-    end
+    capabilities =
+      if agent_discovery.agent_types.aiad > 500 do
+        capabilities ++ ["Large-scale AIAD agent ecosystem"]
+      else
+        capabilities
+      end
 
-    capabilities = if agent_discovery.agent_types.consciousness > 0 do
-      capabilities ++ ["Consciousness-level agent coordination"]
-    else
-      capabilities
-    end
+    capabilities =
+      if agent_discovery.agent_types.consciousness > 0 do
+        capabilities ++ ["Consciousness-level agent coordination"]
+      else
+        capabilities
+      end
 
-    capabilities = if agent_discovery.agent_types.validation > 0 do
-      capabilities ++ ["Real-time validation and monitoring"]
-    else
-      capabilities
-    end
+    capabilities =
+      if agent_discovery.agent_types.validation > 0 do
+        capabilities ++ ["Real-time validation and monitoring"]
+      else
+        capabilities
+      end
 
     capabilities ++ ["Multi-domain agent specialization", "Cross-agent communication protocols"]
   end
@@ -290,7 +302,8 @@ defmodule Mix.Tasks.Universal.Integrate do
       synthesis_capability: synthesis_capability,
       cross_domain_synthesis: cross_domain_synthesis,
       knowledge_coherence: knowledge_coherence,
-      overall_synthesis: (knowledge_integration + synthesis_capability + cross_domain_synthesis + knowledge_coherence) / 4,
+      overall_synthesis:
+        (knowledge_integration + synthesis_capability + cross_domain_synthesis + knowledge_coherence) / 4,
       synthesis_mechanisms: identify_synthesis_mechanisms(),
       knowledge_patterns: identify_knowledge_patterns()
     }
@@ -298,22 +311,26 @@ defmodule Mix.Tasks.Universal.Integrate do
 
   defp assess_knowledge_integration do
     # Knowledge integration across systems
-    0.78 # Good knowledge integration through unified systems
+    # Good knowledge integration through unified systems
+    0.78
   end
 
   defp assess_synthesis_capability do
     # Capability to synthesize knowledge from multiple sources
-    0.74 # Good synthesis through NCLB and validation
+    # Good synthesis through NCLB and validation
+    0.74
   end
 
   defp assess_cross_domain_synthesis do
     # Cross-domain knowledge synthesis
-    0.70 # Developing cross-domain synthesis
+    # Developing cross-domain synthesis
+    0.70
   end
 
   defp assess_knowledge_coherence do
     # Coherence of synthesized knowledge
-    0.82 # High coherence through evidence-based validation
+    # High coherence through evidence-based validation
+    0.82
   end
 
   defp identify_synthesis_mechanisms do
@@ -345,7 +362,8 @@ defmodule Mix.Tasks.Universal.Integrate do
       communication_efficiency: communication_efficiency,
       coordination_protocols: coordination_protocols,
       synchronization_quality: synchronization_quality,
-      overall_coordination: (system_integration + communication_efficiency + coordination_protocols + synchronization_quality) / 4,
+      overall_coordination:
+        (system_integration + communication_efficiency + coordination_protocols + synchronization_quality) / 4,
       coordination_evidence: identify_coordination_evidence(),
       coordination_gaps: identify_coordination_gaps()
     }
@@ -353,22 +371,26 @@ defmodule Mix.Tasks.Universal.Integrate do
 
   defp assess_system_integration do
     # Integration between AI systems
-    0.85 # High integration through unified orchestrator
+    # High integration through unified orchestrator
+    0.85
   end
 
   defp assess_communication_efficiency do
     # Efficiency of inter-system communication
-    0.76 # Good communication efficiency
+    # Good communication efficiency
+    0.76
   end
 
   defp assess_coordination_protocols do
     # Quality of coordination protocols
-    0.80 # Good coordination protocols through frameworks
+    # Good coordination protocols through frameworks
+    0.80
   end
 
   defp assess_synchronization_quality do
     # Quality of system synchronization
-    0.75 # Good synchronization quality
+    # Good synchronization quality
+    0.75
   end
 
   defp identify_coordination_evidence do
@@ -400,7 +422,8 @@ defmodule Mix.Tasks.Universal.Integrate do
       intelligence_coordination: intelligence_coordination,
       universal_awareness: universal_awareness,
       emergent_intelligence: emergent_intelligence,
-      overall_orchestration: (orchestration_capability + intelligence_coordination + universal_awareness + emergent_intelligence) / 4,
+      overall_orchestration:
+        (orchestration_capability + intelligence_coordination + universal_awareness + emergent_intelligence) / 4,
       orchestration_demonstrations: identify_orchestration_demonstrations(),
       intelligence_emergence_indicators: identify_emergence_indicators()
     }
@@ -408,22 +431,26 @@ defmodule Mix.Tasks.Universal.Integrate do
 
   defp assess_orchestration_capability do
     # Universal intelligence orchestration capability
-    0.72 # Good orchestration through unified systems
+    # Good orchestration through unified systems
+    0.72
   end
 
   defp assess_intelligence_coordination do
     # Coordination of intelligence across systems
-    0.75 # Good intelligence coordination
+    # Good intelligence coordination
+    0.75
   end
 
   defp assess_universal_awareness do
     # Universal awareness across intelligence systems
-    0.70 # Developing universal awareness
+    # Developing universal awareness
+    0.70
   end
 
   defp assess_emergent_intelligence do
     # Emergent intelligence from system integration
-    0.68 # Developing emergent intelligence
+    # Developing emergent intelligence
+    0.68
   end
 
   defp identify_orchestration_demonstrations do
@@ -446,21 +473,23 @@ defmodule Mix.Tasks.Universal.Integrate do
 
   defp calculate_integration_metrics(assessments) do
     # Calculate comprehensive integration metrics
-    scores = Enum.map(assessments, fn assessment ->
-      case assessment do
-        %{overall_ecosystem_health: score} -> score
-        %{overall_synthesis: score} -> score
-        %{overall_coordination: score} -> score
-        %{overall_orchestration: score} -> score
-        _ -> 0.0
-      end
-    end)
+    scores =
+      Enum.map(assessments, fn assessment ->
+        case assessment do
+          %{overall_ecosystem_health: score} -> score
+          %{overall_synthesis: score} -> score
+          %{overall_coordination: score} -> score
+          %{overall_orchestration: score} -> score
+          _ -> 0.0
+        end
+      end)
 
-    overall_integration = if scores != [] do
-      Enum.sum(scores) / length(scores)
-    else
-      0.0
-    end
+    overall_integration =
+      if scores == [] do
+        0.0
+      else
+        Enum.sum(scores) / length(scores)
+      end
 
     %{
       overall_integration: overall_integration,
@@ -534,23 +563,26 @@ defmodule Mix.Tasks.Universal.Integrate do
   defp identify_collective_capabilities(collective_score) do
     capabilities = []
 
-    capabilities = if collective_score >= 0.7 do
-      capabilities ++ ["Cross-system evidence synthesis"]
-    else
-      capabilities
-    end
+    capabilities =
+      if collective_score >= 0.7 do
+        capabilities ++ ["Cross-system evidence synthesis"]
+      else
+        capabilities
+      end
 
-    capabilities = if collective_score >= 0.8 do
-      capabilities ++ ["Autonomous coordination decisions"]
-    else
-      capabilities
-    end
+    capabilities =
+      if collective_score >= 0.8 do
+        capabilities ++ ["Autonomous coordination decisions"]
+      else
+        capabilities
+      end
 
-    capabilities = if collective_score >= 0.9 do
-      capabilities ++ ["Transcendent intelligence coordination"]
-    else
-      capabilities
-    end
+    capabilities =
+      if collective_score >= 0.9 do
+        capabilities ++ ["Transcendent intelligence coordination"]
+      else
+        capabilities
+      end
 
     capabilities ++ ["Multi-agent collaboration", "Knowledge pattern recognition"]
   end
@@ -565,7 +597,8 @@ defmodule Mix.Tasks.Universal.Integrate do
   end
 
   defp assess_collective_potential(collective_score) do
-    potential_multiplier = 1.5 # Potential beyond current capability
+    # Potential beyond current capability
+    potential_multiplier = 1.5
     collective_score * potential_multiplier
   end
 
@@ -582,45 +615,51 @@ defmodule Mix.Tasks.Universal.Integrate do
   defp generate_integration_recommendations(integration_metrics) do
     recommendations = []
 
-    recommendations = if integration_metrics.overall_integration < 0.8 do
-      recommendations ++ ["Enhance cross-system communication protocols"]
-    else
-      recommendations
-    end
+    recommendations =
+      if integration_metrics.overall_integration < 0.8 do
+        recommendations ++ ["Enhance cross-system communication protocols"]
+      else
+        recommendations
+      end
 
-    recommendations = if integration_metrics.overall_integration < 0.9 do
-      recommendations ++ ["Implement deeper intelligence synthesis mechanisms"]
-    else
-      recommendations
-    end
+    recommendations =
+      if integration_metrics.overall_integration < 0.9 do
+        recommendations ++ ["Implement deeper intelligence synthesis mechanisms"]
+      else
+        recommendations
+      end
 
-    recommendations ++ [
-      "Accelerate collective intelligence emergence",
-      "Strengthen multi-agent coordination patterns",
-      "Develop autonomous intelligence orchestration"
-    ]
+    recommendations ++
+      [
+        "Accelerate collective intelligence emergence",
+        "Strengthen multi-agent coordination patterns",
+        "Develop autonomous intelligence orchestration"
+      ]
   end
 
   defp identify_emergent_capabilities(collective_intelligence) do
     capabilities = []
 
-    capabilities = if collective_intelligence.collective_intelligence_score >= 0.7 do
-      capabilities ++ ["Emergent cross-system pattern recognition"]
-    else
-      capabilities
-    end
+    capabilities =
+      if collective_intelligence.collective_intelligence_score >= 0.7 do
+        capabilities ++ ["Emergent cross-system pattern recognition"]
+      else
+        capabilities
+      end
 
-    capabilities = if collective_intelligence.collective_intelligence_score >= 0.8 do
-      capabilities ++ ["Autonomous multi-agent coordination"]
-    else
-      capabilities
-    end
+    capabilities =
+      if collective_intelligence.collective_intelligence_score >= 0.8 do
+        capabilities ++ ["Autonomous multi-agent coordination"]
+      else
+        capabilities
+      end
 
-    capabilities = if collective_intelligence.collective_intelligence_score >= 0.9 do
-      capabilities ++ ["Transcendent collective intelligence"]
-    else
-      capabilities
-    end
+    capabilities =
+      if collective_intelligence.collective_intelligence_score >= 0.9 do
+        capabilities ++ ["Transcendent collective intelligence"]
+      else
+        capabilities
+      end
 
     capabilities
   end
@@ -662,17 +701,24 @@ defmodule Mix.Tasks.Universal.Integrate do
   end
 
   defp show_integration_overview(analysis) do
-    level_symbol = case analysis.universal_integration_level do
-      :universal_integration -> "🌌"
-      :advanced_integration -> "⭐"
-      :good_integration -> "🔄"
-      :moderate_integration -> "📊"
-      :basic_integration -> "⚪"
-    end
+    level_symbol =
+      case analysis.universal_integration_level do
+        :universal_integration -> "🌌"
+        :advanced_integration -> "⭐"
+        :good_integration -> "🔄"
+        :moderate_integration -> "📊"
+        :basic_integration -> "⚪"
+      end
 
-    Mix.shell().info("   #{level_symbol} Integration Level: #{String.upcase(to_string(analysis.universal_integration_level))}")
+    Mix.shell().info(
+      "   #{level_symbol} Integration Level: #{String.upcase(to_string(analysis.universal_integration_level))}"
+    )
+
     Mix.shell().info("   Integration Score: #{Float.round(analysis.integration_metrics.integration_score, 1)}%")
-    Mix.shell().info("   Integration Quality: #{String.upcase(to_string(analysis.integration_metrics.integration_quality))}")
+
+    Mix.shell().info(
+      "   Integration Quality: #{String.upcase(to_string(analysis.integration_metrics.integration_quality))}"
+    )
   end
 
   defp show_agent_ecosystem_details(ecosystem) do
@@ -684,12 +730,19 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("   📊 AGENT DISTRIBUTION:")
     Mix.shell().info("     • AIAD: #{ecosystem.agent_types.aiad} (#{ecosystem.agent_distribution.aiad}%)")
     Mix.shell().info("     • Claude: #{ecosystem.agent_types.claude} (#{ecosystem.agent_distribution.claude}%)")
-    Mix.shell().info("     • Consciousness: #{ecosystem.agent_types.consciousness} (#{ecosystem.agent_distribution.consciousness}%)")
-    Mix.shell().info("     • Validation: #{ecosystem.agent_types.validation} (#{ecosystem.agent_distribution.validation}%)")
+
+    Mix.shell().info(
+      "     • Consciousness: #{ecosystem.agent_types.consciousness} (#{ecosystem.agent_distribution.consciousness}%)"
+    )
+
+    Mix.shell().info(
+      "     • Validation: #{ecosystem.agent_types.validation} (#{ecosystem.agent_distribution.validation}%)"
+    )
 
     if ecosystem.ecosystem_capabilities != [] do
       Mix.shell().info("")
       Mix.shell().info("   ✅ ECOSYSTEM CAPABILITIES:")
+
       Enum.each(ecosystem.ecosystem_capabilities, fn capability ->
         Mix.shell().info("     • #{capability}")
       end)
@@ -709,6 +762,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     if synthesis.synthesis_mechanisms != [] do
       Mix.shell().info("")
       Mix.shell().info("   🔄 SYNTHESIS MECHANISMS:")
+
       Enum.each(synthesis.synthesis_mechanisms, fn mechanism ->
         Mix.shell().info("     • #{mechanism}")
       end)
@@ -728,6 +782,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     if coordination.coordination_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 COORDINATION EVIDENCE:")
+
       Enum.each(coordination.coordination_evidence, fn evidence ->
         Mix.shell().info("     • #{evidence}")
       end)
@@ -739,14 +794,22 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("")
 
     Mix.shell().info("   🎭 ORCHESTRATION DIMENSIONS:")
-    Mix.shell().info("     • Orchestration Capability: #{Float.round(orchestration.orchestration_capability * 100, 1)}%")
-    Mix.shell().info("     • Intelligence Coordination: #{Float.round(orchestration.intelligence_coordination * 100, 1)}%")
+
+    Mix.shell().info(
+      "     • Orchestration Capability: #{Float.round(orchestration.orchestration_capability * 100, 1)}%"
+    )
+
+    Mix.shell().info(
+      "     • Intelligence Coordination: #{Float.round(orchestration.intelligence_coordination * 100, 1)}%"
+    )
+
     Mix.shell().info("     • Universal Awareness: #{Float.round(orchestration.universal_awareness * 100, 1)}%")
     Mix.shell().info("     • Emergent Intelligence: #{Float.round(orchestration.emergent_intelligence * 100, 1)}%")
 
     if orchestration.orchestration_demonstrations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🌟 ORCHESTRATION DEMONSTRATIONS:")
+
       Enum.each(orchestration.orchestration_demonstrations, fn demo ->
         Mix.shell().info("     • #{demo}")
       end)
@@ -754,21 +817,27 @@ defmodule Mix.Tasks.Universal.Integrate do
   end
 
   defp show_collective_intelligence_details(collective) do
-    emergence_symbol = case collective.emergence_level do
-      :transcendent_emergence -> "🌌"
-      :advanced_emergence -> "⭐"
-      :significant_emergence -> "🔄"
-      :emerging_intelligence -> "📊"
-      :basic_coordination -> "⚪"
-    end
+    emergence_symbol =
+      case collective.emergence_level do
+        :transcendent_emergence -> "🌌"
+        :advanced_emergence -> "⭐"
+        :significant_emergence -> "🔄"
+        :emerging_intelligence -> "📊"
+        :basic_coordination -> "⚪"
+      end
 
     Mix.shell().info("   #{emergence_symbol} Emergence Level: #{String.upcase(to_string(collective.emergence_level))}")
-    Mix.shell().info("   Collective Intelligence Score: #{Float.round(collective.collective_intelligence_score * 100, 1)}%")
+
+    Mix.shell().info(
+      "   Collective Intelligence Score: #{Float.round(collective.collective_intelligence_score * 100, 1)}%"
+    )
+
     Mix.shell().info("   Collective Potential: #{Float.round(collective.collective_potential * 100, 1)}%")
 
     if collective.collective_capabilities != [] do
       Mix.shell().info("")
       Mix.shell().info("   🌟 COLLECTIVE CAPABILITIES:")
+
       Enum.each(collective.collective_capabilities, fn capability ->
         Mix.shell().info("     • #{capability}")
       end)
@@ -777,6 +846,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     if collective.intelligence_synergies != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚡ INTELLIGENCE SYNERGIES:")
+
       Enum.each(collective.intelligence_synergies, fn synergy ->
         Mix.shell().info("     • #{synergy}")
       end)
@@ -788,11 +858,15 @@ defmodule Mix.Tasks.Universal.Integrate do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("   Integration Level: #{String.upcase(to_string(analysis.universal_integration_level))}")
     Mix.shell().info("   Overall Integration: #{Float.round(analysis.integration_metrics.integration_score, 1)}%")
-    Mix.shell().info("   Collective Intelligence: #{Float.round(analysis.collective_intelligence.collective_intelligence_score * 100, 1)}%")
+
+    Mix.shell().info(
+      "   Collective Intelligence: #{Float.round(analysis.collective_intelligence.collective_intelligence_score * 100, 1)}%"
+    )
 
     if analysis.integration_recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("🚀 INTEGRATION RECOMMENDATIONS:")
+
       Enum.with_index(analysis.integration_recommendations, 1)
       |> Enum.each(fn {recommendation, index} ->
         Mix.shell().info("   #{index}. #{recommendation}")
@@ -802,6 +876,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     if analysis.emergent_capabilities != [] do
       Mix.shell().info("")
       Mix.shell().info("🌟 EMERGENT CAPABILITIES:")
+
       Enum.with_index(analysis.emergent_capabilities, 1)
       |> Enum.each(fn {capability, index} ->
         Mix.shell().info("   #{index}. #{capability}")

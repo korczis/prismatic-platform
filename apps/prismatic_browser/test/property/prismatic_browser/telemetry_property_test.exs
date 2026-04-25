@@ -35,9 +35,11 @@ defmodule PrismaticBrowser.TelemetryPropertyTest do
 
   @tag :property
   property "execute/3 validates telemetry event arguments" do
-    check all event_name <- event_name_gen(),
-              measurements <- measurements_gen(),
-              metadata <- metadata_gen() do
+    check all(
+            event_name <- event_name_gen(),
+            measurements <- measurements_gen(),
+            metadata <- metadata_gen()
+          ) do
       # Validate event name structure
       assert is_list(event_name)
       assert event_name != []
@@ -58,9 +60,11 @@ defmodule PrismaticBrowser.TelemetryPropertyTest do
 
   @tag :property
   property "span/3 validates span arguments" do
-    check all operation <- atom_gen(),
-              metadata <- metadata_gen(),
-              return_value <- StreamData.integer() do
+    check all(
+            operation <- atom_gen(),
+            metadata <- metadata_gen(),
+            return_value <- StreamData.integer()
+          ) do
       fun = fn -> return_value end
 
       # Validate operation argument

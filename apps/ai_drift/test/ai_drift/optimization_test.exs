@@ -1,8 +1,9 @@
 defmodule AiDrift.OptimizationUnitTest do
   use ExUnit.Case, async: true
-  doctest AiDrift.Optimization
 
   alias AiDrift.Optimization
+
+  doctest AiDrift.Optimization
 
   describe "optimization setup" do
     test "creates valid optimization problem" do
@@ -24,16 +25,25 @@ defmodule AiDrift.OptimizationUnitTest do
 
       # Check all parameters are present
       expected_params = [
-        :cost_fp, :cost_fn, :confidence_level, :bootstrap_samples, :stability_scale,
-        :recalibration_psi_threshold, :min_batch_for_gates, :calibration_histogram_bins,
-        :threshold_stability_tolerance, :threshold_search_step, :max_stability_radius,
-        :uncertainty_adjustment_factor, :logit_clamp_range
+        :cost_fp,
+        :cost_fn,
+        :confidence_level,
+        :bootstrap_samples,
+        :stability_scale,
+        :recalibration_psi_threshold,
+        :min_batch_for_gates,
+        :calibration_histogram_bins,
+        :threshold_stability_tolerance,
+        :threshold_search_step,
+        :max_stability_radius,
+        :uncertainty_adjustment_factor,
+        :logit_clamp_range
       ]
 
       assert MapSet.equal?(
-        MapSet.new(Map.keys(bounds)),
-        MapSet.new(expected_params)
-      )
+               MapSet.new(Map.keys(bounds)),
+               MapSet.new(expected_params)
+             )
 
       # Check bounds are valid (min < max)
       Enum.each(bounds, fn {param, {min_val, max_val}} ->
@@ -84,8 +94,10 @@ defmodule AiDrift.OptimizationUnitTest do
       problem = %Optimization{
         parameter_bounds: Optimization.default_parameter_bounds(),
         cost_weights: %{fpr: 0.25, fnr: 0.25, ece: 0.25, mce: 0.25},
-        constraints: &lenient_constraints/1,  # Use more lenient constraints for testing
-        max_evaluations: 20,  # Small for testing
+        # Use more lenient constraints for testing
+        constraints: &lenient_constraints/1,
+        # Small for testing
+        max_evaluations: 20,
         parallel_workers: 1
       }
 
@@ -95,14 +107,19 @@ defmodule AiDrift.OptimizationUnitTest do
       {:ok, problem: problem, training_data: training_data, validation_data: validation_data}
     end
 
-    test "weighted sum optimization", %{problem: problem, training_data: training_data, validation_data: validation_data} do
-      {:ok, result} = Optimization.optimize(
-        problem,
-        training_data,
-        validation_data,
-        method: :weighted_sum,
-        num_samples: 10
-      )
+    test "weighted sum optimization", %{
+      problem: problem,
+      training_data: training_data,
+      validation_data: validation_data
+    } do
+      {:ok, result} =
+        Optimization.optimize(
+          problem,
+          training_data,
+          validation_data,
+          method: :weighted_sum,
+          num_samples: 10
+        )
 
       assert Map.has_key?(result, :best_parameters)
       assert Map.has_key?(result, :best_objectives)
@@ -127,15 +144,20 @@ defmodule AiDrift.OptimizationUnitTest do
       assert objectives.mce >= 0.0 and objectives.mce <= 1.0
     end
 
-    test "genetic algorithm optimization", %{problem: problem, training_data: training_data, validation_data: validation_data} do
-      {:ok, result} = Optimization.optimize(
-        problem,
-        training_data,
-        validation_data,
-        method: :genetic_algorithm,
-        population_size: 6,
-        generations: 3
-      )
+    test "genetic algorithm optimization", %{
+      problem: problem,
+      training_data: training_data,
+      validation_data: validation_data
+    } do
+      {:ok, result} =
+        Optimization.optimize(
+          problem,
+          training_data,
+          validation_data,
+          method: :genetic_algorithm,
+          population_size: 6,
+          generations: 3
+        )
 
       assert Map.has_key?(result, :best_parameters)
       assert Map.has_key?(result, :best_objectives)
@@ -146,13 +168,14 @@ defmodule AiDrift.OptimizationUnitTest do
     end
 
     test "pareto optimization", %{problem: problem, training_data: training_data, validation_data: validation_data} do
-      {:ok, result} = Optimization.optimize(
-        problem,
-        training_data,
-        validation_data,
-        method: :pareto_optimal,
-        num_samples: 15
-      )
+      {:ok, result} =
+        Optimization.optimize(
+          problem,
+          training_data,
+          validation_data,
+          method: :pareto_optimal,
+          num_samples: 15
+        )
 
       assert Map.has_key?(result, :best_parameters)
       assert Map.has_key?(result, :best_objectives)
@@ -183,7 +206,11 @@ defmodule AiDrift.OptimizationUnitTest do
       {:ok, problem: problem, training_data: training_data, validation_data: validation_data}
     end
 
-    test "evaluates objectives for valid parameters", %{problem: _problem, training_data: training_data, validation_data: validation_data} do
+    test "evaluates objectives for valid parameters", %{
+      problem: _problem,
+      training_data: training_data,
+      validation_data: validation_data
+    } do
       valid_params = %{
         cost_fp: 15.0,
         cost_fn: 85.0,
@@ -200,12 +227,13 @@ defmodule AiDrift.OptimizationUnitTest do
         logit_clamp_range: 450.0
       }
 
-      {:ok, objectives} = Optimization.evaluate_objectives(
-        valid_params,
-        training_data,
-        validation_data,
-        nil
-      )
+      {:ok, objectives} =
+        Optimization.evaluate_objectives(
+          valid_params,
+          training_data,
+          validation_data,
+          nil
+        )
 
       assert Map.has_key?(objectives, :fpr)
       assert Map.has_key?(objectives, :fnr)
@@ -225,8 +253,10 @@ defmodule AiDrift.OptimizationUnitTest do
       problem = %Optimization{
         parameter_bounds: Optimization.default_parameter_bounds(),
         cost_weights: %{fpr: 0.3, fnr: 0.4, ece: 0.2, mce: 0.1},
-        constraints: &lenient_constraints/1,  # Use more lenient constraints for testing
-        max_evaluations: 10,  # Very small for testing
+        # Use more lenient constraints for testing
+        constraints: &lenient_constraints/1,
+        # Very small for testing
+        max_evaluations: 10,
         parallel_workers: 1
       }
 
@@ -234,13 +264,14 @@ defmodule AiDrift.OptimizationUnitTest do
       validation_data = generate_test_data(30, :validation)
 
       # Run optimization
-      {:ok, result} = Optimization.optimize(
-        problem,
-        training_data,
-        validation_data,
-        method: :weighted_sum,
-        num_samples: 8
-      )
+      {:ok, result} =
+        Optimization.optimize(
+          problem,
+          training_data,
+          validation_data,
+          method: :weighted_sum,
+          num_samples: 8
+        )
 
       # Check result structure
       assert Map.has_key?(result, :best_parameters)
@@ -259,7 +290,8 @@ defmodule AiDrift.OptimizationUnitTest do
 
       # Check computation time is reasonable
       assert result.computation_time > 0.0
-      assert result.computation_time < 30.0  # Should complete quickly
+      # Should complete quickly
+      assert result.computation_time < 30.0
     end
   end
 
@@ -269,11 +301,11 @@ defmodule AiDrift.OptimizationUnitTest do
   defp lenient_constraints(params) do
     # Basic mathematical constraints only
     params.cost_fn > params.cost_fp and
-    params.bootstrap_samples >= 100 and
-    params.confidence_level > 0.5 and params.confidence_level < 1.0 and
-    params.min_batch_for_gates <= 1000 and
-    params.calibration_histogram_bins <= 100 and
-    params.bootstrap_samples <= 5000
+      params.bootstrap_samples >= 100 and
+      params.confidence_level > 0.5 and params.confidence_level < 1.0 and
+      params.min_batch_for_gates <= 1000 and
+      params.calibration_histogram_bins <= 100 and
+      params.bootstrap_samples <= 5000
   end
 
   defp generate_test_data(size, type) do
@@ -281,10 +313,12 @@ defmodule AiDrift.OptimizationUnitTest do
     labels = Enum.map(1..size, fn _i -> if :rand.uniform() > 0.3, do: 1, else: 0 end)
 
     reference = Enum.map(1..(size * 2), fn _i -> :rand.uniform() end)
-    observed = Enum.map(1..(size * 2), fn _i ->
-      # Add some drift to observed data
-      :rand.uniform() + 0.1
-    end)
+
+    observed =
+      Enum.map(1..(size * 2), fn _i ->
+        # Add some drift to observed data
+        :rand.uniform() + 0.1
+      end)
 
     %{
       scores: scores,

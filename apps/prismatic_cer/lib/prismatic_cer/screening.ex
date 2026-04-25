@@ -108,8 +108,10 @@ defmodule PrismaticCer.Screening do
   alias PrismaticCer.Intelligence.EpistemicEngine
   alias PrismaticCer.Schema.ScreeningResult
 
-  # Czech OSINT sources
-  alias PrismaticOsintSources.Adapters.Czech.{ISIR, CommercialRegister, CourtCases, Executors}
+  # Czech OSINT sources — real module is `Isir` (Elixir module-case convention);
+  # keep an `ISIR` alias because downstream code still uses the acronym form.
+  alias PrismaticOsintSources.Adapters.Czech.{CommercialRegister, CourtCases, Executors, Isir}
+  alias Isir, as: ISIR
 
   @type screening_params :: %{
           name: String.t(),

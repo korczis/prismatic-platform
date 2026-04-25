@@ -1,5 +1,6 @@
 defmodule PrismaticPerimeterWeb.AttackSurface.MonitorTest do
-  use ExUnit.Case, async: false  # Registry requires async: false
+  # Registry requires async: false
+  use ExUnit.Case, async: false
 
   alias PrismaticPerimeterWeb.AttackSurface.Monitor
   alias PrismaticPerimeterWeb.AttackSurface.RealScanner
@@ -116,6 +117,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MonitorTest do
 
       # Should have vulnerability data
       assert is_list(surface.vulnerabilities)
+
       Enum.each(surface.vulnerabilities, fn vuln ->
         assert Map.has_key?(vuln, :cve)
         assert Map.has_key?(vuln, :severity)
@@ -126,6 +128,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MonitorTest do
 
       # Should have risk indicators
       assert is_list(surface.risk_indicators)
+
       Enum.each(surface.risk_indicators, fn risk ->
         assert Map.has_key?(risk, :type)
         assert Map.has_key?(risk, :severity)

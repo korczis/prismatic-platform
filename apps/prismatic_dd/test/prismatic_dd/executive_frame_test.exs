@@ -19,18 +19,18 @@ defmodule PrismaticDd.ExecutiveFrameTest do
       result = ExecutiveFrame.generate(intake)
 
       assert %{
-        risk_rating: risk_rating,
-        scenarios: scenarios,
-        red_flags: red_flags,
-        next_steps: next_steps
-      } = result
+               risk_rating: risk_rating,
+               scenarios: scenarios,
+               red_flags: red_flags,
+               next_steps: next_steps
+             } = result
 
       # Verify risk rating structure
       assert %{
-        label: label,
-        score: score,
-        rationale: rationale
-      } = risk_rating
+               label: label,
+               score: score,
+               rationale: rationale
+             } = risk_rating
 
       assert is_binary(label)
       assert is_integer(score)
@@ -42,10 +42,10 @@ defmodule PrismaticDd.ExecutiveFrameTest do
 
       Enum.each(scenarios, fn scenario ->
         assert %{
-          title: title,
-          probability_hint: probability_hint,
-          bullets: bullets
-        } = scenario
+                 title: title,
+                 probability_hint: probability_hint,
+                 bullets: bullets
+               } = scenario
 
         assert is_binary(title)
         assert is_binary(probability_hint)
@@ -58,10 +58,10 @@ defmodule PrismaticDd.ExecutiveFrameTest do
 
       Enum.each(red_flags, fn red_flag ->
         assert %{
-          name: name,
-          severity: severity,
-          evidence: evidence
-        } = red_flag
+                 name: name,
+                 severity: severity,
+                 evidence: evidence
+               } = red_flag
 
         assert is_binary(name)
         assert severity in [:low, :medium, :high, :critical]
@@ -74,10 +74,10 @@ defmodule PrismaticDd.ExecutiveFrameTest do
 
       Enum.each(next_steps, fn next_step ->
         assert %{
-          action: action,
-          owner: owner,
-          why: why
-        } = next_step
+                 action: action,
+                 owner: owner,
+                 why: why
+               } = next_step
 
         assert is_binary(action)
         assert is_binary(owner)
@@ -104,11 +104,11 @@ defmodule PrismaticDd.ExecutiveFrameTest do
       result = ExecutiveFrame.generate(%{})
 
       assert %{
-        risk_rating: %{score: score},
-        scenarios: scenarios,
-        red_flags: red_flags,
-        next_steps: next_steps
-      } = result
+               risk_rating: %{score: score},
+               scenarios: scenarios,
+               red_flags: red_flags,
+               next_steps: next_steps
+             } = result
 
       assert is_integer(score)
       assert is_list(scenarios)
@@ -151,8 +151,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
         "jurisdiction" => "US",
         "urgency" => :standard,
         "deal_type" => :acquisition,
-        "risk_hypothesis" =>
-          "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
+        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
       }
 
       result = ExecutiveFrame.generate(good_intake)
@@ -222,8 +221,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
         "jurisdiction" => "US",
         "urgency" => :standard,
         "deal_type" => :acquisition,
-        "risk_hypothesis" =>
-          "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
+        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
       }
 
       result = ExecutiveFrame.generate(intake)
@@ -627,8 +625,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
         "jurisdiction" => "US",
         "urgency" => :standard,
         "deal_type" => :acquisition,
-        "risk_hypothesis" =>
-          "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
+        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
       }
 
       result = ExecutiveFrame.generate(intake)

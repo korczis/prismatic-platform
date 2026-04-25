@@ -60,7 +60,8 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorTest do
     test "detects out-of-range confidence", %{validator: validator} do
       detection = %{
         bifurcation_type: :hopf,
-        confidence: 1.5,  # Invalid: > 1.0
+        # Invalid: > 1.0
+        confidence: 1.5,
         evidence: %{}
       }
 
@@ -103,7 +104,8 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorTest do
     test "performs L2 detection validation", %{validator: validator} do
       detection = %{
         bifurcation_type: :hopf,
-        confidence: 0.1,  # Below default threshold
+        # Below default threshold
+        confidence: 0.1,
         evidence: %{eigenvalues: [0.0, 1.0]}
       }
 
@@ -136,9 +138,14 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorTest do
     test "returns validation statistics", %{validator: validator} do
       # Perform some validations
       RealtimeValidator.validate(%{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}},
-        server: validator, level: :l1)
+        server: validator,
+        level: :l1
+      )
+
       RealtimeValidator.validate(%{bifurcation_type: :invalid, confidence: 0.5, evidence: %{}},
-        server: validator, level: :l1)
+        server: validator,
+        level: :l1
+      )
 
       stats = RealtimeValidator.get_stats(server: validator)
 
@@ -153,7 +160,9 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorTest do
     test "resets all statistics", %{validator: validator} do
       # Perform validation
       RealtimeValidator.validate(%{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}},
-        server: validator, level: :l1)
+        server: validator,
+        level: :l1
+      )
 
       # Reset
       :ok = RealtimeValidator.reset_stats(server: validator)
@@ -176,7 +185,9 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorTest do
 
       # Perform validation
       RealtimeValidator.validate(%{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}},
-        server: validator, level: :l1)
+        server: validator,
+        level: :l1
+      )
 
       # Should receive callback
       assert_receive {:validation_result, result}, 1000
@@ -191,13 +202,15 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorTest do
       for _ <- 1..5 do
         RealtimeValidator.validate(
           %{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}},
-          server: validator, level: :l1
+          server: validator,
+          level: :l1
         )
       end
 
       # Now validate with L3
       detection = %{
-        bifurcation_type: :saddle_node,  # Different from historical
+        # Different from historical
+        bifurcation_type: :saddle_node,
         confidence: 0.85,
         evidence: %{}
       }

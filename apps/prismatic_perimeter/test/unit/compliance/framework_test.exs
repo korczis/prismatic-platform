@@ -74,17 +74,28 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
 
       requirement_ids = Enum.map(framework.requirements, & &1.id)
 
-      assert "NIS2-RM" in requirement_ids  # Risk Management
-      assert "NIS2-IH" in requirement_ids  # Incident Handling
-      assert "NIS2-BC" in requirement_ids  # Business Continuity
-      assert "NIS2-SC" in requirement_ids  # Supply Chain
-      assert "NIS2-NS" in requirement_ids  # Network Security
-      assert "NIS2-VM" in requirement_ids  # Vulnerability Management
-      assert "NIS2-SA" in requirement_ids  # Security Assessment
-      assert "NIS2-CR" in requirement_ids  # Cryptography
-      assert "NIS2-AC" in requirement_ids  # Access Control
-      assert "NIS2-AM" in requirement_ids  # Asset Management
-      assert "NIS2-IR" in requirement_ids  # Incident Reporting
+      # Risk Management
+      assert "NIS2-RM" in requirement_ids
+      # Incident Handling
+      assert "NIS2-IH" in requirement_ids
+      # Business Continuity
+      assert "NIS2-BC" in requirement_ids
+      # Supply Chain
+      assert "NIS2-SC" in requirement_ids
+      # Network Security
+      assert "NIS2-NS" in requirement_ids
+      # Vulnerability Management
+      assert "NIS2-VM" in requirement_ids
+      # Security Assessment
+      assert "NIS2-SA" in requirement_ids
+      # Cryptography
+      assert "NIS2-CR" in requirement_ids
+      # Access Control
+      assert "NIS2-AC" in requirement_ids
+      # Asset Management
+      assert "NIS2-AM" in requirement_ids
+      # Incident Reporting
+      assert "NIS2-IR" in requirement_ids
     end
 
     test "NIS2 requirements have correct structure" do
@@ -238,7 +249,8 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
       mapping = Framework.get_nis2_zkb_mapping()
 
       assert is_list(mapping)
-      assert length(mapping) == 10  # Same as ZKB requirements count
+      # Same as ZKB requirements count
+      assert length(mapping) == 10
     end
 
     test "mapping entries have correct structure" do
@@ -486,13 +498,15 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
 
       if length(gaps) >= 2 do
         severities = Enum.map(gaps, & &1.severity)
-        severity_orders = Enum.map(severities, fn
-          :critical -> 0
-          :high -> 1
-          :medium -> 2
-          :low -> 3
-          _ -> 4
-        end)
+
+        severity_orders =
+          Enum.map(severities, fn
+            :critical -> 0
+            :high -> 1
+            :medium -> 2
+            :low -> 3
+            _ -> 4
+          end)
 
         assert severity_orders == Enum.sort(severity_orders),
                "Gaps should be sorted by severity (critical first)"
@@ -540,7 +554,7 @@ defmodule PrismaticPerimeter.Compliance.FrameworkTest do
       Enum.each(critical_gaps, fn gap ->
         if gap.deadline do
           assert %Date{} = gap.deadline
-          assert Date.compare(gap.deadline, Date.utc_today()) == :gt
+          assert Date.after?(gap.deadline, Date.utc_today())
         end
       end)
     end

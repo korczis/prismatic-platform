@@ -485,7 +485,7 @@ defmodule Prismatic3NL.L1Logic.FactStore.PropertyTest do
         # Export should contain the predicate name
         assert String.contains?(export, Atom.to_string(predicate))
         # Export should end with a period (Prolog syntax)
-        if String.export != [] do
+        if String.export() != [] do
           assert String.contains?(export, ".")
         end
 

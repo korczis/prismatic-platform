@@ -13,12 +13,12 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
   use ExUnitProperties
 
   alias PrismaticMycelialNx.Evolution.{
+    Metrics,
     Orchestrator,
-    Strategy,
-    SafetyGate,
     QualityValidator,
     Rollback,
-    Metrics
+    SafetyGate,
+    Strategy
   }
 
   @moduletag :evolution_orchestrator
@@ -157,17 +157,18 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
 
       # If there are recommendations, they should be sorted by priority score
       if length(analysis.recommendations) > 1 do
-        scores = Enum.map(analysis.recommendations, fn rec ->
-          priority_weight =
-            case rec.priority do
-              :critical -> 4
-              :high -> 3
-              :medium -> 2
-              :low -> 1
-            end
+        scores =
+          Enum.map(analysis.recommendations, fn rec ->
+            priority_weight =
+              case rec.priority do
+                :critical -> 4
+                :high -> 3
+                :medium -> 2
+                :low -> 1
+              end
 
-          priority_weight * rec.estimated_impact
-        end)
+            priority_weight * rec.estimated_impact
+          end)
 
         assert scores == Enum.sort(scores, :desc)
       end
@@ -532,6 +533,7 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
                 git_ref: nil,
                 files_snapshot: %{}
               }
+
               new_stack = [mock_point | Enum.take(stack, max_depth - 1)]
               {new_stack, count + 1}
             end

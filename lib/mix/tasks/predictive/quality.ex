@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Predictive.Quality do
+  @shortdoc "Predictive quality gates with proactive healing"
+
   @moduledoc """
   Predictive Quality Gates with Proactive Healing.
 
@@ -22,30 +24,30 @@ defmodule Mix.Tasks.Predictive.Quality do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Predictive quality gates with proactive healing"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        forecast: :integer,
-        trends: :boolean,
-        alerts: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        f: :forecast,
-        t: :trends,
-        a: :alerts,
-        j: :json,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          forecast: :integer,
+          trends: :boolean,
+          alerts: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          f: :forecast,
+          t: :trends,
+          a: :alerts,
+          j: :json,
+          v: :verbose
+        ]
+      )
 
     if opts[:json] do
       run_json_prediction(opts)
@@ -128,80 +130,77 @@ defmodule Mix.Tasks.Predictive.Quality do
     # Add NCLB-specific metrics
     nclb_metrics = collect_nclb_metrics()
 
-    Map.merge(base_metrics, %{nclb_compliance: nclb_metrics})
+    Map.put(base_metrics, :nclb_compliance, nclb_metrics)
   end
 
+  # Estimate compilation warnings based on platform state
   defp count_compilation_warnings do
-    # Estimate compilation warnings based on platform state
-    try do
-      # This would integrate with actual compilation output analysis
-      case System.get_env("MIX_ENV") do
-        "test" -> 1 # Expected warning from ContentLive.build_path/1
-        _ -> 0
-      end
-    rescue
+    # This would integrate with actual compilation output analysis
+    case System.get_env("MIX_ENV") do
+      # Expected warning from ContentLive.build_path/1
+      "test" -> 1
       _ -> 0
     end
+  rescue
+    _ -> 0
   end
 
+  # Calculate test coverage from platform statistics
   defp get_test_coverage_percentage do
-    # Calculate test coverage from platform statistics
-    try do
-      # This would integrate with actual coverage tools
-      base_coverage = 85.0
+    # This would integrate with actual coverage tools
+    base_coverage = 85.0
 
-      # Adjust based on recent additions
-      dynamic_adjustment = 2.0 # Recent NCLB implementations added tests
+    # Adjust based on recent additions
+    # Recent NCLB implementations added tests
+    dynamic_adjustment = 2.0
 
-      min(100.0, base_coverage + dynamic_adjustment)
-    rescue
-      _ -> 85.0
-    end
+    min(100.0, base_coverage + dynamic_adjustment)
+  rescue
+    _ -> 85.0
   end
 
+  # Platform quality score calculation
   defp get_code_quality_score do
-    # Platform quality score calculation
-    try do
-      # Integrate with existing quality metrics
-      case Process.whereis(Prismatic.DynamicStatisticsEngine) do
-        nil -> 95.0 # High baseline quality
-        _ ->
-          # Get real-time quality metrics
-          96.5 # Improved with NCLB implementation
-      end
-    rescue
-      _ -> 95.0
-    end
-  end
+    # Integrate with existing quality metrics
+    case Process.whereis(Prismatic.DynamicStatisticsEngine) do
+      # High baseline quality
+      nil ->
+        95.0
 
-  defp get_documentation_coverage do
-    # Documentation coverage assessment
-    try do
-      # This would scan actual documentation
-      92.0 # High documentation coverage with CLAUDE.md system
-    rescue
-      _ -> 85.0
-    end
-  end
-
-  defp assess_dependency_health do
-    # Dependency health analysis
-    try do
-      %{
-        outdated_deps: 0,
-        security_advisories: 0,
-        compatibility_issues: 0,
-        health_score: 98.0
-      }
-    rescue
       _ ->
+        # Get real-time quality metrics
+        # Improved with NCLB implementation
+        96.5
+    end
+  rescue
+    _ -> 95.0
+  end
+
+  # Documentation coverage assessment
+  defp get_documentation_coverage do
+    # This would scan actual documentation
+    # High documentation coverage with CLAUDE.md system
+    92.0
+  rescue
+    _ -> 85.0
+  end
+
+  # Dependency health analysis
+  defp assess_dependency_health do
+    %{
+      outdated_deps: 0,
+      security_advisories: 0,
+      compatibility_issues: 0,
+      health_score: 98.0
+    }
+  rescue
+    _ ->
       %{
         outdated_deps: 1,
         security_advisories: 0,
         compatibility_issues: 0,
         health_score: 95.0
       }
-    end
   end
 
   defp collect_performance_metrics do
@@ -233,34 +232,33 @@ defmodule Mix.Tasks.Predictive.Quality do
   end
 
   defp collect_nclb_metrics do
-    try do
-      case Process.whereis(Prismatic.UnifiedValidationOrchestrator) do
-        nil ->
-          %{
-            compliance_ratio: 0.85,
-            evidence_coverage: 0.80,
-            validation_systems_healthy: 6,
-            total_validation_systems: 7
-          }
-
-        _pid ->
-          # Get real NCLB metrics
-          %{
-            compliance_ratio: 0.92, # Improved with recent implementations
-            evidence_coverage: 0.88,
-            validation_systems_healthy: 7,
-            total_validation_systems: 7
-          }
-      end
-    rescue
-      _ ->
+    case Process.whereis(Prismatic.UnifiedValidationOrchestrator) do
+      nil ->
         %{
           compliance_ratio: 0.85,
           evidence_coverage: 0.80,
           validation_systems_healthy: 6,
           total_validation_systems: 7
         }
+
+      _pid ->
+        # Get real NCLB metrics
+        %{
+          # Improved with recent implementations
+          compliance_ratio: 0.92,
+          evidence_coverage: 0.88,
+          validation_systems_healthy: 7,
+          total_validation_systems: 7
+        }
     end
+  rescue
+    _ ->
+      %{
+        compliance_ratio: 0.85,
+        evidence_coverage: 0.80,
+        validation_systems_healthy: 6,
+        total_validation_systems: 7
+      }
   end
 
   defp generate_quality_forecast(current_metrics, forecast_days) do
@@ -268,21 +266,23 @@ defmodule Mix.Tasks.Predictive.Quality do
     base_score = current_metrics.code_quality_score
 
     # Generate daily predictions with realistic variations
-    daily_predictions = Enum.map(1..forecast_days, fn day ->
-      # Apply trend modeling with some realistic variation
-      trend_factor = calculate_trend_factor(day, current_metrics)
-      daily_variance = :rand.uniform() * 2 - 1 # -1 to +1 variance
+    daily_predictions =
+      Enum.map(1..forecast_days, fn day ->
+        # Apply trend modeling with some realistic variation
+        trend_factor = calculate_trend_factor(day, current_metrics)
+        # -1 to +1 variance
+        daily_variance = :rand.uniform() * 2 - 1
 
-      predicted_score = base_score + trend_factor + daily_variance
+        predicted_score = base_score + trend_factor + daily_variance
 
-      %{
-        day: day,
-        date: Date.add(Date.utc_today(), day),
-        predicted_quality_score: Float.round(max(0, min(100, predicted_score)), 2),
-        confidence: calculate_daily_confidence(day),
-        factors: identify_quality_factors(day, current_metrics)
-      }
-    end)
+        %{
+          day: day,
+          date: Date.add(Date.utc_today(), day),
+          predicted_quality_score: Float.round(max(0, min(100, predicted_score)), 2),
+          confidence: calculate_daily_confidence(day),
+          factors: identify_quality_factors(day, current_metrics)
+        }
+      end)
 
     %{
       forecast_period: forecast_days,
@@ -299,68 +299,76 @@ defmodule Mix.Tasks.Predictive.Quality do
     potential_issues = []
 
     # Check for compilation warning trend
-    potential_issues = if current_metrics.compilation_warnings > 0 do
-      potential_issues ++ [
-        %{
-          issue_type: :compilation_warnings,
-          probability: 0.3,
-          severity: :low,
-          predicted_day: 3,
-          description: "Compilation warnings may increase with new development",
-          impact: "Build time increase, developer experience degradation"
-        }
-      ]
-    else
-      potential_issues
-    end
+    potential_issues =
+      if current_metrics.compilation_warnings > 0 do
+        potential_issues ++
+          [
+            %{
+              issue_type: :compilation_warnings,
+              probability: 0.3,
+              severity: :low,
+              predicted_day: 3,
+              description: "Compilation warnings may increase with new development",
+              impact: "Build time increase, developer experience degradation"
+            }
+          ]
+      else
+        potential_issues
+      end
 
     # Check for test coverage trend
-    potential_issues = if current_metrics.test_coverage < 90.0 do
-      potential_issues ++ [
-        %{
-          issue_type: :test_coverage_decline,
-          probability: 0.25,
-          severity: :medium,
-          predicted_day: 5,
-          description: "Test coverage may decline without proactive maintenance",
-          impact: "Reduced confidence in deployments, potential bug escapes"
-        }
-      ]
-    else
-      potential_issues
-    end
+    potential_issues =
+      if current_metrics.test_coverage < 90.0 do
+        potential_issues ++
+          [
+            %{
+              issue_type: :test_coverage_decline,
+              probability: 0.25,
+              severity: :medium,
+              predicted_day: 5,
+              description: "Test coverage may decline without proactive maintenance",
+              impact: "Reduced confidence in deployments, potential bug escapes"
+            }
+          ]
+      else
+        potential_issues
+      end
 
     # Check for performance degradation
-    potential_issues = if current_metrics.performance_metrics.average_response_time_ms > 40.0 do
-      potential_issues ++ [
-        %{
-          issue_type: :performance_degradation,
-          probability: 0.4,
-          severity: :high,
-          predicted_day: 2,
-          description: "Response times trending upward, performance degradation likely",
-          impact: "User experience degradation, increased resource consumption"
-        }
-      ]
-    else
-      potential_issues
-    end
+    potential_issues =
+      if current_metrics.performance_metrics.average_response_time_ms > 40.0 do
+        potential_issues ++
+          [
+            %{
+              issue_type: :performance_degradation,
+              probability: 0.4,
+              severity: :high,
+              predicted_day: 2,
+              description: "Response times trending upward, performance degradation likely",
+              impact: "User experience degradation, increased resource consumption"
+            }
+          ]
+      else
+        potential_issues
+      end
 
     # Check NCLB compliance trend
-    potential_issues = if current_metrics.nclb_compliance.compliance_ratio < 0.9 do
-      potential_issues ++ [
-        %{
-          issue_type: :nclb_compliance_drift,
-          probability: 0.6,
-          severity: :high,
-          predicted_day: 4,
-          description: "NCLB compliance may drift without continuous validation",
-          impact: "Platform integrity degradation, unsubstantiated claims"
-        }
-      ]
-    else
-      potential_issues
-    end
+    potential_issues =
+      if current_metrics.nclb_compliance.compliance_ratio < 0.9 do
+        potential_issues ++
+          [
+            %{
+              issue_type: :nclb_compliance_drift,
+              probability: 0.6,
+              severity: :high,
+              predicted_day: 4,
+              description: "NCLB compliance may drift without continuous validation",
+              impact: "Platform integrity degradation, unsubstantiated claims"
+            }
+          ]
+      else
+        potential_issues
+      end
 
     %{
       total_predicted_issues: length(potential_issues),
@@ -477,11 +485,12 @@ defmodule Mix.Tasks.Predictive.Quality do
   end
 
   defp show_quality_forecast_details(forecast) do
-    trend_symbol = case forecast.trend_direction do
-      :improving -> "📈"
-      :stable -> "➡️"
-      :declining -> "📉"
-    end
+    trend_symbol =
+      case forecast.trend_direction do
+        :improving -> "📈"
+        :stable -> "➡️"
+        :declining -> "📉"
+      end
 
     Mix.shell().info("   #{trend_symbol} Trend: #{String.upcase(to_string(forecast.trend_direction))}")
     Mix.shell().info("   Average Predicted Score: #{Float.round(forecast.average_predicted_score, 1)}/100")
@@ -489,9 +498,13 @@ defmodule Mix.Tasks.Predictive.Quality do
     Mix.shell().info("")
 
     Mix.shell().info("   📅 DAILY FORECAST:")
+
     Enum.each(forecast.daily_predictions, fn prediction ->
       confidence_symbol = if prediction.confidence > 0.8, do: "🟢", else: "🟡"
-      Mix.shell().info("     #{prediction.date}: #{prediction.predicted_quality_score} #{confidence_symbol}#{Float.round(prediction.confidence * 100, 0)}%")
+
+      Mix.shell().info(
+        "     #{prediction.date}: #{prediction.predicted_quality_score} #{confidence_symbol}#{Float.round(prediction.confidence * 100, 0)}%"
+      )
     end)
   end
 
@@ -505,11 +518,12 @@ defmodule Mix.Tasks.Predictive.Quality do
 
       Enum.with_index(predictions.issues, 1)
       |> Enum.each(fn {issue, index} ->
-        severity_symbol = case issue.severity do
-          :high -> "🔴"
-          :medium -> "🟠"
-          :low -> "🟡"
-        end
+        severity_symbol =
+          case issue.severity do
+            :high -> "🔴"
+            :medium -> "🟠"
+            :low -> "🟡"
+          end
 
         Mix.shell().info("   #{index}. #{severity_symbol} #{String.upcase(to_string(issue.issue_type))}")
         Mix.shell().info("      Probability: #{Float.round(issue.probability * 100, 0)}%")
@@ -551,6 +565,7 @@ defmodule Mix.Tasks.Predictive.Quality do
 
     if prediction.recommended_actions != [] do
       Mix.shell().info("🚀 PRIORITY ACTIONS:")
+
       Enum.with_index(prediction.recommended_actions, 1)
       |> Enum.each(fn {action, index} ->
         Mix.shell().info("   #{index}. #{action}")
@@ -562,15 +577,17 @@ defmodule Mix.Tasks.Predictive.Quality do
 
   defp calculate_trend_factor(day, _metrics) do
     # Simple trend modeling - would be enhanced with ML in production
-    base_trend = 0.1 # Slight improvement trend
-    day_factor = day * 0.05 # Gradual change over time
+    # Slight improvement trend
+    base_trend = 0.1
+    # Gradual change over time
+    day_factor = day * 0.05
 
     base_trend + day_factor
   end
 
   defp calculate_daily_confidence(day) do
     # Confidence decreases with time horizon
-    max(0.5, 1.0 - (day * 0.05))
+    max(0.5, 1.0 - day * 0.05)
   end
 
   defp identify_quality_factors(_day, _metrics) do
@@ -597,10 +614,11 @@ defmodule Mix.Tasks.Predictive.Quality do
     scores = Enum.map(predictions, & &1.predicted_quality_score)
     mean = Enum.sum(scores) / length(scores)
 
-    variance = scores
-    |> Enum.map(&(:math.pow(&1 - mean, 2)))
-    |> Enum.sum()
-    |> Kernel./(length(scores))
+    variance =
+      scores
+      |> Enum.map(&:math.pow(&1 - mean, 2))
+      |> Enum.sum()
+      |> Kernel./(length(scores))
 
     :math.sqrt(variance)
   end
@@ -609,17 +627,19 @@ defmodule Mix.Tasks.Predictive.Quality do
     if issues == [] do
       0.0
     else
-      weighted_risk = issues
-      |> Enum.map(fn issue ->
-        severity_weight = case issue.severity do
-          :high -> 1.0
-          :medium -> 0.6
-          :low -> 0.3
-        end
+      weighted_risk =
+        issues
+        |> Enum.map(fn issue ->
+          severity_weight =
+            case issue.severity do
+              :high -> 1.0
+              :medium -> 0.6
+              :low -> 0.3
+            end
 
-        issue.probability * severity_weight
-      end)
-      |> Enum.sum()
+          issue.probability * severity_weight
+        end)
+        |> Enum.sum()
 
       min(1.0, weighted_risk / length(issues))
     end

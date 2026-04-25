@@ -19,8 +19,8 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBifurcation.Supreme.UnifiedEngine
   alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.Supreme.UnifiedEngine
 
   @moduletag :property
   @moduletag timeout: 120_000
@@ -30,16 +30,20 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   # ============================================================================
 
   defp time_series_gen do
-    gen all length <- integer(10..50),
-            values <- list_of(float(min: -10.0, max: 10.0), length: length) do
+    gen all(
+          length <- integer(10..50),
+          values <- list_of(float(min: -10.0, max: 10.0), length: length)
+        ) do
       values
     end
   end
 
   defp oscillating_series_gen do
-    gen all length <- integer(10..50),
-            frequency <- float(min: 0.1, max: 1.0),
-            amplitude <- float(min: 0.1, max: 2.0) do
+    gen all(
+          length <- integer(10..50),
+          frequency <- float(min: 0.1, max: 1.0),
+          amplitude <- float(min: 0.1, max: 2.0)
+        ) do
       Enum.map(0..(length - 1), fn i ->
         amplitude * :math.sin(i * frequency)
       end)
@@ -51,12 +55,14 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   end
 
   defp analysis_context_gen do
-    gen all source <- atom(:alphanumeric),
-            agent_id <- string(:alphanumeric, min_length: 1, max_length: 20),
-            epistemic_level <- integer(0..15),
-            confidence_threshold <- float(min: 0.5, max: 0.99),
-            require_formal <- boolean(),
-            require_prolog <- boolean() do
+    gen all(
+          source <- atom(:alphanumeric),
+          agent_id <- string(:alphanumeric, min_length: 1, max_length: 20),
+          epistemic_level <- integer(0..15),
+          confidence_threshold <- float(min: 0.5, max: 0.99),
+          require_formal <- boolean(),
+          require_prolog <- boolean()
+        ) do
       %{
         source: source,
         session_id: nil,
@@ -72,10 +78,12 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   end
 
   defp veto_context_gen do
-    gen all confidence <- float(min: 0.0, max: 1.0),
-            bifurcation_type <- bifurcation_type_gen(),
-            signal_count <- integer(0..10),
-            trinity_passed <- boolean() do
+    gen all(
+          confidence <- float(min: 0.0, max: 1.0),
+          bifurcation_type <- bifurcation_type_gen(),
+          signal_count <- integer(0..10),
+          trinity_passed <- boolean()
+        ) do
       %{
         confidence: confidence,
         bifurcation_type: bifurcation_type,
@@ -86,10 +94,13 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   end
 
   defp halt_context_gen do
-    gen all bifurcation_type <- bifurcation_type_gen(),
-            uncertainty <- float(min: 0.0, max: 1.0),
-            action_count <- integer(2..5) do
+    gen all(
+          bifurcation_type <- bifurcation_type_gen(),
+          uncertainty <- float(min: 0.0, max: 1.0),
+          action_count <- integer(2..5)
+        ) do
       actions = [:proceed, :halt, :investigate, :fork, :checkpoint]
+
       %{
         current_state: %{bifurcation_type: bifurcation_type},
         available_actions: Enum.take(actions, action_count),
@@ -99,9 +110,11 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   end
 
   defp hard_stop_context_gen do
-    gen all frame_id <- integer(0..100),
-            has_violations <- boolean(),
-            violation_count <- integer(1..3) do
+    gen all(
+          frame_id <- integer(0..100),
+          has_violations <- boolean(),
+          violation_count <- integer(1..3)
+        ) do
       base = %{frame_id: frame_id}
 
       if has_violations do
@@ -114,9 +127,11 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   end
 
   defp frame_context_gen do
-    gen all session_id <- string(:alphanumeric, min_length: 1, max_length: 20),
-            has_bifurcation <- boolean(),
-            metadata_count <- integer(0..5) do
+    gen all(
+          session_id <- string(:alphanumeric, min_length: 1, max_length: 20),
+          has_bifurcation <- boolean(),
+          metadata_count <- integer(0..5)
+        ) do
       metadata =
         Enum.reduce(1..metadata_count, %{}, fn i, acc ->
           Map.put(acc, :"key_#{i}", "value_#{i}")
@@ -131,10 +146,12 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
   end
 
   defp trinity_entity_gen do
-    gen all type <- member_of([:decision, :belief, :action]),
-            content <- string(:alphanumeric, min_length: 1, max_length: 100),
-            confidence <- float(min: 0.0, max: 1.0),
-            has_self_ref <- boolean() do
+    gen all(
+          type <- member_of([:decision, :belief, :action]),
+          content <- string(:alphanumeric, min_length: 1, max_length: 100),
+          confidence <- float(min: 0.0, max: 1.0),
+          has_self_ref <- boolean()
+        ) do
       base = %{
         type: type,
         content: content,
@@ -156,8 +173,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: Detection Core" do
     property "P1: analyze/3 always returns valid unified_result structure" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -183,16 +202,23 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P2: detection.bifurcation_type is always a valid type" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
           {:ok, result} = UnifiedEngine.analyze(engine, data, context)
 
           assert result.detection.bifurcation_type in [
-            :none, :saddle_node, :pitchfork, :hopf, :crisis, :codimension2
-          ]
+                   :none,
+                   :saddle_node,
+                   :pitchfork,
+                   :hopf,
+                   :crisis,
+                   :codimension2
+                 ]
         after
           GenServer.stop(engine)
         end
@@ -200,8 +226,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P3: stack_mode_action is always a valid action type" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -215,8 +243,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P4: platform_impact.severity is always a valid severity level" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -238,8 +268,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: Formal Verification" do
     property "P5: formal_verification has consistent structure" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -256,8 +288,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P6: prolog_reasoning has valid classification" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -280,8 +314,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: Epistemic Control" do
     property "P7: epistemic_analysis has valid axiom tracking" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -301,8 +337,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P8: VETO decision has valid structure" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -310,8 +348,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
           veto = result.veto_decision
           assert is_boolean(veto.should_veto)
+
           assert (veto.veto_type == nil and not veto.should_veto) or
-                 (is_atom(veto.veto_type) and veto.should_veto)
+                   (is_atom(veto.veto_type) and veto.should_veto)
+
           assert is_binary(veto.reasoning)
         after
           GenServer.stop(engine)
@@ -320,8 +360,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P9: HALT recommendation has valid structure" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -329,8 +371,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
           halt = result.halt_recommendation
           assert is_boolean(halt.halt_recommended)
+
           assert (halt.halt_type == nil and not halt.halt_recommended) or
-                 (is_atom(halt.halt_type) and halt.halt_recommended)
+                   (is_atom(halt.halt_type) and halt.halt_recommended)
+
           assert is_map(halt.expected_value_analysis)
         after
           GenServer.stop(engine)
@@ -339,8 +383,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P10: axiom violations reduce confidence" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -370,7 +416,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: Platform Integration" do
     property "P11: platform_status returns consistent structure" do
-      check all _ <- constant(true) do
+      check all(_ <- constant(true)) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -392,7 +438,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P12: quick_analyze returns DIL-compliant DecisionEnvelope" do
-      check all data <- time_series_gen() do
+      check all(data <- time_series_gen()) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -412,8 +458,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P13: analyze_dil returns DIL-compliant envelope" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -437,7 +485,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P14: quick_analyze_dil returns DIL-compliant envelope" do
-      check all data <- time_series_gen() do
+      check all(data <- time_series_gen()) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -462,14 +510,14 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: VETO and HALT" do
     property "P15: evaluate_veto returns consistent veto_result" do
-      check all context <- veto_context_gen() do
+      check all(context <- veto_context_gen()) do
         {:ok, engine} = start_test_engine()
 
         try do
           result = UnifiedEngine.evaluate_veto(engine, context)
 
           assert is_boolean(result.should_veto)
-          assert (result.veto_type == nil) or is_atom(result.veto_type)
+          assert result.veto_type == nil or is_atom(result.veto_type)
           assert is_binary(result.reasoning)
 
           # If veto_type is set, should_veto must be true
@@ -483,14 +531,14 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P16: evaluate_halt returns consistent halt_result" do
-      check all context <- halt_context_gen() do
+      check all(context <- halt_context_gen()) do
         {:ok, engine} = start_test_engine()
 
         try do
           result = UnifiedEngine.evaluate_halt(engine, context)
 
           assert is_boolean(result.halt_recommended)
-          assert (result.halt_type == nil) or is_atom(result.halt_type)
+          assert result.halt_type == nil or is_atom(result.halt_type)
           assert is_map(result.expected_value_analysis)
 
           # If halt_type is set, halt_recommended must be true
@@ -510,8 +558,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: Stack Mode" do
     property "P17: register_stack_frame always succeeds" do
-      check all frame_id <- integer(0..1000),
-                frame_context <- frame_context_gen() do
+      check all(
+              frame_id <- integer(0..1000),
+              frame_context <- frame_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -524,7 +574,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P18: check_hard_stop returns valid response" do
-      check all context <- hard_stop_context_gen() do
+      check all(context <- hard_stop_context_gen()) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -545,7 +595,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P19: axiom violations trigger hard stop" do
-      check all frame_id <- integer(0..100) do
+      check all(frame_id <- integer(0..100)) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -569,7 +619,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: Trinity Gate" do
     property "P20: trinity_gate_validate returns valid result" do
-      check all entity <- trinity_entity_gen() do
+      check all(entity <- trinity_entity_gen()) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -591,7 +641,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P21: empty entity always fails structural validation" do
-      check all _ <- constant(true) do
+      check all(_ <- constant(true)) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -604,8 +654,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P22: circular self-reference detection" do
-      check all type <- member_of([:decision, :belief, :action]),
-                content <- string(:alphanumeric, min_length: 1, max_length: 50) do
+      check all(
+              type <- member_of([:decision, :belief, :action]),
+              content <- string(:alphanumeric, min_length: 1, max_length: 50)
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -636,14 +688,15 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: GenServer Lifecycle" do
     property "P23: start_link always returns valid pid" do
-      check all confidence_threshold <- float(min: 0.5, max: 0.99) do
+      check all(confidence_threshold <- float(min: 0.5, max: 0.99)) do
         name = :"test_engine_#{:erlang.unique_integer([:positive])}"
 
-        {:ok, pid} = UnifiedEngine.start_link(
-          name: name,
-          enable_prolog: false,
-          confidence_threshold: confidence_threshold
-        )
+        {:ok, pid} =
+          UnifiedEngine.start_link(
+            name: name,
+            enable_prolog: false,
+            confidence_threshold: confidence_threshold
+          )
 
         assert is_pid(pid)
         assert Process.alive?(pid)
@@ -653,7 +706,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P24: multiple engines can run concurrently" do
-      check all count <- integer(2..5) do
+      check all(count <- integer(2..5)) do
         pids =
           Enum.map(1..count, fn i ->
             name = :"test_engine_concurrent_#{i}_#{:erlang.unique_integer([:positive])}"
@@ -670,8 +723,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P25: engine handles multiple analyze calls" do
-      check all call_count <- integer(2..10),
-                data_sets <- list_of(time_series_gen(), length: call_count) do
+      check all(
+              call_count <- integer(2..10),
+              data_sets <- list_of(time_series_gen(), length: call_count)
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -709,11 +764,12 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: Concurrent Access" do
     property "P26: concurrent analyze calls return valid results" do
-      check all task_count <- integer(2..5) do
+      check all(task_count <- integer(2..5)) do
         {:ok, engine} = start_test_engine()
 
         try do
           data = Enum.map(1..20, fn _ -> :rand.uniform() end)
+
           context = %{
             source: :test,
             session_id: nil,
@@ -737,9 +793,9 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
           # All should succeed
           assert Enum.all?(results, fn
-            {:ok, _} -> true
-            _ -> false
-          end)
+                   {:ok, _} -> true
+                   _ -> false
+                 end)
         after
           GenServer.stop(engine)
         end
@@ -747,7 +803,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P27: concurrent platform_status calls are consistent" do
-      check all task_count <- integer(2..5) do
+      check all(task_count <- integer(2..5)) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -762,8 +818,8 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
           # All should return valid status
           assert Enum.all?(results, fn status ->
-            is_map(status) and Map.has_key?(status, :overall_health)
-          end)
+                   is_map(status) and Map.has_key?(status, :overall_health)
+                 end)
         after
           GenServer.stop(engine)
         end
@@ -777,15 +833,18 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   describe "Property: DIL Compliance" do
     property "P28: DIL envelope confidence + uncertainty <= 1.0 (I3)" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
           {:ok, envelope} = UnifiedEngine.analyze_dil(engine, data, context)
 
           # I3: Epistemic cap
-          assert envelope.confidence + envelope.uncertainty <= 1.0 + 0.0001  # Small epsilon for floating point
+          # Small epsilon for floating point
+          assert envelope.confidence + envelope.uncertainty <= 1.0 + 0.0001
         after
           GenServer.stop(engine)
         end
@@ -793,8 +852,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P29: DIL envelope has valid source provenance (I10)" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -802,7 +863,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
           # I10: Source must be present and non-empty
           assert is_binary(envelope.source)
-          assert String.envelope.source != []
+          assert String.envelope().source != []
           assert String.contains?(envelope.source, "UnifiedEngine")
         after
           GenServer.stop(engine)
@@ -811,8 +872,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
     end
 
     property "P30: DIL envelope has non-empty uncertainty sources (I5)" do
-      check all data <- time_series_gen(),
-                context <- analysis_context_gen() do
+      check all(
+              data <- time_series_gen(),
+              context <- analysis_context_gen()
+            ) do
         {:ok, engine} = start_test_engine()
 
         try do
@@ -834,6 +897,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEnginePropertyTest do
 
   defp start_test_engine do
     name = :"test_engine_#{:erlang.unique_integer([:positive])}"
+
     UnifiedEngine.start_link(
       name: name,
       enable_prolog: false,

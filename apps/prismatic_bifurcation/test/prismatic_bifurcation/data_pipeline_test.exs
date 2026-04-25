@@ -21,18 +21,18 @@ defmodule PrismaticBifurcation.DataPipelineTest do
   # ============================================================================
 
   defp generate_sinusoidal_signal(length, frequency \\ 0.05) do
-    for i <- 0..(length - 1), do: :math.sin(2 * :math.pi * frequency * i)
+    for i <- 0..(length - 1), do: :math.sin(2 * :math.pi() * frequency * i)
   end
 
   defp generate_noisy_signal(length, noise_level \\ 0.1) do
     for i <- 0..(length - 1) do
-      :math.sin(2 * :math.pi * 0.05 * i) + :rand.uniform() * noise_level
+      :math.sin(2 * :math.pi() * 0.05 * i) + :rand.uniform() * noise_level
     end
   end
 
   defp generate_trending_signal(length, slope \\ 0.01) do
     for i <- 0..(length - 1) do
-      :math.sin(2 * :math.pi * 0.05 * i) + i * slope
+      :math.sin(2 * :math.pi() * 0.05 * i) + i * slope
     end
   end
 

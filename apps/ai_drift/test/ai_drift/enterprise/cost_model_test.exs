@@ -20,12 +20,16 @@ defmodule AiDrift.Enterprise.CostModelTest do
 
       assert {:ok, model} = CostModel.from_business_impact(business_impact)
 
-      assert model.cost_fn == 175_000.0  # Sum of FN costs
-      assert model.cost_fp == 8_000.0    # Sum of FP costs
+      # Sum of FN costs
+      assert model.cost_fn == 175_000.0
+      # Sum of FP costs
+      assert model.cost_fp == 8_000.0
       assert model.fn_components == business_impact.false_negative
       assert model.fp_components == business_impact.false_positive
-      assert model.total_cost_range == 183_000.0  # cost_fn + cost_fp
-      assert_in_delta model.cost_ratio, 21.875, 0.001  # cost_fn / cost_fp
+      # cost_fn + cost_fp
+      assert model.total_cost_range == 183_000.0
+      # cost_fn / cost_fp
+      assert_in_delta model.cost_ratio, 21.875, 0.001
       assert %DateTime{} = model.created_at
       assert is_map(model.metadata)
     end
@@ -36,21 +40,26 @@ defmodule AiDrift.Enterprise.CostModelTest do
           financial_loss: 50_000,
           regulatory_fine: 100_000,
           reputation_damage: 25_000,
-          business_disruption: 15_000,  # Additional component
-          legal_costs: 10_000           # Additional component
+          # Additional component
+          business_disruption: 15_000,
+          # Additional component
+          legal_costs: 10_000
         },
         false_positive: %{
           operational_cost: 5_000,
           investigation_cost: 2_000,
           resource_allocation: 1_000,
-          false_alarm_cost: 500         # Additional component
+          # Additional component
+          false_alarm_cost: 500
         }
       }
 
       assert {:ok, model} = CostModel.from_business_impact(business_impact)
 
-      assert model.cost_fn == 200_000.0  # Includes additional FN costs
-      assert model.cost_fp == 8_500.0    # Includes additional FP cost
+      # Includes additional FN costs
+      assert model.cost_fn == 200_000.0
+      # Includes additional FP cost
+      assert model.cost_fp == 8_500.0
       assert model.fn_components == business_impact.false_negative
       assert model.fp_components == business_impact.false_positive
     end
@@ -65,7 +74,8 @@ defmodule AiDrift.Enterprise.CostModelTest do
       assert {:ok, model} = CostModel.from_business_impact(business_impact)
       assert model.cost_fn == 0.0
       assert model.cost_fp == 1_750.0
-      assert model.cost_ratio == 0.0  # cost_fn / cost_fp when cost_fn is 0
+      # cost_fn / cost_fp when cost_fn is 0
+      assert model.cost_ratio == 0.0
     end
 
     test "handles zero FP costs with infinity cost ratio" do
@@ -106,19 +116,24 @@ defmodule AiDrift.Enterprise.CostModelTest do
           financial_loss: 10_000,
           regulatory_fine: 5_000,
           reputation_damage: 2_000,
-          description: "High impact costs",  # Non-numeric - ignored
-          category: :financial               # Non-numeric - ignored
+          # Non-numeric - ignored
+          description: "High impact costs",
+          # Non-numeric - ignored
+          category: :financial
         },
         false_positive: %{
           operational_cost: 1_000,
           investigation_cost: 500,
-          notes: "Minimal FP costs"          # Non-numeric - ignored
+          # Non-numeric - ignored
+          notes: "Minimal FP costs"
         }
       }
 
       assert {:ok, model} = CostModel.from_business_impact(business_impact)
-      assert model.cost_fn == 17_000.0  # Only numeric values summed
-      assert model.cost_fp == 1_500.0   # Only numeric values summed
+      # Only numeric values summed
+      assert model.cost_fn == 17_000.0
+      # Only numeric values summed
+      assert model.cost_fp == 1_500.0
     end
   end
 
@@ -132,14 +147,16 @@ defmodule AiDrift.Enterprise.CostModelTest do
     test "calculates correct Bayes threshold when FP costs dominate" do
       model = %CostModel{cost_fn: 1_000, cost_fp: 9_000}
       threshold = CostModel.bayes_threshold(model)
-      expected = 9_000 / (1_000 + 9_000)  # = 0.9
+      # = 0.9
+      expected = 9_000 / (1_000 + 9_000)
       assert_in_delta threshold, expected, 0.001
     end
 
     test "calculates correct Bayes threshold when FN costs dominate" do
       model = %CostModel{cost_fn: 9_000, cost_fp: 1_000}
       threshold = CostModel.bayes_threshold(model)
-      expected = 1_000 / (9_000 + 1_000)  # = 0.1
+      # = 0.1
+      expected = 1_000 / (9_000 + 1_000)
       assert_in_delta threshold, expected, 0.001
     end
 
@@ -177,14 +194,17 @@ defmodule AiDrift.Enterprise.CostModelTest do
       # High confidence positive decision
       assert {:ok, assessment} = CostModel.evaluate_decision(model, 0.95, true)
 
-      assert assessment.expected_cost < 10_000  # Low FP risk
+      # Low FP risk
+      assert assessment.expected_cost < 10_000
       assert assessment.risk_type == :false_positive_risk
       assert assessment.confidence_level == 0.95
       assert assessment.cost_efficiency > 0.9
 
       # Cost breakdown
-      assert assessment.cost_breakdown.false_positive_exposure < 1_000  # (1-0.95) * 8_000
-      assert assessment.cost_breakdown.false_negative_exposure > 100_000  # 0.95 * 175_000
+      # (1-0.95) * 8_000
+      assert assessment.cost_breakdown.false_positive_exposure < 1_000
+      # 0.95 * 175_000
+      assert assessment.cost_breakdown.false_negative_exposure > 100_000
 
       # Decision quality should be high for confident decision
       assert assessment.decision_quality.quality > 0.0
@@ -196,8 +216,10 @@ defmodule AiDrift.Enterprise.CostModelTest do
       assert {:ok, assessment} = CostModel.evaluate_decision(model, 0.3, false)
 
       assert assessment.risk_type == :false_negative_risk
-      assert assessment.confidence_level == 0.7  # 1 - 0.3
-      assert assessment.expected_cost > 40_000  # 0.3 * 175_000
+      # 1 - 0.3
+      assert assessment.confidence_level == 0.7
+      # 0.3 * 175_000
+      assert assessment.expected_cost > 40_000
 
       # Cost breakdown
       assert assessment.cost_breakdown.false_negative_exposure > 40_000
@@ -212,7 +234,8 @@ defmodule AiDrift.Enterprise.CostModelTest do
       assert {:ok, assessment} = CostModel.evaluate_decision(model, optimal_threshold, true)
 
       assert assessment.decision_quality.alignment == :optimal
-      assert assessment.decision_quality.quality > 0.5  # High quality for optimal decision
+      # High quality for optimal decision
+      assert assessment.decision_quality.quality > 0.5
     end
 
     test "evaluates suboptimal decision", %{model: model} do
@@ -223,7 +246,8 @@ defmodule AiDrift.Enterprise.CostModelTest do
       assert {:ok, assessment} = CostModel.evaluate_decision(model, probability, false)
 
       assert assessment.decision_quality.alignment == :suboptimal
-      assert assessment.decision_quality.quality < 0.5  # Lower quality for suboptimal decision
+      # Lower quality for suboptimal decision
+      assert assessment.decision_quality.quality < 0.5
       assert is_number(assessment.decision_quality.distance)
     end
 
@@ -395,7 +419,8 @@ defmodule AiDrift.Enterprise.CostModelTest do
       assert comparison.impact_assessment in [:minimal_impact, :moderate_impact, :significant_impact, :major_impact]
 
       # Both models should have higher costs in model2, but similar ratios
-      assert comparison.total_cost_change > 0  # Total costs increased
+      # Total costs increased
+      assert comparison.total_cost_change > 0
     end
 
     test "compares models with dramatically different cost structures" do
@@ -417,12 +442,15 @@ defmodule AiDrift.Enterprise.CostModelTest do
       comparison = CostModel.compare_models(model1, model2)
 
       # Should show major structural changes
-      assert abs(comparison.threshold_shift) > 0.5  # Dramatic threshold change
+      # Dramatic threshold change
+      assert abs(comparison.threshold_shift) > 0.5
       assert comparison.impact_assessment in [:significant_impact, :major_impact]
 
       # Threshold should flip dramatically
-      threshold1 = CostModel.bayes_threshold(model1)  # Low (FP cheap relative to FN)
-      threshold2 = CostModel.bayes_threshold(model2)  # High (FP expensive relative to FN)
+      # Low (FP cheap relative to FN)
+      threshold1 = CostModel.bayes_threshold(model1)
+      # High (FP expensive relative to FN)
+      threshold2 = CostModel.bayes_threshold(model2)
       assert threshold2 > threshold1
     end
 
@@ -453,15 +481,16 @@ defmodule AiDrift.Enterprise.CostModelTest do
       # Increase FP costs while keeping FN constant
       fp_costs = [1_000, 5_000, 10_000, 20_000, 50_000]
 
-      thresholds = for fp_cost <- fp_costs do
-        impact = %{
-          false_negative: %{financial_loss: base_fn_cost, regulatory_fine: 0, reputation_damage: 0},
-          false_positive: %{operational_cost: fp_cost, investigation_cost: 0, resource_allocation: 0}
-        }
+      thresholds =
+        for fp_cost <- fp_costs do
+          impact = %{
+            false_negative: %{financial_loss: base_fn_cost, regulatory_fine: 0, reputation_damage: 0},
+            false_positive: %{operational_cost: fp_cost, investigation_cost: 0, resource_allocation: 0}
+          }
 
-        {:ok, model} = CostModel.from_business_impact(impact)
-        CostModel.bayes_threshold(model)
-      end
+          {:ok, model} = CostModel.from_business_impact(impact)
+          CostModel.bayes_threshold(model)
+        end
 
       # As FP costs increase, threshold should increase monotonically
       assert thresholds == Enum.sort(thresholds)
@@ -500,11 +529,16 @@ defmodule AiDrift.Enterprise.CostModelTest do
 
       # Test various probability and decision combinations
       test_cases = [
-        {0.1, true}, {0.1, false},
-        {0.3, true}, {0.3, false},
-        {0.5, true}, {0.5, false},
-        {0.7, true}, {0.7, false},
-        {0.9, true}, {0.9, false}
+        {0.1, true},
+        {0.1, false},
+        {0.3, true},
+        {0.3, false},
+        {0.5, true},
+        {0.5, false},
+        {0.7, true},
+        {0.7, false},
+        {0.9, true},
+        {0.9, false}
       ]
 
       for {prob, decision} <- test_cases do

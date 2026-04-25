@@ -562,9 +562,9 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngineTest do
 
       # All should succeed
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
   end
 

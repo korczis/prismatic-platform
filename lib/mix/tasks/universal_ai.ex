@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.UniversalAi do
+  @shortdoc "Universal AI Integration Layer CLI"
+
   @moduledoc """
   Universal AI Integration Layer CLI
 
@@ -35,36 +37,47 @@ defmodule Mix.Tasks.UniversalAi do
 
   use Mix.Task
 
-  @shortdoc "Universal AI Integration Layer CLI"
-
   @valid_platforms [:claude_code, :gemini, :chatgpt, :local_llm]
   @valid_complexities [:low, :medium, :high, :expert]
-  @valid_task_types [:reasoning, :analysis, :generation, :design, :research,
-                     :investigation, :architecture, :code_generation, :documentation,
-                     :problem_solving, :data_analysis, :creative, :experimental]
+  @valid_task_types [
+    :reasoning,
+    :analysis,
+    :generation,
+    :design,
+    :research,
+    :investigation,
+    :architecture,
+    :code_generation,
+    :documentation,
+    :problem_solving,
+    :data_analysis,
+    :creative,
+    :experimental
+  ]
 
   @impl Mix.Task
   def run(args) do
     # Start required applications
     {:ok, _} = Application.ensure_all_started(:prismatic)
 
-    {opts, args, _} = OptionParser.parse(args,
-      strict: [
-        platform: :string,
-        complexity: :string,
-        detailed: :boolean,
-        json: :boolean,
-        quality: :integer,
-        consciousness: :string
-      ],
-      aliases: [
-        p: :platform,
-        c: :complexity,
-        d: :detailed,
-        j: :json,
-        q: :quality
-      ]
-    )
+    {opts, args, _} =
+      OptionParser.parse(args,
+        strict: [
+          platform: :string,
+          complexity: :string,
+          detailed: :boolean,
+          json: :boolean,
+          quality: :integer,
+          consciousness: :string
+        ],
+        aliases: [
+          p: :platform,
+          c: :complexity,
+          d: :detailed,
+          j: :json,
+          q: :quality
+        ]
+      )
 
     case args do
       ["status" | _] -> status(opts)
@@ -96,7 +109,9 @@ defmodule Mix.Tasks.UniversalAi do
           response = "#{health.response_time}ms"
           success = "#{Float.round(health.success_rate * 100, 1)}%"
 
-          IO.puts("│ #{String.pad_trailing(to_string(platform), 15)} │ #{status_icon} #{String.pad_trailing(to_string(health.status), 8)} │ #{String.pad_trailing(response, 12)} │ #{String.pad_trailing(success, 10)} │")
+          IO.puts(
+            "│ #{String.pad_trailing(to_string(platform), 15)} │ #{status_icon} #{String.pad_trailing(to_string(health.status), 8)} │ #{String.pad_trailing(response, 12)} │ #{String.pad_trailing(success, 10)} │"
+          )
         end)
 
         IO.puts("└─────────────────┴────────────┴──────────────┴────────────┘")
@@ -111,6 +126,7 @@ defmodule Mix.Tasks.UniversalAi do
 
         if opts[:detailed] do
           IO.puts("\n🔍 Detailed Platform Information:")
+
           Enum.each(status.platforms, fn {platform, health} ->
             IO.puts("\n  #{platform}:")
             IO.puts("    Last Check: #{health.last_check}")
@@ -141,13 +157,16 @@ defmodule Mix.Tasks.UniversalAi do
             IO.puts("   Monitoring: #{if health.monitoring_active, do: "✅ Active", else: "⚠️ Inactive"}")
 
             IO.puts("\n🏥 Platform Health:")
+
             Enum.each(health.platforms, fn {platform, status} ->
-              icon = case status.status do
-                :healthy -> "✅"
-                :slow -> "⏱️"
-                :degraded -> "⚠️"
-                :unhealthy -> "❌"
-              end
+              icon =
+                case status.status do
+                  :healthy -> "✅"
+                  :slow -> "⏱️"
+                  :degraded -> "⚠️"
+                  :unhealthy -> "❌"
+                end
+
               IO.puts("  #{icon} #{platform}: #{status.status} (#{status.response_time}ms)")
             end)
           end
@@ -172,6 +191,7 @@ defmodule Mix.Tasks.UniversalAi do
               IO.puts("   Performance Trend: #{health.metrics.performance_trend}")
 
               IO.puts("\n💡 Recommendations:")
+
               Enum.each(health.recommendations, fn rec ->
                 IO.puts("   • #{rec}")
               end)
@@ -250,14 +270,18 @@ defmodule Mix.Tasks.UniversalAi do
           {:ok, active_tasks} = Prismatic.UniversalAi.TaskMonitor.get_active_tasks()
 
           IO.puts("\n📋 Active Tasks:")
+
           Enum.each(active_tasks, fn task ->
             IO.puts("  • #{task.task_id} (#{task.type}/#{task.complexity}) - #{task.status}")
           end)
         end
 
         IO.puts("\n🎯 Platform Distribution:")
+
         Enum.each(status.platform_stats, fn {platform, stats} ->
-          IO.puts("  #{platform}: #{stats.tasks_executed} tasks, #{Float.round(stats.average_quality_score, 1)} avg quality")
+          IO.puts(
+            "  #{platform}: #{stats.tasks_executed} tasks, #{Float.round(stats.average_quality_score, 1)} avg quality"
+          )
         end)
       end
     rescue
@@ -278,10 +302,11 @@ defmodule Mix.Tasks.UniversalAi do
       System.halt(1)
     end
 
-    complexity = case opts[:complexity] do
-      nil -> :medium
-      level_str -> String.to_existing_atom(level_str)
-    end
+    complexity =
+      case opts[:complexity] do
+        nil -> :medium
+        level_str -> String.to_existing_atom(level_str)
+      end
 
     if complexity not in @valid_complexities do
       IO.puts("❌ Invalid complexity: #{opts[:complexity]}")
@@ -291,7 +316,8 @@ defmodule Mix.Tasks.UniversalAi do
 
     task_opts = [
       quality_requirement: opts[:quality] || 85,
-      consciousness_level: if(opts[:consciousness], do: String.to_existing_atom(opts[:consciousness]), else: :intermediate)
+      consciousness_level:
+        if(opts[:consciousness], do: String.to_existing_atom(opts[:consciousness]), else: :intermediate)
     ]
 
     task = Prismatic.UniversalAi.Task.new(type, complexity, description, task_opts)
@@ -319,6 +345,7 @@ defmodule Mix.Tasks.UniversalAi do
 
           if result.consciousness_insights != [] do
             IO.puts("\n🧠 Consciousness Insights:")
+
             Enum.each(result.consciousness_insights, fn insight ->
               IO.puts("  • #{insight}")
             end)

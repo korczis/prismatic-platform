@@ -18,17 +18,23 @@ defmodule PrismaticDd.E2eTest do
   describe "full investigation lifecycle" do
     test "create entities -> build graph -> create case -> add entities -> traverse -> close" do
       # 1. Create entities
-      {:ok, person} = PrismaticDd.create_person("Jan Novak", %{
-        identifiers: %{"ico" => "12345678"},
-        attributes: %{role: "CEO"}
-      })
-      {:ok, company1} = PrismaticDd.create_company("TechCo s.r.o.", %{
-        identifiers: %{"ico" => "87654321"},
-        attributes: %{sector: "technology"}
-      })
-      {:ok, company2} = PrismaticDd.create_company("FinCo a.s.", %{
-        attributes: %{sector: "finance"}
-      })
+      {:ok, person} =
+        PrismaticDd.create_person("Jan Novak", %{
+          identifiers: %{"ico" => "12345678"},
+          attributes: %{role: "CEO"}
+        })
+
+      {:ok, company1} =
+        PrismaticDd.create_company("TechCo s.r.o.", %{
+          identifiers: %{"ico" => "87654321"},
+          attributes: %{sector: "technology"}
+        })
+
+      {:ok, company2} =
+        PrismaticDd.create_company("FinCo a.s.", %{
+          attributes: %{sector: "finance"}
+        })
+
       {:ok, domain} = PrismaticDd.create_entity(:domain, "techco.cz")
 
       # 2. Build relationship graph
@@ -39,10 +45,12 @@ defmodule PrismaticDd.E2eTest do
       {:ok, _} = PrismaticDd.create_relationship(company1.id, domain.id, :owns)
 
       # 3. Create investigation case
-      {:ok, case_data} = PrismaticDd.create_case("Jan Novak Investigation", %{
-        description: "Due diligence on Jan Novak's business network",
-        risk_level: :medium
-      })
+      {:ok, case_data} =
+        PrismaticDd.create_case("Jan Novak Investigation", %{
+          description: "Due diligence on Jan Novak's business network",
+          risk_level: :medium
+        })
+
       assert case_data.status == :draft
 
       # 4. Add entities to case
@@ -164,9 +172,10 @@ defmodule PrismaticDd.E2eTest do
   describe "case lifecycle with documents" do
     test "create -> set readme -> set agents -> update status -> risk -> delete" do
       # Create
-      {:ok, case_data} = PrismaticDd.create_case("Document Case", %{
-        description: "Testing case documents"
-      })
+      {:ok, case_data} =
+        PrismaticDd.create_case("Document Case", %{
+          description: "Testing case documents"
+        })
 
       # Set README
       :ok = PrismaticDd.put_case_readme(case_data.id, "# Investigation\n\nCustom readme.")
@@ -260,6 +269,7 @@ defmodule PrismaticDd.E2eTest do
       {:ok, _} = PrismaticDd.create_relationship(doc.id, company.id, :related_to)
 
       {:ok, case_data} = PrismaticDd.create_case("Multi-Type Investigation")
+
       for e <- [person, company, domain, asset, doc] do
         {:ok, _} = PrismaticDd.add_entity_to_case(case_data.id, e.id)
       end

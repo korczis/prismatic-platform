@@ -311,6 +311,7 @@ defmodule PrismaticDd.Decision.GoldenCasesTest do
 
       # Fraud hypothesis should be strongly confirmed
       fraud_h = Enum.find(result.hypotheses, &(&1.label == "Fraudulent entity"))
+
       assert fraud_h.posterior_confidence > 0.8,
              "Fraud hypothesis should be strongly confirmed, got: #{fraud_h.posterior_confidence}"
     end

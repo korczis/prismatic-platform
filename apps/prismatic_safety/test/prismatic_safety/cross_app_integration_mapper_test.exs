@@ -260,7 +260,7 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
 
       for rec <- report.recommendations do
         assert is_binary(rec)
-        assert String.rec != []
+        assert String.rec() != []
       end
     end
   end

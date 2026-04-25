@@ -1,8 +1,8 @@
 defmodule PrismaticHealth.Checkers.MemoryTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticHealth.Checkers.Memory
   alias PrismaticHealth.Checker
+  alias PrismaticHealth.Checkers.Memory
 
   describe "health_check/1" do
     test "returns valid health status with default options" do
@@ -215,9 +215,10 @@ defmodule PrismaticHealth.Checkers.MemoryTest do
     end
 
     test "handles concurrent calls correctly" do
-      tasks = for _i <- 1..5 do
-        Task.async(fn -> Memory.health_check([]) end)
-      end
+      tasks =
+        for _i <- 1..5 do
+          Task.async(fn -> Memory.health_check([]) end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
 

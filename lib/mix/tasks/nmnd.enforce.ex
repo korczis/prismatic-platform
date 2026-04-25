@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Nmnd.Enforce do
+  @shortdoc "Enforce NMND doctrine with zero-tolerance violation detection"
+
   @moduledoc """
   NMND (No Mercy, No Doubts) Violation Enforcement
 
@@ -41,8 +43,6 @@ defmodule Mix.Tasks.Nmnd.Enforce do
 
   require Logger
 
-  @shortdoc "Enforce NMND doctrine with zero-tolerance violation detection"
-
   @violation_patterns %{
     placeholder_code: ~r/(TODO|FIXME|HACK|XXX|KLUDGE|WORKAROUND|TEMPORARY|QUICK_FIX)/,
     not_implemented: ~r/raise\s+"not\s+implemented"|raise\s+NotImplementedError/,
@@ -59,24 +59,30 @@ defmodule Mix.Tasks.Nmnd.Enforce do
   }
 
   @quality_thresholds %{
-    production: 0,     # Zero tolerance in production
-    test: 5,          # Limited tolerance in tests
-    scripts: 20,      # Informational for scripts
-    excluded: :ignore # No enforcement
+    # Zero tolerance in production
+    production: 0,
+    # Limited tolerance in tests
+    test: 5,
+    # Informational for scripts
+    scripts: 20,
+    # No enforcement
+    excluded: :ignore
   }
 
   def run(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [fix: :boolean, strict: :boolean, lib_only: :boolean, report_json: :boolean]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [fix: :boolean, strict: :boolean, lib_only: :boolean, report_json: :boolean]
+      )
 
     Logger.info("🚨 NMND ENFORCEMENT: Scanning for doctrine violations...")
 
-    scan_results = if opts[:lib_only] do
-      scan_production_only()
-    else
-      scan_all_zones()
-    end
+    scan_results =
+      if opts[:lib_only] do
+        scan_production_only()
+      else
+        scan_all_zones()
+      end
 
     if opts[:report_json] do
       output_json_report(scan_results)
@@ -114,9 +120,10 @@ defmodule Mix.Tasks.Nmnd.Enforce do
     patterns = @enforcement_zones[zone_type]
     threshold = @quality_thresholds[zone_type]
 
-    violations = patterns
-    |> Enum.flat_map(&scan_pattern_in_paths(&1))
-    |> Enum.group_by(& &1.type)
+    violations =
+      patterns
+      |> Enum.flat_map(&scan_pattern_in_paths/1)
+      |> Enum.group_by(& &1.type)
 
     total_violations = violations |> Map.values() |> List.flatten() |> length()
 
@@ -154,17 +161,21 @@ defmodule Mix.Tasks.Nmnd.Enforce do
     @violation_patterns
     |> Enum.flat_map(fn {type, pattern} ->
       case Regex.run(pattern, line) do
-        nil -> []
+        nil ->
+          []
+
         [match | _] ->
-          [%{
-            type: type,
-            file: file_path,
-            line_number: line_number,
-            line_content: String.trim(line),
-            violation: match,
-            severity: determine_violation_severity(type, file_path),
-            auto_fixable: is_auto_fixable?(type, line)
-          }]
+          [
+            %{
+              type: type,
+              file: file_path,
+              line_number: line_number,
+              line_content: String.trim(line),
+              violation: match,
+              severity: determine_violation_severity(type, file_path),
+              auto_fixable: is_auto_fixable?(type, line)
+            }
+          ]
       end
     end)
   end
@@ -179,9 +190,11 @@ defmodule Mix.Tasks.Nmnd.Enforce do
           _ -> :minor
         end
 
-      String.starts_with?(file_path, "test/") -> :minor
+      String.starts_with?(file_path, "test/") ->
+        :minor
 
-      true -> :informational
+      true ->
+        :informational
     end
   end
 
@@ -202,7 +215,9 @@ defmodule Mix.Tasks.Nmnd.Enforce do
 
     fixable_violations = extract_fixable_violations(scan_results)
 
-    if fixable_violations != [] do
+    if fixable_violations == [] do
+      Logger.info("ℹ️  No auto-fixable violations found")
+    else
       Logger.info("Found #{length(fixable_violations)} auto-fixable violations")
 
       fixable_violations
@@ -210,8 +225,6 @@ defmodule Mix.Tasks.Nmnd.Enforce do
       |> Enum.each(&apply_file_fixes/1)
 
       Logger.info("✅ Automatic fixes applied")
-    else
-      Logger.info("ℹ️  No auto-fixable violations found")
     end
   end
 
@@ -254,10 +267,11 @@ defmodule Mix.Tasks.Nmnd.Enforce do
   defp apply_line_fixes(content, violations) do
     lines = String.split(content, "\n")
 
-    fixed_lines = violations
-    |> Enum.reduce(lines, fn violation, acc_lines ->
-      fix_line_violation(acc_lines, violation)
-    end)
+    fixed_lines =
+      violations
+      |> Enum.reduce(lines, fn violation, acc_lines ->
+        fix_line_violation(acc_lines, violation)
+      end)
 
     Enum.join(fixed_lines, "\n")
   end
@@ -266,16 +280,18 @@ defmodule Mix.Tasks.Nmnd.Enforce do
     line_index = violation.line_number - 1
     current_line = Enum.at(lines, line_index)
 
-    fixed_line = case violation.type do
-      :hardcoded_scores ->
-        apply_hardcoded_score_fix(current_line)
+    fixed_line =
+      case violation.type do
+        :hardcoded_scores ->
+          apply_hardcoded_score_fix(current_line)
 
-      :placeholder_code ->
-        apply_placeholder_fix(current_line)
+        :placeholder_code ->
+          apply_placeholder_fix(current_line)
 
-      _ ->
-        current_line  # No fix available
-    end
+        _ ->
+          # No fix available
+          current_line
+      end
 
     List.replace_at(lines, line_index, fixed_line)
   end
@@ -329,7 +345,8 @@ defmodule Mix.Tasks.Nmnd.Enforce do
         Logger.info("   #{format_violation_type(type)}: #{length(violations)} violations")
 
         violations
-        |> Enum.take(3)  # Show first 3 examples
+        # Show first 3 examples
+        |> Enum.take(3)
         |> Enum.each(fn violation ->
           Logger.info("     📍 #{violation.file}:#{violation.line_number}")
           Logger.info("       #{String.trim(violation.line_content)}")
@@ -354,11 +371,12 @@ defmodule Mix.Tasks.Nmnd.Enforce do
     Logger.info("Total violations: #{total_violations}")
     Logger.info("Critical violations: #{critical_violations}")
 
-    overall_status = if critical_violations == 0 do
-      "✅ NMND COMPLIANT"
-    else
-      "❌ NMND VIOLATIONS DETECTED"
-    end
+    overall_status =
+      if critical_violations == 0 do
+        "✅ NMND COMPLIANT"
+      else
+        "❌ NMND VIOLATIONS DETECTED"
+      end
 
     Logger.info("Overall status: #{overall_status}")
 
@@ -400,7 +418,7 @@ defmodule Mix.Tasks.Nmnd.Enforce do
   defp count_critical_violations(zone_results) do
     zone_results
     |> Enum.flat_map(&extract_violations_from_zone/1)
-    |> Enum.count(& &1.severity == :critical)
+    |> Enum.count(&(&1.severity == :critical))
   end
 
   defp format_violation_type(type) do
@@ -437,11 +455,12 @@ defmodule Mix.Tasks.Nmnd.Enforce do
   end
 
   defp determine_exit_code(scan_results, strict_mode) do
-    critical_violations = case scan_results do
-      %{production: prod} -> count_critical_violations([prod])
-      single_zone when single_zone.zone == :production -> single_zone.total_violations
-      _ -> 0
-    end
+    critical_violations =
+      case scan_results do
+        %{production: prod} -> count_critical_violations([prod])
+        single_zone when single_zone.zone == :production -> single_zone.total_violations
+        _ -> 0
+      end
 
     cond do
       critical_violations > 0 ->
@@ -449,10 +468,11 @@ defmodule Mix.Tasks.Nmnd.Enforce do
         System.halt(1)
 
       strict_mode ->
-        total_violations = case scan_results do
-          %{production: p, test: t, scripts: s} -> p.total_violations + t.total_violations + s.total_violations
-          single -> single.total_violations
-        end
+        total_violations =
+          case scan_results do
+            %{production: p, test: t, scripts: s} -> p.total_violations + t.total_violations + s.total_violations
+            single -> single.total_violations
+          end
 
         if total_violations > 0 do
           Logger.error("❌ STRICT MODE: #{total_violations} total violations")

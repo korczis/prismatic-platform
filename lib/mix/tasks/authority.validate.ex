@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Authority.Validate do
+  @shortdoc "Advanced authority framework validation"
+
   @moduledoc """
   Advanced Authority Framework Validation.
 
@@ -23,31 +25,31 @@ defmodule Mix.Tasks.Authority.Validate do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Advanced authority framework validation"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        consistency: :boolean,
-        patterns: :boolean,
-        violations: :boolean,
-        chains: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        c: :consistency,
-        p: :patterns,
-        v: :violations,
-        h: :chains,
-        j: :json
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          consistency: :boolean,
+          patterns: :boolean,
+          violations: :boolean,
+          chains: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          c: :consistency,
+          p: :patterns,
+          v: :violations,
+          h: :chains,
+          j: :json
+        ]
+      )
 
     if opts[:json] do
       run_json_validation(opts)
@@ -59,56 +61,65 @@ defmodule Mix.Tasks.Authority.Validate do
   defp run_json_validation(opts) do
     results = %{}
 
-    results = if opts[:consistency] or length(Keyword.keys(opts)) == 1 do
-      case Prismatic.AuthorityFramework.validate_cross_system_consistency() do
-        {:ok, consistency} ->
-          Map.put(results, :consistency_validation, consistency)
-        {:error, reason} ->
-          Map.put(results, :consistency_error, inspect(reason))
-      end
-    else
-      results
-    end
+    results =
+      if opts[:consistency] or length(Keyword.keys(opts)) == 1 do
+        case Prismatic.AuthorityFramework.validate_cross_system_consistency() do
+          {:ok, consistency} ->
+            Map.put(results, :consistency_validation, consistency)
 
-    results = if opts[:patterns] or length(Keyword.keys(opts)) == 1 do
-      case Prismatic.AuthorityFramework.analyze_authority_patterns() do
-        {:ok, patterns} ->
-          Map.put(results, :pattern_analysis, patterns)
-        {:error, reason} ->
-          Map.put(results, :pattern_error, inspect(reason))
+          {:error, reason} ->
+            Map.put(results, :consistency_error, inspect(reason))
+        end
+      else
+        results
       end
-    else
-      results
-    end
 
-    results = if opts[:violations] or length(Keyword.keys(opts)) == 1 do
-      case Prismatic.AuthorityFramework.detect_authority_violations() do
-        {:ok, violations} ->
-          Map.put(results, :violation_detection, violations)
-        {:error, reason} ->
-          Map.put(results, :violation_error, inspect(reason))
-      end
-    else
-      results
-    end
+    results =
+      if opts[:patterns] or length(Keyword.keys(opts)) == 1 do
+        case Prismatic.AuthorityFramework.analyze_authority_patterns() do
+          {:ok, patterns} ->
+            Map.put(results, :pattern_analysis, patterns)
 
-    results = if opts[:chains] or length(Keyword.keys(opts)) == 1 do
-      case Prismatic.AuthorityFramework.validate_authority_chains() do
-        {:ok, chains} ->
-          Map.put(results, :chain_validation, chains)
-        {:error, reason} ->
-          Map.put(results, :chain_error, inspect(reason))
+          {:error, reason} ->
+            Map.put(results, :pattern_error, inspect(reason))
+        end
+      else
+        results
       end
-    else
-      results
-    end
+
+    results =
+      if opts[:violations] or length(Keyword.keys(opts)) == 1 do
+        case Prismatic.AuthorityFramework.detect_authority_violations() do
+          {:ok, violations} ->
+            Map.put(results, :violation_detection, violations)
+
+          {:error, reason} ->
+            Map.put(results, :violation_error, inspect(reason))
+        end
+      else
+        results
+      end
+
+    results =
+      if opts[:chains] or length(Keyword.keys(opts)) == 1 do
+        case Prismatic.AuthorityFramework.validate_authority_chains() do
+          {:ok, chains} ->
+            Map.put(results, :chain_validation, chains)
+
+          {:error, reason} ->
+            Map.put(results, :chain_error, inspect(reason))
+        end
+      else
+        results
+      end
 
     # If no specific options, run complete validation
-    results = if length(Keyword.keys(opts)) == 1 and opts[:json] do
-      run_complete_validation()
-    else
-      results
-    end
+    results =
+      if length(Keyword.keys(opts)) == 1 and opts[:json] do
+        run_complete_validation()
+      else
+        results
+      end
 
     Mix.shell().info(Jason.encode!(results, pretty: true))
   end
@@ -140,25 +151,29 @@ defmodule Mix.Tasks.Authority.Validate do
   defp run_complete_validation do
     results = %{}
 
-    results = case Prismatic.AuthorityFramework.validate_cross_system_consistency() do
-      {:ok, consistency} -> Map.put(results, :consistency_validation, consistency)
-      {:error, reason} -> Map.put(results, :consistency_error, inspect(reason))
-    end
+    results =
+      case Prismatic.AuthorityFramework.validate_cross_system_consistency() do
+        {:ok, consistency} -> Map.put(results, :consistency_validation, consistency)
+        {:error, reason} -> Map.put(results, :consistency_error, inspect(reason))
+      end
 
-    results = case Prismatic.AuthorityFramework.analyze_authority_patterns() do
-      {:ok, patterns} -> Map.put(results, :pattern_analysis, patterns)
-      {:error, reason} -> Map.put(results, :pattern_error, inspect(reason))
-    end
+    results =
+      case Prismatic.AuthorityFramework.analyze_authority_patterns() do
+        {:ok, patterns} -> Map.put(results, :pattern_analysis, patterns)
+        {:error, reason} -> Map.put(results, :pattern_error, inspect(reason))
+      end
 
-    results = case Prismatic.AuthorityFramework.detect_authority_violations() do
-      {:ok, violations} -> Map.put(results, :violation_detection, violations)
-      {:error, reason} -> Map.put(results, :violation_error, inspect(reason))
-    end
+    results =
+      case Prismatic.AuthorityFramework.detect_authority_violations() do
+        {:ok, violations} -> Map.put(results, :violation_detection, violations)
+        {:error, reason} -> Map.put(results, :violation_error, inspect(reason))
+      end
 
-    results = case Prismatic.AuthorityFramework.validate_authority_chains() do
-      {:ok, chains} -> Map.put(results, :chain_validation, chains)
-      {:error, reason} -> Map.put(results, :chain_error, inspect(reason))
-    end
+    results =
+      case Prismatic.AuthorityFramework.validate_authority_chains() do
+        {:ok, chains} -> Map.put(results, :chain_validation, chains)
+        {:error, reason} -> Map.put(results, :chain_error, inspect(reason))
+      end
 
     # Calculate overall validation status
     overall_status = determine_overall_validation_status(results)
@@ -171,9 +186,11 @@ defmodule Mix.Tasks.Authority.Validate do
 
     # Cross-System Consistency
     Mix.shell().info("🌐 CROSS-SYSTEM CONSISTENCY VALIDATION")
+
     case Prismatic.AuthorityFramework.validate_cross_system_consistency() do
       {:ok, consistency} ->
         show_consistency_results(consistency)
+
       {:error, reason} ->
         Mix.shell().error("❌ Consistency validation failed: #{inspect(reason)}")
     end
@@ -182,9 +199,11 @@ defmodule Mix.Tasks.Authority.Validate do
 
     # Pattern Analysis
     Mix.shell().info("📊 AUTHORITY PATTERN ANALYSIS")
+
     case Prismatic.AuthorityFramework.analyze_authority_patterns() do
       {:ok, patterns} ->
         show_pattern_analysis(patterns)
+
       {:error, reason} ->
         Mix.shell().error("❌ Pattern analysis failed: #{inspect(reason)}")
     end
@@ -193,9 +212,11 @@ defmodule Mix.Tasks.Authority.Validate do
 
     # Violation Detection
     Mix.shell().info("🚨 REAL-TIME VIOLATION DETECTION")
+
     case Prismatic.AuthorityFramework.detect_authority_violations() do
       {:ok, violations} ->
         show_violation_detection(violations)
+
       {:error, reason} ->
         Mix.shell().error("❌ Violation detection failed: #{inspect(reason)}")
     end
@@ -204,9 +225,11 @@ defmodule Mix.Tasks.Authority.Validate do
 
     # Chain Validation
     Mix.shell().info("⛓️  AUTHORITY CHAIN VALIDATION")
+
     case Prismatic.AuthorityFramework.validate_authority_chains() do
       {:ok, chains} ->
         show_chain_validation(chains)
+
       {:error, reason} ->
         Mix.shell().error("❌ Chain validation failed: #{inspect(reason)}")
     end
@@ -215,9 +238,11 @@ defmodule Mix.Tasks.Authority.Validate do
 
     # Overall Authority Claims Validation
     Mix.shell().info("🎯 AUTHORITY CLAIMS VALIDATION")
+
     case Prismatic.AuthorityFramework.validate_authority_claims() do
       {:ok, claims_validation} ->
         show_claims_validation(claims_validation)
+
       {:error, reason} ->
         Mix.shell().error("❌ Claims validation failed: #{inspect(reason)}")
     end
@@ -232,6 +257,7 @@ defmodule Mix.Tasks.Authority.Validate do
     case Prismatic.AuthorityFramework.validate_cross_system_consistency() do
       {:ok, consistency} ->
         show_consistency_results(consistency)
+
       {:error, reason} ->
         Mix.shell().error("❌ Consistency validation failed: #{inspect(reason)}")
         System.halt(1)
@@ -245,6 +271,7 @@ defmodule Mix.Tasks.Authority.Validate do
     case Prismatic.AuthorityFramework.analyze_authority_patterns() do
       {:ok, patterns} ->
         show_pattern_analysis(patterns)
+
       {:error, reason} ->
         Mix.shell().error("❌ Pattern analysis failed: #{inspect(reason)}")
         System.halt(1)
@@ -258,10 +285,12 @@ defmodule Mix.Tasks.Authority.Validate do
     case Prismatic.AuthorityFramework.detect_authority_violations() do
       {:ok, violations} ->
         show_violation_detection(violations)
+
         if violations.total_violations > 0 do
           Mix.shell().error("❌ Authority violations detected!")
           System.halt(1)
         end
+
       {:error, reason} ->
         Mix.shell().error("❌ Violation detection failed: #{inspect(reason)}")
         System.halt(1)
@@ -275,10 +304,12 @@ defmodule Mix.Tasks.Authority.Validate do
     case Prismatic.AuthorityFramework.validate_authority_chains() do
       {:ok, chains} ->
         show_chain_validation(chains)
+
         if chains.chain_integrity_ratio < 0.8 do
           Mix.shell().error("❌ Authority chain integrity below threshold!")
           System.halt(1)
         end
+
       {:error, reason} ->
         Mix.shell().error("❌ Chain validation failed: #{inspect(reason)}")
         System.halt(1)
@@ -286,31 +317,34 @@ defmodule Mix.Tasks.Authority.Validate do
   end
 
   defp show_consistency_results(consistency) do
-    status_symbol = case consistency.status do
-      :excellent -> "🟢"
-      :good -> "🟢"
-      :acceptable -> "🟡"
-      :poor -> "🟠"
-      :critical -> "🔴"
-    end
+    status_symbol =
+      case consistency.status do
+        :excellent -> "🟢"
+        :good -> "🟢"
+        :acceptable -> "🟡"
+        :poor -> "🟠"
+        :critical -> "🔴"
+      end
 
     Mix.shell().info("   #{status_symbol} Overall Consistency: #{Float.round(consistency.consistency_ratio * 100, 1)}%")
     Mix.shell().info("   Systems Checked: #{consistency.total_systems_checked}")
     Mix.shell().info("   Status: #{String.upcase(to_string(consistency.status))}")
 
-    if consistency.inconsistent_systems != [] do
+    if consistency.inconsistent_systems == [] do
+      Mix.shell().info("   ✅ All systems are authority-consistent")
+    else
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  INCONSISTENT SYSTEMS:")
+
       Enum.each(consistency.inconsistent_systems, fn system ->
         Mix.shell().info("     • #{system.system}: #{Float.round(system.compliance_ratio * 100, 1)}% compliant")
-        if length(system.issues || []) > 0 do
+
+        if not Enum.empty?(system.issues || []) do
           Enum.each(system.issues, fn issue ->
             Mix.shell().info("       - #{issue}")
           end)
         end
       end)
-    else
-      Mix.shell().info("   ✅ All systems are authority-consistent")
     end
   end
 
@@ -321,14 +355,20 @@ defmodule Mix.Tasks.Authority.Validate do
     # Authority Distribution
     Mix.shell().info("")
     Mix.shell().info("   📈 AUTHORITY DISTRIBUTION:")
+
     Enum.each(patterns.authority_distribution.distribution_stats, fn stat ->
       if stat.count > 0 do
         Mix.shell().info("     • #{String.upcase(to_string(stat.level))}: #{stat.count} grants (#{stat.percentage}%)")
       end
     end)
 
-    Mix.shell().info("   Most Common: #{String.upcase(to_string(patterns.authority_distribution.most_common_authority.level))}")
-    Mix.shell().info("   Concentration: #{Float.round(patterns.authority_distribution.authority_concentration * 100, 1)}%")
+    Mix.shell().info(
+      "   Most Common: #{String.upcase(to_string(patterns.authority_distribution.most_common_authority.level))}"
+    )
+
+    Mix.shell().info(
+      "   Concentration: #{Float.round(patterns.authority_distribution.authority_concentration * 100, 1)}%"
+    )
 
     # Scope Coverage
     Mix.shell().info("")
@@ -340,6 +380,7 @@ defmodule Mix.Tasks.Authority.Validate do
     if patterns.anomalies != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚨 ANOMALIES DETECTED:")
+
       Enum.each(patterns.anomalies, fn anomaly ->
         Mix.shell().info("     • #{String.upcase(to_string(anomaly.type))}")
       end)
@@ -353,11 +394,12 @@ defmodule Mix.Tasks.Authority.Validate do
       Mix.shell().info("   ⚠️  Total Violations: #{violations.total_violations}")
 
       Enum.each(violations.current_violations, fn violation ->
-        severity_symbol = case violation.severity do
-          :high -> "🔴"
-          :medium -> "🟠"
-          :low -> "🟡"
-        end
+        severity_symbol =
+          case violation.severity do
+            :high -> "🔴"
+            :medium -> "🟠"
+            :low -> "🟡"
+          end
 
         Mix.shell().info("   #{severity_symbol} #{String.upcase(to_string(violation.type))}")
         Mix.shell().info("      Entity: #{violation.entity}")
@@ -368,12 +410,13 @@ defmodule Mix.Tasks.Authority.Validate do
   end
 
   defp show_chain_validation(chains) do
-    integrity_symbol = case chains.integrity_status do
-      :excellent -> "🟢"
-      :good -> "🟢"
-      :acceptable -> "🟡"
-      :critical -> "🔴"
-    end
+    integrity_symbol =
+      case chains.integrity_status do
+        :excellent -> "🟢"
+        :good -> "🟢"
+        :acceptable -> "🟡"
+        :critical -> "🔴"
+      end
 
     Mix.shell().info("   #{integrity_symbol} Chain Integrity: #{Float.round(chains.chain_integrity_ratio * 100, 1)}%")
     Mix.shell().info("   Total Chains: #{chains.total_chains_validated}")
@@ -381,9 +424,11 @@ defmodule Mix.Tasks.Authority.Validate do
     Mix.shell().info("   Invalid Chains: #{chains.invalid_chains}")
 
     invalid_chains = Enum.filter(chains.chain_validations, &(&1.status == :invalid))
+
     if invalid_chains != [] do
       Mix.shell().info("")
       Mix.shell().info("   ❌ INVALID AUTHORITY CHAINS:")
+
       Enum.each(invalid_chains, fn chain ->
         Mix.shell().info("     • #{chain.entity}: #{chain.validation}")
       end)
@@ -398,6 +443,7 @@ defmodule Mix.Tasks.Authority.Validate do
     if claims_validation.violations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚨 CLAIM VIOLATIONS:")
+
       Enum.each(claims_validation.violations, fn violation ->
         Mix.shell().info("     • #{violation.claim_id}")
         Mix.shell().info("       Status: #{violation.status}")
@@ -420,35 +466,42 @@ defmodule Mix.Tasks.Authority.Validate do
     # Calculate overall health based on all validation results
     scores = []
 
-    scores = if Map.has_key?(results, :consistency_validation) do
-      consistency = results.consistency_validation
-      scores ++ [consistency.consistency_ratio]
-    else
-      scores
-    end
+    scores =
+      if Map.has_key?(results, :consistency_validation) do
+        consistency = results.consistency_validation
+        scores ++ [consistency.consistency_ratio]
+      else
+        scores
+      end
 
-    scores = if Map.has_key?(results, :pattern_analysis) do
-      patterns = results.pattern_analysis
-      scores ++ [patterns.pattern_score]
-    else
-      scores
-    end
+    scores =
+      if Map.has_key?(results, :pattern_analysis) do
+        patterns = results.pattern_analysis
+        scores ++ [patterns.pattern_score]
+      else
+        scores
+      end
 
-    scores = if Map.has_key?(results, :chain_validation) do
-      chains = results.chain_validation
-      scores ++ [chains.chain_integrity_ratio]
-    else
-      scores
-    end
+    scores =
+      if Map.has_key?(results, :chain_validation) do
+        chains = results.chain_validation
+        scores ++ [chains.chain_integrity_ratio]
+      else
+        scores
+      end
 
-    violation_penalty = if Map.has_key?(results, :violation_detection) do
-      violations = results.violation_detection
-      min(violations.total_violations * 0.1, 0.5) # Cap penalty at 50%
-    else
-      0
-    end
+    violation_penalty =
+      if Map.has_key?(results, :violation_detection) do
+        violations = results.violation_detection
+        # Cap penalty at 50%
+        min(violations.total_violations * 0.1, 0.5)
+      else
+        0
+      end
 
-    if scores != [] do
+    if scores == [] do
+      :unknown
+    else
       average_score = Enum.sum(scores) / length(scores)
       final_score = max(0.0, average_score - violation_penalty)
 
@@ -459,8 +512,6 @@ defmodule Mix.Tasks.Authority.Validate do
         final_score >= 0.5 -> :needs_improvement
         true -> :critical
       end
-    else
-      :unknown
     end
   end
 end

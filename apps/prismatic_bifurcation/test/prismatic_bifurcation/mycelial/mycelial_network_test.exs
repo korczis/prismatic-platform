@@ -11,9 +11,9 @@ defmodule PrismaticBifurcation.Mycelial.MycelialNetworkTest do
   use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Mycelial.{
+    AdaptiveDetectorSelector,
     CrossDetectorLearning,
-    DistributedConsensus,
-    AdaptiveDetectorSelector
+    DistributedConsensus
   }
 
   @moduletag :mycelial
@@ -162,11 +162,12 @@ defmodule PrismaticBifurcation.Mycelial.MycelialNetworkTest do
 
       {:ok, consensus_id} = DistributedConsensus.initiate_consensus(signal, detectors: [:hopf, :saddle_node])
 
-      :ok = DistributedConsensus.submit_vote(consensus_id, :hopf, %{
-        bifurcation_type: :hopf,
-        confidence: 0.8,
-        evidence: %{}
-      })
+      :ok =
+        DistributedConsensus.submit_vote(consensus_id, :hopf, %{
+          bifurcation_type: :hopf,
+          confidence: 0.8,
+          evidence: %{}
+        })
 
       {:ok, state} = DistributedConsensus.get_consensus_state(consensus_id)
       assert state.votes != []

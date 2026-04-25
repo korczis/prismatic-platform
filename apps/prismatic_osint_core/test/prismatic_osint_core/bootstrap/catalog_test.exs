@@ -174,7 +174,7 @@ defmodule PrismaticOsintCore.Bootstrap.CatalogTest do
       for tool <- Catalog.all() do
         version = tool[:version]
         assert is_binary(version), "Tool #{tool[:name]} has invalid version"
-        assert String.version != [], "Tool #{tool[:name]} has empty version"
+        assert String.version() != [], "Tool #{tool[:name]} has empty version"
       end
     end
 

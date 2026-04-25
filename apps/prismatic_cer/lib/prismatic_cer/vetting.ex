@@ -39,7 +39,8 @@ defmodule PrismaticCer.Vetting do
   alias PrismaticCer.Schema.VettingResult
 
   # Czech OSINT sources
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
+  alias Isir, as: ISIR
 
   # TACTICAL: CER Vetting Simplification - Always use comprehensive depth
   # Strategic decision: Remove standard/comprehensive distinction

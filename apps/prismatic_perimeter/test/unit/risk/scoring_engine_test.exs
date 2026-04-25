@@ -148,7 +148,7 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
 
       breach_data = %{
         breach_history: [
-          %{date: recent_breach_date, type: :data_breach, records_affected: 10000}
+          %{date: recent_breach_date, type: :data_breach, records_affected: 10_000}
         ]
       }
 
@@ -168,8 +168,7 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
         |> Enum.map(& &1.weight)
         |> Enum.sum()
 
-      assert_in_delta total_weight, 1.0, 0.001,
-             "Factor weights should sum to 1.0"
+      assert_in_delta total_weight, 1.0, 0.001, "Factor weights should sum to 1.0"
     end
 
     test "weighted scores are calculated correctly" do
@@ -177,8 +176,11 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
 
       Enum.each(result.factors, fn factor ->
         expected_weighted = factor.raw_score * factor.weight
-        assert_in_delta factor.weighted_score, expected_weighted, 0.0001,
-               "Weighted score should equal raw_score * weight"
+
+        assert_in_delta factor.weighted_score,
+                        expected_weighted,
+                        0.0001,
+                        "Weighted score should equal raw_score * weight"
       end)
     end
   end
@@ -312,9 +314,10 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
 
     test "detects improving trend" do
       # Simulate improving scores over time
-      {:ok, old_score} = ScoringEngine.calculate("example.com", %{
-        vulnerabilities: [%{id: "CVE-1", severity: :critical}]
-      })
+      {:ok, old_score} =
+        ScoringEngine.calculate("example.com", %{
+          vulnerabilities: [%{id: "CVE-1", severity: :critical}]
+        })
 
       {:ok, new_score} = ScoringEngine.calculate("example.com", %{})
 
@@ -332,9 +335,10 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
       # Simulate degrading scores
       {:ok, old_score} = ScoringEngine.calculate("example.com", %{})
 
-      {:ok, new_score} = ScoringEngine.calculate("example.com", %{
-        vulnerabilities: [%{id: "CVE-1", severity: :critical}]
-      })
+      {:ok, new_score} =
+        ScoringEngine.calculate("example.com", %{
+          vulnerabilities: [%{id: "CVE-1", severity: :critical}]
+        })
 
       old_score = Map.put(old_score, :calculated_at, DateTime.add(DateTime.utc_now(), -7, :day))
       new_score = Map.put(new_score, :calculated_at, DateTime.utc_now())

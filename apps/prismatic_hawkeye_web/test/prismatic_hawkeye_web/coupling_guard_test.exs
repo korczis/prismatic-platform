@@ -68,9 +68,8 @@ defmodule PrismaticHawkeyeWeb.CouplingGuardTest do
 
   defp format_violations(violations) do
     violations
-    |> Enum.map(fn {file, line_num, line_content, token} ->
+    |> Enum.map_join("\n", fn {file, line_num, line_content, token} ->
       "#{file}:#{line_num} [#{token}] #{line_content}"
     end)
-    |> Enum.join("\n")
   end
 end

@@ -70,14 +70,15 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
   # Generate eigenvalue evidence maps for Hopf bifurcations.
   defp hopf_evidence do
     StreamData.fixed_map(%{
-      eigenvalues: StreamData.list_of(
-        StreamData.fixed_map(%{
-          real: StreamData.float(min: -0.1, max: 0.1),
-          imaginary: StreamData.float(min: 0.5, max: 5.0)
-        }),
-        min_length: 2,
-        max_length: 4
-      ),
+      eigenvalues:
+        StreamData.list_of(
+          StreamData.fixed_map(%{
+            real: StreamData.float(min: -0.1, max: 0.1),
+            imaginary: StreamData.float(min: 0.5, max: 5.0)
+          }),
+          min_length: 2,
+          max_length: 4
+        ),
       frequency: StreamData.float(min: 0.01, max: 100.0),
       amplitude: StreamData.float(min: 0.001, max: 10.0)
     })
@@ -188,8 +189,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P1: L1 validation always produces valid result structure" do
-    check all detection <- valid_detection_result(),
-              max_runs: 100 do
+    check all(
+            detection <- valid_detection_result(),
+            max_runs: 100
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -213,8 +216,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P2: Higher validation levels are stricter than lower levels" do
-    check all detection <- valid_detection_result(),
-              max_runs: 50 do
+    check all(
+            detection <- valid_detection_result(),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -237,9 +242,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P3: Validation level is correctly recorded in result" do
-    check all detection <- valid_detection_result(),
-              level <- validation_level(),
-              max_runs: 50 do
+    check all(
+            detection <- valid_detection_result(),
+            level <- validation_level(),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -254,9 +261,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P4: L3 and L4 validations include cross-validation checks" do
-    check all detection <- valid_detection_result(),
-              level <- StreamData.member_of([:l3, :l4]),
-              max_runs: 30 do
+    check all(
+            detection <- valid_detection_result(),
+            level <- StreamData.member_of([:l3, :l4]),
+            max_runs: 30
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -284,8 +293,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P5: Validation time increases with level complexity" do
-    check all detection <- valid_detection_result(),
-              max_runs: 20 do
+    check all(
+            detection <- valid_detection_result(),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -308,7 +319,8 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
         # Generally L4 takes more time but not enforcing due to variability
         # Just verify both are reasonable
-        assert l1.validation_time_us < 10_000_000  # < 10 seconds
+        # < 10 seconds
+        assert l1.validation_time_us < 10_000_000
         assert l4.validation_time_us < 10_000_000
       after
         GenServer.stop(pid)
@@ -322,9 +334,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P6: Valid detection results with all fields pass L1 validation" do
-    check all type <- valid_bifurcation_type(),
-              confidence <- StreamData.float(min: 0.1, max: 0.9),
-              max_runs: 50 do
+    check all(
+            type <- valid_bifurcation_type(),
+            confidence <- StreamData.float(min: 0.1, max: 0.9),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -348,9 +362,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P7: Detection with invalid bifurcation type fails validation" do
-    check all invalid_type <- invalid_bifurcation_type(),
-              confidence <- valid_confidence(),
-              max_runs: 50 do
+    check all(
+            invalid_type <- invalid_bifurcation_type(),
+            confidence <- valid_confidence(),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -373,12 +389,15 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P8: Detection with out-of-range confidence fails validation" do
-    check all type <- valid_bifurcation_type(),
-              bad_conf <- StreamData.one_of([
+    check all(
+            type <- valid_bifurcation_type(),
+            bad_conf <-
+              StreamData.one_of([
                 StreamData.float(min: 1.01, max: 5.0),
                 StreamData.float(min: -5.0, max: -0.01)
               ]),
-              max_runs: 50 do
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -401,8 +420,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P9: Incomplete detection results fail L1 validation" do
-    check all incomplete <- incomplete_detection_result(),
-              max_runs: 50 do
+    check all(
+            incomplete <- incomplete_detection_result(),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -419,9 +440,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P10: Very low confidence generates warning but may still pass" do
-    check all type <- StreamData.member_of([:none, :hopf]),
-              low_conf <- StreamData.float(min: 0.01, max: 0.09),
-              max_runs: 50 do
+    check all(
+            type <- StreamData.member_of([:none, :hopf]),
+            low_conf <- StreamData.float(min: 0.01, max: 0.09),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -448,10 +471,12 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P11: Confidence threshold enforced for non-none detections at L2" do
-    check all type <- StreamData.member_of([:hopf, :saddle_node, :pitchfork]),
-              # Below default threshold of 0.3
-              low_conf <- StreamData.float(min: 0.01, max: 0.25),
-              max_runs: 50 do
+    check all(
+            type <- StreamData.member_of([:hopf, :saddle_node, :pitchfork]),
+            # Below default threshold of 0.3
+            low_conf <- StreamData.float(min: 0.01, max: 0.25),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -475,8 +500,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P12: :none bifurcation type with low confidence is acceptable" do
-    check all low_conf <- StreamData.float(min: 0.01, max: 0.25),
-              max_runs: 50 do
+    check all(
+            low_conf <- StreamData.float(min: 0.01, max: 0.25),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -500,8 +527,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P13: Perfect confidence (1.0) triggers anomaly warning" do
-    check all type <- valid_bifurcation_type(),
-              max_runs: 30 do
+    check all(
+            type <- valid_bifurcation_type(),
+            max_runs: 30
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -524,9 +553,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P14: Empty evidence map triggers warning" do
-    check all type <- valid_bifurcation_type(),
-              confidence <- StreamData.float(min: 0.5, max: 0.9),
-              max_runs: 50 do
+    check all(
+            type <- valid_bifurcation_type(),
+            confidence <- StreamData.float(min: 0.5, max: 0.9),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -548,9 +579,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P15: Detection confidence affects validation confidence" do
-    check all high_conf <- StreamData.float(min: 0.8, max: 0.95),
-              low_conf <- StreamData.float(min: 0.1, max: 0.3),
-              max_runs: 30 do
+    check all(
+            high_conf <- StreamData.float(min: 0.8, max: 0.95),
+            low_conf <- StreamData.float(min: 0.1, max: 0.3),
+            max_runs: 30
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -587,8 +620,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P16: Type inconsistency with history triggers warning at L3" do
-    check all new_type <- StreamData.member_of([:saddle_node, :pitchfork]),
-              max_runs: 20 do
+    check all(
+            new_type <- StreamData.member_of([:saddle_node, :pitchfork]),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -621,8 +656,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P17: Consistent type with history does not trigger inconsistency warning" do
-    check all confidence <- StreamData.float(min: 0.6, max: 0.9),
-              max_runs: 20 do
+    check all(
+            confidence <- StreamData.float(min: 0.6, max: 0.9),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -655,9 +692,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P18: Confidence jump from historical average triggers warning" do
-    check all avg_conf <- StreamData.float(min: 0.4, max: 0.6),
-              jump_conf <- StreamData.float(min: 0.9, max: 0.99),
-              max_runs: 20 do
+    check all(
+            avg_conf <- StreamData.float(min: 0.4, max: 0.6),
+            jump_conf <- StreamData.float(min: 0.9, max: 0.99),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -690,8 +729,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P19: Cross-validation requires minimum historical data" do
-    check all detection <- valid_detection_result(),
-              max_runs: 30 do
+    check all(
+            detection <- valid_detection_result(),
+            max_runs: 30
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -715,8 +756,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P20: :none type is excluded from type inconsistency checks" do
-    check all confidence <- StreamData.float(min: 0.3, max: 0.9),
-              max_runs: 20 do
+    check all(
+            confidence <- StreamData.float(min: 0.3, max: 0.9),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -753,8 +796,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P21: L4 validation includes temporal coherence check" do
-    check all detection <- valid_detection_result(),
-              max_runs: 20 do
+    check all(
+            detection <- valid_detection_result(),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -772,8 +817,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P22: Temporal validation needs sufficient recent data" do
-    check all detection <- valid_detection_result(),
-              max_runs: 20 do
+    check all(
+            detection <- valid_detection_result(),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -791,14 +838,17 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P23: Validation preserves detection timestamp metadata" do
-    check all type <- valid_bifurcation_type(),
-              confidence <- valid_confidence(),
-              max_runs: 30 do
+    check all(
+            type <- valid_bifurcation_type(),
+            confidence <- valid_confidence(),
+            max_runs: 30
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
       try do
         timestamp = DateTime.utc_now()
+
         detection = %{
           bifurcation_type: type,
           confidence: confidence,
@@ -819,8 +869,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P24: Rapid type oscillation detection" do
-    check all confidence <- StreamData.float(min: 0.6, max: 0.9),
-              max_runs: 10 do
+    check all(
+            confidence <- StreamData.float(min: 0.6, max: 0.9),
+            max_runs: 10
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -835,6 +887,7 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
             evidence: %{},
             timestamp: DateTime.utc_now()
           }
+
           RealtimeValidator.validate(detection, server: pid, level: :l1)
         end
 
@@ -858,8 +911,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P25: Temporal window respects configuration" do
-    check all window_seconds <- StreamData.integer(60..300),
-              max_runs: 10 do
+    check all(
+            window_seconds <- StreamData.integer(60..300),
+            max_runs: 10
+          ) do
       name = unique_name()
       config = %{temporal_window_seconds: window_seconds}
       {:ok, pid} = RealtimeValidator.start_link(name: name, config: config)
@@ -887,8 +942,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P26: Validation count increments correctly" do
-    check all n <- StreamData.integer(1..10),
-              max_runs: 20 do
+    check all(
+            n <- StreamData.integer(1..10),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -911,9 +968,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P27: Valid + invalid counts equal total validations" do
-    check all valid_count <- StreamData.integer(1..5),
-              invalid_count <- StreamData.integer(1..5),
-              max_runs: 20 do
+    check all(
+            valid_count <- StreamData.integer(1..5),
+            invalid_count <- StreamData.integer(1..5),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -948,8 +1007,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P28: Reset stats clears all counters" do
-    check all n <- StreamData.integer(1..10),
-              max_runs: 20 do
+    check all(
+            n <- StreamData.integer(1..10),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -977,8 +1038,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P29: Issue histogram tracks issue types correctly" do
-    check all n <- StreamData.integer(1..5),
-              max_runs: 20 do
+    check all(
+            n <- StreamData.integer(1..5),
+            max_runs: 20
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -1004,9 +1067,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P30: Recent validations respects max_recent_validations config" do
-    check all max_recent <- StreamData.integer(5..20),
-              num_validations <- StreamData.integer(1..30),
-              max_runs: 15 do
+    check all(
+            max_recent <- StreamData.integer(5..20),
+            num_validations <- StreamData.integer(1..30),
+            max_runs: 15
+          ) do
       name = unique_name()
       config = %{max_recent_validations: max_recent}
       {:ok, pid} = RealtimeValidator.start_link(name: name, config: config)
@@ -1036,9 +1101,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P31: Validation is deterministic for same input" do
-    check all detection <- valid_detection_result(),
-              level <- validation_level(),
-              max_runs: 30 do
+    check all(
+            detection <- valid_detection_result(),
+            level <- validation_level(),
+            max_runs: 30
+          ) do
       name1 = unique_name()
       name2 = unique_name()
       pid1 = start_validator(name1)
@@ -1061,8 +1128,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P32: Batch validation produces same results as individual" do
-    check all detections <- StreamData.list_of(valid_detection_result(), min_length: 1, max_length: 5),
-              max_runs: 20 do
+    check all(
+            detections <- StreamData.list_of(valid_detection_result(), min_length: 1, max_length: 5),
+            max_runs: 20
+          ) do
       name1 = unique_name()
       name2 = unique_name()
       pid1 = start_validator(name1)
@@ -1070,10 +1139,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
       try do
         # Individual validations
-        individual_results = Enum.map(detections, fn d ->
-          {:ok, r} = RealtimeValidator.validate(d, server: pid1, level: :l1)
-          r
-        end)
+        individual_results =
+          Enum.map(detections, fn d ->
+            {:ok, r} = RealtimeValidator.validate(d, server: pid1, level: :l1)
+            r
+          end)
 
         # Batch validation
         {:ok, batch_results} = RealtimeValidator.validate_batch(detections, server: pid2, level: :l1)
@@ -1095,9 +1165,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P33: Validation confidence is bounded [0.0, 1.0]" do
-    check all detection <- valid_detection_result(),
-              level <- validation_level(),
-              max_runs: 50 do
+    check all(
+            detection <- valid_detection_result(),
+            level <- validation_level(),
+            max_runs: 50
+          ) do
       name = unique_name()
       pid = start_validator(name)
 
@@ -1114,8 +1186,10 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P34: Callbacks are invoked for each validation" do
-    check all n <- StreamData.integer(1..5),
-              max_runs: 15 do
+    check all(
+            n <- StreamData.integer(1..5),
+            max_runs: 15
+          ) do
       name = unique_name()
       pid = start_validator(name)
       test_pid = self()
@@ -1136,13 +1210,14 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
         end
 
         # Should receive n callback messages
-        received = for _ <- 1..n do
-          receive do
-            {:callback, valid} -> valid
-          after
-            1000 -> :timeout
+        received =
+          for _ <- 1..n do
+            receive do
+              {:callback, valid} -> valid
+            after
+              1000 -> :timeout
+            end
           end
-        end
 
         assert length(Enum.filter(received, fn r -> r != :timeout end)) == n
       after
@@ -1153,9 +1228,11 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidatorPropertyTest do
 
   @tag :property
   property "P35: Validity rate is computed correctly" do
-    check all valid_count <- StreamData.integer(1..10),
-              invalid_count <- StreamData.integer(1..10),
-              max_runs: 15 do
+    check all(
+            valid_count <- StreamData.integer(1..10),
+            invalid_count <- StreamData.integer(1..10),
+            max_runs: 15
+          ) do
       name = unique_name()
       pid = start_validator(name)
 

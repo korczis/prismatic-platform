@@ -138,7 +138,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SenateTest do
       for senator <- senators do
         # Most constituencies follow pattern "Name (number)"
         assert is_binary(senator.constituency)
-        assert String.senator.constituency != []
+        assert String.senator().constituency != []
       end
     end
   end

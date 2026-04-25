@@ -15,7 +15,8 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
 
       assert is_map(validated)
       assert is_binary(validated.hash)
-      assert String.length(validated.hash) == 64  # SHA-256 hex
+      # SHA-256 hex
+      assert String.length(validated.hash) == 64
     end
 
     test "rejects nil data" do
@@ -40,7 +41,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "accepts numeric data" do
-      {:ok, validated} = EvidencePackager.validate_merkle_leaf(12345)
+      {:ok, validated} = EvidencePackager.validate_merkle_leaf(12_345)
       assert is_binary(validated.hash)
     end
 
@@ -96,6 +97,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
       {:ok, validated} = EvidencePackager.validate_merkle_leaves(leaves)
 
       assert length(validated) == 3
+
       Enum.each(validated, fn v ->
         assert is_binary(v.hash)
         assert is_integer(v.index)
@@ -128,7 +130,8 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     test "fails if any leaf is invalid" do
       leaves = [
         %{valid: true},
-        nil,  # Invalid
+        # Invalid
+        nil,
         %{also_valid: true}
       ]
 
@@ -151,7 +154,8 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     test "detects collision with duplicate hashes" do
       validated = [
         %{hash: "a" <> String.duplicate("0", 63), index: 0},
-        %{hash: "a" <> String.duplicate("0", 63), index: 1},  # Duplicate!
+        # Duplicate!
+        %{hash: "a" <> String.duplicate("0", 63), index: 1},
         %{hash: "b" <> String.duplicate("0", 63), index: 2}
       ]
 
@@ -190,7 +194,8 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     test "rejects tree exceeding depth limit" do
       tree = %{
         root: String.duplicate("a", 64),
-        depth: 50,  # Exceeds @max_tree_depth of 32
+        # Exceeds @max_tree_depth of 32
+        depth: 50,
         leaves: []
       }
 
@@ -235,10 +240,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
         %{type: :scan_results, source: "nmap", data: %{hosts: 5}}
       ]
 
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "example.com",
-        evidence: evidence
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "example.com",
+          evidence: evidence
+        )
 
       assert is_binary(package.package_id)
       assert package.domain == "example.com"
@@ -252,10 +258,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
         %{type: :data2, data: "content2"}
       ]
 
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: evidence
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: evidence
+        )
 
       # Merkle root should be 64 char hex string
       assert String.length(package.integrity.merkle_root) == 64
@@ -263,10 +270,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "initializes chain of custody" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: [%{type: :test, data: "x"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: [%{type: :test, data: "x"}]
+        )
 
       assert package.chain_of_custody != []
       [first_entry | _] = package.chain_of_custody
@@ -274,11 +282,12 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "signs package when requested" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: [%{type: :test, data: "x"}],
-        sign: true
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: [%{type: :test, data: "x"}],
+          sign: true
+        )
 
       assert package.integrity.signature != nil
     end
@@ -289,11 +298,12 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
       evidence = [%{type: :test, data: "verification test"}]
 
       # Create package without signing to avoid key management complexity in tests
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: evidence,
-        sign: false
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: evidence,
+          sign: false
+        )
 
       {:ok, verification} = EvidencePackager.verify_package(package)
 
@@ -303,17 +313,19 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "detects tampered evidence" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: [%{type: :test, data: "original"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: [%{type: :test, data: "original"}]
+        )
 
       # Tamper with evidence
-      tampered_package = put_in(
-        package,
-        [:evidence_items, Access.at(0), :data],
-        %{tampered: true}
-      )
+      tampered_package =
+        put_in(
+          package,
+          [:evidence_items, Access.at(0), :data],
+          %{tampered: true}
+        )
 
       {:ok, verification} = EvidencePackager.verify_package(tampered_package)
 
@@ -322,10 +334,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "returns detailed verification results" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: [%{type: :test, data: "detailed"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: [%{type: :test, data: "detailed"}]
+        )
 
       {:ok, verification} = EvidencePackager.verify_package(package)
 
@@ -338,34 +351,38 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
 
   describe "add_evidence/2" do
     test "adds evidence and updates chain of custody" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: [%{type: :initial, data: "first"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: [%{type: :initial, data: "first"}]
+        )
 
-      {:ok, updated} = EvidencePackager.add_evidence(package,
-        type: :additional,
-        source: "manual",
-        data: %{new: "evidence"},
-        actor: "auditor@company.com"
-      )
+      {:ok, updated} =
+        EvidencePackager.add_evidence(package,
+          type: :additional,
+          source: "manual",
+          data: %{new: "evidence"},
+          actor: "auditor@company.com"
+        )
 
       assert updated.evidence_count == 2
       assert length(updated.chain_of_custody) > length(package.chain_of_custody)
     end
 
     test "recalculates integrity after addition" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "test.com",
-        evidence: [%{type: :initial, data: "first"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "test.com",
+          evidence: [%{type: :initial, data: "first"}]
+        )
 
       original_merkle = package.integrity.merkle_root
 
-      {:ok, updated} = EvidencePackager.add_evidence(package,
-        type: :additional,
-        data: %{new: "data"}
-      )
+      {:ok, updated} =
+        EvidencePackager.add_evidence(package,
+          type: :additional,
+          data: %{new: "data"}
+        )
 
       assert updated.integrity.merkle_root != original_merkle
     end
@@ -373,18 +390,23 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
 
   describe "export/2 and import/2" do
     test "roundtrip export/import preserves package" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "export-test.com",
-        evidence: [%{type: :test, data: "export data"}],
-        compress: false,  # Avoid compression to simplify serialization
-        sign: false       # Avoid signature to simplify serialization
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "export-test.com",
+          evidence: [%{type: :test, data: "export data"}],
+          # Avoid compression to simplify serialization
+          compress: false,
+          # Avoid signature to simplify serialization
+          sign: false
+        )
 
       {:ok, exported} = EvidencePackager.export(package, format: :raw)
 
       # Verify exported is valid JSON
       case Jason.decode(exported) do
-        {:ok, _} -> :ok
+        {:ok, _} ->
+          :ok
+
         {:error, error} ->
           flunk("Export produced invalid JSON: #{inspect(error)}")
       end
@@ -397,12 +419,13 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "verifies package on import by default" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "verify-test.com",
-        evidence: [%{type: :test, data: "verify data"}],
-        compress: false,
-        sign: false
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "verify-test.com",
+          evidence: [%{type: :test, data: "verify data"}],
+          compress: false,
+          sign: false
+        )
 
       {:ok, exported} = EvidencePackager.export(package, format: :raw)
       {:ok, _imported} = EvidencePackager.import(exported, verify: true)
@@ -412,20 +435,22 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
 
     test "compresses data when requested" do
       # Create package with compression
-      {:ok, package_compressed} = EvidencePackager.create_package(
-        domain: "compress-test.com",
-        evidence: [%{type: :test, data: String.duplicate("compress", 1000)}],
-        compress: true,
-        sign: false
-      )
+      {:ok, package_compressed} =
+        EvidencePackager.create_package(
+          domain: "compress-test.com",
+          evidence: [%{type: :test, data: String.duplicate("compress", 1000)}],
+          compress: true,
+          sign: false
+        )
 
       # Create package without compression for comparison
-      {:ok, package_uncompressed} = EvidencePackager.create_package(
-        domain: "compress-test.com",
-        evidence: [%{type: :test, data: String.duplicate("compress", 1000)}],
-        compress: false,
-        sign: false
-      )
+      {:ok, package_uncompressed} =
+        EvidencePackager.create_package(
+          domain: "compress-test.com",
+          evidence: [%{type: :test, data: String.duplicate("compress", 1000)}],
+          compress: false,
+          sign: false
+        )
 
       # Export both packages with tar_gz format
       {:ok, compressed_export} = EvidencePackager.export(package_compressed, format: :tar_gz)
@@ -440,13 +465,14 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
 
   describe "create_replay/1" do
     test "creates replay specification" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "replay-test.com",
-        evidence: [
-          %{type: :osint, source: "shodan", data: %{}},
-          %{type: :scan, source: "nmap", data: %{}}
-        ]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "replay-test.com",
+          evidence: [
+            %{type: :osint, source: "shodan", data: %{}},
+            %{type: :scan, source: "nmap", data: %{}}
+          ]
+        )
 
       {:ok, replay} = EvidencePackager.create_replay(package)
 
@@ -458,10 +484,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "captures timeline" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "timeline-test.com",
-        evidence: [%{type: :test, data: "x"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "timeline-test.com",
+          evidence: [%{type: :test, data: "x"}]
+        )
 
       {:ok, replay} = EvidencePackager.create_replay(package)
 
@@ -469,10 +496,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
     end
 
     test "includes checkpoints" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "checkpoint-test.com",
-        evidence: [%{type: :test, data: "x"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "checkpoint-test.com",
+          evidence: [%{type: :test, data: "x"}]
+        )
 
       {:ok, replay} = EvidencePackager.create_replay(package)
 
@@ -482,10 +510,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
 
   describe "execute_replay/2" do
     test "simulates replay" do
-      {:ok, package} = EvidencePackager.create_package(
-        domain: "simulate-test.com",
-        evidence: [%{type: :test, data: "original"}]
-      )
+      {:ok, package} =
+        EvidencePackager.create_package(
+          domain: "simulate-test.com",
+          evidence: [%{type: :test, data: "original"}]
+        )
 
       {:ok, replay} = EvidencePackager.create_replay(package)
       {:ok, reproduced} = EvidencePackager.execute_replay(replay, simulate: true)

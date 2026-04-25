@@ -56,7 +56,7 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
 
   use Mix.Task
 
-  alias Prismatic.MemoryTranscendence.{HibernationEnforcer, ProcessScanner, EtsOptimizer, VmTuner}
+  alias Prismatic.MemoryTranscendence.{EtsOptimizer, HibernationEnforcer, ProcessScanner, VmTuner}
 
   @response_time_threshold_ms 100
   @memory_threshold_mb 2048
@@ -65,33 +65,34 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        quick: :boolean,
-        response_times: :boolean,
-        memory: :boolean,
-        hibernation: :boolean,
-        ets: :boolean,
-        vm: :boolean,
-        report: :boolean,
-        monitor: :boolean,
-        interval: :integer,
-        benchmark: :boolean,
-        help: :boolean
-      ],
-      aliases: [
-        q: :quick,
-        r: :response_times,
-        m: :memory,
-        h: :hibernation,
-        e: :ets,
-        v: :vm,
-        rep: :report,
-        mon: :monitor,
-        i: :interval,
-        b: :benchmark
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          quick: :boolean,
+          response_times: :boolean,
+          memory: :boolean,
+          hibernation: :boolean,
+          ets: :boolean,
+          vm: :boolean,
+          report: :boolean,
+          monitor: :boolean,
+          interval: :integer,
+          benchmark: :boolean,
+          help: :boolean
+        ],
+        aliases: [
+          q: :quick,
+          r: :response_times,
+          m: :memory,
+          h: :hibernation,
+          e: :ets,
+          v: :vm,
+          rep: :report,
+          mon: :monitor,
+          i: :interval,
+          b: :benchmark
+        ]
+      )
 
     if opts[:help] do
       print_help()
@@ -112,12 +113,13 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     validation_context = initialize_validation_context(opts)
 
     # Run validation suite
-    results = cond do
-      opts[:quick] -> run_quick_validation(validation_context)
-      opts[:benchmark] -> run_benchmark_validation(validation_context)
-      opts[:monitor] -> run_monitoring_mode(validation_context)
-      true -> run_comprehensive_validation(validation_context, opts)
-    end
+    results =
+      cond do
+        opts[:quick] -> run_quick_validation(validation_context)
+        opts[:benchmark] -> run_benchmark_validation(validation_context)
+        opts[:monitor] -> run_monitoring_mode(validation_context)
+        true -> run_comprehensive_validation(validation_context, opts)
+      end
 
     validation_duration = System.monotonic_time(:microsecond) - validation_start
 
@@ -161,44 +163,49 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     results = %{}
 
     # Response time validation
-    results = if should_run_validation?(:response_times, opts) do
-      Mix.shell().info("📊 Validating Response Times...")
-      Map.put(results, :response_times, validate_response_times(context))
-    else
-      results
-    end
+    results =
+      if should_run_validation?(:response_times, opts) do
+        Mix.shell().info("📊 Validating Response Times...")
+        Map.put(results, :response_times, validate_response_times(context))
+      else
+        results
+      end
 
     # Memory validation
-    results = if should_run_validation?(:memory, opts) do
-      Mix.shell().info("🧠 Validating Memory Usage...")
-      Map.put(results, :memory, validate_memory_usage(context))
-    else
-      results
-    end
+    results =
+      if should_run_validation?(:memory, opts) do
+        Mix.shell().info("🧠 Validating Memory Usage...")
+        Map.put(results, :memory, validate_memory_usage(context))
+      else
+        results
+      end
 
     # Hibernation validation
-    results = if should_run_validation?(:hibernation, opts) do
-      Mix.shell().info("😴 Validating Process Hibernation...")
-      Map.put(results, :hibernation, validate_hibernation_policies(context))
-    else
-      results
-    end
+    results =
+      if should_run_validation?(:hibernation, opts) do
+        Mix.shell().info("😴 Validating Process Hibernation...")
+        Map.put(results, :hibernation, validate_hibernation_policies(context))
+      else
+        results
+      end
 
     # ETS validation
-    results = if should_run_validation?(:ets, opts) do
-      Mix.shell().info("🗄️  Validating ETS Performance...")
-      Map.put(results, :ets, validate_ets_performance(context))
-    else
-      results
-    end
+    results =
+      if should_run_validation?(:ets, opts) do
+        Mix.shell().info("🗄️  Validating ETS Performance...")
+        Map.put(results, :ets, validate_ets_performance(context))
+      else
+        results
+      end
 
     # VM validation
-    results = if should_run_validation?(:vm, opts) do
-      Mix.shell().info("⚙️  Validating VM Configuration...")
-      Map.put(results, :vm, validate_vm_configuration(context))
-    else
-      results
-    end
+    results =
+      if should_run_validation?(:vm, opts) do
+        Mix.shell().info("⚙️  Validating VM Configuration...")
+        Map.put(results, :vm, validate_vm_configuration(context))
+      else
+        results
+      end
 
     # Load testing
     if should_run_validation?(:load, opts) do
@@ -282,9 +289,10 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     # Create test ETS table
     :ets.new(:test_table, [:public, :named_table, :compressed])
 
-    endpoint_results = test_endpoints
-                       |> Enum.map(&measure_endpoint_performance(&1, context))
-                       |> Enum.zip(test_endpoints)
+    endpoint_results =
+      test_endpoints
+      |> Enum.map(&measure_endpoint_performance(&1, context))
+      |> Enum.zip(test_endpoints)
 
     # Cleanup
     :ets.delete(:test_table)
@@ -300,8 +308,9 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
       {Prismatic.LLM.MemoryManager, :health_check, []}
     ]
 
-    results = quick_endpoints
-              |> Enum.map(&measure_endpoint_performance(&1, context))
+    results =
+      quick_endpoints
+      |> Enum.map(&measure_endpoint_performance(&1, context))
 
     %{
       average_response_time: calculate_average_response_time(results),
@@ -315,14 +324,21 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     Mix.shell().info("Benchmarking response times under load...")
 
     # Create sustained load
-    load_duration_ms = 30_000  # 30 seconds
+    # 30 seconds
+    load_duration_ms = 30_000
     concurrent_requests = 50
     requests_per_second = 100
 
-    load_results = Task.async_stream(1..concurrent_requests, fn _ ->
-      measure_sustained_load(load_duration_ms, requests_per_second, context)
-    end, max_concurrency: concurrent_requests, timeout: 60_000)
-    |> Enum.map(fn {:ok, result} -> result end)
+    load_results =
+      Task.async_stream(
+        1..concurrent_requests,
+        fn _ ->
+          measure_sustained_load(load_duration_ms, requests_per_second, context)
+        end,
+        max_concurrency: concurrent_requests,
+        timeout: 60_000
+      )
+      |> Enum.map(fn {:ok, result} -> result end)
 
     # Analyze load test results
     %{
@@ -335,13 +351,14 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
   end
 
   defp measure_endpoint_performance({module, function, args}, _context) do
-    {time_us, _result} = :timer.tc(fn ->
-      try do
-        apply(module, function, args)
-      catch
-        _, _ -> :error
-      end
-    end)
+    {time_us, _result} =
+      :timer.tc(fn ->
+        try do
+          apply(module, function, args)
+        catch
+          _, _ -> :error
+        end
+      end)
 
     %{
       endpoint: "#{module}.#{function}",
@@ -378,13 +395,14 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
   end
 
   defp measure_endpoint_performance({:genserver_call, [server, message]}, _context) do
-    {time_us, _result} = :timer.tc(fn ->
-      try do
-        GenServer.call(server, message, 5000)
-      catch
-        _, _ -> :error
-      end
-    end)
+    {time_us, _result} =
+      :timer.tc(fn ->
+        try do
+          GenServer.call(server, message, 5000)
+        catch
+          _, _ -> :error
+        end
+      end)
 
     %{
       endpoint: "GenServer.call(#{server}, #{message})",
@@ -467,15 +485,19 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     Mix.shell().info("Analyzing hibernation effectiveness...")
 
     # Start hibernation enforcer if not running
-    hibernation_pid = case GenServer.whereis(HibernationEnforcer) do
-      nil ->
-        {:ok, pid} = HibernationEnforcer.start_link([])
-        pid
-      pid -> pid
-    end
+    hibernation_pid =
+      case GenServer.whereis(HibernationEnforcer) do
+        nil ->
+          {:ok, pid} = HibernationEnforcer.start_link([])
+          pid
+
+        pid ->
+          pid
+      end
 
     # Scan processes for hibernation candidates
-    Process.sleep(1000)  # Allow enforcer to initialize
+    # Allow enforcer to initialize
+    Process.sleep(1000)
     hibernation_candidates = ProcessScanner.scan_hibernation_candidates()
 
     # Analyze hibernation effectiveness
@@ -533,12 +555,15 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     Mix.shell().info("Validating ETS table performance...")
 
     # Start ETS optimizer if not running
-    optimizer_pid = case GenServer.whereis(EtsOptimizer) do
-      nil ->
-        {:ok, pid} = EtsOptimizer.start_link([])
-        pid
-      pid -> pid
-    end
+    optimizer_pid =
+      case GenServer.whereis(EtsOptimizer) do
+        nil ->
+          {:ok, pid} = EtsOptimizer.start_link([])
+          pid
+
+        pid ->
+          pid
+      end
 
     # Get optimization stats
     optimization_stats = EtsOptimizer.get_optimization_stats()
@@ -568,8 +593,9 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
       {:concurrent_table, [{:read_concurrency, :auto}, {:write_concurrency, true}]}
     ]
 
-    table_benchmarks = test_tables
-                       |> Enum.map(&benchmark_ets_table_configuration(&1, context))
+    table_benchmarks =
+      test_tables
+      |> Enum.map(&benchmark_ets_table_configuration(&1, context))
 
     %{
       table_benchmarks: table_benchmarks,
@@ -617,7 +643,8 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
   defp validate_under_load(context) do
     Mix.shell().info("Validating performance under sustained load...")
 
-    load_test_duration = 60_000  # 1 minute
+    # 1 minute
+    load_test_duration = 60_000
     concurrent_users = 20
     requests_per_second = 50
 
@@ -708,6 +735,7 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
     # Recommendations
     if report.recommendations != [] do
       Mix.shell().info("\n💡 Recommendations:")
+
       Enum.each(report.recommendations, fn rec ->
         Mix.shell().info("  • #{rec}")
       end)
@@ -735,26 +763,28 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
 
   # Helper functions for analysis and grading...
   defp calculate_average_response_time(results) do
-    valid_times = results
-                  |> Enum.filter(& &1.success)
-                  |> Enum.map(& &1.response_time_ms)
+    valid_times =
+      results
+      |> Enum.filter(& &1.success)
+      |> Enum.map(& &1.response_time_ms)
 
-    if valid_times != [] do
-      Enum.sum(valid_times) / length(valid_times)
-    else
+    if valid_times == [] do
       0.0
+    else
+      Enum.sum(valid_times) / length(valid_times)
     end
   end
 
   defp calculate_max_response_time(results) do
-    valid_times = results
-                  |> Enum.filter(& &1.success)
-                  |> Enum.map(& &1.response_time_ms)
+    valid_times =
+      results
+      |> Enum.filter(& &1.success)
+      |> Enum.map(& &1.response_time_ms)
 
-    if valid_times != [] do
-      Enum.max(valid_times)
-    else
+    if valid_times == [] do
       0.0
+    else
+      Enum.max(valid_times)
     end
   end
 
@@ -786,16 +816,17 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
   defp grade_to_color(:critical), do: IO.ANSI.red()
 
   defp calculate_overall_grade(results) do
-    grades = results
-             |> Enum.map(fn {_category, result} -> result[:grade] end)
-             |> Enum.filter(&(&1 != nil))
+    grades =
+      results
+      |> Enum.map(fn {_category, result} -> result[:grade] end)
+      |> Enum.filter(&(&1 != nil))
 
-    if grades != [] do
+    if grades == [] do
+      :unknown
+    else
       grade_scores = Enum.map(grades, &grade_to_score/1)
       avg_score = Enum.sum(grade_scores) / length(grade_scores)
       score_to_grade(avg_score)
-    else
-      :unknown
     end
   end
 
@@ -814,17 +845,17 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
 
   # Placeholder functions for unimplemented analysis functions...
   defp analyze_response_time_results(endpoint_results, _context), do: %{}
-  defp analyze_process_memory_usage(), do: %{}
-  defp analyze_ets_memory_usage(), do: %{}
-  defp analyze_binary_memory_usage(), do: %{}
+  defp analyze_process_memory_usage, do: %{}
+  defp analyze_ets_memory_usage, do: %{}
+  defp analyze_binary_memory_usage, do: %{}
   defp perform_memory_leak_detection(_context), do: %{}
   defp analyze_memory_efficiency(_memory_info), do: %{}
   defp check_memory_thresholds(_memory_info, _context), do: true
   defp grade_memory_performance(_memory_info, _context), do: :good
   defp grade_memory_quick(_total_mb, _context), do: :good
-  defp benchmark_memory_allocation(), do: %{}
-  defp benchmark_gc_performance(), do: %{}
-  defp benchmark_memory_cleanup(), do: %{}
+  defp benchmark_memory_allocation, do: %{}
+  defp benchmark_gc_performance, do: %{}
+  defp benchmark_memory_cleanup, do: %{}
   defp grade_memory_benchmark(_benchmarks), do: :good
 
   defp analyze_hibernation_effectiveness(_candidates, _stats), do: %{}
@@ -832,13 +863,13 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
   defp check_hibernation_targets(_analysis, _context), do: true
   defp grade_hibernation_performance(_analysis, _context), do: :good
   defp grade_hibernation_quick(_ratio, _context), do: :good
-  defp benchmark_hibernation_times(), do: %{}
-  defp benchmark_hibernation_memory_savings(), do: %{}
-  defp benchmark_hibernation_under_load(), do: %{}
+  defp benchmark_hibernation_times, do: %{}
+  defp benchmark_hibernation_memory_savings, do: %{}
+  defp benchmark_hibernation_under_load, do: %{}
   defp grade_hibernation_benchmark(_benchmarks), do: :good
 
   defp run_ets_performance_tests(_context), do: %{}
-  defp analyze_ets_memory_efficiency(), do: %{}
+  defp analyze_ets_memory_efficiency, do: %{}
   defp check_ets_performance_compliance(_tests, _context), do: true
   defp grade_ets_performance(_tests, _context), do: :good
   defp benchmark_ets_table_configuration(_config, _context), do: %{}

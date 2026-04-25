@@ -18,9 +18,10 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
       assert :ok = AuditTrail.record_engine_creation(engine)
 
       # Should log the event
-      log_output = capture_log(fn ->
-        AuditTrail.record_engine_creation(engine)
-      end)
+      log_output =
+        capture_log(fn ->
+          AuditTrail.record_engine_creation(engine)
+        end)
 
       assert log_output =~ "AUDIT_EVENT"
       assert log_output =~ "engine_creation"
@@ -83,7 +84,10 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
       %{engine: engine, derivation_result: derivation_result}
     end
 
-    test "records threshold derivation with complete provenance", %{engine: engine, derivation_result: derivation_result} do
+    test "records threshold derivation with complete provenance", %{
+      engine: engine,
+      derivation_result: derivation_result
+    } do
       assert :ok = AuditTrail.record_threshold_derivation(engine, derivation_result)
 
       events = get_all_cached_events()
@@ -127,7 +131,8 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
       derivation_event = Enum.find(events, &(&1.event_type == :threshold_derivation))
 
       assert is_binary(derivation_event.context.calculation_id)
-      assert String.length(derivation_event.context.calculation_id) == 16  # 8 bytes hex encoded
+      # 8 bytes hex encoded
+      assert String.length(derivation_event.context.calculation_id) == 16
     end
   end
 
@@ -154,7 +159,8 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
 
       # Should include decision output
       output = decision_event.event_data.decision_output
-      assert output.decision == false  # Below threshold
+      # Below threshold
+      assert output.decision == false
       assert output.confidence_level == 0.89
 
       # Should include cost assessment
@@ -178,16 +184,20 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
 
     test "sanitizes sensitive case metadata", %{engine: engine, decision_result: decision_result} do
       # Add sensitive data to decision result
-      sensitive_decision_result = %{decision_result |
-        decision_metadata: %{decision_result.decision_metadata |
-          case_metadata: %{
-            case_id: "CASE_001",
-            timestamp: DateTime.utc_now(),
-            customer_ssn: "123-45-6789",  # Sensitive data
-            customer_name: "John Doe",     # Sensitive data
-            case_type: "financial_risk"
+      sensitive_decision_result = %{
+        decision_result
+        | decision_metadata: %{
+            decision_result.decision_metadata
+            | case_metadata: %{
+                case_id: "CASE_001",
+                timestamp: DateTime.utc_now(),
+                # Sensitive data
+                customer_ssn: "123-45-6789",
+                # Sensitive data
+                customer_name: "John Doe",
+                case_type: "financial_risk"
+              }
           }
-        }
       }
 
       assert :ok = AuditTrail.record_decision(engine, sensitive_decision_result)
@@ -225,14 +235,20 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
       # Create updated engine with different costs
       new_business_impact = %{
         false_negative: %{
-          financial_loss: 200_000,  # Increased
-          regulatory_fine: 150_000, # Increased
-          reputation_damage: 50_000  # Increased
+          # Increased
+          financial_loss: 200_000,
+          # Increased
+          regulatory_fine: 150_000,
+          # Increased
+          reputation_damage: 50_000
         },
         false_positive: %{
-          operational_cost: 10_000,  # Increased
-          investigation_cost: 4_000, # Increased
-          resource_allocation: 2_000 # Increased
+          # Increased
+          operational_cost: 10_000,
+          # Increased
+          investigation_cost: 4_000,
+          # Increased
+          resource_allocation: 2_000
         }
       }
 
@@ -491,7 +507,8 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
       params = %{
         framework: :sox,
         engine_id: engine.id,
-        format: :xml  # Unsupported
+        # Unsupported
+        format: :xml
       }
 
       assert {:error, reason} = AuditTrail.export_compliance_report(params)
@@ -565,7 +582,8 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
 
   defp create_sample_derivation_result(engine) do
     %{
-      optimal_threshold: 0.0437,  # Based on cost ratio
+      # Based on cost ratio
+      optimal_threshold: 0.0437,
       regulatory_floor: 0.95,
       uncertainty_adjustment: 0.002,
       final_threshold: 0.95,
@@ -586,22 +604,27 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
 
   defp create_sample_decision_result(engine) do
     %{
-      decision: false,  # Below threshold
+      # Below threshold
+      decision: false,
       probability: 0.89,
       threshold: 0.95,
       cost_assessment: %{
-        expected_cost: 155_750,  # 0.89 * 175_000
+        # 0.89 * 175_000
+        expected_cost: 155_750,
         risk_type: :false_negative_risk,
         cost_efficiency: 0.11,
         confidence_level: 0.89,
         cost_breakdown: %{
-          false_positive_exposure: 880,    # (1-0.89) * 8_000
-          false_negative_exposure: 155_750 # 0.89 * 175_000
+          # (1-0.89) * 8_000
+          false_positive_exposure: 880,
+          # 0.89 * 175_000
+          false_negative_exposure: 155_750
         }
       },
       confidence_assessment: %{
         probability: 0.89,
-        meets_minimum: false,  # Below 0.95
+        # Below 0.95
+        meets_minimum: false,
         confidence_level: 0.99,
         uncertainty_within_tolerance: true
       },
@@ -621,11 +644,12 @@ defmodule AiDrift.Enterprise.AuditTrailTest do
 
   defp get_all_cached_events do
     # Get all audit events from process cache
-    keys = Process.get()
-    |> Enum.filter(fn {key, _value} ->
-      match?({:audit_cache, _id}, key)
-    end)
-    |> Enum.map(fn {key, _value} -> key end)
+    keys =
+      Process.get()
+      |> Enum.filter(fn {key, _value} ->
+        match?({:audit_cache, _id}, key)
+      end)
+      |> Enum.map(fn {key, _value} -> key end)
 
     Enum.map(keys, fn key -> Process.get(key) end)
     |> Enum.reject(&is_nil/1)

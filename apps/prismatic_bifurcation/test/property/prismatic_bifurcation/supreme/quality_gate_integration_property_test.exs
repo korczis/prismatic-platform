@@ -43,19 +43,21 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   # ============================================================================
 
   defp operation_gen do
-    gen all operation <- member_of([:commit, :deploy, :merge, :test, :review, :build, :rollback, :hotfix]) do
+    gen all(operation <- member_of([:commit, :deploy, :merge, :test, :review, :build, :rollback, :hotfix])) do
       operation
     end
   end
 
   defp quality_context_gen do
-    gen all operation <- operation_gen(),
-            agent_id <- one_of([string(:alphanumeric), constant(nil)]),
-            num_files <- integer(0..100),
-            test_coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)]),
-            compilation_warnings <- integer(0..50),
-            credo_issues <- integer(0..100),
-            dialyzer_warnings <- integer(0..30) do
+    gen all(
+          operation <- operation_gen(),
+          agent_id <- one_of([string(:alphanumeric), constant(nil)]),
+          num_files <- integer(0..100),
+          test_coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)]),
+          compilation_warnings <- integer(0..50),
+          credo_issues <- integer(0..100),
+          dialyzer_warnings <- integer(0..30)
+        ) do
       affected_files = Enum.map(1..num_files, fn i -> "lib/file_#{i}.ex" end)
 
       %{
@@ -71,12 +73,14 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   defp commit_context_gen do
-    gen all author <- string(:alphanumeric),
-            num_files <- integer(1..50),
-            test_coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)]),
-            warnings <- integer(0..20),
-            credo_issues <- integer(0..50),
-            dialyzer_warnings <- integer(0..15) do
+    gen all(
+          author <- string(:alphanumeric),
+          num_files <- integer(1..50),
+          test_coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)]),
+          warnings <- integer(0..20),
+          credo_issues <- integer(0..50),
+          dialyzer_warnings <- integer(0..15)
+        ) do
       files = Enum.map(1..num_files, fn i -> "lib/file_#{i}.ex" end)
 
       %{
@@ -91,9 +95,11 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   defp pipeline_context_gen do
-    gen all triggered_by <- string(:alphanumeric),
-            num_files <- integer(1..50),
-            coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)]) do
+    gen all(
+          triggered_by <- string(:alphanumeric),
+          num_files <- integer(1..50),
+          coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)])
+        ) do
       changed_files = Enum.map(1..num_files, fn i -> "lib/file_#{i}.ex" end)
 
       %{
@@ -109,15 +115,17 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   defp merge_context_gen do
-    gen all author <- string(:alphanumeric),
-            num_files <- integer(1..50),
-            coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)]),
-            warnings <- integer(0..20),
-            credo_issues <- integer(0..50),
-            dialyzer_warnings <- integer(0..15),
-            approved <- boolean(),
-            ci_passed <- boolean(),
-            has_conflicts <- boolean() do
+    gen all(
+          author <- string(:alphanumeric),
+          num_files <- integer(1..50),
+          coverage <- one_of([float(min: 0.0, max: 100.0), constant(nil)]),
+          warnings <- integer(0..20),
+          credo_issues <- integer(0..50),
+          dialyzer_warnings <- integer(0..15),
+          approved <- boolean(),
+          ci_passed <- boolean(),
+          has_conflicts <- boolean()
+        ) do
       changed_files = Enum.map(1..num_files, fn i -> "lib/file_#{i}.ex" end)
 
       %{
@@ -135,10 +143,12 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   defp gate_override_gen do
-    gen all authorized_by <- string(:alphanumeric),
-            reason <- string(:alphanumeric),
-            hours_valid <- integer(1..168),
-            num_operations <- integer(1..5) do
+    gen all(
+          authorized_by <- string(:alphanumeric),
+          reason <- string(:alphanumeric),
+          hours_valid <- integer(1..168),
+          num_operations <- integer(1..5)
+        ) do
       expires_at = DateTime.add(DateTime.utc_now(), hours_valid * 3600, :second)
       operations = Enum.take([:commit, :deploy, :merge, :test, :review], num_operations)
 
@@ -156,7 +166,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   # ============================================================================
 
   property "P1: check_gate/2 always returns valid gate_result type" do
-    check all context <- quality_context_gen() do
+    check all(context <- quality_context_gen()) do
       result = QualityGateIntegration.check_gate(context.operation, context)
 
       assert match?({:pass, _}, result) or
@@ -166,7 +176,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P2: check_gate/2 pass result includes gate_level" do
-    check all context <- quality_context_gen() do
+    check all(context <- quality_context_gen()) do
       case QualityGateIntegration.check_gate(context.operation, context) do
         {:pass, meta} ->
           assert is_map(meta)
@@ -184,7 +194,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P3: perfect quality metrics result in pass or pass_with_conditions" do
-    check all operation <- operation_gen() do
+    check all(operation <- operation_gen()) do
       context = %{
         operation: operation,
         agent_id: "developer",
@@ -201,8 +211,10 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P4: low test coverage generates condition warning" do
-    check all operation <- operation_gen(),
-              coverage <- float(min: 0.0, max: 79.9) do
+    check all(
+            operation <- operation_gen(),
+            coverage <- float(min: 0.0, max: 79.9)
+          ) do
       context = %{
         operation: operation,
         agent_id: "developer",
@@ -231,10 +243,12 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P5: quality issues result in pass_with_conditions or block" do
-    check all operation <- operation_gen(),
-              warnings <- integer(1..50),
-              credo <- integer(1..100),
-              dialyzer <- integer(1..30) do
+    check all(
+            operation <- operation_gen(),
+            warnings <- integer(1..50),
+            credo <- integer(1..100),
+            dialyzer <- integer(1..30)
+          ) do
       context = %{
         operation: operation,
         agent_id: "developer",
@@ -265,14 +279,14 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   # ============================================================================
 
   property "P6: get_current_gate_level/0 always returns valid gate level" do
-    check all _iteration <- integer(1..10) do
+    check all(_iteration <- integer(1..10)) do
       level = QualityGateIntegration.get_current_gate_level()
       assert level in [:l0_nominal, :l1_caution, :l2_warning, :l3_critical, :l4_emergency]
     end
   end
 
   property "P7: gate level is consistent across multiple calls in short time" do
-    check all _iteration <- integer(1..5) do
+    check all(_iteration <- integer(1..5)) do
       level1 = QualityGateIntegration.get_current_gate_level()
       Process.sleep(10)
       level2 = QualityGateIntegration.get_current_gate_level()
@@ -283,7 +297,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P8: all gate levels are valid atoms" do
-    check all _iteration <- integer(1..5) do
+    check all(_iteration <- integer(1..5)) do
       level = QualityGateIntegration.get_current_gate_level()
       assert is_atom(level)
       assert String.starts_with?(Atom.to_string(level), "l")
@@ -291,7 +305,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P9: gate metadata always includes gate_level" do
-    check all context <- quality_context_gen() do
+    check all(context <- quality_context_gen()) do
       result = QualityGateIntegration.check_gate(context.operation, context)
 
       case result do
@@ -303,7 +317,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P10: gate result metadata is always a map" do
-    check all context <- quality_context_gen() do
+    check all(context <- quality_context_gen()) do
       result = QualityGateIntegration.check_gate(context.operation, context)
 
       case result do
@@ -319,7 +333,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   # ============================================================================
 
   property "P11: valid overrides are registered successfully" do
-    check all override <- gate_override_gen() do
+    check all(override <- gate_override_gen()) do
       result = QualityGateIntegration.register_override(override)
 
       case result do
@@ -337,9 +351,11 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P12: expired overrides are rejected" do
-    check all authorized_by <- string(:alphanumeric),
-              reason <- string(:alphanumeric),
-              hours_ago <- integer(1..168) do
+    check all(
+            authorized_by <- string(:alphanumeric),
+            reason <- string(:alphanumeric),
+            hours_ago <- integer(1..168)
+          ) do
       expired = DateTime.add(DateTime.utc_now(), -hours_ago * 3600, :second)
 
       override = %{
@@ -354,15 +370,17 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P13: revoke_override/1 always succeeds" do
-    check all override_id <- string(:alphanumeric) do
+    check all(override_id <- string(:alphanumeric)) do
       # Revoking non-existent override should still return :ok (idempotent)
       assert :ok = QualityGateIntegration.revoke_override(override_id)
     end
   end
 
   property "P14: overrides allow operations regardless of quality" do
-    check all override <- gate_override_gen(),
-              context <- quality_context_gen() do
+    check all(
+            override <- gate_override_gen(),
+            context <- quality_context_gen()
+          ) do
       # Register override
       {:ok, override_id} = QualityGateIntegration.register_override(override)
 
@@ -385,7 +403,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P15: override_id format is consistent" do
-    check all override <- gate_override_gen() do
+    check all(override <- gate_override_gen()) do
       {:ok, override_id} = QualityGateIntegration.register_override(override)
 
       # Format: "override_<unique_int>_<timestamp>"
@@ -403,7 +421,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   # ============================================================================
 
   property "P16: pre_commit_check/1 always returns valid gate_result" do
-    check all commit_ctx <- commit_context_gen() do
+    check all(commit_ctx <- commit_context_gen()) do
       result = QualityGateIntegration.pre_commit_check(commit_ctx)
 
       assert match?({:pass, _}, result) or
@@ -413,7 +431,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P17: pre_commit_check/1 includes commit_allowed flag" do
-    check all commit_ctx <- commit_context_gen() do
+    check all(commit_ctx <- commit_context_gen()) do
       result = QualityGateIntegration.pre_commit_check(commit_ctx)
 
       case result do
@@ -433,8 +451,10 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P18: pre_commit_check/1 with good quality passes" do
-    check all author <- string(:alphanumeric),
-              num_files <- integer(1..20) do
+    check all(
+            author <- string(:alphanumeric),
+            num_files <- integer(1..20)
+          ) do
       files = Enum.map(1..num_files, fn i -> "lib/file_#{i}.ex" end)
 
       commit_ctx = %{
@@ -452,8 +472,10 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P19: pre_commit_check/1 handles missing optional fields" do
-    check all author <- string(:alphanumeric),
-              num_files <- integer(1..20) do
+    check all(
+            author <- string(:alphanumeric),
+            num_files <- integer(1..20)
+          ) do
       files = Enum.map(1..num_files, fn i -> "lib/file_#{i}.ex" end)
 
       commit_ctx = %{
@@ -463,12 +485,14 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
       }
 
       result = QualityGateIntegration.pre_commit_check(commit_ctx)
-      assert match?({:pass, _}, result) or match?({:pass_with_conditions, _, _}, result) or match?({:block, _, _}, result)
+
+      assert match?({:pass, _}, result) or match?({:pass_with_conditions, _, _}, result) or
+               match?({:block, _, _}, result)
     end
   end
 
   property "P20: pre_commit_check/1 quality issues generate conditions" do
-    check all commit_ctx <- commit_context_gen() do
+    check all(commit_ctx <- commit_context_gen()) do
       has_issues =
         (commit_ctx[:test_coverage] && commit_ctx[:test_coverage] < 80.0) ||
           (commit_ctx[:warnings] && commit_ctx[:warnings] > 0) ||
@@ -499,8 +523,10 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   # ============================================================================
 
   property "P21: pipeline_gate_check/2 always returns valid gate_result" do
-    check all stage <- pipeline_stage_gen(),
-              pipeline_ctx <- pipeline_context_gen() do
+    check all(
+            stage <- pipeline_stage_gen(),
+            pipeline_ctx <- pipeline_context_gen()
+          ) do
       result = QualityGateIntegration.pipeline_gate_check(stage, pipeline_ctx)
 
       assert match?({:pass, _}, result) or
@@ -510,32 +536,41 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P22: pipeline_gate_check/2 handles all standard stages" do
-    check all pipeline_ctx <- pipeline_context_gen() do
+    check all(pipeline_ctx <- pipeline_context_gen()) do
       stages = ["build", "test", "deploy", "staging", "production"]
 
       for stage <- stages do
         result = QualityGateIntegration.pipeline_gate_check(stage, pipeline_ctx)
-        assert match?({:pass, _}, result) or match?({:pass_with_conditions, _, _}, result) or match?({:block, _, _}, result)
+
+        assert match?({:pass, _}, result) or match?({:pass_with_conditions, _, _}, result) or
+                 match?({:block, _, _}, result)
       end
     end
   end
 
   property "P23: pipeline_gate_check/2 maps stages to operations" do
-    check all pipeline_ctx <- pipeline_context_gen() do
+    check all(pipeline_ctx <- pipeline_context_gen()) do
       # Verify stage to operation mapping works
       result_build = QualityGateIntegration.pipeline_gate_check("build", pipeline_ctx)
       result_test = QualityGateIntegration.pipeline_gate_check("test", pipeline_ctx)
       result_deploy = QualityGateIntegration.pipeline_gate_check("deploy", pipeline_ctx)
 
-      assert match?({:pass, _}, result_build) or match?({:pass_with_conditions, _, _}, result_build) or match?({:block, _, _}, result_build)
-      assert match?({:pass, _}, result_test) or match?({:pass_with_conditions, _, _}, result_test) or match?({:block, _, _}, result_test)
-      assert match?({:pass, _}, result_deploy) or match?({:pass_with_conditions, _, _}, result_deploy) or match?({:block, _, _}, result_deploy)
+      assert match?({:pass, _}, result_build) or match?({:pass_with_conditions, _, _}, result_build) or
+               match?({:block, _, _}, result_build)
+
+      assert match?({:pass, _}, result_test) or match?({:pass_with_conditions, _, _}, result_test) or
+               match?({:block, _, _}, result_test)
+
+      assert match?({:pass, _}, result_deploy) or match?({:pass_with_conditions, _, _}, result_deploy) or
+               match?({:block, _, _}, result_deploy)
     end
   end
 
   property "P24: pipeline_gate_check/2 handles unknown stages" do
-    check all custom_stage <- string(:alphanumeric),
-              pipeline_ctx <- pipeline_context_gen() do
+    check all(
+            custom_stage <- string(:alphanumeric),
+            pipeline_ctx <- pipeline_context_gen()
+          ) do
       result = QualityGateIntegration.pipeline_gate_check(custom_stage, pipeline_ctx)
 
       assert match?({:pass, _}, result) or
@@ -545,7 +580,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P25: pipeline_gate_check/2 handles missing optional fields" do
-    check all triggered_by <- string(:alphanumeric) do
+    check all(triggered_by <- string(:alphanumeric)) do
       pipeline_ctx = %{
         triggered_by: triggered_by,
         changed_files: ["lib/test.ex"]
@@ -553,7 +588,9 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
       }
 
       result = QualityGateIntegration.pipeline_gate_check("test", pipeline_ctx)
-      assert match?({:pass, _}, result) or match?({:pass_with_conditions, _, _}, result) or match?({:block, _, _}, result)
+
+      assert match?({:pass, _}, result) or match?({:pass_with_conditions, _, _}, result) or
+               match?({:block, _, _}, result)
     end
   end
 
@@ -562,7 +599,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   # ============================================================================
 
   property "P26: merge_gate_check/1 always returns valid gate_result" do
-    check all mr_ctx <- merge_context_gen() do
+    check all(mr_ctx <- merge_context_gen()) do
       result = QualityGateIntegration.merge_gate_check(mr_ctx)
 
       assert match?({:pass, _}, result) or
@@ -572,7 +609,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P27: merge_gate_check/1 blocks without approval" do
-    check all mr_ctx <- merge_context_gen() do
+    check all(mr_ctx <- merge_context_gen()) do
       mr_ctx_no_approval = Map.put(mr_ctx, :approved, false)
       mr_ctx_good_other = %{mr_ctx_no_approval | ci_passed: true, has_conflicts: false}
 
@@ -591,7 +628,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P28: merge_gate_check/1 blocks with failed CI" do
-    check all mr_ctx <- merge_context_gen() do
+    check all(mr_ctx <- merge_context_gen()) do
       mr_ctx_failed_ci = Map.put(mr_ctx, :ci_passed, false)
       mr_ctx_good_other = %{mr_ctx_failed_ci | approved: true, has_conflicts: false}
 
@@ -610,7 +647,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P29: merge_gate_check/1 blocks with conflicts" do
-    check all mr_ctx <- merge_context_gen() do
+    check all(mr_ctx <- merge_context_gen()) do
       mr_ctx_conflicts = Map.put(mr_ctx, :has_conflicts, true)
       mr_ctx_good_other = %{mr_ctx_conflicts | approved: true, ci_passed: true}
 
@@ -629,8 +666,10 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
   end
 
   property "P30: merge_gate_check/1 passes with all checks satisfied" do
-    check all author <- string(:alphanumeric),
-              num_files <- integer(1..20) do
+    check all(
+            author <- string(:alphanumeric),
+            num_files <- integer(1..20)
+          ) do
       changed_files = Enum.map(1..num_files, fn i -> "lib/file_#{i}.ex" end)
 
       mr_ctx = %{

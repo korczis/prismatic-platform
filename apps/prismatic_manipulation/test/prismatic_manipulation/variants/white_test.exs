@@ -96,7 +96,7 @@ defmodule PrismaticManipulation.Variants.WhiteTest do
 
     test "sets expiration time" do
       {:ok, auth} = White.authorize(:detect, %{})
-      assert DateTime.compare(auth.expires_at, auth.authorized_at) == :gt
+      assert DateTime.after?(auth.expires_at, auth.authorized_at)
     end
   end
 

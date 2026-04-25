@@ -24,12 +24,13 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
     end
 
     test "creates detector with custom parameters" do
-      detector = Crisis.new(
-        expansion_threshold: 0.3,
-        lyapunov_threshold: 0.05,
-        window_size: 150,
-        min_samples: 75
-      )
+      detector =
+        Crisis.new(
+          expansion_threshold: 0.3,
+          lyapunov_threshold: 0.05,
+          window_size: 150,
+          min_samples: 75
+        )
 
       assert detector.expansion_threshold == 0.3
       assert detector.lyapunov_threshold == 0.05
@@ -78,10 +79,11 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
     end
 
     test "detects boundary crisis with attractor destruction" do
-      detector = Crisis.new(
-        expansion_threshold: 0.3,
-        lyapunov_threshold: 0.2
-      )
+      detector =
+        Crisis.new(
+          expansion_threshold: 0.3,
+          lyapunov_threshold: 0.2
+        )
 
       # Simulate boundary crisis: attractor destruction
       time_series = generate_boundary_crisis(300)
@@ -231,16 +233,19 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
 
   describe "property tests" do
     property "new/1 always returns valid detector struct" do
-      check all expansion_threshold <- float(min: 0.1, max: 0.9),
-                lyapunov_threshold <- float(min: 0.01, max: 0.5),
-                window_size <- integer(50..500),
-                min_samples <- integer(25..250) do
-        detector = Crisis.new(
-          expansion_threshold: expansion_threshold,
-          lyapunov_threshold: lyapunov_threshold,
-          window_size: window_size,
-          min_samples: min_samples
-        )
+      check all(
+              expansion_threshold <- float(min: 0.1, max: 0.9),
+              lyapunov_threshold <- float(min: 0.01, max: 0.5),
+              window_size <- integer(50..500),
+              min_samples <- integer(25..250)
+            ) do
+        detector =
+          Crisis.new(
+            expansion_threshold: expansion_threshold,
+            lyapunov_threshold: lyapunov_threshold,
+            window_size: window_size,
+            min_samples: min_samples
+          )
 
         assert %Crisis{} = detector
         assert detector.expansion_threshold == expansion_threshold
@@ -251,9 +256,11 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
     end
 
     property "detect/3 confidence is always between 0 and 1 for valid signals" do
-      check all length <- integer(100..1000),
-                expansion_factor <- float(min: 1.0, max: 5.0),
-                max_runs: 30 do
+      check all(
+              length <- integer(100..1000),
+              expansion_factor <- float(min: 1.0, max: 5.0),
+              max_runs: 30
+            ) do
         time_series = generate_property_test_signal(length, expansion_factor)
         detector = Crisis.new()
 
@@ -272,9 +279,11 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
     end
 
     property "detect/3 result structure is always consistent" do
-      check all length <- integer(100..500),
-                threshold <- float(min: 0.2, max: 0.8),
-                max_runs: 25 do
+      check all(
+              length <- integer(100..500),
+              threshold <- float(min: 0.2, max: 0.8),
+              max_runs: 25
+            ) do
         detector = Crisis.new(expansion_threshold: threshold)
         time_series = generate_structured_crisis_signal(length)
 
@@ -296,7 +305,7 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
               assert result.confidence > 0.0
               assert result.max_expansion > 0.0
             else
-              assert result.max_expansion <= (1.0 + detector.expansion_threshold)
+              assert result.max_expansion <= 1.0 + detector.expansion_threshold
             end
 
           {:error, _reason} ->
@@ -307,9 +316,11 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
     end
 
     property "expansion factor is non-negative and bounded" do
-      check all length <- integer(200..500),
-                expansion_mult <- float(min: 1.2, max: 3.0),
-                max_runs: 20 do
+      check all(
+              length <- integer(200..500),
+              expansion_mult <- float(min: 1.2, max: 3.0),
+              max_runs: 20
+            ) do
         # Create signal with some expansion pattern
         mid_point = div(length, 2)
         base_range = 0.3
@@ -323,7 +334,8 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
           {:ok, result} ->
             # Max expansion should be non-negative and reasonable
             assert result.max_expansion >= 0.0
-            assert result.max_expansion <= 10.0  # Reasonable upper bound
+            # Reasonable upper bound
+            assert result.max_expansion <= 10.0
 
             # If detected, should have some meaningful expansion
             if result.detected do
@@ -338,8 +350,10 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
     end
 
     property "threshold sensitivity affects detection" do
-      check all base_expansion <- float(min: 2.0, max: 4.0),
-                max_runs: 15 do
+      check all(
+              base_expansion <- float(min: 2.0, max: 4.0),
+              max_runs: 15
+            ) do
         # Create signal with controlled expansion
         time_series = generate_controlled_expansion_signal(300, base_expansion)
 
@@ -368,13 +382,16 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
     end
 
     property "supported_bifurcations/1 is always consistent" do
-      check all expansion_threshold <- float(min: 0.1, max: 0.9),
-                window_size <- integer(50..300),
-                max_runs: 10 do
-        detector = Crisis.new(
-          expansion_threshold: expansion_threshold,
-          window_size: window_size
-        )
+      check all(
+              expansion_threshold <- float(min: 0.1, max: 0.9),
+              window_size <- integer(50..300),
+              max_runs: 10
+            ) do
+        detector =
+          Crisis.new(
+            expansion_threshold: expansion_threshold,
+            window_size: window_size
+          )
 
         supported = Crisis.supported_bifurcations(detector)
 

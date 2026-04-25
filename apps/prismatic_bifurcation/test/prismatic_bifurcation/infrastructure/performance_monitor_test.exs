@@ -38,14 +38,15 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorTest do
 
   describe "record_metrics/2" do
     test "records multiple metrics at once", %{monitor: monitor} do
-      :ok = PerformanceMonitor.record_metrics(
-        %{
-          detection_latency: 100,
-          throughput: 42.5,
-          confidence: 0.85
-        },
-        server: monitor
-      )
+      :ok =
+        PerformanceMonitor.record_metrics(
+          %{
+            detection_latency: 100,
+            throughput: 42.5,
+            confidence: 0.85
+          },
+          server: monitor
+        )
 
       # Give time for async messages
       :timer.sleep(50)
@@ -60,10 +61,15 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorTest do
 
   describe "time/3" do
     test "times a function and records the metric", %{monitor: monitor} do
-      result = PerformanceMonitor.time(:my_operation, fn ->
-        :timer.sleep(10)
-        :done
-      end, server: monitor)
+      result =
+        PerformanceMonitor.time(
+          :my_operation,
+          fn ->
+            :timer.sleep(10)
+            :done
+          end,
+          server: monitor
+        )
 
       assert result == :done
 
@@ -242,7 +248,8 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorTest do
 
       stats = PerformanceMonitor.get_metric(:percentile_test, server: monitor)
 
-      assert stats.p50 == 50.5  # Median
+      # Median
+      assert stats.p50 == 50.5
       assert stats.p95 >= 95
       assert stats.p99 >= 99
     end

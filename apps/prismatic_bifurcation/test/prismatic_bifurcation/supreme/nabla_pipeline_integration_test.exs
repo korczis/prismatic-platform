@@ -18,8 +18,8 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegrationTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBifurcation.Supreme.NABLAPipelineIntegration
   alias PrismaticBifurcation.Nabla.AxiomEnforcement
+  alias PrismaticBifurcation.Supreme.NABLAPipelineIntegration
 
   @moduletag :nabla_pipeline
   @moduletag :archer_supreme

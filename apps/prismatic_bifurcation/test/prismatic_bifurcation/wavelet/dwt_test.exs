@@ -169,7 +169,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
 
       oscillation =
         for i <- 0..49 do
-          :math.sin(2 * :math.pi * 0.1 * i) * (i / 50.0)
+          :math.sin(2 * :math.pi() * 0.1 * i) * (i / 50.0)
         end
 
       signal = stable ++ oscillation
@@ -250,7 +250,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
 
     test "identifies dominant scale" do
       # Create signal with known dominant frequency
-      signal = for i <- 0..127, do: :math.sin(2 * :math.pi * 0.05 * i)
+      signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.05 * i)
 
       {:ok, decomposition} = DWT.decompose(signal, :db4, levels: 4)
       {:ok, energy} = DWT.energy_analysis(decomposition)
@@ -263,7 +263,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
   describe "energy_concentration/1" do
     test "returns high concentration for single-frequency signal" do
       # Pure sine wave - energy concentrated at specific scale
-      signal = for i <- 0..255, do: :math.sin(2 * :math.pi * 0.1 * i)
+      signal = for i <- 0..255, do: :math.sin(2 * :math.pi() * 0.1 * i)
 
       {:ok, decomposition} = DWT.decompose(signal, :db4, levels: 5)
       {:ok, concentration} = DWT.energy_concentration(decomposition)
@@ -344,7 +344,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
 
   defp generate_test_signal(length) do
     for i <- 0..(length - 1) do
-      :math.sin(2 * :math.pi * 0.1 * i) + 0.5 * :math.sin(2 * :math.pi * 0.25 * i)
+      :math.sin(2 * :math.pi() * 0.1 * i) + 0.5 * :math.sin(2 * :math.pi() * 0.25 * i)
     end
   end
 
@@ -352,7 +352,7 @@ defmodule PrismaticBifurcation.Wavelet.DWTTest do
     noise_level = Keyword.get(opts, :noise_level, 0.1)
 
     for i <- 0..(length - 1) do
-      :math.sin(2 * :math.pi * 0.1 * i) + noise_level * (:rand.uniform() - 0.5)
+      :math.sin(2 * :math.pi() * 0.1 * i) + noise_level * (:rand.uniform() - 0.5)
     end
   end
 end

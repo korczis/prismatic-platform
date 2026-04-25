@@ -7,19 +7,20 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscoveryTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticPerimeter.AttackSurface.CertificateAnalyzer
   alias PrismaticPerimeter.AttackSurface.CertificateDiscovery
   alias PrismaticPerimeter.AttackSurface.CTLogClient
-  alias PrismaticPerimeter.AttackSurface.CertificateAnalyzer
 
   describe "Certificate Discovery" do
     test "discovers certificates for a domain using CT logs" do
       # This would normally query real CT logs
       # For testing, we verify the function structure
-      result = CertificateDiscovery.discover_certificates("example.com",
-        depth: :basic,
-        include_expired: false,
-        timeout: 5000
-      )
+      result =
+        CertificateDiscovery.discover_certificates("example.com",
+          depth: :basic,
+          include_expired: false,
+          timeout: 5000
+        )
 
       assert is_tuple(result)
       assert elem(result, 0) in [:ok, :error]
@@ -43,16 +44,18 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscoveryTest do
     end
 
     test "filters expired certificates when include_expired is false" do
-      result = CertificateDiscovery.discover_certificates("test.example.com",
-        include_expired: false,
-        max_age_days: 365
-      )
+      result =
+        CertificateDiscovery.discover_certificates("test.example.com",
+          include_expired: false,
+          max_age_days: 365
+        )
 
       case result do
         {:ok, certificates} ->
           now = DateTime.utc_now()
+
           for cert <- certificates do
-            assert DateTime.compare(cert.not_after, now) == :gt,
+            assert DateTime.after?(cert.not_after, now),
                    "Should not include expired certificates"
           end
 
@@ -81,15 +84,17 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscoveryTest do
 
     test "respects depth parameter for CT log selection" do
       # Test that different depths use different numbers of CT logs
-      basic_result = CertificateDiscovery.discover_certificates("example.com",
-        depth: :basic,
-        timeout: 1000
-      )
+      basic_result =
+        CertificateDiscovery.discover_certificates("example.com",
+          depth: :basic,
+          timeout: 1000
+        )
 
-      deep_result = CertificateDiscovery.discover_certificates("example.com",
-        depth: :deep,
-        timeout: 1000
-      )
+      deep_result =
+        CertificateDiscovery.discover_certificates("example.com",
+          depth: :deep,
+          timeout: 1000
+        )
 
       assert is_tuple(basic_result)
       assert elem(basic_result, 0) in [:ok, :error]
@@ -172,10 +177,11 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscoveryTest do
 
   describe "Certificate Timeline" do
     test "builds certificate timeline for domain" do
-      result = CertificateDiscovery.certificate_timeline("example.com",
-        include_expired: true,
-        max_age_days: 730
-      )
+      result =
+        CertificateDiscovery.certificate_timeline("example.com",
+          include_expired: true,
+          max_age_days: 730
+        )
 
       assert is_tuple(result)
       assert elem(result, 0) in [:ok, :error]
@@ -273,8 +279,8 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscoveryTest do
         | key_size: 1024,
           signature_algorithm: "SHA1"
       }
-      risky_cert = Map.put(risky_cert, :not_after,
-        DateTime.add(DateTime.utc_now(), 5 * 24 * 60 * 60, :second))
+
+      risky_cert = Map.put(risky_cert, :not_after, DateTime.add(DateTime.utc_now(), 5 * 24 * 60 * 60, :second))
       {:ok, risky_analysis} = CertificateDiscovery.analyze_certificate(risky_cert)
 
       assert healthy_analysis.risk_score > risky_analysis.risk_score
@@ -284,8 +290,8 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscoveryTest do
 
     test "generates appropriate recommendations" do
       # Expired certificate
-      expired_cert = Map.put(create_mock_certificate(), :not_after,
-        DateTime.add(DateTime.utc_now(), -10 * 24 * 60 * 60, :second))
+      expired_cert =
+        Map.put(create_mock_certificate(), :not_after, DateTime.add(DateTime.utc_now(), -10 * 24 * 60 * 60, :second))
 
       {:ok, analysis} = CertificateDiscovery.analyze_certificate(expired_cert)
 

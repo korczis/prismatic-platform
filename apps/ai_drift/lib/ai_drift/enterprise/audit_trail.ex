@@ -43,30 +43,38 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
   require Logger
 
-  @type event_type :: :engine_creation | :engine_update | :threshold_derivation |
-                     :decision | :compliance_check | :violation | :remediation |
-                     :health_check | :performance_metric | :error
+  @type event_type ::
+          :engine_creation
+          | :engine_update
+          | :threshold_derivation
+          | :decision
+          | :compliance_check
+          | :violation
+          | :remediation
+          | :health_check
+          | :performance_metric
+          | :error
 
   @type audit_event :: %{
-    id: binary(),
-    event_type: event_type(),
-    timestamp: DateTime.t(),
-    engine_id: binary(),
-    event_data: map(),
-    context: map(),
-    integrity_hash: binary(),
-    regulatory_markers: list(atom()),
-    retention_class: atom()
-  }
+          id: binary(),
+          event_type: event_type(),
+          timestamp: DateTime.t(),
+          engine_id: binary(),
+          event_data: map(),
+          context: map(),
+          integrity_hash: binary(),
+          regulatory_markers: list(atom()),
+          retention_class: atom()
+        }
 
   @type query_params :: %{
-    optional(:engine_id) => binary(),
-    optional(:event_type) => event_type(),
-    optional(:date_range) => {DateTime.t(), DateTime.t()},
-    optional(:regulatory_framework) => atom(),
-    optional(:limit) => pos_integer(),
-    optional(:offset) => non_neg_integer()
-  }
+          optional(:engine_id) => binary(),
+          optional(:event_type) => event_type(),
+          optional(:date_range) => {DateTime.t(), DateTime.t()},
+          optional(:regulatory_framework) => atom(),
+          optional(:limit) => pos_integer(),
+          optional(:offset) => non_neg_integer()
+        }
 
   @doc """
   Records the creation of a new cost model engine.
@@ -108,14 +116,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
       compliance_level: get_compliance_level(engine.framework)
     }
 
-    audit_event = create_audit_event(
-      :engine_creation,
-      engine.id,
-      event_data,
-      context,
-      get_regulatory_markers(engine.framework),
-      get_retention_class(engine.framework)
-    )
+    audit_event =
+      create_audit_event(
+        :engine_creation,
+        engine.id,
+        event_data,
+        context,
+        get_regulatory_markers(engine.framework),
+        get_retention_class(engine.framework)
+      )
 
     write_audit_event(audit_event)
   end
@@ -165,14 +174,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
       calculation_id: generate_calculation_id()
     }
 
-    audit_event = create_audit_event(
-      :threshold_derivation,
-      engine.id,
-      event_data,
-      context,
-      get_regulatory_markers(engine.framework),
-      get_retention_class(engine.framework)
-    )
+    audit_event =
+      create_audit_event(
+        :threshold_derivation,
+        engine.id,
+        event_data,
+        context,
+        get_regulatory_markers(engine.framework),
+        get_retention_class(engine.framework)
+      )
 
     write_audit_event(audit_event)
   end
@@ -227,14 +237,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
       case_context: sanitize_case_context(decision_result.decision_metadata.case_metadata)
     }
 
-    audit_event = create_audit_event(
-      :decision,
-      engine.id,
-      event_data,
-      context,
-      get_regulatory_markers(engine.framework),
-      get_retention_class(engine.framework)
-    )
+    audit_event =
+      create_audit_event(
+        :decision,
+        engine.id,
+        event_data,
+        context,
+        get_regulatory_markers(engine.framework),
+        get_retention_class(engine.framework)
+      )
 
     write_audit_event(audit_event)
   end
@@ -270,14 +281,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
       approval_required: requires_approval?(old_engine, new_engine)
     }
 
-    audit_event = create_audit_event(
-      :engine_update,
-      old_engine.id,
-      event_data,
-      context,
-      get_regulatory_markers(old_engine.framework),
-      get_retention_class(old_engine.framework)
-    )
+    audit_event =
+      create_audit_event(
+        :engine_update,
+        old_engine.id,
+        event_data,
+        context,
+        get_regulatory_markers(old_engine.framework),
+        get_retention_class(old_engine.framework)
+      )
 
     write_audit_event(audit_event)
   end
@@ -309,9 +321,10 @@ defmodule AiDrift.Enterprise.AuditTrail do
     # Implementation would query actual audit storage (ETS, database, etc.)
     # For now, return example structure
 
-    events = get_cached_events()
-    |> apply_filters(params)
-    |> apply_pagination(params)
+    events =
+      get_cached_events()
+      |> apply_filters(params)
+      |> apply_pagination(params)
 
     {:ok, events}
   end
@@ -343,11 +356,8 @@ defmodule AiDrift.Enterprise.AuditTrail do
     framework = Map.get(params, :framework)
     format = Map.get(params, :format, :json)
 
-    with {:ok, events} <- query(params),
-         {:ok, formatted_report} <- format_compliance_report(events, framework, format) do
-      {:ok, formatted_report}
-    else
-      {:error, reason} -> {:error, reason}
+    with {:ok, events} <- query(params) do
+      format_compliance_report(events, framework, format)
     end
   end
 
@@ -446,24 +456,28 @@ defmodule AiDrift.Enterprise.AuditTrail do
   end
 
   defp filter_by_engine_id(events, nil), do: events
+
   defp filter_by_engine_id(events, engine_id) do
     Enum.filter(events, &(&1.engine_id == engine_id))
   end
 
   defp filter_by_event_type(events, nil), do: events
+
   defp filter_by_event_type(events, event_type) do
     Enum.filter(events, &(&1.event_type == event_type))
   end
 
   defp filter_by_date_range(events, nil), do: events
+
   defp filter_by_date_range(events, {start_date, end_date}) do
     Enum.filter(events, fn event ->
       DateTime.compare(event.timestamp, start_date) != :lt and
-      DateTime.compare(event.timestamp, end_date) != :gt
+        DateTime.compare(event.timestamp, end_date) != :gt
     end)
   end
 
   defp filter_by_framework(events, nil), do: events
+
   defp filter_by_framework(events, framework) do
     Enum.filter(events, fn event ->
       framework in event.regulatory_markers
@@ -504,31 +518,40 @@ defmodule AiDrift.Enterprise.AuditTrail do
   defp sanitize_event_for_export(event) do
     # Remove sensitive fields for external reporting
     event
-    |> Map.drop([:integrity_hash])
+    |> Map.delete(:integrity_hash)
     |> Map.update!(:event_data, &sanitize_event_data/1)
   end
 
   defp sanitize_event_data(event_data) do
     # Sanitize sensitive data based on regulatory requirements
     event_data
-    |> Map.drop([:case_metadata])  # Remove potentially sensitive case data
+    # Remove potentially sensitive case data
+    |> Map.delete(:case_metadata)
     |> Map.put(:data_sanitized, true)
   end
 
   defp calculate_engine_changes(old_engine, new_engine) do
     changes = []
 
-    changes = if old_engine.cost_model.cost_fn != new_engine.cost_model.cost_fn do
-      ["cost_fn: #{format_float(old_engine.cost_model.cost_fn)} -> #{format_float(new_engine.cost_model.cost_fn)}" | changes]
-    else
-      changes
-    end
+    changes =
+      if old_engine.cost_model.cost_fn == new_engine.cost_model.cost_fn do
+        changes
+      else
+        [
+          "cost_fn: #{format_float(old_engine.cost_model.cost_fn)} -> #{format_float(new_engine.cost_model.cost_fn)}"
+          | changes
+        ]
+      end
 
-    changes = if old_engine.cost_model.cost_fp != new_engine.cost_model.cost_fp do
-      ["cost_fp: #{format_float(old_engine.cost_model.cost_fp)} -> #{format_float(new_engine.cost_model.cost_fp)}" | changes]
-    else
-      changes
-    end
+    changes =
+      if old_engine.cost_model.cost_fp == new_engine.cost_model.cost_fp do
+        changes
+      else
+        [
+          "cost_fp: #{format_float(old_engine.cost_model.cost_fp)} -> #{format_float(new_engine.cost_model.cost_fp)}"
+          | changes
+        ]
+      end
 
     changes
   end
@@ -539,7 +562,8 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
   defp requires_approval?(_old_engine, _new_engine) do
     # Logic to determine if configuration changes require approval
-    true  # Conservative default
+    # Conservative default
+    true
   end
 
   defp get_regulatory_markers(:nis2), do: [:nis2_compliance, :network_security, :operational_resilience]
@@ -551,11 +575,16 @@ defmodule AiDrift.Enterprise.AuditTrail do
   defp get_regulatory_markers(:hipaa), do: [:hipaa_compliance, :healthcare_privacy]
   defp get_regulatory_markers(:custom), do: [:custom_compliance]
 
-  defp get_retention_class(:nis2), do: :security_records       # 5 years per NIS2
-  defp get_retention_class(:sox), do: :financial_records      # 7+ years
-  defp get_retention_class(:gdpr), do: :privacy_records       # Subject to erasure rights
-  defp get_retention_class(:basel_iii), do: :banking_records  # 10+ years
-  defp get_retention_class(_), do: :standard_records          # 3-5 years
+  # 5 years per NIS2
+  defp get_retention_class(:nis2), do: :security_records
+  # 7+ years
+  defp get_retention_class(:sox), do: :financial_records
+  # Subject to erasure rights
+  defp get_retention_class(:gdpr), do: :privacy_records
+  # 10+ years
+  defp get_retention_class(:basel_iii), do: :banking_records
+  # 3-5 years
+  defp get_retention_class(_), do: :standard_records
 
   defp get_compliance_level(:nis2), do: :high
   defp get_compliance_level(:sox), do: :high
@@ -592,12 +621,12 @@ defmodule AiDrift.Enterprise.AuditTrail do
   defp generate_pdf_report(report_data) do
     # Generate a structured text representation suitable for PDF rendering.
     # For binary PDF output, integrate a library such as pdf_generator or chromic_pdf.
-    event_summary = report_data.events
-    |> Enum.take(50)
-    |> Enum.map(fn event ->
-      "  [#{event.event_type}] #{event.engine_id} - #{Map.get(event.event_data, :action, "N/A")}"
-    end)
-    |> Enum.join("\n")
+    event_summary =
+      report_data.events
+      |> Enum.take(50)
+      |> Enum.map_join("\n", fn event ->
+        "  [#{event.event_type}] #{event.engine_id} - #{Map.get(event.event_data, :action, "N/A")}"
+      end)
 
     """
     AUDIT TRAIL COMPLIANCE REPORT
@@ -623,14 +652,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
     context = %{action: "compliance_validation", validator: "compliance_engine"}
 
-    audit_event = create_audit_event(
-      :compliance_validation,
-      Map.get(decision, :id, "unknown"),
-      event_data,
-      context,
-      [:compliance_validation],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :compliance_validation,
+        Map.get(decision, :id, "unknown"),
+        event_data,
+        context,
+        [:compliance_validation],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -641,14 +671,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
     event_data = %{workflow_id: workflow_id, request: request}
     context = %{action: "workflow_initiation", initiator: "governance_workflow"}
 
-    audit_event = create_audit_event(
-      :workflow_initiation,
-      workflow_id,
-      event_data,
-      context,
-      [:governance],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :workflow_initiation,
+        workflow_id,
+        event_data,
+        context,
+        [:governance],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -659,14 +690,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
     event_data = %{workflow_id: workflow_id, decision: decision}
     context = %{action: "approval_decision", approver: "governance_workflow"}
 
-    audit_event = create_audit_event(
-      :approval_decision,
-      workflow_id,
-      event_data,
-      context,
-      [:governance],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :approval_decision,
+        workflow_id,
+        event_data,
+        context,
+        [:governance],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -682,14 +714,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
     context = %{action: "compliance_assessment", assessor: "compliance_engine"}
 
-    audit_event = create_audit_event(
-      :compliance_assessment,
-      Map.get(policy, :version, "unknown"),
-      event_data,
-      context,
-      [:compliance],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :compliance_assessment,
+        Map.get(policy, :version, "unknown"),
+        event_data,
+        context,
+        [:compliance],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -700,14 +733,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
     event_data = %{override_id: override_id, params: params}
     context = %{action: "emergency_override", severity: "critical"}
 
-    audit_event = create_audit_event(
-      :emergency_override,
-      override_id,
-      event_data,
-      context,
-      [:governance, :emergency],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :emergency_override,
+        override_id,
+        event_data,
+        context,
+        [:governance, :emergency],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -723,14 +757,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
     context = %{action: "privacy_protection", protector: "privacy_integration"}
 
-    audit_event = create_audit_event(
-      :privacy_protection,
-      Map.get(policy, :version, "unknown"),
-      event_data,
-      context,
-      [:gdpr, :privacy],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :privacy_protection,
+        Map.get(policy, :version, "unknown"),
+        event_data,
+        context,
+        [:gdpr, :privacy],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -747,14 +782,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
     context = %{action: "subject_access_request", handler: "privacy_integration"}
 
-    audit_event = create_audit_event(
-      :subject_access_request,
-      Map.get(request, :subject_id, "unknown"),
-      event_data,
-      context,
-      [:gdpr, :privacy, :subject_rights],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :subject_access_request,
+        Map.get(request, :subject_id, "unknown"),
+        event_data,
+        context,
+        [:gdpr, :privacy, :subject_rights],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -771,14 +807,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
     context = %{action: "subject_erasure", handler: "privacy_integration"}
 
-    audit_event = create_audit_event(
-      :subject_erasure,
-      Map.get(request, :subject_id, "unknown"),
-      event_data,
-      context,
-      [:gdpr, :privacy, :erasure],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :subject_erasure,
+        Map.get(request, :subject_id, "unknown"),
+        event_data,
+        context,
+        [:gdpr, :privacy, :erasure],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -794,14 +831,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
     context = %{action: "consent_granted", handler: "privacy_integration"}
 
-    audit_event = create_audit_event(
-      :consent_granted,
-      consent_id,
-      event_data,
-      context,
-      [:gdpr, :privacy, :consent],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :consent_granted,
+        consent_id,
+        event_data,
+        context,
+        [:gdpr, :privacy, :consent],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end
@@ -817,14 +855,15 @@ defmodule AiDrift.Enterprise.AuditTrail do
 
     context = %{action: "consent_withdrawn", handler: "privacy_integration"}
 
-    audit_event = create_audit_event(
-      :consent_withdrawn,
-      consent_id,
-      event_data,
-      context,
-      [:gdpr, :privacy, :consent],
-      :standard_records
-    )
+    audit_event =
+      create_audit_event(
+        :consent_withdrawn,
+        consent_id,
+        event_data,
+        context,
+        [:gdpr, :privacy, :consent],
+        :standard_records
+      )
 
     write_audit_event(audit_event)
   end

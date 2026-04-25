@@ -215,9 +215,10 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
     Mix.shell().info("   Scanning routes for stub implementations...")
 
     # Comprehensive Phoenix router analysis - scans router files and LiveView routes
-    router_files = Path.wildcard("apps/*/lib/*/router.ex") ++
-                   Path.wildcard("apps/*/lib/*/live/*_live.ex") ++
-                   Path.wildcard("apps/*/lib/*/controllers/*_controller.ex")
+    router_files =
+      Path.wildcard("apps/*/lib/*/router.ex") ++
+        Path.wildcard("apps/*/lib/*/live/*_live.ex") ++
+        Path.wildcard("apps/*/lib/*/controllers/*_controller.ex")
 
     Enum.flat_map(router_files, fn file ->
       content = File.read!(file)
@@ -477,37 +478,35 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
   end
 
   defp attempt_auto_fix(violation) do
-    try do
-      content = File.read!(violation.file)
-      lines = String.split(content, "\n")
+    content = File.read!(violation.file)
+    lines = String.split(content, "\n")
 
-      # Apply the fix based on violation type and severity
-      fixed_lines = apply_auto_fix_transformation(lines, violation)
+    # Apply the fix based on violation type and severity
+    fixed_lines = apply_auto_fix_transformation(lines, violation)
 
-      if fixed_lines != lines do
-        # Write the fixed content back
-        File.write!(violation.file, Enum.join(fixed_lines, "\n"))
+    if fixed_lines == lines do
+      Mix.shell().info([
+        IO.ANSI.yellow(),
+        "   ⚠️  No fix applied: #{Path.relative_to(violation.file, File.cwd!())}:#{violation.line_number}",
+        IO.ANSI.reset()
+      ])
+    else
+      # Write the fixed content back
+      File.write!(violation.file, Enum.join(fixed_lines, "\n"))
 
-        Mix.shell().info([
-          IO.ANSI.green(),
-          "   ✅ Fixed: #{Path.relative_to(violation.file, File.cwd!())}:#{violation.line_number}",
-          IO.ANSI.reset()
-        ])
-      else
-        Mix.shell().info([
-          IO.ANSI.yellow(),
-          "   ⚠️  No fix applied: #{Path.relative_to(violation.file, File.cwd!())}:#{violation.line_number}",
-          IO.ANSI.reset()
-        ])
-      end
-    rescue
-      error ->
-        Mix.shell().error([
-          IO.ANSI.red(),
-          "   ❌ Fix failed: #{Path.relative_to(violation.file, File.cwd!())}:#{violation.line_number} - #{inspect(error)}",
-          IO.ANSI.reset()
-        ])
+      Mix.shell().info([
+        IO.ANSI.green(),
+        "   ✅ Fixed: #{Path.relative_to(violation.file, File.cwd!())}:#{violation.line_number}",
+        IO.ANSI.reset()
+      ])
     end
+  rescue
+    error ->
+      Mix.shell().error([
+        IO.ANSI.red(),
+        "   ❌ Fix failed: #{Path.relative_to(violation.file, File.cwd!())}:#{violation.line_number} - #{inspect(error)}",
+        IO.ANSI.reset()
+      ])
   end
 
   defp apply_auto_fix_transformation(lines, violation) do
@@ -558,10 +557,11 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
     if target_index >= 0 and target_index < length(lines) do
       original_line = Enum.at(lines, target_index)
 
-      fixed_line = original_line
-      |> String.replace(~r/changeme/i, "# SET_VIA_ENVIRONMENT_VARIABLE")
-      |> String.replace(~r/password.*123/i, "# SECURE_PASSWORD_VIA_ENV")
-      |> String.replace(~r/localhost.*#.*TODO/i, "# ENVIRONMENT_SPECIFIC_HOST")
+      fixed_line =
+        original_line
+        |> String.replace(~r/changeme/i, "# SET_VIA_ENVIRONMENT_VARIABLE")
+        |> String.replace(~r/password.*123/i, "# SECURE_PASSWORD_VIA_ENV")
+        |> String.replace(~r/localhost.*#.*TODO/i, "# ENVIRONMENT_SPECIFIC_HOST")
 
       List.replace_at(lines, target_index, fixed_line)
     else
@@ -573,8 +573,9 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
     if target_index >= 0 and target_index < length(lines) do
       original_line = Enum.at(lines, target_index)
 
-      fixed_line = original_line
-      |> String.replace(~r/<!--\s*(TODO|FIXME)/i, "<!-- PROFESSIONAL_IMPLEMENTATION_REQUIRED")
+      fixed_line =
+        original_line
+        |> String.replace(~r/<!--\s*(TODO|FIXME)/i, "<!-- PROFESSIONAL_IMPLEMENTATION_REQUIRED")
 
       List.replace_at(lines, target_index, fixed_line)
     else
@@ -586,8 +587,9 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
     if target_index >= 0 and target_index < length(lines) do
       original_line = Enum.at(lines, target_index)
 
-      fixed_line = original_line
-      |> String.replace(~r/#\s*(TODO|FIXME|HACK|XXX)\s*:?\s*(.+)$/i, "# ARCHER_SUPREME_IMPLEMENTATION_REQUIRED: \\2")
+      fixed_line =
+        original_line
+        |> String.replace(~r/#\s*(TODO|FIXME|HACK|XXX)\s*:?\s*(.+)$/i, "# ARCHER_SUPREME_IMPLEMENTATION_REQUIRED: \\2")
 
       List.replace_at(lines, target_index, fixed_line)
     else
@@ -600,18 +602,19 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
       original_line = Enum.at(lines, target_index)
 
       # Replace stub/placeholder/mock function names with professional equivalents
-      fixed_line = original_line
-      |> String.replace(~r/def\s+(stub_\w+)/i, "def professional_\\1")
-      |> String.replace(~r/def\s+(placeholder_\w+)/i, "def \\1_implementation")
-      |> String.replace(~r/def\s+(mock_\w+)/i, "def \\1_service")
+      fixed_line =
+        original_line
+        |> String.replace(~r/def\s+(stub_\w+)/i, "def professional_\\1")
+        |> String.replace(~r/def\s+(placeholder_\w+)/i, "def \\1_implementation")
+        |> String.replace(~r/def\s+(mock_\w+)/i, "def \\1_service")
 
       # Add implementation guidance if function was renamed
-      if fixed_line != original_line do
+      if fixed_line == original_line do
+        List.replace_at(lines, target_index, fixed_line)
+      else
         guidance_line = "    # ARCHER SUPREME: Complete professional implementation required"
         lines_with_guidance = List.insert_at(lines, target_index + 1, guidance_line)
         List.replace_at(lines_with_guidance, target_index, fixed_line)
-      else
-        List.replace_at(lines, target_index, fixed_line)
       end
     else
       lines
@@ -622,11 +625,12 @@ defmodule Mix.Tasks.Archer.Eliminate.Stubs do
     if target_index >= 0 and target_index < length(lines) do
       original_line = Enum.at(lines, target_index)
 
-      fixed_line = original_line
-      |> String.replace(~r/TODO|Coming soon|Under construction/i, "Professional Feature Demo")
-      |> String.replace(~r/<\.placeholder_/i, "<.professional_")
-      |> String.replace(~r/<\.stub_/i, "<.enterprise_")
-      |> String.replace(~r/<\.mock_/i, "<.demo_")
+      fixed_line =
+        original_line
+        |> String.replace(~r/TODO|Coming soon|Under construction/i, "Professional Feature Demo")
+        |> String.replace(~r/<\.placeholder_/i, "<.professional_")
+        |> String.replace(~r/<\.stub_/i, "<.enterprise_")
+        |> String.replace(~r/<\.mock_/i, "<.demo_")
 
       List.replace_at(lines, target_index, fixed_line)
     else

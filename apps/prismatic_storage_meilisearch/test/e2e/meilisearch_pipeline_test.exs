@@ -424,9 +424,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
 
       # Search with category filter
       {:ok, result} =
-        PrismaticStorageMeilisearch.search(adapter, "intelligence",
-          filters: [{"category", "osint"}]
-        )
+        PrismaticStorageMeilisearch.search(adapter, "intelligence", filters: [{"category", "osint"}])
 
       # Should only return osint category documents
       Enum.each(result["hits"], fn hit ->
@@ -442,9 +440,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
       setup_faceted_search_bypass(bypass, docs)
 
       {:ok, result} =
-        PrismaticStorageMeilisearch.search(adapter, "",
-          facets: ["category", "tags"]
-        )
+        PrismaticStorageMeilisearch.search(adapter, "", facets: ["category", "tags"])
 
       # Should include facet distribution
       assert Map.has_key?(result, "facetDistribution")
@@ -583,7 +579,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
       {:ok, result} = PrismaticStorageMeilisearch.search(adapter, "finacial")
 
       # Should still find financial documents
-      assert length(result["hits"]) > 0
+      refute Enum.empty?(result["hits"])
     end
   end
 
@@ -680,11 +676,12 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
             {:ok, body, _conn} = Plug.Conn.read_body(conn)
 
             # Always fail specific documents, even on retries
-            should_fail = case Jason.decode(body) do
-              {:ok, [%{"index" => index}]} when index in [3, 7] -> true
-              {:ok, %{"index" => index}} when index in [3, 7] -> true
-              _ -> false
-            end
+            should_fail =
+              case Jason.decode(body) do
+                {:ok, [%{"index" => index}]} when index in [3, 7] -> true
+                {:ok, %{"index" => index}} when index in [3, 7] -> true
+                _ -> false
+              end
 
             if should_fail do
               conn
@@ -864,9 +861,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
 
       # Phase 5: Filter by type
       {:ok, breach_results} =
-        PrismaticStorageMeilisearch.search(adapter, "",
-          filters: [{"type", "breach_data"}]
-        )
+        PrismaticStorageMeilisearch.search(adapter, "", filters: [{"type", "breach_data"}])
 
       Enum.each(breach_results["hits"], fn hit ->
         assert hit["type"] == "breach_data"
@@ -1030,8 +1025,10 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
         docs
         |> Enum.filter(fn doc ->
           doc_text = "#{doc.title} #{doc.content}" |> String.downcase()
-          query == "" or String.contains?(doc_text, query) or String.contains?(query, " ") and
-            Enum.any?(String.split(query), &String.contains?(doc_text, &1))
+
+          query == "" or String.contains?(doc_text, query) or
+            (String.contains?(query, " ") and
+               Enum.any?(String.split(query), &String.contains?(doc_text, &1)))
         end)
         |> Enum.sort_by(fn doc ->
           # Simple relevance: count matching words

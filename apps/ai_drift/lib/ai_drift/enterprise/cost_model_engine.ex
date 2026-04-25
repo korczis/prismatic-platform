@@ -53,49 +53,49 @@ defmodule AiDrift.Enterprise.CostModelEngine do
       {:ok, decision} = CostModelEngine.evaluate_decision(engine, probability)
   """
 
+  alias AiDrift.Enterprise.AuditTrail
   alias AiDrift.Enterprise.CostModel
   alias AiDrift.Enterprise.RegulatoryConstraints
-  alias AiDrift.Enterprise.AuditTrail
 
   @type framework :: :sox | :gdpr | :basel_iii | :iso_27001 | :pci_dss | :hipaa | :custom
 
   @type business_impact :: %{
-    false_negative: %{
-      financial_loss: non_neg_integer(),
-      regulatory_fine: non_neg_integer(),
-      reputation_damage: non_neg_integer()
-    },
-    false_positive: %{
-      operational_cost: non_neg_integer(),
-      investigation_cost: non_neg_integer(),
-      resource_allocation: non_neg_integer()
-    }
-  }
+          false_negative: %{
+            financial_loss: non_neg_integer(),
+            regulatory_fine: non_neg_integer(),
+            reputation_damage: non_neg_integer()
+          },
+          false_positive: %{
+            operational_cost: non_neg_integer(),
+            investigation_cost: non_neg_integer(),
+            resource_allocation: non_neg_integer()
+          }
+        }
 
   @type confidence_requirements :: %{
-    minimum_threshold: float(),
-    uncertainty_tolerance: float(),
-    confidence_level: float()
-  }
+          minimum_threshold: float(),
+          uncertainty_tolerance: float(),
+          confidence_level: float()
+        }
 
   @type engine_config :: %{
-    framework: framework(),
-    business_impact: business_impact(),
-    confidence_requirements: confidence_requirements(),
-    metadata: map()
-  }
+          framework: framework(),
+          business_impact: business_impact(),
+          confidence_requirements: confidence_requirements(),
+          metadata: map()
+        }
 
   @type t :: %__MODULE__{
-    id: binary(),
-    framework: framework(),
-    cost_model: CostModel.t(),
-    regulatory_constraints: RegulatoryConstraints.t(),
-    business_impact: business_impact(),
-    confidence_requirements: confidence_requirements(),
-    created_at: DateTime.t(),
-    updated_at: DateTime.t(),
-    metadata: map()
-  }
+          id: binary(),
+          framework: framework(),
+          cost_model: CostModel.t(),
+          regulatory_constraints: RegulatoryConstraints.t(),
+          business_impact: business_impact(),
+          confidence_requirements: confidence_requirements(),
+          created_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          metadata: map()
+        }
 
   defstruct [
     :id,
@@ -143,11 +143,14 @@ defmodule AiDrift.Enterprise.CostModelEngine do
       })
   """
   @spec create(engine_config()) :: {:ok, t()} | {:error, term()}
-  def create(%{framework: framework, business_impact: business_impact, confidence_requirements: confidence_requirements} = config) do
+  def create(
+        %{framework: framework, business_impact: business_impact, confidence_requirements: confidence_requirements} =
+          config
+      ) do
     with {:ok, cost_model} <- CostModel.from_business_impact(business_impact),
          {:ok, regulatory_constraints} <- RegulatoryConstraints.for_framework(framework, confidence_requirements),
-         {:ok, _validated_config} <- validate_framework_compatibility(framework, business_impact, confidence_requirements) do
-
+         {:ok, _validated_config} <-
+           validate_framework_compatibility(framework, business_impact, confidence_requirements) do
       engine = %__MODULE__{
         id: generate_engine_id(),
         framework: framework,
@@ -164,8 +167,6 @@ defmodule AiDrift.Enterprise.CostModelEngine do
       :ok = AuditTrail.record_engine_creation(engine)
 
       {:ok, engine}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -193,8 +194,8 @@ defmodule AiDrift.Enterprise.CostModelEngine do
     with {:ok, bayes_threshold} <- calculate_bayes_threshold(engine.cost_model),
          {:ok, regulatory_floor} <- RegulatoryConstraints.minimum_threshold(engine.regulatory_constraints),
          {:ok, uncertainty_adjustment} <- calculate_uncertainty_adjustment(engine, calibration_data),
-         {:ok, final_threshold} <- apply_regulatory_constraints(bayes_threshold, regulatory_floor, uncertainty_adjustment) do
-
+         {:ok, final_threshold} <-
+           apply_regulatory_constraints(bayes_threshold, regulatory_floor, uncertainty_adjustment) do
       result = %{
         optimal_threshold: bayes_threshold,
         regulatory_floor: regulatory_floor,
@@ -213,8 +214,6 @@ defmodule AiDrift.Enterprise.CostModelEngine do
       :ok = AuditTrail.record_threshold_derivation(engine, result)
 
       {:ok, result}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -241,7 +240,6 @@ defmodule AiDrift.Enterprise.CostModelEngine do
          {:ok, cost_assessment} <- assess_decision_cost(engine, probability, decision_binary),
          {:ok, confidence_assessment} <- assess_confidence_level(engine, probability),
          {:ok, regulatory_notes} <- generate_regulatory_notes(engine, probability, threshold, decision_binary) do
-
       decision = %{
         decision: decision_binary,
         probability: probability,
@@ -261,11 +259,8 @@ defmodule AiDrift.Enterprise.CostModelEngine do
       :ok = AuditTrail.record_decision(engine, decision)
 
       {:ok, decision}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
-
 
   @doc """
   Updates cost model with new business impact data.
@@ -275,20 +270,19 @@ defmodule AiDrift.Enterprise.CostModelEngine do
   @spec update_business_impact(t(), business_impact()) :: {:ok, t()} | {:error, term()}
   def update_business_impact(%__MODULE__{} = engine, new_business_impact) do
     with {:ok, new_cost_model} <- CostModel.from_business_impact(new_business_impact),
-         {:ok, _} <- validate_framework_compatibility(engine.framework, new_business_impact, engine.confidence_requirements) do
-
-      updated_engine = %{engine |
-        business_impact: new_business_impact,
-        cost_model: new_cost_model,
-        updated_at: DateTime.utc_now()
+         {:ok, _} <-
+           validate_framework_compatibility(engine.framework, new_business_impact, engine.confidence_requirements) do
+      updated_engine = %{
+        engine
+        | business_impact: new_business_impact,
+          cost_model: new_cost_model,
+          updated_at: DateTime.utc_now()
       }
 
       # Record update in audit trail
       :ok = AuditTrail.record_engine_update(engine, updated_engine)
 
       {:ok, updated_engine}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -346,11 +340,12 @@ defmodule AiDrift.Enterprise.CostModelEngine do
     false_positive_exposure = (1 - probability) * cost_model.cost_fp
     false_negative_exposure = probability * cost_model.cost_fn
 
-    {expected_cost, risk_type} = if decision_binary do
-      {false_positive_exposure, :false_positive_risk}
-    else
-      {false_negative_exposure, :false_negative_risk}
-    end
+    {expected_cost, risk_type} =
+      if decision_binary do
+        {false_positive_exposure, :false_positive_risk}
+      else
+        {false_negative_exposure, :false_negative_risk}
+      end
 
     cost_assessment = %{
       expected_cost: expected_cost,
@@ -373,7 +368,8 @@ defmodule AiDrift.Enterprise.CostModelEngine do
       probability: probability,
       meets_minimum: probability >= confidence_requirements.minimum_threshold,
       confidence_level: confidence_requirements.confidence_level,
-      uncertainty_within_tolerance: abs(probability - confidence_requirements.minimum_threshold) <= confidence_requirements.uncertainty_tolerance
+      uncertainty_within_tolerance:
+        abs(probability - confidence_requirements.minimum_threshold) <= confidence_requirements.uncertainty_tolerance
     }
 
     {:ok, confidence_assessment}
@@ -383,30 +379,34 @@ defmodule AiDrift.Enterprise.CostModelEngine do
     review_threshold = Map.get(engine.metadata, :high_probability_review_threshold, 0.5)
     notes = []
 
-    notes = if probability < engine.confidence_requirements.minimum_threshold do
-      ["Below #{engine.framework} minimum threshold of #{engine.confidence_requirements.minimum_threshold}" | notes]
-    else
-      notes
-    end
+    notes =
+      if probability < engine.confidence_requirements.minimum_threshold do
+        ["Below #{engine.framework} minimum threshold of #{engine.confidence_requirements.minimum_threshold}" | notes]
+      else
+        notes
+      end
 
-    notes = if not decision_binary and probability > review_threshold do
-      ["High-probability negative decision may require additional review under #{engine.framework}" | notes]
-    else
-      notes
-    end
+    notes =
+      if not decision_binary and probability > review_threshold do
+        ["High-probability negative decision may require additional review under #{engine.framework}" | notes]
+      else
+        notes
+      end
 
     {:ok, notes}
   end
 
   defp calculate_cost_efficiency(expected_cost, business_impact) do
     # Calculate cost efficiency relative to business impact
-    max_fn_cost = business_impact.false_negative.financial_loss +
-                  business_impact.false_negative.regulatory_fine +
-                  business_impact.false_negative.reputation_damage
+    max_fn_cost =
+      business_impact.false_negative.financial_loss +
+        business_impact.false_negative.regulatory_fine +
+        business_impact.false_negative.reputation_damage
 
-    max_fp_cost = business_impact.false_positive.operational_cost +
-                  business_impact.false_positive.investigation_cost +
-                  business_impact.false_positive.resource_allocation
+    max_fp_cost =
+      business_impact.false_positive.operational_cost +
+        business_impact.false_positive.investigation_cost +
+        business_impact.false_positive.resource_allocation
 
     max_cost = max(max_fn_cost, max_fp_cost)
     efficiency = (max_cost - expected_cost) / max_cost
@@ -439,13 +439,18 @@ defmodule AiDrift.Enterprise.CostModelEngine do
         end
 
       _ ->
-        {:ok, true}  # Other frameworks or custom models
+        # Other frameworks or custom models
+        {:ok, true}
     end
   end
 
   defp validate_probability_input(p) when is_float(p) and p >= 0.0 and p <= 1.0, do: {:ok, true}
-  defp validate_probability_input(p) when is_float(p), do: {:error, "Probability must be between 0.0 and 1.0, got: #{p}"}
-  defp validate_probability_input(p), do: {:error, "Probability must be a float between 0.0 and 1.0, got: #{inspect(p)}"}
+
+  defp validate_probability_input(p) when is_float(p),
+    do: {:error, "Probability must be between 0.0 and 1.0, got: #{p}"}
+
+  defp validate_probability_input(p),
+    do: {:error, "Probability must be a float between 0.0 and 1.0, got: #{inspect(p)}"}
 
   defp generate_engine_id do
     :crypto.strong_rand_bytes(16) |> Base.encode64(padding: false)

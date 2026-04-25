@@ -14,7 +14,7 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
   use ExUnitProperties
 
   alias PrismaticBifurcation.DecisionEnvelope
-  alias PrismaticBifurcation.DecisionEnvelope.{Validator, Invariants}
+  alias PrismaticBifurcation.DecisionEnvelope.{Invariants, Validator}
 
   # Generators
 
@@ -142,11 +142,12 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
         scaled_conf = original_conf * k
 
         # Create scaled envelope
-        {:ok, scaled_envelope} = DecisionEnvelope.update_confidence(
-          envelope,
-          scaled_conf,
-          envelope.uncertainty
-        )
+        {:ok, scaled_envelope} =
+          DecisionEnvelope.update_confidence(
+            envelope,
+            scaled_conf,
+            envelope.uncertainty
+          )
 
         # Verify linear relationship
         assert_in_delta(
@@ -166,13 +167,14 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
         child_conf = parent.confidence * 0.9
         child_unc = min(parent.uncertainty * 1.1, 1.0 - child_conf)
 
-        child = DecisionEnvelope.derive(parent,
-          decision_type: parent.decision_type,
-          confidence: child_conf,
-          uncertainty: child_unc,
-          source: "Derived.Module",
-          payload: parent.payload
-        )
+        child =
+          DecisionEnvelope.derive(parent,
+            decision_type: parent.decision_type,
+            confidence: child_conf,
+            uncertainty: child_unc,
+            source: "Derived.Module",
+            payload: parent.payload
+          )
 
         assert child.confidence <= parent.confidence
       end
@@ -181,12 +183,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
     @tag :metamorphic
     property "lineage depth increases on derivation" do
       check all(parent <- valid_envelope_gen()) do
-        child = DecisionEnvelope.derive(parent,
-          decision_type: :epistemic_shift,
-          confidence: 0.5,
-          uncertainty: 0.3,
-          source: "Derived.Module"
-        )
+        child =
+          DecisionEnvelope.derive(parent,
+            decision_type: :epistemic_shift,
+            confidence: 0.5,
+            uncertainty: 0.3,
+            source: "Derived.Module"
+          )
 
         assert child.lineage_depth == parent.lineage_depth + 1
       end
@@ -284,12 +287,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
 
     property "lineage_depth matches parent count for new derivations" do
       check all(parent <- valid_envelope_gen()) do
-        child = DecisionEnvelope.derive(parent,
-          decision_type: :epistemic_shift,
-          confidence: 0.5,
-          uncertainty: 0.3,
-          source: "Child.Module"
-        )
+        child =
+          DecisionEnvelope.derive(parent,
+            decision_type: :epistemic_shift,
+            confidence: 0.5,
+            uncertainty: 0.3,
+            source: "Child.Module"
+          )
 
         assert child.lineage_depth == length(child.parent_ids)
       end
@@ -335,12 +339,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
               unc <- float(min: 0.0, max: 1.0),
               source <- source_gen()
             ) do
-        envelope = DecisionEnvelope.new(
-          decision_type: :no_decision,
-          confidence: 0.0,
-          uncertainty: unc,
-          source: source
-        )
+        envelope =
+          DecisionEnvelope.new(
+            decision_type: :no_decision,
+            confidence: 0.0,
+            uncertainty: unc,
+            source: source
+          )
 
         assert {:ok, _} = Validator.validate(envelope, level: :l1)
       end
@@ -348,13 +353,14 @@ defmodule PrismaticBifurcation.DecisionEnvelopePropertyTest do
 
     property "confidence 1.0 requires uncertainty 0.0" do
       check all(source <- source_gen()) do
-        envelope = DecisionEnvelope.new(
-          decision_type: :bifurcation_detected,
-          confidence: 1.0,
-          uncertainty: 0.0,
-          source: source,
-          payload: %{type: :hopf}
-        )
+        envelope =
+          DecisionEnvelope.new(
+            decision_type: :bifurcation_detected,
+            confidence: 1.0,
+            uncertainty: 0.0,
+            source: source,
+            payload: %{type: :hopf}
+          )
 
         assert {:ok, _} = Validator.validate(envelope, level: :l2)
       end

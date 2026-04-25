@@ -14,6 +14,8 @@ defmodule PrismaticWeb.HomeLive do
   # OTEL:NO_LOGGING_OK - Static landing page, no business logic requiring telemetry
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.GlossaryTermLink
+
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -493,6 +495,23 @@ defmodule PrismaticWeb.HomeLive do
             >
               Due Diligence
             </.link>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Related glossary terms --%>
+      <section class="border-t border-white/5 py-12 bg-black/40" aria-label="Related glossary terms">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">
+            Related concepts
+          </h2>
+          <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            <.glossary_term_link slug="osint" />
+            <.glossary_term_link slug="due-diligence" />
+            <.glossary_term_link slug="compliance" />
+            <.glossary_term_link slug="audit-trail" />
+            <.glossary_term_link slug="kyc" />
+            <.glossary_term_link slug="aml" />
           </div>
         </div>
       </section>

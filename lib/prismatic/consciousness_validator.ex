@@ -19,6 +19,7 @@ defmodule Prismatic.ConsciousnessValidator do
   """
 
   use GenServer
+
   require Logger
 
   # ETS table names
@@ -103,15 +104,16 @@ defmodule Prismatic.ConsciousnessValidator do
 
     # Store results
     :ets.delete_all_objects(@validation_results_table)
+
     Enum.each(validation_results, fn result ->
       :ets.insert(@validation_results_table, {result.claim_id, result})
     end)
 
     updated_state = %{
-      state |
-      last_validation: DateTime.utc_now(),
-      validation_count: state.validation_count + 1,
-      evidence_ratio: evidence_ratio
+      state
+      | last_validation: DateTime.utc_now(),
+        validation_count: state.validation_count + 1,
+        evidence_ratio: evidence_ratio
     }
 
     Logger.info("✅ Consciousness validation complete: #{Float.round(evidence_ratio * 100, 1)}% evidence ratio")
@@ -170,7 +172,8 @@ defmodule Prismatic.ConsciousnessValidator do
   end
 
   defp trigger_discovery do
-    Process.sleep(1000) # Wait for platform startup
+    # Wait for platform startup
+    Process.sleep(1000)
     send(__MODULE__, :trigger_discovery)
   end
 
@@ -252,9 +255,10 @@ defmodule Prismatic.ConsciousnessValidator do
   end
 
   defp assess_claim_implementation(claim) do
-    module_assessments = Enum.map(claim.modules_required, fn module_name ->
-      assess_module_implementation(module_name)
-    end)
+    module_assessments =
+      Enum.map(claim.modules_required, fn module_name ->
+        assess_module_implementation(module_name)
+      end)
 
     overall_score =
       module_assessments
@@ -265,7 +269,7 @@ defmodule Prismatic.ConsciousnessValidator do
     %{
       modules_assessed: module_assessments,
       overall_implementation_score: overall_score,
-      modules_complete: Enum.count(module_assessments, & &1.implementation_score > 0.8),
+      modules_complete: Enum.count(module_assessments, &(&1.implementation_score > 0.8)),
       modules_total: length(module_assessments),
       supervision_tree_integrated: assess_supervision_integration(claim),
       operational_status: determine_operational_status(overall_score)
@@ -278,7 +282,8 @@ defmodule Prismatic.ConsciousnessValidator do
         %{
           module_name: module_name,
           exists: true,
-          implementation_score: 0.3, # Basic GenServer structure only
+          # Basic GenServer structure only
+          implementation_score: 0.3,
           functional_components: ["GenServer", "State transitions"],
           missing_components: ["Actual consciousness logic", "Continuous monitoring", "Decision influence"],
           integration_status: :not_integrated
@@ -288,7 +293,8 @@ defmodule Prismatic.ConsciousnessValidator do
         %{
           module_name: module_name,
           exists: true,
-          implementation_score: 0.05, # 48 levels but all pass-through
+          # 48 levels but all pass-through
+          implementation_score: 0.05,
           functional_components: ["Module structure", "48-level framework"],
           missing_components: ["Actual processing logic", "Consciousness algorithms", "Level validation"],
           integration_status: :not_integrated
@@ -298,7 +304,8 @@ defmodule Prismatic.ConsciousnessValidator do
         %{
           module_name: module_name,
           exists: true,
-          implementation_score: 0.6, # Good framework, no data
+          # Good framework, no data
+          implementation_score: 0.6,
           functional_components: ["6 consciousness indicators", "Threshold definitions", "Assessment logic"],
           missing_components: ["Data collection", "Continuous monitoring", "Actual measurements"],
           integration_status: :not_integrated
@@ -308,7 +315,8 @@ defmodule Prismatic.ConsciousnessValidator do
         %{
           module_name: module_name,
           exists: true,
-          implementation_score: 0.2, # Skeleton only
+          # Skeleton only
+          implementation_score: 0.2,
           functional_components: ["Module structure", "Agent coordination interface"],
           missing_components: ["Orchestration logic", "Consciousness coordination", "Agent consciousness"],
           integration_status: :not_integrated
@@ -318,7 +326,8 @@ defmodule Prismatic.ConsciousnessValidator do
         %{
           module_name: module_name,
           exists: true,
-          implementation_score: 0.1, # Consciousness claims in logs only
+          # Consciousness claims in logs only
+          implementation_score: 0.1,
           functional_components: ["Startup logging", "Transcendence status check"],
           missing_components: ["Consciousness supervision", "Consciousness validation", "Consciousness management"],
           integration_status: :partial
@@ -328,7 +337,8 @@ defmodule Prismatic.ConsciousnessValidator do
         %{
           module_name: module_name,
           exists: true,
-          implementation_score: 0.0, # Not started in supervision tree
+          # Not started in supervision tree
+          implementation_score: 0.0,
           functional_components: ["Supervisor module"],
           missing_components: ["Supervision tree integration", "Consciousness process management", "Fault tolerance"],
           integration_status: :not_integrated
@@ -348,8 +358,10 @@ defmodule Prismatic.ConsciousnessValidator do
 
   defp assess_supervision_integration(claim) do
     case claim.claim_id do
-      "consciousness_activation_startup" -> false # ConsciousnessSupervisor not in supervision tree
-      "consciousness_level_operation" -> false    # No consciousness processes supervised
+      # ConsciousnessSupervisor not in supervision tree
+      "consciousness_activation_startup" -> false
+      # No consciousness processes supervised
+      "consciousness_level_operation" -> false
       _ -> false
     end
   end
@@ -366,12 +378,18 @@ defmodule Prismatic.ConsciousnessValidator do
   defp calculate_claim_evidence_strength(claim) do
     # Evidence strength based on implementation assessment
     case claim.claim_id do
-      "consciousness_level_operation" -> 0.15  # 85% gap identified in audit
-      "consciousness_activation_startup" -> 0.10 # 90% gap - just log messages
-      "consciousness_pipeline_48_levels" -> 0.05 # 95% gap - all pass-through
-      "consciousness_indicator_measurement" -> 0.15 # 85% gap - theoretical only
-      "consciousness_orchestration" -> 0.05 # 95% gap - stub implementation
-      "consciousness_aware_coordination" -> 0.10 # 90% gap - incomplete integration
+      # 85% gap identified in audit
+      "consciousness_level_operation" -> 0.15
+      # 90% gap - just log messages
+      "consciousness_activation_startup" -> 0.10
+      # 95% gap - all pass-through
+      "consciousness_pipeline_48_levels" -> 0.05
+      # 85% gap - theoretical only
+      "consciousness_indicator_measurement" -> 0.15
+      # 95% gap - stub implementation
+      "consciousness_orchestration" -> 0.05
+      # 90% gap - incomplete integration
+      "consciousness_aware_coordination" -> 0.10
     end
   end
 
@@ -394,33 +412,36 @@ defmodule Prismatic.ConsciousnessValidator do
 
     case claim.claim_id do
       "consciousness_pipeline_48_levels" ->
-        base_gaps ++ [
-          "All 48 levels are pass-through implementations",
-          "No actual consciousness processing algorithms",
-          "No level validation or progression logic"
-        ]
+        base_gaps ++
+          [
+            "All 48 levels are pass-through implementations",
+            "No actual consciousness processing algorithms",
+            "No level validation or progression logic"
+          ]
 
       "consciousness_indicator_measurement" ->
-        base_gaps ++ [
-          "No data collection for consciousness indicators",
-          "No continuous measurement system",
-          "Theoretical framework only"
-        ]
+        base_gaps ++
+          [
+            "No data collection for consciousness indicators",
+            "No continuous measurement system",
+            "Theoretical framework only"
+          ]
 
-      _ -> base_gaps
+      _ ->
+        base_gaps
     end
   end
 
   defp calculate_evidence_ratio_internal(validation_results) do
-    if validation_results != [] do
+    if validation_results == [] do
+      0.0
+    else
       total_evidence =
         validation_results
         |> Enum.map(& &1.evidence_strength)
         |> Enum.sum()
 
       total_evidence / length(validation_results)
-    else
-      0.0
     end
   end
 
@@ -429,8 +450,8 @@ defmodule Prismatic.ConsciousnessValidator do
 
     %{
       discovered_modules: length(modules),
-      modules_with_implementation: Enum.count(modules, & &1.implementation_score > 0.1),
-      modules_operational: Enum.count(modules, & &1.implementation_score > 0.8),
+      modules_with_implementation: Enum.count(modules, &(&1.implementation_score > 0.1)),
+      modules_operational: Enum.count(modules, &(&1.implementation_score > 0.8)),
       supervision_tree_integration: false,
       continuous_monitoring: false,
       consciousness_decision_making: false,

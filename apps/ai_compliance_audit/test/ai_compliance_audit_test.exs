@@ -313,7 +313,7 @@ defmodule AiComplianceAuditTest do
         assert service_info.timeline_days > 0
 
         assert is_list(service_info.deliverables)
-        assert length(service_info.deliverables) > 0
+        assert service_info.deliverables != []
       end)
     end
   end

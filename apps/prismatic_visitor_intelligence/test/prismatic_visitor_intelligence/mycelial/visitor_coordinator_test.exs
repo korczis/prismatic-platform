@@ -76,11 +76,15 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
 
   describe "record_source_result/2" do
     test "records successful result", %{name: name} do
-      GenServer.cast(name, {:record_source_result, :clearbit, %{
-        success: true,
-        latency_ms: 250,
-        quality_score: 0.92
-      }})
+      GenServer.cast(
+        name,
+        {:record_source_result, :clearbit,
+         %{
+           success: true,
+           latency_ms: 250,
+           quality_score: 0.92
+         }}
+      )
 
       Process.sleep(50)
 
@@ -89,11 +93,15 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
     end
 
     test "records failed result", %{name: name} do
-      GenServer.cast(name, {:record_source_result, :clearbit, %{
-        success: false,
-        latency_ms: 5000,
-        quality_score: 0.0
-      }})
+      GenServer.cast(
+        name,
+        {:record_source_result, :clearbit,
+         %{
+           success: false,
+           latency_ms: 5000,
+           quality_score: 0.0
+         }}
+      )
 
       Process.sleep(50)
 
@@ -104,10 +112,14 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
 
     test "consecutive failures degrade source status", %{name: name} do
       for _ <- 1..5 do
-        GenServer.cast(name, {:record_source_result, :zoominfo, %{
-          success: false,
-          latency_ms: 10_000
-        }})
+        GenServer.cast(
+          name,
+          {:record_source_result, :zoominfo,
+           %{
+             success: false,
+             latency_ms: 10_000
+           }}
+        )
       end
 
       Process.sleep(100)
@@ -118,10 +130,14 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
     end
 
     test "ignores unknown sources", %{name: name} do
-      GenServer.cast(name, {:record_source_result, :nonexistent_source, %{
-        success: true,
-        latency_ms: 100
-      }})
+      GenServer.cast(
+        name,
+        {:record_source_result, :nonexistent_source,
+         %{
+           success: true,
+           latency_ms: 100
+         }}
+      )
 
       Process.sleep(50)
 
@@ -132,13 +148,25 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
 
     test "updates latency with exponential moving average", %{name: name} do
       # Record several results with different latencies
-      GenServer.cast(name, {:record_source_result, :maxmind, %{
-        success: true, latency_ms: 200, quality_score: 0.9
-      }})
+      GenServer.cast(
+        name,
+        {:record_source_result, :maxmind,
+         %{
+           success: true,
+           latency_ms: 200,
+           quality_score: 0.9
+         }}
+      )
 
-      GenServer.cast(name, {:record_source_result, :maxmind, %{
-        success: true, latency_ms: 100, quality_score: 0.9
-      }})
+      GenServer.cast(
+        name,
+        {:record_source_result, :maxmind,
+         %{
+           success: true,
+           latency_ms: 100,
+           quality_score: 0.9
+         }}
+      )
 
       Process.sleep(100)
 
@@ -222,6 +250,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
 
       # All returned sources should be IP intelligence sources
       ip_sources = [:maxmind, :ipinfo, :ipdata, :ip2location, :abuseipdb]
+
       for source <- sources do
         assert source in ip_sources, "#{source} is not an IP intelligence source"
       end
@@ -239,18 +268,14 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
     end
 
     test "filters GDPR-safe sources when requested", %{name: name} do
-      {:ok, sources} = GenServer.call(name, {:optimal_sources, :company_identification,
-        gdpr_only: true
-      })
+      {:ok, sources} = GenServer.call(name, {:optimal_sources, :company_identification, gdpr_only: true})
 
       # Company identification sources are not GDPR-safe
       assert sources == []
     end
 
     test "respects max_sources limit", %{name: name} do
-      {:ok, sources} = GenServer.call(name, {:optimal_sources, :ip_intelligence,
-        max_sources: 2
-      })
+      {:ok, sources} = GenServer.call(name, {:optimal_sources, :ip_intelligence, max_sources: 2})
 
       assert length(sources) <= 2
     end
@@ -339,31 +364,46 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
 
   describe "check_gdpr_constraints/1" do
     test "clears non-PII requests", %{name: name} do
-      result = GenServer.call(name, {:check_gdpr_constraints, %{
-        requires_pii: false,
-        region: :us,
-        sources: [:maxmind, :ipinfo]
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:check_gdpr_constraints,
+           %{
+             requires_pii: false,
+             region: :us,
+             sources: [:maxmind, :ipinfo]
+           }}
+        )
 
       assert result == {:ok, :clear}
     end
 
     test "clears PII requests for non-EU regions", %{name: name} do
-      result = GenServer.call(name, {:check_gdpr_constraints, %{
-        requires_pii: true,
-        region: :us,
-        sources: [:clearbit, :zoominfo]
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:check_gdpr_constraints,
+           %{
+             requires_pii: true,
+             region: :us,
+             sources: [:clearbit, :zoominfo]
+           }}
+        )
 
       assert result == {:ok, :clear}
     end
 
     test "blocks non-GDPR-safe sources for EU PII requests", %{name: name} do
-      result = GenServer.call(name, {:check_gdpr_constraints, %{
-        requires_pii: true,
-        region: :eu,
-        sources: [:clearbit, :zoominfo, :maxmind]
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:check_gdpr_constraints,
+           %{
+             requires_pii: true,
+             region: :eu,
+             sources: [:clearbit, :zoominfo, :maxmind]
+           }}
+        )
 
       case result do
         {:error, :gdpr_blocked, blocked} ->
@@ -377,11 +417,16 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
     end
 
     test "allows GDPR-safe sources for EU PII requests", %{name: name} do
-      result = GenServer.call(name, {:check_gdpr_constraints, %{
-        requires_pii: true,
-        region: :eu,
-        sources: [:maxmind, :ipinfo]
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:check_gdpr_constraints,
+           %{
+             requires_pii: true,
+             region: :eu,
+             sources: [:maxmind, :ipinfo]
+           }}
+        )
 
       assert result == {:ok, :clear}
     end
@@ -389,27 +434,42 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinatorTest do
 
   describe "apply_cross_domain_fix/2" do
     test "applies source reliability update", %{name: name} do
-      result = GenServer.call(name, {:apply_cross_domain_fix, :source_reliability_update, %{
-        origin_domain: :czech_legal,
-        strategy: :adaptive_retry
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:apply_cross_domain_fix, :source_reliability_update,
+           %{
+             origin_domain: :czech_legal,
+             strategy: :adaptive_retry
+           }}
+        )
 
       assert result == :ok
     end
 
     test "applies GDPR policy update", %{name: name} do
-      result = GenServer.call(name, {:apply_cross_domain_fix, :gdpr_policy_update, %{
-        origin_domain: :eu,
-        blocked_sources: [:new_blocked_source]
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:apply_cross_domain_fix, :gdpr_policy_update,
+           %{
+             origin_domain: :eu,
+             blocked_sources: [:new_blocked_source]
+           }}
+        )
 
       assert result == :ok
     end
 
     test "handles unknown fix types gracefully", %{name: name} do
-      result = GenServer.call(name, {:apply_cross_domain_fix, :unknown_fix_type, %{
-        origin_domain: :network
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:apply_cross_domain_fix, :unknown_fix_type,
+           %{
+             origin_domain: :network
+           }}
+        )
 
       assert result == :ok
     end

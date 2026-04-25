@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Nmnd.Fix do
+  @shortdoc "Automated NMND violation fixing"
+
   @moduledoc """
   Automated NMND violation fixing with safe transformations.
 
@@ -61,8 +63,6 @@ defmodule Mix.Tasks.Nmnd.Fix do
   """
 
   use Mix.Task
-
-  @shortdoc "Automated NMND violation fixing"
 
   @requirements ["app.config"]
 
@@ -156,13 +156,13 @@ defmodule Mix.Tasks.Nmnd.Fix do
 
     display_violations_summary(violations, opts[:verbose])
 
-    unless opts[:dry_run] do
+    if opts[:dry_run] do
+      display_dry_run_summary(violations)
+    else
       confirm_fixes_or_exit()
       backup_timestamp = create_backup_if_needed(violations, config)
       apply_fixes(violations, config)
       display_completion_summary(violations, backup_timestamp)
-    else
-      display_dry_run_summary(violations)
     end
   end
 
@@ -190,6 +190,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
   end
 
   defp parse_patterns(nil), do: :all
+
   defp parse_patterns(pattern_string) do
     pattern_string
     |> String.split(",")
@@ -197,6 +198,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
   end
 
   defp parse_files(nil), do: :all
+
   defp parse_files(files_string) do
     files_string
     |> String.split(",")
@@ -245,11 +247,13 @@ defmodule Mix.Tasks.Nmnd.Fix do
     case File.read(file_path) do
       {:ok, content} ->
         safe_violations = scan_for_pattern_group(file_path, content, :safe, config)
-        guided_violations = if config.include_guided do
-          scan_for_pattern_group(file_path, content, :guided, config)
-        else
-          []
-        end
+
+        guided_violations =
+          if config.include_guided do
+            scan_for_pattern_group(file_path, content, :guided, config)
+          else
+            []
+          end
 
         safe_violations ++ guided_violations
 
@@ -273,6 +277,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
   end
 
   defp should_include_pattern?(pattern_name, :all), do: true
+
   defp should_include_pattern?(pattern_name, target_patterns) do
     pattern_name in target_patterns
   end
@@ -355,7 +360,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
 
   defp apply_violations_to_content(content, violations) do
     # Sort violations by position (reverse order to avoid offset issues)
-    sorted_violations = Enum.sort_by(violations, &(&1.match_start), :desc)
+    sorted_violations = Enum.sort_by(violations, & &1.match_start, :desc)
 
     Enum.reduce(sorted_violations, content, fn violation, acc_content ->
       apply_single_violation(acc_content, violation)
@@ -367,14 +372,15 @@ defmodule Mix.Tasks.Nmnd.Fix do
     start_pos = violation.match_start
     length = violation.match_length
 
-    replacement = case pattern_config.replacement do
-      replacement_text when is_binary(replacement_text) ->
-        replacement_text
+    replacement =
+      case pattern_config.replacement do
+        replacement_text when is_binary(replacement_text) ->
+          replacement_text
 
-      replacement_fn when is_function(replacement_fn, 1) ->
-        match_text = String.slice(content, start_pos, length)
-        replacement_fn.(match_text)
-    end
+        replacement_fn when is_function(replacement_fn, 1) ->
+          match_text = String.slice(content, start_pos, length)
+          replacement_fn.(match_text)
+      end
 
     String.slice(content, 0, start_pos) <>
       replacement <>
@@ -464,28 +470,27 @@ defmodule Mix.Tasks.Nmnd.Fix do
         total_violations: length(violations)
       }
 
-      manifest = Enum.reduce(files_to_backup, manifest, fn file_path, acc ->
-        backup_file_path = Path.join(backup_dir, Path.relative_to_cwd(file_path))
-        File.mkdir_p!(Path.dirname(backup_file_path))
-        File.cp!(file_path, backup_file_path)
+      manifest =
+        Enum.reduce(files_to_backup, manifest, fn file_path, acc ->
+          backup_file_path = Path.join(backup_dir, Path.relative_to_cwd(file_path))
+          File.mkdir_p!(Path.dirname(backup_file_path))
+          File.cp!(file_path, backup_file_path)
 
-        file_info = %{
-          original_path: file_path,
-          backup_path: backup_file_path,
-          size: File.stat!(file_path).size,
-          hash: file_hash(file_path)
-        }
+          file_info = %{
+            original_path: file_path,
+            backup_path: backup_file_path,
+            size: File.stat!(file_path).size,
+            hash: file_hash(file_path)
+          }
 
-        Map.update!(acc, :files, &[file_info | &1])
-      end)
+          Map.update!(acc, :files, &[file_info | &1])
+        end)
 
       manifest_path = Path.join(backup_dir, "manifest.json")
       File.write!(manifest_path, Jason.encode!(manifest, pretty: true))
 
       Mix.shell().info("📁 Backup created: #{backup_dir}")
       timestamp
-    else
-      nil
     end
   end
 
@@ -504,7 +509,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
     Mix.shell().info("")
     response = Mix.shell().prompt("Apply these fixes? [y/N]")
 
-    unless response =~ ~r/^[Yy]/ do
+    if !(response =~ ~r/^[Yy]/) do
       Mix.shell().info("Fix operation cancelled.")
       exit_ok()
     end
@@ -542,7 +547,10 @@ defmodule Mix.Tasks.Nmnd.Fix do
 
       if violations != [] do
         Mix.shell().info("")
-        Mix.shell().info("#{group_emoji(group_type)} #{String.upcase(to_string(group_type))} FIXES (#{length(violations)}):")
+
+        Mix.shell().info(
+          "#{group_emoji(group_type)} #{String.upcase(to_string(group_type))} FIXES (#{length(violations)}):"
+        )
 
         violations
         |> Enum.group_by(& &1.pattern_name)

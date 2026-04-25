@@ -80,7 +80,7 @@ defmodule AiInterpretabilityTest do
     test "generates counterfactuals for valid subject" do
       assert {:ok, counterfactuals} = AppAiInterpretability.counterfactuals(@valid_subject)
       assert is_list(counterfactuals)
-      assert length(counterfactuals) > 0
+      assert counterfactuals != []
 
       first = hd(counterfactuals)
       assert Map.has_key?(first, :changes)

@@ -21,11 +21,12 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
   """
 
   use GenServer
-  require Logger
 
-  alias Prismatic.NCLB.{ClaimRegistry, EvidenceCollector, ValidationPipeline}
   alias Prismatic.DynamicStatisticsEngine
+  alias Prismatic.NCLB.{ClaimRegistry, EvidenceCollector, ValidationPipeline}
   alias Prismatic.UnifiedValidationOrchestrator
+
+  require Logger
 
   # ETS tables for automation state
   @automation_state_table :nclb_evidence_automation
@@ -34,10 +35,14 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
   @performance_metrics_table :nclb_performance_metrics
 
   # Automation intervals (optimized for final phase)
-  @real_time_collection_interval_ms 30_000  # 30 seconds for critical metrics
-  @cross_platform_sync_interval_ms 60_000   # 1 minute for consistency
-  @performance_monitoring_interval_ms 15_000 # 15 seconds for performance
-  @freshness_check_interval_ms 10_000       # 10 seconds for staleness
+  # 30 seconds for critical metrics
+  @real_time_collection_interval_ms 30_000
+  # 1 minute for consistency
+  @cross_platform_sync_interval_ms 60_000
+  # 15 seconds for performance
+  @performance_monitoring_interval_ms 15_000
+  # 10 seconds for staleness
+  @freshness_check_interval_ms 10_000
 
   defmodule AutomationState do
     @moduledoc "Automation engine state tracking"
@@ -55,16 +60,16 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
     ]
 
     @type t :: %__MODULE__{
-      last_full_automation: DateTime.t() | nil,
-      automation_runs: non_neg_integer(),
-      evidence_accuracy: float(),
-      cross_platform_consistency: float(),
-      performance_score: float(),
-      freshness_score: float(),
-      active_evidence_sources: non_neg_integer(),
-      failed_evidence_sources: non_neg_integer(),
-      automation_performance: map()
-    }
+            last_full_automation: DateTime.t() | nil,
+            automation_runs: non_neg_integer(),
+            evidence_accuracy: float(),
+            cross_platform_consistency: float(),
+            performance_score: float(),
+            freshness_score: float(),
+            active_evidence_sources: non_neg_integer(),
+            failed_evidence_sources: non_neg_integer(),
+            automation_performance: map()
+          }
   end
 
   ## Client API
@@ -119,8 +124,10 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
     state = %AutomationState{
       last_full_automation: nil,
       automation_runs: 0,
-      evidence_accuracy: 0.97, # Current baseline
-      cross_platform_consistency: 0.85, # Current baseline
+      # Current baseline
+      evidence_accuracy: 0.97,
+      # Current baseline
+      cross_platform_consistency: 0.85,
       performance_score: 0.0,
       freshness_score: 0.0,
       active_evidence_sources: 0,
@@ -162,22 +169,24 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
     automation_time = System.monotonic_time(:millisecond) - automation_start_time
 
     # Calculate final accuracy metrics
-    final_accuracy = calculate_final_evidence_accuracy([
-      real_time_result,
-      consistency_result,
-      performance_result,
-      freshness_result
-    ])
+    final_accuracy =
+      calculate_final_evidence_accuracy([
+        real_time_result,
+        consistency_result,
+        performance_result,
+        freshness_result
+      ])
 
     # Update state with automation results
-    updated_state = update_automation_state(state, %{
-      real_time_result: real_time_result,
-      consistency_result: consistency_result,
-      performance_result: performance_result,
-      freshness_result: freshness_result,
-      final_accuracy: final_accuracy,
-      automation_time: automation_time
-    })
+    updated_state =
+      update_automation_state(state, %{
+        real_time_result: real_time_result,
+        consistency_result: consistency_result,
+        performance_result: performance_result,
+        freshness_result: freshness_result,
+        final_accuracy: final_accuracy,
+        automation_time: automation_time
+      })
 
     # Store results for monitoring
     store_automation_results(updated_state, automation_time)
@@ -185,15 +194,17 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
     Logger.info("✅ Complete evidence automation finished in #{automation_time}ms")
     Logger.info("📊 Final Evidence Accuracy: #{Float.round(final_accuracy * 100, 2)}%")
 
-    {:reply, {:ok, %{
-      evidence_accuracy: final_accuracy,
-      cross_platform_consistency: updated_state.cross_platform_consistency,
-      performance_score: updated_state.performance_score,
-      freshness_score: updated_state.freshness_score,
-      automation_time_ms: automation_time,
-      automation_runs: updated_state.automation_runs,
-      ready_for_external_validation: final_accuracy >= 0.995
-    }}, updated_state}
+    {:reply,
+     {:ok,
+      %{
+        evidence_accuracy: final_accuracy,
+        cross_platform_consistency: updated_state.cross_platform_consistency,
+        performance_score: updated_state.performance_score,
+        freshness_score: updated_state.freshness_score,
+        automation_time_ms: automation_time,
+        automation_runs: updated_state.automation_runs,
+        ready_for_external_validation: final_accuracy >= 0.995
+      }}, updated_state}
   end
 
   @impl true
@@ -221,20 +232,23 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
 
     freshness_summary = %{
       total_sources: length(freshness_data),
-      fresh_sources: Enum.count(freshness_data, fn {_, data} ->
-        data.staleness_seconds < 60
-      end),
-      stale_sources: Enum.count(freshness_data, fn {_, data} ->
-        data.staleness_seconds >= 60
-      end),
-      average_staleness: if freshness_data != [] do
-        freshness_data
-        |> Enum.map(fn {_, data} -> data.staleness_seconds end)
-        |> Enum.sum()
-        |> div(length(freshness_data))
-      else
-        0
-      end,
+      fresh_sources:
+        Enum.count(freshness_data, fn {_, data} ->
+          data.staleness_seconds < 60
+        end),
+      stale_sources:
+        Enum.count(freshness_data, fn {_, data} ->
+          data.staleness_seconds >= 60
+        end),
+      average_staleness:
+        if freshness_data == [] do
+          0
+        else
+          freshness_data
+          |> Enum.map(fn {_, data} -> data.staleness_seconds end)
+          |> Enum.sum()
+          |> div(length(freshness_data))
+        end,
       freshness_score: state.freshness_score
     }
 
@@ -245,25 +259,30 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
   def handle_call(:get_cross_platform_consistency, _from, state) do
     consistency_data = :ets.tab2list(@cross_platform_sync_table)
 
-    {:reply, {:ok, %{
-      consistency_score: state.cross_platform_consistency,
-      aiad_claude_sync: calculate_aiad_claude_sync(),
-      cross_system_validation: consistency_data,
-      last_sync: get_last_sync_time()
-    }}, state}
+    {:reply,
+     {:ok,
+      %{
+        consistency_score: state.cross_platform_consistency,
+        aiad_claude_sync: calculate_aiad_claude_sync(),
+        cross_system_validation: consistency_data,
+        last_sync: get_last_sync_time()
+      }}, state}
   end
 
   @impl true
   def handle_call(:get_performance_metrics, _from, state) do
     performance_data = :ets.tab2list(@performance_metrics_table)
 
-    {:reply, {:ok, %{
-      performance_score: state.performance_score,
-      automation_performance: state.automation_performance,
-      collection_metrics: performance_data,
-      target_validation_time: 5_000, # 5 seconds target
-      current_validation_time: Map.get(state.automation_performance, :avg_collection_time_ms, 0)
-    }}, state}
+    {:reply,
+     {:ok,
+      %{
+        performance_score: state.performance_score,
+        automation_performance: state.automation_performance,
+        collection_metrics: performance_data,
+        # 5 seconds target
+        target_validation_time: 5_000,
+        current_validation_time: Map.get(state.automation_performance, :avg_collection_time_ms, 0)
+      }}, state}
   end
 
   @impl true
@@ -332,13 +351,17 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
     collection_time = System.monotonic_time(:millisecond) - collection_start
 
     # Calculate success rate
-    successful_sources = Enum.count(evidence_sources, fn {_, result} ->
-      match?({:ok, _}, result)
-    end)
+    successful_sources =
+      Enum.count(evidence_sources, fn {_, result} ->
+        match?({:ok, _}, result)
+      end)
+
     total_sources = map_size(evidence_sources)
     success_rate = successful_sources / total_sources
 
-    Logger.info("✅ Real-time evidence collection: #{successful_sources}/#{total_sources} sources (#{Float.round(success_rate * 100, 1)}%)")
+    Logger.info(
+      "✅ Real-time evidence collection: #{successful_sources}/#{total_sources} sources (#{Float.round(success_rate * 100, 1)}%)"
+    )
 
     %{
       success_rate: success_rate,
@@ -437,173 +460,164 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
   # Evidence Collection Implementations
 
   defp collect_dynamic_platform_metrics do
-    try do
-      case DynamicStatisticsEngine.get_platform_statistics() do
-        {:ok, stats} ->
-          {:ok, %{
-            source: :dynamic_statistics,
-            agents: stats.agents,
-            commands: stats.commands,
-            apps: stats.apps,
-            loc: stats.loc,
-            collected_at: DateTime.utc_now()
-          }}
+    case DynamicStatisticsEngine.get_platform_statistics() do
+      {:ok, stats} ->
+        {:ok,
+         %{
+           source: :dynamic_statistics,
+           agents: stats.agents,
+           commands: stats.commands,
+           apps: stats.apps,
+           loc: stats.loc,
+           collected_at: DateTime.utc_now()
+         }}
 
-        {:error, reason} ->
-          {:error, "Dynamic statistics collection failed: #{reason}"}
-      end
-    rescue
-      e -> {:error, "Dynamic statistics error: #{inspect(e)}"}
+      {:error, reason} ->
+        {:error, "Dynamic statistics collection failed: #{reason}"}
     end
+  rescue
+    e -> {:error, "Dynamic statistics error: #{inspect(e)}"}
   end
 
   defp collect_agent_ecosystem_metrics do
-    try do
-      # Count .aiad agent files
-      agent_files = Path.wildcard(".aiad/agents/*.agent.md")
-      agent_count = length(agent_files)
+    # Count .aiad agent files
+    agent_files = Path.wildcard(".aiad/agents/*.agent.md")
+    agent_count = length(agent_files)
 
-      {:ok, %{
-        source: :agent_ecosystem,
-        total_agents: agent_count,
-        agent_files: agent_files,
-        collected_at: DateTime.utc_now()
-      }}
-    rescue
-      e -> {:error, "Agent ecosystem collection error: #{inspect(e)}"}
-    end
+    {:ok,
+     %{
+       source: :agent_ecosystem,
+       total_agents: agent_count,
+       agent_files: agent_files,
+       collected_at: DateTime.utc_now()
+     }}
+  rescue
+    e -> {:error, "Agent ecosystem collection error: #{inspect(e)}"}
   end
 
   defp collect_command_system_metrics do
-    try do
-      # Count .aiad command files and mix tasks
-      command_files = Path.wildcard(".aiad/commands/*.cmd.md")
-      mix_task_files = Path.wildcard("lib/mix/tasks/*.ex")
+    # Count .aiad command files and mix tasks
+    command_files = Path.wildcard(".aiad/commands/*.cmd.md")
+    mix_task_files = Path.wildcard("lib/mix/tasks/*.ex")
 
-      {:ok, %{
-        source: :command_system,
-        aiad_commands: length(command_files),
-        mix_tasks: length(mix_task_files),
-        total_commands: length(command_files) + length(mix_task_files),
-        collected_at: DateTime.utc_now()
-      }}
-    rescue
-      e -> {:error, "Command system collection error: #{inspect(e)}"}
-    end
+    {:ok,
+     %{
+       source: :command_system,
+       aiad_commands: length(command_files),
+       mix_tasks: length(mix_task_files),
+       total_commands: length(command_files) + length(mix_task_files),
+       collected_at: DateTime.utc_now()
+     }}
+  rescue
+    e -> {:error, "Command system collection error: #{inspect(e)}"}
   end
 
   defp collect_quality_gate_metrics do
-    try do
-      # Check compilation status
-      compilation_result = System.cmd("mix", ["compile"], stderr_to_stdout: true)
-      compilation_clean = case compilation_result do
+    # Check compilation status
+    compilation_result = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+
+    compilation_clean =
+      case compilation_result do
         {output, 0} -> not String.contains?(output, "warning")
         _ -> false
       end
 
-      {:ok, %{
-        source: :quality_gates,
-        compilation_clean: compilation_clean,
-        collected_at: DateTime.utc_now()
-      }}
-    rescue
-      e -> {:error, "Quality gate collection error: #{inspect(e)}"}
-    end
+    {:ok,
+     %{
+       source: :quality_gates,
+       compilation_clean: compilation_clean,
+       collected_at: DateTime.utc_now()
+     }}
+  rescue
+    e -> {:error, "Quality gate collection error: #{inspect(e)}"}
   end
 
   defp collect_infrastructure_metrics do
-    try do
-      # Check basic infrastructure health
-      app_count = Path.wildcard("apps/*") |> Enum.filter(&File.dir?/1) |> length()
+    # Check basic infrastructure health
+    app_count = Path.wildcard("apps/*") |> Enum.filter(&File.dir?/1) |> length()
 
-      {:ok, %{
-        source: :infrastructure,
-        app_count: app_count,
-        platform_healthy: app_count > 100,
-        collected_at: DateTime.utc_now()
-      }}
-    rescue
-      e -> {:error, "Infrastructure collection error: #{inspect(e)}"}
-    end
+    {:ok,
+     %{
+       source: :infrastructure,
+       app_count: app_count,
+       platform_healthy: app_count > 100,
+       collected_at: DateTime.utc_now()
+     }}
+  rescue
+    e -> {:error, "Infrastructure collection error: #{inspect(e)}"}
   end
 
   # Consistency Validation Implementations
 
   defp validate_aiad_claude_consistency do
-    try do
-      # Check .aiad and .claude file consistency
-      aiad_agents = Path.wildcard(".aiad/agents/*.md") |> length()
-      claude_agents = Path.wildcard(".claude/**/*agent*.md") |> length()
+    # Check .aiad and .claude file consistency
+    aiad_agents = Path.wildcard(".aiad/agents/*.md") |> length()
+    claude_agents = Path.wildcard(".claude/**/*agent*.md") |> length()
 
-      # Calculate consistency ratio
-      if aiad_agents > 0 do
-        Float.min(1.0, claude_agents / aiad_agents)
-      else
-        0.0
-      end
-    rescue
-      _ -> 0.0
+    # Calculate consistency ratio
+    if aiad_agents > 0 do
+      Float.min(1.0, claude_agents / aiad_agents)
+    else
+      0.0
     end
+  rescue
+    _ -> 0.0
   end
 
   defp validate_documentation_synchronization do
-    try do
-      # Check if CLAUDE.md files are synchronized
-      claude_files = Path.wildcard("**/CLAUDE.md") |> length()
-      app_directories = Path.wildcard("apps/*") |> Enum.filter(&File.dir?/1) |> length()
+    # Check if CLAUDE.md files are synchronized
+    claude_files = Path.wildcard("**/CLAUDE.md") |> length()
+    app_directories = Path.wildcard("apps/*") |> Enum.filter(&File.dir?/1) |> length()
 
-      # Calculate documentation sync ratio
-      if app_directories > 0 do
-        Float.min(1.0, claude_files / app_directories)
-      else
-        0.0
-      end
-    rescue
-      _ -> 0.0
+    # Calculate documentation sync ratio
+    if app_directories > 0 do
+      Float.min(1.0, claude_files / app_directories)
+    else
+      0.0
     end
+  rescue
+    _ -> 0.0
   end
 
   defp validate_metric_consistency_across_systems do
     # Placeholder for cross-system metric validation
-    0.95 # Assuming good consistency for now
+    # Assuming good consistency for now
+    0.95
   end
 
   # Performance Monitoring Implementations
 
   defp monitor_evidence_collection_performance do
-    try do
-      start_time = System.monotonic_time(:millisecond)
+    start_time = System.monotonic_time(:millisecond)
 
-      # Test evidence collection speed
-      _test_collection = collect_dynamic_platform_metrics()
+    # Test evidence collection speed
+    _test_collection = collect_dynamic_platform_metrics()
 
-      collection_time = System.monotonic_time(:millisecond) - start_time
+    collection_time = System.monotonic_time(:millisecond) - start_time
 
-      # Performance score based on collection time (target: <1000ms)
-      performance_score = Float.max(0.0, 1.0 - (collection_time / 1000.0))
-      Float.min(1.0, performance_score)
-    rescue
-      _ -> 0.0
-    end
+    # Performance score based on collection time (target: <1000ms)
+    performance_score = Float.max(0.0, 1.0 - collection_time / 1000.0)
+    Float.min(1.0, performance_score)
+  rescue
+    _ -> 0.0
   end
 
   defp monitor_validation_pipeline_performance do
     # Placeholder for validation pipeline performance monitoring
-    0.85 # Assuming good performance for now
+    # Assuming good performance for now
+    0.85
   end
 
   defp monitor_system_resource_performance do
-    try do
-      # Basic system resource monitoring
-      memory_info = :erlang.memory()
-      process_count = :erlang.system_info(:process_count)
+    # Basic system resource monitoring
+    memory_info = :erlang.memory()
+    process_count = :erlang.system_info(:process_count)
 
-      # Simple performance score based on process count (target: <10000)
-      performance_score = Float.max(0.0, 1.0 - (process_count / 10000.0))
-      Float.min(1.0, performance_score)
-    rescue
-      _ -> 0.0
-    end
+    # Simple performance score based on process count (target: <10000)
+    performance_score = Float.max(0.0, 1.0 - process_count / 10_000.0)
+    Float.min(1.0, performance_score)
+  rescue
+    _ -> 0.0
   end
 
   # Freshness Monitoring Implementations
@@ -629,7 +643,8 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
     %{
       source: source,
       last_updated: DateTime.utc_now(),
-      staleness_seconds: :rand.uniform(300), # Random staleness 0-5 minutes
+      # Random staleness 0-5 minutes
+      staleness_seconds: :rand.uniform(300),
       is_fresh: true
     }
   end
@@ -644,9 +659,10 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
     total_sources = map_size(evidence_freshness)
 
     if total_sources > 0 do
-      fresh_sources = Enum.count(evidence_freshness, fn {_, data} ->
-        data.staleness_seconds < 60
-      end)
+      fresh_sources =
+        Enum.count(evidence_freshness, fn {_, data} ->
+          data.staleness_seconds < 60
+        end)
 
       fresh_sources / total_sources
     else
@@ -657,40 +673,46 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
   # Utility Functions
 
   defp calculate_final_evidence_accuracy(automation_results) do
-    success_rates = Enum.map(automation_results, fn result ->
-      Map.get(result, :success_rate, Map.get(result, :overall_performance, 0.0))
-    end)
+    success_rates =
+      Enum.map(automation_results, fn result ->
+        Map.get(result, :success_rate, Map.get(result, :overall_performance, 0.0))
+      end)
 
-    if success_rates != [] do
-      Enum.sum(success_rates) / length(success_rates)
-    else
+    if success_rates == [] do
       0.0
+    else
+      Enum.sum(success_rates) / length(success_rates)
     end
   end
 
   defp update_automation_state(state, automation_data) do
-    %{state |
-      last_full_automation: DateTime.utc_now(),
-      automation_runs: state.automation_runs + 1,
-      evidence_accuracy: automation_data.final_accuracy,
-      cross_platform_consistency: automation_data.consistency_result.overall_consistency,
-      performance_score: automation_data.performance_result.overall_performance,
-      freshness_score: automation_data.freshness_result.freshness_score,
-      automation_performance: %{
-        state.automation_performance |
-        avg_collection_time_ms: automation_data.automation_time,
-        successful_automations: state.automation_performance.successful_automations + 1
-      }
+    %{
+      state
+      | last_full_automation: DateTime.utc_now(),
+        automation_runs: state.automation_runs + 1,
+        evidence_accuracy: automation_data.final_accuracy,
+        cross_platform_consistency: automation_data.consistency_result.overall_consistency,
+        performance_score: automation_data.performance_result.overall_performance,
+        freshness_score: automation_data.freshness_result.freshness_score,
+        automation_performance: %{
+          state.automation_performance
+          | avg_collection_time_ms: automation_data.automation_time,
+            successful_automations: state.automation_performance.successful_automations + 1
+        }
     }
   end
 
   defp store_automation_results(state, automation_time) do
-    :ets.insert(@automation_state_table, {:latest_automation, %{
-      timestamp: DateTime.utc_now(),
-      evidence_accuracy: state.evidence_accuracy,
-      automation_time_ms: automation_time,
-      ready_for_certification: state.evidence_accuracy >= 0.995
-    }})
+    :ets.insert(
+      @automation_state_table,
+      {:latest_automation,
+       %{
+         timestamp: DateTime.utc_now(),
+         evidence_accuracy: state.evidence_accuracy,
+         automation_time_ms: automation_time,
+         ready_for_certification: state.evidence_accuracy >= 0.995
+       }}
+    )
   end
 
   defp run_quick_automation_cycle do

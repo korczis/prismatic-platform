@@ -5,8 +5,8 @@ defmodule PrismaticMycelialNx.Pipeline.ProducerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMycelialNx.Pipeline.Producer
   alias PrismaticMycelialNx.Pipeline.Event
+  alias PrismaticMycelialNx.Pipeline.Producer
 
   describe "start_link/1" do
     @tag :unit

@@ -32,11 +32,17 @@ defmodule PrismaticOsintCzechLegal.Domain do
   """
 
   alias PrismaticOsintSources.Adapters.Czech.{
-    ISIR,
     CommercialRegister,
     CourtCases,
-    Executors
+    Executors,
+    Isir
   }
+
+  # Keep the historical ISIR alias so callers that reference `ISIR.search/1`
+  # continue to resolve; the real module name is `Isir` (Elixir module-case
+  # convention), but calling code across domain/profile builder still uses
+  # the all-caps acronym form.
+  alias Isir, as: ISIR
 
   alias PrismaticOsintCzechLegal.{
     Correlation,

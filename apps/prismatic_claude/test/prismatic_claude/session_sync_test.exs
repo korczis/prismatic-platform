@@ -58,20 +58,22 @@ defmodule PrismaticClaude.SessionSyncTest do
     end
 
     test "accepts custom interval_ms" do
-      assert {:ok, _pid} = SessionSync.start_link(
-        session_dir: @test_session_dir,
-        interval_ms: 60_000
-      )
+      assert {:ok, _pid} =
+               SessionSync.start_link(
+                 session_dir: @test_session_dir,
+                 interval_ms: 60_000
+               )
 
       status = SessionSync.status()
       assert status.active == true
     end
 
     test "accepts initial description" do
-      assert {:ok, _pid} = SessionSync.start_link(
-        session_dir: @test_session_dir,
-        description: "Test Session"
-      )
+      assert {:ok, _pid} =
+               SessionSync.start_link(
+                 session_dir: @test_session_dir,
+                 description: "Test Session"
+               )
 
       status = SessionSync.status()
       assert status.description == "Test Session"

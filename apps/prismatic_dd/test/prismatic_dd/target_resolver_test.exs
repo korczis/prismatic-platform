@@ -604,6 +604,7 @@ defmodule PrismaticDd.TargetResolverTest do
 
       for type <- target_types do
         result = TargetResolver.entity_type_for(type)
+
         assert result in valid_entity_types,
                "entity_type_for(#{inspect(type)}) returned #{inspect(result)}, expected one of #{inspect(valid_entity_types)}"
       end
@@ -644,7 +645,7 @@ defmodule PrismaticDd.TargetResolverTest do
 
     test "labels are non-empty strings" do
       for {_type, label} <- TargetResolver.available_types() do
-        assert String.label != []
+        assert String.label() != []
       end
     end
 

@@ -25,13 +25,14 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
   use ExUnit.Case, async: false
   use ExUnitProperties
 
-  doctest PrismaticCore.AdaptiveSupervisor
-
   alias PrismaticCore.AdaptiveSupervisor
   alias PrismaticCore.Utils.Telemetry
 
+  doctest PrismaticCore.AdaptiveSupervisor
+
   @moduletag :comprehensive_coverage
-  @moduletag timeout: 300_000  # 5 minutes for comprehensive testing
+  # 5 minutes for comprehensive testing
+  @moduletag timeout: 300_000
 
   # ==========================================
   # TEST INFRASTRUCTURE
@@ -52,15 +53,16 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
       strategy = Keyword.get(opts, :strategy, :one_for_one)
       base_name = Keyword.get(opts, :base_name, "test_worker_v2")
 
-      children = for i <- 1..worker_count do
-        %{
-          id: :"#{base_name}_#{i}",
-          start: {TestWorkerV2, :start_link, [i, base_name]},
-          restart: :permanent,
-          shutdown: 5000,
-          type: :worker
-        }
-      end
+      children =
+        for i <- 1..worker_count do
+          %{
+            id: :"#{base_name}_#{i}",
+            start: {TestWorkerV2, :start_link, [i, base_name]},
+            restart: :permanent,
+            shutdown: 5000,
+            type: :worker
+          }
+        end
 
       Supervisor.init(children, strategy: strategy)
     end
@@ -85,23 +87,24 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
     @impl true
     def init({worker_id, base_name}) do
-      {:ok, %{
-        id: worker_id,
-        base_name: base_name,
-        work_count: 0,
-        cpu_usage: 0.3 + :rand.uniform() * 0.2,
-        memory_usage: 100 + worker_id * 50,
-        message_queue_len: 0,
-        failure_count: 0,
-        adaptation_count: 0,
-        performance_metrics: %{
-          response_times: [],
-          error_count: 0,
-          throughput: 100.0
-        },
-        state_history: [],
-        last_update: System.system_time(:millisecond)
-      }}
+      {:ok,
+       %{
+         id: worker_id,
+         base_name: base_name,
+         work_count: 0,
+         cpu_usage: 0.3 + :rand.uniform() * 0.2,
+         memory_usage: 100 + worker_id * 50,
+         message_queue_len: 0,
+         failure_count: 0,
+         adaptation_count: 0,
+         performance_metrics: %{
+           response_times: [],
+           error_count: 0,
+           throughput: 100.0
+         },
+         state_history: [],
+         last_update: System.system_time(:millisecond)
+       }}
     end
 
     @impl true
@@ -121,6 +124,7 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
         performance: state.performance_metrics,
         uptime: System.system_time(:millisecond) - state.last_update
       }
+
       {:reply, metrics, state}
     end
 
@@ -139,7 +143,8 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
           {:stop, {:shutdown, :simulated_failure}, :ok, state}
 
         :timeout_failure ->
-          Process.sleep(10_000)  # Simulate timeout
+          # Simulate timeout
+          Process.sleep(10_000)
           {:reply, :ok, state}
       end
     end
@@ -147,10 +152,11 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
     @impl true
     def handle_cast(:do_work, state) do
       new_state = %{
-        state |
-        work_count: state.work_count + 1,
-        message_queue_len: max(0, state.message_queue_len - 1)
+        state
+        | work_count: state.work_count + 1,
+          message_queue_len: max(0, state.message_queue_len - 1)
       }
+
       {:noreply, new_state}
     end
 
@@ -162,10 +168,11 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
     def handle_cast({:record_adaptation, adaptation_data}, state) do
       new_state = %{
-        state |
-        adaptation_count: state.adaptation_count + 1,
-        state_history: [adaptation_data | Enum.take(state.state_history, 99)]
+        state
+        | adaptation_count: state.adaptation_count + 1,
+          state_history: [adaptation_data | Enum.take(state.state_history, 99)]
       }
+
       {:noreply, new_state}
     end
 
@@ -194,7 +201,9 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
     def simulate_load(worker, load_type) do
       case worker do
-        pid when is_pid(pid) -> GenServer.call(pid, {:simulate_load, load_type})
+        pid when is_pid(pid) ->
+          GenServer.call(pid, {:simulate_load, load_type})
+
         name when is_atom(name) ->
           case Process.whereis(name) do
             nil -> {:error, :not_found}
@@ -205,7 +214,9 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
     def simulate_failure(worker, failure_type) do
       case worker do
-        pid when is_pid(pid) -> GenServer.call(pid, {:simulate_failure, failure_type})
+        pid when is_pid(pid) ->
+          GenServer.call(pid, {:simulate_failure, failure_type})
+
         name when is_atom(name) ->
           case Process.whereis(name) do
             nil -> {:error, :not_found}
@@ -239,42 +250,48 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
     defp apply_load_simulation(state, load_type) do
       case load_type do
         :light ->
-          %{state |
-            cpu_usage: min(1.0, state.cpu_usage + 0.1),
-            memory_usage: state.memory_usage * 1.05,
-            message_queue_len: state.message_queue_len + 2
+          %{
+            state
+            | cpu_usage: min(1.0, state.cpu_usage + 0.1),
+              memory_usage: state.memory_usage * 1.05,
+              message_queue_len: state.message_queue_len + 2
           }
 
         :medium ->
-          %{state |
-            cpu_usage: min(1.0, state.cpu_usage + 0.3),
-            memory_usage: state.memory_usage * 1.15,
-            message_queue_len: state.message_queue_len + 5
+          %{
+            state
+            | cpu_usage: min(1.0, state.cpu_usage + 0.3),
+              memory_usage: state.memory_usage * 1.15,
+              message_queue_len: state.message_queue_len + 5
           }
 
         :heavy ->
-          %{state |
-            cpu_usage: min(1.0, state.cpu_usage + 0.5),
-            memory_usage: state.memory_usage * 1.3,
-            message_queue_len: state.message_queue_len + 10,
-            failure_count: state.failure_count + 1
+          %{
+            state
+            | cpu_usage: min(1.0, state.cpu_usage + 0.5),
+              memory_usage: state.memory_usage * 1.3,
+              message_queue_len: state.message_queue_len + 10,
+              failure_count: state.failure_count + 1
           }
 
         :extreme ->
-          %{state |
-            cpu_usage: 0.95,
-            memory_usage: state.memory_usage * 2.0,
-            message_queue_len: state.message_queue_len + 25,
-            failure_count: state.failure_count + 3
+          %{
+            state
+            | cpu_usage: 0.95,
+              memory_usage: state.memory_usage * 2.0,
+              message_queue_len: state.message_queue_len + 25,
+              failure_count: state.failure_count + 3
           }
 
         :variable ->
           # Simulate variable load pattern
           load_factor = :rand.uniform()
-          %{state |
-            cpu_usage: min(1.0, state.cpu_usage + load_factor * 0.4),
-            memory_usage: state.memory_usage * (1.0 + load_factor * 0.5),
-            message_queue_len: state.message_queue_len + round(load_factor * 15)
+
+          %{
+            state
+            | cpu_usage: min(1.0, state.cpu_usage + load_factor * 0.4),
+              memory_usage: state.memory_usage * (1.0 + load_factor * 0.5),
+              message_queue_len: state.message_queue_len + round(load_factor * 15)
           }
       end
     end
@@ -297,12 +314,13 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
   setup do
     # Per-test setup
-    {:ok, supervisor_pid} = TestSupervisorV2.start_link(
-      worker_count: 4,
-      strategy: :one_for_one,
-      name: :"test_supervisor_#{:rand.uniform(1_000_000)}",
-      base_name: "comprehensive_worker"
-    )
+    {:ok, supervisor_pid} =
+      TestSupervisorV2.start_link(
+        worker_count: 4,
+        strategy: :one_for_one,
+        name: :"test_supervisor_#{:rand.uniform(1_000_000)}",
+        base_name: "comprehensive_worker"
+      )
 
     # Ensure workers are started
     Process.sleep(100)
@@ -563,7 +581,8 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
         {:one_for_one, :one_for_all},
         {:one_for_all, :rest_for_one},
         {:rest_for_one, :one_for_one},
-        {:one_for_one, :one_for_one}  # Same strategy (should be no-op)
+        # Same strategy (should be no-op)
+        {:one_for_one, :one_for_one}
       ]
 
       for {current_strategy, new_strategy} <- strategy_combinations do
@@ -588,27 +607,29 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
   describe "2. Self-Modification Safety - Revolutionary Capability Testing" do
     test "concurrent self-modification safety", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 20,
-          scaling_factor: 1.5,
-          adaptation_threshold: 0.6
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 20,
+            scaling_factor: 1.5,
+            adaptation_threshold: 0.6
+          }
+        )
 
       try do
         # Launch concurrent modification operations
-        concurrent_tasks = for i <- 1..10 do
-          Task.async(fn ->
-            case rem(i, 4) do
-              0 -> AdaptiveSupervisor.adapt_now(adaptive_pid)
-              1 -> AdaptiveSupervisor.update_config(adaptive_pid, %{max_workers: 15 + i})
-              2 -> AdaptiveSupervisor.get_state(adaptive_pid)
-              3 -> AdaptiveSupervisor.get_metrics(adaptive_pid)
-            end
-          end)
-        end
+        concurrent_tasks =
+          for i <- 1..10 do
+            Task.async(fn ->
+              case rem(i, 4) do
+                0 -> AdaptiveSupervisor.adapt_now(adaptive_pid)
+                1 -> AdaptiveSupervisor.update_config(adaptive_pid, %{max_workers: 15 + i})
+                2 -> AdaptiveSupervisor.get_state(adaptive_pid)
+                3 -> AdaptiveSupervisor.get_metrics(adaptive_pid)
+              end
+            end)
+          end
 
         # Wait for all tasks to complete
         results = Task.await_many(concurrent_tasks, 10_000)
@@ -619,28 +640,29 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
         assert is_boolean(final_state.circuit_breaker_open)
 
         # At least some operations should succeed
-        successful_operations = Enum.count(results, fn
-          :ok -> true
-          {:ok, _} -> true
-          _ -> false
-        end)
+        successful_operations =
+          Enum.count(results, fn
+            :ok -> true
+            {:ok, _} -> true
+            _ -> false
+          end)
 
         assert successful_operations >= 5
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "topology change validation and rollback", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 10,
-          enable_adaptation: true,
-          circuit_breaker_threshold: 0.8
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 10,
+            enable_adaptation: true,
+            circuit_breaker_threshold: 0.8
+          }
+        )
 
       try do
         # Get initial state
@@ -668,25 +690,27 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
             # Other error (log but don't fail)
             assert is_atom(reason)
         end
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "pattern learning accuracy and adaptation speed", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 15,
-          learning_window: 2000,  # 2 seconds for fast learning
-          enable_learning: true
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 15,
+            # 2 seconds for fast learning
+            learning_window: 2000,
+            enable_learning: true
+          }
+        )
 
       try do
         # Generate predictable load pattern
-        load_pattern_data = generate_predictable_load_pattern(24)  # 24 hours of data
+        # 24 hours of data
+        load_pattern_data = generate_predictable_load_pattern(24)
 
         # Simulate telemetry events with the pattern
         telemetry_events = convert_load_to_telemetry_events(load_pattern_data)
@@ -714,21 +738,22 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
         final_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
         assert is_map(final_metrics)
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "circuit breaker and safety mechanisms", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 8,
-          circuit_breaker_threshold: 0.3,  # Low threshold to trigger easily
-          enable_adaptation: true
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 8,
+            # Low threshold to trigger easily
+            circuit_breaker_threshold: 0.3,
+            enable_adaptation: true
+          }
+        )
 
       try do
         # Simulate high error conditions to trigger circuit breaker
@@ -756,7 +781,6 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
           # Should either succeed (if breaker reset) or be handled gracefully
           assert adapt_result == :ok or match?({:error, _}, adapt_result)
         end
-
       after
         GenServer.stop(adaptive_pid)
       end
@@ -769,13 +793,14 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
   describe "3. Platform Integration Testing" do
     test "integration with PrismaticSupervisor dependency system", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 12,
-          enable_adaptation: true
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 12,
+            enable_adaptation: true
+          }
+        )
 
       try do
         # Test integration behaviors
@@ -797,17 +822,17 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
         metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
         assert is_map(metrics)
         assert Map.has_key?(metrics, :worker_count)
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "telemetry and metrics collection integration", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{max_workers: 10}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{max_workers: 10}
+        )
 
       # Setup telemetry handler to capture events
       test_pid = self()
@@ -835,7 +860,8 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
         events = collect_telemetry_events([])
 
         # Verify telemetry integration
-        assert length(events) >= 0  # Should have at least some events
+        # Should have at least some events
+        assert length(events) >= 0
 
         for {event_name, measurements, metadata} <- events do
           assert is_list(event_name)
@@ -843,7 +869,6 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
           assert is_map(measurements)
           assert is_map(metadata)
         end
-
       after
         GenServer.stop(adaptive_pid)
         :telemetry.detach(handler_id)
@@ -851,13 +876,14 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
     end
 
     test "cross-innovation integration (Quantum Optimization + Zero-Downtime Evolution)", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 16,
-          adaptation_threshold: 0.5
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 16,
+            adaptation_threshold: 0.5
+          }
+        )
 
       try do
         # Create mock integration scenario
@@ -896,21 +922,21 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
         final_state = AdaptiveSupervisor.get_state(adaptive_pid)
         assert is_map(final_state)
-
       after
         GenServer.stop(adaptive_pid)
       end
     end
 
     test "real-world adaptation scenarios", %{test_supervisor: sup} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: sup,
-        adaptation_config: %{
-          max_workers: 20,
-          learning_window: 5000,
-          adaptation_threshold: 0.4
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: sup,
+          adaptation_config: %{
+            max_workers: 20,
+            learning_window: 5000,
+            adaptation_threshold: 0.4
+          }
+        )
 
       try do
         # Scenario 1: Traffic spike simulation
@@ -932,7 +958,6 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
 
         final_metrics = AdaptiveSupervisor.get_metrics(adaptive_pid)
         assert is_map(final_metrics)
-
       after
         GenServer.stop(adaptive_pid)
       end
@@ -946,7 +971,7 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
   defp cleanup_telemetry_handlers do
     for handler <- :telemetry.list_handlers([]) do
       if String.contains?(to_string(handler.id), "adaptive_supervisor") or
-         String.contains?(to_string(handler.id), "comprehensive_test") do
+           String.contains?(to_string(handler.id), "comprehensive_test") do
         :telemetry.detach(handler.id)
       end
     end
@@ -961,114 +986,127 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
   defp create_usage_trend_pattern(pattern_type, count) do
     case pattern_type do
       :linear_up ->
-        {pattern_type, for i <- 1..count do
-          %{
-            timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
-            cpu_usage: 0.2 + (i * 0.03),  # Linear increase
-            memory_usage: 500 + (i * 25),
-            process_count: 3,
-            message_queue_lengths: [5 + i],
-            failure_rate: 0.01,
-            throughput: 100.0 + (i * 5)
-          }
-        end}
+        {pattern_type,
+         for i <- 1..count do
+           %{
+             timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
+             # Linear increase
+             cpu_usage: 0.2 + i * 0.03,
+             memory_usage: 500 + i * 25,
+             process_count: 3,
+             message_queue_lengths: [5 + i],
+             failure_rate: 0.01,
+             throughput: 100.0 + i * 5
+           }
+         end}
 
       :linear_down ->
-        {pattern_type, for i <- 1..count do
-          %{
-            timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
-            cpu_usage: max(0.1, 0.8 - (i * 0.03)),  # Linear decrease
-            memory_usage: max(200, 1000 - (i * 25)),
-            process_count: 3,
-            message_queue_lengths: [max(1, 20 - i)],
-            failure_rate: 0.01,
-            throughput: max(50.0, 200.0 - (i * 5))
-          }
-        end}
+        {pattern_type,
+         for i <- 1..count do
+           %{
+             timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
+             # Linear decrease
+             cpu_usage: max(0.1, 0.8 - i * 0.03),
+             memory_usage: max(200, 1000 - i * 25),
+             process_count: 3,
+             message_queue_lengths: [max(1, 20 - i)],
+             failure_rate: 0.01,
+             throughput: max(50.0, 200.0 - i * 5)
+           }
+         end}
 
       :oscillating ->
-        {pattern_type, for i <- 1..count do
-          oscillation = :math.sin(i * :math.pi() / 6) * 0.3 + 0.5
-          %{
-            timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
-            cpu_usage: oscillation,
-            memory_usage: 500 + oscillation * 300,
-            process_count: 3,
-            message_queue_lengths: [round(oscillation * 20)],
-            failure_rate: 0.01 + oscillation * 0.02,
-            throughput: 100.0 + oscillation * 100
-          }
-        end}
+        {pattern_type,
+         for i <- 1..count do
+           oscillation = :math.sin(i * :math.pi() / 6) * 0.3 + 0.5
+
+           %{
+             timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
+             cpu_usage: oscillation,
+             memory_usage: 500 + oscillation * 300,
+             process_count: 3,
+             message_queue_lengths: [round(oscillation * 20)],
+             failure_rate: 0.01 + oscillation * 0.02,
+             throughput: 100.0 + oscillation * 100
+           }
+         end}
 
       :exponential ->
-        {pattern_type, for i <- 1..count do
-          exp_factor = :math.pow(1.1, i - 1)
-          %{
-            timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
-            cpu_usage: min(1.0, 0.1 * exp_factor),
-            memory_usage: 200 + (50 * exp_factor),
-            process_count: 3,
-            message_queue_lengths: [round(2 * exp_factor)],
-            failure_rate: min(0.2, 0.005 * exp_factor),
-            throughput: 50.0 + (10 * exp_factor)
-          }
-        end}
+        {pattern_type,
+         for i <- 1..count do
+           exp_factor = :math.pow(1.1, i - 1)
+
+           %{
+             timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
+             cpu_usage: min(1.0, 0.1 * exp_factor),
+             memory_usage: 200 + 50 * exp_factor,
+             process_count: 3,
+             message_queue_lengths: [round(2 * exp_factor)],
+             failure_rate: min(0.2, 0.005 * exp_factor),
+             throughput: 50.0 + 10 * exp_factor
+           }
+         end}
 
       :step_function ->
-        {pattern_type, for i <- 1..count do
-          step = if i <= count / 3, do: 0.3, else: (if i <= 2 * count / 3, do: 0.7, else: 0.4)
-          %{
-            timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
-            cpu_usage: step,
-            memory_usage: 400 + step * 400,
-            process_count: 3,
-            message_queue_lengths: [round(step * 15)],
-            failure_rate: 0.01 + step * 0.03,
-            throughput: 80.0 + step * 120
-          }
-        end}
+        {pattern_type,
+         for i <- 1..count do
+           step = if i <= count / 3, do: 0.3, else: if(i <= 2 * count / 3, do: 0.7, else: 0.4)
+
+           %{
+             timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
+             cpu_usage: step,
+             memory_usage: 400 + step * 400,
+             process_count: 3,
+             message_queue_lengths: [round(step * 15)],
+             failure_rate: 0.01 + step * 0.03,
+             throughput: 80.0 + step * 120
+           }
+         end}
 
       :random_walk ->
         {pattern_type, generate_random_walk_pattern(count)}
 
       :seasonal ->
-        {pattern_type, for i <- 1..count do
-          # Daily + weekly seasonal pattern
-          daily_cycle = :math.sin(i * 2 * :math.pi() / 24) * 0.2
-          weekly_cycle = :math.sin(i * 2 * :math.pi() / (7 * 24)) * 0.1
-          seasonal_value = 0.5 + daily_cycle + weekly_cycle
+        {pattern_type,
+         for i <- 1..count do
+           # Daily + weekly seasonal pattern
+           daily_cycle = :math.sin(i * 2 * :math.pi() / 24) * 0.2
+           weekly_cycle = :math.sin(i * 2 * :math.pi() / (7 * 24)) * 0.1
+           seasonal_value = 0.5 + daily_cycle + weekly_cycle
 
-          %{
-            timestamp: System.system_time(:millisecond) - (count - i) * 3600_000,  # Hourly
-            cpu_usage: max(0.1, min(1.0, seasonal_value)),
-            memory_usage: 600 + seasonal_value * 400,
-            process_count: 3,
-            message_queue_lengths: [round(max(1, seasonal_value * 20))],
-            failure_rate: 0.01 + max(0, seasonal_value - 0.5) * 0.04,
-            throughput: 120.0 + seasonal_value * 80
-          }
-        end}
+           %{
+             # Hourly
+             timestamp: System.system_time(:millisecond) - (count - i) * 3_600_000,
+             cpu_usage: max(0.1, min(1.0, seasonal_value)),
+             memory_usage: 600 + seasonal_value * 400,
+             process_count: 3,
+             message_queue_lengths: [round(max(1, seasonal_value * 20))],
+             failure_rate: 0.01 + max(0, seasonal_value - 0.5) * 0.04,
+             throughput: 120.0 + seasonal_value * 80
+           }
+         end}
     end
   end
 
   defp generate_random_walk_pattern(count) do
-    {_, pattern} = Enum.reduce(1..count, {0.5, []}, fn i, {current_value, acc} ->
-      # Random walk with bounds
-      change = (:rand.uniform() - 0.5) * 0.1
-      new_value = max(0.1, min(0.9, current_value + change))
+    {_, pattern} =
+      Enum.reduce(1..count, {0.5, []}, fn i, {current_value, acc} ->
+        # Random walk with bounds
+        change = (:rand.uniform() - 0.5) * 0.1
+        new_value = max(0.1, min(0.9, current_value + change))
 
-      data_point = %{
-        timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
-        cpu_usage: new_value,
-        memory_usage: 400 + new_value * 600,
-        process_count: 3,
-        message_queue_lengths: [round(new_value * 20)],
-        failure_rate: 0.01 + new_value * 0.05,
-        throughput: 100.0 + new_value * 100
-      }
+        data_point = %{
+          timestamp: System.system_time(:millisecond) - (count - i) * 60_000,
+          cpu_usage: new_value,
+          memory_usage: 400 + new_value * 600,
+          process_count: 3,
+          message_queue_lengths: [round(new_value * 20)],
+          failure_rate: 0.01 + new_value * 0.05,
+          throughput: 100.0 + new_value * 100
+        }
 
-      {new_value, [data_point | acc]}
-    end)
+        {new_value, [data_point | acc]}
+      end)
 
     Enum.reverse(pattern)
   end
@@ -1076,7 +1114,8 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
   defp create_metrics_history(count) do
     for i <- 1..count do
       %{
-        timestamp: System.system_time(:millisecond) - (count - i) * 5000,  # 5 second intervals
+        # 5 second intervals
+        timestamp: System.system_time(:millisecond) - (count - i) * 5000,
         cpu_usage: 0.3 + :rand.uniform() * 0.5,
         memory_usage: 500 + :rand.uniform(500),
         process_count: 3 + :rand.uniform(5),
@@ -1107,19 +1146,25 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
     for hour <- 1..hours do
       # Predictable daily pattern: low at night, high during business hours
       hour_of_day = rem(hour - 1, 24)
-      base_load = cond do
-        hour_of_day >= 9 and hour_of_day <= 17 -> 0.7  # Business hours
-        hour_of_day >= 7 and hour_of_day <= 9 -> 0.5   # Morning ramp-up
-        hour_of_day >= 17 and hour_of_day <= 20 -> 0.6 # Evening usage
-        true -> 0.2  # Night time
-      end
+
+      base_load =
+        cond do
+          # Business hours
+          hour_of_day >= 9 and hour_of_day <= 17 -> 0.7
+          # Morning ramp-up
+          hour_of_day >= 7 and hour_of_day <= 9 -> 0.5
+          # Evening usage
+          hour_of_day >= 17 and hour_of_day <= 20 -> 0.6
+          # Night time
+          true -> 0.2
+        end
 
       # Add some realistic variance
       variance = (:rand.uniform() - 0.5) * 0.1
       actual_load = max(0.1, min(0.95, base_load + variance))
 
       %{
-        timestamp: System.system_time(:millisecond) - (hours - hour) * 3600_000,
+        timestamp: System.system_time(:millisecond) - (hours - hour) * 3_600_000,
         cpu_usage: actual_load,
         memory_usage: 500 + actual_load * 1000,
         process_count: round(3 + actual_load * 7),

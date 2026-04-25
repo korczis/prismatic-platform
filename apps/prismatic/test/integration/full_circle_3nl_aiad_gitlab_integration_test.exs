@@ -392,7 +392,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
 
       for agent <- supreme_agents do
         assert is_binary(agent)
-        assert String.agent != []
+        assert String.agent() != []
       end
     end
   end

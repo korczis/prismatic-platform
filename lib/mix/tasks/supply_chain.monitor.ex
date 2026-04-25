@@ -1,4 +1,5 @@
 defmodule Mix.Tasks.SupplyChain.Monitor do
+  @shortdoc "Supply chain drift monitoring and baseline management"
   @moduledoc """
   Supply chain drift monitoring and baseline management.
 
@@ -43,20 +44,20 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
   require Logger
 
-  @shortdoc "Supply chain drift monitoring and baseline management"
   @baseline_file "priv/supply_chain_baseline.json"
   @drift_log_file "priv/supply_chain_drift.log"
 
   @impl Mix.Task
   def run(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [
-        baseline: :boolean,
-        check: :boolean,
-        reset: :boolean,
-        report: :boolean
-      ]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [
+          baseline: :boolean,
+          check: :boolean,
+          reset: :boolean,
+          report: :boolean
+        ]
+      )
 
     Mix.Task.run("app.start")
 
@@ -92,9 +93,10 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
       }
     }
 
-    baseline = %{baseline |
-      total_count: length(baseline.dependencies),
-      risk_profile: calculate_risk_profile(baseline.dependencies)
+    baseline = %{
+      baseline
+      | total_count: length(baseline.dependencies),
+        risk_profile: calculate_risk_profile(baseline.dependencies)
     }
 
     ensure_priv_dir()
@@ -181,6 +183,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
         end
 
         exit_code = determine_exit_code(drift)
+
         if exit_code != 0 do
           System.halt(exit_code)
         end
@@ -212,7 +215,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
   defp dep_version(_), do: "unknown"
 
   defp get_checksum(dep) do
-    lock_file = Path.join(Mix.Project.project_file() |> Path.dirname(), "mix.lock")
+    lock_file = Mix.Project.project_file() |> Path.dirname() |> Path.join("mix.lock")
 
     if File.exists?(lock_file) do
       case Code.eval_file(lock_file) do
@@ -221,6 +224,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
             {:hex, _, _, checksum, _, _, _, _} when is_binary(checksum) -> checksum
             _ -> nil
           end
+
         _ ->
           nil
       end
@@ -234,6 +238,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
           [license | _] -> license
           _ -> "UNKNOWN"
         end
+
       _ ->
         "UNKNOWN"
     end
@@ -245,6 +250,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
     case http_get(url) do
       {:ok, body} ->
         Jason.decode(body)
+
       _ ->
         {:error, :not_found}
     end
@@ -260,8 +266,12 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
     risk_factors = []
 
     # Add risk factors based on various criteria
-    risk_factors = if dep.source != :hex, do: ["non_hex_source" | risk_factors], else: risk_factors
-    risk_factors = if String.contains?(to_string(dep.app), ["crypto", "security"]), do: ["security_related" | risk_factors], else: risk_factors
+    risk_factors = if dep.source == :hex, do: risk_factors, else: ["non_hex_source" | risk_factors]
+
+    risk_factors =
+      if String.contains?(to_string(dep.app), ["crypto", "security"]),
+        do: ["security_related" | risk_factors],
+        else: risk_factors
 
     case length(risk_factors) do
       0 -> "LOW"
@@ -272,9 +282,12 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
   defp calculate_risk_profile(dependencies) do
     high_risk_count = Enum.count(dependencies, &(&1.risk_level == "HIGH"))
-    license_violations = Enum.count(dependencies, fn dep ->
-      dep.license in ["GPL-3.0", "AGPL-3.0", "GPL-2.0", "AGPL-1.0"]
-    end)
+
+    license_violations =
+      Enum.count(dependencies, fn dep ->
+        dep.license in ["GPL-3.0", "AGPL-3.0", "GPL-2.0", "AGPL-1.0"]
+      end)
+
     known_vulnerabilities = Enum.sum(Enum.map(dependencies, & &1.vulnerabilities))
 
     %{
@@ -295,13 +308,15 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
     removed = Enum.reject(baseline_deps, &Map.has_key?(current_map, &1.name))
 
     changed =
-      Enum.filter_map(current_deps,
+      Enum.filter_map(
+        current_deps,
         fn dep ->
           baseline_dep = Map.get(baseline_map, dep.name)
           baseline_dep && baseline_dep.version != dep.version
         end,
         fn dep ->
           baseline_dep = Map.get(baseline_map, dep.name)
+
           %{
             name: dep.name,
             old_version: baseline_dep.version,
@@ -358,13 +373,15 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
   end
 
   defp detect_license_changes(baseline_map, current_map) do
-    Enum.filter_map(current_map,
+    Enum.filter_map(
+      current_map,
       fn {name, current_dep} ->
         baseline_dep = Map.get(baseline_map, name)
         baseline_dep && baseline_dep.license != current_dep.license
       end,
       fn {name, current_dep} ->
         baseline_dep = Map.get(baseline_map, name)
+
         %{
           name: name,
           old_license: baseline_dep.license,
@@ -387,13 +404,15 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
   end
 
   defp detect_source_changes(baseline_map, current_map) do
-    Enum.filter_map(current_map,
+    Enum.filter_map(
+      current_map,
       fn {name, current_dep} ->
         baseline_dep = Map.get(baseline_map, name)
         baseline_dep && baseline_dep.source != current_dep.source
       end,
       fn {name, current_dep} ->
         baseline_dep = Map.get(baseline_map, name)
+
         %{
           name: name,
           old_source: baseline_dep.source,
@@ -409,7 +428,9 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
     # High-risk additions
     high_risk_additions = Enum.count(added, &(&1.risk_level == "HIGH"))
-    high_risk_factors = if high_risk_additions > 0, do: ["high_risk_additions" | high_risk_factors], else: high_risk_factors
+
+    high_risk_factors =
+      if high_risk_additions > 0, do: ["high_risk_additions" | high_risk_factors], else: high_risk_factors
 
     # Major version changes
     major_changes = Enum.count(changed, &(&1.risk_change == "MAJOR_UPGRADE"))
@@ -417,10 +438,12 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
     # License violations
     license_violations = Enum.count(license_changes, &(&1.risk_level == "HIGH"))
-    high_risk_factors = if license_violations > 0, do: ["license_violations" | high_risk_factors], else: high_risk_factors
+
+    high_risk_factors =
+      if license_violations > 0, do: ["license_violations" | high_risk_factors], else: high_risk_factors
 
     # Source changes
-    high_risk_factors = if source_changes != [], do: ["source_changes" | high_risk_factors], else: high_risk_factors
+    high_risk_factors = if source_changes == [], do: high_risk_factors, else: ["source_changes" | high_risk_factors]
 
     case length(high_risk_factors) do
       0 -> "LOW"
@@ -431,17 +454,20 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
   defp has_significant_drift?(drift) do
     drift.summary.added_count > 0 or
-    drift.summary.removed_count > 0 or
-    drift.summary.changed_count > 5 or
-    drift.summary.license_changes > 0 or
-    drift.summary.source_changes > 0 or
-    drift.risk_assessment in ["MEDIUM", "HIGH"]
+      drift.summary.removed_count > 0 or
+      drift.summary.changed_count > 5 or
+      drift.summary.license_changes > 0 or
+      drift.summary.source_changes > 0 or
+      drift.risk_assessment in ["MEDIUM", "HIGH"]
   end
 
   defp print_drift_analysis(drift) do
     Mix.shell().info([
-      :bright, :blue, "\n🔍 SUPPLY CHAIN DRIFT ANALYSIS\n",
-      :reset, "====================================\n"
+      :bright,
+      :blue,
+      "\n🔍 SUPPLY CHAIN DRIFT ANALYSIS\n",
+      :reset,
+      "====================================\n"
     ])
 
     Mix.shell().info("📊 Summary:")
@@ -454,27 +480,32 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
     if drift.summary.added_count > 0 do
       Mix.shell().info([
-        :green, "\n➕ ADDED DEPENDENCIES (#{drift.summary.added_count})\n",
+        :green,
+        "\n➕ ADDED DEPENDENCIES (#{drift.summary.added_count})\n",
         :reset
       ])
 
       Enum.each(drift.added_dependencies, fn dep ->
-        risk_color = case dep.risk_level do
-          "HIGH" -> :red
-          "MEDIUM" -> :yellow
-          _ -> :green
-        end
+        risk_color =
+          case dep.risk_level do
+            "HIGH" -> :red
+            "MEDIUM" -> :yellow
+            _ -> :green
+          end
 
         Mix.shell().info([
           "  📦 #{dep.name}@#{dep.version} ",
-          risk_color, "[#{dep.risk_level}]", :reset
+          risk_color,
+          "[#{dep.risk_level}]",
+          :reset
         ])
       end)
     end
 
     if drift.summary.removed_count > 0 do
       Mix.shell().info([
-        :red, "\n➖ REMOVED DEPENDENCIES (#{drift.summary.removed_count})\n",
+        :red,
+        "\n➖ REMOVED DEPENDENCIES (#{drift.summary.removed_count})\n",
         :reset
       ])
 
@@ -485,28 +516,33 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
     if drift.summary.changed_count > 0 do
       Mix.shell().info([
-        :yellow, "\n🔄 VERSION CHANGES (#{drift.summary.changed_count})\n",
+        :yellow,
+        "\n🔄 VERSION CHANGES (#{drift.summary.changed_count})\n",
         :reset
       ])
 
       Enum.each(drift.version_changes, fn change ->
-        risk_color = case change.risk_change do
-          "MAJOR_UPGRADE" -> :yellow
-          "RISK_INCREASE" -> :red
-          "NEW_VULNERABILITIES" -> :red
-          _ -> :cyan
-        end
+        risk_color =
+          case change.risk_change do
+            "MAJOR_UPGRADE" -> :yellow
+            "RISK_INCREASE" -> :red
+            "NEW_VULNERABILITIES" -> :red
+            _ -> :cyan
+          end
 
         Mix.shell().info([
           "  📦 #{change.name}: #{change.old_version} → #{change.new_version} ",
-          risk_color, "[#{change.risk_change}]", :reset
+          risk_color,
+          "[#{change.risk_change}]",
+          :reset
         ])
       end)
     end
 
     if drift.summary.license_changes > 0 do
       Mix.shell().info([
-        :magenta, "\n⚖️  LICENSE CHANGES (#{drift.summary.license_changes})\n",
+        :magenta,
+        "\n⚖️  LICENSE CHANGES (#{drift.summary.license_changes})\n",
         :reset
       ])
 
@@ -522,14 +558,20 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
     status_color = if has_significant_drift?(drift), do: :yellow, else: :green
 
     Mix.shell().info([
-      "\n", status_color, "🎯 Status: #{overall_status}\n", :reset
+      "\n",
+      status_color,
+      "🎯 Status: #{overall_status}\n",
+      :reset
     ])
   end
 
   defp print_report_summary(report) do
     Mix.shell().info([
-      :bright, :blue, "\n📊 SUPPLY CHAIN DRIFT REPORT\n",
-      :reset, "================================\n"
+      :bright,
+      :blue,
+      "\n📊 SUPPLY CHAIN DRIFT REPORT\n",
+      :reset,
+      "================================\n"
     ])
 
     Mix.shell().info("📅 Report Period:")
@@ -549,7 +591,9 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
 
     if report.recommendations != [] do
       Mix.shell().info([
-        :cyan, "\n💡 RECOMMENDATIONS\n", :reset
+        :cyan,
+        "\n💡 RECOMMENDATIONS\n",
+        :reset
       ])
 
       Enum.each(report.recommendations, fn rec ->
@@ -561,29 +605,33 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
   defp generate_recommendations(drift) do
     recommendations = []
 
-    recommendations = if drift.summary.added_count > 5 do
-      ["Review large number of new dependencies (#{drift.summary.added_count}) for necessity" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if drift.summary.added_count > 5 do
+        ["Review large number of new dependencies (#{drift.summary.added_count}) for necessity" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if drift.summary.license_changes > 0 do
-      ["Review license changes for compliance requirements" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if drift.summary.license_changes > 0 do
+        ["Review license changes for compliance requirements" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if drift.summary.source_changes > 0 do
-      ["Investigate source changes for security implications" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if drift.summary.source_changes > 0 do
+        ["Investigate source changes for security implications" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if drift.risk_assessment == "HIGH" do
-      ["Consider creating new baseline after thorough security review" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if drift.risk_assessment == "HIGH" do
+        ["Consider creating new baseline after thorough security review" | recommendations]
+      else
+        recommendations
+      end
 
     Enum.reverse(recommendations)
   end
@@ -610,6 +658,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
             {:ok, baseline} -> {:ok, baseline}
             {:error, _} -> {:error, :invalid_json}
           end
+
         {:error, reason} ->
           {:error, reason}
       end
@@ -651,7 +700,8 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
       |> File.read!()
       |> String.split("\n", trim: true)
       |> Enum.map(&Jason.decode!/1)
-      |> Enum.take(-10) # Last 10 events
+      # Last 10 events
+      |> Enum.take(-10)
     else
       []
     end
@@ -683,6 +733,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
         datetime
         |> DateTime.to_date()
         |> Date.to_string()
+
       _ ->
         iso_timestamp
     end
@@ -691,6 +742,7 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
   # HTTP helper functions using built-in :httpc
   defp http_get(url) do
     url_charlist = String.to_charlist(url)
+
     case :httpc.request(:get, {url_charlist, []}, [], []) do
       {:ok, {_status, _headers, body}} -> {:ok, to_string(body)}
       {:error, reason} -> {:error, reason}

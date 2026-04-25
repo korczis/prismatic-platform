@@ -6,16 +6,17 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
   use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.DecisionEnvelope
-  alias PrismaticBifurcation.DecisionEnvelope.{Validator, Invariants, Audit}
+  alias PrismaticBifurcation.DecisionEnvelope.{Audit, Invariants, Validator}
 
   describe "new/1" do
     test "creates envelope with required fields" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       assert envelope.decision_type == :bifurcation_detected
       assert envelope.confidence == 0.85
@@ -29,37 +30,40 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
     test "creates envelope with optional payload" do
       payload = %{type: :hopf, critical_parameter: 0.5}
 
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module",
-        payload: payload
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module",
+          payload: payload
+        )
 
       assert envelope.payload == payload
     end
 
     test "creates envelope with parent lineage" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module",
-        parent_ids: ["parent_1", "parent_2"]
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module",
+          parent_ids: ["parent_1", "parent_2"]
+        )
 
       assert envelope.parent_ids == ["parent_1", "parent_2"]
       assert envelope.lineage_depth == 2
     end
 
     test "records creation audit event" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       assert length(envelope.audit_events) == 1
       [event] = envelope.audit_events
@@ -69,12 +73,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "validate/2" do
     test "validates correct envelope at L1" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       assert {:ok, validated} = DecisionEnvelope.validate(envelope, level: :l1)
       assert validated.validation_level == :l1
@@ -82,13 +87,14 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
     end
 
     test "validates correct envelope at L2" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module",
-        payload: %{type: :hopf}
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module",
+          payload: %{type: :hopf}
+        )
 
       assert {:ok, validated} = DecisionEnvelope.validate(envelope, level: :l2)
       assert validated.validation_level == :l2
@@ -98,7 +104,8 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
       envelope = %DecisionEnvelope{
         id: "test_id",
         decision_type: :bifurcation_detected,
-        confidence: 1.5,  # Invalid
+        # Invalid
+        confidence: 1.5,
         uncertainty: 0.10,
         source: "Test.Module",
         created_at: DateTime.utc_now()
@@ -113,7 +120,8 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
         id: "test_id",
         decision_type: :bifurcation_detected,
         confidence: 0.7,
-        uncertainty: 0.5,  # Sum > 1.0
+        # Sum > 1.0
+        uncertainty: 0.5,
         source: "Test.Module",
         created_at: DateTime.utc_now()
       }
@@ -139,12 +147,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "seal/2" do
     test "seals envelope and sets published_at" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       assert {:ok, sealed} = DecisionEnvelope.seal(envelope)
       assert sealed.sealed == true
@@ -152,37 +161,41 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
     end
 
     test "sealing generates signature when requested" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       assert {:ok, sealed} = DecisionEnvelope.seal(envelope, sign: true)
       assert sealed.signature != nil
-      assert byte_size(sealed.signature) == 32  # SHA-256
+      # SHA-256
+      assert byte_size(sealed.signature) == 32
     end
 
     test "cannot seal already sealed envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, sealed} = DecisionEnvelope.seal(envelope)
       assert {:error, {:already_sealed, _}} = DecisionEnvelope.seal(sealed)
     end
 
     test "records seal audit event" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, sealed} = DecisionEnvelope.seal(envelope)
       assert Enum.any?(sealed.audit_events, &(&1.type == :sealed))
@@ -191,45 +204,50 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "derive/2" do
     test "creates child envelope with parent lineage" do
-      parent = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Parent.Module"
-      )
+      parent =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Parent.Module"
+        )
 
-      child = DecisionEnvelope.derive(parent,
-        decision_type: :epistemic_shift,
-        confidence: 0.7,
-        uncertainty: 0.2,
-        source: "Child.Module"
-      )
+      child =
+        DecisionEnvelope.derive(parent,
+          decision_type: :epistemic_shift,
+          confidence: 0.7,
+          uncertainty: 0.2,
+          source: "Child.Module"
+        )
 
       assert child.parent_ids == [parent.id]
       assert child.lineage_depth == 1
     end
 
     test "creates child from multiple parents" do
-      parent1 = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Parent1.Module"
-      )
+      parent1 =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Parent1.Module"
+        )
 
-      parent2 = DecisionEnvelope.new(
-        decision_type: :state_change,
-        confidence: 0.9,
-        uncertainty: 0.05,
-        source: "Parent2.Module"
-      )
+      parent2 =
+        DecisionEnvelope.new(
+          decision_type: :state_change,
+          confidence: 0.9,
+          uncertainty: 0.05,
+          source: "Parent2.Module"
+        )
 
-      child = DecisionEnvelope.derive([parent1, parent2],
-        decision_type: :trajectory_analysis,
-        confidence: 0.75,
-        uncertainty: 0.15,
-        source: "Child.Module"
-      )
+      child =
+        DecisionEnvelope.derive([parent1, parent2],
+          decision_type: :trajectory_analysis,
+          confidence: 0.75,
+          uncertainty: 0.15,
+          source: "Child.Module"
+        )
 
       assert length(child.parent_ids) == 2
       assert parent1.id in child.parent_ids
@@ -239,12 +257,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "increment_version/1" do
     test "increments version on unsealed envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       assert envelope.version == 1
       {:ok, updated} = DecisionEnvelope.increment_version(envelope)
@@ -252,12 +271,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
     end
 
     test "cannot increment version on sealed envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, sealed} = DecisionEnvelope.seal(envelope)
       assert {:error, :cannot_modify_sealed_envelope} = DecisionEnvelope.increment_version(sealed)
@@ -266,13 +286,14 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "update_payload/2" do
     test "updates payload on unsealed envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module",
-        payload: %{initial: true}
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module",
+          payload: %{initial: true}
+        )
 
       new_payload = %{updated: true, type: :hopf}
       {:ok, updated} = DecisionEnvelope.update_payload(envelope, new_payload)
@@ -280,12 +301,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
     end
 
     test "cannot update payload on sealed envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, sealed} = DecisionEnvelope.seal(envelope)
       assert {:error, :cannot_modify_sealed_envelope} = DecisionEnvelope.update_payload(sealed, %{})
@@ -294,12 +316,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "update_confidence/3" do
     test "updates confidence and uncertainty on unsealed envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, updated} = DecisionEnvelope.update_confidence(envelope, 0.9, 0.05)
       assert updated.confidence == 0.9
@@ -307,12 +330,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
     end
 
     test "cannot update confidence on sealed envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, sealed} = DecisionEnvelope.seal(envelope)
       assert {:error, :cannot_modify_sealed_envelope} = DecisionEnvelope.update_confidence(sealed, 0.9, 0.05)
@@ -321,12 +345,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "add_evidence/3" do
     test "adds evidence to envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, updated} = DecisionEnvelope.add_evidence(envelope, :eigenvalues, [0.0, 0.5])
       assert updated.evidence[:eigenvalues] == [0.0, 0.5]
@@ -335,12 +360,13 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "add_uncertainty_source/2" do
     test "adds uncertainty source to envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module"
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module"
+        )
 
       {:ok, updated} = DecisionEnvelope.add_uncertainty_source(envelope, "measurement_noise")
       assert "measurement_noise" in updated.uncertainty_sources
@@ -349,13 +375,14 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "to_map/1 and from_map/1" do
     test "serializes and deserializes envelope" do
-      original = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module",
-        payload: %{type: :hopf}
-      )
+      original =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module",
+          payload: %{type: :hopf}
+        )
 
       serialized = DecisionEnvelope.to_map(original)
       assert is_map(serialized)
@@ -370,13 +397,15 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "valid?/2" do
     test "returns true for valid envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module",
-        payload: %{type: :hopf}  # Required for bifurcation_detected
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module",
+          # Required for bifurcation_detected
+          payload: %{type: :hopf}
+        )
 
       assert DecisionEnvelope.valid?(envelope)
     end
@@ -385,7 +414,8 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
       envelope = %DecisionEnvelope{
         id: "test_id",
         decision_type: :bifurcation_detected,
-        confidence: 1.5,  # Invalid
+        # Invalid
+        confidence: 1.5,
         uncertainty: 0.10,
         source: "Test.Module",
         created_at: DateTime.utc_now()
@@ -397,13 +427,15 @@ defmodule PrismaticBifurcation.DecisionEnvelopeTest do
 
   describe "violations/2" do
     test "returns empty list for valid envelope" do
-      envelope = DecisionEnvelope.new(
-        decision_type: :bifurcation_detected,
-        confidence: 0.85,
-        uncertainty: 0.10,
-        source: "Test.Module",
-        payload: %{type: :hopf}  # Required for bifurcation_detected
-      )
+      envelope =
+        DecisionEnvelope.new(
+          decision_type: :bifurcation_detected,
+          confidence: 0.85,
+          uncertainty: 0.10,
+          source: "Test.Module",
+          # Required for bifurcation_detected
+          payload: %{type: :hopf}
+        )
 
       assert DecisionEnvelope.violations(envelope) == []
     end

@@ -222,7 +222,11 @@ defmodule PrismaticPerimeterWeb.Breach.DetectorTest do
       results = Enum.map(tasks, &Task.await(&1, 5000))
 
       assert length(results) == 3
-      assert Enum.all?(results, fn {:ok, _} -> true; _ -> false end)
+
+      assert Enum.all?(results, fn
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
   end
 end

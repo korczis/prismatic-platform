@@ -325,11 +325,13 @@ defmodule PrismaticDd.CoverageBoostTest do
     end
 
     test "new/3 with all attribute types" do
-      entity = Entity.new(:asset, "Server", %{
-        identifiers: %{"serial" => "ABC"},
-        attributes: %{value: 5000},
-        metadata: %{imported: true}
-      })
+      entity =
+        Entity.new(:asset, "Server", %{
+          identifiers: %{"serial" => "ABC"},
+          attributes: %{value: 5000},
+          metadata: %{imported: true}
+        })
+
       assert entity.identifiers == %{"serial" => "ABC"}
       assert entity.attributes == %{value: 5000}
       assert entity.metadata == %{imported: true}
@@ -473,15 +475,16 @@ defmodule PrismaticDd.CoverageBoostTest do
 
   describe "Case.new/2 with full attributes" do
     test "creates case with all optional fields" do
-      case_data = Case.new("Full Case", %{
-        description: "desc",
-        status: :active,
-        risk_level: :high,
-        entity_ids: ["e1"],
-        tags: ["urgent"],
-        notes: "notes",
-        metadata: %{source: "api"}
-      })
+      case_data =
+        Case.new("Full Case", %{
+          description: "desc",
+          status: :active,
+          risk_level: :high,
+          entity_ids: ["e1"],
+          tags: ["urgent"],
+          notes: "notes",
+          metadata: %{source: "api"}
+        })
 
       assert case_data.description == "desc"
       assert case_data.status == :active
@@ -542,11 +545,13 @@ defmodule PrismaticDd.CoverageBoostTest do
 
   describe "Entity.to_map/1 with complex data" do
     test "serializes documents and analysis correctly" do
-      entity = Entity.new(:person, "Complex", %{
-        identifiers: %{"ico" => "123"},
-        attributes: %{role: "CEO"},
-        metadata: %{source: "import"}
-      })
+      entity =
+        Entity.new(:person, "Complex", %{
+          identifiers: %{"ico" => "123"},
+          attributes: %{role: "CEO"},
+          metadata: %{source: "import"}
+        })
+
       entity = Entity.add_document(entity, "doc.pdf", "legal", "data")
       entity = Entity.put_analysis(entity, "risk", %{score: 0.8})
 
@@ -566,15 +571,16 @@ defmodule PrismaticDd.CoverageBoostTest do
 
   describe "Case.to_map/1" do
     test "serializes all fields" do
-      case_data = Case.new("Map Test", %{
-        description: "desc",
-        status: :active,
-        risk_level: :high,
-        entity_ids: ["e1", "e2"],
-        tags: ["urgent"],
-        notes: "some notes",
-        metadata: %{key: "val"}
-      })
+      case_data =
+        Case.new("Map Test", %{
+          description: "desc",
+          status: :active,
+          risk_level: :high,
+          entity_ids: ["e1", "e2"],
+          tags: ["urgent"],
+          notes: "some notes",
+          metadata: %{key: "val"}
+        })
 
       map = Case.to_map(case_data)
       assert map.status == "active"
@@ -585,12 +591,13 @@ defmodule PrismaticDd.CoverageBoostTest do
     end
 
     test "to_map -> from_map roundtrip preserves data" do
-      original = Case.new("Roundtrip", %{
-        description: "test",
-        status: :review,
-        risk_level: :medium,
-        tags: ["a", "b"]
-      })
+      original =
+        Case.new("Roundtrip", %{
+          description: "test",
+          status: :review,
+          risk_level: :medium,
+          tags: ["a", "b"]
+        })
 
       restored = original |> Case.to_map() |> Case.from_map()
       assert restored.name == original.name

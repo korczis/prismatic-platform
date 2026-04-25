@@ -51,7 +51,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
 
     nodes =
       ([hub] ++ dependents ++ deps)
-      |> Enum.into(%{}, fn id -> {id, %{id: id}} end)
+      |> Map.new(fn id -> {id, %{id: id}} end)
 
     # hub depends on deps (fan-out from hub)
     edges = %{hub => MapSet.new(deps)}
@@ -81,7 +81,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
 
     nodes =
       [bridge_mod, web_mod, osint_mod, storage_mod, perimeter_mod]
-      |> Enum.into(%{}, fn id -> {id, %{id: id}} end)
+      |> Map.new(fn id -> {id, %{id: id}} end)
 
     # bridge depends on storage and osint (fan-out)
     edges = %{bridge_mod => MapSet.new([storage_mod, osint_mod])}
@@ -107,7 +107,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
 
     nodes =
       ([anchor] ++ dependents)
-      |> Enum.into(%{}, fn id -> {id, %{id: id}} end)
+      |> Map.new(fn id -> {id, %{id: id}} end)
 
     edges = %{}
     reverse_edges = %{anchor => MapSet.new(dependents)}
@@ -137,7 +137,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
 
     all_mods = [hub, bridge, anchor, perimeter_mod, safety_mod] ++ web_mods ++ osint_mods ++ storage_mods
 
-    nodes = Enum.into(all_mods, %{}, fn id -> {id, %{id: id}} end)
+    nodes = Map.new(all_mods, fn id -> {id, %{id: id}} end)
 
     # Hub: router depends on web controllers (fan-out = 6)
     # and is depended on by web_mods + osint_mods (fan-in = 9 total > 10 with fan-out)
@@ -591,7 +591,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
       anchor = Elixir.PrismaticStorage.ETS
       dependents = for i <- 1..10, do: :"Elixir.PrismaticStorage.Client#{i}"
 
-      nodes = ([anchor] ++ dependents) |> Enum.into(%{}, fn id -> {id, %{id: id}} end)
+      nodes = ([anchor] ++ dependents) |> Map.new(fn id -> {id, %{id: id}} end)
       reverse_edges = %{anchor => MapSet.new(dependents)}
 
       dag = %DAG{
@@ -654,7 +654,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
       all_mods = Map.keys(domain_mods)
       other_mods = all_mods -- [hub]
 
-      nodes = Enum.into(all_mods, %{}, fn id -> {id, %{id: id}} end)
+      nodes = Map.new(all_mods, fn id -> {id, %{id: id}} end)
 
       edges = %{hub => MapSet.new(other_mods)}
       reverse_edges = %{hub => MapSet.new(other_mods)}
@@ -1035,7 +1035,7 @@ defmodule PrismaticMycelialNx.Evolution.BridgeTest do
       # Build a DAG with 500 nodes
       node_count = 500
       nodes = for i <- 1..node_count, do: :"Elixir.PrismaticWeb.Module#{i}"
-      node_map = Enum.into(nodes, %{}, fn id -> {id, %{id: id}} end)
+      node_map = Map.new(nodes, fn id -> {id, %{id: id}} end)
 
       # Create a hub with many connections
       hub = List.first(nodes)

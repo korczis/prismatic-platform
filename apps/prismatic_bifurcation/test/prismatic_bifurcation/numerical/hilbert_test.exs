@@ -14,8 +14,8 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.Numerical.Hilbert
   alias PrismaticBifurcation.Numerical.FFT
+  alias PrismaticBifurcation.Numerical.Hilbert
 
   @pi :math.pi()
 
@@ -151,8 +151,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       max_deviation = mid_envelope |> Enum.map(&abs(&1 - mean_env)) |> Enum.max()
 
       # Envelope should be close to the input amplitude
-      assert_in_delta mean_env, amplitude, amplitude * 0.2,
-             "Mean envelope should be close to input amplitude"
+      assert_in_delta mean_env, amplitude, amplitude * 0.2, "Mean envelope should be close to input amplitude"
 
       # Deviation should be small (less than 30% of mean)
       assert max_deviation / mean_env < 0.3,
@@ -164,11 +163,13 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       sample_rate = 256.0
 
       # Linear chirp from 10 Hz to 50 Hz
-      signal = for i <- 0..(n - 1) do
-        t = i / sample_rate
-        freq = 10.0 + 40.0 * t  # Linear frequency sweep
-        :math.sin(2 * @pi * freq * t)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          t = i / sample_rate
+          # Linear frequency sweep
+          freq = 10.0 + 40.0 * t
+          :math.sin(2 * @pi * freq * t)
+        end
 
       {:ok, analytic} = Hilbert.analytic_signal(signal)
       inst_freq = Hilbert.instantaneous_frequency(analytic, sample_rate)
@@ -181,6 +182,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
 
       # Check that most frequencies are positive (increasing phase)
       positive_count = Enum.count(inst_freq, &(&1 > 0))
+
       assert positive_count > length(inst_freq) * 0.5,
              "Most instantaneous frequencies should be positive for chirp signal"
     end
@@ -193,10 +195,11 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       carrier_amp = 2.0
 
       # AM signal: A * (1 + m*sin(wm*t)) * sin(wc*t)
-      signal = for i <- 0..(n - 1) do
-        modulation = 1.0 + mod_depth * :math.sin(2 * @pi * mod_freq * i)
-        carrier_amp * modulation * :math.sin(2 * @pi * carrier_freq * i)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          modulation = 1.0 + mod_depth * :math.sin(2 * @pi * mod_freq * i)
+          carrier_amp * modulation * :math.sin(2 * @pi * carrier_freq * i)
+        end
 
       {:ok, analytic} = Hilbert.analytic_signal(signal)
       envelope = Hilbert.instantaneous_amplitude(analytic)
@@ -208,6 +211,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
 
       # Envelope should have non-trivial range (indicating modulation detected)
       env_range = env_max - env_min
+
       assert env_range > 0.0,
              "Envelope should have non-zero range for AM signal"
 
@@ -233,9 +237,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       {:ok, analytic} = Hilbert.analytic_signal(signal)
 
       assert length(analytic) == n
+
       assert Enum.all?(analytic, fn %{real: r, imaginary: i} ->
-        is_float(r) and is_float(i)
-      end)
+               is_float(r) and is_float(i)
+             end)
     end
 
     test "real part matches original signal" do
@@ -258,9 +263,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       amplitude = Hilbert.instantaneous_amplitude(analytic)
 
       # Manually compute magnitude
-      manual_magnitude = Enum.map(analytic, fn %{real: r, imaginary: i} ->
-        :math.sqrt(r * r + i * i)
-      end)
+      manual_magnitude =
+        Enum.map(analytic, fn %{real: r, imaginary: i} ->
+          :math.sqrt(r * r + i * i)
+        end)
 
       for {amp, mag} <- Enum.zip(amplitude, manual_magnitude) do
         assert_in_delta amp, mag, 0.001
@@ -279,10 +285,11 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       mod_freq = 0.02
 
       # Amplitude-modulated signal
-      signal = for i <- 0..(n - 1) do
-        amplitude = 1.0 + 0.5 * :math.sin(2 * @pi * mod_freq * i)
-        amplitude * :math.sin(2 * @pi * carrier_freq * i)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          amplitude = 1.0 + 0.5 * :math.sin(2 * @pi * mod_freq * i)
+          amplitude * :math.sin(2 * @pi * carrier_freq * i)
+        end
 
       {:ok, analytic} = Hilbert.analytic_signal(signal)
       envelope = Hilbert.instantaneous_amplitude(analytic)
@@ -308,10 +315,12 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
 
       # Envelope should be approximately constant
       mean_env = Enum.sum(middle_envelope) / length(middle_envelope)
-      variance = middle_envelope
-                 |> Enum.map(&(:math.pow(&1 - mean_env, 2)))
-                 |> Enum.sum()
-                 |> Kernel./(length(middle_envelope))
+
+      variance =
+        middle_envelope
+        |> Enum.map(&:math.pow(&1 - mean_env, 2))
+        |> Enum.sum()
+        |> Kernel./(length(middle_envelope))
 
       # Low variance means constant
       assert variance < 0.5
@@ -394,9 +403,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       unwrapped = Hilbert.unwrap_phase(wrapped)
 
       # After unwrapping, phase should be monotonic or smoothly varying
-      diffs = unwrapped
-              |> Enum.chunk_every(2, 1, :discard)
-              |> Enum.map(fn [a, b] -> b - a end)
+      diffs =
+        unwrapped
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [a, b] -> b - a end)
 
       # No large jumps
       assert Enum.all?(diffs, fn d -> abs(d) < @pi end)
@@ -424,11 +434,13 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       sample_rate = 100.0
 
       # Linear chirp: frequency increases linearly
-      signal = for i <- 0..(n - 1) do
-        t = i / sample_rate
-        freq = 5.0 + 10.0 * t  # 5-15 Hz chirp
-        :math.sin(2 * @pi * freq * t)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          t = i / sample_rate
+          # 5-15 Hz chirp
+          freq = 5.0 + 10.0 * t
+          :math.sin(2 * @pi * freq * t)
+        end
 
       {:ok, analytic} = Hilbert.analytic_signal(signal)
       inst_freq = Hilbert.instantaneous_frequency(analytic, sample_rate)
@@ -489,7 +501,8 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
 
     test "low coherence for unrelated signals" do
       signal1 = for i <- 1..100, do: :math.sin(i * 0.1)
-      signal2 = for i <- 1..100, do: :math.sin(i * 0.23)  # Different frequency
+      # Different frequency
+      signal2 = for i <- 1..100, do: :math.sin(i * 0.23)
 
       {:ok, coherence} = Hilbert.phase_coherence(signal1, signal2)
 
@@ -532,10 +545,13 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
     test "detects phase slips" do
       # Signal with phase slip
       n = 100
-      signal = for i <- 0..(n - 1) do
-        phase = if i < 50, do: i * 0.2, else: i * 0.2 + @pi  # π phase jump at i=50
-        :math.sin(phase)
-      end
+
+      signal =
+        for i <- 0..(n - 1) do
+          # π phase jump at i=50
+          phase = if i < 50, do: i * 0.2, else: i * 0.2 + @pi
+          :math.sin(phase)
+        end
 
       slips = Hilbert.detect_phase_slips(signal, @pi / 3)
 
@@ -556,9 +572,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
     end
 
     test "slip detection returns correct structure" do
-      signal = for i <- 0..99 do
-        if i == 50, do: 10.0, else: :math.sin(2 * @pi * 0.1 * i)
-      end
+      signal =
+        for i <- 0..99 do
+          if i == 50, do: 10.0, else: :math.sin(2 * @pi * 0.1 * i)
+        end
 
       slips = Hilbert.detect_phase_slips(signal, @pi / 4)
 
@@ -628,10 +645,11 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
       mod_freq = 0.02
       mod_depth = 0.5
 
-      signal = for i <- 0..(n - 1) do
-        amplitude = 1.0 + mod_depth * :math.sin(2 * @pi * mod_freq * i)
-        amplitude * :math.sin(2 * @pi * carrier_freq * i)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          amplitude = 1.0 + mod_depth * :math.sin(2 * @pi * mod_freq * i)
+          amplitude * :math.sin(2 * @pi * carrier_freq * i)
+        end
 
       {:ok, analysis} = Hilbert.amplitude_modulation(signal)
 
@@ -717,9 +735,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertTest do
     mean1 = Enum.sum(signal1) / n
     mean2 = Enum.sum(signal2) / n
 
-    numerator = Enum.zip(signal1, signal2)
-                |> Enum.map(fn {a, b} -> (a - mean1) * (b - mean2) end)
-                |> Enum.sum()
+    numerator =
+      Enum.zip(signal1, signal2)
+      |> Enum.map(fn {a, b} -> (a - mean1) * (b - mean2) end)
+      |> Enum.sum()
 
     var1 = signal1 |> Enum.map(&:math.pow(&1 - mean1, 2)) |> Enum.sum()
     var2 = signal2 |> Enum.map(&:math.pow(&1 - mean2, 2)) |> Enum.sum()

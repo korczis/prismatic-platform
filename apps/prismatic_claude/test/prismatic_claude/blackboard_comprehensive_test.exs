@@ -30,15 +30,19 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
   setup do
     # Stop any existing Blackboard process to get a clean slate
     case Process.whereis(Blackboard) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
         catch
           :exit, _ -> :ok
         end
+
         # Wait for process to terminate and ETS tables to be cleaned up
         ref = Process.monitor(pid)
+
         receive do
           {:DOWN, ^ref, :process, ^pid, _} -> :ok
         after
@@ -50,16 +54,19 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
     cleanup_ets_tables()
 
     # Start the blackboard GenServer with fresh state
-    pid = case Blackboard.start_link([]) do
-      {:ok, p} -> p
-      {:error, {:already_started, p}} ->
-        # If already started, restart it for a clean state
-        GenServer.stop(p, :normal, 1000)
-        Process.sleep(100)
-        cleanup_ets_tables()
-        {:ok, new_pid} = Blackboard.start_link([])
-        new_pid
-    end
+    pid =
+      case Blackboard.start_link([]) do
+        {:ok, p} ->
+          p
+
+        {:error, {:already_started, p}} ->
+          # If already started, restart it for a clean state
+          GenServer.stop(p, :normal, 1000)
+          Process.sleep(100)
+          cleanup_ets_tables()
+          {:ok, new_pid} = Blackboard.start_link([])
+          new_pid
+      end
 
     on_exit(fn ->
       # Cleanup on test exit - don't delete tables here as other tests may be using them
@@ -148,7 +155,7 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
       {_key, entry} = Enum.find(entries, fn {_k, e} -> e.type == :nutrient_entry end)
 
       assert %DateTime{} = entry.ttl
-      assert DateTime.compare(entry.ttl, entry.absorbed_at) == :gt
+      assert DateTime.after?(entry.ttl, entry.absorbed_at)
     end
   end
 
@@ -222,9 +229,11 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
       assert :ok = Blackboard.record_agent_trace(task_uuid, agent_id, stage, duration_ms)
 
       entries = :ets.tab2list(@hot_memory)
-      {_key, entry} = Enum.find(entries, fn {_k, e} ->
-        e.type == :agent_trace and e.agent_id == agent_id
-      end)
+
+      {_key, entry} =
+        Enum.find(entries, fn {_k, e} ->
+          e.type == :agent_trace and e.agent_id == agent_id
+        end)
 
       assert entry.metadata == %{}
     end
@@ -519,7 +528,8 @@ defmodule PrismaticClaude.BlackboardComprehensiveTest do
       # Record multiple entries
       for i <- 1..5 do
         Blackboard.record_agent_trace("task-#{i}", "agent-#{i}", :init, 10.0)
-        Process.sleep(10)  # Small delay to ensure different timestamps
+        # Small delay to ensure different timestamps
+        Process.sleep(10)
       end
 
       result = Blackboard.get_memories(:agent_trace)

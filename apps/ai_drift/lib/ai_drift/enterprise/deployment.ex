@@ -7,56 +7,65 @@ defmodule AiDrift.Enterprise.Deployment do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias AiDrift.Enterprise.Policy
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    policy_id: String.t(),
-    environment: atom(),
-    rollout_strategy: atom(),
-    status: atom(),
-    progress: integer(),
-    canary_percentage: integer() | nil,
-    health_metrics: map(),
-    error_message: String.t() | nil,
-    is_rollback: boolean(),
-    rollback_target_version: String.t() | nil,
-    rollback_reason: String.t() | nil,
-    started_at: DateTime.t(),
-    completed_at: DateTime.t() | nil,
-    inserted_at: DateTime.t(),
-    updated_at: DateTime.t(),
-    policy: Policy.t()
-  }
+          id: String.t(),
+          policy_id: String.t(),
+          environment: atom(),
+          rollout_strategy: atom(),
+          status: atom(),
+          progress: integer(),
+          canary_percentage: integer() | nil,
+          health_metrics: map(),
+          error_message: String.t() | nil,
+          is_rollback: boolean(),
+          rollback_target_version: String.t() | nil,
+          rollback_reason: String.t() | nil,
+          started_at: DateTime.t(),
+          completed_at: DateTime.t() | nil,
+          inserted_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          policy: Policy.t()
+        }
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
   schema "ai_drift_deployments" do
-    field :environment, Ecto.Enum, values: [:development, :staging, :production]
-    field :rollout_strategy, Ecto.Enum, values: [:immediate, :canary, :blue_green]
-    field :status, Ecto.Enum, values: [:pending, :in_progress, :completed, :failed, :rolled_back]
-    field :progress, :integer, default: 0
-    field :canary_percentage, :integer
-    field :health_metrics, :map, default: %{}
-    field :error_message, :string
-    field :is_rollback, :boolean, default: false
-    field :rollback_target_version, :string
-    field :rollback_reason, :string
-    field :started_at, :utc_datetime
-    field :completed_at, :utc_datetime
+    field(:environment, Ecto.Enum, values: [:development, :staging, :production])
+    field(:rollout_strategy, Ecto.Enum, values: [:immediate, :canary, :blue_green])
+    field(:status, Ecto.Enum, values: [:pending, :in_progress, :completed, :failed, :rolled_back])
+    field(:progress, :integer, default: 0)
+    field(:canary_percentage, :integer)
+    field(:health_metrics, :map, default: %{})
+    field(:error_message, :string)
+    field(:is_rollback, :boolean, default: false)
+    field(:rollback_target_version, :string)
+    field(:rollback_reason, :string)
+    field(:started_at, :utc_datetime)
+    field(:completed_at, :utc_datetime)
 
-    belongs_to :policy, Policy
+    belongs_to(:policy, Policy)
 
     timestamps(type: :utc_datetime)
   end
 
   @required_fields [:policy_id, :environment, :rollout_strategy, :started_at]
-  @optional_fields [:status, :progress, :canary_percentage, :health_metrics,
-                    :error_message, :is_rollback, :rollback_target_version,
-                    :rollback_reason, :completed_at]
+  @optional_fields [
+    :status,
+    :progress,
+    :canary_percentage,
+    :health_metrics,
+    :error_message,
+    :is_rollback,
+    :rollback_target_version,
+    :rollback_reason,
+    :completed_at
+  ]
 
   @doc """
   Create changeset for deployment creation and updates.
@@ -84,8 +93,10 @@ defmodule AiDrift.Enterprise.Deployment do
     case {strategy, canary_percentage} do
       {:canary, nil} ->
         add_error(changeset, :canary_percentage, "required for canary deployments")
+
       {:canary, percentage} when percentage < 1 or percentage > 50 ->
         add_error(changeset, :canary_percentage, "must be between 1 and 50")
+
       _ ->
         changeset
     end
@@ -93,14 +104,12 @@ defmodule AiDrift.Enterprise.Deployment do
 
   defp validate_canary_percentage(changeset) do
     changeset
-    |> validate_number(:canary_percentage,
-         greater_than: 0, less_than_or_equal_to: 50)
+    |> validate_number(:canary_percentage, greater_than: 0, less_than_or_equal_to: 50)
   end
 
   defp validate_progress(changeset) do
     changeset
-    |> validate_number(:progress,
-         greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
+    |> validate_number(:progress, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
   end
 
   defp validate_status_transitions(changeset) do
@@ -119,8 +128,10 @@ defmodule AiDrift.Enterprise.Deployment do
       :pending => [:in_progress, :failed],
       :in_progress => [:completed, :failed, :rolled_back],
       :completed => [:rolled_back],
-      :failed => [:in_progress],  # Allow retry
-      :rolled_back => []  # Terminal state
+      # Allow retry
+      :failed => [:in_progress],
+      # Terminal state
+      :rolled_back => []
     }
 
     allowed = Map.get(valid_transitions, old_status, [])
@@ -128,8 +139,7 @@ defmodule AiDrift.Enterprise.Deployment do
     if new_status in allowed do
       changeset
     else
-      add_error(changeset, :status,
-        "invalid transition from #{old_status} to #{new_status}")
+      add_error(changeset, :status, "invalid transition from #{old_status} to #{new_status}")
     end
   end
 
@@ -139,8 +149,10 @@ defmodule AiDrift.Enterprise.Deployment do
     if is_rollback do
       changeset
       |> validate_required([:rollback_target_version, :rollback_reason])
-      |> validate_length(:rollback_reason, min: 10,
-           message: "rollback reason must be descriptive")
+      |> validate_length(:rollback_reason,
+        min: 10,
+        message: "rollback reason must be descriptive"
+      )
     else
       changeset
     end
@@ -160,10 +172,12 @@ defmodule AiDrift.Enterprise.Deployment do
   @spec update_health_metrics(t(), map()) :: Ecto.Changeset.t()
   def update_health_metrics(deployment, metrics) do
     current_metrics = deployment.health_metrics || %{}
-    updated_metrics = Map.merge(current_metrics, %{
-      "last_updated" => DateTime.utc_now(),
-      "metrics" => metrics
-    })
+
+    updated_metrics =
+      Map.merge(current_metrics, %{
+        "last_updated" => DateTime.utc_now(),
+        "metrics" => metrics
+      })
 
     changeset(deployment, %{health_metrics: updated_metrics})
   end
@@ -200,6 +214,7 @@ defmodule AiDrift.Enterprise.Deployment do
     case {deployment.started_at, deployment.completed_at} do
       {start_time, end_time} when not is_nil(end_time) ->
         DateTime.diff(end_time, start_time, :second)
+
       _ ->
         nil
     end
@@ -246,16 +261,19 @@ defmodule AiDrift.Enterprise.Deployment do
   @spec should_rollback?(t()) :: boolean()
   def should_rollback?(deployment) do
     return_if_failed_threshold(deployment) ||
-    health_degradation_threshold(deployment) ||
-    error_rate_threshold(deployment)
+      health_degradation_threshold(deployment) ||
+      error_rate_threshold(deployment)
   end
 
   # Private helper functions
 
   defp calculate_health_score(nil), do: 100
+
   defp calculate_health_score(metrics) do
     case Map.get(metrics, "metrics") do
-      nil -> 100
+      nil ->
+        100
+
       health_data ->
         # Calculate composite health score
         error_rate = Map.get(health_data, "error_rate", 0.0)
@@ -263,9 +281,12 @@ defmodule AiDrift.Enterprise.Deployment do
         throughput = Map.get(health_data, "throughput", 100)
 
         # Simple scoring algorithm
-        error_score = max(0, 100 - (error_rate * 1000))  # Penalize errors heavily
-        latency_score = max(0, 100 - (latency_p95 / 10))  # Penalize high latency
-        throughput_score = min(100, throughput)  # Cap at 100
+        # Penalize errors heavily
+        error_score = max(0, 100 - error_rate * 1000)
+        # Penalize high latency
+        latency_score = max(0, 100 - latency_p95 / 10)
+        # Cap at 100
+        throughput_score = min(100, throughput)
 
         round((error_score + latency_score + throughput_score) / 3)
     end
@@ -277,13 +298,15 @@ defmodule AiDrift.Enterprise.Deployment do
 
   defp health_degradation_threshold(deployment) do
     health_score = calculate_health_score(deployment.health_metrics)
-    health_score < 70  # Below 70% health triggers rollback
+    # Below 70% health triggers rollback
+    health_score < 70
   end
 
   defp error_rate_threshold(deployment) do
     case get_in(deployment.health_metrics, ["metrics", "error_rate"]) do
       nil -> false
-      error_rate -> error_rate > 0.15  # 15% error rate triggers rollback
+      # 15% error rate triggers rollback
+      error_rate -> error_rate > 0.15
     end
   end
 end

@@ -65,10 +65,12 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoublingTest do
     end
 
     property "parameter validation" do
-      check all eigen_thresh <- float(min: 0.01, max: 0.9),
-                period_tol <- float(min: 0.01, max: 0.9),
-                min_periods <- integer(2..20),
-                window_size <- integer(64..2048) do
+      check all(
+              eigen_thresh <- float(min: 0.01, max: 0.9),
+              period_tol <- float(min: 0.01, max: 0.9),
+              min_periods <- integer(2..20),
+              window_size <- integer(64..2048)
+            ) do
         detector =
           PeriodDoubling.new(
             eigenvalue_threshold: eigen_thresh,
@@ -403,10 +405,12 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoublingTest do
 
   describe "property tests" do
     property "new/1 always returns valid detector struct" do
-      check all eigenvalue_threshold <- float(min: 0.01, max: 0.9),
-                period_tolerance <- float(min: 0.01, max: 0.9),
-                min_periods <- integer(2..10),
-                window_size <- integer(64..1024) do
+      check all(
+              eigenvalue_threshold <- float(min: 0.01, max: 0.9),
+              period_tolerance <- float(min: 0.01, max: 0.9),
+              min_periods <- integer(2..10),
+              window_size <- integer(64..1024)
+            ) do
         detector =
           PeriodDoubling.new(
             eigenvalue_threshold: eigenvalue_threshold,
@@ -424,9 +428,11 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoublingTest do
     end
 
     property "detect/3 confidence is always between 0 and 1" do
-      check all length <- integer(200..800),
-                amplitude <- float(min: 0.5, max: 2.0),
-                max_runs: 30 do
+      check all(
+              length <- integer(200..800),
+              amplitude <- float(min: 0.5, max: 2.0),
+              max_runs: 30
+            ) do
         time_series = generate_noisy_periodic_signal(length, amplitude)
         detector = PeriodDoubling.new()
 
@@ -444,10 +450,12 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoublingTest do
     end
 
     property "detect/3 result structure is always consistent" do
-      check all length <- integer(200..600),
-                eigenvalue_threshold <- float(min: 0.05, max: 0.3),
-                window_size <- integer(64..256),
-                max_runs: 20 do
+      check all(
+              length <- integer(200..600),
+              eigenvalue_threshold <- float(min: 0.05, max: 0.3),
+              window_size <- integer(64..256),
+              max_runs: 20
+            ) do
         detector = PeriodDoubling.new(eigenvalue_threshold: eigenvalue_threshold, window_size: window_size)
         time_series = generate_structured_signal(length)
 
@@ -481,9 +489,11 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoublingTest do
     end
 
     property "alternation detection works for pure alternating signals" do
-      check all length <- integer(100..500),
-                amplitude <- float(min: 0.5, max: 3.0),
-                max_runs: 20 do
+      check all(
+              length <- integer(100..500),
+              amplitude <- float(min: 0.5, max: 3.0),
+              max_runs: 20
+            ) do
         # Generate pure alternating signal
         time_series =
           Enum.map(1..length, fn i ->
@@ -506,9 +516,11 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoublingTest do
     end
 
     property "period estimation is positive" do
-      check all length <- integer(200..500),
-                period <- integer(5..50),
-                max_runs: 20 do
+      check all(
+              length <- integer(200..500),
+              period <- integer(5..50),
+              max_runs: 20
+            ) do
         time_series = generate_periodic_signal(length, period)
         detector = PeriodDoubling.new()
 

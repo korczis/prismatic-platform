@@ -23,11 +23,12 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
     end
 
     test "creates detector with custom parameters" do
-      detector = Hopf.new(
-        frequency_threshold: 0.05,
-        amplitude_threshold: 0.01,
-        window_size: 2048
-      )
+      detector =
+        Hopf.new(
+          frequency_threshold: 0.05,
+          amplitude_threshold: 0.01,
+          window_size: 2048
+        )
 
       assert detector.frequency_threshold == 0.05
       assert detector.amplitude_threshold == 0.01
@@ -35,15 +36,17 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
     end
 
     property "parameter validation" do
-      check all freq_thresh <- positive_float(),
-                amp_thresh <- positive_float(),
-                window_size <- integer(64..8192) do
-
-        detector = Hopf.new(
-          frequency_threshold: freq_thresh,
-          amplitude_threshold: amp_thresh,
-          window_size: window_size
-        )
+      check all(
+              freq_thresh <- positive_float(),
+              amp_thresh <- positive_float(),
+              window_size <- integer(64..8192)
+            ) do
+        detector =
+          Hopf.new(
+            frequency_threshold: freq_thresh,
+            amplitude_threshold: amp_thresh,
+            window_size: window_size
+          )
 
         assert detector.frequency_threshold == freq_thresh
         assert detector.amplitude_threshold == amp_thresh
@@ -110,7 +113,8 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
 
       # Should not detect strong oscillatory pattern in noise
       assert result.bifurcation_type in [:none, :hopf]
-      assert result.confidence < 0.7  # Should not be highly confident
+      # Should not be highly confident
+      assert result.confidence < 0.7
     end
 
     test "detects Hopf bifurcation in oscillating signal" do
@@ -120,7 +124,8 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
       {:ok, result} = Hopf.detect(detector, time_series)
 
       assert result.bifurcation_type in [:hopf, :supercritical_hopf]
-      assert result.confidence > 0.3  # Relaxed threshold for realistic detection
+      # Relaxed threshold for realistic detection
+      assert result.confidence > 0.3
       assert is_map(result.evidence)
     end
 
@@ -137,7 +142,8 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
 
     test "returns error for insufficient data" do
       detector = Hopf.new()
-      time_series = [1.0, 2.0]  # Too few points
+      # Too few points
+      time_series = [1.0, 2.0]
 
       {:error, _reason} = Hopf.detect(detector, time_series)
     end
@@ -151,9 +157,10 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
     end
 
     property "handles various signal lengths" do
-      check all length <- integer(100..2000),
-                amplitude <- float(min: 0.1, max: 2.0) do
-
+      check all(
+              length <- integer(100..2000),
+              amplitude <- float(min: 0.1, max: 2.0)
+            ) do
         detector = Hopf.new()
         time_series = generate_random_oscillation(length, amplitude)
 
@@ -171,9 +178,10 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
     end
 
     property "confidence bounds are respected" do
-      check all length <- integer(500..1000),
-                frequency <- float(min: 0.01, max: 0.4) do
-
+      check all(
+              length <- integer(500..1000),
+              frequency <- float(min: 0.01, max: 0.4)
+            ) do
         detector = Hopf.new()
         time_series = generate_sine_wave(length, frequency, 1.0)
 
@@ -281,8 +289,9 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
     |> Enum.map(fn i ->
       # Growing amplitude oscillation
       amplitude = 0.1 + amplitude_growth * i / length
+      # Add small amount of noise
       amplitude * :math.sin(2 * :math.pi() * frequency * i) +
-        :rand.normal() * 0.05  # Add small amount of noise
+        :rand.normal() * 0.05
     end)
   end
 
@@ -298,20 +307,24 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
       else
         # Limit cycle emerges and grows
         t = i - length / 3
-        amplitude = 0.05 + 0.01 * t / (length / 3)  # Growing amplitude
+        # Growing amplitude
+        amplitude = 0.05 + 0.01 * t / (length / 3)
         amplitude * :math.sin(2 * :math.pi() * 0.08 * t) + :rand.normal() * 0.02
       end
     end)
   end
 
   defp generate_random_oscillation(length, amplitude) do
-    frequency = :rand.uniform() * 0.3 + 0.05  # Random frequency 0.05-0.35
-    phase = :rand.uniform() * 2 * :math.pi()   # Random phase
+    # Random frequency 0.05-0.35
+    frequency = :rand.uniform() * 0.3 + 0.05
+    # Random phase
+    phase = :rand.uniform() * 2 * :math.pi()
 
     1..length
     |> Enum.map(fn i ->
+      # 10% noise
       amplitude * :math.sin(2 * :math.pi() * frequency * i + phase) +
-        :rand.normal() * amplitude * 0.1  # 10% noise
+        :rand.normal() * amplitude * 0.1
     end)
   end
 

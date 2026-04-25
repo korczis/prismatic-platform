@@ -188,14 +188,14 @@ defmodule AppIde.AIAD.SessionContextTest do
     test "finds sessions by name" do
       results = SessionContext.search("bug-fix", @fixture_root)
 
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &String.contains?(&1.name, "bug-fix"))
     end
 
     test "finds sessions by content preview" do
       results = SessionContext.search("regression", @fixture_root)
 
-      assert length(results) >= 1
+      assert results != []
     end
 
     test "case-insensitive search" do

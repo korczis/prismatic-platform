@@ -1,8 +1,9 @@
 defmodule PrismaticManipulationTest do
   use ExUnit.Case, async: true
-  doctest PrismaticManipulation
 
-  alias PrismaticManipulation.Core.{Taxonomy, Technique, Countermeasure, Countermeasures}
+  alias PrismaticManipulation.Core.{Countermeasure, Countermeasures, Taxonomy, Technique}
+
+  doctest PrismaticManipulation
 
   describe "Taxonomy" do
     test "returns all categories" do
@@ -38,29 +39,31 @@ defmodule PrismaticManipulationTest do
 
   describe "Technique" do
     test "creates technique with required fields" do
-      technique = Technique.new(
-        id: "test.technique",
-        name: "Test Technique",
-        category: :cognitive,
-        subcategory: :test,
-        description: "A test technique",
-        severity: :medium
-      )
+      technique =
+        Technique.new(
+          id: "test.technique",
+          name: "Test Technique",
+          category: :cognitive,
+          subcategory: :test,
+          description: "A test technique",
+          severity: :medium
+        )
 
       assert technique.id == "test.technique"
       assert technique.category == :cognitive
     end
 
     test "checks variant authorization" do
-      technique = Technique.new(
-        id: "test.technique",
-        name: "Test",
-        category: :cognitive,
-        subcategory: :test,
-        description: "Test",
-        severity: :low,
-        variant_authorization: [:white, :gray]
-      )
+      technique =
+        Technique.new(
+          id: "test.technique",
+          name: "Test",
+          category: :cognitive,
+          subcategory: :test,
+          description: "Test",
+          severity: :low,
+          variant_authorization: [:white, :gray]
+        )
 
       assert Technique.authorized_for?(technique, :white)
       assert Technique.authorized_for?(technique, :gray)
@@ -121,7 +124,8 @@ defmodule PrismaticManipulation.DIL.EnvelopeTest do
     test "applies epistemic cap" do
       result = %{
         confidence: 0.9,
-        uncertainty: 0.5  # Would exceed cap
+        # Would exceed cap
+        uncertainty: 0.5
       }
 
       context = %{}
@@ -145,7 +149,8 @@ defmodule PrismaticManipulation.DIL.EnvelopeTest do
       envelope = %{
         id: "test",
         decision_type: :no_manipulation,
-        confidence: 1.5,  # Invalid
+        # Invalid
+        confidence: 1.5,
         uncertainty: 0.3,
         source: "test",
         payload: %{},

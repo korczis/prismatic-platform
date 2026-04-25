@@ -25,8 +25,10 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
 
   describe "affected analysis invariants" do
     property "affected vzdy obsahuje zmenene moduly (s include_self)" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         # Map to file paths
         changed_files = Enum.map(changed, fn id -> "lib/#{id}.ex" end)
 
@@ -38,14 +40,16 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
         # All changed modules should be in affected
         Enum.each(changed, fn module_id ->
           assert MapSet.member?(result.affected, module_id),
-            "Changed module #{module_id} not in affected set"
+                 "Changed module #{module_id} not in affected set"
         end)
       end
     end
 
     property "affected je podmnozinou vsech uzlu" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         dag = add_file_metadata(dag)
         changed_files = Enum.map(changed, fn id -> "lib/#{id}.ex" end)
 
@@ -54,13 +58,15 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
         all_nodes = DAG.node_ids(dag) |> MapSet.new()
 
         assert MapSet.subset?(result.affected, all_nodes),
-          "Affected contains nodes not in graph"
+               "Affected contains nodes not in graph"
       end
     end
 
     property "affected_count nikdy nepresahne celkovy pocet uzlu" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         dag = add_file_metadata(dag)
         changed_files = Enum.map(changed, fn id -> "lib/#{id}.ex" end)
 
@@ -71,8 +77,10 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
     end
 
     property "by_depth pokryva vsechny affected moduly" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         dag = add_file_metadata(dag)
         changed_files = Enum.map(changed, fn id -> "lib/#{id}.ex" end)
 
@@ -94,8 +102,10 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
 
   describe "incremental affected invariants" do
     property "nezmenene hashe nevedou k affected" do
-      check all dag <- small_dag(),
-                hash_value <- string(:alphanumeric, min_length: 8, max_length: 16) do
+      check all(
+              dag <- small_dag(),
+              hash_value <- string(:alphanumeric, min_length: 8, max_length: 16)
+            ) do
         nodes = DAG.node_ids(dag)
 
         # Same hashes
@@ -109,14 +119,17 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
     end
 
     property "vsechny zmenene hashe jsou detekovany" do
-      check all dag <- small_dag(),
-                changed_count <- integer(1..3) do
+      check all(
+              dag <- small_dag(),
+              changed_count <- integer(1..3)
+            ) do
         nodes = DAG.node_ids(dag)
 
         if length(nodes) >= changed_count do
           changed_nodes = Enum.take_random(nodes, changed_count)
 
           old_hashes = Map.new(nodes, fn id -> {id, "old_hash_#{id}"} end)
+
           new_hashes =
             Enum.reduce(changed_nodes, old_hashes, fn id, acc ->
               Map.put(acc, id, "new_hash_#{id}")
@@ -127,7 +140,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
           # Changed nodes should be in affected
           Enum.each(changed_nodes, fn id ->
             assert MapSet.member?(result.affected, id),
-              "Changed node #{id} not detected"
+                   "Changed node #{id} not detected"
           end)
         end
       end
@@ -136,8 +149,10 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
 
   describe "partition invariants" do
     property "partitions pokryvaji vsechny affected" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         {:ok, partitions} = AffectedEngine.partition_for_parallel(dag, changed)
 
         # Flatten all partitions
@@ -151,49 +166,55 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
 
         # Partitions should cover affected
         assert MapSet.subset?(affected, all_in_partitions) ||
-               MapSet.size(affected) == 0 ||
-               Enum.empty?(partitions)
+                 MapSet.size(affected) == 0 ||
+                 Enum.empty?(partitions)
       end
     end
 
     property "zadny modul neni ve vice partitions" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         {:ok, partitions} = AffectedEngine.partition_for_parallel(dag, changed)
 
         all_modules = List.flatten(partitions)
 
         assert length(all_modules) == length(Enum.uniq(all_modules)),
-          "Module appears in multiple partitions"
+               "Module appears in multiple partitions"
       end
     end
   end
 
   describe "estimate_impact consistency" do
     property "estimated_affected >= direct" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         {:ok, impact} = AffectedEngine.estimate_impact(dag, changed)
 
         assert impact.estimated_affected >= impact.direct,
-          "Estimated affected should be >= direct changes"
+               "Estimated affected should be >= direct changes"
       end
     end
 
     property "impact_percentage v rozmezi 0-100+" do
-      check all dag <- small_dag(),
-                changed <- non_empty_subset(DAG.node_ids(dag)) do
+      check all(
+              dag <- small_dag(),
+              changed <- non_empty_subset(DAG.node_ids(dag))
+            ) do
         {:ok, impact} = AffectedEngine.estimate_impact(dag, changed)
 
         assert impact.impact_percentage >= 0,
-          "Impact percentage should be non-negative"
+               "Impact percentage should be non-negative"
       end
     end
   end
 
   describe "critical_path invariants" do
     property "critical path zacina zmenenym modulem" do
-      check all dag <- small_dag() do
+      check all(dag <- small_dag()) do
         nodes = DAG.node_ids(dag)
 
         if nodes != [] do
@@ -202,14 +223,14 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
 
           if path != [] do
             assert hd(path) == start_node,
-              "Critical path should start with the changed module"
+                   "Critical path should start with the changed module"
           end
         end
       end
     end
 
     property "critical path obsahuje pouze uzly z grafu" do
-      check all dag <- small_dag() do
+      check all(dag <- small_dag()) do
         nodes = DAG.node_ids(dag)
         all_nodes_set = MapSet.new(nodes)
 
@@ -219,7 +240,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
 
           Enum.each(path, fn node ->
             assert MapSet.member?(all_nodes_set, node),
-              "Path contains node #{node} not in graph"
+                   "Path contains node #{node} not in graph"
           end)
         end
       end
@@ -238,8 +259,10 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEnginePropertyTest do
     if Enum.empty?(nodes) do
       constant([])
     else
-      gen all count <- integer(1..max(1, min(5, length(nodes)))),
-              selected <- list_of(member_of(nodes), length: count) do
+      gen all(
+            count <- integer(1..max(1, min(5, length(nodes)))),
+            selected <- list_of(member_of(nodes), length: count)
+          ) do
         Enum.uniq(selected)
       end
     end

@@ -30,7 +30,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
     test "returns a non-empty description string" do
       description = RecursiveConvergence.description()
       assert is_binary(description)
-      assert String.description != []
+      assert String.description() != []
 
       assert String.contains?(description, "attractor") or
                String.contains?(description, "integration")
@@ -484,7 +484,7 @@ defmodule PrismaticNabla.Levels.RecursiveConvergenceTest do
 
       assert Map.has_key?(result.synthesis, :statement)
       assert is_binary(result.synthesis.statement)
-      assert String.result.synthesis.statement != []
+      assert String.result().synthesis.statement != []
     end
 
     test "synthesis includes insights" do

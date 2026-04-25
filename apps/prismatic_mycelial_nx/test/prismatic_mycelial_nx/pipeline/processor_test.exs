@@ -5,7 +5,7 @@ defmodule PrismaticMycelialNx.Pipeline.ProcessorTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMycelialNx.Pipeline.{Producer, Processor, Event}
+  alias PrismaticMycelialNx.Pipeline.{Event, Processor, Producer}
 
   describe "start_link/1" do
     @tag :unit
@@ -162,7 +162,7 @@ defmodule PrismaticMycelialNx.Pipeline.ProcessorTest do
           handler: handler,
           subscribe_to: [producer],
           cache: cache,
-          cache_ttl: :timer.minutes(5)
+          cache_ttl: to_timeout(minute: 5)
         )
 
       {:ok, consumer} = start_test_consumer(processor)

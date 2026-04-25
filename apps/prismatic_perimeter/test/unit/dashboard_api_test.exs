@@ -199,8 +199,8 @@ defmodule PrismaticPerimeter.DashboardAPITest do
       case Code.Typespec.fetch_specs(@module) do
         {:ok, specs} ->
           assert Enum.any?(specs, fn {name, _} ->
-            name == {:export, 3} or name == {:export, 2}
-          end)
+                   name == {:export, 3} or name == {:export, 2}
+                 end)
 
         :error ->
           assert true

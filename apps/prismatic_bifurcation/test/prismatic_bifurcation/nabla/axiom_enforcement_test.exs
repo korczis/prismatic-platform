@@ -700,6 +700,7 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcementTest do
 
     test "time decay preserves original confidence" do
       original_confidence = 0.95
+
       detection = %{
         confidence: original_confidence,
         timestamp: DateTime.add(DateTime.utc_now(), -24, :hour)

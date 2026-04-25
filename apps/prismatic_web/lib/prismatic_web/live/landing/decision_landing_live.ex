@@ -33,6 +33,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.GlossaryTermLink
+
   alias PrismaticWeb.Landing.LiveData
 
   @impl true
@@ -921,6 +923,25 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
           </div>
         </section>
       </main>
+
+      <%!-- Related glossary terms --%>
+      <section class="px-6 py-12 border-t border-white/[0.08] bg-black/40" aria-label="Related glossary terms">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">
+            Related concepts
+          </h2>
+          <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            <.glossary_term_link slug="osint" />
+            <.glossary_term_link slug="due-diligence" />
+            <.glossary_term_link slug="entity-resolution" />
+            <.glossary_term_link slug="provenance" />
+            <.glossary_term_link slug="evidence" />
+            <.glossary_term_link slug="audit-trail" />
+            <.glossary_term_link slug="registry" />
+            <.glossary_term_link slug="threat-intelligence" />
+          </div>
+        </div>
+      </section>
 
       <%!-- Footer --%>
       <footer class="px-6 py-16 border-t border-white/[0.08]" aria-label="Site footer">

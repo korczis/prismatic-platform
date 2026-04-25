@@ -13,49 +13,55 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
 
   describe "complete authentication flow" do
     test "valid HMAC signature allows request processing" do
-      payload = Jason.encode!(%{
-        event_type: "page_view",
-        visitor_fingerprint: "test-visitor-abc123",
-        timestamp: System.os_time(:second),
-        page: "/products"
-      })
+      payload =
+        Jason.encode!(%{
+          event_type: "page_view",
+          visitor_fingerprint: "test-visitor-abc123",
+          timestamp: System.os_time(:second),
+          page: "/products"
+        })
+
       timestamp = to_string(System.os_time(:second))
 
       # Generate valid signature
       signature = generate_signature(payload, timestamp, @secret)
 
       # Simulate request processing
-      result = process_authenticated_request(%{
-        body: payload,
-        headers: %{
-          "x-hawkeye-site-id" => @site_id,
-          "x-hawkeye-timestamp" => timestamp,
-          "x-hawkeye-signature" => signature,
-          "content-type" => "application/json"
-        }
-      })
+      result =
+        process_authenticated_request(%{
+          body: payload,
+          headers: %{
+            "x-hawkeye-site-id" => @site_id,
+            "x-hawkeye-timestamp" => timestamp,
+            "x-hawkeye-signature" => signature,
+            "content-type" => "application/json"
+          }
+        })
 
       assert {:ok, _response} = result
     end
 
     test "invalid signature is rejected" do
-      payload = Jason.encode!(%{
-        event_type: "page_view",
-        visitor_fingerprint: "test-visitor-abc123"
-      })
+      payload =
+        Jason.encode!(%{
+          event_type: "page_view",
+          visitor_fingerprint: "test-visitor-abc123"
+        })
+
       timestamp = to_string(System.os_time(:second))
 
       # Use wrong signature
       invalid_signature = "0000000000000000000000000000000000000000000000000000000000000000"
 
-      result = process_authenticated_request(%{
-        body: payload,
-        headers: %{
-          "x-hawkeye-site-id" => @site_id,
-          "x-hawkeye-timestamp" => timestamp,
-          "x-hawkeye-signature" => invalid_signature
-        }
-      })
+      result =
+        process_authenticated_request(%{
+          body: payload,
+          headers: %{
+            "x-hawkeye-site-id" => @site_id,
+            "x-hawkeye-timestamp" => timestamp,
+            "x-hawkeye-signature" => invalid_signature
+          }
+        })
 
       assert {:error, :invalid_signature} = result
     end
@@ -65,14 +71,15 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
       old_timestamp = to_string(System.os_time(:second) - @max_age_seconds - 100)
       signature = generate_signature(payload, old_timestamp, @secret)
 
-      result = process_authenticated_request(%{
-        body: payload,
-        headers: %{
-          "x-hawkeye-site-id" => @site_id,
-          "x-hawkeye-timestamp" => old_timestamp,
-          "x-hawkeye-signature" => signature
-        }
-      })
+      result =
+        process_authenticated_request(%{
+          body: payload,
+          headers: %{
+            "x-hawkeye-site-id" => @site_id,
+            "x-hawkeye-timestamp" => old_timestamp,
+            "x-hawkeye-signature" => signature
+          }
+        })
 
       assert {:error, :expired_timestamp} = result
     end
@@ -81,13 +88,14 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
       payload = Jason.encode!(%{event_type: "page_view"})
 
       # Missing timestamp
-      result = process_authenticated_request(%{
-        body: payload,
-        headers: %{
-          "x-hawkeye-site-id" => @site_id,
-          "x-hawkeye-signature" => "some_signature"
-        }
-      })
+      result =
+        process_authenticated_request(%{
+          body: payload,
+          headers: %{
+            "x-hawkeye-site-id" => @site_id,
+            "x-hawkeye-signature" => "some_signature"
+          }
+        })
 
       assert {:error, :missing_headers} = result
     end
@@ -143,7 +151,8 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
         "event_type" => "page_view",
         "visitor_fingerprint" => "abc123",
         "timestamp" => System.os_time(:second),
-        "page" => String.duplicate("x", 100_000)  # 100KB
+        # 100KB
+        "page" => String.duplicate("x", 100_000)
       }
 
       result = validate_and_process_event(event)
@@ -185,7 +194,8 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
         "event_type" => "page_view",
         "visitor_fingerprint" => "eu-visitor-123",
         "timestamp" => System.os_time(:second),
-        "ip_address" => "185.1.1.1",  # EU IP range
+        # EU IP range
+        "ip_address" => "185.1.1.1",
         "headers" => %{
           "accept-language" => "de-DE"
         }
@@ -292,11 +302,13 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
       tasks =
         for i <- 1..50 do
           Task.async(fn ->
-            payload = Jason.encode!(%{
-              event_type: "page_view",
-              visitor_fingerprint: "concurrent-visitor-#{i}",
-              timestamp: System.os_time(:second)
-            })
+            payload =
+              Jason.encode!(%{
+                event_type: "page_view",
+                visitor_fingerprint: "concurrent-visitor-#{i}",
+                timestamp: System.os_time(:second)
+              })
+
             timestamp = to_string(System.os_time(:second))
             signature = generate_signature(payload, timestamp, @secret)
 
@@ -315,7 +327,11 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
 
       # All should succeed
       assert length(results) == 50
-      assert Enum.all?(results, fn {:ok, _} -> true; _ -> false end)
+
+      assert Enum.all?(results, fn
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
 
     test "concurrent rate limit checks are consistent" do
@@ -339,6 +355,7 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
 
   defp generate_signature(payload, timestamp, secret) do
     signature_data = "#{timestamp}.#{payload}"
+
     :crypto.mac(:hmac, :sha256, secret, signature_data)
     |> Base.encode16(case: :lower)
   end
@@ -364,19 +381,22 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
     case Integer.parse(timestamp) do
       {request_time, ""} when request_time > 0 ->
         current = System.os_time(:second)
+
         if abs(current - request_time) <= @max_age_seconds do
           :ok
         else
           {:error, :expired_timestamp}
         end
+
       _ ->
         {:error, :invalid_timestamp}
     end
   end
 
   defp verify_signature(body, timestamp, signature, secret) do
-    expected = :crypto.mac(:hmac, :sha256, secret, "#{timestamp}.#{body}")
-               |> Base.encode16(case: :lower)
+    expected =
+      :crypto.mac(:hmac, :sha256, secret, "#{timestamp}.#{body}")
+      |> Base.encode16(case: :lower)
 
     if Plug.Crypto.secure_compare(expected, signature) do
       :ok
@@ -388,9 +408,8 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
   defp validate_and_process_event(event) do
     with :ok <- check_required_fields(event),
          :ok <- check_payload_size(event),
-         :ok <- check_json_depth(event),
-         {:ok, sanitized} <- sanitize_event(event) do
-      {:ok, sanitized}
+         :ok <- check_json_depth(event) do
+      sanitize_event(event)
     end
   end
 
@@ -424,6 +443,7 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
   end
 
   defp json_depth(value, current \\ 0)
+
   defp json_depth(map, current) when is_map(map) do
     if map_size(map) == 0 do
       current
@@ -434,6 +454,7 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
       |> Enum.max()
     end
   end
+
   defp json_depth(list, current) when is_list(list) do
     if list == [] do
       current
@@ -443,15 +464,15 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
       |> Enum.max()
     end
   end
+
   defp json_depth(_value, current), do: current
 
   defp sanitize_event(event) do
     sanitized =
       event
-      |> Enum.map(fn {k, v} ->
+      |> Map.new(fn {k, v} ->
         {k, sanitize_value(v)}
       end)
-      |> Enum.into(%{})
       |> Map.put(:page, sanitize_string(Map.get(event, "page", "")))
 
     {:ok, sanitized}
@@ -466,6 +487,7 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
     |> String.replace(~r/javascript:/i, "")
     |> String.replace(~r/on\w+=/i, "")
   end
+
   defp sanitize_string(nil), do: ""
 
   defp process_with_compliance(event) do

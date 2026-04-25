@@ -95,10 +95,12 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
 
     test "verify/3 returns violation for empty OSINT results at strict level" do
       session_id = Ecto.UUID.generate()
-      fusion_state = build_complete_fusion_state(%{
-        session_id: session_id,
-        osint_results: %{}
-      })
+
+      fusion_state =
+        build_complete_fusion_state(%{
+          session_id: session_id,
+          osint_results: %{}
+        })
 
       assert {:error, result} = TrinityGateVerifier.verify(session_id, fusion_state, :strict)
       assert result.status == :failed
@@ -107,11 +109,13 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
 
     test "verify/3 passes incomplete session at permissive level" do
       session_id = Ecto.UUID.generate()
-      fusion_state = build_complete_fusion_state(%{
-        session_id: session_id,
-        status: :osint_running,
-        osint_results: %{}
-      })
+
+      fusion_state =
+        build_complete_fusion_state(%{
+          session_id: session_id,
+          status: :osint_running,
+          osint_results: %{}
+        })
 
       assert {:ok, _result} = TrinityGateVerifier.verify(session_id, fusion_state, :permissive)
     end
@@ -222,10 +226,12 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
 
     test "verify/3 detects inconsistent entity data" do
       session_id = Ecto.UUID.generate()
-      fusion_state = build_complete_fusion_state(%{
-        session_id: session_id,
-        entity: %{type: nil, identifier: nil}
-      })
+
+      fusion_state =
+        build_complete_fusion_state(%{
+          session_id: session_id,
+          entity: %{type: nil, identifier: nil}
+        })
 
       result = TrinityGateVerifier.verify(session_id, fusion_state, :standard)
       # Should either fail or have violations about entity consistency
@@ -254,8 +260,12 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
     test "health_check returns healthy status" do
       pid =
         case Process.whereis(TrinityGateVerifier) do
-          nil -> {:ok, p} = TrinityGateVerifier.start_link([]); p
-          p -> p
+          nil ->
+            {:ok, p} = TrinityGateVerifier.start_link([])
+            p
+
+          p ->
+            p
         end
 
       assert {:ok, health} = GenServer.call(pid, :health_check)

@@ -97,7 +97,9 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
 
       Enum.each(sources, fn {slug, expected_module} ->
         {:ok, {module, _config}} = SourceRegistry.get_source(slug)
-        assert module == expected_module, "Expected #{inspect(expected_module)} for slug #{slug}, got #{inspect(module)}"
+
+        assert module == expected_module,
+               "Expected #{inspect(expected_module)} for slug #{slug}, got #{inspect(module)}"
       end)
     end
   end
@@ -207,9 +209,11 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
       {:ok, results} = SourceRegistry.search_sources("Forbes")
       assert results != []
 
-      forbes_matches = Enum.filter(results, fn {_mod, config} ->
-        String.contains?(config.name, "Forbes")
-      end)
+      forbes_matches =
+        Enum.filter(results, fn {_mod, config} ->
+          String.contains?(config.name, "Forbes")
+        end)
+
       assert forbes_matches != []
     end
 
@@ -327,7 +331,8 @@ defmodule PrismaticDd.SourceRegistryGenServerTest do
     test "count/0 returns total source count" do
       count = SourceRegistry.count()
       assert is_integer(count)
-      assert count >= 4  # At least our 4 registered sources
+      # At least our 4 registered sources
+      assert count >= 4
     end
   end
 end

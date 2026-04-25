@@ -95,7 +95,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   defp gen_events_params do
     StreamData.fixed_map(%{
       count: StreamData.integer(16..64),
-      base_interval_ms: StreamData.integer(1000..10000)
+      base_interval_ms: StreamData.integer(1000..10_000)
     })
   end
 
@@ -136,7 +136,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     for i <- 0..(n - 1) do
       base = ba * :math.sin(2 * @pi * 0.1 * i)
-      impulse = if i in impulse_locations, do: is * (if :rand.uniform() > 0.5, do: 1.0, else: -1.0), else: 0.0
+      impulse = if i in impulse_locations, do: is * if(:rand.uniform() > 0.5, do: 1.0, else: -1.0), else: 0.0
       base + impulse
     end
   end
@@ -159,9 +159,11 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "analyze/2 fundamental properties" do
     @tag :property
     property "analysis returns valid structure with all required fields" do
-      check all length <- gen_signal_length(),
-                signal <- gen_bounded_signal(length),
-                max_runs: 30 do
+      check all(
+              length <- gen_signal_length(),
+              signal <- gen_bounded_signal(length),
+              max_runs: 30
+            ) do
         case WeakSignals.analyze(signal) do
           {:ok, analysis} ->
             assert is_list(analysis.signals)
@@ -180,14 +182,17 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "cross-scale coherence is bounded between 0 and 1" do
-      check all params <- gen_stable_signal_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_stable_signal_params(),
+              max_runs: 25
+            ) do
         signal = build_stable_signal(params)
 
         case WeakSignals.analyze(signal) do
           {:ok, analysis} ->
             assert analysis.cross_scale_coherence >= 0.0,
                    "Cross-scale coherence must be >= 0, got #{analysis.cross_scale_coherence}"
+
             assert analysis.cross_scale_coherence <= 1.0,
                    "Cross-scale coherence must be <= 1, got #{analysis.cross_scale_coherence}"
 
@@ -199,8 +204,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "bifurcation probability is bounded between 0 and 1" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 25
+            ) do
         signal = build_step_signal(params)
 
         case WeakSignals.analyze(signal) do
@@ -217,8 +224,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "all detected signals have valid structure" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -233,6 +242,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
               assert is_float(sig.confidence), "Confidence must be float"
               assert sig.confidence >= 0.0 and sig.confidence <= 1.0, "Confidence must be in [0, 1]"
               assert is_float(sig.bifurcation_relevance), "Bifurcation relevance must be float"
+
               assert sig.bifurcation_relevance >= 0.0 and sig.bifurcation_relevance <= 1.0,
                      "Bifurcation relevance must be in [0, 1]"
             end
@@ -251,8 +261,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "sensitivity ordering properties" do
     @tag :property
     property "higher sensitivity detects more or equal signals than lower" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_step_signal(params)
 
         with {:ok, low_analysis} <- WeakSignals.analyze(signal, sensitivity: :low),
@@ -265,6 +277,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
           # Higher sensitivity should detect >= signals
           assert high_count >= medium_count,
                  "High sensitivity (#{high_count}) should detect >= medium (#{medium_count})"
+
           assert medium_count >= low_count,
                  "Medium sensitivity (#{medium_count}) should detect >= low (#{low_count})"
         end
@@ -273,8 +286,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "ultra sensitivity detects most signals" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 15
+            ) do
         signal = build_impulse_signal(params)
 
         with {:ok, low_analysis} <- WeakSignals.analyze(signal, sensitivity: :low),
@@ -287,8 +302,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "sensitivity affects bifurcation probability estimation" do
-      check all params <- gen_approaching_bifurcation_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_approaching_bifurcation_params(),
+              max_runs: 15
+            ) do
         signal = build_approaching_bifurcation(params)
 
         with {:ok, low_analysis} <- WeakSignals.analyze(signal, sensitivity: :low),
@@ -311,9 +328,11 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "wavelet type properties" do
     @tag :property
     property "all supported wavelets produce valid results" do
-      check all params <- gen_stable_signal_params(),
-                wavelet <- gen_wavelet(),
-                max_runs: 25 do
+      check all(
+              params <- gen_stable_signal_params(),
+              wavelet <- gen_wavelet(),
+              max_runs: 25
+            ) do
         signal = build_stable_signal(params)
 
         case WeakSignals.analyze(signal, wavelet: wavelet) do
@@ -331,8 +350,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "different wavelets may produce different signal counts" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 10 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 10
+            ) do
         signal = build_step_signal(params)
 
         results =
@@ -357,14 +378,17 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "predict_bifurcation/2 properties" do
     @tag :property
     property "prediction probability is bounded between 0 and 1" do
-      check all params <- gen_approaching_bifurcation_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_approaching_bifurcation_params(),
+              max_runs: 25
+            ) do
         signal = build_approaching_bifurcation(params)
 
         with {:ok, analysis} <- WeakSignals.analyze(signal, sensitivity: :high),
              {:ok, prediction} <- WeakSignals.predict_bifurcation(analysis) do
           assert prediction.probability >= 0.0,
                  "Prediction probability must be >= 0"
+
           assert prediction.probability <= 1.0,
                  "Prediction probability must be <= 1"
         end
@@ -373,14 +397,17 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "prediction confidence is bounded between 0 and 1" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 25
+            ) do
         signal = build_step_signal(params)
 
         with {:ok, analysis} <- WeakSignals.analyze(signal),
              {:ok, prediction} <- WeakSignals.predict_bifurcation(analysis) do
           assert prediction.confidence >= 0.0,
                  "Prediction confidence must be >= 0"
+
           assert prediction.confidence <= 1.0,
                  "Prediction confidence must be <= 1"
         end
@@ -389,8 +416,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "warning level is consistent with probability" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 25
+            ) do
         signal = build_impulse_signal(params)
 
         with {:ok, analysis} <- WeakSignals.analyze(signal, sensitivity: :high),
@@ -409,8 +438,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "supporting evidence is a list" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_step_signal(params)
 
         with {:ok, analysis} <- WeakSignals.analyze(signal, sensitivity: :high),
@@ -423,13 +454,16 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "predicted type is nil or valid bifurcation type" do
-      check all params <- gen_approaching_bifurcation_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_approaching_bifurcation_params(),
+              max_runs: 20
+            ) do
         signal = build_approaching_bifurcation(params)
 
         with {:ok, analysis} <- WeakSignals.analyze(signal, sensitivity: :high),
              {:ok, prediction} <- WeakSignals.predict_bifurcation(analysis) do
           valid_types = [nil, :hopf, :saddle_node, :pitchfork, :crisis, :unknown]
+
           assert prediction.predicted_type in valid_types,
                  "Predicted type must be nil or valid bifurcation type"
         end
@@ -444,8 +478,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "analyze_events/2 properties" do
     @tag :property
     property "event analysis returns valid structure" do
-      check all params <- gen_events_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_events_params(),
+              max_runs: 20
+            ) do
         events = build_events(params)
 
         case WeakSignals.analyze_events(events, resolution: params.base_interval_ms) do
@@ -464,9 +500,11 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "event analysis with different resolutions" do
-      check all params <- gen_events_params(),
-                resolution <- StreamData.member_of([1000, 2000, 5000]),
-                max_runs: 15 do
+      check all(
+              params <- gen_events_params(),
+              resolution <- StreamData.member_of([1000, 2000, 5000]),
+              max_runs: 15
+            ) do
         events = build_events(params)
 
         case WeakSignals.analyze_events(events, resolution: resolution) do
@@ -488,13 +526,16 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "to_detection_format/1 properties" do
     @tag :property
     property "detection format preserves signal count" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
           {:ok, analysis} ->
             detection_format = WeakSignals.to_detection_format(analysis)
+
             assert length(detection_format) == length(analysis.signals),
                    "Detection format should preserve signal count"
 
@@ -506,8 +547,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "detection format has required fields" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_step_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :ultra) do
@@ -531,8 +574,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "temporal pattern values are valid" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 15
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -554,8 +599,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "to_epistemic_format/1 properties" do
     @tag :property
     property "epistemic format has required structure" do
-      check all params <- gen_stable_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_stable_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_stable_signal(params)
 
         case WeakSignals.analyze(signal) do
@@ -575,8 +622,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "weak signal evidence has required fields" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_step_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -601,8 +650,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "confidence reduction factor is bounded" do
-      check all params <- gen_approaching_bifurcation_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_approaching_bifurcation_params(),
+              max_runs: 20
+            ) do
         signal = build_approaching_bifurcation(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -621,8 +672,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "new uncertainties is a list of strings" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 15
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -630,6 +683,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
             epistemic = WeakSignals.to_epistemic_format(analysis)
 
             assert is_list(epistemic.new_uncertainties)
+
             assert Enum.all?(epistemic.new_uncertainties, &is_binary/1),
                    "All uncertainties must be strings"
 
@@ -647,18 +701,21 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "stream_monitor/2 properties" do
     @tag :property
     property "monitor stream produces valid predictions" do
-      check all length <- StreamData.integer(256..512),
-                window_size <- StreamData.member_of([32, 64, 128]),
-                step_size <- StreamData.member_of([16, 32, 64]),
-                step_size <= window_size,
-                max_runs: 15 do
+      check all(
+              length <- StreamData.integer(256..512),
+              window_size <- StreamData.member_of([32, 64, 128]),
+              step_size <- StreamData.member_of([16, 32, 64]),
+              step_size <= window_size,
+              max_runs: 15
+            ) do
         signal = for i <- 0..(length - 1), do: :math.sin(2 * @pi * 0.1 * i)
         stream = Stream.cycle(signal) |> Stream.take(length)
 
-        monitor = WeakSignals.stream_monitor(stream,
-          window_size: window_size,
-          step_size: step_size
-        )
+        monitor =
+          WeakSignals.stream_monitor(stream,
+            window_size: window_size,
+            step_size: step_size
+          )
 
         predictions = Enum.take(monitor, 2)
 
@@ -685,14 +742,17 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "temporal distribution properties" do
     @tag :property
     property "temporal distribution type is valid" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
           {:ok, analysis} ->
             dist_type = analysis.temporal_distribution.distribution_type
             valid_types = [:none, :concentrated, :multi_clustered, :dispersed, :uniform, :mixed]
+
             assert dist_type in valid_types,
                    "Distribution type must be valid, got #{inspect(dist_type)}"
 
@@ -704,8 +764,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "clustering coefficient is bounded" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_step_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -724,8 +786,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "hotspots have valid structure" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 15
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :ultra) do
@@ -753,8 +817,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "energy analysis properties" do
     @tag :property
     property "energy analysis has required fields" do
-      check all params <- gen_stable_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_stable_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_stable_signal(params)
 
         case WeakSignals.analyze(signal) do
@@ -779,8 +845,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "energy distribution entries have valid structure" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 15
+            ) do
         signal = build_step_signal(params)
 
         case WeakSignals.analyze(signal) do
@@ -808,14 +876,17 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "overall assessment properties" do
     @tag :property
     property "risk level is valid" do
-      check all params <- gen_approaching_bifurcation_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_approaching_bifurcation_params(),
+              max_runs: 25
+            ) do
         signal = build_approaching_bifurcation(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
           {:ok, analysis} ->
             risk_level = analysis.overall_assessment.risk_level
             valid_levels = [:minimal, :low, :medium, :high, :critical]
+
             assert risk_level in valid_levels,
                    "Risk level must be valid, got #{inspect(risk_level)}"
 
@@ -827,8 +898,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "signal summary has valid counts" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -853,14 +926,17 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "most likely type is valid bifurcation type" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_step_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
           {:ok, analysis} ->
             most_likely = analysis.overall_assessment.most_likely_type
             valid_types = [:hopf, :saddle_node, :pitchfork, :crisis, :unknown]
+
             assert most_likely in valid_types,
                    "Most likely type must be valid, got #{inspect(most_likely)}"
 
@@ -878,8 +954,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "bifurcation indicators properties" do
     @tag :property
     property "combined indicator is bounded between 0 and 1" do
-      check all params <- gen_approaching_bifurcation_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_approaching_bifurcation_params(),
+              max_runs: 25
+            ) do
         signal = build_approaching_bifurcation(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -897,8 +975,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "type likelihoods are bounded between 0 and 1" do
-      check all params <- gen_step_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_step_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_step_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :high) do
@@ -908,8 +988,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
             for {type, likelihood} <- likelihoods do
               assert type in [:hopf, :saddle_node, :pitchfork, :crisis],
                      "Type #{inspect(type)} must be valid"
+
               assert likelihood >= 0.0,
                      "Likelihood for #{type} must be >= 0"
+
               # Likelihoods may exceed 1.0 due to weighted sums
             end
 
@@ -921,8 +1003,10 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "all indicator fields are present" do
-      check all params <- gen_impulse_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_impulse_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_impulse_signal(params)
 
         case WeakSignals.analyze(signal, sensitivity: :medium) do
@@ -958,9 +1042,11 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
   describe "edge case properties" do
     @tag :property
     property "short signals are handled gracefully" do
-      check all length <- StreamData.integer(2..15),
-                signal <- gen_bounded_signal(length),
-                max_runs: 15 do
+      check all(
+              length <- StreamData.integer(2..15),
+              signal <- gen_bounded_signal(length),
+              max_runs: 15
+            ) do
         result = WeakSignals.analyze(signal)
 
         # Should either succeed with valid structure or return error
@@ -977,9 +1063,11 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsPropertyTest do
 
     @tag :property
     property "constant signals produce valid results" do
-      check all length <- StreamData.member_of([32, 64, 128]),
-                constant <- StreamData.float(min: -5.0, max: 5.0),
-                max_runs: 10 do
+      check all(
+              length <- StreamData.member_of([32, 64, 128]),
+              constant <- StreamData.float(min: -5.0, max: 5.0),
+              max_runs: 10
+            ) do
         signal = List.duplicate(constant, length)
 
         case WeakSignals.analyze(signal) do

@@ -6,11 +6,11 @@ defmodule PrismaticPerimeterWeb.MVPModulesTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPerimeterWeb.Exposure.Analyzer
-  alias PrismaticPerimeterWeb.CVE.Inference
-  alias PrismaticPerimeterWeb.Breach.Detector
-  alias PrismaticPerimeterWeb.Remediation.Recommender
   alias PrismaticPerimeterWeb.Audit.Exporter
+  alias PrismaticPerimeterWeb.Breach.Detector
+  alias PrismaticPerimeterWeb.CVE.Inference
+  alias PrismaticPerimeterWeb.Exposure.Analyzer
+  alias PrismaticPerimeterWeb.Remediation.Recommender
 
   setup_all do
     # Start the GenServers for testing

@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Generation21 do
+  @shortdoc "Generation 21+ Transcendent Architecture management"
+
   @moduledoc """
   Generation 21+ Transcendent Architecture Management Tasks
 
@@ -29,12 +31,10 @@ defmodule Mix.Tasks.Generation21 do
 
   use Mix.Task
 
-  alias Prismatic.QuantumSecurity.{Foundation, Algorithms}
+  alias Prismatic.QuantumSecurity.{Algorithms, Foundation}
   alias Prismatic.Telemetry
 
   require Logger
-
-  @shortdoc "Generation 21+ Transcendent Architecture management"
 
   @switches [
     detailed: :boolean,
@@ -52,14 +52,15 @@ defmodule Mix.Tasks.Generation21 do
       ["validate"] -> validate_command(opts)
       ["deploy"] -> deploy_command(opts)
       ["emergency_halt"] -> emergency_halt_command(opts)
-      [] -> status_command(opts)  # Default to status
+      # Default to status
+      [] -> status_command(opts)
       _ -> show_help()
     end
   end
 
   defp status_command(opts) do
     Mix.shell().info("🚀 Generation 21+ Transcendent Architecture Status Report")
-    Mix.shell().info("=" |> String.duplicate(80))
+    "=" |> String.duplicate(80) |> Mix.shell().info()
     Mix.shell().info("")
 
     case Application.ensure_all_started(:prismatic) do
@@ -78,7 +79,7 @@ defmodule Mix.Tasks.Generation21 do
 
   defp validate_command(opts) do
     Mix.shell().info("🔍 Generation 21+ Validation Report")
-    Mix.shell().info("=" |> String.duplicate(80))
+    "=" |> String.duplicate(80) |> Mix.shell().info()
     Mix.shell().info("")
 
     strict = Keyword.get(opts, :strict, false)
@@ -99,7 +100,7 @@ defmodule Mix.Tasks.Generation21 do
     component = Keyword.get(opts, :component, "all")
 
     Mix.shell().info("🚢 Deploying Generation 21+ Component: #{component}")
-    Mix.shell().info("=" |> String.duplicate(80))
+    "=" |> String.duplicate(80) |> Mix.shell().info()
     Mix.shell().info("")
 
     case deploy_component(component) do
@@ -117,7 +118,7 @@ defmodule Mix.Tasks.Generation21 do
     reason = Keyword.get(opts, :reason, "manual_halt")
 
     Mix.shell().info("🚨 EMERGENCY HALT: Generation 21+ Transcendent Architecture")
-    Mix.shell().info("=" |> String.duplicate(80))
+    "=" |> String.duplicate(80) |> Mix.shell().info()
     Mix.shell().info("Reason: #{reason}")
     Mix.shell().info("")
 
@@ -281,7 +282,8 @@ defmodule Mix.Tasks.Generation21 do
       test_coverage: check_test_coverage(),
       quality_gates: check_quality_gates(),
       compilation_warnings: check_compilation_warnings(),
-      overall_compliance: true  # Will be calculated based on above
+      # Will be calculated based on above
+      overall_compliance: true
     }
   end
 
@@ -291,7 +293,8 @@ defmodule Mix.Tasks.Generation21 do
       no_backwards_compatibility: check_backwards_compatibility(),
       progressive_enhancement: check_progressive_enhancement(),
       architectural_improvement: check_architectural_improvement(),
-      overall_compliance: true  # Will be calculated based on above
+      # Will be calculated based on above
+      overall_compliance: true
     }
   end
 
@@ -301,7 +304,8 @@ defmodule Mix.Tasks.Generation21 do
       fifteen_minute_rule: check_task_complexity(),
       transitive_fixing: check_transitive_fixes(),
       cosmic_clearance: check_cosmic_clearance(),
-      overall_compliance: true  # Will be calculated based on above
+      # Will be calculated based on above
+      overall_compliance: true
     }
   end
 
@@ -332,6 +336,7 @@ defmodule Mix.Tasks.Generation21 do
     if report.recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("💡 Recommendations:")
+
       for rec <- report.recommendations do
         Mix.shell().info("  • #{rec}")
       end
@@ -344,10 +349,13 @@ defmodule Mix.Tasks.Generation21 do
     case status.implementation_status do
       :implemented ->
         Mix.shell().info("  ✅ Status: Implemented")
+
       :partial ->
         Mix.shell().info("  🟡 Status: Partial Implementation")
+
       :not_implemented ->
         Mix.shell().info("  ❌ Status: Not Implemented")
+
       percentage when is_float(percentage) ->
         Mix.shell().info("  📊 Status: #{Float.round(percentage * 100, 1)}% Complete")
     end
@@ -361,21 +369,23 @@ defmodule Mix.Tasks.Generation21 do
   end
 
   defp display_status_item(key, value) when is_atom(value) do
-    icon = case value do
-      :operational -> "✅"
-      :failed -> "❌"
-      :not_implemented -> "⏸️"
-      :degraded -> "🟡"
-      true -> "✅"
-      false -> "❌"
-      _ -> "📋"
-    end
+    icon =
+      case value do
+        :operational -> "✅"
+        :failed -> "❌"
+        :not_implemented -> "⏸️"
+        :degraded -> "🟡"
+        true -> "✅"
+        false -> "❌"
+        _ -> "📋"
+      end
 
     Mix.shell().info("  #{icon} #{format_key(key)}: #{value}")
   end
 
   defp display_status_item(key, value) when is_map(value) do
     Mix.shell().info("  📋 #{format_key(key)}:")
+
     for {subkey, subvalue} <- value do
       display_status_item(subkey, subvalue, "    ")
     end
@@ -390,14 +400,15 @@ defmodule Mix.Tasks.Generation21 do
   end
 
   defp display_status_item(key, value, indent) when is_atom(value) do
-    icon = case value do
-      :operational -> "✅"
-      :failed -> "❌"
-      :not_implemented -> "⏸️"
-      true -> "✅"
-      false -> "❌"
-      _ -> "📋"
-    end
+    icon =
+      case value do
+        :operational -> "✅"
+        :failed -> "❌"
+        :not_implemented -> "⏸️"
+        true -> "✅"
+        false -> "❌"
+        _ -> "📋"
+      end
 
     Mix.shell().info("#{indent}#{icon} #{format_key(key)}: #{value}")
   end
@@ -415,9 +426,11 @@ defmodule Mix.Tasks.Generation21 do
   defp display_compliance_status(compliance) do
     for {doctrine, status} <- compliance do
       Mix.shell().info("  #{format_key(doctrine)}:")
+
       for {requirement, result} <- Map.delete(status, :overall_compliance) do
         display_status_item(requirement, result, "    ")
       end
+
       overall = if status.overall_compliance, do: "✅", else: "❌"
       Mix.shell().info("    #{overall} Overall: #{status.overall_compliance}")
     end
@@ -440,14 +453,12 @@ defmodule Mix.Tasks.Generation21 do
   end
 
   defp test_algorithm(algorithm) do
-    try do
-      case apply(Algorithms, :"#{algorithm}_keygen", []) do
-        {:ok, {_pk, _sk}} -> :operational
-        {:error, _reason} -> :failed
-      end
-    rescue
-      _ -> :not_available
+    case apply(Algorithms, :"#{algorithm}_keygen", []) do
+      {:ok, {_pk, _sk}} -> :operational
+      {:error, _reason} -> :failed
     end
+  rescue
+    _ -> :not_available
   end
 
   defp check_file_exists(path) do
@@ -458,33 +469,28 @@ defmodule Mix.Tasks.Generation21 do
   end
 
   defp check_foundation_operational do
-    try do
-      case Foundation.get_quantum_status() do
-        {:ok, status} ->
-          if status.state == :operational, do: :operational, else: :degraded
-        {:error, _reason} ->
-          :not_operational
-      end
-    rescue
-      _ -> :not_available
+    case Foundation.get_quantum_status() do
+      {:ok, status} ->
+        if status.state == :operational, do: :operational, else: :degraded
+
+      {:error, _reason} ->
+        :not_operational
     end
+  rescue
+    _ -> :not_available
   end
 
   defp get_quantum_performance_metrics do
-    try do
-      Algorithms.get_performance_metrics()
-    rescue
-      _ -> []
-    end
+    Algorithms.get_performance_metrics()
+  rescue
+    _ -> []
   end
 
   defp validate_quantum_security do
-    try do
-      {:ok, levels} = Algorithms.validate_quantum_resistance()
-      Enum.all?(levels, fn {_alg, level} -> level >= 256 end)
-    rescue
-      _ -> false
-    end
+    {:ok, levels} = Algorithms.validate_quantum_resistance()
+    Enum.all?(levels, fn {_alg, level} -> level >= 256 end)
+  rescue
+    _ -> false
   end
 
   defp check_mathematical_proofs do
@@ -506,17 +512,20 @@ defmodule Mix.Tasks.Generation21 do
 
   defp check_meta_evolution_status do
     # Check if meta-evolution is active
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_consciousness_pipeline do
     # Check consciousness pipeline status
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_safety_boundaries do
     # Check safety boundary status
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp get_platform_statistics do
@@ -537,64 +546,79 @@ defmodule Mix.Tasks.Generation21 do
   end
 
   defp check_type_system_stability do
-    true  # Based on memory context
+    # Based on memory context
+    true
   end
 
   defp scan_for_shortcuts do
     # Scan for TODO, FIXME, placeholders
-    0  # Placeholder
+    # Placeholder
+    0
   end
 
   defp check_test_coverage do
-    100.0  # Placeholder
+    # Placeholder
+    100.0
   end
 
   defp check_quality_gates do
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_compilation_warnings do
-    0  # Placeholder
+    # Placeholder
+    0
   end
 
   defp check_permanent_solutions do
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_backwards_compatibility do
-    false  # Good - no backwards compatibility
+    # Good - no backwards compatibility
+    false
   end
 
   defp check_progressive_enhancement do
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_architectural_improvement do
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_no_placeholders do
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_task_complexity do
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_transitive_fixes do
-    true  # Placeholder
+    # Placeholder
+    true
   end
 
   defp check_cosmic_clearance do
-    true  # Always true for Generation 21+
+    # Always true for Generation 21+
+    true
   end
 
   defp gather_performance_metrics do
     %{
       memory_usage: :erlang.memory(:total),
       process_count: :erlang.system_info(:process_count),
-      quantum_ops_per_second: 0,  # Placeholder
-      federation_latency: 0  # Placeholder
+      # Placeholder
+      quantum_ops_per_second: 0,
+      # Placeholder
+      federation_latency: 0
     }
   end
 
@@ -616,7 +640,8 @@ defmodule Mix.Tasks.Generation21 do
       nmnd_compliance: validate_nmnd_comprehensive(strict),
       nwb_compliance: validate_nwb_comprehensive(strict),
       test_coverage: validate_test_coverage(strict),
-      overall_compliance: true  # Will be calculated
+      # Will be calculated
+      overall_compliance: true
     }
   end
 
@@ -632,9 +657,12 @@ defmodule Mix.Tasks.Generation21 do
   defp validate_foundation_integration(_strict) do
     %{
       foundation_module: check_file_exists("lib/prismatic/quantum_security/foundation.ex") == :implemented,
-      otp_integration: false,  # Not yet implemented
-      trinity_gate: false,  # Not yet implemented
-      telemetry: true  # Basic telemetry exists
+      # Not yet implemented
+      otp_integration: false,
+      # Not yet implemented
+      trinity_gate: false,
+      # Basic telemetry exists
+      telemetry: true
     }
   end
 
@@ -657,10 +685,14 @@ defmodule Mix.Tasks.Generation21 do
 
   defp validate_test_coverage(_strict) do
     %{
-      quantum_security_tests: check_file_exists("test/prismatic/generation_21/quantum_security_test.exs") == :implemented,
-      property_tests: true,  # Property tests exist in test file
-      regression_tests: true,  # Regression tests exist in test file
-      coverage_percentage: 100.0  # Target for NMND compliance
+      quantum_security_tests:
+        check_file_exists("test/prismatic/generation_21/quantum_security_test.exs") == :implemented,
+      # Property tests exist in test file
+      property_tests: true,
+      # Regression tests exist in test file
+      regression_tests: true,
+      # Target for NMND compliance
+      coverage_percentage: 100.0
     }
   end
 
@@ -670,21 +702,21 @@ defmodule Mix.Tasks.Generation21 do
   end
 
   defp test_nif_functionality do
-    try do
-      Algorithms.init()
-      true
-    rescue
-      _ -> false
-    end
+    Algorithms.init()
+    true
+  rescue
+    _ -> false
   end
 
   defp display_validation_results(results) do
     for {category, validation} <- Map.delete(results, :overall_compliance) do
       Mix.shell().info("#{format_key(category)}:")
+
       for {check, result} <- validation do
         icon = if result, do: "✅", else: "❌"
         Mix.shell().info("  #{icon} #{format_key(check)}: #{result}")
       end
+
       Mix.shell().info("")
     end
   end
@@ -772,12 +804,13 @@ defmodule Mix.Tasks.Generation21 do
 
     case execute_deployment_steps(halt_steps) do
       {:ok, results} ->
-        {:ok, %{
-          reason: reason,
-          timestamp: DateTime.utc_now(),
-          steps_completed: results,
-          final_state: :generation_20_stable
-        }}
+        {:ok,
+         %{
+           reason: reason,
+           timestamp: DateTime.utc_now(),
+           steps_completed: results,
+           final_state: :generation_20_stable
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -795,6 +828,7 @@ defmodule Mix.Tasks.Generation21 do
       pid when is_pid(pid) ->
         GenServer.stop(pid)
         {:ok, :foundation_stopped}
+
       nil ->
         {:ok, :foundation_not_running}
     end

@@ -127,8 +127,8 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       if result.primary_role do
         # Should be technical role
         assert result.primary_role.role_key in [:cto_vp_engineering, :software_engineer, :engineering_manager] or
-               String.contains?(String.downcase(result.primary_role.role), "engineer") or
-               String.contains?(String.downcase(result.primary_role.role), "tech")
+                 String.contains?(String.downcase(result.primary_role.role), "engineer") or
+                 String.contains?(String.downcase(result.primary_role.role), "tech")
       end
     end
 
@@ -148,8 +148,9 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       if result.primary_role do
         # Should favor software engineer pattern
         technical_roles = [:software_engineer, :cto_vp_engineering, :engineering_manager]
+
         assert result.primary_role.role_key in technical_roles or
-               String.contains?(String.downcase(result.primary_role.role), "engineer")
+                 String.contains?(String.downcase(result.primary_role.role), "engineer")
       end
     end
   end
@@ -171,10 +172,11 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       if result.primary_role do
         # Should be executive-level role
         exec_roles = [:ceo_president, :cfo_vp_finance]
+
         assert result.primary_role.role_key in exec_roles or
-               String.contains?(String.downcase(result.primary_role.role), "ceo") or
-               String.contains?(String.downcase(result.primary_role.role), "president") or
-               String.contains?(String.downcase(result.primary_role.role), "executive")
+                 String.contains?(String.downcase(result.primary_role.role), "ceo") or
+                 String.contains?(String.downcase(result.primary_role.role), "president") or
+                 String.contains?(String.downcase(result.primary_role.role), "executive")
       end
     end
 
@@ -191,9 +193,10 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       if result.primary_role do
         # Should be finance-oriented role
         finance_roles = [:cfo_vp_finance, :procurement_specialist]
+
         assert result.primary_role.role_key in finance_roles or
-               String.contains?(String.downcase(result.primary_role.role), "finance") or
-               String.contains?(String.downcase(result.primary_role.role), "procurement")
+                 String.contains?(String.downcase(result.primary_role.role), "finance") or
+                 String.contains?(String.downcase(result.primary_role.role), "procurement")
       end
     end
   end
@@ -214,9 +217,10 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       if result.primary_role do
         pm_roles = [:product_manager, :engineering_manager]
+
         assert result.primary_role.role_key in pm_roles or
-               String.contains?(String.downcase(result.primary_role.role), "product") or
-               String.contains?(String.downcase(result.primary_role.role), "manager")
+                 String.contains?(String.downcase(result.primary_role.role), "product") or
+                 String.contains?(String.downcase(result.primary_role.role), "manager")
       end
     end
 
@@ -235,8 +239,9 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       if result.primary_role do
         sales_roles = [:sales_representative, :procurement_specialist, :cfo_vp_finance]
+
         assert result.primary_role.role_key in sales_roles or
-               String.contains?(String.downcase(result.primary_role.role), "sales")
+                 String.contains?(String.downcase(result.primary_role.role), "sales")
       end
     end
   end
@@ -254,9 +259,10 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       if result.primary_role do
         security_roles = [:it_security_admin, :cto_vp_engineering]
+
         assert result.primary_role.role_key in security_roles or
-               String.contains?(String.downcase(result.primary_role.role), "security") or
-               String.contains?(String.downcase(result.primary_role.role), "it")
+                 String.contains?(String.downcase(result.primary_role.role), "security") or
+                 String.contains?(String.downcase(result.primary_role.role), "it")
       end
     end
   end
@@ -290,7 +296,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       if result.primary_role && result.primary_role.role do
         role_name = result.primary_role.role
         assert is_binary(role_name)
-        assert String.role_name != []
+        assert String.role_name() != []
         # Should not contain underscores (formatted from atom)
         refute String.contains?(role_name, "_")
       end
@@ -303,6 +309,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       result = RoleHypothesisEngine.infer_role(visitor_data)
 
       assert is_list(result.reasoning)
+
       if result.reasoning != [] do
         assert Enum.all?(result.reasoning, &is_binary/1)
       end
@@ -320,7 +327,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       # Reasoning should reference observed patterns
       reasoning_text = Enum.join(result.reasoning, " ")
-      assert String.reasoning_text != []
+      assert String.reasoning_text() != []
     end
   end
 
@@ -341,7 +348,8 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
       if Map.has_key?(result, :recommendations) && result.recommendations != [] do
         Enum.each(result.recommendations, fn rec ->
           assert is_binary(rec)
-          assert String.length(rec) > 5  # Not too short
+          # Not too short
+          assert String.length(rec) > 5
         end)
       end
     end
@@ -428,9 +436,10 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
     @tag :skip
     @tag reason: "update_inference expects non-nil primary_role - needs defensive coding"
     test "update_inference improves with more data" do
-      initial_inference = RoleHypothesisEngine.infer_role(%{
-        pages_visited: ["/features"]
-      })
+      initial_inference =
+        RoleHypothesisEngine.infer_role(%{
+          pages_visited: ["/features"]
+        })
 
       new_event = %{
         page_url: "/api",
@@ -458,7 +467,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       if result.primary_role do
         assert result.confidence_level in ["very_low", "low"] or
-               result.primary_role.confidence < 0.5
+                 result.primary_role.confidence < 0.5
       end
     end
 
@@ -469,7 +478,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngineTest do
 
       if result.abstention do
         assert is_binary(result.abstention.reason)
-        assert String.result.abstention.reason != []
+        assert String.result().abstention.reason != []
       end
     end
   end

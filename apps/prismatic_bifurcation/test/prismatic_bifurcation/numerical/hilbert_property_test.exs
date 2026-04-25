@@ -18,8 +18,8 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBifurcation.Numerical.Hilbert
   alias PrismaticBifurcation.Numerical.FFT
+  alias PrismaticBifurcation.Numerical.Hilbert
 
   @pi :math.pi()
 
@@ -117,6 +117,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   defp build_analytic_signal(%{length: n, amplitude: a, frequency: f, phase_offset: p}) do
     for i <- 0..(n - 1) do
       phase = 2 * @pi * f * i + p
+
       %{
         real: a * :math.cos(phase),
         imaginary: a * :math.sin(phase)
@@ -146,9 +147,11 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "Hilbert transform fundamental properties" do
     @tag :property
     property "transform returns signal of same length as input" do
-      check all length <- gen_signal_length(),
-                signal <- gen_bounded_signal(length),
-                max_runs: 30 do
+      check all(
+              length <- gen_signal_length(),
+              signal <- gen_bounded_signal(length),
+              max_runs: 30
+            ) do
         case Hilbert.transform(signal) do
           {:ok, transformed} ->
             assert length(transformed) == length(signal)
@@ -163,8 +166,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
     @tag :property
     property "Hilbert transform of sine approximates negative cosine (90-degree phase shift)" do
       # Use constrained generator to avoid filter issues
-      check all params <- gen_sinusoid_params_constrained(),
-                max_runs: 25 do
+      check all(
+              params <- gen_sinusoid_params_constrained(),
+              max_runs: 25
+            ) do
         sine_signal = build_sinusoid(params)
         neg_cosine = build_cosine(%{params | amplitude: -params.amplitude})
 
@@ -194,8 +199,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "transform output has bounded energy (no divergence)" do
-      check all params <- gen_sinusoid_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_sinusoid_params(),
+              max_runs: 25
+            ) do
         signal = build_sinusoid(params)
         input_energy = signal |> Enum.map(&(&1 * &1)) |> Enum.sum()
 
@@ -220,15 +227,18 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "analytic signal properties" do
     @tag :property
     property "analytic signal has correct structure (real + imaginary)" do
-      check all length <- gen_signal_length(),
-                signal <- gen_bounded_signal(length),
-                max_runs: 25 do
+      check all(
+              length <- gen_signal_length(),
+              signal <- gen_bounded_signal(length),
+              max_runs: 25
+            ) do
         case Hilbert.analytic_signal(signal) do
           {:ok, analytic} ->
             assert length(analytic) == length(signal)
+
             assert Enum.all?(analytic, fn x ->
-              is_map(x) and Map.has_key?(x, :real) and Map.has_key?(x, :imaginary)
-            end)
+                     is_map(x) and Map.has_key?(x, :real) and Map.has_key?(x, :imaginary)
+                   end)
 
           {:error, _} ->
             true
@@ -238,8 +248,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "analytic signal real part equals original signal" do
-      check all params <- gen_sinusoid_params(),
-                max_runs: 25 do
+      check all(
+              params <- gen_sinusoid_params(),
+              max_runs: 25
+            ) do
         signal = build_sinusoid(params)
 
         case Hilbert.analytic_signal(signal) do
@@ -247,8 +259,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
             real_parts = Enum.map(analytic, & &1.real)
 
             for {orig, real} <- Enum.zip(signal, real_parts) do
-              assert_in_delta orig, real, 0.001,
-                "Analytic signal real part should equal original"
+              assert_in_delta orig, real, 0.001, "Analytic signal real part should equal original"
             end
 
           {:error, _} ->
@@ -259,8 +270,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "analytic signal of known signal has expected structure" do
-      check all params <- gen_analytic_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_analytic_signal_params(),
+              max_runs: 20
+            ) do
         expected_analytic = build_analytic_signal(params)
         input_signal = Enum.map(expected_analytic, & &1.real)
 
@@ -286,12 +299,15 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "instantaneous amplitude properties" do
     @tag :property
     property "instantaneous amplitude is always non-negative" do
-      check all length <- gen_signal_length(),
-                signal <- gen_bounded_signal(length),
-                max_runs: 30 do
+      check all(
+              length <- gen_signal_length(),
+              signal <- gen_bounded_signal(length),
+              max_runs: 30
+            ) do
         case Hilbert.analytic_signal(signal) do
           {:ok, analytic} ->
             amplitude = Hilbert.instantaneous_amplitude(analytic)
+
             assert Enum.all?(amplitude, &(&1 >= 0.0)),
                    "Amplitude must be non-negative"
 
@@ -303,8 +319,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "amplitude of known analytic signal equals expected" do
-      check all params <- gen_analytic_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_analytic_signal_params(),
+              max_runs: 20
+            ) do
         analytic = build_analytic_signal(params)
         amplitude = Hilbert.instantaneous_amplitude(analytic)
 
@@ -319,8 +337,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
         if mid_amplitudes != [] do
           for amp <- mid_amplitudes do
-            assert_in_delta amp, expected_amplitude, expected_amplitude * 0.15,
-                   "Amplitude should be close to expected: #{expected_amplitude}"
+            assert_in_delta amp,
+                            expected_amplitude,
+                            expected_amplitude * 0.15,
+                            "Amplitude should be close to expected: #{expected_amplitude}"
           end
         end
       end
@@ -329,8 +349,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
     @tag :property
     property "pure sinusoid has approximately constant envelope" do
       # Use constrained generator to avoid filter issues
-      check all params <- gen_sinusoid_params_constrained(),
-                max_runs: 20 do
+      check all(
+              params <- gen_sinusoid_params_constrained(),
+              max_runs: 20
+            ) do
         signal = build_sinusoid(params)
 
         case Hilbert.analytic_signal(signal) do
@@ -345,14 +367,18 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
             if length(mid_section) > 2 do
               mean_env = Enum.sum(mid_section) / length(mid_section)
-              variance = mid_section
-                        |> Enum.map(&:math.pow(&1 - mean_env, 2))
-                        |> Enum.sum()
-                        |> Kernel./(length(mid_section))
+
+              variance =
+                mid_section
+                |> Enum.map(&:math.pow(&1 - mean_env, 2))
+                |> Enum.sum()
+                |> Kernel./(length(mid_section))
+
               std_dev = :math.sqrt(variance)
 
               # Coefficient of variation should be low for constant-envelope signal
               cv = std_dev / max(mean_env, 0.001)
+
               assert cv < 0.4,
                      "Pure sinusoid should have approximately constant envelope, CV: #{cv}"
             end
@@ -371,15 +397,19 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "instantaneous phase properties" do
     @tag :property
     property "instantaneous phase is bounded between -pi and pi" do
-      check all length <- gen_signal_length(),
-                signal <- gen_bounded_signal(length),
-                max_runs: 30 do
+      check all(
+              length <- gen_signal_length(),
+              signal <- gen_bounded_signal(length),
+              max_runs: 30
+            ) do
         case Hilbert.analytic_signal(signal) do
           {:ok, analytic} ->
             phase = Hilbert.instantaneous_phase(analytic)
+
             assert Enum.all?(phase, fn p ->
-              p >= -@pi and p <= @pi
-            end), "Phase must be in [-pi, pi]"
+                     p >= -@pi and p <= @pi
+                   end),
+                   "Phase must be in [-pi, pi]"
 
           {:error, _} ->
             true
@@ -389,27 +419,31 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "phase of known analytic signal matches atan2 computation" do
-      check all params <- gen_analytic_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_analytic_signal_params(),
+              max_runs: 20
+            ) do
         analytic = build_analytic_signal(params)
         computed_phase = Hilbert.instantaneous_phase(analytic)
 
-        expected_phase = Enum.map(analytic, fn %{real: r, imaginary: i} ->
-          :math.atan2(i, r)
-        end)
+        expected_phase =
+          Enum.map(analytic, fn %{real: r, imaginary: i} ->
+            :math.atan2(i, r)
+          end)
 
         for {comp, exp} <- Enum.zip(computed_phase, expected_phase) do
-          assert_in_delta comp, exp, 0.001,
-                 "Phase computation should match atan2"
+          assert_in_delta comp, exp, 0.001, "Phase computation should match atan2"
         end
       end
     end
 
     @tag :property
     property "phase from generated phase signal is self-consistent" do
-      check all n <- StreamData.member_of([32, 64]),
-                phase_input <- gen_phase_signal(n),
-                max_runs: 15 do
+      check all(
+              n <- StreamData.member_of([32, 64]),
+              phase_input <- gen_phase_signal(n),
+              max_runs: 15
+            ) do
         # All input phases should be in [-pi, pi]
         assert Enum.all?(phase_input, fn p -> p >= -@pi and p <= @pi end)
 
@@ -432,13 +466,16 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
     property "unwrapped phase has finite range (no wrap-around discontinuities)" do
       # Test that unwrapping produces a continuous phase signal
       # by checking the range is larger than wrapped phase
-      check all length <- StreamData.member_of([64, 128, 256]),
-                frequency <- StreamData.float(min: 0.05, max: 0.10),
-                amplitude <- StreamData.float(min: 1.0, max: 3.0),
-                max_runs: 20 do
-        signal = for i <- 0..(length - 1) do
-          amplitude * :math.sin(2 * @pi * frequency * i)
-        end
+      check all(
+              length <- StreamData.member_of([64, 128, 256]),
+              frequency <- StreamData.float(min: 0.05, max: 0.10),
+              amplitude <- StreamData.float(min: 1.0, max: 3.0),
+              max_runs: 20
+            ) do
+        signal =
+          for i <- 0..(length - 1) do
+            amplitude * :math.sin(2 * @pi * frequency * i)
+          end
 
         case Hilbert.analytic_signal(signal) do
           {:ok, analytic} ->
@@ -447,6 +484,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
             # Wrapped phase is bounded to [-pi, pi]
             wrapped_range = Enum.max(phase) - Enum.min(phase)
+
             assert wrapped_range <= 2 * @pi + 0.1,
                    "Wrapped phase should be bounded to [-pi, pi] range"
 
@@ -466,9 +504,11 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "unwrapping preserves signal length" do
-      check all n <- StreamData.member_of([16, 32, 64, 128]),
-                phase <- gen_phase_signal(n),
-                max_runs: 20 do
+      check all(
+              n <- StreamData.member_of([16, 32, 64, 128]),
+              phase <- gen_phase_signal(n),
+              max_runs: 20
+            ) do
         unwrapped = Hilbert.unwrap_phase(phase)
         assert length(unwrapped) == length(phase)
       end
@@ -482,8 +522,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "phase coherence properties" do
     @tag :property
     property "phase coherence is bounded between 0 and 1" do
-      check all params <- gen_sinusoid_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_sinusoid_params(),
+              max_runs: 20
+            ) do
         signal1 = build_sinusoid(params)
         signal2 = build_sinusoid(%{params | phase_offset: params.phase_offset + @pi / 4})
 
@@ -502,8 +544,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
     @tag :property
     property "identical signals have perfect or near-perfect coherence" do
       # Use constrained generator to avoid filter issues
-      check all params <- gen_sinusoid_params_constrained(),
-                max_runs: 15 do
+      check all(
+              params <- gen_sinusoid_params_constrained(),
+              max_runs: 15
+            ) do
         signal = build_sinusoid(params)
 
         case Hilbert.phase_coherence(signal, signal) do
@@ -519,8 +563,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "phase locking value equals phase coherence (same implementation)" do
-      check all params <- gen_sinusoid_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_sinusoid_params(),
+              max_runs: 15
+            ) do
         signal1 = build_sinusoid(params)
         signal2 = build_sinusoid(%{params | phase_offset: params.phase_offset + @pi / 3})
 
@@ -540,8 +586,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "circular statistics properties" do
     @tag :property
     property "circular statistics are properly bounded" do
-      check all params <- gen_sinusoid_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_sinusoid_params(),
+              max_runs: 20
+            ) do
         signal = build_sinusoid(params)
 
         case Hilbert.analytic_signal(signal) do
@@ -564,20 +612,24 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "concentrated phases have high resultant length" do
-      check all n <- StreamData.member_of([32, 64, 128]),
-                center <- StreamData.float(min: -@pi/2, max: @pi/2),
-                spread <- StreamData.float(min: 0.01, max: 0.1),
-                max_runs: 15 do
+      check all(
+              n <- StreamData.member_of([32, 64, 128]),
+              center <- StreamData.float(min: -@pi / 2, max: @pi / 2),
+              spread <- StreamData.float(min: 0.01, max: 0.1),
+              max_runs: 15
+            ) do
         # Generate concentrated phases around center
-        phases = for _ <- 1..n do
-          center + (:rand.uniform() * 2 - 1) * spread
-        end
+        phases =
+          for _ <- 1..n do
+            center + (:rand.uniform() * 2 - 1) * spread
+          end
 
         stats = Hilbert.phase_statistics(phases)
 
         # High concentration means high resultant length
         assert stats.resultant_length > 0.9,
                "Concentrated phases should have high R, got #{stats.resultant_length}"
+
         assert stats.circular_variance < 0.2,
                "Concentrated phases should have low variance"
       end
@@ -599,8 +651,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "amplitude modulation analysis properties" do
     @tag :property
     property "AM analysis returns valid structure with all required fields" do
-      check all params <- gen_am_signal_params(),
-                max_runs: 20 do
+      check all(
+              params <- gen_am_signal_params(),
+              max_runs: 20
+            ) do
         signal = build_am_signal(params)
 
         case Hilbert.amplitude_modulation(signal) do
@@ -625,15 +679,18 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "modulation index is bounded for valid AM signals" do
-      check all params <- gen_am_signal_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_am_signal_params(),
+              max_runs: 15
+            ) do
         signal = build_am_signal(params)
 
         case Hilbert.amplitude_modulation(signal) do
           {:ok, result} ->
             # For AM signals with mod_depth < 1, modulation index should be bounded
             assert result.modulation_index >= 0.0
-            assert result.modulation_index <= 2.0,  # Allow some tolerance
+            # Allow some tolerance
+            assert result.modulation_index <= 2.0,
                    "Modulation index should be bounded, got #{result.modulation_index}"
 
           {:error, _} ->
@@ -650,8 +707,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "FFT integration verification" do
     @tag :property
     property "Hilbert transform uses FFT internally (spectral method)" do
-      check all params <- gen_sinusoid_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_sinusoid_params(),
+              max_runs: 15
+            ) do
         signal = build_sinusoid(params)
 
         # Both FFT and Hilbert should work on the same signal
@@ -678,8 +737,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
     @tag :property
     property "FFT -> Hilbert pipeline produces consistent results" do
       # Use constrained generator to avoid filter issues
-      check all params <- gen_sinusoid_params_constrained(),
-                max_runs: 15 do
+      check all(
+              params <- gen_sinusoid_params_constrained(),
+              max_runs: 15
+            ) do
         signal = build_sinusoid(params)
 
         # Full pipeline: FFT -> (spectral analysis) -> Hilbert -> (phase analysis)
@@ -701,8 +762,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "Hilbert transform is linear (superposition property)" do
-      check all base_params <- gen_sinusoid_params_constrained(),
-                max_runs: 10 do
+      check all(
+              base_params <- gen_sinusoid_params_constrained(),
+              max_runs: 10
+            ) do
         # Create two signals with same length but different frequencies
         params1 = base_params
         params2 = %{base_params | frequency: base_params.frequency * 2, amplitude: base_params.amplitude * 0.7}
@@ -728,6 +791,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
           if h_combined_mid != [] do
             correlation = compute_correlation(h_combined_mid, h_sum_mid)
+
             assert correlation > 0.85,
                    "Hilbert transform should be approximately linear"
           end
@@ -743,8 +807,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
   describe "edge case properties" do
     @tag :property
     property "short signals (length < 2) return appropriate errors" do
-      check all length <- StreamData.integer(0..1),
-                max_runs: 5 do
+      check all(
+              length <- StreamData.integer(0..1),
+              max_runs: 5
+            ) do
         signal = List.duplicate(0.0, length)
         result = Hilbert.transform(signal)
         assert match?({:error, :signal_too_short}, result)
@@ -753,9 +819,11 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "constant signals produce valid (low variation) envelope" do
-      check all length <- StreamData.member_of([32, 64, 128]),
-                constant <- StreamData.float(min: 0.5, max: 10.0),
-                max_runs: 10 do
+      check all(
+              length <- StreamData.member_of([32, 64, 128]),
+              constant <- StreamData.float(min: 0.5, max: 10.0),
+              max_runs: 10
+            ) do
         signal = List.duplicate(constant, length)
 
         case Hilbert.analytic_signal(signal) do
@@ -766,6 +834,7 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
             # Allow some tolerance for FFT artifacts
             relative_spread = (max_env - min_env) / max(max_env, 0.001)
+
             assert relative_spread < 1.0,
                    "Constant signal should have low envelope variation"
 
@@ -777,8 +846,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
 
     @tag :property
     property "chirp signals produce valid phase analysis" do
-      check all params <- gen_chirp_params(),
-                max_runs: 15 do
+      check all(
+              params <- gen_chirp_params(),
+              max_runs: 15
+            ) do
         signal = build_chirp_signal(params)
 
         case Hilbert.analytic_signal(signal) do
@@ -814,9 +885,10 @@ defmodule PrismaticBifurcation.Numerical.HilbertMathematicalPropertyTest do
     mean1 = Enum.sum(signal1) / n
     mean2 = Enum.sum(signal2) / n
 
-    numerator = Enum.zip(signal1, signal2)
-                |> Enum.map(fn {a, b} -> (a - mean1) * (b - mean2) end)
-                |> Enum.sum()
+    numerator =
+      Enum.zip(signal1, signal2)
+      |> Enum.map(fn {a, b} -> (a - mean1) * (b - mean2) end)
+      |> Enum.sum()
 
     var1 = signal1 |> Enum.map(&:math.pow(&1 - mean1, 2)) |> Enum.sum()
     var2 = signal2 |> Enum.map(&:math.pow(&1 - mean2, 2)) |> Enum.sum()

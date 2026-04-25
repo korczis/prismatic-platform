@@ -74,6 +74,7 @@ defmodule Mix.Tasks.Domain.Forensics do
   """
 
   use Mix.Task
+
   require Logger
 
   @switches [
@@ -94,9 +95,21 @@ defmodule Mix.Tasks.Domain.Forensics do
   @valid_formats ["table", "json", "markdown"]
   @default_timeout 300
   @available_modules [
-    "dns", "whois", "subdomains", "ssl", "osint", "social", "archive",
-    "threat_intel", "port_scan", "technology", "security_headers",
-    "load_balancer", "email_security", "domain_relations", "geolocation",
+    "dns",
+    "whois",
+    "subdomains",
+    "ssl",
+    "osint",
+    "social",
+    "archive",
+    "threat_intel",
+    "port_scan",
+    "technology",
+    "security_headers",
+    "load_balancer",
+    "email_security",
+    "domain_relations",
+    "geolocation",
     "certificate_transparency"
   ]
 
@@ -148,7 +161,7 @@ defmodule Mix.Tasks.Domain.Forensics do
 
   defp perform_domain_forensics(domain, opts) do
     # Validate domain format
-    unless valid_domain?(domain) do
+    if !valid_domain?(domain) do
       Mix.shell().error("❌ Invalid domain format: #{domain}")
       System.halt(1)
     end
@@ -174,19 +187,21 @@ defmodule Mix.Tasks.Domain.Forensics do
     }
 
     # Run analysis modules
-    results = if opts[:parallel] do
-      run_modules_parallel(domain, opts, results)
-    else
-      run_modules_sequential(domain, opts, results)
-    end
+    results =
+      if opts[:parallel] do
+        run_modules_parallel(domain, opts, results)
+      else
+        run_modules_sequential(domain, opts, results)
+      end
 
     # Calculate analysis duration
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
 
-    results = results
-              |> Map.put(:analysis_completed, DateTime.utc_now() |> DateTime.to_iso8601())
-              |> Map.put(:analysis_duration_ms, duration)
+    results =
+      results
+      |> Map.put(:analysis_completed, DateTime.utc_now() |> DateTime.to_iso8601())
+      |> Map.put(:analysis_duration_ms, duration)
 
     # Generate summary and recommendations
     results = generate_summary_and_recommendations(results)
@@ -221,11 +236,10 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp get_active_modules(opts) do
-    custom_modules = if opts[:modules] do
-      String.split(opts[:modules], ",") |> Enum.map(&String.trim/1)
-    else
-      nil
-    end
+    custom_modules =
+      if opts[:modules] do
+        String.split(opts[:modules], ",") |> Enum.map(&String.trim/1)
+      end
 
     cond do
       custom_modules -> custom_modules
@@ -243,11 +257,12 @@ defmodule Mix.Tasks.Domain.Forensics do
     Mix.shell().info("\n🚀 Running #{length(modules)} modules in parallel...")
 
     # Create tasks for each module
-    tasks = Enum.map(modules, fn module ->
-      Task.async(fn ->
-        {module, run_analysis_module(module, domain, opts)}
+    tasks =
+      Enum.map(modules, fn module ->
+        Task.async(fn ->
+          {module, run_analysis_module(module, domain, opts)}
+        end)
       end)
-    end)
 
     # Collect results with timeout
     module_results = Task.await_many(tasks, timeout)
@@ -293,84 +308,89 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp run_analysis_module("dns", domain, _opts) do
-    try do
-      dns_data = %{
-        a_records: resolve_records(domain, :a),
-        aaaa_records: resolve_records(domain, :aaaa),
-        mx_records: resolve_records(domain, :mx),
-        ns_records: resolve_records(domain, :ns),
-        txt_records: resolve_records(domain, :txt),
-        cname_records: resolve_records(domain, :cname),
-        soa_record: resolve_records(domain, :soa)
-      }
+    dns_data = %{
+      a_records: resolve_records(domain, :a),
+      aaaa_records: resolve_records(domain, :aaaa),
+      mx_records: resolve_records(domain, :mx),
+      ns_records: resolve_records(domain, :ns),
+      txt_records: resolve_records(domain, :txt),
+      cname_records: resolve_records(domain, :cname),
+      soa_record: resolve_records(domain, :soa)
+    }
 
-      {:ok, dns_data}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    {:ok, dns_data}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_analysis_module("whois", domain, _opts) do
-    try do
-      case System.cmd("whois", [domain], stderr_to_stdout: true) do
-        {output, 0} ->
-          whois_data = parse_whois_output(output)
-          {:ok, whois_data}
+    case System.cmd("whois", [domain], stderr_to_stdout: true) do
+      {output, 0} ->
+        whois_data = parse_whois_output(output)
+        {:ok, whois_data}
 
-        {error_output, _} ->
-          {:error, "WHOIS lookup failed: #{error_output}"}
-      end
-    rescue
-      error -> {:error, inspect(error)}
+      {error_output, _} ->
+        {:error, "WHOIS lookup failed: #{error_output}"}
     end
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_analysis_module("subdomains", domain, _opts) do
-    try do
-      # Common subdomain list
-      common_subdomains = [
-        "www", "mail", "ftp", "blog", "www2", "admin", "api", "dev", "test",
-        "staging", "secure", "shop", "m", "mobile", "support", "help"
-      ]
+    # Common subdomain list
+    common_subdomains = [
+      "www",
+      "mail",
+      "ftp",
+      "blog",
+      "www2",
+      "admin",
+      "api",
+      "dev",
+      "test",
+      "staging",
+      "secure",
+      "shop",
+      "m",
+      "mobile",
+      "support",
+      "help"
+    ]
 
-      found_subdomains = Enum.filter(common_subdomains, fn subdomain ->
+    found_subdomains =
+      Enum.filter(common_subdomains, fn subdomain ->
         full_domain = "#{subdomain}.#{domain}"
         can_resolve?(full_domain)
       end)
 
-      subdomain_data = %{
-        subdomains_found: length(found_subdomains),
-        subdomains: found_subdomains,
-        scan_method: "common_list"
-      }
+    subdomain_data = %{
+      subdomains_found: length(found_subdomains),
+      subdomains: found_subdomains,
+      scan_method: "common_list"
+    }
 
-      {:ok, subdomain_data}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    {:ok, subdomain_data}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_analysis_module("ssl", domain, _opts) do
-    try do
-      ssl_data = analyze_ssl_certificate(domain)
-      {:ok, ssl_data}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    ssl_data = analyze_ssl_certificate(domain)
+    {:ok, ssl_data}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_analysis_module("osint", domain, _opts) do
-    try do
-      osint_data = %{
-        google_results: search_google_for_domain(domain),
-        shodan_info: search_shodan_for_domain(domain),
-        virustotal_info: check_virustotal(domain)
-      }
+    osint_data = %{
+      google_results: search_google_for_domain(domain),
+      shodan_info: search_shodan_for_domain(domain),
+      virustotal_info: check_virustotal(domain)
+    }
 
-      {:ok, osint_data}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    {:ok, osint_data}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_analysis_module("port_scan", domain, opts) do
@@ -404,12 +424,10 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp run_analysis_module("technology", domain, _opts) do
-    try do
-      tech_data = detect_web_technology(domain)
-      {:ok, tech_data}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    tech_data = detect_web_technology(domain)
+    {:ok, tech_data}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_analysis_module(module, _domain, _opts) do
@@ -418,14 +436,12 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp resolve_records(domain, type) do
-    try do
-      case :inet_res.lookup(String.to_charlist(domain), :in, type) do
-        [] -> []
-        records -> Enum.map(records, &format_dns_record(&1, type))
-      end
-    rescue
-      _ -> []
+    case :inet_res.lookup(String.to_charlist(domain), :in, type) do
+      [] -> []
+      records -> Enum.map(records, &format_dns_record(&1, type))
     end
+  rescue
+    _ -> []
   end
 
   defp format_dns_record(record, :a) do
@@ -433,7 +449,7 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp format_dns_record(record, :aaaa) do
-    record |> Tuple.to_list() |> Enum.map(&Integer.to_string(&1, 16)) |> Enum.join(":")
+    record |> Tuple.to_list() |> Enum.map_join(":", &Integer.to_string(&1, 16))
   end
 
   defp format_dns_record({priority, exchange}, :mx) do
@@ -489,42 +505,39 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp can_resolve?(domain) do
-    try do
-      case :inet_res.lookup(String.to_charlist(domain), :in, :a) do
-        [] -> false
-        _ -> true
-      end
-    rescue
-      _ -> false
+    case :inet_res.lookup(String.to_charlist(domain), :in, :a) do
+      [] -> false
+      _ -> true
     end
+  rescue
+    _ -> false
   end
 
   defp analyze_ssl_certificate(domain) do
-    try do
-      case :ssl.connect(String.to_charlist(domain), 443, [verify: :verify_none], 5000) do
-        {:ok, socket} ->
-          {:ok, cert} = :ssl.peercert(socket)
-          :ssl.close(socket)
+    case :ssl.connect(String.to_charlist(domain), 443, [verify: :verify_none], 5000) do
+      {:ok, socket} ->
+        {:ok, cert} = :ssl.peercert(socket)
+        :ssl.close(socket)
 
-          cert_info = parse_certificate_info(cert)
-          %{
-            certificate_present: true,
-            certificate_info: cert_info
-          }
+        cert_info = parse_certificate_info(cert)
 
-        {:error, reason} ->
-          %{
-            certificate_present: false,
-            error: inspect(reason)
-          }
-      end
-    rescue
-      error ->
+        %{
+          certificate_present: true,
+          certificate_info: cert_info
+        }
+
+      {:error, reason} ->
         %{
           certificate_present: false,
-          error: inspect(error)
+          error: inspect(reason)
         }
     end
+  rescue
+    error ->
+      %{
+        certificate_present: false,
+        error: inspect(error)
+      }
   end
 
   defp parse_certificate_info(cert) do
@@ -604,25 +617,23 @@ defmodule Mix.Tasks.Domain.Forensics do
     end)
   end
 
+  # Basic HTTP header analysis
   defp detect_web_technology(domain) do
-    # Basic HTTP header analysis
-    try do
-      case HTTPoison.head("https://#{domain}", [], timeout: 10_000, follow_redirect: true) do
-        {:ok, response} ->
-          %{
-            status_code: response.status_code,
-            headers: analyze_headers(response.headers),
-            server_header: get_header_value(response.headers, "server"),
-            powered_by: get_header_value(response.headers, "x-powered-by")
-          }
+    case HTTPoison.head("https://#{domain}", [], timeout: 10_000, follow_redirect: true) do
+      {:ok, response} ->
+        %{
+          status_code: response.status_code,
+          headers: analyze_headers(response.headers),
+          server_header: get_header_value(response.headers, "server"),
+          powered_by: get_header_value(response.headers, "x-powered-by")
+        }
 
-        {:error, reason} ->
-          %{error: inspect(reason)}
-      end
-    rescue
-      error ->
-        %{error: inspect(error)}
+      {:error, reason} ->
+        %{error: inspect(reason)}
     end
+  rescue
+    error ->
+      %{error: inspect(error)}
   end
 
   defp analyze_headers(headers) do
@@ -634,9 +645,10 @@ defmodule Mix.Tasks.Domain.Forensics do
       "x-xss-protection"
     ]
 
-    found_security_headers = Enum.filter(security_headers, fn header ->
-      get_header_value(headers, header) != nil
-    end)
+    found_security_headers =
+      Enum.filter(security_headers, fn header ->
+        get_header_value(headers, header) != nil
+      end)
 
     %{
       total_headers: length(headers),
@@ -675,6 +687,7 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp count_dns_records(nil), do: 0
+
   defp count_dns_records(dns_data) do
     dns_data
     |> Map.values()
@@ -683,6 +696,7 @@ defmodule Mix.Tasks.Domain.Forensics do
   end
 
   defp ssl_present?(nil), do: false
+
   defp ssl_present?(ssl_data) do
     ssl_data["certificate_present"] || false
   end
@@ -691,27 +705,30 @@ defmodule Mix.Tasks.Domain.Forensics do
     scores = []
 
     # SSL certificate score
-    scores = if ssl_present?(findings["ssl"]) do
-      [25 | scores]
-    else
-      scores
-    end
+    scores =
+      if ssl_present?(findings["ssl"]) do
+        [25 | scores]
+      else
+        scores
+      end
 
     # Security headers score
-    scores = if tech_data = findings["technology"] do
-      header_score = get_in(tech_data, ["headers", "security_score"]) || 0
-      [header_score * 0.25 | scores]
-    else
-      scores
-    end
+    scores =
+      if tech_data = findings["technology"] do
+        header_score = get_in(tech_data, ["headers", "security_score"]) || 0
+        [header_score * 0.25 | scores]
+      else
+        scores
+      end
 
     # DNS configuration score
-    scores = if dns_data = findings["dns"] do
-      dns_score = if length(dns_data["mx_records"] || []) > 0, do: 25, else: 0
-      [dns_score | scores]
-    else
-      scores
-    end
+    scores =
+      if dns_data = findings["dns"] do
+        dns_score = if Enum.empty?(dns_data["mx_records"] || []), do: 0, else: 25
+        [dns_score | scores]
+      else
+        scores
+      end
 
     if Enum.empty?(scores) do
       0
@@ -724,48 +741,52 @@ defmodule Mix.Tasks.Domain.Forensics do
     recommendations = []
 
     # SSL recommendations
-    recommendations = if not ssl_present?(findings["ssl"]) do
-      ["Implement SSL/TLS certificate for secure communications" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if ssl_present?(findings["ssl"]) do
+        recommendations
+      else
+        ["Implement SSL/TLS certificate for secure communications" | recommendations]
+      end
 
     # Security headers recommendations
-    recommendations = if tech_data = findings["technology"] do
-      security_score = get_in(tech_data, ["headers", "security_score"]) || 0
+    recommendations =
+      if tech_data = findings["technology"] do
+        security_score = get_in(tech_data, ["headers", "security_score"]) || 0
 
-      if security_score < 80 do
-        ["Implement additional security headers (HSTS, CSP, X-Frame-Options)" | recommendations]
+        if security_score < 80 do
+          ["Implement additional security headers (HSTS, CSP, X-Frame-Options)" | recommendations]
+        else
+          recommendations
+        end
       else
         recommendations
       end
-    else
-      recommendations
-    end
 
     # Subdomain recommendations
-    recommendations = if subdomain_data = findings["subdomains"] do
-      subdomain_count = subdomain_data["subdomains_found"] || 0
+    recommendations =
+      if subdomain_data = findings["subdomains"] do
+        subdomain_count = subdomain_data["subdomains_found"] || 0
 
-      if subdomain_count > 5 do
-        ["Review subdomain exposure and disable unnecessary subdomains" | recommendations]
+        if subdomain_count > 5 do
+          ["Review subdomain exposure and disable unnecessary subdomains" | recommendations]
+        else
+          recommendations
+        end
       else
         recommendations
       end
-    else
-      recommendations
-    end
 
     # DNS recommendations
-    recommendations = if dns_data = findings["dns"] do
-      if length(dns_data["txt_records"] || []) == 0 do
-        ["Consider adding SPF/DMARC records for email security" | recommendations]
+    recommendations =
+      if dns_data = findings["dns"] do
+        if Enum.empty?(dns_data["txt_records"] || []) do
+          ["Consider adding SPF/DMARC records for email security" | recommendations]
+        else
+          recommendations
+        end
       else
         recommendations
       end
-    else
-      recommendations
-    end
 
     if Enum.empty?(recommendations) do
       ["No specific security recommendations at this time"]
@@ -778,7 +799,9 @@ defmodule Mix.Tasks.Domain.Forensics do
     case_dir = ".claude/investigation-cases/#{case_slug}"
 
     if File.exists?(case_dir) do
-      evidence_file = Path.join(case_dir, "artifacts/processed/domain_forensics_#{results.domain}_#{:rand.uniform(1000)}.json")
+      evidence_file =
+        Path.join(case_dir, "artifacts/processed/domain_forensics_#{results.domain}_#{:rand.uniform(1000)}.json")
+
       File.mkdir_p!(Path.dirname(evidence_file))
       File.write!(evidence_file, Jason.encode!(results, pretty: true))
 

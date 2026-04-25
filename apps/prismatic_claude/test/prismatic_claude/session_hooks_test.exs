@@ -19,11 +19,11 @@ defmodule PrismaticClaude.SessionHooksTest do
 
   describe "default_hooks/0" do
     test "returns list of hook definitions" do
-      Application.put_env(:prismatic_claude, :session_hooks, [
+      Application.put_env(:prismatic_claude, :session_hooks,
         autoheal_enabled: true,
         autoevolve_enabled: true,
         quality_gates_enabled: true
-      ])
+      )
 
       hooks = SessionHooks.default_hooks()
 
@@ -32,21 +32,21 @@ defmodule PrismaticClaude.SessionHooksTest do
 
       # Each hook should be a tuple of {event, callback, options}
       assert Enum.all?(hooks, fn hook ->
-        case hook do
-          {event, callback, opts} when is_atom(event) and is_function(callback, 1) and is_list(opts) -> true
-          _ -> false
-        end
-      end)
+               case hook do
+                 {event, callback, opts} when is_atom(event) and is_function(callback, 1) and is_list(opts) -> true
+                 _ -> false
+               end
+             end)
 
       Application.delete_env(:prismatic_claude, :session_hooks)
     end
 
     test "respects autoheal_enabled configuration" do
-      Application.put_env(:prismatic_claude, :session_hooks, [
+      Application.put_env(:prismatic_claude, :session_hooks,
         autoheal_enabled: false,
         autoevolve_enabled: true,
         quality_gates_enabled: true
-      ])
+      )
 
       hooks = SessionHooks.default_hooks()
 
@@ -58,11 +58,11 @@ defmodule PrismaticClaude.SessionHooksTest do
     end
 
     test "respects autoevolve_enabled configuration" do
-      Application.put_env(:prismatic_claude, :session_hooks, [
+      Application.put_env(:prismatic_claude, :session_hooks,
         autoheal_enabled: true,
         autoevolve_enabled: false,
         quality_gates_enabled: true
-      ])
+      )
 
       hooks = SessionHooks.default_hooks()
 
@@ -74,11 +74,11 @@ defmodule PrismaticClaude.SessionHooksTest do
     end
 
     test "respects quality_gates_enabled configuration" do
-      Application.put_env(:prismatic_claude, :session_hooks, [
+      Application.put_env(:prismatic_claude, :session_hooks,
         autoheal_enabled: true,
         autoevolve_enabled: true,
         quality_gates_enabled: false
-      ])
+      )
 
       hooks = SessionHooks.default_hooks()
 
@@ -90,11 +90,11 @@ defmodule PrismaticClaude.SessionHooksTest do
     end
 
     test "returns empty list when all hooks disabled" do
-      Application.put_env(:prismatic_claude, :session_hooks, [
+      Application.put_env(:prismatic_claude, :session_hooks,
         autoheal_enabled: false,
         autoevolve_enabled: false,
         quality_gates_enabled: false
-      ])
+      )
 
       hooks = SessionHooks.default_hooks()
 
@@ -140,7 +140,9 @@ defmodule PrismaticClaude.SessionHooksTest do
 
       assert :ok = SessionHooks.emit_telemetry(context)
 
-      assert_receive {:telemetry, ^ref, [:prismatic_claude, :session_hooks, :session_start], measurements, metadata}, 1000
+      assert_receive {:telemetry, ^ref, [:prismatic_claude, :session_hooks, :session_start], measurements, metadata},
+                     1000
+
       assert Map.has_key?(measurements, :timestamp)
       assert metadata.session_id == "test-session-789"
       assert metadata.hook_id == "hook-abc"
@@ -164,7 +166,7 @@ defmodule PrismaticClaude.SessionHooksTest do
       result = hook_fn.(context)
 
       assert match?({:ok, %{task: "help"}}, result) or
-             match?({:ok, %{task: "help", status: :skipped}}, result)
+               match?({:ok, %{task: "help", status: :skipped}}, result)
     end
 
     test "returns error for required failing task" do
@@ -404,11 +406,12 @@ defmodule PrismaticClaude.SessionHooksTest do
         end
       end
 
-      hook_fn = SessionHooks.with_retry(inner_hook,
-        max_attempts: 5,
-        delay_ms: 50,
-        backoff_multiplier: 2
-      )
+      hook_fn =
+        SessionHooks.with_retry(inner_hook,
+          max_attempts: 5,
+          delay_ms: 50,
+          backoff_multiplier: 2
+        )
 
       context = %{
         session_id: "test",
@@ -446,7 +449,7 @@ defmodule PrismaticClaude.SessionHooksTest do
       result = SessionHooks.session_start_autoheal_baseline(context)
 
       assert match?({:ok, %{task: "autoheal.baseline"}}, result) or
-             match?({:error, {:autoheal_baseline_failed, _}}, result)
+               match?({:error, {:autoheal_baseline_failed, _}}, result)
     end
 
     test "session_start_autoevolve_status returns result structure" do
@@ -459,7 +462,7 @@ defmodule PrismaticClaude.SessionHooksTest do
       result = SessionHooks.session_start_autoevolve_status(context)
 
       assert match?({:ok, %{task: "autoevolve.status"}}, result) or
-             match?({:error, {:autoevolve_status_failed, _}}, result)
+               match?({:error, {:autoevolve_status_failed, _}}, result)
     end
   end
 
@@ -504,7 +507,7 @@ defmodule PrismaticClaude.SessionHooksTest do
       result = SessionHooks.session_end_autoheal_cycle(context)
 
       assert match?({:ok, %{task: "autoheal.cycle"}}, result) or
-             match?({:error, {:autoheal_cycle_failed, _}}, result)
+               match?({:error, {:autoheal_cycle_failed, _}}, result)
     end
 
     test "session_end_autoevolve_mega returns result structure" do
@@ -517,7 +520,7 @@ defmodule PrismaticClaude.SessionHooksTest do
       result = SessionHooks.session_end_autoevolve_mega(context)
 
       assert match?({:ok, %{task: "autoevolve.mega"}}, result) or
-             match?({:error, {:autoevolve_mega_failed, _}}, result)
+               match?({:error, {:autoevolve_mega_failed, _}}, result)
     end
   end
 

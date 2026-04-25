@@ -257,8 +257,8 @@ defmodule PrismaticPerimeter.Security.InputValidatorTest do
 
     test "sanitizes angle brackets" do
       assert {:ok, sanitized} = InputValidator.validate("Hello World", :text)
-      assert not String.contains?(sanitized, "<")
-      assert not String.contains?(sanitized, ">")
+      refute String.contains?(sanitized, "<")
+      refute String.contains?(sanitized, ">")
     end
 
     test "sanitizes double quotes" do

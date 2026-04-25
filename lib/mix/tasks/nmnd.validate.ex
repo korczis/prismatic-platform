@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Nmnd.Validate do
+  @shortdoc "NMND violation scanning and validation"
+
   @moduledoc """
   Comprehensive NMND (No Mercy, No Doubts) violation scanning and validation.
 
@@ -87,8 +89,6 @@ defmodule Mix.Tasks.Nmnd.Validate do
 
   use Mix.Task
 
-  @shortdoc "NMND violation scanning and validation"
-
   @requirements ["app.config"]
 
   # NMND violation patterns with severity classification
@@ -110,12 +110,12 @@ defmodule Mix.Tasks.Nmnd.Validate do
       {~r/\{:error,\s*:not_implemented\}/, "error_not_implemented", "Functions returning `{:error, :not_implemented}`"},
 
       # Hardcoded credentials
-      {~r/(password|api_key|secret|token).*=.*["'][^"']{6,}["']/i, "hardcoded_credentials", "Hardcoded credentials or secrets"},
+      {~r/(password|api_key|secret|token).*=.*["'][^"']{6,}["']/i, "hardcoded_credentials",
+       "Hardcoded credentials or secrets"},
 
       # Test mocks in production
       {~r/Mox\./, "test_mocks", "Test mocks in production code"}
     ],
-
     high: [
       # Development markers
       {~r/(TODO|FIXME|XXX|HACK|WORKAROUND)/, "dev_markers", "Development markers in production code"},
@@ -135,10 +135,10 @@ defmodule Mix.Tasks.Nmnd.Validate do
       # Test code leakage
       {~r/(use ExUnit|import ExUnit|@tag)/, "test_leakage", "Test code in production modules"}
     ],
-
     medium: [
       # Placeholder patterns
-      {~r/(placeholder|stub|mock.*implementation|temporary.*implementation|naive.*implementation)/i, "placeholders", "Placeholder or temporary implementations"},
+      {~r/(placeholder|stub|mock.*implementation|temporary.*implementation|naive.*implementation)/i, "placeholders",
+       "Placeholder or temporary implementations"},
 
       # Quick and dirty patterns
       {~r/(quick.*dirty|temporary.*fix|hack)/i, "quick_dirty", "Quick and dirty implementations"},
@@ -227,6 +227,7 @@ defmodule Mix.Tasks.Nmnd.Validate do
   end
 
   defp parse_exclude_paths(nil), do: nil
+
   defp parse_exclude_paths(path_string) do
     path_string
     |> String.split(",")
@@ -339,7 +340,8 @@ defmodule Mix.Tasks.Nmnd.Validate do
       critical: length(violations_by_severity[:critical] || []),
       high: length(violations_by_severity[:high] || []),
       medium: length(violations_by_severity[:medium] || []),
-      warning: 0  # Will be added in future enhancement
+      # Will be added in future enhancement
+      warning: 0
     }
 
     compliance_status = determine_compliance_status(severity_counts, config)
@@ -388,7 +390,8 @@ defmodule Mix.Tasks.Nmnd.Validate do
   defp determine_exit_code(results, _config) do
     case results.compliance_status do
       {:compliant, _} -> 0
-      {:degraded, _} -> 0  # Allow degraded for now
+      # Allow degraded for now
+      {:degraded, _} -> 0
       {:violation, :critical} -> 1
       {:violation, :high} -> 1
       {:violation, :medium} -> 1
@@ -457,10 +460,14 @@ defmodule Mix.Tasks.Nmnd.Validate do
 
         if violations != [] do
           Mix.shell().info("")
-          Mix.shell().info("#{severity_emoji(severity)} #{String.upcase(to_string(severity))} (#{length(violations)} violations):")
+
+          Mix.shell().info(
+            "#{severity_emoji(severity)} #{String.upcase(to_string(severity))} (#{length(violations)} violations):"
+          )
 
           violations
-          |> Enum.take(10)  # Limit output
+          # Limit output
+          |> Enum.take(10)
           |> Enum.each(fn violation ->
             Mix.shell().info("  #{Path.relative_to_cwd(violation.file)}:#{violation.line}")
             Mix.shell().info("    #{violation.description}")

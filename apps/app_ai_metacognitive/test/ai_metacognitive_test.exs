@@ -235,7 +235,7 @@ defmodule AiMetacognitiveTest do
       }
 
       assert {:ok, result} = AppAiMetacognitive.validate_reasoning(circular_trace)
-      assert length(result.cycles) > 0
+      assert result.cycles != []
     end
 
     test "detects missing dependencies" do
@@ -254,7 +254,7 @@ defmodule AiMetacognitiveTest do
       }
 
       assert {:ok, result} = AppAiMetacognitive.validate_reasoning(gap_trace)
-      assert length(result.gaps) > 0
+      assert result.gaps != []
     end
 
     test "rejects invalid trace" do

@@ -8,9 +8,9 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
 
   use ExUnit.Case, async: false
 
+  alias Mix.Tasks.ResourceRegistry, as: ResourceRegistryTask
   alias PrismaticClaude.ResourceRegistry
   alias PrismaticClaude.ResourceRegistry.{Loader, Parser}
-  alias Mix.Tasks.ResourceRegistry, as: ResourceRegistryTask
 
   describe "code coverage verification" do
     test "all public functions have test coverage" do
@@ -18,8 +18,10 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
       registry_functions = [
         {:start_link, 1},
         {:lookup, 2},
-        {:list, 1}, {:list, 2},
-        {:search, 1}, {:search, 2},
+        {:list, 1},
+        {:list, 2},
+        {:search, 1},
+        {:search, 2},
         {:stats, 0},
         {:rescan, 0},
         {:rescan_sync, 0},
@@ -349,6 +351,7 @@ defmodule PrismaticClaude.ResourceRegistry.CoverageVerification do
       end
 
       IO.puts("\n🎯 Coverage Categories:")
+
       coverage_categories = [
         {"Unit Tests", "Core functionality testing"},
         {"Integration Tests", "Cross-module and end-to-end testing"},

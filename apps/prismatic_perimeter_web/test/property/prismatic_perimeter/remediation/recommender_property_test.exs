@@ -27,7 +27,7 @@ defmodule PrismaticPerimeterWeb.Remediation.RecommenderPropertyTest do
   describe "recommend/2" do
     @tag :property
     property "returns valid result for string domains" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         result = Recommender.recommend(domain, [])
 
         case result do
@@ -48,7 +48,7 @@ defmodule PrismaticPerimeterWeb.Remediation.RecommenderPropertyTest do
   describe "get_recommendations/1" do
     @tag :property
     property "returns list of recommendations for valid domains" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         result = Recommender.get_recommendations(domain)
 
         case result do
@@ -65,7 +65,7 @@ defmodule PrismaticPerimeterWeb.Remediation.RecommenderPropertyTest do
   describe "prioritize/1" do
     @tag :property
     property "returns sorted recommendations for valid domains" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         result = Recommender.prioritize(domain)
 
         case result do
@@ -82,7 +82,7 @@ defmodule PrismaticPerimeterWeb.Remediation.RecommenderPropertyTest do
   describe "get_rule/1" do
     @tag :property
     property "returns rule or error for known/unknown rule IDs" do
-      check all rule_id <- rule_id_generator() do
+      check all(rule_id <- rule_id_generator()) do
         result = Recommender.get_rule(rule_id)
 
         case result do
@@ -113,8 +113,10 @@ defmodule PrismaticPerimeterWeb.Remediation.RecommenderPropertyTest do
   describe "recommend_for_cves/1" do
     @tag :property
     property "generates recommendations from CVE list" do
-      check all cvss <- StreamData.float(min: 0.0, max: 10.0),
-                product <- StreamData.string(:alphanumeric, min_length: 3, max_length: 20) do
+      check all(
+              cvss <- StreamData.float(min: 0.0, max: 10.0),
+              product <- StreamData.string(:alphanumeric, min_length: 3, max_length: 20)
+            ) do
         cves = [
           %{cve_id: "CVE-2024-#{:rand.uniform(9999)}", cvss: cvss, product: product}
         ]

@@ -48,16 +48,17 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
   @gc_target_pause_ms 10
   @memory_pressure_threshold_mb 1024
   @scheduler_utilization_target 0.8
-  @binary_threshold_bytes 64 * 1024  # 64KB
+  # 64KB
+  @binary_threshold_bytes 64 * 1024
 
   @type vm_metrics :: %{
-    memory: map(),
-    gc_stats: map(),
-    scheduler_stats: map(),
-    process_stats: map(),
-    binary_stats: map(),
-    performance_grade: atom()
-  }
+          memory: map(),
+          gc_stats: map(),
+          scheduler_stats: map(),
+          process_stats: map(),
+          binary_stats: map(),
+          performance_grade: atom()
+        }
 
   @doc """
   Apply comprehensive VM performance tuning.
@@ -196,10 +197,13 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     # Configure global GC parameters
     gc_config = %{
       # Minimize heap sizes to reduce GC pause times
-      min_heap_size: 233,          # Small initial heaps
-      min_bin_vheap_size: 46_422,  # Binary heap optimization
+      # Small initial heaps
+      min_heap_size: 233,
+      # Binary heap optimization
+      min_bin_vheap_size: 46_422,
       # More frequent full sweeps to prevent long pauses
-      fullsweep_after: 32_768,     # Full sweep every 32K minor GCs
+      # Full sweep every 32K minor GCs
+      fullsweep_after: 32_768,
 
       # Enable high-frequency GC for consistent performance
       high_frequency_gc: true,
@@ -243,25 +247,32 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     allocator_config = %{
       # Binary allocator optimization for web responses
       binary_alloc: %{
-        strategy: :aobf,           # Address order best fit
-        carrier_migration: true,    # Enable carrier migration
-        main_carrier_size: 2048,   # 2MB main carrier
-        block_threshold: 512       # 512 byte threshold
+        # Address order best fit
+        strategy: :aobf,
+        # Enable carrier migration
+        carrier_migration: true,
+        # 2MB main carrier
+        main_carrier_size: 2048,
+        # 512 byte threshold
+        block_threshold: 512
       },
 
       # Heap allocator optimization
       eheap_alloc: %{
         strategy: :aobf,
         carrier_migration: true,
-        main_carrier_size: 1024,   # 1MB main carrier
-        supercarrier: true         # Enable supercarrier
+        # 1MB main carrier
+        main_carrier_size: 1024,
+        # Enable supercarrier
+        supercarrier: true
       },
 
       # ETS allocator optimization
       ets_alloc: %{
         strategy: :aobf,
         carrier_migration: true,
-        main_carrier_size: 512     # 512KB main carrier
+        # 512KB main carrier
+        main_carrier_size: 512
       }
     }
 
@@ -303,10 +314,12 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
 
     optimal_config = calculate_optimal_scheduler_config(scheduler_count)
 
-    Logger.info("Scheduler configuration - " <>
-                "Schedulers: #{scheduler_count}, " <>
-                "Dirty CPU: #{dirty_cpu_schedulers}, " <>
-                "Dirty I/O: #{dirty_io_schedulers}")
+    Logger.info(
+      "Scheduler configuration - " <>
+        "Schedulers: #{scheduler_count}, " <>
+        "Dirty CPU: #{dirty_cpu_schedulers}, " <>
+        "Dirty I/O: #{dirty_io_schedulers}"
+    )
 
     Logger.info("Optimal scheduler configuration: #{inspect(optimal_config)}")
 
@@ -318,36 +331,38 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     # Calculate optimal dirty scheduler configuration
     cpu_count = System.schedulers_online()
 
-    optimal_dirty_cpu = min(cpu_count, 16)  # Max 16 dirty CPU schedulers
-    optimal_dirty_io = min(cpu_count * 2, 32)  # Max 32 dirty I/O schedulers
+    # Max 16 dirty CPU schedulers
+    optimal_dirty_cpu = min(cpu_count, 16)
+    # Max 32 dirty I/O schedulers
+    optimal_dirty_io = min(cpu_count * 2, 32)
 
     %{
       schedulers: scheduler_count,
       dirty_cpu_schedulers: optimal_dirty_cpu,
       dirty_io_schedulers: optimal_dirty_io,
-      bind_type: :unbound,  # Allow OS to schedule
-      scheduler_wall_time: true  # Enable wall time measurement
+      # Allow OS to schedule
+      bind_type: :unbound,
+      # Enable wall time measurement
+      scheduler_wall_time: true
     }
   end
 
   defp configure_scheduler_binding(config) do
-    try do
-      # Enable scheduler wall time if not already enabled
-      :erlang.system_flag(:scheduler_wall_time, config.scheduler_wall_time)
+    # Enable scheduler wall time if not already enabled
+    :erlang.system_flag(:scheduler_wall_time, config.scheduler_wall_time)
 
-      # Other scheduler configuration would be via VM args
-      optimal_vm_args = [
-        "+SDcpu #{config.dirty_cpu_schedulers}",
-        "+SDio #{config.dirty_io_schedulers}",
-        "+sbt #{config.bind_type}",
-        "+swt #{if config.scheduler_wall_time, do: "very_low", else: "low"}"
-      ]
+    # Other scheduler configuration would be via VM args
+    optimal_vm_args = [
+      "+SDcpu #{config.dirty_cpu_schedulers}",
+      "+SDio #{config.dirty_io_schedulers}",
+      "+sbt #{config.bind_type}",
+      "+swt #{if config.scheduler_wall_time, do: "very_low", else: "low"}"
+    ]
 
-      Logger.info("Optimal VM args for schedulers: #{Enum.join(optimal_vm_args, " ")}")
-    catch
-      _, reason ->
-        Logger.debug("Could not configure all scheduler options: #{inspect(reason)}")
-    end
+    Logger.info("Optimal VM args for schedulers: #{Enum.join(optimal_vm_args, " ")}")
+  catch
+    _, reason ->
+      Logger.debug("Could not configure all scheduler options: #{inspect(reason)}")
   end
 
   ## Private Functions - Process Memory
@@ -358,7 +373,8 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
       default_hibernation_timeout: 15_000,
 
       # Process memory limits
-      max_heap_size: 32 * 1024 * 1024,  # 32MB max heap per process
+      # 32MB max heap per process
+      max_heap_size: 32 * 1024 * 1024,
 
       # Message queue management
       max_message_queue_size: 10_000,
@@ -382,7 +398,8 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
 
     # Configure max heap size if supported
     try do
-      Process.flag(:max_heap_size, %{size: div(config.max_heap_size, 8)}) # words
+      # words
+      Process.flag(:max_heap_size, %{size: div(config.max_heap_size, 8)})
     catch
       _, _ ->
         Logger.debug("max_heap_size flag not supported in this BEAM version")
@@ -402,7 +419,8 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
       reference_counting: true,
 
       # Memory mapping for very large binaries
-      memory_mapping_threshold: 1024 * 1024,  # 1MB
+      # 1MB
+      memory_mapping_threshold: 1024 * 1024,
 
       # Binary compression for storage
       compression_enabled: true
@@ -416,9 +434,12 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
   defp apply_binary_configuration(config) do
     # Document optimal VM args for binary handling
     optimal_vm_args = [
-      "+hms true",     # Enable heap memory strategy
-      "+hmbs 1024",    # Heap memory block size
-      "+hpdc true"     # Enable heap process dictionary compaction
+      # Enable heap memory strategy
+      "+hms true",
+      # Heap memory block size
+      "+hmbs 1024",
+      # Enable heap process dictionary compaction
+      "+hpdc true"
     ]
 
     Logger.info("Optimal VM args for binary optimization: #{Enum.join(optimal_vm_args, " ")}")
@@ -433,7 +454,8 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     # Configure memory check intervals
     try do
       # Set more frequent memory checks
-      :erlang.system_flag(:memory_check_interval, 15_000)  # 15 seconds
+      # 15 seconds
+      :erlang.system_flag(:memory_check_interval, 15_000)
     catch
       _, _ ->
         Logger.debug("Memory check interval not configurable in this BEAM version")
@@ -451,14 +473,16 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     start_time = System.monotonic_time(:microsecond)
 
     process_count = length(Process.list())
-    gc_count = Enum.reduce(Process.list(), 0, fn pid, acc ->
-      try do
-        :erlang.garbage_collect(pid)
-        acc + 1
-      catch
-        _, _ -> acc
-      end
-    end)
+
+    gc_count =
+      Enum.reduce(Process.list(), 0, fn pid, acc ->
+        try do
+          :erlang.garbage_collect(pid)
+          acc + 1
+        catch
+          _, _ -> acc
+        end
+      end)
 
     gc_duration = System.monotonic_time(:microsecond) - start_time
 
@@ -472,7 +496,8 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     try do
       # This is BEAM implementation specific
       :erlang.check_process_code(self(), :code)
-      :erlang.purge_module(:nonexistent) # This will fail but trigger memory operations
+      # This will fail but trigger memory operations
+      :erlang.purge_module(:nonexistent)
     catch
       _, _ -> :ok
     end
@@ -485,18 +510,22 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     Logger.info("Optimizing process hibernation")
 
     # Identify hibernation candidates
-    hibernation_candidates = Process.list()
-                             |> Enum.filter(&should_hibernate_process?/1)
-                             |> Enum.take(100)  # Limit for safety
+    hibernation_candidates =
+      Process.list()
+      |> Enum.filter(&should_hibernate_process?/1)
+      # Limit for safety
+      |> Enum.take(100)
 
-    hibernated_count = Enum.reduce(hibernation_candidates, 0, fn pid, acc ->
-      try do
-        send(pid, :hibernate)  # Send hibernation hint
-        acc + 1
-      catch
-        _, _ -> acc
-      end
-    end)
+    hibernated_count =
+      Enum.reduce(hibernation_candidates, 0, fn pid, acc ->
+        try do
+          # Send hibernation hint
+          send(pid, :hibernate)
+          acc + 1
+        catch
+          _, _ -> acc
+        end
+      end)
 
     Logger.info("Sent hibernation hints to #{hibernated_count} processes")
   end
@@ -504,7 +533,9 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
   defp should_hibernate_process?(pid) do
     case Process.info(pid, [:message_queue_len, :status, :memory]) do
       [{:message_queue_len, 0}, {:status, :waiting}, {:memory, memory}] ->
-        memory > 1024 * 1024  # 1MB threshold
+        # 1MB threshold
+        memory > 1024 * 1024
+
       _ ->
         false
     end
@@ -521,6 +552,7 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     case util_info do
       undefined ->
         Logger.warning("Scheduler wall time not enabled")
+
       _ ->
         Logger.info("Scheduler utilization monitored for emergency tuning")
     end
@@ -571,12 +603,13 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
 
   defp estimate_average_gc_pause do
     # Simplified estimation - would need proper measurement in production
-    5.0  # Assume 5ms average
+    # Assume 5ms average
+    5.0
   end
 
   defp classify_gc_pressure(gc_count) do
     cond do
-      gc_count > 10000 -> :high
+      gc_count > 10_000 -> :high
       gc_count > 5000 -> :moderate
       true -> :low
     end
@@ -585,11 +618,12 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
   defp get_scheduler_metrics do
     scheduler_count = :erlang.system_info(:schedulers)
 
-    wall_time_info = try do
-      :erlang.statistics(:scheduler_wall_time)
-    catch
-      _, _ -> :undefined
-    end
+    wall_time_info =
+      try do
+        :erlang.statistics(:scheduler_wall_time)
+      catch
+        _, _ -> :undefined
+      end
 
     utilization = calculate_scheduler_utilization(wall_time_info)
 
@@ -603,12 +637,14 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
   end
 
   defp calculate_scheduler_utilization(:undefined), do: 0.0
+
   defp calculate_scheduler_utilization(wall_time_info) when is_list(wall_time_info) do
-    if wall_time_info != [] do
-      # Simplified utilization calculation
-      0.75  # Assume 75% utilization for now
-    else
+    if wall_time_info == [] do
       0.0
+    else
+      # Simplified utilization calculation
+      # Assume 75% utilization for now
+      0.75
     end
   end
 
@@ -631,6 +667,7 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
 
   defp grade_process_pressure(count, limit) do
     ratio = count / limit
+
     cond do
       ratio > 0.9 -> :critical
       ratio > 0.7 -> :high
@@ -651,6 +688,7 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
 
   defp grade_binary_pressure(binary_memory) do
     binary_mb = div(binary_memory, 1024 * 1024)
+
     cond do
       binary_mb > 512 -> :high
       binary_mb > 256 -> :moderate
@@ -677,8 +715,9 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     binary_score = grade_to_score(metrics.binary_stats.pressure_grade)
 
     # Weighted average (memory and GC are most important)
-    overall_score = (memory_score * 0.3 + gc_score * 0.3 + scheduler_score * 0.2 +
-                    process_score * 0.1 + binary_score * 0.1)
+    overall_score =
+      memory_score * 0.3 + gc_score * 0.3 + scheduler_score * 0.2 +
+        process_score * 0.1 + binary_score * 0.1
 
     score_to_grade(overall_score)
   end
@@ -714,32 +753,42 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     recommendations = []
 
     # Memory recommendations
-    recommendations = if metrics.memory.total_mb > @memory_pressure_threshold_mb do
-      ["Reduce memory usage - currently #{metrics.memory.total_mb}MB" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if metrics.memory.total_mb > @memory_pressure_threshold_mb do
+        ["Reduce memory usage - currently #{metrics.memory.total_mb}MB" | recommendations]
+      else
+        recommendations
+      end
 
     # GC recommendations
-    recommendations = if metrics.gc_stats.gc_pressure in [:high, :moderate] do
-      ["Optimize garbage collection - high GC pressure detected" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if metrics.gc_stats.gc_pressure in [:high, :moderate] do
+        ["Optimize garbage collection - high GC pressure detected" | recommendations]
+      else
+        recommendations
+      end
 
     # Scheduler recommendations
-    recommendations = if metrics.scheduler_stats.efficiency_grade in [:poor, :fair] do
-      ["Optimize scheduler utilization - current efficiency: #{metrics.scheduler_stats.efficiency_grade}" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if metrics.scheduler_stats.efficiency_grade in [:poor, :fair] do
+        [
+          "Optimize scheduler utilization - current efficiency: #{metrics.scheduler_stats.efficiency_grade}"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Process recommendations
-    recommendations = if metrics.process_stats.pressure_grade in [:critical, :high] do
-      ["Reduce process count - #{metrics.process_stats.count}/#{metrics.process_stats.limit} processes" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if metrics.process_stats.pressure_grade in [:critical, :high] do
+        [
+          "Reduce process count - #{metrics.process_stats.count}/#{metrics.process_stats.limit} processes"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     if recommendations == [] do
       ["VM performance is optimal"]
@@ -752,25 +801,28 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     issues = []
 
     # Critical memory usage
-    issues = if metrics.memory.total_mb > @memory_pressure_threshold_mb * 1.5 do
-      ["Critical memory usage: #{metrics.memory.total_mb}MB" | issues]
-    else
-      issues
-    end
+    issues =
+      if metrics.memory.total_mb > @memory_pressure_threshold_mb * 1.5 do
+        ["Critical memory usage: #{metrics.memory.total_mb}MB" | issues]
+      else
+        issues
+      end
 
     # Critical process count
-    issues = if metrics.process_stats.pressure_grade == :critical do
-      ["Critical process count: #{metrics.process_stats.count}" | issues]
-    else
-      issues
-    end
+    issues =
+      if metrics.process_stats.pressure_grade == :critical do
+        ["Critical process count: #{metrics.process_stats.count}" | issues]
+      else
+        issues
+      end
 
     # Poor scheduler efficiency
-    issues = if metrics.scheduler_stats.efficiency_grade == :poor do
-      ["Poor scheduler efficiency" | issues]
-    else
-      issues
-    end
+    issues =
+      if metrics.scheduler_stats.efficiency_grade == :poor do
+        ["Poor scheduler efficiency" | issues]
+      else
+        issues
+      end
 
     issues
   end
@@ -779,25 +831,34 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     opportunities = []
 
     # Memory efficiency improvement
-    opportunities = if metrics.memory.memory_efficiency < 0.6 do
-      ["Improve memory efficiency (currently #{:erlang.float_to_binary(metrics.memory.memory_efficiency * 100, decimals: 1)}%)" | opportunities]
-    else
-      opportunities
-    end
+    opportunities =
+      if metrics.memory.memory_efficiency < 0.6 do
+        [
+          "Improve memory efficiency (currently #{:erlang.float_to_binary(metrics.memory.memory_efficiency * 100, decimals: 1)}%)"
+          | opportunities
+        ]
+      else
+        opportunities
+      end
 
     # GC optimization
-    opportunities = if metrics.gc_stats.average_pause_estimate > @gc_target_pause_ms do
-      ["Optimize GC pause times (currently ~#{:erlang.float_to_binary(metrics.gc_stats.average_pause_estimate, decimals: 1)}ms)" | opportunities]
-    else
-      opportunities
-    end
+    opportunities =
+      if metrics.gc_stats.average_pause_estimate > @gc_target_pause_ms do
+        [
+          "Optimize GC pause times (currently ~#{:erlang.float_to_binary(metrics.gc_stats.average_pause_estimate, decimals: 1)}ms)"
+          | opportunities
+        ]
+      else
+        opportunities
+      end
 
     # Binary memory optimization
-    opportunities = if metrics.binary_stats.memory_mb > 256 do
-      ["Optimize binary memory usage (#{metrics.binary_stats.memory_mb}MB)" | opportunities]
-    else
-      opportunities
-    end
+    opportunities =
+      if metrics.binary_stats.memory_mb > 256 do
+        ["Optimize binary memory usage (#{metrics.binary_stats.memory_mb}MB)" | opportunities]
+      else
+        opportunities
+      end
 
     opportunities
   end
@@ -806,11 +867,12 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
     %{
       pressure: gc_stats.gc_pressure,
       estimated_pause: gc_stats.average_pause_estimate,
-      performance_grade: if gc_stats.average_pause_estimate <= @gc_target_pause_ms do
-        :excellent
-      else
-        :needs_optimization
-      end,
+      performance_grade:
+        if gc_stats.average_pause_estimate <= @gc_target_pause_ms do
+          :excellent
+        else
+          :needs_optimization
+        end,
       recommendations: generate_gc_recommendations(gc_stats)
     }
   end
@@ -818,17 +880,19 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
   defp generate_gc_recommendations(gc_stats) do
     recommendations = []
 
-    recommendations = if gc_stats.gc_pressure == :high do
-      ["Reduce process heap sizes to minimize GC overhead" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if gc_stats.gc_pressure == :high do
+        ["Reduce process heap sizes to minimize GC overhead" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if gc_stats.average_pause_estimate > @gc_target_pause_ms do
-      ["Tune GC parameters for shorter pause times" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if gc_stats.average_pause_estimate > @gc_target_pause_ms do
+        ["Tune GC parameters for shorter pause times" | recommendations]
+      else
+        recommendations
+      end
 
     if recommendations == [] do
       ["GC performance is optimal"]
@@ -858,17 +922,19 @@ defmodule Prismatic.MemoryTranscendence.VmTuner do
   defp generate_scheduler_recommendations(scheduler_stats) do
     recommendations = []
 
-    recommendations = if scheduler_stats.efficiency_grade in [:poor, :fair] do
-      ["Optimize workload distribution across schedulers" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if scheduler_stats.efficiency_grade in [:poor, :fair] do
+        ["Optimize workload distribution across schedulers" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if scheduler_stats.utilization > 0.95 do
-      ["Consider increasing scheduler count or reducing load" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if scheduler_stats.utilization > 0.95 do
+        ["Consider increasing scheduler count or reducing load" | recommendations]
+      else
+        recommendations
+      end
 
     if recommendations == [] do
       ["Scheduler efficiency is optimal"]

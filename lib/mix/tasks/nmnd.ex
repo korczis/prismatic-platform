@@ -61,16 +61,11 @@ defmodule Mix.Tasks.Nmnd do
   ]
 
   @blocking_patterns [
-    {"TODO comments", ~r/#\s*TODO\b/i, :blocking,
-     "Replace TODO with actual implementation or create GitLab issue"},
-    {"FIXME comments", ~r/#\s*FIXME\b/i, :blocking,
-     "Fix the issue immediately - no deferred fixes"},
-    {"HACK comments", ~r/#\s*HACK\b/i, :blocking,
-     "Replace hack with proper implementation"},
-    {"XXX comments", ~r/#\s*XXX\b/i, :blocking,
-     "Resolve XXX marker with proper solution"},
-    {"Placeholder comments", ~r/#\s*(PLACEHOLDER|STUB|MOCK)\b/i, :blocking,
-     "Replace with real implementation"},
+    {"TODO comments", ~r/#\s*TODO\b/i, :blocking, "Replace TODO with actual implementation or create GitLab issue"},
+    {"FIXME comments", ~r/#\s*FIXME\b/i, :blocking, "Fix the issue immediately - no deferred fixes"},
+    {"HACK comments", ~r/#\s*HACK\b/i, :blocking, "Replace hack with proper implementation"},
+    {"XXX comments", ~r/#\s*XXX\b/i, :blocking, "Resolve XXX marker with proper solution"},
+    {"Placeholder comments", ~r/#\s*(PLACEHOLDER|STUB|MOCK)\b/i, :blocking, "Replace with real implementation"},
     {"Not implemented raises", ~r/raise\s+"not implemented"|raise\s+:not_implemented/, :blocking,
      "Implement the function with real business logic"},
     {"Naive/temporary markers", ~r/#\s*(naive|temporary|quick and dirty)\b/i, :blocking,
@@ -84,12 +79,9 @@ defmodule Mix.Tasks.Nmnd do
      "Replace with deterministic logic or seeded generator"},
     {"Process.sleep calls", ~r/Process\.sleep\(/, :warning,
      "Remove Process.sleep - use GenServer timeouts or async patterns"},
-    {"IO.inspect debug prints", ~r/IO\.inspect\(/, :warning,
-     "Remove debug IO.inspect calls from production code"},
-    {"IO.puts debug prints", ~r/IO\.puts\(/, :warning,
-     "Remove debug IO.puts calls from production code"},
-    {"Hardcoded localhost", ~r/"http:\/\/localhost/, :warning,
-     "Move URL to configuration or environment variable"}
+    {"IO.inspect debug prints", ~r/IO\.inspect\(/, :warning, "Remove debug IO.inspect calls from production code"},
+    {"IO.puts debug prints", ~r/IO\.puts\(/, :warning, "Remove debug IO.puts calls from production code"},
+    {"Hardcoded localhost", ~r/"http:\/\/localhost/, :warning, "Move URL to configuration or environment variable"}
   ]
 
   @architecture_patterns [
@@ -147,14 +139,14 @@ defmodule Mix.Tasks.Nmnd do
 
     start_time = System.monotonic_time(:millisecond)
 
-    unless ci_mode do
+    if !ci_mode do
       Mix.shell().info("NMND Enforcement Scan Starting...")
       Mix.shell().info("Scope: #{scope} | Concurrency: #{concurrency}")
     end
 
     files = discover_files(scope)
 
-    unless ci_mode do
+    if !ci_mode do
       Mix.shell().info("Files to scan: #{length(files)}")
     end
 
@@ -401,14 +393,14 @@ defmodule Mix.Tasks.Nmnd do
         files_with_violations: violations |> Enum.map(& &1.file) |> Enum.uniq() |> length(),
         total_files: length(files),
         percentage:
-          if(files != [],
-            do:
+          if(files == [],
+            do: 100.0,
+            else:
               Float.round(
                 (length(files) - (violations |> Enum.map(& &1.file) |> Enum.uniq() |> length())) /
                   length(files) * 100,
                 1
-              ),
-            else: 100.0
+              )
           )
       }
     }

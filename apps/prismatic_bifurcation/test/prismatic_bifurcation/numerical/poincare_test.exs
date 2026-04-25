@@ -1,8 +1,9 @@
 defmodule PrismaticBifurcation.Numerical.PoincareTest do
   use ExUnit.Case, async: true
-  doctest PrismaticBifurcation.Numerical.Poincare
 
   alias PrismaticBifurcation.Numerical.Poincare
+
+  doctest PrismaticBifurcation.Numerical.Poincare
 
   # ============================================================================
   # Test Fixtures
@@ -21,6 +22,7 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
   # Generate logistic map trajectory (for bifurcation testing)
   defp logistic_trajectory(n, r) do
     x0 = 0.1
+
     Enum.reduce(1..(n - 1), [[x0]], fn _, [[x | _] = acc] ->
       [[r * x * (1 - x) | acc]]
     end)
@@ -143,7 +145,9 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
     test "returns error for insufficient data" do
       assert {:error, :insufficient_data} = Poincare.find_intersections([], %{type: :coordinate, index: 0, value: 0.0})
-      assert {:error, :insufficient_data} = Poincare.find_intersections([[0.0]], %{type: :coordinate, index: 0, value: 0.0})
+
+      assert {:error, :insufficient_data} =
+               Poincare.find_intersections([[0.0]], %{type: :coordinate, index: 0, value: 0.0})
     end
 
     test "returns error for invalid section" do
@@ -153,7 +157,9 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
     test "finds no intersections when trajectory doesn't cross section" do
       # Trajectory that stays positive
-      trajectory = for i <- 0..99, do: [1.0 + 0.1 * :math.sin(2 * :math.pi() * i / 20), :math.cos(2 * :math.pi() * i / 20)]
+      trajectory =
+        for i <- 0..99, do: [1.0 + 0.1 * :math.sin(2 * :math.pi() * i / 20), :math.cos(2 * :math.pi() * i / 20)]
+
       section = Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
 
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
@@ -330,8 +336,8 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
       generator = fn r -> logistic_trajectory(300, r) end
       section = Poincare.define_section(:coordinate, %{index: 0, value: 0.5})
 
-      {:ok, result} = Poincare.bifurcation_diagram(generator, section, {2.5, 4.0, 10},
-        transient_skip: 50, sample_count: 50)
+      {:ok, result} =
+        Poincare.bifurcation_diagram(generator, section, {2.5, 4.0, 10}, transient_skip: 50, sample_count: 50)
 
       assert length(result.parameter_values) == 10
       assert length(result.bifurcation_data) == 10
@@ -341,15 +347,16 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
       generator = fn r -> logistic_trajectory(500, r) end
       section = Poincare.define_section(:coordinate, %{index: 0, value: 0.5})
 
-      {:ok, result} = Poincare.bifurcation_diagram(generator, section, {2.8, 3.8, 20},
-        transient_skip: 100, sample_count: 100)
+      {:ok, result} =
+        Poincare.bifurcation_diagram(generator, section, {2.8, 3.8, 20}, transient_skip: 100, sample_count: 100)
 
       # Count unique values at different parameters
-      unique_counts = Enum.map(result.bifurcation_data, fn values ->
-        values
-        |> Enum.uniq_by(&Float.round(&1, 2))
-        |> length()
-      end)
+      unique_counts =
+        Enum.map(result.bifurcation_data, fn values ->
+          values
+          |> Enum.uniq_by(&Float.round(&1, 2))
+          |> length()
+        end)
 
       # Should see increasing complexity as r increases
       assert Enum.max(unique_counts) > Enum.min(unique_counts)
@@ -473,8 +480,9 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
       # For simple circular motion, winding number should be close to integer or half-integer
       fractional_part = result.winding_number - Float.floor(result.winding_number)
+
       assert fractional_part < 0.2 or fractional_part > 0.8 or
-             (fractional_part > 0.4 and fractional_part < 0.6)
+               (fractional_part > 0.4 and fractional_part < 0.6)
     end
 
     test "returns error for insufficient intersections" do
@@ -491,10 +499,12 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
 
   describe "numerical stability" do
     test "handles very small trajectory values" do
-      trajectory = for i <- 0..199 do
-        scale = 1.0e-6
-        [:math.sin(2 * :math.pi() * i / 50) * scale, :math.cos(2 * :math.pi() * i / 50) * scale]
-      end
+      trajectory =
+        for i <- 0..199 do
+          scale = 1.0e-6
+          [:math.sin(2 * :math.pi() * i / 50) * scale, :math.cos(2 * :math.pi() * i / 50) * scale]
+        end
+
       section = Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
 
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
@@ -503,10 +513,12 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
     end
 
     test "handles very large trajectory values" do
-      trajectory = for i <- 0..199 do
-        scale = 1.0e6
-        [:math.sin(2 * :math.pi() * i / 50) * scale, :math.cos(2 * :math.pi() * i / 50) * scale]
-      end
+      trajectory =
+        for i <- 0..199 do
+          scale = 1.0e6
+          [:math.sin(2 * :math.pi() * i / 50) * scale, :math.cos(2 * :math.pi() * i / 50) * scale]
+        end
+
       section = Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
 
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
@@ -515,10 +527,12 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
     end
 
     test "handles trajectories with many dimensions" do
-      trajectory = for i <- 0..199 do
-        angle = 2 * :math.pi() * i / 50
-        [:math.sin(angle), :math.cos(angle), :math.sin(2 * angle), :math.cos(2 * angle)]
-      end
+      trajectory =
+        for i <- 0..199 do
+          angle = 2 * :math.pi() * i / 50
+          [:math.sin(angle), :math.cos(angle), :math.sin(2 * angle), :math.cos(2 * angle)]
+        end
+
       section = Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
 
       {:ok, intersections} = Poincare.find_intersections(trajectory, section)
@@ -571,8 +585,8 @@ defmodule PrismaticBifurcation.Numerical.PoincareTest do
       section = Poincare.define_section(:coordinate, %{index: 0, value: 0.5})
 
       # Generate bifurcation diagram
-      {:ok, diagram} = Poincare.bifurcation_diagram(generator, section, {2.5, 4.0, 30},
-        transient_skip: 100, sample_count: 100)
+      {:ok, diagram} =
+        Poincare.bifurcation_diagram(generator, section, {2.5, 4.0, 30}, transient_skip: 100, sample_count: 100)
 
       assert length(diagram.parameter_values) == 30
 

@@ -73,7 +73,7 @@ defmodule AppAiValueAlign.AssessorTest do
       {:ok, result} = Assessor.assess(subject, system.id)
 
       assert result.overall_score < 0.5
-      assert length(result.violations) > 0
+      assert result.violations != []
     end
   end
 

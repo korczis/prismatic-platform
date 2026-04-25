@@ -14,13 +14,13 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.Wavelet.DWT
-  alias PrismaticBifurcation.Wavelet.WeakSignals
-  alias PrismaticBifurcation.Wavelet.BifurcationBridge
+  alias PrismaticBifurcation.Detection
   alias PrismaticBifurcation.Numerical.FFT
   alias PrismaticBifurcation.Numerical.Hilbert
   alias PrismaticBifurcation.State
-  alias PrismaticBifurcation.Detection
+  alias PrismaticBifurcation.Wavelet.BifurcationBridge
+  alias PrismaticBifurcation.Wavelet.DWT
+  alias PrismaticBifurcation.Wavelet.WeakSignals
 
   # ============================================================================
   # Test Signal Generators
@@ -30,13 +30,14 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
     # Hopf bifurcation: transition from fixed point to limit cycle
     for i <- 0..(length - 1) do
       t = i / length
+
       if t < bifurcation_point do
         # Before bifurcation: damped oscillation
-        0.1 * :math.exp(-5 * t) * :math.sin(10 * :math.pi * t)
+        0.1 * :math.exp(-5 * t) * :math.sin(10 * :math.pi() * t)
       else
         # After bifurcation: sustained oscillation with growing amplitude
         amplitude = (t - bifurcation_point) * 2
-        amplitude * :math.sin(20 * :math.pi * t)
+        amplitude * :math.sin(20 * :math.pi() * t)
       end
     end
   end
@@ -54,8 +55,9 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
     for i <- 0..(length - 1) do
       t = i / length
       r = t - 0.5
+
       if r > 0 do
-        :math.sqrt(r) * (if rem(i, 2) == 0, do: 1, else: -1)
+        :math.sqrt(r) * if rem(i, 2) == 0, do: 1, else: -1
       else
         0.0
       end + 0.02 * :rand.uniform()
@@ -65,7 +67,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
   defp generate_multi_frequency_signal(length, frequencies) do
     for i <- 0..(length - 1) do
       Enum.reduce(frequencies, 0.0, fn {freq, amp}, acc ->
-        acc + amp * :math.sin(2 * :math.pi * freq * i / length)
+        acc + amp * :math.sin(2 * :math.pi() * freq * i / length)
       end)
     end
   end
@@ -131,12 +133,15 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
 
       # MSE should be small - use shorter length for comparison
       min_len = min(length(signal), length(reconstructed))
-      mse = Enum.zip(Enum.take(signal, min_len), Enum.take(reconstructed, min_len))
-            |> Enum.map(fn {a, b} -> :math.pow(a - b, 2) end)
-            |> Enum.sum()
-            |> Kernel./(min_len)
 
-      assert mse < 0.1  # Allow some reconstruction error
+      mse =
+        Enum.zip(Enum.take(signal, min_len), Enum.take(reconstructed, min_len))
+        |> Enum.map(fn {a, b} -> :math.pow(a - b, 2) end)
+        |> Enum.sum()
+        |> Kernel./(min_len)
+
+      # Allow some reconstruction error
+      assert mse < 0.1
     end
   end
 
@@ -176,7 +181,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
       assert detection_conf >= 0.0 and detection_conf <= 1.0
 
       # Combined confidence should be bounded
-      combined = (wavelet_conf * 0.5 + detection_conf * 0.5)
+      combined = wavelet_conf * 0.5 + detection_conf * 0.5
       assert combined >= 0.0 and combined <= 1.0
     end
 
@@ -233,11 +238,12 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
 
       # Both should detect the frequency content
       # FFT finds peaks, wavelet captures in detail coefficients
-      assert length(peaks) >= 0  # May have peaks
+      # May have peaks
+      assert length(peaks) >= 0
       # Each level has a detail field with coefficients
       assert Enum.any?(dwt_result.levels, fn level ->
-        Enum.sum(Enum.map(level.detail, &abs/1)) > 0
-      end)
+               Enum.sum(Enum.map(level.detail, &abs/1)) > 0
+             end)
     end
 
     test "combined FFT and wavelet analysis for bifurcation detection" do
@@ -333,6 +339,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
         %{confidence: 0.75},
         %{confidence: 0.65}
       ]
+
       {:ok, confidence_result} = BifurcationBridge.monitor_confidence(trajectory, signal)
 
       # Step 3: Decision support
@@ -345,6 +352,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
         combined_confidence: 0.75,
         unified_assessment: %{warning_level: warning_level}
       }
+
       decision_support = BifurcationBridge.generate_decision_support(enhanced)
 
       # Validate complete workflow
@@ -355,17 +363,19 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
 
     test "streaming workflow with continuous monitoring" do
       # Generate streaming data
-      data_points = for i <- 0..511 do
-        amplitude = (i / 512) * (i / 512)
-        amplitude * :math.sin(2 * :math.pi * 0.1 * i) + 0.01 * :rand.uniform()
-      end
+      data_points =
+        for i <- 0..511 do
+          amplitude = i / 512 * (i / 512)
+          amplitude * :math.sin(2 * :math.pi() * 0.1 * i) + 0.01 * :rand.uniform()
+        end
 
       # Create monitoring stream
-      stream = BifurcationBridge.monitor_stream(data_points,
-        window_size: 64,
-        step_size: 32,
-        alert_threshold: 0.4
-      )
+      stream =
+        BifurcationBridge.monitor_stream(data_points,
+          window_size: 64,
+          step_size: 32,
+          alert_threshold: 0.4
+        )
 
       # Process stream
       results = Enum.take(stream, 5)
@@ -388,17 +398,20 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
     test "event-based workflow with discrete data" do
       # Generate events with timestamps
       base_time = DateTime.utc_now()
-      events = for i <- 0..99 do
-        # Events cluster more as we approach bifurcation
-        interval = max(1, round(10 / (1 + i / 50)))
-        %{timestamp: DateTime.add(base_time, i * interval, :second)}
-      end
+
+      events =
+        for i <- 0..99 do
+          # Events cluster more as we approach bifurcation
+          interval = max(1, round(10 / (1 + i / 50)))
+          %{timestamp: DateTime.add(base_time, i * interval, :second)}
+        end
 
       # Analyze events
-      {:ok, event_result} = BifurcationBridge.analyze_events(events,
-        resolution: 1000,
-        sensitivity: :high
-      )
+      {:ok, event_result} =
+        BifurcationBridge.analyze_events(events,
+          resolution: 1000,
+          sensitivity: :high
+        )
 
       # Generate decision support
       enhanced = %{
@@ -407,6 +420,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
         combined_confidence: event_result.bifurcation_prediction.probability,
         unified_assessment: %{warning_level: :medium}
       }
+
       decision_support = BifurcationBridge.generate_decision_support(enhanced)
 
       # Validate workflow
@@ -462,14 +476,16 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
       ]
 
       # Track evolution
-      results = Enum.zip(states, signals)
-                |> Enum.map(fn {state, signal} ->
-                  {:ok, result} = BifurcationBridge.enhanced_stability_analysis(state, signal)
-                  result
-                end)
+      results =
+        Enum.zip(states, signals)
+        |> Enum.map(fn {state, signal} ->
+          {:ok, result} = BifurcationBridge.enhanced_stability_analysis(state, signal)
+          result
+        end)
 
       # All results should be valid
       assert length(results) == 5
+
       for result <- results do
         assert Map.has_key?(result, :near_bifurcation)
         assert Map.has_key?(result, :combined_assessment)
@@ -520,6 +536,7 @@ defmodule PrismaticBifurcation.Wavelet.WaveletIntegrationTest do
 
       # FFT frequency domain
       {:ok, psd} = FFT.power_spectrum(signal)
+
       spectral_info = %{
         centroid: FFT.spectral_centroid(psd),
         peaks: FFT.find_peaks(psd, 0.1)

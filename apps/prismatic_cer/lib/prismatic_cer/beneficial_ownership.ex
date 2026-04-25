@@ -81,7 +81,8 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   require Logger
   alias PrismaticCer.{Cache, TaxAuthority, NomineeRisk}
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Justice, ISIR, RejstrikFirem}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir, Justice, RejstrikFirem}
+  alias Isir, as: ISIR
   alias PrismaticOsintSources.Adapters.EU.EBR
 
   @cache_table :cer_ownership

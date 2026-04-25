@@ -61,11 +61,12 @@ defmodule IRPVM.ArchitectureHardeningTest do
     end
 
     test "includes execution context when provided" do
-      {:ok, ts} = ArchitectureHardening.inject_timestamp(:pvm, %{
-        execution_id: "exec-456",
-        session_id: "sess-789",
-        instruction_id: "inst-001"
-      })
+      {:ok, ts} =
+        ArchitectureHardening.inject_timestamp(:pvm, %{
+          execution_id: "exec-456",
+          session_id: "sess-789",
+          instruction_id: "inst-001"
+        })
 
       assert ts.context.execution_id == "exec-456"
       assert ts.context.session_id == "sess-789"
@@ -128,11 +129,12 @@ defmodule IRPVM.ArchitectureHardeningTest do
 
   describe "enrich_metadata/3" do
     test "enriches plain metadata" do
-      {:ok, enriched} = ArchitectureHardening.enrich_metadata(
-        %{user: "test"},
-        %{session_id: "sess-123"},
-        "session_context"
-      )
+      {:ok, enriched} =
+        ArchitectureHardening.enrich_metadata(
+          %{user: "test"},
+          %{session_id: "sess-123"},
+          "session_context"
+        )
 
       assert enriched.original == %{user: "test"}
       assert length(enriched.enrichments) == 1
@@ -141,17 +143,19 @@ defmodule IRPVM.ArchitectureHardeningTest do
     end
 
     test "chains multiple enrichments" do
-      {:ok, first} = ArchitectureHardening.enrich_metadata(
-        %{user: "test"},
-        %{session_id: "sess-123"},
-        "session"
-      )
+      {:ok, first} =
+        ArchitectureHardening.enrich_metadata(
+          %{user: "test"},
+          %{session_id: "sess-123"},
+          "session"
+        )
 
-      {:ok, second} = ArchitectureHardening.enrich_metadata(
-        first,
-        %{execution_id: "exec-456"},
-        "execution"
-      )
+      {:ok, second} =
+        ArchitectureHardening.enrich_metadata(
+          first,
+          %{execution_id: "exec-456"},
+          "execution"
+        )
 
       assert second.original == %{user: "test"}
       assert length(second.enrichments) == 2
@@ -160,11 +164,12 @@ defmodule IRPVM.ArchitectureHardeningTest do
     end
 
     test "records enrichment timestamps" do
-      {:ok, enriched} = ArchitectureHardening.enrich_metadata(
-        %{},
-        %{key: "value"},
-        "source"
-      )
+      {:ok, enriched} =
+        ArchitectureHardening.enrich_metadata(
+          %{},
+          %{key: "value"},
+          "source"
+        )
 
       [enrichment] = enriched.enrichments
       assert %DateTime{} = enrichment.applied_at
@@ -174,11 +179,12 @@ defmodule IRPVM.ArchitectureHardeningTest do
 
   describe "get_current_metadata/1" do
     test "gets current from enriched metadata" do
-      {:ok, enriched} = ArchitectureHardening.enrich_metadata(
-        %{a: 1},
-        %{b: 2},
-        "test"
-      )
+      {:ok, enriched} =
+        ArchitectureHardening.enrich_metadata(
+          %{a: 1},
+          %{b: 2},
+          "test"
+        )
 
       assert %{a: 1, b: 2} = ArchitectureHardening.get_current_metadata(enriched)
     end
@@ -289,10 +295,11 @@ defmodule IRPVM.ArchitectureHardeningTest do
     end
 
     test "supports map components" do
-      {:ok, key} = ArchitectureHardening.generate_blackboard_key("ir:graphs", %{
-        domain: "email",
-        complexity: "moderate"
-      })
+      {:ok, key} =
+        ArchitectureHardening.generate_blackboard_key("ir:graphs", %{
+          domain: "email",
+          complexity: "moderate"
+        })
 
       assert String.contains?(key, "ir:graphs")
       assert String.contains?(key, "domain")
@@ -350,11 +357,12 @@ defmodule IRPVM.ArchitectureHardeningTest do
 
   describe "track_mcp_call/4" do
     test "creates provenance record" do
-      {:ok, call_id} = ArchitectureHardening.track_mcp_call(
-        "exec-001",
-        "blackboard_create",
-        %{key: "test", value: "data"}
-      )
+      {:ok, call_id} =
+        ArchitectureHardening.track_mcp_call(
+          "exec-001",
+          "blackboard_create",
+          %{key: "test", value: "data"}
+        )
 
       assert is_binary(call_id)
       assert String.starts_with?(call_id, "call_")
@@ -362,12 +370,14 @@ defmodule IRPVM.ArchitectureHardeningTest do
 
     test "supports parent call tracking" do
       {:ok, parent_id} = ArchitectureHardening.track_mcp_call("exec-001", "parent_tool", %{})
-      {:ok, child_id} = ArchitectureHardening.track_mcp_call(
-        "exec-001",
-        "child_tool",
-        %{},
-        parent_call_id: parent_id
-      )
+
+      {:ok, child_id} =
+        ArchitectureHardening.track_mcp_call(
+          "exec-001",
+          "child_tool",
+          %{},
+          parent_call_id: parent_id
+        )
 
       {:ok, chain} = ArchitectureHardening.get_provenance_chain("exec-001", child_id)
 
@@ -379,12 +389,13 @@ defmodule IRPVM.ArchitectureHardeningTest do
     end
 
     test "sanitizes sensitive arguments" do
-      {:ok, _call_id} = ArchitectureHardening.track_mcp_call(
-        "exec-001",
-        "auth_tool",
-        %{username: "test", password: "secret123", api_key: "key123"},
-        caller: "test_module"
-      )
+      {:ok, _call_id} =
+        ArchitectureHardening.track_mcp_call(
+          "exec-001",
+          "auth_tool",
+          %{username: "test", password: "secret123", api_key: "key123"},
+          caller: "test_module"
+        )
 
       # Verify args are sanitized (would need to inspect ETS to fully verify)
       # This test ensures the function handles sensitive data without errors
@@ -395,12 +406,13 @@ defmodule IRPVM.ArchitectureHardeningTest do
     test "records successful result" do
       {:ok, call_id} = ArchitectureHardening.track_mcp_call("exec-002", "test_tool", %{})
 
-      assert :ok = ArchitectureHardening.record_mcp_result(
-        "exec-002",
-        call_id,
-        %{status: "success", data: [1, 2, 3]},
-        :completed
-      )
+      assert :ok =
+               ArchitectureHardening.record_mcp_result(
+                 "exec-002",
+                 call_id,
+                 %{status: "success", data: [1, 2, 3]},
+                 :completed
+               )
     end
 
     test "returns error for unknown call" do
@@ -497,11 +509,12 @@ defmodule IRPVM.ArchitectureHardeningTest do
 
       {:ok, record} = ArchitectureHardening.create_replay_checksum("exec-verify", state)
 
-      assert :ok = ArchitectureHardening.verify_replay_checksum(
-        "exec-verify",
-        record.checksum,
-        state
-      )
+      assert :ok =
+               ArchitectureHardening.verify_replay_checksum(
+                 "exec-verify",
+                 record.checksum,
+                 state
+               )
     end
 
     test "detects checksum mismatch" do
@@ -595,9 +608,10 @@ defmodule IRPVM.ArchitectureHardeningTest do
 
   describe "validate_manifest_integrity/1" do
     test "validates correct manifest" do
-      {:ok, manifest} = ArchitectureHardening.create_context_manifest("exec-valid", %{
-        test: %{key: "value"}
-      })
+      {:ok, manifest} =
+        ArchitectureHardening.create_context_manifest("exec-valid", %{
+          test: %{key: "value"}
+        })
 
       assert :ok = ArchitectureHardening.validate_manifest_integrity(manifest)
     end
@@ -682,11 +696,12 @@ defmodule IRPVM.ArchitectureHardeningTest do
     end
 
     test "can disable features" do
-      {:ok, ctx} = ArchitectureHardening.create_hardened_context(
-        enable_provenance: false,
-        enable_checksums: false,
-        enable_manifests: false
-      )
+      {:ok, ctx} =
+        ArchitectureHardening.create_hardened_context(
+          enable_provenance: false,
+          enable_checksums: false,
+          enable_manifests: false
+        )
 
       assert ctx.features.provenance_tracking == false
       assert ctx.features.checksum_verification == false
@@ -704,18 +719,20 @@ defmodule IRPVM.ArchitectureHardeningTest do
       {:ok, ctx} = ArchitectureHardening.create_hardened_context()
 
       # 2. Track MCP calls
-      {:ok, call1_id} = ArchitectureHardening.track_mcp_call(
-        ctx.execution_id,
-        "blackboard_create",
-        %{key: "test", value: "data"}
-      )
+      {:ok, call1_id} =
+        ArchitectureHardening.track_mcp_call(
+          ctx.execution_id,
+          "blackboard_create",
+          %{key: "test", value: "data"}
+        )
 
-      {:ok, call2_id} = ArchitectureHardening.track_mcp_call(
-        ctx.execution_id,
-        "blackboard_read",
-        %{key: "test"},
-        parent_call_id: call1_id
-      )
+      {:ok, call2_id} =
+        ArchitectureHardening.track_mcp_call(
+          ctx.execution_id,
+          "blackboard_read",
+          %{key: "test"},
+          parent_call_id: call1_id
+        )
 
       # 3. Record results
       :ok = ArchitectureHardening.record_mcp_result(ctx.execution_id, call1_id, :ok, :completed)
@@ -729,12 +746,13 @@ defmodule IRPVM.ArchitectureHardeningTest do
       {:ok, chk2} = ArchitectureHardening.create_replay_checksum(ctx.execution_id, state2)
 
       # 5. Create manifest
-      {:ok, manifest} = ArchitectureHardening.create_context_manifest(ctx.execution_id, %{
-        ir: %{case_id: "case-001"},
-        pvm: %{program_id: "prog-001"},
-        session: %{session_id: ctx.session_id},
-        provenance: %{calls: [call1_id, call2_id]}
-      })
+      {:ok, manifest} =
+        ArchitectureHardening.create_context_manifest(ctx.execution_id, %{
+          ir: %{case_id: "case-001"},
+          pvm: %{program_id: "prog-001"},
+          session: %{session_id: ctx.session_id},
+          provenance: %{calls: [call1_id, call2_id]}
+        })
 
       # 6. Verify everything
       {:ok, chain} = ArchitectureHardening.get_provenance_chain(ctx.execution_id, call2_id)

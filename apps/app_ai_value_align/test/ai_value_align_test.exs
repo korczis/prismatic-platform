@@ -104,7 +104,7 @@ defmodule AiValueAlignTest do
       {:ok, violations} =
         AppAiValueAlign.check_violations(%{scores: result.dimension_scores, system: system})
 
-      assert length(violations) > 0
+      assert violations != []
       assert Enum.all?(violations, fn v -> is_binary(v.dimension) end)
       assert Enum.all?(violations, fn v -> v.severity in [:critical, :high, :medium, :low] end)
     end

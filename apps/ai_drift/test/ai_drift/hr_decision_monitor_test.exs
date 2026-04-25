@@ -330,7 +330,8 @@ defmodule AiDrift.HrDecisionMonitorTest do
         candidate_id: "cand_drift_test",
         position: "Software Engineer",
         decision: :hired,
-        score: 9.5,  # Unusually high score that might indicate drift
+        # Unusually high score that might indicate drift
+        score: 9.5,
         protected_attributes: %{
           gender: "M",
           age: 25

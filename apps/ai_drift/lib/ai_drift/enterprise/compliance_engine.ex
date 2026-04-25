@@ -31,30 +31,30 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
       {:ok, report} = ComplianceEngine.generate_report(engine_id, :nis2, date_range)
   """
 
-  require Logger
+  alias AiDrift.{Decision, Policy}
+  alias AiDrift.Enterprise.{AuditTrail, RegulatoryConstraints}
 
-  alias AiDrift.Enterprise.{RegulatoryConstraints, AuditTrail}
-  alias AiDrift.{Policy, Decision}
+  require Logger
 
   @type framework :: :nis2 | :gdpr | :basel_iii | :iso_27001 | :sox | :custom
   @type assessment_result :: %{
-    framework: framework(),
-    compliant: boolean(),
-    violations: list(String.t()),
-    recommendations: list(String.t()),
-    risk_score: float(),
-    confidence: float(),
-    assessed_at: DateTime.t()
-  }
+          framework: framework(),
+          compliant: boolean(),
+          violations: list(String.t()),
+          recommendations: list(String.t()),
+          risk_score: float(),
+          confidence: float(),
+          assessed_at: DateTime.t()
+        }
 
   @type multi_framework_assessment :: %{
-    overall_compliant: boolean(),
-    frameworks: list(assessment_result()),
-    critical_violations: list(String.t()),
-    risk_summary: map(),
-    recommendation_priority: list(String.t()),
-    next_review_date: DateTime.t()
-  }
+          overall_compliant: boolean(),
+          frameworks: list(assessment_result()),
+          critical_violations: list(String.t()),
+          risk_summary: map(),
+          recommendation_priority: list(String.t()),
+          next_review_date: DateTime.t()
+        }
 
   @doc """
   Assesses compliance for a policy across multiple regulatory frameworks.
@@ -88,7 +88,6 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     with {:ok, expanded_frameworks} <- expand_frameworks(frameworks),
          {:ok, framework_assessments} <- assess_frameworks(policy, expanded_frameworks, opts),
          {:ok, consolidated_assessment} <- consolidate_assessments(framework_assessments) do
-
       # Record assessment in audit trail
       :ok = AuditTrail.record_compliance_assessment(policy, consolidated_assessment)
 
@@ -99,6 +98,7 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
           policy_version: policy.version,
           error: reason
         )
+
         error
     end
   end
@@ -131,7 +131,6 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
 
     with {:ok, expanded_frameworks} <- expand_frameworks(frameworks),
          {:ok, validation_results} <- validate_decision_frameworks(decision, expanded_frameworks, context) do
-
       overall_compliant = Enum.all?(validation_results, & &1.compliant)
 
       # Log validation results
@@ -141,9 +140,10 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
           frameworks: frameworks
         )
       else
-        violations = validation_results
-                    |> Enum.reject(& &1.compliant)
-                    |> Enum.flat_map(& &1.violations)
+        violations =
+          validation_results
+          |> Enum.reject(& &1.compliant)
+          |> Enum.flat_map(& &1.violations)
 
         Logger.warning("Decision validation failed",
           policy_version: decision.policy_version,
@@ -191,7 +191,6 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
          {:ok, audit_events} <- fetch_audit_events(validated_params),
          {:ok, compliance_data} <- analyze_compliance_data(audit_events, validated_params),
          {:ok, formatted_report} <- format_compliance_report(compliance_data, validated_params) do
-
       Logger.info("Compliance report generated successfully",
         framework: Map.get(validated_params, :framework),
         event_count: length(audit_events),
@@ -232,10 +231,12 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     with {:ok, expanded_frameworks} <- expand_frameworks(frameworks),
          {:ok, current_policies} <- fetch_active_policies(engine_id),
          {:ok, recent_decisions} <- fetch_recent_decisions(engine_id),
-         {:ok, compliance_metrics} <- calculate_compliance_metrics(
-           current_policies, recent_decisions, expanded_frameworks
-         ) do
-
+         {:ok, compliance_metrics} <-
+           calculate_compliance_metrics(
+             current_policies,
+             recent_decisions,
+             expanded_frameworks
+           ) do
       realtime_status = %{
         engine_id: engine_id,
         overall_status: determine_overall_status(compliance_metrics),
@@ -278,7 +279,6 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     with {:ok, validated_config} <- validate_custom_framework(framework_config),
          {:ok, framework_id} <- generate_framework_id(validated_config.name),
          :ok <- store_custom_framework(framework_id, validated_config) do
-
       Logger.info("Custom framework registered",
         framework_id: framework_id,
         name: validated_config.name
@@ -298,23 +298,26 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     valid_frameworks = [:nis2, :gdpr, :basel_iii, :iso_27001, :sox, :custom]
 
     if Enum.all?(frameworks, fn f ->
-      f in valid_frameworks or
-      (is_atom(f) and String.starts_with?(Atom.to_string(f), "custom_"))
-    end) do
+         f in valid_frameworks or
+           (is_atom(f) and String.starts_with?(Atom.to_string(f), "custom_"))
+       end) do
       {:ok, frameworks}
     else
-      invalid = Enum.reject(frameworks, fn f ->
-        f in valid_frameworks or
-        (is_atom(f) and String.starts_with?(Atom.to_string(f), "custom_"))
-      end)
+      invalid =
+        Enum.reject(frameworks, fn f ->
+          f in valid_frameworks or
+            (is_atom(f) and String.starts_with?(Atom.to_string(f), "custom_"))
+        end)
+
       {:error, "Invalid frameworks: #{inspect(invalid)}"}
     end
   end
 
   defp assess_frameworks(policy, frameworks, opts) do
-    assessments = Enum.map(frameworks, fn framework ->
-      assess_single_framework(policy, framework, opts)
-    end)
+    assessments =
+      Enum.map(frameworks, fn framework ->
+        assess_single_framework(policy, framework, opts)
+      end)
 
     case Enum.find(assessments, &match?({:error, _}, &1)) do
       nil -> {:ok, Enum.map(assessments, fn {:ok, result} -> result end)}
@@ -327,7 +330,6 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
          {:ok, compliance_check} <- check_policy_compliance(policy, constraints),
          {:ok, risk_score} <- calculate_framework_risk_score(policy, framework),
          {:ok, confidence} <- calculate_assessment_confidence(compliance_check) do
-
       assessment = %{
         framework: framework,
         compliant: compliance_check.compliant,
@@ -350,11 +352,15 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     }
 
     # Apply any overrides from opts
-    final_requirements = Map.merge(base_requirements, Map.take(opts, [
-      :minimum_threshold_override,
-      :uncertainty_tolerance_override,
-      :confidence_level_override
-    ]))
+    final_requirements =
+      Map.merge(
+        base_requirements,
+        Map.take(opts, [
+          :minimum_threshold_override,
+          :uncertainty_tolerance_override,
+          :confidence_level_override
+        ])
+      )
 
     RegulatoryConstraints.for_framework(framework, final_requirements)
   end
@@ -387,30 +393,37 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     base_uncertainty = 1.0 - policy.confidence_level
 
     # Adjust based on calibration method and test configuration
-    method_factor = case policy.calibration_method do
-      :platt -> 1.0
-      :isotonic -> 0.9  # Isotonic typically more stable
-    end
+    method_factor =
+      case policy.calibration_method do
+        :platt -> 1.0
+        # Isotonic typically more stable
+        :isotonic -> 0.9
+      end
 
-    test_factor = case length(policy.tests) do
-      1 -> 1.2  # Single test has higher uncertainty
-      2 -> 1.0  # Standard configuration
-      n when n > 2 -> 0.8  # Multiple tests reduce uncertainty
-    end
+    test_factor =
+      case length(policy.tests) do
+        # Single test has higher uncertainty
+        1 -> 1.2
+        # Standard configuration
+        2 -> 1.0
+        # Multiple tests reduce uncertainty
+        n when n > 2 -> 0.8
+      end
 
     base_uncertainty * method_factor * test_factor
   end
 
   defp calculate_framework_risk_score(policy, framework) do
-    base_risk = case framework do
-      :nis2 -> calculate_nis2_risk(policy)
-      :gdpr -> calculate_gdpr_risk(policy)
-      :basel_iii -> calculate_basel_iii_risk(policy)
-      :iso_27001 -> calculate_iso_27001_risk(policy)
-      :sox -> calculate_sox_risk(policy)
-      :custom -> calculate_custom_risk(policy)
-      f when is_atom(f) -> calculate_custom_risk(policy)
-    end
+    base_risk =
+      case framework do
+        :nis2 -> calculate_nis2_risk(policy)
+        :gdpr -> calculate_gdpr_risk(policy)
+        :basel_iii -> calculate_basel_iii_risk(policy)
+        :iso_27001 -> calculate_iso_27001_risk(policy)
+        :sox -> calculate_sox_risk(policy)
+        :custom -> calculate_custom_risk(policy)
+        f when is_atom(f) -> calculate_custom_risk(policy)
+      end
 
     # Normalize to [0.0, 1.0] where 0.0 is lowest risk
     {:ok, max(0.0, min(1.0, base_risk))}
@@ -439,12 +452,17 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
   defp calculate_basel_iii_risk(%Policy{} = policy) do
     # Basel III focuses on financial risk management and model validation
     threshold_risk = if policy.derived_threshold >= 0.975, do: 0.1, else: 0.5
-    model_complexity_risk = case {policy.calibration_method, length(policy.tests)} do
-      {:platt, 2} -> 0.2  # Standard, well-understood combination
-      {:isotonic, _} -> 0.3  # More complex calibration
-      {_, n} when n > 2 -> 0.4  # Higher complexity
-      _ -> 0.25
-    end
+
+    model_complexity_risk =
+      case {policy.calibration_method, length(policy.tests)} do
+        # Standard, well-understood combination
+        {:platt, 2} -> 0.2
+        # More complex calibration
+        {:isotonic, _} -> 0.3
+        # Higher complexity
+        {_, n} when n > 2 -> 0.4
+        _ -> 0.25
+      end
 
     capital_adequacy_risk = if policy.cost_fn > policy.cost_fp * 5, do: 0.1, else: 0.3
 
@@ -454,6 +472,7 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
   defp calculate_iso_27001_risk(%Policy{} = policy) do
     # ISO 27001 focuses on information security management
     threshold_risk = if policy.derived_threshold >= 0.95, do: 0.15, else: 0.4
+
     security_posture_risk =
       if :ks in policy.tests and :psi in policy.tests, do: 0.2, else: 0.35
 
@@ -468,11 +487,15 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     auditability_risk = if policy.bootstrap_samples >= 200, do: 0.15, else: 0.35
 
     # Control effectiveness risk
-    control_risk = case policy.profile do
-      :conservative -> 0.1  # Strong controls
-      :balanced -> 0.25     # Moderate controls
-      :aggressive -> 0.4    # Weaker controls for compliance
-    end
+    control_risk =
+      case policy.profile do
+        # Strong controls
+        :conservative -> 0.1
+        # Moderate controls
+        :balanced -> 0.25
+        # Weaker controls for compliance
+        :aggressive -> 0.4
+      end
 
     (threshold_risk + auditability_risk + control_risk) / 3.0
   end
@@ -496,21 +519,24 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
   defp consolidate_assessments(framework_assessments) do
     overall_compliant = Enum.all?(framework_assessments, & &1.compliant)
 
-    critical_violations = framework_assessments
-                         |> Enum.filter(&(!&1.compliant))
-                         |> Enum.flat_map(& &1.violations)
-                         |> Enum.filter(&String.contains?(&1, ["critical", "violation", "exceeds"]))
+    critical_violations =
+      framework_assessments
+      |> Enum.filter(&(!&1.compliant))
+      |> Enum.flat_map(& &1.violations)
+      |> Enum.filter(&String.contains?(&1, ["critical", "violation", "exceeds"]))
 
     risk_summary = %{
       max_risk_score: framework_assessments |> Enum.map(& &1.risk_score) |> Enum.max(),
-      average_risk_score: framework_assessments |> Enum.map(& &1.risk_score) |> Enum.sum() |> Kernel./(length(framework_assessments)),
+      average_risk_score:
+        framework_assessments |> Enum.map(& &1.risk_score) |> Enum.sum() |> Kernel./(length(framework_assessments)),
       min_confidence: framework_assessments |> Enum.map(& &1.confidence) |> Enum.min()
     }
 
-    recommendation_priority = framework_assessments
-                             |> Enum.flat_map(& &1.recommendations)
-                             |> Enum.uniq()
-                             |> prioritize_recommendations()
+    recommendation_priority =
+      framework_assessments
+      |> Enum.flat_map(& &1.recommendations)
+      |> Enum.uniq()
+      |> prioritize_recommendations()
 
     next_review_date = calculate_next_review_date_from_assessments(framework_assessments)
 
@@ -548,32 +574,39 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     priority_order
     |> Enum.with_index()
     |> Enum.find(fn {keyword, _index} ->
-        String.downcase(recommendation) |> String.contains?(keyword)
-       end)
+      String.downcase(recommendation) |> String.contains?(keyword)
+    end)
     |> case do
-         {_keyword, index} -> index
-         nil -> length(priority_order)  # Lowest priority
-       end
+      {_keyword, index} -> index
+      # Lowest priority
+      nil -> length(priority_order)
+    end
   end
 
   defp calculate_next_review_date_from_assessments(framework_assessments) do
     # Calculate review date based on risk levels and framework requirements
     max_risk = framework_assessments |> Enum.map(& &1.risk_score) |> Enum.max()
 
-    days_until_review = case max_risk do
-      risk when risk >= 0.8 -> 7    # High risk - weekly review
-      risk when risk >= 0.6 -> 30   # Medium risk - monthly review
-      risk when risk >= 0.4 -> 90   # Low-medium risk - quarterly review
-      _ -> 180                       # Low risk - biannual review
-    end
+    days_until_review =
+      case max_risk do
+        # High risk - weekly review
+        risk when risk >= 0.8 -> 7
+        # Medium risk - monthly review
+        risk when risk >= 0.6 -> 30
+        # Low-medium risk - quarterly review
+        risk when risk >= 0.4 -> 90
+        # Low risk - biannual review
+        _ -> 180
+      end
 
     DateTime.utc_now() |> DateTime.add(days_until_review, :day)
   end
 
   defp validate_decision_frameworks(decision, frameworks, context) do
-    validation_results = Enum.map(frameworks, fn framework ->
-      validate_decision_single_framework(decision, framework, context)
-    end)
+    validation_results =
+      Enum.map(frameworks, fn framework ->
+        validate_decision_single_framework(decision, framework, context)
+      end)
 
     case Enum.find(validation_results, &match?({:error, _}, &1)) do
       nil -> {:ok, Enum.map(validation_results, fn {:ok, result} -> result end)}
@@ -583,21 +616,21 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
 
   defp validate_decision_single_framework(decision, framework, context) do
     # Get framework-specific validation rules
-    with {:ok, validation_rules} <- get_framework_validation_rules(framework),
-         {:ok, validation_result} <- apply_validation_rules(decision, validation_rules, context) do
-      {:ok, validation_result}
+    with {:ok, validation_rules} <- get_framework_validation_rules(framework) do
+      apply_validation_rules(decision, validation_rules, context)
     end
   end
 
   defp get_framework_validation_rules(framework) do
-    rules = case framework do
-      :nis2 -> nis2_validation_rules()
-      :gdpr -> gdpr_validation_rules()
-      :basel_iii -> basel_iii_validation_rules()
-      :iso_27001 -> iso_27001_validation_rules()
-      :sox -> sox_validation_rules()
-      :custom -> custom_validation_rules()
-    end
+    rules =
+      case framework do
+        :nis2 -> nis2_validation_rules()
+        :gdpr -> gdpr_validation_rules()
+        :basel_iii -> basel_iii_validation_rules()
+        :iso_27001 -> iso_27001_validation_rules()
+        :sox -> sox_validation_rules()
+        :custom -> custom_validation_rules()
+      end
 
     {:ok, rules}
   end
@@ -662,22 +695,26 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
     violations = []
 
     # Check threshold compliance (epsilon-safe for floating-point)
-    violations = if rules.minimum_threshold - decision.threshold > @float_epsilon do
-      ["Threshold #{decision.threshold} below minimum #{rules.minimum_threshold}" | violations]
-    else
-      violations
-    end
+    violations =
+      if rules.minimum_threshold - decision.threshold > @float_epsilon do
+        ["Threshold #{decision.threshold} below minimum #{rules.minimum_threshold}" | violations]
+      else
+        violations
+      end
 
     # Check uncertainty bounds (if available, epsilon-safe)
-    violations = case decision.uncertainty do
-      %{margin: margin} when is_number(margin) ->
-        if margin - rules.uncertainty_tolerance > @float_epsilon do
-          ["Uncertainty margin #{margin} exceeds tolerance #{rules.uncertainty_tolerance}" | violations]
-        else
+    violations =
+      case decision.uncertainty do
+        %{margin: margin} when is_number(margin) ->
+          if margin - rules.uncertainty_tolerance > @float_epsilon do
+            ["Uncertainty margin #{margin} exceeds tolerance #{rules.uncertainty_tolerance}" | violations]
+          else
+            violations
+          end
+
+        _ ->
           violations
-        end
-      _ -> violations
-    end
+      end
 
     # Check required metadata
     violations = check_required_metadata(context, rules.required_metadata, violations)
@@ -701,9 +738,10 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
   end
 
   defp check_required_metadata(context, required_metadata, violations) do
-    missing_metadata = required_metadata
-                      |> Enum.reject(&Map.has_key?(context, &1))
-                      |> Enum.map(&"Missing required metadata: #{&1}")
+    missing_metadata =
+      required_metadata
+      |> Enum.reject(&Map.has_key?(context, &1))
+      |> Enum.map(&"Missing required metadata: #{&1}")
 
     missing_metadata ++ violations
   end
@@ -795,17 +833,19 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
       }
     }
 
-    formatted_content = case format do
-      :json -> Jason.encode!(report)
-      :pdf -> generate_pdf_report(report)
-      _ -> Jason.encode!(report)
-    end
+    formatted_content =
+      case format do
+        :json -> Jason.encode!(report)
+        :pdf -> generate_pdf_report(report)
+        _ -> Jason.encode!(report)
+      end
 
-    {:ok, %{
-      format: format,
-      content: formatted_content,
-      metadata: report.metadata
-    }}
+    {:ok,
+     %{
+       format: format,
+       content: formatted_content,
+       metadata: report.metadata
+     }}
   end
 
   defp format_date_range({start_dt, end_dt}) do
@@ -850,17 +890,19 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
   defp generate_recommendations(compliance_data) do
     recommendations = []
 
-    recommendations = if compliance_data.violation_count > 0 do
-      ["Address compliance violations through policy adjustments" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if compliance_data.violation_count > 0 do
+        ["Address compliance violations through policy adjustments" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if compliance_data.compliance_trend.projected_compliance < 0.95 do
-      ["Enhance monitoring and controls to improve projected compliance" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if compliance_data.compliance_trend.projected_compliance < 0.95 do
+        ["Enhance monitoring and controls to improve projected compliance" | recommendations]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -886,7 +928,7 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
       "-" |> String.duplicate(40)
     ]
 
-    recommendation_lines = Enum.map(report.recommendations, &("  - #{&1}"))
+    recommendation_lines = Enum.map(report.recommendations, &"  - #{&1}")
 
     Enum.join(sections ++ recommendation_lines, "\n")
   end
@@ -907,15 +949,17 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
 
   defp calculate_compliance_metrics(_policies, _decisions, frameworks) do
     # Calculate real-time compliance metrics per framework
-    framework_compliance = Map.new(frameworks, fn framework ->
-      {framework, %{status: :compliant, score: 0.95, last_assessed: DateTime.utc_now()}}
-    end)
+    framework_compliance =
+      Map.new(frameworks, fn framework ->
+        {framework, %{status: :compliant, score: 0.95, last_assessed: DateTime.utc_now()}}
+      end)
 
-    {:ok, %{
-      overall_compliance: 0.95,
-      framework_compliance: framework_compliance,
-      trending: :stable
-    }}
+    {:ok,
+     %{
+       overall_compliance: 0.95,
+       framework_compliance: framework_compliance,
+       trending: :stable
+     }}
   end
 
   defp determine_overall_status(metrics) do
@@ -962,9 +1006,10 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
   end
 
   defp generate_framework_id(name) do
-    sanitized = name
-                |> String.downcase()
-                |> String.replace(~r/[^a-z0-9_]/, "_")
+    sanitized =
+      name
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9_]/, "_")
 
     {:ok, "custom_#{sanitized}"}
   end

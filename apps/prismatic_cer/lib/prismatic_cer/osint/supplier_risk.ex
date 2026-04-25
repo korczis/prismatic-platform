@@ -42,7 +42,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   require Logger
 
   alias PrismaticCer.{Cache, Telemetry}
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister, CourtCases}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, CourtCases, Isir}
+  alias Isir, as: ISIR
 
   @type company_affiliation :: %{
           company_name: String.t(),

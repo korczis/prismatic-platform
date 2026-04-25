@@ -65,6 +65,7 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
   """
 
   use GenServer
+
   require Logger
 
   @vsn "1.0.0"
@@ -435,11 +436,10 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
   defp discover_genservers do
     Process.list()
     |> Enum.filter(&is_genserver?/1)
-    |> Enum.map(fn pid ->
+    |> Map.new(fn pid ->
       name = Process.info(pid, :registered_name) |> elem(1)
       {pid, %{name: name, tier: classify_tier(name)}}
     end)
-    |> Enum.into(%{})
   end
 
   defp is_genserver?(pid) do
@@ -457,11 +457,10 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
 
   defp collect_process_metrics(processes) do
     processes
-    |> Enum.map(fn {pid, metadata} ->
+    |> Map.new(fn {pid, metadata} ->
       metrics = collect_single_process_metrics(pid, metadata)
       {pid, metrics}
     end)
-    |> Enum.into(%{})
   end
 
   defp collect_single_process_metrics(pid, metadata) do
@@ -600,16 +599,14 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
       by_type:
         recent
         |> Enum.group_by(& &1.type)
-        |> Enum.map(fn {type, items} -> {type, length(items)} end)
-        |> Enum.into(%{})
+        |> Map.new(fn {type, items} -> {type, length(items)} end)
     }
   end
 
   defp calculate_tier_distribution(monitored_processes) do
     monitored_processes
     |> Enum.group_by(fn {_pid, m} -> m.tier end)
-    |> Enum.map(fn {tier, items} -> {tier, length(items)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {tier, items} -> {tier, length(items)} end)
   end
 
   defp assess_consciousness_level(metrics_map, anomalies, state) do
@@ -642,7 +639,7 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
     :telemetry.execute(
       [:prismatic, :consciousness, :coordinator, event],
       measurements,
-      Map.merge(metadata, %{timestamp: System.monotonic_time()})
+      Map.put(metadata, :timestamp, System.monotonic_time())
     )
   rescue
     _ -> :ok

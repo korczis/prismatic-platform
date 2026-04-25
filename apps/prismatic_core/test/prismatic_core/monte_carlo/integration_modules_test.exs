@@ -11,8 +11,8 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
 
   alias PrismaticCore.MonteCarlo
   alias PrismaticCore.MonteCarlo.AIADIntegration
-  alias PrismaticCore.MonteCarlo.MycelialIntegration
   alias PrismaticCore.MonteCarlo.MendelIntegration
+  alias PrismaticCore.MonteCarlo.MycelialIntegration
   alias PrismaticCore.MonteCarlo.SocietiesIntegration
 
   # ============================================================================
@@ -23,10 +23,11 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "runs parallel agents simulation" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 100, std: 15) end
 
-      {:ok, result} = AIADIntegration.coordinated_simulate(
-        %{simulation_fn: sim_fn, params: %{}, iterations: 500},
-        %{agents: ["agent1", "agent2", "agent3"], timeout: 30_000}
-      )
+      {:ok, result} =
+        AIADIntegration.coordinated_simulate(
+          %{simulation_fn: sim_fn, params: %{}, iterations: 500},
+          %{agents: ["agent1", "agent2", "agent3"], timeout: 30_000}
+        )
 
       assert Map.has_key?(result, :workflow_id)
       assert Map.has_key?(result, :aggregated_statistics)
@@ -40,15 +41,17 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "runs workflow-based simulation" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:uniform) * 100 end
 
-      workflow = AIADIntegration.create_workflow("test_workflow", [
-        %{name: "phase1", agents: ["collector"]},
-        %{name: "phase2", agents: ["analyzer"], depends_on: ["phase1"]}
-      ])
+      workflow =
+        AIADIntegration.create_workflow("test_workflow", [
+          %{name: "phase1", agents: ["collector"]},
+          %{name: "phase2", agents: ["analyzer"], depends_on: ["phase1"]}
+        ])
 
-      {:ok, result} = AIADIntegration.coordinated_simulate(
-        %{simulation_fn: sim_fn, params: %{}, iterations: 200},
-        %{workflow: workflow, timeout: 60_000}
-      )
+      {:ok, result} =
+        AIADIntegration.coordinated_simulate(
+          %{simulation_fn: sim_fn, params: %{}, iterations: 200},
+          %{workflow: workflow, timeout: 60_000}
+        )
 
       assert result.phases_completed == 2
       assert Map.has_key?(result, :execution_timeline)
@@ -56,16 +59,17 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
 
     test "stores results on blackboard" do
       sim_fn = fn _i, _p -> :rand.uniform() * 100 end
-      blackboard_key = "test_bb_#{:rand.uniform(10000)}"
+      blackboard_key = "test_bb_#{:rand.uniform(10_000)}"
 
-      {:ok, _result} = AIADIntegration.coordinated_simulate(
-        %{simulation_fn: sim_fn, params: %{}, iterations: 100},
-        %{
-          agents: ["agent1"],
-          blackboard_key: blackboard_key,
-          timeout: 30_000
-        }
-      )
+      {:ok, _result} =
+        AIADIntegration.coordinated_simulate(
+          %{simulation_fn: sim_fn, params: %{}, iterations: 100},
+          %{
+            agents: ["agent1"],
+            blackboard_key: blackboard_key,
+            timeout: 30_000
+          }
+        )
 
       # Verify blackboard state
       {:ok, state} = AIADIntegration.get_blackboard_state(blackboard_key)
@@ -82,10 +86,11 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
         iterations: 1000
       }
 
-      task = AIADIntegration.create_agent_task("risk-analyst", sim_spec,
-        iterations: 5000,
-        priority: :high
-      )
+      task =
+        AIADIntegration.create_agent_task("risk-analyst", sim_spec,
+          iterations: 5000,
+          priority: :high
+        )
 
       assert task.agent_id == "risk-analyst"
       assert task.type == :monte_carlo_simulation
@@ -154,9 +159,13 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "runs distributed ensemble" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 50, std: 10) end
 
-      {:ok, result} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{}, nodes: 4, iterations_per_node: 500
-      )
+      {:ok, result} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 4,
+          iterations_per_node: 500
+        )
 
       assert result.total_iterations == 2000
       assert length(result.node_results) == 4
@@ -166,12 +175,14 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "weighted_mean aggregation" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:uniform) * 100 end
 
-      {:ok, result} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{},
-        nodes: 3,
-        iterations_per_node: 200,
-        aggregation: :weighted_mean
-      )
+      {:ok, result} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 3,
+          iterations_per_node: 200,
+          aggregation: :weighted_mean
+        )
 
       assert Map.has_key?(result.aggregated_statistics, :mean)
     end
@@ -179,12 +190,14 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "median aggregation" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 100, std: 5) end
 
-      {:ok, result} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{},
-        nodes: 5,
-        iterations_per_node: 100,
-        aggregation: :median
-      )
+      {:ok, result} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 5,
+          iterations_per_node: 100,
+          aggregation: :median
+        )
 
       assert abs(result.aggregated_statistics.mean - 100) < 10
     end
@@ -192,12 +205,14 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "consensus aggregation" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:uniform) * 100 end
 
-      {:ok, result} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{},
-        nodes: 3,
-        iterations_per_node: 200,
-        aggregation: :consensus
-      )
+      {:ok, result} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 3,
+          iterations_per_node: 200,
+          aggregation: :consensus
+        )
 
       assert Map.has_key?(result.aggregated_statistics, :mean)
     end
@@ -206,9 +221,13 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
       # High variance simulation should have lower consensus
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 0, std: 100) end
 
-      {:ok, result} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{}, nodes: 5, iterations_per_node: 100
-      )
+      {:ok, result} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 5,
+          iterations_per_node: 100
+        )
 
       assert result.consensus_confidence >= 0
       assert result.consensus_confidence <= 1
@@ -219,17 +238,18 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "propagates pattern successfully" do
       pattern_id = "test_pattern_#{System.unique_integer([:positive])}"
 
-      {:ok, id} = MycelialIntegration.propagate_simulation_pattern(
-        pattern_id,
-        %{
-          domain: "financial_risk",
-          params: %{volatility: 0.2, return: 0.08}
-        },
-        %{
-          accuracy: 0.95,
-          convergence_rate: 0.98
-        }
-      )
+      {:ok, id} =
+        MycelialIntegration.propagate_simulation_pattern(
+          pattern_id,
+          %{
+            domain: "financial_risk",
+            params: %{volatility: 0.2, return: 0.08}
+          },
+          %{
+            accuracy: 0.95,
+            convergence_rate: 0.98
+          }
+        )
 
       assert id == pattern_id
     end
@@ -323,15 +343,17 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
         -abs(result.statistics.mean - 50)
       end
 
-      {:ok, result} = MendelIntegration.evolve_simulation_params(
-        %{target: 10},  # Start far from optimum
-        fitness_fn,
-        generations: 5,
-        population_size: 10,
-        simulation_fn: sim_fn,
-        mc_iterations: 50,
-        param_bounds: %{target: {0, 100}}
-      )
+      {:ok, result} =
+        MendelIntegration.evolve_simulation_params(
+          # Start far from optimum
+          %{target: 10},
+          fitness_fn,
+          generations: 5,
+          population_size: 10,
+          simulation_fn: sim_fn,
+          mc_iterations: 50,
+          param_bounds: %{target: {0, 100}}
+        )
 
       assert Map.has_key?(result, :best_params)
       assert Map.has_key?(result, :best_fitness)
@@ -346,15 +368,16 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
       sim_fn = fn _i, _p -> :rand.uniform() end
       fitness_fn = fn _p, r -> r.statistics.mean end
 
-      {:ok, result} = MendelIntegration.evolve_simulation_params(
-        %{x: 50},
-        fitness_fn,
-        generations: 3,
-        population_size: 5,
-        simulation_fn: sim_fn,
-        mc_iterations: 20,
-        param_bounds: %{x: {0, 100}}
-      )
+      {:ok, result} =
+        MendelIntegration.evolve_simulation_params(
+          %{x: 50},
+          fitness_fn,
+          generations: 3,
+          population_size: 5,
+          simulation_fn: sim_fn,
+          mc_iterations: 20,
+          param_bounds: %{x: {0, 100}}
+        )
 
       assert result.generations_run >= 1
       assert result.generations_run <= 3
@@ -364,15 +387,16 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
       sim_fn = fn _i, params -> params.x + :rand.uniform() * 10 end
       fitness_fn = fn _p, r -> r.statistics.mean end
 
-      {:ok, result} = MendelIntegration.evolve_simulation_params(
-        %{x: 50},
-        fitness_fn,
-        generations: 3,
-        population_size: 5,
-        simulation_fn: sim_fn,
-        mc_iterations: 20,
-        param_bounds: %{x: {0, 100}}
-      )
+      {:ok, result} =
+        MendelIntegration.evolve_simulation_params(
+          %{x: 50},
+          fitness_fn,
+          generations: 3,
+          population_size: 5,
+          simulation_fn: sim_fn,
+          mc_iterations: 20,
+          param_bounds: %{x: {0, 100}}
+        )
 
       assert result.generation_stats != []
 
@@ -384,11 +408,12 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     end
 
     test "requires simulation_fn" do
-      result = MendelIntegration.evolve_simulation_params(
-        %{x: 50},
-        fn _p, _r -> 0 end,
-        generations: 1
-      )
+      result =
+        MendelIntegration.evolve_simulation_params(
+          %{x: 50},
+          fn _p, _r -> 0 end,
+          generations: 1
+        )
 
       assert {:error, :simulation_fn_required} = result
     end
@@ -400,15 +425,16 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
         MonteCarlo.sample(:normal, mean: params.x, std: 10)
       end
 
-      {:ok, result} = MendelIntegration.optimize_for_metric(
-        %{x: 10},
-        :maximize_mean,
-        sim_fn,
-        generations: 3,
-        population_size: 5,
-        mc_iterations: 30,
-        param_bounds: %{x: {0, 100}}
-      )
+      {:ok, result} =
+        MendelIntegration.optimize_for_metric(
+          %{x: 10},
+          :maximize_mean,
+          sim_fn,
+          generations: 3,
+          population_size: 5,
+          mc_iterations: 30,
+          param_bounds: %{x: {0, 100}}
+        )
 
       # Should have increased x (to maximize mean)
       assert result.best_params.x > 10
@@ -419,15 +445,16 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
         MonteCarlo.sample(:normal, mean: 50, std: params.spread)
       end
 
-      {:ok, result} = MendelIntegration.optimize_for_metric(
-        %{spread: 30},
-        :minimize_variance,
-        sim_fn,
-        generations: 3,
-        population_size: 5,
-        mc_iterations: 50,
-        param_bounds: %{spread: {1, 50}}
-      )
+      {:ok, result} =
+        MendelIntegration.optimize_for_metric(
+          %{spread: 30},
+          :minimize_variance,
+          sim_fn,
+          generations: 3,
+          population_size: 5,
+          mc_iterations: 50,
+          param_bounds: %{spread: {1, 50}}
+        )
 
       # Should have decreased spread (to minimize variance)
       assert result.best_params.spread < 30
@@ -445,15 +472,16 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
         fn _p, r -> -r.statistics.variance end
       ]
 
-      {:ok, results} = MendelIntegration.multi_objective_optimize(
-        %{x: 50, y: 20},
-        fitness_fns,
-        sim_fn,
-        generations: 2,
-        population_size: 5,
-        mc_iterations: 30,
-        param_bounds: %{x: {0, 100}, y: {1, 50}}
-      )
+      {:ok, results} =
+        MendelIntegration.multi_objective_optimize(
+          %{x: 50, y: 20},
+          fitness_fns,
+          sim_fn,
+          generations: 2,
+          population_size: 5,
+          mc_iterations: 30,
+          param_bounds: %{x: {0, 100}, y: {1, 50}}
+        )
 
       assert length(results) == 2
     end
@@ -467,13 +495,14 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "runs democratic voting" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:uniform) * 100 end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "test-committee",
-        voting: :democratic,
-        agents: 5,
-        iterations: 200
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "test-committee",
+          voting: :democratic,
+          agents: 5,
+          iterations: 200
+        )
 
       assert result.decision in [:approve, :reject, :no_consensus]
       total_votes = result.votes.approve + result.votes.reject + result.votes.abstain
@@ -483,29 +512,32 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "runs weighted voting" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 100, std: 20) end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "investment-committee",
-        voting: :weighted,
-        decision_threshold: 90,
-        agents: 3,
-        iterations: 300
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "investment-committee",
+          voting: :weighted,
+          decision_threshold: 90,
+          agents: 3,
+          iterations: 300
+        )
 
       assert result.confidence >= 0 and result.confidence <= 1
     end
 
     test "runs unanimous voting" do
-      sim_fn = fn _i, _p -> 150.0 end  # Always exceeds threshold
+      # Always exceeds threshold
+      sim_fn = fn _i, _p -> 150.0 end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "risk-board",
-        voting: :unanimous,
-        decision_threshold: 100,
-        agents: 3,
-        iterations: 100
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "risk-board",
+          voting: :unanimous,
+          decision_threshold: 100,
+          agents: 3,
+          iterations: 100
+        )
 
       # With constant 150, should approve
       assert result.decision in [:approve, :reject, :no_consensus]
@@ -514,14 +546,15 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "quorum check" do
       sim_fn = fn _i, _p -> :rand.uniform() * 100 end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "test-society",
-        voting: :democratic,
-        quorum: 0.5,
-        agents: 4,
-        iterations: 100
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "test-society",
+          voting: :democratic,
+          quorum: 0.5,
+          agents: 4,
+          iterations: 100
+        )
 
       # All agents should respond, meeting quorum
       assert result.quorum_met == true
@@ -530,12 +563,13 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "aggregates statistics from all agents" do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 100, std: 10) end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "test-society",
-        agents: 3,
-        iterations: 500
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "test-society",
+          agents: 3,
+          iterations: 500
+        )
 
       assert Map.has_key?(result.aggregated_statistics, :mean)
       assert abs(result.aggregated_statistics.mean - 100) < 10
@@ -544,12 +578,13 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
     test "includes deliberation notes" do
       sim_fn = fn _i, _p -> :rand.uniform() * 100 end
 
-      {:ok, result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: sim_fn, params: %{}},
-        "test-society",
-        agents: 2,
-        iterations: 100
-      )
+      {:ok, result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: sim_fn, params: %{}},
+          "test-society",
+          agents: 2,
+          iterations: 100
+        )
 
       assert is_list(result.deliberation_notes)
       assert length(result.deliberation_notes) == 2
@@ -577,11 +612,12 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
       votes = [%{agent_id: "a1", vote: :approve, confidence: 0.8, reasoning: "OK"}]
       {:ok, deliberation} = SocietiesIntegration.create_deliberation("test", votes)
 
-      {:ok, updated} = SocietiesIntegration.add_discussion_point(
-        deliberation,
-        "a2",
-        "I have concerns about the variance"
-      )
+      {:ok, updated} =
+        SocietiesIntegration.add_discussion_point(
+          deliberation,
+          "a2",
+          "I have concerns about the variance"
+        )
 
       assert length(updated.discussion_points) == 2
     end
@@ -633,21 +669,24 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:normal, mean: 100, std: 15) end
 
       # First run through AIAD coordination
-      {:ok, aiad_result} = AIADIntegration.coordinated_simulate(
-        %{simulation_fn: sim_fn, params: %{}, iterations: 500},
-        %{agents: ["collector", "analyzer"], timeout: 30_000}
-      )
+      {:ok, aiad_result} =
+        AIADIntegration.coordinated_simulate(
+          %{simulation_fn: sim_fn, params: %{}, iterations: 500},
+          %{agents: ["collector", "analyzer"], timeout: 30_000}
+        )
 
       # Then propagate as pattern to Mycelial
       pattern_id = "cross_test_#{System.unique_integer([:positive])}"
-      {:ok, _} = MycelialIntegration.propagate_simulation_pattern(
-        pattern_id,
-        %{
-          domain: "cross_test",
-          statistics: aiad_result.aggregated_statistics
-        },
-        %{accuracy: 0.95}
-      )
+
+      {:ok, _} =
+        MycelialIntegration.propagate_simulation_pattern(
+          pattern_id,
+          %{
+            domain: "cross_test",
+            statistics: aiad_result.aggregated_statistics
+          },
+          %{accuracy: 0.95}
+        )
 
       # Verify pattern stored
       {:ok, patterns} = MycelialIntegration.harvest_patterns("cross_test")
@@ -660,28 +699,30 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
         MonteCarlo.sample(:normal, mean: params.target, std: 10)
       end
 
-      {:ok, evolution_result} = MendelIntegration.evolve_simulation_params(
-        %{target: 20},
-        fn _p, r -> r.statistics.mean end,
-        generations: 2,
-        population_size: 5,
-        simulation_fn: sim_fn,
-        mc_iterations: 30,
-        param_bounds: %{target: {0, 100}}
-      )
+      {:ok, evolution_result} =
+        MendelIntegration.evolve_simulation_params(
+          %{target: 20},
+          fn _p, r -> r.statistics.mean end,
+          generations: 2,
+          population_size: 5,
+          simulation_fn: sim_fn,
+          mc_iterations: 30,
+          param_bounds: %{target: {0, 100}}
+        )
 
       # Then validate with Societies
-      {:ok, vote_result} = SocietiesIntegration.society_simulate(
-        %{
-          simulation_fn: sim_fn,
-          params: evolution_result.best_params
-        },
-        "validation-committee",
-        voting: :democratic,
-        decision_threshold: 50,
-        agents: 3,
-        iterations: 200
-      )
+      {:ok, vote_result} =
+        SocietiesIntegration.society_simulate(
+          %{
+            simulation_fn: sim_fn,
+            params: evolution_result.best_params
+          },
+          "validation-committee",
+          voting: :democratic,
+          decision_threshold: 50,
+          agents: 3,
+          iterations: 200
+        )
 
       assert vote_result.decision in [:approve, :reject, :no_consensus]
     end
@@ -690,21 +731,27 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
       sim_fn = fn _i, _p -> MonteCarlo.sample(:uniform) * 100 end
 
       # Run distributed ensemble
-      {:ok, ensemble_result} = MycelialIntegration.mycelial_ensemble_simulate(
-        sim_fn, %{}, nodes: 3, iterations_per_node: 500
-      )
+      {:ok, ensemble_result} =
+        MycelialIntegration.mycelial_ensemble_simulate(
+          sim_fn,
+          %{},
+          nodes: 3,
+          iterations_per_node: 500
+        )
 
       # Use ensemble results for society decision
       # Create a sim function that uses the ensemble mean
       consensus_sim_fn = fn _i, _p -> ensemble_result.aggregated_statistics.mean end
 
-      {:ok, society_result} = SocietiesIntegration.society_simulate(
-        %{simulation_fn: consensus_sim_fn, params: %{}},
-        "ensemble-review",
-        decision_threshold: 40,  # Approve if mean > 40
-        agents: 3,
-        iterations: 50
-      )
+      {:ok, society_result} =
+        SocietiesIntegration.society_simulate(
+          %{simulation_fn: consensus_sim_fn, params: %{}},
+          "ensemble-review",
+          # Approve if mean > 40
+          decision_threshold: 40,
+          agents: 3,
+          iterations: 50
+        )
 
       assert society_result.decision in [:approve, :reject, :no_consensus]
     end
@@ -716,44 +763,56 @@ defmodule PrismaticCore.MonteCarlo.IntegrationModulesTest do
 
   describe "integration property tests" do
     property "ensemble node results match total iterations" do
-      check all nodes <- integer(2..5),
-                iter_per_node <- integer(100..300) do
+      check all(
+              nodes <- integer(2..5),
+              iter_per_node <- integer(100..300)
+            ) do
         sim_fn = fn _i, _p -> :rand.uniform() end
-        {:ok, result} = MycelialIntegration.mycelial_ensemble_simulate(
-          sim_fn, %{}, nodes: nodes, iterations_per_node: iter_per_node
-        )
+
+        {:ok, result} =
+          MycelialIntegration.mycelial_ensemble_simulate(
+            sim_fn,
+            %{},
+            nodes: nodes,
+            iterations_per_node: iter_per_node
+          )
+
         assert result.total_iterations == nodes * iter_per_node
       end
     end
 
     property "societies vote counts equal agent count" do
-      check all agents <- integer(2..6) do
+      check all(agents <- integer(2..6)) do
         sim_fn = fn _i, _p -> :rand.uniform() * 100 end
-        {:ok, result} = SocietiesIntegration.society_simulate(
-          %{simulation_fn: sim_fn, params: %{}},
-          "prop-test-society",
-          agents: agents,
-          iterations: 50
-        )
+
+        {:ok, result} =
+          SocietiesIntegration.society_simulate(
+            %{simulation_fn: sim_fn, params: %{}},
+            "prop-test-society",
+            agents: agents,
+            iterations: 50
+          )
+
         total = result.votes.approve + result.votes.reject + result.votes.abstain
         assert total == agents
       end
     end
 
     property "evolution improves or maintains fitness" do
-      check all initial <- float(min: 10, max: 40) do
+      check all(initial <- float(min: 10, max: 40)) do
         sim_fn = fn _i, params -> params.x + :rand.uniform() * 5 end
         fitness_fn = fn _p, r -> r.statistics.mean end
 
-        {:ok, result} = MendelIntegration.evolve_simulation_params(
-          %{x: initial},
-          fitness_fn,
-          generations: 2,
-          population_size: 5,
-          simulation_fn: sim_fn,
-          mc_iterations: 20,
-          param_bounds: %{x: {0, 100}}
-        )
+        {:ok, result} =
+          MendelIntegration.evolve_simulation_params(
+            %{x: initial},
+            fitness_fn,
+            generations: 2,
+            population_size: 5,
+            simulation_fn: sim_fn,
+            mc_iterations: 20,
+            param_bounds: %{x: {0, 100}}
+          )
 
         # Final fitness should be reasonable (>= some baseline)
         assert result.best_fitness >= initial * 0.5

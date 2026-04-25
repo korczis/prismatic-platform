@@ -11,31 +11,32 @@ defmodule PrismaticBifurcation.Integration.EndToEndWorkflowTest do
   use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.{
-    Detection,
-    DecisionEnvelope
+    DecisionEnvelope,
+    Detection
   }
 
   alias PrismaticBifurcation.Detectors.{
     Hopf,
-    SaddleNode,
     PeriodDoubling,
-    Pitchfork
+    Pitchfork,
+    SaddleNode
   }
 
-  alias PrismaticBifurcation.Numerical.{
-    Matrix,
-    Hilbert,
-    TakensEmbedding,
-    Poincare
-  }
+  alias PrismaticBifurcation.Lean4.VerificationBridge
 
   alias PrismaticBifurcation.Mycelial.{
     CrossDetectorLearning,
     DistributedConsensus
   }
 
+  alias PrismaticBifurcation.Numerical.{
+    Hilbert,
+    Matrix,
+    Poincare,
+    TakensEmbedding
+  }
+
   alias PrismaticBifurcation.Prolog.BifurcationRules
-  alias PrismaticBifurcation.Lean4.VerificationBridge
 
   @moduletag :integration
   @moduletag timeout: 60_000

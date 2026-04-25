@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.DataIntelligence.Validate do
+  @shortdoc "Validate Data Intelligence Transcendence claims"
+
   @moduledoc """
   Validate Data Intelligence Transcendence claims.
 
@@ -19,26 +21,26 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Validate Data Intelligence Transcendence claims"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        gaps: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        g: :gaps,
-        j: :json,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          gaps: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          g: :gaps,
+          j: :json,
+          v: :verbose
+        ]
+      )
 
     if opts[:json] do
       run_json_validation()
@@ -72,7 +74,7 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
           show_critical_gaps_analysis(critical_gaps, validation_results)
         end
 
-        unless opts[:gaps] do
+        if !opts[:gaps] do
           show_implementation_reality()
           show_hardcoded_values_assessment(validation_results)
         end
@@ -97,43 +99,56 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
 
   defp show_validation_summary(validation_results, evidence_ratio) do
     total_claims = length(validation_results)
-    valid_claims = Enum.count(validation_results, & &1.validation_status == :valid)
-    stub_claims = Enum.count(validation_results, & &1.validation_status == :stub)
-    hardcoded_claims = Enum.count(validation_results, & &1.validation_status == :hardcoded)
-    missing_claims = Enum.count(validation_results, & &1.validation_status == :missing)
+    valid_claims = Enum.count(validation_results, &(&1.validation_status == :valid))
+    stub_claims = Enum.count(validation_results, &(&1.validation_status == :stub))
+    hardcoded_claims = Enum.count(validation_results, &(&1.validation_status == :hardcoded))
+    missing_claims = Enum.count(validation_results, &(&1.validation_status == :missing))
 
     Mix.shell().info("📊 DATA INTELLIGENCE VALIDATION SUMMARY")
     Mix.shell().info("   Total Claims: #{total_claims}")
-    Mix.shell().info("   Valid: #{valid_claims} | Stub: #{stub_claims} | Hardcoded: #{hardcoded_claims} | Missing: #{missing_claims}")
+
+    Mix.shell().info(
+      "   Valid: #{valid_claims} | Stub: #{stub_claims} | Hardcoded: #{hardcoded_claims} | Missing: #{missing_claims}"
+    )
+
     Mix.shell().info("   Evidence Ratio: #{Float.round(evidence_ratio * 100, 1)}%")
     Mix.shell().info("")
 
     # Show each claim status with details
     Mix.shell().info("📋 OMEGA PAPA CLAIM STATUS")
-    Enum.each(validation_results, fn result ->
-      status_symbol = case result.validation_status do
-        :valid -> "✅"
-        :stub -> "🚧"
-        :hardcoded -> "📊"
-        :missing -> "❌"
-      end
 
-      severity_symbol = case result.severity do
-        :critical -> "🔴"
-        :high -> "🟡"
-        :medium -> "🔵"
-        _ -> "⚪"
-      end
+    Enum.each(validation_results, fn result ->
+      status_symbol =
+        case result.validation_status do
+          :valid -> "✅"
+          :stub -> "🚧"
+          :hardcoded -> "📊"
+          :missing -> "❌"
+        end
+
+      severity_symbol =
+        case result.severity do
+          :critical -> "🔴"
+          :high -> "🟡"
+          :medium -> "🔵"
+          _ -> "⚪"
+        end
 
       Mix.shell().info("   #{status_symbol}#{severity_symbol} #{result.claim_text}")
-      Mix.shell().info("      Evidence: #{Float.round(result.evidence_ratio * 100, 1)}% | Status: #{result.validation_status}")
+
+      Mix.shell().info(
+        "      Evidence: #{Float.round(result.evidence_ratio * 100, 1)}% | Status: #{result.validation_status}"
+      )
 
       case result.actual_implementation do
         %{target_vs_actual: target_vs_actual} ->
           Mix.shell().info("      Reality: #{target_vs_actual}")
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
+
     Mix.shell().info("")
   end
 
@@ -147,24 +162,30 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
 
     Enum.each(gap_categories, fn {category, gaps} ->
       Mix.shell().info("   📍 #{String.upcase(category)}:")
+
       Enum.each(gaps, fn gap ->
         Mix.shell().info("     • #{gap}")
       end)
+
       Mix.shell().info("")
     end)
 
     # Show specific claim gaps
     Mix.shell().info("   🎯 CLAIM-SPECIFIC GAPS:")
-    critical_claims = Enum.filter(validation_results, & &1.severity == :critical)
+    critical_claims = Enum.filter(validation_results, &(&1.severity == :critical))
+
     Enum.each(critical_claims, fn claim ->
       Mix.shell().info("     #{claim.claim_text}:")
       top_gaps = Enum.take(claim.gaps, 3)
+
       Enum.each(top_gaps, fn gap ->
         Mix.shell().info("       - #{gap}")
       end)
+
       if length(claim.gaps) > 3 do
         Mix.shell().info("       ... #{length(claim.gaps) - 3} more gaps")
       end
+
       Mix.shell().info("")
     end)
   end
@@ -174,21 +195,29 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
       {:ok, assessment} ->
         Mix.shell().info("🎭 IMPLEMENTATION REALITY CHECK")
         Mix.shell().info("   Module Exists: #{if assessment.module_exists, do: "✅ YES", else: "❌ NO"}")
-        Mix.shell().info("   Supervision Integration: #{if assessment.supervision_tree_integrated, do: "✅ YES", else: "❌ NO"}")
+
+        Mix.shell().info(
+          "   Supervision Integration: #{if assessment.supervision_tree_integrated, do: "✅ YES", else: "❌ NO"}"
+        )
+
         Mix.shell().info("   API Surface Complete: #{if assessment.api_surface_complete, do: "✅ YES", else: "❌ NO"}")
         Mix.shell().info("   Actual Functionality: #{assessment.actual_functionality}")
         Mix.shell().info("")
 
         Mix.shell().info("   📊 HARDCODED VALUES:")
+
         Enum.each(assessment.hardcoded_values, fn value ->
           Mix.shell().info("     • #{value}")
         end)
+
         Mix.shell().info("")
 
         Mix.shell().info("   🔌 MISSING INTEGRATIONS:")
+
         Enum.each(assessment.missing_integrations, fn integration ->
           Mix.shell().info("     • #{integration}")
         end)
+
         Mix.shell().info("")
 
       {:error, _} ->
@@ -197,7 +226,7 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
   end
 
   defp show_hardcoded_values_assessment(validation_results) do
-    hardcoded_claims = Enum.filter(validation_results, & &1.validation_status == :hardcoded)
+    hardcoded_claims = Enum.filter(validation_results, &(&1.validation_status == :hardcoded))
 
     if hardcoded_claims != [] do
       Mix.shell().info("📊 HARDCODED VALUES ASSESSMENT")
@@ -205,9 +234,11 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
 
       Enum.each(hardcoded_claims, fn claim ->
         Mix.shell().info("     #{claim.claim_text}")
+
         case claim.actual_implementation do
           %{target_vs_actual: target_vs_actual} ->
             Mix.shell().info("       #{target_vs_actual}")
+
           implementation ->
             implementation
             |> Map.to_list()
@@ -216,12 +247,14 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
             end)
         end
       end)
+
       Mix.shell().info("")
     end
   end
 
   defp show_nclb_compliance_status(evidence_ratio) do
     Mix.shell().info("⚖️  NCLB COMPLIANCE STATUS")
+
     if evidence_ratio >= 0.8 do
       Mix.shell().info("   Status: ✅ COMPLIANT")
       Mix.shell().info("   Data Intelligence claims meet evidence threshold")
@@ -230,6 +263,7 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
       Mix.shell().info("   Evidence ratio: #{Float.round(evidence_ratio * 100, 1)}% (threshold: 80%)")
       Mix.shell().info("   Action Required: Implement actual functionality or reduce claims")
     end
+
     Mix.shell().info("")
   end
 
@@ -279,7 +313,6 @@ defmodule Mix.Tasks.DataIntelligence.Validate do
     |> to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 end

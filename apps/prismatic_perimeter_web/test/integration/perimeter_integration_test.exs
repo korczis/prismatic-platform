@@ -162,7 +162,7 @@ defmodule PrismaticPerimeterWeb.IntegrationTest do
         total: length(changes),
         critical_count: Enum.count(changes, &(&1.severity == :critical)),
         high_count: Enum.count(changes, &(&1.severity == :high)),
-        by_type: Enum.group_by(changes, & &1.type) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
+        by_type: Enum.group_by(changes, & &1.type) |> Map.new(fn {k, v} -> {k, length(v)} end)
       }
 
       assert summary.total == 4
@@ -183,12 +183,13 @@ defmodule PrismaticPerimeterWeb.IntegrationTest do
 
       # Verify decision logic
       Enum.each(ratings, fn r ->
-        expected_decision = case r.grade do
-          :A -> :approve
-          :B -> :approve_with_conditions
-          :C -> :conditional
-          _ -> :reject
-        end
+        expected_decision =
+          case r.grade do
+            :A -> :approve
+            :B -> :approve_with_conditions
+            :C -> :conditional
+            _ -> :reject
+          end
 
         assert r.decision == expected_decision
       end)
@@ -202,8 +203,9 @@ defmodule PrismaticPerimeterWeb.IntegrationTest do
 
       # Degrading = more frequent
       frequencies = [:weekly, :biweekly, :monthly, :quarterly]
+
       assert Enum.find_index(frequencies, &(&1 == degrading_entity.monitoring_frequency)) <
-             Enum.find_index(frequencies, &(&1 == stable_entity.monitoring_frequency))
+               Enum.find_index(frequencies, &(&1 == stable_entity.monitoring_frequency))
     end
   end
 
@@ -282,11 +284,13 @@ defmodule PrismaticPerimeterWeb.IntegrationTest do
 
   describe "error handling across components" do
     test "errors are wrapped with context" do
-      error = {:error, :timeout, %{
-        operation: :discovery,
-        domain: "example.com",
-        elapsed_ms: 30000
-      }}
+      error =
+        {:error, :timeout,
+         %{
+           operation: :discovery,
+           domain: "example.com",
+           elapsed_ms: 30_000
+         }}
 
       {:error, reason, context} = error
       assert reason == :timeout

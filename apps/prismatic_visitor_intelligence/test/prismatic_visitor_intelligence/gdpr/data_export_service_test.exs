@@ -7,9 +7,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticVisitorIntelligence.GDPR.DataExportService
-  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.Cache
+  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
+  alias PrismaticVisitorIntelligence.GDPR.DataExportService
 
   @test_visitor "export_test_visitor_#{:rand.uniform(100_000)}"
 
@@ -232,7 +232,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportServiceTest do
     # Setup session data
     Cache.put(:visitor_sessions, visitor_id, %{
       visitor_id: visitor_id,
-      session_id: "test_session_#{:rand.uniform(10000)}",
+      session_id: "test_session_#{:rand.uniform(10_000)}",
       events: [
         %{type: "pageview", timestamp: DateTime.utc_now(), url: "/test"}
       ]

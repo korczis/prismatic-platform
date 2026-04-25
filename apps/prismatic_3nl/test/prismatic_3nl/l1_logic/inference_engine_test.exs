@@ -5,7 +5,7 @@ defmodule Prismatic3NL.L1Logic.InferenceEngineTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic3NL.L1Logic.{InferenceEngine, PrologEngine, FactStore, RuleManager}
+  alias Prismatic3NL.L1Logic.{FactStore, InferenceEngine, PrologEngine, RuleManager}
 
   setup do
     # Start all components

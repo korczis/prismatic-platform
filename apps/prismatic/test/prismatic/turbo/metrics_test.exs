@@ -467,7 +467,7 @@ defmodule Prismatic.Turbo.MetricsTest do
       report = generate_summary_report(metrics)
 
       assert is_binary(report)
-      assert String.contains?(report, "execution") or String.report != []
+      assert String.contains?(report, "execution") or String.report() != []
     end
   end
 

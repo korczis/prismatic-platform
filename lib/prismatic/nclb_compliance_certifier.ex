@@ -14,6 +14,7 @@ defmodule Prismatic.NclbComplianceCertifier do
   """
 
   use GenServer
+
   require Logger
 
   # ETS tables for compliance tracking
@@ -104,12 +105,12 @@ defmodule Prismatic.NclbComplianceCertifier do
     certification_results = perform_compliance_certification()
 
     updated_state = %{
-      state |
-      last_certification: DateTime.utc_now(),
-      certification_count: state.certification_count + 1,
-      total_claims: certification_results.total_claims,
-      verified_claims: certification_results.verified_claims,
-      compliance_level: certification_results.compliance_level
+      state
+      | last_certification: DateTime.utc_now(),
+        certification_count: state.certification_count + 1,
+        total_claims: certification_results.total_claims,
+        verified_claims: certification_results.verified_claims,
+        compliance_level: certification_results.compliance_level
     }
 
     # Store certification results
@@ -362,7 +363,8 @@ defmodule Prismatic.NclbComplianceCertifier do
         source_system: :data_intelligence_validator,
         supports_claims: ["data_intelligence_transcendence"],
         validation_method: :implementation_analysis,
-        confidence_level: 0.15  # Low confidence - OMEGA PAPA is facade
+        # Low confidence - OMEGA PAPA is facade
+        confidence_level: 0.15
       }
     ]
 
@@ -380,9 +382,10 @@ defmodule Prismatic.NclbComplianceCertifier do
     all_claims = :ets.tab2list(@claims_registry_table)
 
     # Validate each claim against evidence
-    claim_validations = Enum.map(all_claims, fn {claim_id, claim} ->
-      validate_claim_against_evidence(claim_id, claim)
-    end)
+    claim_validations =
+      Enum.map(all_claims, fn {claim_id, claim} ->
+        validate_claim_against_evidence(claim_id, claim)
+      end)
 
     # Calculate compliance metrics
     compliance_metrics = calculate_compliance_metrics(claim_validations)
@@ -404,13 +407,16 @@ defmodule Prismatic.NclbComplianceCertifier do
       certification_assessment: certification_assessment,
       integration_compliance: integration_compliance,
       evidence_quality: evidence_quality,
-      overall_compliance_score: calculate_overall_compliance_score(compliance_metrics, integration_compliance, evidence_quality),
+      overall_compliance_score:
+        calculate_overall_compliance_score(compliance_metrics, integration_compliance, evidence_quality),
       compliance_level: determine_compliance_level(compliance_metrics),
       verified_claims: Enum.count(claim_validations, &(&1.claim_status == :verified)),
       certification_recommendations: generate_certification_recommendations(claim_validations, compliance_metrics)
     }
 
-    Logger.info("✅ NCLB compliance certification completed: #{Float.round(certification_results.overall_compliance_score * 100, 1)}% compliant")
+    Logger.info(
+      "✅ NCLB compliance certification completed: #{Float.round(certification_results.overall_compliance_score * 100, 1)}% compliant"
+    )
 
     certification_results
   end
@@ -431,12 +437,13 @@ defmodule Prismatic.NclbComplianceCertifier do
       }
     else
       # Validate each piece of evidence
-      evidence_validations = Enum.map(supporting_evidence, fn {_claim_id, evidence} ->
-        validate_evidence_for_claim(evidence, claim)
-      end)
+      evidence_validations =
+        Enum.map(supporting_evidence, fn {_claim_id, evidence} ->
+          validate_evidence_for_claim(evidence, claim)
+        end)
 
       # Calculate evidence ratio
-      valid_evidence_count = Enum.count(evidence_validations, &(&1.evidence_valid))
+      valid_evidence_count = Enum.count(evidence_validations, & &1.evidence_valid)
       evidence_ratio = valid_evidence_count / length(evidence_validations)
 
       # Determine claim status
@@ -459,60 +466,59 @@ defmodule Prismatic.NclbComplianceCertifier do
   end
 
   defp validate_evidence_for_claim(evidence, claim) do
-    try do
-      case evidence.validation_method do
-        :system_query ->
-          validate_system_query_evidence(evidence, claim)
+    case evidence.validation_method do
+      :system_query ->
+        validate_system_query_evidence(evidence, claim)
 
-        :registry_query ->
-          validate_registry_query_evidence(evidence, claim)
+      :registry_query ->
+        validate_registry_query_evidence(evidence, claim)
 
-        :validation_results ->
-          validate_validation_results_evidence(evidence, claim)
+      :validation_results ->
+        validate_validation_results_evidence(evidence, claim)
 
-        :authority_analysis ->
-          validate_authority_analysis_evidence(evidence, claim)
+      :authority_analysis ->
+        validate_authority_analysis_evidence(evidence, claim)
 
-        :consciousness_assessment ->
-          validate_consciousness_assessment_evidence(evidence, claim)
+      :consciousness_assessment ->
+        validate_consciousness_assessment_evidence(evidence, claim)
 
-        :comprehensive_validation ->
-          validate_comprehensive_validation_evidence(evidence, claim)
+      :comprehensive_validation ->
+        validate_comprehensive_validation_evidence(evidence, claim)
 
-        :template_analysis ->
-          validate_template_analysis_evidence(evidence, claim)
+      :template_analysis ->
+        validate_template_analysis_evidence(evidence, claim)
 
-        :term_discovery ->
-          validate_term_discovery_evidence(evidence, claim)
+      :term_discovery ->
+        validate_term_discovery_evidence(evidence, claim)
 
-        :implementation_analysis ->
-          validate_implementation_analysis_evidence(evidence, claim)
+      :implementation_analysis ->
+        validate_implementation_analysis_evidence(evidence, claim)
 
-        _ ->
-          %{
-            evidence_id: evidence.evidence_id,
-            evidence_valid: false,
-            validation_score: 0.0,
-            validation_issues: ["Unknown validation method: #{evidence.validation_method}"]
-          }
-      end
-    rescue
-      error ->
+      _ ->
         %{
           evidence_id: evidence.evidence_id,
           evidence_valid: false,
           validation_score: 0.0,
-          validation_issues: ["Validation error: #{inspect(error)}"]
+          validation_issues: ["Unknown validation method: #{evidence.validation_method}"]
         }
     end
+  rescue
+    error ->
+      %{
+        evidence_id: evidence.evidence_id,
+        evidence_valid: false,
+        validation_score: 0.0,
+        validation_issues: ["Validation error: #{inspect(error)}"]
+      }
   end
 
   defp validate_system_query_evidence(evidence, _claim) do
     # Validate evidence from system queries
-    system_available = case Process.whereis(evidence.source_system) do
-      nil -> false
-      _pid -> true
-    end
+    system_available =
+      case Process.whereis(evidence.source_system) do
+        nil -> false
+        _pid -> true
+      end
 
     if system_available do
       # System is available - evidence is valid
@@ -615,15 +621,24 @@ defmodule Prismatic.NclbComplianceCertifier do
           case Prismatic.AuthorityFramework.validate_authority_claims() do
             {:ok, validation_results} ->
               # Check if COSMIC CLEARANCE claims are properly validated
-              cosmic_clearance_claims = Enum.filter(validation_results.validation_results, fn result ->
-                String.contains?(result.claim_text || "", "COSMIC CLEARANCE")
-              end)
+              cosmic_clearance_claims =
+                Enum.filter(validation_results.validation_results, fn result ->
+                  String.contains?(result.claim_text || "", "COSMIC CLEARANCE")
+                end)
 
-              if cosmic_clearance_claims != [] do
-                avg_evidence_ratio = cosmic_clearance_claims
-                |> Enum.map(& &1.evidence_ratio)
-                |> Enum.sum()
-                |> Kernel./(length(cosmic_clearance_claims))
+              if cosmic_clearance_claims == [] do
+                %{
+                  evidence_id: evidence.evidence_id,
+                  evidence_valid: false,
+                  validation_score: 0.1,
+                  validation_issues: ["No COSMIC CLEARANCE claims found in authority validation"]
+                }
+              else
+                avg_evidence_ratio =
+                  cosmic_clearance_claims
+                  |> Enum.map(& &1.evidence_ratio)
+                  |> Enum.sum()
+                  |> Kernel./(length(cosmic_clearance_claims))
 
                 %{
                   evidence_id: evidence.evidence_id,
@@ -634,13 +649,6 @@ defmodule Prismatic.NclbComplianceCertifier do
                     cosmic_clearance_claims: length(cosmic_clearance_claims),
                     avg_evidence_ratio: avg_evidence_ratio
                   }
-                }
-              else
-                %{
-                  evidence_id: evidence.evidence_id,
-                  evidence_valid: false,
-                  validation_score: 0.1,
-                  validation_issues: ["No COSMIC CLEARANCE claims found in authority validation"]
                 }
               end
 
@@ -813,8 +821,10 @@ defmodule Prismatic.NclbComplianceCertifier do
       # OMEGA PAPA is known to be a facade - evidence should reflect this
       %{
         evidence_id: evidence.evidence_id,
-        evidence_valid: false,  # Intentionally false - OMEGA PAPA is facade
-        validation_score: evidence.confidence_level, # 0.15 - very low
+        # Intentionally false - OMEGA PAPA is facade
+        evidence_valid: false,
+        # 0.15 - very low
+        validation_score: evidence.confidence_level,
         validation_method: :implementation_facade_detection,
         validation_details: %{
           implementation_type: :facade,
@@ -834,7 +844,7 @@ defmodule Prismatic.NclbComplianceCertifier do
   end
 
   defp determine_claim_status(evidence_ratio, evidence_validations) do
-    valid_evidence_count = Enum.count(evidence_validations, &(&1.evidence_valid))
+    valid_evidence_count = Enum.count(evidence_validations, & &1.evidence_valid)
     total_evidence_count = length(evidence_validations)
 
     cond do
@@ -851,24 +861,29 @@ defmodule Prismatic.NclbComplianceCertifier do
 
     # Check for required evidence types
     required_evidence_types = claim.requires_evidence
-    available_evidence_types = evidence_validations
-    |> Enum.map(fn ev -> Map.get(ev, :evidence_type, :unknown) end)
-    |> Enum.uniq()
+
+    available_evidence_types =
+      evidence_validations
+      |> Enum.map(fn ev -> Map.get(ev, :evidence_type, :unknown) end)
+      |> Enum.uniq()
 
     missing_evidence_types = required_evidence_types -- available_evidence_types
 
-    gaps = if missing_evidence_types != [] do
-      gaps ++ Enum.map(missing_evidence_types, fn missing_type ->
-        "Missing required evidence type: #{missing_type}"
-      end)
-    else
-      gaps
-    end
+    gaps =
+      if missing_evidence_types == [] do
+        gaps
+      else
+        gaps ++
+          Enum.map(missing_evidence_types, fn missing_type ->
+            "Missing required evidence type: #{missing_type}"
+          end)
+      end
 
     # Check for validation issues
-    validation_issues = evidence_validations
-    |> Enum.flat_map(fn ev -> Map.get(ev, :validation_issues, []) end)
-    |> Enum.uniq()
+    validation_issues =
+      evidence_validations
+      |> Enum.flat_map(fn ev -> Map.get(ev, :validation_issues, []) end)
+      |> Enum.uniq()
 
     gaps ++ validation_issues
   end
@@ -882,15 +897,17 @@ defmodule Prismatic.NclbComplianceCertifier do
     contradicted_claims = Enum.count(claim_validations, &(&1.claim_status == :contradicted))
 
     # Calculate overall evidence ratio
-    overall_evidence_ratio = if total_claims > 0 do
-      total_evidence_ratio = claim_validations
-      |> Enum.map(& &1.evidence_ratio)
-      |> Enum.sum()
+    overall_evidence_ratio =
+      if total_claims > 0 do
+        total_evidence_ratio =
+          claim_validations
+          |> Enum.map(& &1.evidence_ratio)
+          |> Enum.sum()
 
-      total_evidence_ratio / total_claims
-    else
-      0.0
-    end
+        total_evidence_ratio / total_claims
+      else
+        0.0
+      end
 
     %{
       total_claims: total_claims,
@@ -923,11 +940,10 @@ defmodule Prismatic.NclbComplianceCertifier do
       maximum_unsubstantiated_ratio: 0.2
     }
 
-    certification_eligible = (
+    certification_eligible =
       compliance_score >= eligibility_criteria.minimum_compliance_score and
-      evidence_ratio >= eligibility_criteria.minimum_evidence_ratio and
-      unsubstantiated_ratio <= eligibility_criteria.maximum_unsubstantiated_ratio
-    )
+        evidence_ratio >= eligibility_criteria.minimum_evidence_ratio and
+        unsubstantiated_ratio <= eligibility_criteria.maximum_unsubstantiated_ratio
 
     %{
       certification_eligible: certification_eligible,
@@ -937,104 +953,111 @@ defmodule Prismatic.NclbComplianceCertifier do
         evidence_ratio: evidence_ratio,
         unsubstantiated_ratio: unsubstantiated_ratio
       },
-      certification_gaps: identify_certification_gaps(eligibility_criteria, compliance_score, evidence_ratio, unsubstantiated_ratio)
+      certification_gaps:
+        identify_certification_gaps(eligibility_criteria, compliance_score, evidence_ratio, unsubstantiated_ratio)
     }
   end
 
   defp identify_certification_gaps(criteria, compliance_score, evidence_ratio, unsubstantiated_ratio) do
     gaps = []
 
-    gaps = if compliance_score < criteria.minimum_compliance_score do
-      gap = criteria.minimum_compliance_score - compliance_score
-      gaps ++ ["Compliance score gap: #{Float.round(gap * 100, 1)}% below minimum"]
-    else
-      gaps
-    end
+    gaps =
+      if compliance_score < criteria.minimum_compliance_score do
+        gap = criteria.minimum_compliance_score - compliance_score
+        gaps ++ ["Compliance score gap: #{Float.round(gap * 100, 1)}% below minimum"]
+      else
+        gaps
+      end
 
-    gaps = if evidence_ratio < criteria.minimum_evidence_ratio do
-      gap = criteria.minimum_evidence_ratio - evidence_ratio
-      gaps ++ ["Evidence ratio gap: #{Float.round(gap * 100, 1)}% below minimum"]
-    else
-      gaps
-    end
+    gaps =
+      if evidence_ratio < criteria.minimum_evidence_ratio do
+        gap = criteria.minimum_evidence_ratio - evidence_ratio
+        gaps ++ ["Evidence ratio gap: #{Float.round(gap * 100, 1)}% below minimum"]
+      else
+        gaps
+      end
 
-    gaps = if unsubstantiated_ratio > criteria.maximum_unsubstantiated_ratio do
-      gap = unsubstantiated_ratio - criteria.maximum_unsubstantiated_ratio
-      gaps ++ ["Unsubstantiated claims excess: #{Float.round(gap * 100, 1)}% above maximum"]
-    else
-      gaps
-    end
+    gaps =
+      if unsubstantiated_ratio > criteria.maximum_unsubstantiated_ratio do
+        gap = unsubstantiated_ratio - criteria.maximum_unsubstantiated_ratio
+        gaps ++ ["Unsubstantiated claims excess: #{Float.round(gap * 100, 1)}% above maximum"]
+      else
+        gaps
+      end
 
     gaps
   end
 
+  # Validate that all systems integrate according to NCLB principles
   defp validate_integration_compliance do
-    # Validate that all systems integrate according to NCLB principles
-    try do
-      case Prismatic.EnhancedCrossSystemValidator.run_comprehensive_validation() do
-        {:ok, validation_results} ->
-          %{
-            integration_compliant: validation_results.overall_health.status in [:healthy, :warning],
-            integration_score: validation_results.overall_health.health_score,
-            critical_issues: validation_results.overall_health.critical_issues,
-            system_integration_evidence: %{
-              systems_validated: length(validation_results.system_validations),
-              integrations_validated: length(validation_results.integration_validations),
-              dependencies_validated: validation_results.dependency_validations.total_dependencies,
-              evidence_sources_validated: validation_results.evidence_validations.total_evidence_sources
-            }
+    case Prismatic.EnhancedCrossSystemValidator.run_comprehensive_validation() do
+      {:ok, validation_results} ->
+        %{
+          integration_compliant: validation_results.overall_health.status in [:healthy, :warning],
+          integration_score: validation_results.overall_health.health_score,
+          critical_issues: validation_results.overall_health.critical_issues,
+          system_integration_evidence: %{
+            systems_validated: length(validation_results.system_validations),
+            integrations_validated: length(validation_results.integration_validations),
+            dependencies_validated: validation_results.dependency_validations.total_dependencies,
+            evidence_sources_validated: validation_results.evidence_validations.total_evidence_sources
           }
+        }
 
-        {:error, reason} ->
-          %{
-            integration_compliant: false,
-            integration_score: 0.0,
-            integration_error: inspect(reason),
-            critical_issues: ["Enhanced cross-system validation failed"]
-          }
-      end
-    rescue
-      error ->
+      {:error, reason} ->
         %{
           integration_compliant: false,
           integration_score: 0.0,
-          integration_error: inspect(error),
-          critical_issues: ["Integration validation system error"]
+          integration_error: inspect(reason),
+          critical_issues: ["Enhanced cross-system validation failed"]
         }
     end
+  rescue
+    error ->
+      %{
+        integration_compliant: false,
+        integration_score: 0.0,
+        integration_error: inspect(error),
+        critical_issues: ["Integration validation system error"]
+      }
   end
 
   defp assess_evidence_quality do
     # Assess the quality of evidence across all claims
     all_evidence = :ets.tab2list(@evidence_registry_table)
 
-    evidence_by_type = Enum.group_by(all_evidence, fn {_claim_id, evidence} ->
-      evidence.evidence_type
-    end)
+    evidence_by_type =
+      Enum.group_by(all_evidence, fn {_claim_id, evidence} ->
+        evidence.evidence_type
+      end)
 
-    type_assessments = Enum.map(evidence_by_type, fn {evidence_type, evidence_list} ->
-      avg_confidence = evidence_list
-      |> Enum.map(fn {_claim_id, evidence} -> evidence.confidence_level end)
-      |> Enum.sum()
-      |> Kernel./(length(evidence_list))
+    type_assessments =
+      Enum.map(evidence_by_type, fn {evidence_type, evidence_list} ->
+        avg_confidence =
+          evidence_list
+          |> Enum.map(fn {_claim_id, evidence} -> evidence.confidence_level end)
+          |> Enum.sum()
+          |> Kernel./(length(evidence_list))
 
-      %{
-        evidence_type: evidence_type,
-        evidence_count: length(evidence_list),
-        average_confidence: avg_confidence,
-        quality_score: calculate_evidence_type_quality(evidence_type, avg_confidence, length(evidence_list))
-      }
-    end)
+        %{
+          evidence_type: evidence_type,
+          evidence_count: length(evidence_list),
+          average_confidence: avg_confidence,
+          quality_score: calculate_evidence_type_quality(evidence_type, avg_confidence, length(evidence_list))
+        }
+      end)
 
-    overall_evidence_quality = if type_assessments != [] do
-      total_quality = type_assessments
-      |> Enum.map(& &1.quality_score)
-      |> Enum.sum()
+    overall_evidence_quality =
+      if type_assessments == [] do
+        0.0
+      else
+        total_quality =
+          type_assessments
+          |> Enum.map(& &1.quality_score)
+          |> Enum.sum()
 
-      total_quality / length(type_assessments)
-    else
-      0.0
-    end
+        total_quality / length(type_assessments)
+      end
 
     %{
       overall_evidence_quality: overall_evidence_quality,
@@ -1046,16 +1069,23 @@ defmodule Prismatic.NclbComplianceCertifier do
 
   defp calculate_evidence_type_quality(evidence_type, avg_confidence, count) do
     # Different evidence types have different quality expectations
-    type_weight = case evidence_type do
-      :real_time_data -> 1.0        # Highest quality expectation
-      :dynamic_validation -> 0.9     # High quality expectation
-      :cross_system_verification -> 0.95  # Very high quality expectation
-      :static_analysis -> 0.7       # Moderate quality expectation
-      _ -> 0.5                      # Lower quality expectation
-    end
+    type_weight =
+      case evidence_type do
+        # Highest quality expectation
+        :real_time_data -> 1.0
+        # High quality expectation
+        :dynamic_validation -> 0.9
+        # Very high quality expectation
+        :cross_system_verification -> 0.95
+        # Moderate quality expectation
+        :static_analysis -> 0.7
+        # Lower quality expectation
+        _ -> 0.5
+      end
 
     # Factor in evidence count (more evidence = higher quality)
-    count_factor = min(1.0, count / 3.0) # Optimal is 3+ pieces of evidence
+    # Optimal is 3+ pieces of evidence
+    count_factor = min(1.0, count / 3.0)
 
     avg_confidence * type_weight * count_factor
   end
@@ -1085,27 +1115,35 @@ defmodule Prismatic.NclbComplianceCertifier do
 
     # Recommendations for unsubstantiated claims
     unsubstantiated = Enum.filter(claim_validations, &(&1.claim_status == :unsubstantiated))
-    recommendations = if unsubstantiated != [] do
-      recommendations ++ ["Address #{length(unsubstantiated)} unsubstantiated claims by providing evidence or removing claims"]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if unsubstantiated == [] do
+        recommendations
+      else
+        recommendations ++
+          ["Address #{length(unsubstantiated)} unsubstantiated claims by providing evidence or removing claims"]
+      end
 
     # Recommendations for partial claims
     partial = Enum.filter(claim_validations, &(&1.claim_status == :partial))
-    recommendations = if length(partial) > 2 do
-      recommendations ++ ["Strengthen evidence for #{length(partial)} partially supported claims"]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if length(partial) > 2 do
+        recommendations ++ ["Strengthen evidence for #{length(partial)} partially supported claims"]
+      else
+        recommendations
+      end
 
     # Recommendations for contradicted claims
     contradicted = Enum.filter(claim_validations, &(&1.claim_status == :contradicted))
-    recommendations = if contradicted != [] do
-      recommendations ++ ["Resolve #{length(contradicted)} contradicted claims - either provide correct evidence or revise claims"]
-    else
-      recommendations
-    end
+
+    recommendations =
+      if contradicted == [] do
+        recommendations
+      else
+        recommendations ++
+          ["Resolve #{length(contradicted)} contradicted claims - either provide correct evidence or revise claims"]
+      end
 
     # Evidence ratio recommendation
     if compliance_metrics.overall_evidence_ratio < 0.8 do
@@ -1216,15 +1254,16 @@ defmodule Prismatic.NclbComplianceCertifier do
             high_quality_sources: results.evidence_quality.high_quality_sources
           },
           certification_recommendations: results.certification_recommendations,
-          detailed_claim_validations: Enum.map(results.claim_validations, fn validation ->
-            %{
-              claim_id: validation.claim_id,
-              claim_text: validation.claim.claim_text,
-              claim_status: validation.claim_status,
-              evidence_ratio: Float.round(validation.evidence_ratio * 100, 1),
-              evidence_gaps: validation.evidence_gaps
-            }
-          end)
+          detailed_claim_validations:
+            Enum.map(results.claim_validations, fn validation ->
+              %{
+                claim_id: validation.claim_id,
+                claim_text: validation.claim.claim_text,
+                claim_status: validation.claim_status,
+                evidence_ratio: Float.round(validation.evidence_ratio * 100, 1),
+                evidence_gaps: validation.evidence_gaps
+              }
+            end)
         }
 
       [] ->

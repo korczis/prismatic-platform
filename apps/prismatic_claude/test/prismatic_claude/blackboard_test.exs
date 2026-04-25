@@ -23,6 +23,7 @@ defmodule PrismaticClaude.BlackboardTest do
         # Clean up any orphaned ETS tables
         cleanup_tables()
         {:ok, _pid} = Blackboard.start_link([])
+
       pid when is_pid(pid) ->
         # Already running, clear the tables for a fresh test
         clear_tables()
@@ -193,13 +194,14 @@ defmodule PrismaticClaude.BlackboardTest do
 
   describe "record_agent_trace/5" do
     test "records agent trace with all parameters" do
-      assert :ok = Blackboard.record_agent_trace(
-        "task-001",
-        "analysis-agent",
-        :processing,
-        150.5,
-        %{tokens: 500, model: "claude-3"}
-      )
+      assert :ok =
+               Blackboard.record_agent_trace(
+                 "task-001",
+                 "analysis-agent",
+                 :processing,
+                 150.5,
+                 %{tokens: 500, model: "claude-3"}
+               )
 
       # Verify pattern was stored
       patterns = Blackboard.search_patterns(:agent_performance)
@@ -207,22 +209,24 @@ defmodule PrismaticClaude.BlackboardTest do
     end
 
     test "records agent trace with minimal parameters" do
-      assert :ok = Blackboard.record_agent_trace(
-        "task-002",
-        "fast-agent",
-        :complete,
-        50.0
-      )
+      assert :ok =
+               Blackboard.record_agent_trace(
+                 "task-002",
+                 "fast-agent",
+                 :complete,
+                 50.0
+               )
     end
 
     test "handles different stages" do
       for stage <- [:init, :processing, :complete, :failed, :timeout] do
-        assert :ok = Blackboard.record_agent_trace(
-          "task-stage-#{stage}",
-          "test-agent",
-          stage,
-          100.0
-        )
+        assert :ok =
+                 Blackboard.record_agent_trace(
+                   "task-stage-#{stage}",
+                   "test-agent",
+                   stage,
+                   100.0
+                 )
       end
     end
 
@@ -230,7 +234,7 @@ defmodule PrismaticClaude.BlackboardTest do
       # Fast duration should result in higher efficiency pattern
       assert :ok = Blackboard.record_agent_trace("fast", "agent", :processing, 100.0)
       # Slow duration should result in lower efficiency pattern
-      assert :ok = Blackboard.record_agent_trace("slow", "agent", :processing, 15000.0)
+      assert :ok = Blackboard.record_agent_trace("slow", "agent", :processing, 15_000.0)
     end
   end
 
@@ -268,6 +272,7 @@ defmodule PrismaticClaude.BlackboardTest do
         latency_ms: 100,
         metadata: %{}
       }
+
       assert :ok = Blackboard.record_response_archive("quality-1", response1)
 
       # Short content, slow response
@@ -277,6 +282,7 @@ defmodule PrismaticClaude.BlackboardTest do
         latency_ms: 6000,
         metadata: %{}
       }
+
       assert :ok = Blackboard.record_response_archive("quality-2", response2)
     end
 
@@ -309,10 +315,12 @@ defmodule PrismaticClaude.BlackboardTest do
         %{type: :crossover, gene: "routing"},
         %{type: :mutation, gene: "analysis"}
       ]
+
       selections = [
         %{id: "variant-1", fitness: 0.9},
         %{id: "variant-2", fitness: 0.85}
       ]
+
       fitness_scores = [0.85, 0.92, 0.78, 0.88]
 
       assert :ok = Blackboard.record_evolution_log(42, mutations, selections, fitness_scores)
@@ -339,6 +347,7 @@ defmodule PrismaticClaude.BlackboardTest do
         %{type: :crossover, gene: "b"},
         %{type: :crossover, gene: "c"}
       ]
+
       assert :ok = Blackboard.record_evolution_log(20, mutations_same, [], [])
 
       # Different types - high diversity
@@ -347,6 +356,7 @@ defmodule PrismaticClaude.BlackboardTest do
         %{type: :mutation, gene: "b"},
         %{type: :selection, gene: "c"}
       ]
+
       assert :ok = Blackboard.record_evolution_log(21, mutations_diverse, [], [])
     end
   end
@@ -439,7 +449,8 @@ defmodule PrismaticClaude.BlackboardTest do
     test "sorts by timestamp descending" do
       for i <- 1..3 do
         Blackboard.record_agent_trace("sort-#{i}", "agent", :test, 100.0)
-        Process.sleep(10)  # Small delay to ensure different timestamps
+        # Small delay to ensure different timestamps
+        Process.sleep(10)
       end
 
       memories = Blackboard.get_memories(:agent_trace, :all)
@@ -461,6 +472,7 @@ defmodule PrismaticClaude.BlackboardTest do
         content: "Test",
         metadata: %{}
       }
+
       routing_plan = %{
         strategy: :parallel,
         agents: ["agent-1"],
@@ -468,6 +480,7 @@ defmodule PrismaticClaude.BlackboardTest do
         estimated_duration: 1000,
         metadata: %{system_load: 0.2}
       }
+
       Blackboard.record_routing_decision(context, routing_plan)
 
       patterns = Blackboard.search_patterns(:routing_strategy)
@@ -568,6 +581,7 @@ defmodule PrismaticClaude.BlackboardTest do
         content: "Test",
         metadata: %{}
       }
+
       routing_plan = %{
         strategy: :parallel,
         agents: ["agent-1"],
@@ -575,6 +589,7 @@ defmodule PrismaticClaude.BlackboardTest do
         estimated_duration: 1000,
         metadata: %{system_load: 0.2}
       }
+
       Blackboard.record_routing_decision(context, routing_plan)
 
       analysis = Blackboard.get_pattern_analysis()
@@ -601,6 +616,7 @@ defmodule PrismaticClaude.BlackboardTest do
         latency_ms: 100,
         metadata: %{}
       }
+
       Blackboard.record_response_archive("analysis-resp", response, 0.9)
 
       analysis = Blackboard.get_pattern_analysis()
@@ -706,11 +722,12 @@ defmodule PrismaticClaude.BlackboardTest do
 
   describe "edge cases" do
     test "handles concurrent writes" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Blackboard.record_agent_trace("concurrent-#{i}", "agent-#{i}", :test, i * 10.0)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Blackboard.record_agent_trace("concurrent-#{i}", "agent-#{i}", :test, i * 10.0)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &(&1 == :ok))
@@ -720,26 +737,28 @@ defmodule PrismaticClaude.BlackboardTest do
       # Add some data first
       Blackboard.record_agent_trace("read-concurrent", "agent", :test, 100.0)
 
-      tasks = for _ <- 1..10 do
-        Task.async(fn ->
-          Blackboard.get_memories(:agent_trace, :all)
-        end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            Blackboard.get_memories(:agent_trace, :all)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &is_list/1)
     end
 
     test "handles mixed concurrent operations" do
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          case rem(i, 3) do
-            0 -> Blackboard.record_agent_trace("mixed-#{i}", "agent", :test, 100.0)
-            1 -> Blackboard.get_memories(:agent_trace, :all)
-            2 -> Blackboard.search_patterns(:agent_performance)
-          end
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            case rem(i, 3) do
+              0 -> Blackboard.record_agent_trace("mixed-#{i}", "agent", :test, 100.0)
+              1 -> Blackboard.get_memories(:agent_trace, :all)
+              2 -> Blackboard.search_patterns(:agent_performance)
+            end
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert length(results) == 20
@@ -747,6 +766,7 @@ defmodule PrismaticClaude.BlackboardTest do
 
     test "handles large content" do
       large_content = String.duplicate("x", 100_000)
+
       response = %{
         agent: "large-agent",
         content: large_content,
@@ -794,6 +814,7 @@ defmodule PrismaticClaude.BlackboardTest do
           latency_ms: i * 100,
           metadata: %{}
         }
+
         Blackboard.record_response_archive("corr-#{i}", response, i * 0.1)
       end
 
@@ -833,7 +854,8 @@ defmodule PrismaticClaude.BlackboardTest do
           latency_ms: 100,
           metadata: %{}
         }
-        Blackboard.record_response_archive("same-#{:rand.uniform(10000)}", response, 0.5)
+
+        Blackboard.record_response_archive("same-#{:rand.uniform(10_000)}", response, 0.5)
       end
 
       analysis = Blackboard.get_pattern_analysis()

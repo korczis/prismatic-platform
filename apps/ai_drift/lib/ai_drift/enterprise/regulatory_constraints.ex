@@ -83,38 +83,38 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
   @type framework :: :nis2 | :sox | :gdpr | :basel_iii | :iso_27001 | :pci_dss | :hipaa | :custom
 
   @type confidence_requirements :: %{
-    minimum_threshold: float(),
-    uncertainty_tolerance: float(),
-    confidence_level: float()
-  }
+          minimum_threshold: float(),
+          uncertainty_tolerance: float(),
+          confidence_level: float()
+        }
 
   @type documentation_requirements :: %{
-    impact_assessment: boolean(),
-    risk_evaluation: boolean(),
-    compliance_statement: boolean(),
-    executive_attestation: boolean(),
-    audit_trail: boolean()
-  }
+          impact_assessment: boolean(),
+          risk_evaluation: boolean(),
+          compliance_statement: boolean(),
+          executive_attestation: boolean(),
+          audit_trail: boolean()
+        }
 
   @type audit_requirements :: %{
-    decision_logging: boolean(),
-    evidence_preservation: boolean(),
-    periodic_review: boolean(),
-    external_audit: boolean(),
-    regulatory_reporting: boolean()
-  }
+          decision_logging: boolean(),
+          evidence_preservation: boolean(),
+          periodic_review: boolean(),
+          external_audit: boolean(),
+          regulatory_reporting: boolean()
+        }
 
   @type t :: %__MODULE__{
-    framework: framework(),
-    minimum_threshold: float(),
-    uncertainty_tolerance: float(),
-    confidence_level: float(),
-    documentation_requirements: documentation_requirements(),
-    audit_requirements: audit_requirements(),
-    risk_constraints: map(),
-    compliance_metadata: map(),
-    created_at: DateTime.t()
-  }
+          framework: framework(),
+          minimum_threshold: float(),
+          uncertainty_tolerance: float(),
+          confidence_level: float(),
+          documentation_requirements: documentation_requirements(),
+          audit_requirements: audit_requirements(),
+          risk_constraints: map(),
+          compliance_metadata: map(),
+          created_at: DateTime.t()
+        }
 
   defstruct [
     :framework,
@@ -159,7 +159,6 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     with {:ok, framework_config} <- get_framework_config(framework),
          {:ok, validated_requirements} <- validate_confidence_requirements(framework, confidence_requirements),
          {:ok, final_requirements} <- merge_framework_requirements(framework_config, validated_requirements) do
-
       constraints = %__MODULE__{
         framework: framework,
         minimum_threshold: final_requirements.minimum_threshold,
@@ -173,8 +172,6 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
       }
 
       {:ok, constraints}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -226,24 +223,40 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     recommendations = []
 
     # Check threshold compliance
-    {violations, recommendations} = check_threshold_compliance(
-      constraints, decision_config, violations, recommendations
-    )
+    {violations, recommendations} =
+      check_threshold_compliance(
+        constraints,
+        decision_config,
+        violations,
+        recommendations
+      )
 
     # Check uncertainty tolerance
-    {violations, recommendations} = check_uncertainty_compliance(
-      constraints, decision_config, violations, recommendations
-    )
+    {violations, recommendations} =
+      check_uncertainty_compliance(
+        constraints,
+        decision_config,
+        violations,
+        recommendations
+      )
 
     # Check documentation requirements
-    {violations, recommendations} = check_documentation_compliance(
-      constraints, decision_config, violations, recommendations
-    )
+    {violations, recommendations} =
+      check_documentation_compliance(
+        constraints,
+        decision_config,
+        violations,
+        recommendations
+      )
 
     # Check audit requirements
-    {violations, recommendations} = check_audit_compliance(
-      constraints, decision_config, violations, recommendations
-    )
+    {violations, recommendations} =
+      check_audit_compliance(
+        constraints,
+        decision_config,
+        violations,
+        recommendations
+      )
 
     compliance_result = %{
       compliant: violations == [],
@@ -320,7 +333,8 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
       },
       risk_constraints: %{
         operational_resilience_threshold: :high,
-        incident_detection_time: 72, # hours
+        # hours
+        incident_detection_time: 72,
         service_continuity_required: true,
         supply_chain_monitoring: true
       },
@@ -330,6 +344,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "European Union Agency for Cybersecurity (ENISA)"
       }
     }
+
     {:ok, config}
   end
 
@@ -363,6 +378,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "SEC"
       }
     }
+
     {:ok, config}
   end
 
@@ -397,6 +413,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "European Data Protection Board"
       }
     }
+
     {:ok, config}
   end
 
@@ -431,6 +448,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "Basel Committee on Banking Supervision"
       }
     }
+
     {:ok, config}
   end
 
@@ -464,6 +482,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "International Organization for Standardization"
       }
     }
+
     {:ok, config}
   end
 
@@ -497,6 +516,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "PCI Security Standards Council"
       }
     }
+
     {:ok, config}
   end
 
@@ -531,6 +551,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "Department of Health and Human Services"
       }
     }
+
     {:ok, config}
   end
 
@@ -559,6 +580,7 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
         authority: "Organization-Defined"
       }
     }
+
     {:ok, config}
   end
 
@@ -571,33 +593,35 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
   end
 
   defp validate_confidence_requirements(framework, requirements) do
-    with {:ok, framework_config} <- get_framework_config(framework) do
-      # For custom frameworks, respect user-defined thresholds directly.
-      # For regulated frameworks, enforce framework minimums.
-      {final_threshold, final_tolerance, final_confidence} =
-        if framework == :custom do
-          {
-            requirements.minimum_threshold,
-            requirements.uncertainty_tolerance,
-            requirements.confidence_level
-          }
-        else
-          {
-            max(requirements.minimum_threshold, framework_config.minimum_threshold),
-            min(requirements.uncertainty_tolerance, framework_config.uncertainty_tolerance),
-            max(requirements.confidence_level, framework_config.confidence_level)
-          }
-        end
+    case get_framework_config(framework) do
+      {:ok, framework_config} ->
+        # For custom frameworks, respect user-defined thresholds directly.
+        # For regulated frameworks, enforce framework minimums.
+        {final_threshold, final_tolerance, final_confidence} =
+          if framework == :custom do
+            {
+              requirements.minimum_threshold,
+              requirements.uncertainty_tolerance,
+              requirements.confidence_level
+            }
+          else
+            {
+              max(requirements.minimum_threshold, framework_config.minimum_threshold),
+              min(requirements.uncertainty_tolerance, framework_config.uncertainty_tolerance),
+              max(requirements.confidence_level, framework_config.confidence_level)
+            }
+          end
 
-      validated = %{
-        minimum_threshold: final_threshold,
-        uncertainty_tolerance: final_tolerance,
-        confidence_level: final_confidence
-      }
+        validated = %{
+          minimum_threshold: final_threshold,
+          uncertainty_tolerance: final_tolerance,
+          confidence_level: final_confidence
+        }
 
-      {:ok, validated}
-    else
-      {:error, reason} -> {:error, reason}
+        {:ok, validated}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -631,7 +655,9 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     epsilon = 1.0e-9
 
     if uncertainty - constraints.uncertainty_tolerance > epsilon do
-      violation = "Uncertainty #{uncertainty} exceeds tolerance #{constraints.uncertainty_tolerance} for #{constraints.framework}"
+      violation =
+        "Uncertainty #{uncertainty} exceeds tolerance #{constraints.uncertainty_tolerance} for #{constraints.framework}"
+
       {[violation | violations], recommendations}
     else
       {violations, recommendations}
@@ -642,13 +668,14 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     doc_config = Map.get(config, :documentation, %{})
     required_docs = constraints.documentation_requirements
 
-    missing_docs = Enum.reduce(required_docs, [], fn {doc_type, required}, acc ->
-      if required and not Map.get(doc_config, doc_type, false) do
-        ["Missing required documentation: #{doc_type}" | acc]
-      else
-        acc
-      end
-    end)
+    missing_docs =
+      Enum.reduce(required_docs, [], fn {doc_type, required}, acc ->
+        if required and not Map.get(doc_config, doc_type, false) do
+          ["Missing required documentation: #{doc_type}" | acc]
+        else
+          acc
+        end
+      end)
 
     {missing_docs ++ violations, recommendations}
   end
@@ -657,13 +684,14 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
     audit_config = Map.get(config, :audit_trail, %{})
     required_audit = constraints.audit_requirements
 
-    missing_audit = Enum.reduce(required_audit, [], fn {audit_type, required}, acc ->
-      if required and not Map.get(audit_config, audit_type, false) do
-        ["Missing required audit capability: #{audit_type}" | acc]
-      else
-        acc
-      end
-    end)
+    missing_audit =
+      Enum.reduce(required_audit, [], fn {audit_type, required}, acc ->
+        if required and not Map.get(audit_config, audit_type, false) do
+          ["Missing required audit capability: #{audit_type}" | acc]
+        else
+          acc
+        end
+      end)
 
     {missing_audit ++ violations, recommendations}
   end
@@ -716,29 +744,33 @@ defmodule AiDrift.Enterprise.RegulatoryConstraints do
   defp generate_audit_checklist(constraints) do
     required_items = []
 
-    required_items = if constraints.audit_requirements.decision_logging do
-      ["✓ All decisions logged with timestamps and context" | required_items]
-    else
-      required_items
-    end
+    required_items =
+      if constraints.audit_requirements.decision_logging do
+        ["✓ All decisions logged with timestamps and context" | required_items]
+      else
+        required_items
+      end
 
-    required_items = if constraints.audit_requirements.evidence_preservation do
-      ["✓ Evidence preserved per retention policy" | required_items]
-    else
-      required_items
-    end
+    required_items =
+      if constraints.audit_requirements.evidence_preservation do
+        ["✓ Evidence preserved per retention policy" | required_items]
+      else
+        required_items
+      end
 
-    required_items = if constraints.audit_requirements.periodic_review do
-      ["✓ Periodic reviews scheduled and documented" | required_items]
-    else
-      required_items
-    end
+    required_items =
+      if constraints.audit_requirements.periodic_review do
+        ["✓ Periodic reviews scheduled and documented" | required_items]
+      else
+        required_items
+      end
 
-    required_items = if constraints.documentation_requirements.impact_assessment do
-      ["✓ Impact assessment completed and approved" | required_items]
-    else
-      required_items
-    end
+    required_items =
+      if constraints.documentation_requirements.impact_assessment do
+        ["✓ Impact assessment completed and approved" | required_items]
+      else
+        required_items
+      end
 
     Enum.reverse(required_items)
   end

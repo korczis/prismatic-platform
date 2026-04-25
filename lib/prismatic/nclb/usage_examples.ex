@@ -30,10 +30,10 @@ defmodule Prismatic.NCLB.UsageExamples do
 
   alias Prismatic.NCLB.{
     ClaimRegistry,
+    DocUpdater,
     EvidenceCollector,
-    ValidationPipeline,
     PlatformMetrics,
-    DocUpdater
+    ValidationPipeline
   }
 
   @doc """
@@ -86,7 +86,8 @@ defmodule Prismatic.NCLB.UsageExamples do
 
     # Step 3: Set up periodic validation
     :timer.apply_interval(
-      300_000,  # 5 minutes
+      # 5 minutes
+      300_000,
       ValidationPipeline,
       :run_pipeline,
       []
@@ -136,13 +137,15 @@ defmodule Prismatic.NCLB.UsageExamples do
       defp get_response_times_from_monitoring do
         # Implementation would connect to your monitoring system
         # For example: Prometheus, DataDog, New Relic, etc.
-        [120, 134, 98, 156, 87, 203, 145]  # Mock data
+        # Mock data
+        [120, 134, 98, 156, 87, 203, 145]
       end
 
       defp get_user_satisfaction_score do
         # Implementation would connect to user feedback system
         # For example: surveys, app store ratings, support tickets
-        4.2  # Mock data (out of 5)
+        # Mock data (out of 5)
+        4.2
       end
 
       defp calculate_average(values) do
@@ -204,23 +207,26 @@ defmodule Prismatic.NCLB.UsageExamples do
 
         IO.puts("🔍 Running pre-commit NCLB validation...")
 
-        results = Enum.map(critical_claims, fn claim_id ->
-          case ValidationPipeline.validate_claim(claim_id) do
-            {:ok, result} -> {claim_id, :success, result}
-            {:error, reason} -> {claim_id, :error, reason}
-          end
-        end)
+        results =
+          Enum.map(critical_claims, fn claim_id ->
+            case ValidationPipeline.validate_claim(claim_id) do
+              {:ok, result} -> {claim_id, :success, result}
+              {:error, reason} -> {claim_id, :error, reason}
+            end
+          end)
 
         failed_validations = Enum.filter(results, fn {_, status, _} -> status == :error end)
 
-        if failed_validations != [] do
+        if failed_validations == [] do
+          IO.puts("✅ Pre-commit validation passed")
+        else
           IO.puts("❌ Pre-commit validation failed:")
+
           for {claim_id, _, reason} <- failed_validations do
             IO.puts("  • #{claim_id}: #{reason}")
           end
+
           System.halt(1)
-        else
-          IO.puts("✅ Pre-commit validation passed")
         end
       end
     end
@@ -280,15 +286,16 @@ defmodule Prismatic.NCLB.UsageExamples do
         ]
 
         # Validate production-critical claims
-        all_valid = Enum.all?(production_claims, fn claim_id ->
-          case ClaimRegistry.get_claim(claim_id) do
-            {:ok, claim} ->
-              claim.validation_status == :valid
+        all_valid =
+          Enum.all?(production_claims, fn claim_id ->
+            case ClaimRegistry.get_claim(claim_id) do
+              {:ok, claim} ->
+                claim.validation_status == :valid
 
-            {:error, _} ->
-              false
-          end
-        end)
+              {:error, _} ->
+                false
+            end
+          end)
 
         if all_valid do
           IO.puts("✅ Production deployment validation passed")
@@ -372,7 +379,8 @@ defmodule Prismatic.NCLB.UsageExamples do
 
     # Set up automated updates
     :timer.apply_interval(
-      3600_000,  # 1 hour
+      # 1 hour
+      3_600_000,
       DocUpdater,
       :update_all_documents,
       []
@@ -423,7 +431,8 @@ defmodule Prismatic.NCLB.UsageExamples do
         }
 
         # Schedule periodic health checks
-        :timer.send_interval(300_000, self(), :health_check)  # 5 minutes
+        # 5 minutes
+        :timer.send_interval(300_000, self(), :health_check)
 
         {:ok, state}
       end
@@ -452,19 +461,22 @@ defmodule Prismatic.NCLB.UsageExamples do
         issues = []
 
         # Check validation coverage
-        issues = if summary.validation_coverage < 80 do
-          ["Low validation coverage: #{summary.validation_coverage}%" | issues]
-        else
-          issues
-        end
+        issues =
+          if summary.validation_coverage < 80 do
+            ["Low validation coverage: #{summary.validation_coverage}%" | issues]
+          else
+            issues
+          end
 
         # Check for stale claims
         stale_claims = ClaimRegistry.get_claims_by_status(:stale)
-        issues = if stale_claims != [] do
-          ["#{length(stale_claims)} stale claims detected" | issues]
-        else
-          issues
-        end
+
+        issues =
+          if stale_claims == [] do
+            issues
+          else
+            ["#{length(stale_claims)} stale claims detected" | issues]
+          end
 
         # Send alert if issues found
         if issues != [] do
@@ -526,24 +538,24 @@ defmodule Prismatic.NCLB.UsageExamples do
 
       def setup_metrics do
         # Counter for claim validations
-        :prometheus_counter.declare([
+        :prometheus_counter.declare(
           name: :nclb_claims_validated_total,
           help: "Total number of claims validated",
           labels: [:status, :category]
-        ])
+        )
 
         # Gauge for validation coverage
-        :prometheus_gauge.declare([
+        :prometheus_gauge.declare(
           name: :nclb_validation_coverage_percent,
           help: "Current validation coverage percentage"
-        ])
+        )
 
         # Histogram for validation time
-        :prometheus_histogram.declare([
+        :prometheus_histogram.declare(
           name: :nclb_validation_duration_seconds,
           help: "Time spent validating claims",
           buckets: [0.1, 0.5, 1.0, 2.5, 5.0, 10.0]
-        ])
+        )
 
         IO.puts("📊 Prometheus metrics configured")
       end
@@ -567,7 +579,8 @@ defmodule Prismatic.NCLB.UsageExamples do
 
     # Set up periodic metrics updates
     :timer.apply_interval(
-      60_000,  # 1 minute
+      # 1 minute
+      60_000,
       NCLBPrometheusMetrics,
       :update_metrics,
       []
@@ -587,9 +600,9 @@ defmodule Prismatic.NCLB.UsageExamples do
     # This would typically be in lib/mix/tasks/
 
     defmodule Mix.Tasks.MyApp.Nclb.Setup do
-      use Mix.Task
-
       @shortdoc "Set up NCLB for MyApp with domain-specific claims"
+
+      use Mix.Task
 
       def run(args) do
         Mix.Task.run("app.start")
@@ -652,9 +665,9 @@ defmodule Prismatic.NCLB.UsageExamples do
     end
 
     defmodule Mix.Tasks.MyApp.Nclb.Report do
-      use Mix.Task
-
       @shortdoc "Generate comprehensive NCLB validation report"
+
+      use Mix.Task
 
       def run(args) do
         Mix.Task.run("app.start")
@@ -675,8 +688,10 @@ defmodule Prismatic.NCLB.UsageExamples do
         case opts[:format] do
           "json" ->
             output_json_report(report, opts)
+
           "html" ->
             output_html_report(report, opts)
+
           _ ->
             output_text_report(report, opts)
         end
@@ -685,10 +700,12 @@ defmodule Prismatic.NCLB.UsageExamples do
       end
 
       defp parse_options(args) do
-        {opts, _, _} = OptionParser.parse(args,
-          switches: [format: :string, output: :string, detailed: :boolean],
-          aliases: [f: :format, o: :output, d: :detailed]
-        )
+        {opts, _, _} =
+          OptionParser.parse(args,
+            switches: [format: :string, output: :string, detailed: :boolean],
+            aliases: [f: :format, o: :output, d: :detailed]
+          )
+
         opts
       end
 
@@ -699,7 +716,7 @@ defmodule Prismatic.NCLB.UsageExamples do
           pipeline_stats: pipeline_stats,
           metrics: metrics,
           detailed: opts[:detailed] || false,
-          validation_details: if(opts[:detailed], do: get_detailed_validations(), else: nil)
+          validation_details: if(opts[:detailed], do: get_detailed_validations())
         }
       end
 
@@ -787,13 +804,16 @@ defmodule Prismatic.NCLB.UsageExamples do
     # Production configuration
     production_config = %{
       # More frequent collection in production for real-time monitoring
-      collection_interval_ms: 30_000,  # 30 seconds
+      # 30 seconds
+      collection_interval_ms: 30_000,
 
       # Less frequent documentation updates to avoid noise
-      update_interval_ms: 3_600_000,   # 1 hour
+      # 1 hour
+      update_interval_ms: 3_600_000,
 
       # Moderate pipeline frequency for continuous validation
-      pipeline_interval_ms: 300_000,   # 5 minutes
+      # 5 minutes
+      pipeline_interval_ms: 300_000,
 
       # Increased concurrency for production load
       max_concurrent_validations: 10,
@@ -836,7 +856,8 @@ defmodule Prismatic.NCLB.UsageExamples do
         value,
         ["ProductionCollector"],
         criticality: :critical,
-        auto_update: false  # Manual review for production claims
+        # Manual review for production claims
+        auto_update: false
       )
     end
 
@@ -877,7 +898,7 @@ defmodule Prismatic.NCLB.UsageExamples do
     ]
 
     IO.puts("\n🎯 NCLB (No Claim Left Behind) Usage Examples")
-    IO.puts("=" |> String.duplicate(50))
+    "=" |> String.duplicate(50) |> IO.puts()
 
     Enum.each(examples, fn {name, _func} ->
       IO.puts("#{length(examples) - Enum.find_index(examples, &(&1 == {name, _func}))}. #{name}")

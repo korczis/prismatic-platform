@@ -5,7 +5,7 @@ defmodule PrismaticNexusTest do
     test "returns a version string" do
       version = PrismaticNexus.version()
       assert is_binary(version)
-      assert String.version != []
+      assert String.version() != []
     end
   end
 

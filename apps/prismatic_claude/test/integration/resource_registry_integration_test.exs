@@ -82,9 +82,13 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
         all_agents = ResourceRegistry.list(:agent)
         assert length(all_agents) >= 3
 
-        osint_agents = ResourceRegistry.list(:agent, filter: fn entry ->
-          get_in(entry.parsed_metadata, ["domain"]) == "osint"
-        end)
+        osint_agents =
+          ResourceRegistry.list(:agent,
+            filter: fn entry ->
+              get_in(entry.parsed_metadata, ["domain"]) == "osint"
+            end
+          )
+
         assert osint_agents != []
 
         # Verify metadata was parsed correctly
@@ -113,6 +117,7 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
         # Add new resource
         new_agent_dir = Path.join(aiad_dir, "agents")
         new_agent_file = Path.join(new_agent_dir, "new-agent.md")
+
         File.write!(new_agent_file, """
         ---
         name: New Agent
@@ -152,6 +157,7 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
 
         # Modify the resource
         agent_file = Path.join([aiad_dir, "agents", "archer-supreme.md"])
+
         modified_content = """
         ---
         name: Archer Supreme Modified
@@ -211,7 +217,8 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
       agents_dir = Path.join(aiad_dir, "agents")
       error_file = Path.join(agents_dir, "error-agent.md")
       File.write!(error_file, "corrupted content")
-      File.chmod!(error_file, 0o000)  # Make unreadable
+      # Make unreadable
+      File.chmod!(error_file, 0o000)
 
       original_cwd = File.cwd!()
       File.cd!(@temp_dir)
@@ -256,7 +263,8 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
         start_supervised!(ResourceRegistry)
 
         # Should receive scan_complete event
-        assert_receive {:telemetry, [:prismatic_claude, :resource_registry, :scan_complete], measurements, metadata}, 5000
+        assert_receive {:telemetry, [:prismatic_claude, :resource_registry, :scan_complete], measurements, metadata},
+                       5000
 
         assert is_integer(measurements.duration_ms)
         assert is_integer(measurements.total_loaded)
@@ -304,7 +312,8 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
       try do
         start_time = System.monotonic_time(:microsecond)
         start_supervised!(ResourceRegistry)
-        :timer.sleep(1000)  # Wait for scan to complete
+        # Wait for scan to complete
+        :timer.sleep(1000)
 
         stats = ResourceRegistry.stats()
         end_time = System.monotonic_time(:microsecond)
@@ -315,7 +324,7 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
         assert stats.agents_count == num_agents
 
         # Should complete in reasonable time (less than 10 seconds for 50 agents)
-        assert duration_ms < 10000
+        assert duration_ms < 10_000
 
         # Search should be efficient
         search_start = System.monotonic_time(:microsecond)
@@ -400,6 +409,7 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
 
     # More agents
     agents_dir = Path.join(aiad_dir, "agents")
+
     File.write!(Path.join(agents_dir, "osint-specialist.md"), """
     ---
     name: OSINT Specialist
@@ -413,6 +423,7 @@ defmodule PrismaticClaude.ResourceRegistryIntegrationTest do
 
     # More commands
     commands_dir = Path.join(aiad_dir, "commands")
+
     File.write!(Path.join(commands_dir, "investigate.md"), """
     ---
     name: Investigate

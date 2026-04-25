@@ -9,7 +9,7 @@ defmodule Prismatic3NLTest do
   use ExUnit.Case, async: true
 
   alias Prismatic3NL
-  alias Prismatic3NL.L3Language.{NLPEngine, ContextManager, IntentClassifier, ResponseGenerator}
+  alias Prismatic3NL.L3Language.{ContextManager, IntentClassifier, NLPEngine, ResponseGenerator}
 
   describe "full pipeline integration" do
     setup do
@@ -59,10 +59,11 @@ defmodule Prismatic3NLTest do
       {:ok, context} = ContextManager.get(context_id)
 
       # Process input with entities
-      {:ok, result} = Prismatic3NL.process(
-        "Contact me at test@example.com about the meeting on 2024-01-15",
-        context
-      )
+      {:ok, result} =
+        Prismatic3NL.process(
+          "Contact me at test@example.com about the meeting on 2024-01-15",
+          context
+        )
 
       # Entities should be extracted
       assert result.entities != []
@@ -152,7 +153,7 @@ defmodule Prismatic3NLTest do
       {:ok, response} = Prismatic3NL.generate_response("Hello", %{})
 
       assert is_binary(response)
-      assert String.response != []
+      assert String.response() != []
     end
 
     test "stream/4 streams response" do
@@ -226,18 +227,19 @@ defmodule Prismatic3NLTest do
     end
 
     test "handles concurrent requests" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Prismatic3NL.process("Concurrent request #{i}")
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Prismatic3NL.process("Concurrent request #{i}")
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
 
     test "tokenizes large text efficiently" do

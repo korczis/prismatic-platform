@@ -4,47 +4,48 @@ defmodule AiDrift.Enterprise.Policy do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias AiDrift.Enterprise.{PolicyVersion, Deployment, AuditLog}
+  alias AiDrift.Enterprise.{AuditLog, Deployment, PolicyVersion}
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    name: String.t(),
-    description: String.t() | nil,
-    version: String.t(),
-    cost_fp: float(),
-    cost_fn: float(),
-    profile: atom(),
-    tests: [atom()],
-    calibration_method: atom(),
-    active: boolean(),
-    metadata: map(),
-    inserted_at: DateTime.t(),
-    updated_at: DateTime.t(),
-    versions: [PolicyVersion.t()],
-    deployments: [Deployment.t()],
-    audit_logs: [AuditLog.t()]
-  }
+          id: String.t(),
+          name: String.t(),
+          description: String.t() | nil,
+          version: String.t(),
+          cost_fp: float(),
+          cost_fn: float(),
+          profile: atom(),
+          tests: [atom()],
+          calibration_method: atom(),
+          active: boolean(),
+          metadata: map(),
+          inserted_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          versions: [PolicyVersion.t()],
+          deployments: [Deployment.t()],
+          audit_logs: [AuditLog.t()]
+        }
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
   schema "ai_drift_policies" do
-    field :name, :string
-    field :description, :string
-    field :version, :string
-    field :cost_fp, :decimal
-    field :cost_fn, :decimal
-    field :profile, Ecto.Enum, values: [:conservative, :balanced, :aggressive]
-    field :tests, {:array, Ecto.Enum}, values: [:ks, :psi, :anderson_darling, :chi_square]
-    field :calibration_method, Ecto.Enum, values: [:platt, :isotonic, :beta]
-    field :active, :boolean, default: true
-    field :metadata, :map, default: %{}
+    field(:name, :string)
+    field(:description, :string)
+    field(:version, :string)
+    field(:cost_fp, :decimal)
+    field(:cost_fn, :decimal)
+    field(:profile, Ecto.Enum, values: [:conservative, :balanced, :aggressive])
+    field(:tests, {:array, Ecto.Enum}, values: [:ks, :psi, :anderson_darling, :chi_square])
+    field(:calibration_method, Ecto.Enum, values: [:platt, :isotonic, :beta])
+    field(:active, :boolean, default: true)
+    field(:metadata, :map, default: %{})
 
-    has_many :versions, PolicyVersion, on_delete: :delete_all
-    has_many :deployments, Deployment, on_delete: :nothing
-    has_many :audit_logs, AuditLog, on_delete: :nothing
+    has_many(:versions, PolicyVersion, on_delete: :delete_all)
+    has_many(:deployments, Deployment, on_delete: :nothing)
+    has_many(:audit_logs, AuditLog, on_delete: :nothing)
 
     timestamps(type: :utc_datetime)
   end
@@ -72,16 +73,19 @@ defmodule AiDrift.Enterprise.Policy do
   defp validate_version(changeset) do
     changeset
     |> validate_length(:version, min: 1, max: 50)
-    |> validate_format(:version, ~r/^\d+\.\d+\.\d+$/,
-         message: "must be semantic version (e.g., 1.0.0)")
+    |> validate_format(:version, ~r/^\d+\.\d+\.\d+$/, message: "must be semantic version (e.g., 1.0.0)")
   end
 
   defp validate_cost_model(changeset) do
     changeset
-    |> validate_number(:cost_fp, greater_than: 0,
-         message: "must be positive")
-    |> validate_number(:cost_fn, greater_than: 0,
-         message: "must be positive")
+    |> validate_number(:cost_fp,
+      greater_than: 0,
+      message: "must be positive"
+    )
+    |> validate_number(:cost_fn,
+      greater_than: 0,
+      message: "must be positive"
+    )
     |> validate_cost_ratio()
   end
 
@@ -95,8 +99,10 @@ defmodule AiDrift.Enterprise.Policy do
       cond do
         ratio > 100 ->
           add_error(changeset, :cost_fp, "cost ratio should not exceed 100:1")
+
         ratio < 0.01 ->
           add_error(changeset, :cost_fn, "cost ratio should not be less than 1:100")
+
         true ->
           changeset
       end
@@ -107,10 +113,14 @@ defmodule AiDrift.Enterprise.Policy do
 
   defp validate_tests(changeset) do
     changeset
-    |> validate_length(:tests, min: 1,
-         message: "must include at least one test")
-    |> validate_length(:tests, max: 4,
-         message: "cannot include more than 4 tests")
+    |> validate_length(:tests,
+      min: 1,
+      message: "must include at least one test"
+    )
+    |> validate_length(:tests,
+      max: 4,
+      message: "cannot include more than 4 tests"
+    )
   end
 
   defp validate_metadata(changeset) do
@@ -131,8 +141,7 @@ defmodule AiDrift.Enterprise.Policy do
     if Enum.empty?(missing_keys) do
       changeset
     else
-      add_error(changeset, :metadata,
-        "missing required fields: #{Enum.join(missing_keys, ", ")}")
+      add_error(changeset, :metadata, "missing required fields: #{Enum.join(missing_keys, ", ")}")
     end
   end
 
@@ -152,11 +161,12 @@ defmodule AiDrift.Enterprise.Policy do
     base_threshold = cost_fp / (cost_fp + cost_fn)
 
     # Apply profile-based floor
-    floor = case policy.profile do
-      :conservative -> 0.8
-      :balanced -> 0.5
-      :aggressive -> 0.3
-    end
+    floor =
+      case policy.profile do
+        :conservative -> 0.8
+        :balanced -> 0.5
+        :aggressive -> 0.3
+      end
 
     max(base_threshold, floor)
   end
@@ -182,9 +192,9 @@ defmodule AiDrift.Enterprise.Policy do
   @spec deployment_ready?(t()) :: boolean()
   def deployment_ready?(policy) do
     policy.active &&
-    validate_semantic_version(policy.version) &&
-    validate_cost_model_production(policy) &&
-    validate_metadata_complete(policy)
+      validate_semantic_version(policy.version) &&
+      validate_cost_model_production(policy) &&
+      validate_metadata_complete(policy)
   end
 
   # Private validation helpers

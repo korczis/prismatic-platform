@@ -222,7 +222,7 @@ defmodule Prismatic.CASCADE.FixerTest do
         assert is_binary(pattern.fix_template),
                "Pattern #{pattern.id} should have string fix_template"
 
-        assert String.pattern.fix_template != [],
+        assert String.pattern().fix_template != [],
                "Pattern #{pattern.id} should have non-empty fix_template"
       end
     end

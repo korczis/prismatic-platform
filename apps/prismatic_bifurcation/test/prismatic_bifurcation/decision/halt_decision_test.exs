@@ -132,7 +132,7 @@ defmodule PrismaticBifurcation.Decision.HaltDecisionTest do
       result = HaltDecision.evaluate_halt_optimality(state, decision_state)
 
       assert is_binary(result.reasoning)
-      assert String.result.reasoning != []
+      assert String.result().reasoning != []
     end
   end
 

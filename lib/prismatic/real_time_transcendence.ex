@@ -20,29 +20,29 @@ defmodule Prismatic.RealTimeTranscendence do
   """
 
   alias Prismatic.RealTimeTranscendence.{
-    StreamingOptimizer,
+    BackgroundOptimizer,
+    BenchmarkValidator,
     IntelligenceAccelerator,
     LiveViewBooster,
-    BackgroundOptimizer,
-    BenchmarkValidator
+    StreamingOptimizer
   }
 
   require Logger
 
   @type transcendence_status :: %{
-    components: map(),
-    performance_metrics: map(),
-    validation_status: map(),
-    emergency_mode: boolean()
-  }
+          components: map(),
+          performance_metrics: map(),
+          validation_status: map(),
+          emergency_mode: boolean()
+        }
 
   @type component_status :: %{
-    name: String.t(),
-    status: :running | :stopped | :error,
-    uptime_ms: integer(),
-    performance_score: float(),
-    last_optimization: integer()
-  }
+          name: String.t(),
+          status: :running | :stopped | :error,
+          uptime_ms: integer(),
+          performance_score: float(),
+          last_optimization: integer()
+        }
 
   # Performance targets (ABSOLUTE REQUIREMENTS)
   @performance_targets %{
@@ -139,8 +139,9 @@ defmodule Prismatic.RealTimeTranscendence do
         :ok
 
       false ->
-        failed_shutdowns = Enum.zip([:benchmark, :background, :liveview, :intelligence, :streaming], shutdown_results)
-        |> Enum.filter(fn {_name, result} -> result != :ok end)
+        failed_shutdowns =
+          Enum.zip([:benchmark, :background, :liveview, :intelligence, :streaming], shutdown_results)
+          |> Enum.filter(fn {_name, result} -> result != :ok end)
 
         Logger.error("[RealTimeTranscendence] Shutdown failures: #{inspect(failed_shutdowns)}")
         {:error, {:shutdown_failures, failed_shutdowns}}
@@ -236,22 +237,24 @@ defmodule Prismatic.RealTimeTranscendence do
     benchmark_task = Task.async(fn -> BenchmarkValidator.run_full_benchmark() end)
 
     # Run load test if specified
-    load_test_task = if Keyword.get(opts, :load_test, true) do
-      concurrent_users = Keyword.get(opts, :concurrent_users, 50)
-      duration = Keyword.get(opts, :duration_seconds, 60)
-      Task.async(fn -> BenchmarkValidator.run_load_test(concurrent_users, duration) end)
-    else
-      nil
-    end
+    load_test_task =
+      if Keyword.get(opts, :load_test, true) do
+        concurrent_users = Keyword.get(opts, :concurrent_users, 50)
+        duration = Keyword.get(opts, :duration_seconds, 60)
+        Task.async(fn -> BenchmarkValidator.run_load_test(concurrent_users, duration) end)
+      end
 
     # Collect validation results
-    benchmark_result = Task.await(benchmark_task, 300_000)  # 5 minutes
+    # 5 minutes
+    benchmark_result = Task.await(benchmark_task, 300_000)
 
-    load_test_result = if load_test_task do
-      Task.await(load_test_task, 120_000)  # 2 minutes
-    else
-      {:ok, %{message: "Load test skipped"}}
-    end
+    load_test_result =
+      if load_test_task do
+        # 2 minutes
+        Task.await(load_test_task, 120_000)
+      else
+        {:ok, %{message: "Load test skipped"}}
+      end
 
     validation_time = System.monotonic_time(:millisecond) - validation_start
 
@@ -344,10 +347,11 @@ defmodule Prismatic.RealTimeTranscendence do
       validate_storage_availability()
     ]
 
-    failed_requirements = Enum.filter(requirements, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    failed_requirements =
+      Enum.filter(requirements, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
     if failed_requirements == [] do
       :ok
@@ -361,7 +365,8 @@ defmodule Prismatic.RealTimeTranscendence do
     total_memory = :erlang.memory(:total)
     available_memory_mb = total_memory / 1_048_576
 
-    if available_memory_mb > 512 do  # Minimum 512MB required
+    # Minimum 512MB required
+    if available_memory_mb > 512 do
       :ok
     else
       {:error, "Insufficient memory: #{available_memory_mb}MB available, 512MB required"}
@@ -372,7 +377,8 @@ defmodule Prismatic.RealTimeTranscendence do
   defp validate_scheduler_availability do
     schedulers = System.schedulers_online()
 
-    if schedulers >= 2 do  # Minimum 2 schedulers required
+    # Minimum 2 schedulers required
+    if schedulers >= 2 do
       :ok
     else
       {:error, "Insufficient schedulers: #{schedulers} available, 2 required"}
@@ -408,9 +414,10 @@ defmodule Prismatic.RealTimeTranscendence do
       {:validation, BenchmarkValidator}
     ]
 
-    requested_components = Enum.filter(component_order, fn {name, _module} ->
-      Enum.member?(component_list, name)
-    end)
+    requested_components =
+      Enum.filter(component_order, fn {name, _module} ->
+        Enum.member?(component_list, name)
+      end)
 
     Enum.map(requested_components, fn {name, module} ->
       {name, start_single_component(name, module)}
@@ -438,11 +445,12 @@ defmodule Prismatic.RealTimeTranscendence do
 
   @spec verify_component_startup(list({atom(), term()})) :: :ok | {:error, list(atom())}
   defp verify_component_startup(component_results) do
-    failed_components = Enum.filter(component_results, fn
-      {_name, :ok} -> false
-      {_name, {:error, _}} -> true
-    end)
-    |> Enum.map(fn {name, _} -> name end)
+    failed_components =
+      Enum.filter(component_results, fn
+        {_name, :ok} -> false
+        {_name, {:error, _}} -> true
+      end)
+      |> Enum.map(fn {name, _} -> name end)
 
     if failed_components == [] do
       :ok
@@ -494,7 +502,8 @@ defmodule Prismatic.RealTimeTranscendence do
     monitor_global_performance()
 
     # Wait before next check
-    Process.sleep(30_000)  # 30 seconds
+    # 30 seconds
+    Process.sleep(30_000)
 
     global_performance_monitor_loop()
   end
@@ -547,7 +556,8 @@ defmodule Prismatic.RealTimeTranscendence do
   @spec stop_if_running(module()) :: :ok | {:error, term()}
   defp stop_if_running(module) do
     case Process.whereis(module) do
-      nil -> :ok  # Already stopped
+      # Already stopped
+      nil -> :ok
       pid -> GenServer.stop(pid, :normal, 5000)
     end
   rescue
@@ -666,38 +676,45 @@ defmodule Prismatic.RealTimeTranscendence do
     background_metrics = get_component_metrics(:background)
 
     %{
-      avg_response_time_ms: calculate_weighted_avg_response_time([
-        {streaming_metrics[:avg_latency_ms] || 0, 0.3},
-        {intelligence_metrics[:avg_processing_time_ms] || 0, 0.3},
-        {liveview_metrics[:mount_time_ms] || 0, 0.2},
-        {liveview_metrics[:update_time_ms] || 0, 0.2}
-      ]),
-      throughput_rps: (streaming_metrics[:throughput_per_second] || 0) +
-                     (intelligence_metrics[:requests_processed] || 0) / 60,  # Convert to per-second
-      cache_hit_ratio: calculate_weighted_avg_cache_ratio([
-        {intelligence_metrics[:cache_hit_ratio] || 0, 0.7},
-        {streaming_metrics[:buffer_utilization] || 0, 0.3}
-      ]),
+      avg_response_time_ms:
+        calculate_weighted_avg_response_time([
+          {streaming_metrics[:avg_latency_ms] || 0, 0.3},
+          {intelligence_metrics[:avg_processing_time_ms] || 0, 0.3},
+          {liveview_metrics[:mount_time_ms] || 0, 0.2},
+          {liveview_metrics[:update_time_ms] || 0, 0.2}
+        ]),
+      # Convert to per-second
+      throughput_rps:
+        (streaming_metrics[:throughput_per_second] || 0) +
+          (intelligence_metrics[:requests_processed] || 0) / 60,
+      cache_hit_ratio:
+        calculate_weighted_avg_cache_ratio([
+          {intelligence_metrics[:cache_hit_ratio] || 0, 0.7},
+          {streaming_metrics[:buffer_utilization] || 0, 0.3}
+        ]),
       error_rate: calculate_overall_error_rate(),
-      memory_usage_mb: (streaming_metrics[:memory_usage_mb] || 0) +
-                      (intelligence_metrics[:memory_usage_mb] || 0) +
-                      (liveview_metrics[:memory_usage_mb] || 0),
+      memory_usage_mb:
+        (streaming_metrics[:memory_usage_mb] || 0) +
+          (intelligence_metrics[:memory_usage_mb] || 0) +
+          (liveview_metrics[:memory_usage_mb] || 0),
       target_compliance_rate: calculate_target_compliance_rate()
     }
   end
 
   @spec calculate_weighted_avg_response_time(list({float(), float()})) :: float()
   defp calculate_weighted_avg_response_time(values_and_weights) do
-    {total_weighted, total_weight} = Enum.reduce(values_and_weights, {0.0, 0.0}, fn {value, weight}, {acc_value, acc_weight} ->
-      {acc_value + value * weight, acc_weight + weight}
-    end)
+    {total_weighted, total_weight} =
+      Enum.reduce(values_and_weights, {0.0, 0.0}, fn {value, weight}, {acc_value, acc_weight} ->
+        {acc_value + value * weight, acc_weight + weight}
+      end)
 
     if total_weight > 0, do: total_weighted / total_weight, else: 0.0
   end
 
   @spec calculate_weighted_avg_cache_ratio(list({float(), float()})) :: float()
   defp calculate_weighted_avg_cache_ratio(ratios_and_weights) do
-    calculate_weighted_avg_response_time(ratios_and_weights)  # Same calculation
+    # Same calculation
+    calculate_weighted_avg_response_time(ratios_and_weights)
   end
 
   @spec calculate_overall_error_rate() :: float()
@@ -705,19 +722,22 @@ defmodule Prismatic.RealTimeTranscendence do
     # Aggregate error rates from all components
     components = [:liveview, :streaming, :websocket, :validation, :optimization]
 
-    total_errors = components
-    |> Enum.map(fn component ->
-      metrics = get_component_metrics(component)
-      Map.get(metrics, :error_count, 0)
-    end)
-    |> Enum.sum()
+    total_errors =
+      components
+      |> Enum.map(fn component ->
+        metrics = get_component_metrics(component)
+        Map.get(metrics, :error_count, 0)
+      end)
+      |> Enum.sum()
 
-    total_requests = components
-    |> Enum.map(fn component ->
-      metrics = get_component_metrics(component)
-      Map.get(metrics, :request_count, 1)  # Avoid division by zero
-    end)
-    |> Enum.sum()
+    total_requests =
+      components
+      |> Enum.map(fn component ->
+        metrics = get_component_metrics(component)
+        # Avoid division by zero
+        Map.get(metrics, :request_count, 1)
+      end)
+      |> Enum.sum()
 
     case total_requests do
       0 -> 0.0
@@ -779,7 +799,9 @@ defmodule Prismatic.RealTimeTranscendence do
   defp get_process_uptime(process_info) do
     # Calculate process uptime from start time
     case Keyword.get(process_info, :start_time) do
-      nil -> 0
+      nil ->
+        0
+
       start_time ->
         current_time = System.system_time(:millisecond)
         max(0, current_time - start_time)
@@ -821,7 +843,8 @@ defmodule Prismatic.RealTimeTranscendence do
     case benchmark_data do
       %{summary: %{target_compliance_rate: rate}} -> rate
       %{analysis: %{target_compliance: %{sub_100ms_rate: rate}}} -> rate
-      _ -> 0.95  # Default high compliance
+      # Default high compliance
+      _ -> 0.95
     end
   end
 end

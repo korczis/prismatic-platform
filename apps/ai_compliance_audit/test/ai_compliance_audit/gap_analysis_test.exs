@@ -33,7 +33,7 @@ defmodule AiComplianceAudit.GapAnalysisTest do
       {:ok, result} = GapAnalysis.analyze_gaps(assessments, config, [])
 
       critical_gaps = Enum.filter(result.gaps, &(&1.severity == :critical))
-      assert length(critical_gaps) > 0
+      assert critical_gaps != []
 
       Enum.each(critical_gaps, fn gap ->
         assert gap.current_score < 0.4
@@ -48,7 +48,7 @@ defmodule AiComplianceAudit.GapAnalysisTest do
       {:ok, result} = GapAnalysis.analyze_gaps(assessments, config, [])
 
       major_gaps = Enum.filter(result.gaps, &(&1.severity == :major))
-      assert length(major_gaps) > 0
+      assert major_gaps != []
 
       Enum.each(major_gaps, fn gap ->
         assert gap.current_score >= 0.4 and gap.current_score < 0.6
@@ -63,7 +63,7 @@ defmodule AiComplianceAudit.GapAnalysisTest do
       {:ok, result} = GapAnalysis.analyze_gaps(assessments, config, [])
 
       minor_gaps = Enum.filter(result.gaps, &(&1.severity == :minor))
-      assert length(minor_gaps) > 0
+      assert minor_gaps != []
 
       Enum.each(minor_gaps, fn gap ->
         assert gap.current_score >= 0.6 and gap.current_score < 0.8

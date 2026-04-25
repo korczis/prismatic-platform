@@ -45,22 +45,31 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   ```
   """
 
-  use GenServer
-  require Logger
-
   @behaviour :gen_server
 
+  use GenServer
+
+  require Logger
+
   # Optimization thresholds
-  @defragmentation_threshold 0.5  # 50% fragmentation triggers defrag
-  @compression_threshold_entries 1000  # Enable compression after 1K entries
-  @memory_pressure_threshold_mb 256  # Emergency optimization at 256MB
-  @large_table_threshold_entries 100_000  # Large table optimization
-  @optimization_interval_ms 60_000  # 1 minute optimization cycle
+  # 50% fragmentation triggers defrag
+  @defragmentation_threshold 0.5
+  # Enable compression after 1K entries
+  @compression_threshold_entries 1000
+  # Emergency optimization at 256MB
+  @memory_pressure_threshold_mb 256
+  # Large table optimization
+  @large_table_threshold_entries 100_000
+  # 1 minute optimization cycle
+  @optimization_interval_ms 60_000
 
   # Performance targets
-  @target_lookup_time_us 50  # 50 microseconds max lookup
-  @target_insert_time_us 100  # 100 microseconds max insert
-  @max_memory_per_table_mb 128  # 128MB per table limit
+  # 50 microseconds max lookup
+  @target_lookup_time_us 50
+  # 100 microseconds max insert
+  @target_insert_time_us 100
+  # 128MB per table limit
+  @max_memory_per_table_mb 128
 
   defstruct [
     :optimization_stats,
@@ -72,23 +81,23 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   ]
 
   @type optimization_stats :: %{
-    tables_optimized: non_neg_integer(),
-    defragmentations_performed: non_neg_integer(),
-    compressions_enabled: non_neg_integer(),
-    memory_saved_bytes: non_neg_integer(),
-    performance_improvements: map()
-  }
+          tables_optimized: non_neg_integer(),
+          defragmentations_performed: non_neg_integer(),
+          compressions_enabled: non_neg_integer(),
+          memory_saved_bytes: non_neg_integer(),
+          performance_improvements: map()
+        }
 
   @type table_info :: %{
-    table: atom(),
-    size: non_neg_integer(),
-    memory: non_neg_integer(),
-    compressed: boolean(),
-    read_concurrency: boolean() | atom(),
-    write_concurrency: boolean(),
-    fragmentation_ratio: float(),
-    access_pattern: atom()
-  }
+          table: atom(),
+          size: non_neg_integer(),
+          memory: non_neg_integer(),
+          compressed: boolean(),
+          read_concurrency: boolean() | atom(),
+          write_concurrency: boolean(),
+          fragmentation_ratio: float(),
+          access_pattern: atom()
+        }
 
   ## Client API
 
@@ -184,6 +193,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     case optimize_single_table(table, state) do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
+
       {:error, reason} = error ->
         Logger.warning("Failed to optimize table #{table}: #{inspect(reason)}")
         {:reply, error, state}
@@ -229,9 +239,11 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   @impl GenServer
   def handle_cast(:disable_auto_optimization, state) do
     Logger.info("Auto-optimization disabled")
+
     if state.optimization_timer do
       Process.cancel_timer(state.optimization_timer)
     end
+
     {:noreply, %{state | auto_optimization_enabled: false, optimization_timer: nil}}
   end
 
@@ -275,18 +287,21 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     memory_pressure = check_memory_pressure()
 
     # Optimize tables based on priority
-    {optimized_count, new_state} = all_tables
-                                   |> prioritize_tables_for_optimization(memory_pressure)
-                                   |> Enum.reduce({0, state}, fn table, {count, acc_state} ->
-                                     case optimize_single_table(table, acc_state) do
-                                       {:ok, updated_state} -> {count + 1, updated_state}
-                                       {:error, _} -> {count, acc_state}
-                                     end
-                                   end)
+    {optimized_count, new_state} =
+      all_tables
+      |> prioritize_tables_for_optimization(memory_pressure)
+      |> Enum.reduce({0, state}, fn table, {count, acc_state} ->
+        case optimize_single_table(table, acc_state) do
+          {:ok, updated_state} -> {count + 1, updated_state}
+          {:error, _} -> {count, acc_state}
+        end
+      end)
 
     scan_duration = System.monotonic_time(:microsecond) - scan_start
 
-    Logger.debug("ETS optimization scan completed: #{optimized_count}/#{length(all_tables)} tables optimized in #{div(scan_duration, 1000)}ms")
+    Logger.debug(
+      "ETS optimization scan completed: #{optimized_count}/#{length(all_tables)} tables optimized in #{div(scan_duration, 1000)}ms"
+    )
 
     emit_optimization_telemetry(:scan_completed, :all_tables, %{
       tables_scanned: length(all_tables),
@@ -298,20 +313,18 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     %{new_state | memory_pressure_state: memory_pressure}
   end
 
+  # Get all ETS tables visible to this process
   defp discover_ets_tables do
-    # Get all ETS tables visible to this process
-    try do
-      # This captures ETS table information in a string format
-      ets_info_string = :ets.i() |> capture_io_to_string()
-      parse_ets_tables_from_info(ets_info_string)
-    catch
-      _, _ ->
-        # Fallback: use alternative method
-        discover_ets_tables_alternative()
-    end
+    # This captures ETS table information in a string format
+    ets_info_string = :ets.i() |> capture_io_to_string()
+    parse_ets_tables_from_info(ets_info_string)
+  catch
+    _, _ ->
+      # Fallback: use alternative method
+      discover_ets_tables_alternative()
   end
 
-  defp capture_io_to_string() do
+  defp capture_io_to_string do
     # Simplified ETS table discovery - in production would use proper ETS introspection
     known_tables = [
       :agent_memory,
@@ -336,8 +349,9 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     registered_names
     |> Enum.filter(fn name ->
       name_str = to_string(name)
+
       String.contains?(name_str, "ets") or String.contains?(name_str, "table") or
-      String.contains?(name_str, "cache") or String.contains?(name_str, "registry")
+        String.contains?(name_str, "cache") or String.contains?(name_str, "registry")
     end)
     |> Enum.filter(&table_exists?/1)
   end
@@ -348,11 +362,9 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   end
 
   defp table_exists?(table) do
-    try do
-      :ets.info(table) != :undefined
-    catch
-      _, _ -> false
-    end
+    :ets.info(table) != :undefined
+  catch
+    _, _ -> false
   end
 
   defp check_memory_pressure do
@@ -365,7 +377,8 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     cond do
       ets_mb > @memory_pressure_threshold_mb * 2 -> :critical
       ets_mb > @memory_pressure_threshold_mb -> :high
-      total_mb > 1024 -> :moderate  # 1GB total memory
+      # 1GB total memory
+      total_mb > 1024 -> :moderate
       true -> :normal
     end
   end
@@ -376,29 +389,40 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     |> Enum.map(&{&1, get_table_priority(&1, memory_pressure)})
     |> Enum.sort_by(fn {_table, priority} -> priority end, :desc)
     |> Enum.map(fn {table, _priority} -> table end)
-    |> Enum.take(case memory_pressure do
-      :critical -> length(tables)  # Optimize all tables
-      :high -> min(length(tables), 10)  # Top 10 tables
-      :moderate -> min(length(tables), 5)  # Top 5 tables
-      :normal -> min(length(tables), 3)  # Top 3 tables
-    end)
+    |> Enum.take(
+      case memory_pressure do
+        # Optimize all tables
+        :critical -> length(tables)
+        # Top 10 tables
+        :high -> min(length(tables), 10)
+        # Top 5 tables
+        :moderate -> min(length(tables), 5)
+        # Top 3 tables
+        :normal -> min(length(tables), 3)
+      end
+    )
   end
 
   defp get_table_priority(table, memory_pressure) do
     case get_table_info(table) do
-      {:error, _} -> 0
+      {:error, _} ->
+        0
 
       {:ok, info} ->
-        size_factor = min(info.size / 10_000, 10.0)  # Max 10 points for size
-        memory_factor = min(info.memory / (10 * 1024 * 1024), 10.0)  # Max 10 points for memory
-        fragmentation_factor = info.fragmentation_ratio * 5  # Max 5 points for fragmentation
+        # Max 10 points for size
+        size_factor = min(info.size / 10_000, 10.0)
+        # Max 10 points for memory
+        memory_factor = min(info.memory / (10 * 1024 * 1024), 10.0)
+        # Max 5 points for fragmentation
+        fragmentation_factor = info.fragmentation_ratio * 5
 
-        pressure_multiplier = case memory_pressure do
-          :critical -> 3.0
-          :high -> 2.0
-          :moderate -> 1.5
-          :normal -> 1.0
-        end
+        pressure_multiplier =
+          case memory_pressure do
+            :critical -> 3.0
+            :high -> 2.0
+            :moderate -> 1.5
+            :normal -> 1.0
+          end
 
         (size_factor + memory_factor + fragmentation_factor) * pressure_multiplier
     end
@@ -421,13 +445,14 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
         optimization_duration = System.monotonic_time(:microsecond) - optimization_start
 
         # Update state
-        new_table_registry = Map.put(state.table_registry, table, %{
-          info: table_info,
-          last_optimized: DateTime.utc_now(),
-          optimizations_applied: optimizations,
-          optimization_duration_us: optimization_duration,
-          results: results
-        })
+        new_table_registry =
+          Map.put(state.table_registry, table, %{
+            info: table_info,
+            last_optimized: DateTime.utc_now(),
+            optimizations_applied: optimizations,
+            optimization_duration_us: optimization_duration,
+            results: results
+          })
 
         new_stats = update_optimization_stats(state.optimization_stats, results)
 
@@ -437,58 +462,55 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
           results: results
         })
 
-        {:ok, %{state |
-          optimization_stats: new_stats,
-          table_registry: new_table_registry
-        }}
+        {:ok, %{state | optimization_stats: new_stats, table_registry: new_table_registry}}
     end
   end
 
   defp get_table_info(table) do
-    try do
-      case :ets.info(table) do
-        :undefined ->
-          {:error, :table_not_found}
+    case :ets.info(table) do
+      :undefined ->
+        {:error, :table_not_found}
 
-        info_list ->
-          info = Enum.into(info_list, %{})
+      info_list ->
+        info = Map.new(info_list)
 
-          size = info[:size] || 0
-          memory = info[:memory] || 0
-          compressed = info[:compressed] || false
+        size = info[:size] || 0
+        memory = info[:memory] || 0
+        compressed = info[:compressed] || false
 
-          # Calculate fragmentation ratio (simplified)
-          fragmentation_ratio = calculate_fragmentation_ratio(table, size, memory)
+        # Calculate fragmentation ratio (simplified)
+        fragmentation_ratio = calculate_fragmentation_ratio(table, size, memory)
 
-          # Determine access pattern
-          access_pattern = determine_access_pattern(table, info)
+        # Determine access pattern
+        access_pattern = determine_access_pattern(table, info)
 
-          table_info = %{
-            table: table,
-            size: size,
-            memory: memory * 8, # Convert to bytes (word size)
-            compressed: compressed,
-            read_concurrency: info[:read_concurrency] || false,
-            write_concurrency: info[:write_concurrency] || false,
-            fragmentation_ratio: fragmentation_ratio,
-            access_pattern: access_pattern,
-            type: info[:type] || :set,
-            protection: info[:protection] || :protected
-          }
+        table_info = %{
+          table: table,
+          size: size,
+          # Convert to bytes (word size)
+          memory: memory * 8,
+          compressed: compressed,
+          read_concurrency: info[:read_concurrency] || false,
+          write_concurrency: info[:write_concurrency] || false,
+          fragmentation_ratio: fragmentation_ratio,
+          access_pattern: access_pattern,
+          type: info[:type] || :set,
+          protection: info[:protection] || :protected
+        }
 
-          {:ok, table_info}
-      end
-    catch
-      _, reason ->
-        {:error, reason}
+        {:ok, table_info}
     end
+  catch
+    _, reason ->
+      {:error, reason}
   end
 
   defp calculate_fragmentation_ratio(table, size, memory_words) do
     # Simplified fragmentation calculation
     # In practice, would need more sophisticated analysis
     if size > 0 and memory_words > 0 do
-      expected_memory = size * 10  # Rough estimate of memory per entry
+      # Rough estimate of memory per entry
+      expected_memory = size * 10
       actual_memory = memory_words
 
       if actual_memory > expected_memory do
@@ -511,45 +533,49 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     optimizations = []
 
     # Compression optimization
-    optimizations = if should_enable_compression?(table_info, memory_pressure) do
-      [:enable_compression | optimizations]
-    else
-      optimizations
-    end
+    optimizations =
+      if should_enable_compression?(table_info, memory_pressure) do
+        [:enable_compression | optimizations]
+      else
+        optimizations
+      end
 
     # Defragmentation optimization
-    optimizations = if should_defragment?(table_info, memory_pressure) do
-      [:defragment | optimizations]
-    else
-      optimizations
-    end
+    optimizations =
+      if should_defragment?(table_info, memory_pressure) do
+        [:defragment | optimizations]
+      else
+        optimizations
+      end
 
     # Concurrency optimization
-    optimizations = if should_optimize_concurrency?(table_info) do
-      [:optimize_concurrency | optimizations]
-    else
-      optimizations
-    end
+    optimizations =
+      if should_optimize_concurrency?(table_info) do
+        [:optimize_concurrency | optimizations]
+      else
+        optimizations
+      end
 
     # Memory cleanup optimization
-    optimizations = if should_cleanup_memory?(table_info, memory_pressure) do
-      [:memory_cleanup | optimizations]
-    else
-      optimizations
-    end
+    optimizations =
+      if should_cleanup_memory?(table_info, memory_pressure) do
+        [:memory_cleanup | optimizations]
+      else
+        optimizations
+      end
 
     optimizations
   end
 
   defp should_enable_compression?(table_info, memory_pressure) do
     not table_info.compressed and
-    table_info.size > @compression_threshold_entries and
-    (memory_pressure in [:high, :critical] or table_info.memory > 32 * 1024 * 1024)
+      table_info.size > @compression_threshold_entries and
+      (memory_pressure in [:high, :critical] or table_info.memory > 32 * 1024 * 1024)
   end
 
   defp should_defragment?(table_info, memory_pressure) do
     table_info.fragmentation_ratio > @defragmentation_threshold or
-    memory_pressure in [:high, :critical]
+      memory_pressure in [:high, :critical]
   end
 
   defp should_optimize_concurrency?(table_info) do
@@ -559,7 +585,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
 
   defp should_cleanup_memory?(table_info, memory_pressure) do
     memory_pressure in [:high, :critical] or
-    table_info.memory > @max_memory_per_table_mb * 1024 * 1024
+      table_info.memory > @max_memory_per_table_mb * 1024 * 1024
   end
 
   defp apply_optimizations(table, optimizations, table_info) do
@@ -576,6 +602,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
       case apply_single_optimization(table, optimization, table_info) do
         {:ok, optimization_result} ->
           merge_optimization_results(acc, optimization, optimization_result)
+
         {:error, reason} ->
           Logger.warning("Failed to apply #{optimization} to table #{table}: #{inspect(reason)}")
           acc
@@ -589,19 +616,26 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     current_size = Map.get(table_info, :memory, 0)
 
     # Estimate compression savings based on table characteristics
-    estimated_savings = cond do
-      current_size > 100_000 ->  # Large tables benefit more from compression
-        trunc(current_size * 0.3)  # Estimate 30% savings
+    estimated_savings =
+      cond do
+        # Large tables benefit more from compression
+        current_size > 100_000 ->
+          # Estimate 30% savings
+          trunc(current_size * 0.3)
 
-      current_size > 10_000 ->   # Medium tables
-        trunc(current_size * 0.2)  # Estimate 20% savings
+        # Medium tables
+        current_size > 10_000 ->
+          # Estimate 20% savings
+          trunc(current_size * 0.2)
 
-      true ->                    # Small tables may not benefit
-        0
-    end
+        # Small tables may not benefit
+        true ->
+          0
+      end
 
     result = %{
-      compression_enabled: false,  # Cannot enable on existing table
+      # Cannot enable on existing table
+      compression_enabled: false,
       memory_saved_bytes: 0,
       estimated_savings_bytes: estimated_savings,
       recommendation: if(estimated_savings > 0, do: "recreate_with_compression", else: "no_action_needed")
@@ -640,68 +674,79 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   end
 
   defp defragment_single_table(table) do
-    try do
-      memory_before = (:ets.info(table, :memory) || 0) * 8
+    memory_before = (:ets.info(table, :memory) || 0) * 8
 
-      # Simple defragmentation: copy all data to new table
-      temp_table = :ets.new(:temp_defrag, [:set, :public])
-      :ets.safe_fixtable(table, true)
+    # Simple defragmentation: copy all data to new table
+    temp_table = :ets.new(:temp_defrag, [:set, :public])
+    :ets.safe_fixtable(table, true)
 
-      # Copy all entries
-      copy_start = System.monotonic_time(:microsecond)
-      copied_count = :ets.foldl(fn entry, count ->
-        :ets.insert(temp_table, entry)
-        count + 1
-      end, 0, table)
+    # Copy all entries
+    copy_start = System.monotonic_time(:microsecond)
 
-      # Clear original table and copy back
-      :ets.delete_all_objects(table)
-      :ets.foldl(fn entry, _ ->
+    copied_count =
+      :ets.foldl(
+        fn entry, count ->
+          :ets.insert(temp_table, entry)
+          count + 1
+        end,
+        0,
+        table
+      )
+
+    # Clear original table and copy back
+    :ets.delete_all_objects(table)
+
+    :ets.foldl(
+      fn entry, _ ->
         :ets.insert(table, entry)
-      end, :ok, temp_table)
+      end,
+      :ok,
+      temp_table
+    )
 
-      :ets.safe_fixtable(table, false)
-      :ets.delete(temp_table)
+    :ets.safe_fixtable(table, false)
+    :ets.delete(temp_table)
 
-      copy_duration = System.monotonic_time(:microsecond) - copy_start
-      memory_after = (:ets.info(table, :memory) || 0) * 8
-      memory_saved = max(memory_before - memory_after, 0)
+    copy_duration = System.monotonic_time(:microsecond) - copy_start
+    memory_after = (:ets.info(table, :memory) || 0) * 8
+    memory_saved = max(memory_before - memory_after, 0)
 
-      {:ok, %{
-        defragmentation_performed: true,
-        entries_processed: copied_count,
-        memory_saved_bytes: memory_saved,
-        defrag_duration_us: copy_duration
-      }}
-    catch
-      _, reason ->
-        {:error, reason}
-    end
+    {:ok,
+     %{
+       defragmentation_performed: true,
+       entries_processed: copied_count,
+       memory_saved_bytes: memory_saved,
+       defrag_duration_us: copy_duration
+     }}
+  catch
+    _, reason ->
+      {:error, reason}
   end
 
   defp merge_optimization_results(acc, optimization_type, result) do
     case optimization_type do
       :enable_compression ->
-        %{acc |
-          compression_enabled: result[:compression_enabled] || acc.compression_enabled,
-          memory_saved_bytes: acc.memory_saved_bytes + (result[:memory_saved_bytes] || 0)
+        %{
+          acc
+          | compression_enabled: result[:compression_enabled] || acc.compression_enabled,
+            memory_saved_bytes: acc.memory_saved_bytes + (result[:memory_saved_bytes] || 0)
         }
 
       :defragment ->
-        %{acc |
-          defragmentation_performed: result[:defragmentation_performed] || acc.defragmentation_performed,
-          memory_saved_bytes: acc.memory_saved_bytes + (result[:memory_saved_bytes] || 0)
+        %{
+          acc
+          | defragmentation_performed: result[:defragmentation_performed] || acc.defragmentation_performed,
+            memory_saved_bytes: acc.memory_saved_bytes + (result[:memory_saved_bytes] || 0)
         }
 
       :optimize_concurrency ->
-        %{acc |
-          concurrency_optimized: result[:concurrency_optimized] || acc.concurrency_optimized
-        }
+        %{acc | concurrency_optimized: result[:concurrency_optimized] || acc.concurrency_optimized}
 
       :memory_cleanup ->
-        %{acc |
-          memory_cleaned: result[:memory_cleaned] || acc.memory_cleaned,
-          memory_saved_bytes: acc.memory_saved_bytes + (result[:memory_saved_bytes] || 0)
+        %{
+          acc
+          | memory_cleaned: result[:memory_cleaned] || acc.memory_cleaned,
+            memory_saved_bytes: acc.memory_saved_bytes + (result[:memory_saved_bytes] || 0)
         }
     end
   end
@@ -728,31 +773,30 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     all_tables = discover_ets_tables()
 
     # Aggressively optimize all tables
-    {_count, optimized_state} = all_tables
-                                |> Enum.reduce({0, state}, fn table, {count, acc_state} ->
-                                  case emergency_optimize_table(table) do
-                                    {:ok, _} -> {count + 1, acc_state}
-                                    {:error, _} -> {count, acc_state}
-                                  end
-                                end)
+    {_count, optimized_state} =
+      all_tables
+      |> Enum.reduce({0, state}, fn table, {count, acc_state} ->
+        case emergency_optimize_table(table) do
+          {:ok, _} -> {count + 1, acc_state}
+          {:error, _} -> {count, acc_state}
+        end
+      end)
 
     optimized_state
   end
 
+  # Emergency optimization: aggressive cleanup and defragmentation
   defp emergency_optimize_table(table) do
-    # Emergency optimization: aggressive cleanup and defragmentation
-    try do
-      # Force defragmentation
-      defragment_single_table(table)
+    # Force defragmentation
+    defragment_single_table(table)
 
-      # Force garbage collection
-      :erlang.garbage_collect()
+    # Force garbage collection
+    :erlang.garbage_collect()
 
-      {:ok, :emergency_optimized}
-    catch
-      _, reason ->
-        {:error, reason}
-    end
+    {:ok, :emergency_optimized}
+  catch
+    _, reason ->
+      {:error, reason}
   end
 
   defp analyze_table_comprehensive(table, state) do
@@ -781,35 +825,42 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
 
   defp benchmark_table_performance(table) do
     # Benchmark lookup performance
-    lookup_times = for _ <- 1..100 do
-      {time, _} = :timer.tc(fn ->
-        :ets.lookup(table, "nonexistent_key_#{:rand.uniform(1000000)}")
-      end)
-      time
-    end
+    lookup_times =
+      for _ <- 1..100 do
+        {time, _} =
+          :timer.tc(fn ->
+            :ets.lookup(table, "nonexistent_key_#{:rand.uniform(1_000_000)}")
+          end)
+
+        time
+      end
 
     avg_lookup_time = Enum.sum(lookup_times) / length(lookup_times)
     max_lookup_time = Enum.max(lookup_times)
 
     # Benchmark insert performance (if writable)
-    insert_times = if table_writable?(table) do
-      for i <- 1..50 do
-        key = "benchmark_key_#{i}"
-        {time, _} = :timer.tc(fn ->
-          :ets.insert(table, {key, "benchmark_value"})
-        end)
-        :ets.delete(table, key)  # Cleanup
-        time
-      end
-    else
-      []
-    end
+    insert_times =
+      if table_writable?(table) do
+        for i <- 1..50 do
+          key = "benchmark_key_#{i}"
 
-    avg_insert_time = if insert_times != [] do
-      Enum.sum(insert_times) / length(insert_times)
-    else
-      nil
-    end
+          {time, _} =
+            :timer.tc(fn ->
+              :ets.insert(table, {key, "benchmark_value"})
+            end)
+
+          # Cleanup
+          :ets.delete(table, key)
+          time
+        end
+      else
+        []
+      end
+
+    avg_insert_time =
+      if insert_times != [] do
+        Enum.sum(insert_times) / length(insert_times)
+      end
 
     %{
       avg_lookup_time_us: avg_lookup_time,
@@ -821,13 +872,11 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   end
 
   defp table_writable?(table) do
-    try do
-      info = :ets.info(table)
-      protection = info[:protection]
-      protection in [:public, :protected]
-    catch
-      _, _ -> false
-    end
+    info = :ets.info(table)
+    protection = info[:protection]
+    protection in [:public, :protected]
+  catch
+    _, _ -> false
   end
 
   defp grade_performance(nil, _target), do: :unknown
@@ -840,33 +889,40 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     recommendations = []
 
     # Compression recommendation
-    recommendations = if should_enable_compression?(table_info, memory_pressure) do
-      ["Enable compression to reduce memory usage by 60-80%" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if should_enable_compression?(table_info, memory_pressure) do
+        ["Enable compression to reduce memory usage by 60-80%" | recommendations]
+      else
+        recommendations
+      end
 
     # Defragmentation recommendation
-    recommendations = if should_defragment?(table_info, memory_pressure) do
-      ["Defragment table to reduce fragmentation (#{:erlang.float_to_binary(table_info.fragmentation_ratio * 100, decimals: 1)}% fragmented)" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if should_defragment?(table_info, memory_pressure) do
+        [
+          "Defragment table to reduce fragmentation (#{:erlang.float_to_binary(table_info.fragmentation_ratio * 100, decimals: 1)}% fragmented)"
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Concurrency recommendation
-    recommendations = if should_optimize_concurrency?(table_info) do
-      ["Optimize read concurrency for better performance with large datasets" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if should_optimize_concurrency?(table_info) do
+        ["Optimize read concurrency for better performance with large datasets" | recommendations]
+      else
+        recommendations
+      end
 
     # Memory cleanup recommendation
-    recommendations = if should_cleanup_memory?(table_info, memory_pressure) do
-      memory_mb = div(table_info.memory, 1024 * 1024)
-      ["Perform memory cleanup - table using #{memory_mb}MB" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if should_cleanup_memory?(table_info, memory_pressure) do
+        memory_mb = div(table_info.memory, 1024 * 1024)
+        ["Perform memory cleanup - table using #{memory_mb}MB" | recommendations]
+      else
+        recommendations
+      end
 
     if recommendations == [] do
       ["Table is optimally configured"]
@@ -879,15 +935,17 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
     current_memory_usage = :erlang.memory(:ets)
     tables_monitored = map_size(table_registry)
 
-    avg_optimization_time = if tables_monitored > 0 do
-      total_time = table_registry
-                   |> Enum.map(fn {_table, data} -> data[:optimization_duration_us] || 0 end)
-                   |> Enum.sum()
+    avg_optimization_time =
+      if tables_monitored > 0 do
+        total_time =
+          table_registry
+          |> Enum.map(fn {_table, data} -> data[:optimization_duration_us] || 0 end)
+          |> Enum.sum()
 
-      div(total_time, tables_monitored)
-    else
-      0
-    end
+        div(total_time, tables_monitored)
+      else
+        0
+      end
 
     Map.merge(base_stats, %{
       current_ets_memory_bytes: current_memory_usage,

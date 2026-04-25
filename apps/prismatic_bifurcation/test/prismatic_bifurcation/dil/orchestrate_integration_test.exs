@@ -19,9 +19,9 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.DIL.OrchestrateIntegration
-  alias PrismaticBifurcation.DIL.BidirectionalValidator
   alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.DIL.BidirectionalValidator
+  alias PrismaticBifurcation.DIL.OrchestrateIntegration
 
   # Check if orchestrator is running - skip dispatch tests if not
   @orchestrator_running Process.whereis(Prismatic.Orchestrator.EventWriter) != nil
@@ -109,7 +109,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegrationTest do
 
       # I5: Source provenance
       assert is_binary(envelope.source)
-      assert String.envelope.source != []
+      assert String.envelope().source != []
 
       # I14: Sealed
       assert envelope.sealed == true
@@ -296,7 +296,8 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegrationTest do
 
     test "coordination_id has correct format" do
       context = valid_validation_context()
-      agent_ids = []  # Empty list avoids PubSub call
+      # Empty list avoids PubSub call
+      agent_ids = []
 
       {:ok, sync_result} = OrchestrateIntegration.sync_with_agents(context, agent_ids)
 

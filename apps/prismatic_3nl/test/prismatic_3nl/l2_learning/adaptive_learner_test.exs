@@ -2,8 +2,8 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
   use ExUnit.Case, async: true
 
   alias Prismatic3NL.L2Learning.AdaptiveLearner
-  alias Prismatic3NL.L2Learning.NeuralEngine
   alias Prismatic3NL.L2Learning.Core.ModelRegistry
+  alias Prismatic3NL.L2Learning.NeuralEngine
 
   setup do
     # Ensure the processes are running (may be started by Application supervisor)
@@ -29,19 +29,24 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       {data, _} = Nx.Random.normal(key, shape: {100, 10})
 
       # One-hot encoded labels for 3 classes: [1,0,0] for all samples
-      labels = Nx.concatenate([
-        Nx.broadcast(1.0, {100, 1}),
-        Nx.broadcast(0.0, {100, 2})
-      ], axis: 1)
+      labels =
+        Nx.concatenate(
+          [
+            Nx.broadcast(1.0, {100, 1}),
+            Nx.broadcast(0.0, {100, 2})
+          ],
+          axis: 1
+        )
 
-      {:ok, model_id} = AdaptiveLearner.supervised_learning(
-        :classifier,
-        data,
-        labels,
-        epochs: 2,
-        architecture: :mlp,
-        layers: [32]
-      )
+      {:ok, model_id} =
+        AdaptiveLearner.supervised_learning(
+          :classifier,
+          data,
+          labels,
+          epochs: 2,
+          architecture: :mlp,
+          layers: [32]
+        )
 
       assert is_binary(model_id)
     end
@@ -52,13 +57,14 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       {data, _} = Nx.Random.normal(key, shape: {100, 5})
       labels = Nx.tensor(Enum.map(1..100, fn i -> [i / 100.0] end))
 
-      {:ok, model_id} = AdaptiveLearner.supervised_learning(
-        :regressor,
-        data,
-        labels,
-        epochs: 2,
-        layers: [16, 8]
-      )
+      {:ok, model_id} =
+        AdaptiveLearner.supervised_learning(
+          :regressor,
+          data,
+          labels,
+          epochs: 2,
+          layers: [16, 8]
+        )
 
       assert is_binary(model_id)
     end
@@ -70,11 +76,12 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {100, 20})
 
-      {:ok, result} = AdaptiveLearner.unsupervised_learning(data,
-        algorithm: :autoencoder,
-        latent_dim: 8,
-        epochs: 2
-      )
+      {:ok, result} =
+        AdaptiveLearner.unsupervised_learning(data,
+          algorithm: :autoencoder,
+          latent_dim: 8,
+          epochs: 2
+        )
 
       assert result.algorithm == :autoencoder
       assert result.latent_dim == 8
@@ -85,10 +92,11 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {50, 10})
 
-      {:ok, result} = AdaptiveLearner.unsupervised_learning(data,
-        algorithm: :pca,
-        n_components: 3
-      )
+      {:ok, result} =
+        AdaptiveLearner.unsupervised_learning(data,
+          algorithm: :pca,
+          n_components: 3
+        )
 
       assert result.algorithm == :pca
       assert result.n_components == 3
@@ -100,10 +108,11 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {50, 5})
 
-      {:ok, result} = AdaptiveLearner.unsupervised_learning(data,
-        algorithm: :clustering,
-        n_clusters: 3
-      )
+      {:ok, result} =
+        AdaptiveLearner.unsupervised_learning(data,
+          algorithm: :clustering,
+          n_clusters: 3
+        )
 
       assert result.algorithm == :clustering
       assert result.n_clusters == 3
@@ -117,13 +126,14 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       environment = %{type: :test_env}
       policy = %{type: :initial}
 
-      {:ok, result} = AdaptiveLearner.reinforcement_learning(
-        environment,
-        policy,
-        algorithm: :ppo,
-        episodes: 10,
-        gamma: 0.99
-      )
+      {:ok, result} =
+        AdaptiveLearner.reinforcement_learning(
+          environment,
+          policy,
+          algorithm: :ppo,
+          episodes: 10,
+          gamma: 0.99
+        )
 
       assert result.algorithm == :ppo
       assert result.episodes_trained == 10
@@ -133,12 +143,13 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       environment = %{type: :test_env}
       policy = %{type: :initial}
 
-      {:ok, result} = AdaptiveLearner.reinforcement_learning(
-        environment,
-        policy,
-        algorithm: :dqn,
-        episodes: 5
-      )
+      {:ok, result} =
+        AdaptiveLearner.reinforcement_learning(
+          environment,
+          policy,
+          algorithm: :dqn,
+          episodes: 5
+        )
 
       assert result.algorithm == :dqn
     end
@@ -150,17 +161,22 @@ defmodule Prismatic3NL.L2Learning.AdaptiveLearnerTest do
       key = Nx.Random.key(42)
       {data, _} = Nx.Random.normal(key, shape: {50, 5})
       # One-hot encoded labels: [1,0] for all samples
-      labels = Nx.concatenate([
-        Nx.broadcast(1.0, {50, 1}),
-        Nx.broadcast(0.0, {50, 1})
-      ], axis: 1)
+      labels =
+        Nx.concatenate(
+          [
+            Nx.broadcast(1.0, {50, 1}),
+            Nx.broadcast(0.0, {50, 1})
+          ],
+          axis: 1
+        )
 
-      {:ok, model_id} = AdaptiveLearner.supervised_learning(
-        :classifier,
-        data,
-        labels,
-        epochs: 1
-      )
+      {:ok, model_id} =
+        AdaptiveLearner.supervised_learning(
+          :classifier,
+          data,
+          labels,
+          epochs: 1
+        )
 
       {:ok, history} = AdaptiveLearner.learning_history(model_id)
 

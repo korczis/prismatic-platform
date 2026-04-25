@@ -6,7 +6,7 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias AiDrift.{Policy, Calibrator, Pipeline}
+  alias AiDrift.{Calibrator, Pipeline, Policy}
 
   @moduletag :performance_integration
 
@@ -21,10 +21,12 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
         tests: [:ks, :psi],
         calibration_method: :platt,
         confidence_level: 0.95,
-        bootstrap_samples: 100,  # Reduced for speed
+        # Reduced for speed
+        bootstrap_samples: 100,
         stability_scale: 0.1,
         recalibration_psi_threshold: 0.05,
-        min_batch_for_gates: 20,  # Reduced for speed
+        # Reduced for speed
+        min_batch_for_gates: 20,
         calibration_histogram_bins: 10,
         threshold_stability_tolerance: 0.01,
         threshold_search_step: 0.005,
@@ -42,11 +44,12 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
       training_scores = Enum.map(1..200, fn _ -> :rand.uniform() end)
       training_labels = Enum.map(1..200, fn _ -> if :rand.uniform() > 0.5, do: 1, else: 0 end)
 
-      {:ok, calibration_params} = Calibrator.train(
-        training_scores,
-        training_labels,
-        policy.calibration_method
-      )
+      {:ok, calibration_params} =
+        Calibrator.train(
+          training_scores,
+          training_labels,
+          policy.calibration_method
+        )
 
       %{
         policy: policy,
@@ -64,28 +67,31 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
     } do
       # Warmup
       for _ <- 1..5 do
-        {:ok, _decision} = AiDrift.detect_fast(
-          reference_data,
-          observed_data,
-          policy,
-          calibration_params
-        )
+        {:ok, _decision} =
+          AiDrift.detect_fast(
+            reference_data,
+            observed_data,
+            policy,
+            calibration_params
+          )
       end
 
       # Performance test
-      latencies = for _ <- 1..20 do
-        start_time = System.monotonic_time(:millisecond)
+      latencies =
+        for _ <- 1..20 do
+          start_time = System.monotonic_time(:millisecond)
 
-        {:ok, _decision} = AiDrift.detect_fast(
-          reference_data,
-          observed_data,
-          policy,
-          calibration_params
-        )
+          {:ok, _decision} =
+            AiDrift.detect_fast(
+              reference_data,
+              observed_data,
+              policy,
+              calibration_params
+            )
 
-        end_time = System.monotonic_time(:millisecond)
-        end_time - start_time
-      end
+          end_time = System.monotonic_time(:millisecond)
+          end_time - start_time
+        end
 
       avg_latency = Enum.sum(latencies) / length(latencies)
       max_latency = Enum.max(latencies)
@@ -114,12 +120,13 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
 
       # Load test
       for _ <- 1..100 do
-        {:ok, _decision} = AiDrift.detect_fast(
-          reference_data,
-          observed_data,
-          policy,
-          calibration_params
-        )
+        {:ok, _decision} =
+          AiDrift.detect_fast(
+            reference_data,
+            observed_data,
+            policy,
+            calibration_params
+          )
       end
 
       # Force GC
@@ -145,21 +152,23 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
       observed_data: observed_data
     } do
       # Test concurrent processing
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          start_time = System.monotonic_time(:millisecond)
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            start_time = System.monotonic_time(:millisecond)
 
-          {:ok, decision} = AiDrift.detect_fast(
-            reference_data,
-            observed_data,
-            policy,
-            calibration_params
-          )
+            {:ok, decision} =
+              AiDrift.detect_fast(
+                reference_data,
+                observed_data,
+                policy,
+                calibration_params
+              )
 
-          end_time = System.monotonic_time(:millisecond)
-          {i, end_time - start_time, decision.detected}
-        end)
-      end
+            end_time = System.monotonic_time(:millisecond)
+            {i, end_time - start_time, decision.detected}
+          end)
+        end
 
       results = Enum.map(tasks, &Task.await/1)
       latencies = Enum.map(results, fn {_i, latency, _detected} -> latency end)
@@ -171,7 +180,8 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
 
       # Decisions should be consistent
       unique_decisions = Enum.uniq(decisions)
-      assert length(unique_decisions) <= 2  # Should be mostly consistent
+      # Should be mostly consistent
+      assert length(unique_decisions) <= 2
 
       max_concurrent_latency = Enum.max(latencies)
       avg_concurrent_latency = Enum.sum(latencies) / length(latencies)
@@ -190,34 +200,37 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
       # Create multiple policies with different parameters
       # Use aggressive profile (floor 0.3) so cost-derived thresholds above 0.3 are not clamped
       # Ratios: 60/100=0.375, 100/100=0.5, 200/100=0.667, 400/100=0.8
-      policies = for cost_fp <- [60.0, 100.0, 200.0, 400.0] do
-        policy_attrs = %{
-          version: "hotswap-#{cost_fp}",
-          cost_fp: cost_fp,
-          cost_fn: 100.0,
-          profile: :aggressive,
-          tests: [:ks, :psi],
-          calibration_method: :platt
-        }
+      policies =
+        for cost_fp <- [60.0, 100.0, 200.0, 400.0] do
+          policy_attrs = %{
+            version: "hotswap-#{cost_fp}",
+            cost_fp: cost_fp,
+            cost_fn: 100.0,
+            profile: :aggressive,
+            tests: [:ks, :psi],
+            calibration_method: :platt
+          }
 
-        {:ok, policy} = Policy.new(policy_attrs)
-        policy
-      end
+          {:ok, policy} = Policy.new(policy_attrs)
+          policy
+        end
 
       # Test hot-swapping between policies
-      decisions = Enum.map(policies, fn policy ->
-        start_time = System.monotonic_time(:millisecond)
+      decisions =
+        Enum.map(policies, fn policy ->
+          start_time = System.monotonic_time(:millisecond)
 
-        {:ok, decision} = AiDrift.detect_fast(
-          reference_data,
-          observed_data,
-          policy,
-          calibration_params
-        )
+          {:ok, decision} =
+            AiDrift.detect_fast(
+              reference_data,
+              observed_data,
+              policy,
+              calibration_params
+            )
 
-        end_time = System.monotonic_time(:millisecond)
-        {decision, end_time - start_time}
-      end)
+          end_time = System.monotonic_time(:millisecond)
+          {decision, end_time - start_time}
+        end)
 
       # Extract latencies and thresholds
       latencies = Enum.map(decisions, fn {_decision, latency} -> latency end)
@@ -268,19 +281,21 @@ defmodule AiDrift.Integration.PerformanceIntegrationTest do
       reference_data: reference_data,
       observed_data: observed_data
     } do
-      {:ok, decision} = AiDrift.detect_fast(
-        reference_data,
-        observed_data,
-        policy,
-        calibration_params
-      )
+      {:ok, decision} =
+        AiDrift.detect_fast(
+          reference_data,
+          observed_data,
+          policy,
+          calibration_params
+        )
 
       # Verify artifact stamping
       assert %AiDrift.Artifact{} = decision.artifact
       artifact = decision.artifact
 
       assert is_binary(artifact.commit_sha)
-      assert String.length(artifact.commit_sha) == 40  # Git SHA
+      # Git SHA
+      assert String.length(artifact.commit_sha) == 40
       assert is_binary(artifact.config_hash)
       assert artifact.policy_version == policy.version
       assert %DateTime{} = artifact.timestamp

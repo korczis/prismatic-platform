@@ -6,12 +6,13 @@ defmodule PrismaticClaude.ResourceRegistryDoctestTest do
   """
 
   use ExUnit.Case, async: false
-  doctest PrismaticClaude.ResourceRegistry
-  doctest PrismaticClaude.ResourceRegistry.Loader
-  doctest PrismaticClaude.ResourceRegistry.Parser
 
   alias PrismaticClaude.ResourceRegistry
   alias PrismaticClaude.ResourceRegistry.{Loader, Parser}
+
+  doctest PrismaticClaude.ResourceRegistry
+  doctest PrismaticClaude.ResourceRegistry.Loader
+  doctest PrismaticClaude.ResourceRegistry.Parser
 
   @temp_dir Path.join(System.tmp_dir!(), "resource_registry_doctest")
 
@@ -315,9 +316,10 @@ defmodule PrismaticClaude.ResourceRegistryDoctestTest do
       assert function_exported?(task_module, :run, 1)
 
       # Test help output contains documented commands
-      help_output = capture_io(fn ->
-        task_module.run([])
-      end)
+      help_output =
+        capture_io(fn ->
+          task_module.run([])
+        end)
 
       documented_commands = ["stats", "scan", "list", "search", "get", "health"]
 

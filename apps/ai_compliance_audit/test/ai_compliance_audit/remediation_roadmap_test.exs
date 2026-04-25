@@ -31,7 +31,7 @@ defmodule AiComplianceAudit.RemediationRoadmapTest do
 
       {:ok, roadmap} = RemediationRoadmap.generate_roadmap(gap_analysis, config, [])
 
-      assert length(roadmap.immediate_actions) > 0
+      assert roadmap.immediate_actions != []
 
       Enum.each(roadmap.immediate_actions, fn action ->
         assert action.horizon == :immediate
@@ -45,7 +45,7 @@ defmodule AiComplianceAudit.RemediationRoadmapTest do
 
       {:ok, roadmap} = RemediationRoadmap.generate_roadmap(gap_analysis, config, [])
 
-      assert length(roadmap.medium_term_actions) > 0
+      assert roadmap.medium_term_actions != []
 
       Enum.each(roadmap.medium_term_actions, fn action ->
         assert action.horizon == :medium_term

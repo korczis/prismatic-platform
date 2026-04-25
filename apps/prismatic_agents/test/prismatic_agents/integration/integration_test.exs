@@ -13,7 +13,7 @@ defmodule PrismaticAgents.Integration.IntegrationTest do
   use ExUnit.Case, async: true
 
   alias PrismaticAgents.Integration
-  alias PrismaticAgents.Integration.{EventBus, UnifiedTelemetry, Gateway}
+  alias PrismaticAgents.Integration.{EventBus, Gateway, UnifiedTelemetry}
 
   # Allow processes time to start
   @startup_wait 100

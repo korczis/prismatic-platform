@@ -131,7 +131,7 @@ defmodule PrismaticNexus.Resolution.TemporalTest do
   describe "clear/0" do
     test "removes all temporal data" do
       {:ok, _} = Temporal.record_snapshot("entity_8", %{confidence: 0.5, attributes: %{}, identifiers: %{}}, "test")
-      assert length(Temporal.timeline("entity_8")) > 0
+      refute Enum.empty?(Temporal.timeline("entity_8"))
 
       Temporal.clear()
       assert Temporal.timeline("entity_8") == []

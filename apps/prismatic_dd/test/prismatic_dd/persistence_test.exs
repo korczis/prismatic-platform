@@ -47,8 +47,9 @@ defmodule PrismaticDd.PersistenceTest do
 
   describe "persist_session/1" do
     test "persists a completed session with no findings", context do
-      unless context[:repo_available], do: ExUnit.CaptureLog.capture_log(fn -> nil end)
-      unless context[:repo_available], do: assert(true)
+      if !context[:repo_available], do: ExUnit.CaptureLog.capture_log(fn -> nil end)
+      if !context[:repo_available], do: assert(true)
+
       if context[:repo_available] do
         session_state = %{@test_session_state | id: Ecto.UUID.generate()}
 

@@ -17,38 +17,38 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticBifurcation.State
   alias PrismaticBifurcation.Wavelet.BifurcationBridge
   alias PrismaticBifurcation.Wavelet.WeakSignals
-  alias PrismaticBifurcation.State
 
   # ============================================================================
   # Test Signal Generators
   # ============================================================================
 
   defp generate_stable_signal(length) do
-    for i <- 0..(length - 1), do: :math.sin(2 * :math.pi * 0.05 * i)
+    for i <- 0..(length - 1), do: :math.sin(2 * :math.pi() * 0.05 * i)
   end
 
   defp generate_signal_with_transition(length) do
     mid = div(length, 2)
-    first_half = for i <- 0..(mid - 1), do: :math.sin(2 * :math.pi * 0.05 * i)
-    second_half = for i <- mid..(length - 1), do: :math.sin(2 * :math.pi * 0.1 * i) + 0.5
+    first_half = for i <- 0..(mid - 1), do: :math.sin(2 * :math.pi() * 0.05 * i)
+    second_half = for i <- mid..(length - 1), do: :math.sin(2 * :math.pi() * 0.1 * i) + 0.5
     first_half ++ second_half
   end
 
   defp generate_chaotic_signal(length) do
     for i <- 0..(length - 1) do
-      :math.sin(2 * :math.pi * 0.05 * i) +
-        0.3 * :math.sin(2 * :math.pi * 0.13 * i) +
-        0.2 * :math.sin(2 * :math.pi * 0.29 * i) +
+      :math.sin(2 * :math.pi() * 0.05 * i) +
+        0.3 * :math.sin(2 * :math.pi() * 0.13 * i) +
+        0.2 * :math.sin(2 * :math.pi() * 0.29 * i) +
         :rand.uniform() * 0.1
     end
   end
 
   defp generate_bifurcation_approach_signal(length) do
     for i <- 0..(length - 1) do
-      amplitude = (i / length) * (i / length)
-      amplitude * :math.sin(2 * :math.pi * 0.1 * i)
+      amplitude = i / length * (i / length)
+      amplitude * :math.sin(2 * :math.pi() * 0.1 * i)
     end
   end
 
@@ -218,10 +218,11 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
     test "performs enhanced stability analysis" do
       signal = generate_signal_with_transition(128)
 
-      state = State.new(
-        variables: %{x: 1.0, y: 0.5},
-        parameters: %{mu: 0.1, beta: 0.8}
-      )
+      state =
+        State.new(
+          variables: %{x: 1.0, y: 0.5},
+          parameters: %{mu: 0.1, beta: 0.8}
+        )
 
       assert {:ok, result} =
                BifurcationBridge.enhanced_stability_analysis(
@@ -240,10 +241,11 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
     test "returns near_bifurcation structure" do
       signal = generate_bifurcation_approach_signal(128)
 
-      state = State.new(
-        variables: %{x: 0.05, y: 0.02},
-        parameters: %{mu: 0.99}
-      )
+      state =
+        State.new(
+          variables: %{x: 0.05, y: 0.02},
+          parameters: %{mu: 0.99}
+        )
 
       {:ok, result} = BifurcationBridge.enhanced_stability_analysis(state, signal)
 
@@ -319,8 +321,8 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
     test "monitoring stream triggers alerts correctly" do
       signal_data =
         for i <- 0..511 do
-          amplitude = (i / 512) * (i / 512)
-          amplitude * :math.sin(2 * :math.pi * 0.1 * i)
+          amplitude = i / 512 * (i / 512)
+          amplitude * :math.sin(2 * :math.pi() * 0.1 * i)
         end
 
       data_stream = Stream.iterate(0, &(&1 + 1)) |> Stream.map(&Enum.at(signal_data, &1, 0.0))
@@ -414,7 +416,7 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
       base_time = DateTime.utc_now()
       events = for i <- 0..29, do: %{timestamp: DateTime.add(base_time, i * 10, :second)}
 
-      for resolution <- [1000, 5000, 10000] do
+      for resolution <- [1000, 5000, 10_000] do
         {:ok, result} = BifurcationBridge.analyze_events(events, resolution: resolution)
         assert result.event_count == 30
       end
@@ -437,6 +439,7 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgeTest do
 
       # Irregular intervals
       intervals = [1, 5, 2, 8, 3, 1, 10, 2]
+
       events =
         intervals
         |> Enum.scan(0, &(&1 + &2))

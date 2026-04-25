@@ -15,11 +15,12 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
   """
 
   use GenServer
-  require Logger
 
-  alias Prismatic.NCLB.{ClaimRegistry, EvidenceCollector, ValidationPipeline}
   alias Prismatic.DynamicStatisticsEngine
+  alias Prismatic.NCLB.{ClaimRegistry, EvidenceCollector, ValidationPipeline}
   alias Prismatic.UnifiedValidationOrchestrator
+
+  require Logger
 
   # ETS tables for complete automation
   @complete_automation_table :nclb_complete_automation
@@ -28,10 +29,14 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
   @external_validation_table :nclb_external_validation
 
   # Final phase targets
-  @target_accuracy 0.995      # 99.5% validation accuracy
-  @target_consistency 1.0     # 100% cross-platform consistency
-  @target_freshness_seconds 60 # <1 minute evidence staleness
-  @target_validation_time_ms 5000 # <5 second full validation
+  # 99.5% validation accuracy
+  @target_accuracy 0.995
+  # 100% cross-platform consistency
+  @target_consistency 1.0
+  # <1 minute evidence staleness
+  @target_freshness_seconds 60
+  # <5 second full validation
+  @target_validation_time_ms 5000
 
   defmodule CompleteAutomationState do
     defstruct [
@@ -141,12 +146,13 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
     automation_time = System.monotonic_time(:millisecond) - automation_start
 
     # Calculate final accuracy and readiness metrics
-    final_metrics = calculate_final_metrics(
-      gap_analysis,
-      automation_results,
-      performance_optimization,
-      automation_time
-    )
+    final_metrics =
+      calculate_final_metrics(
+        gap_analysis,
+        automation_results,
+        performance_optimization,
+        automation_time
+      )
 
     # Update state with completion results
     updated_state = update_completion_state(state, final_metrics)
@@ -338,15 +344,17 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
 
     automation_start = System.monotonic_time(:millisecond)
 
-    automation_results = Enum.map(gaps, fn gap ->
-      execute_gap_specific_automation(gap)
-    end)
+    automation_results =
+      Enum.map(gaps, fn gap ->
+        execute_gap_specific_automation(gap)
+      end)
 
     automation_time = System.monotonic_time(:millisecond) - automation_start
 
-    successful_automations = Enum.count(automation_results, fn result ->
-      result.status == :success
-    end)
+    successful_automations =
+      Enum.count(automation_results, fn result ->
+        result.status == :success
+      end)
 
     Logger.info("✅ Gap Automation: #{successful_automations}/#{length(gaps)} successful")
 
@@ -362,25 +370,26 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
   defp execute_gap_specific_automation(gap) do
     automation_start = System.monotonic_time(:millisecond)
 
-    result = case gap.automation_strategy do
-      :real_time_file_scanning ->
-        automate_real_time_file_scanning(gap)
+    result =
+      case gap.automation_strategy do
+        :real_time_file_scanning ->
+          automate_real_time_file_scanning(gap)
 
-      :unified_command_registry ->
-        automate_unified_command_registry(gap)
+        :unified_command_registry ->
+          automate_unified_command_registry(gap)
 
-      :bidirectional_sync ->
-        automate_bidirectional_sync(gap)
+        :bidirectional_sync ->
+          automate_bidirectional_sync(gap)
 
-      :continuous_monitoring ->
-        automate_continuous_monitoring(gap)
+        :continuous_monitoring ->
+          automate_continuous_monitoring(gap)
 
-      :parallel_processing ->
-        automate_parallel_processing(gap)
+        :parallel_processing ->
+          automate_parallel_processing(gap)
 
-      _ ->
-        {:error, "Unknown automation strategy: #{gap.automation_strategy}"}
-    end
+        _ ->
+          {:error, "Unknown automation strategy: #{gap.automation_strategy}"}
+      end
 
     automation_time = System.monotonic_time(:millisecond) - automation_start
 
@@ -410,12 +419,13 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
     agent_files = Path.wildcard(".aiad/agents/*.agent.md")
     command_files = Path.wildcard(".aiad/commands/*.cmd.md")
 
-    {:ok, %{
-      agent_count: length(agent_files),
-      command_count: length(command_files),
-      scan_type: :real_time,
-      last_scan: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       agent_count: length(agent_files),
+       command_count: length(command_files),
+       scan_type: :real_time,
+       last_scan: DateTime.utc_now()
+     }}
   end
 
   defp automate_unified_command_registry(_gap) do
@@ -423,12 +433,13 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
     aiad_commands = Path.wildcard(".aiad/commands/*.cmd.md") |> length()
     mix_tasks = Path.wildcard("lib/mix/tasks/*.ex") |> length()
 
-    {:ok, %{
-      aiad_commands: aiad_commands,
-      mix_tasks: mix_tasks,
-      total_commands: aiad_commands + mix_tasks,
-      registry_type: :unified
-    }}
+    {:ok,
+     %{
+       aiad_commands: aiad_commands,
+       mix_tasks: mix_tasks,
+       total_commands: aiad_commands + mix_tasks,
+       registry_type: :unified
+     }}
   end
 
   defp automate_bidirectional_sync(_gap) do
@@ -436,18 +447,20 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
     aiad_agent_count = Path.wildcard(".aiad/agents/*.agent.md") |> length()
     claude_references = count_claude_aiad_references()
 
-    sync_ratio = if aiad_agent_count > 0 do
-      Float.min(1.0, claude_references / aiad_agent_count)
-    else
-      1.0
-    end
+    sync_ratio =
+      if aiad_agent_count > 0 do
+        Float.min(1.0, claude_references / aiad_agent_count)
+      else
+        1.0
+      end
 
-    {:ok, %{
-      aiad_items: aiad_agent_count,
-      claude_references: claude_references,
-      sync_ratio: sync_ratio,
-      sync_type: :bidirectional
-    }}
+    {:ok,
+     %{
+       aiad_items: aiad_agent_count,
+       claude_references: claude_references,
+       sync_ratio: sync_ratio,
+       sync_type: :bidirectional
+     }}
   end
 
   defp count_claude_aiad_references do
@@ -469,21 +482,23 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
     # Implement continuous evidence freshness monitoring
     current_time = DateTime.utc_now()
 
-    {:ok, %{
-      monitoring_active: true,
-      check_interval_seconds: 30,
-      last_check: current_time,
-      freshness_threshold_seconds: @target_freshness_seconds
-    }}
+    {:ok,
+     %{
+       monitoring_active: true,
+       check_interval_seconds: 30,
+       last_check: current_time,
+       freshness_threshold_seconds: @target_freshness_seconds
+     }}
   end
 
   defp automate_parallel_processing(_gap) do
     # Implement parallel processing optimization
-    {:ok, %{
-      parallel_workers: 4,
-      processing_optimized: true,
-      estimated_speedup: 3.5
-    }}
+    {:ok,
+     %{
+       parallel_workers: 4,
+       processing_optimized: true,
+       estimated_speedup: 3.5
+     }}
   end
 
   defp calculate_evidence_improvement(gap, automation_data) do
@@ -499,14 +514,14 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
 
       :bidirectional_sync ->
         sync_ratio = Map.get(automation_data, :sync_ratio, 0.0)
-        Float.min(1.0, base_improvement + (sync_ratio * 0.15))
+        Float.min(1.0, base_improvement + sync_ratio * 0.15)
 
       :continuous_monitoring ->
         Float.min(1.0, base_improvement + 0.10)
 
       :parallel_processing ->
         speedup = Map.get(automation_data, :estimated_speedup, 1.0)
-        Float.min(1.0, base_improvement + (speedup * 0.03))
+        Float.min(1.0, base_improvement + speedup * 0.03)
 
       _ ->
         base_improvement
@@ -531,9 +546,10 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
 
     optimization_time = System.monotonic_time(:millisecond) - optimization_start
 
-    total_speedup = caching_optimization.speedup *
-                   parallel_optimization.speedup *
-                   incremental_optimization.speedup
+    total_speedup =
+      caching_optimization.speedup *
+        parallel_optimization.speedup *
+        incremental_optimization.speedup
 
     Logger.info("⚡ Performance Optimization: #{Float.round(total_speedup, 2)}x speedup")
 
@@ -590,9 +606,10 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
 
     validation_prep_time = System.monotonic_time(:millisecond) - validation_prep_start
 
-    external_ready = api_endpoints.ready and
-                    documentation.complete and
-                    security_setup.configured
+    external_ready =
+      api_endpoints.ready and
+        documentation.complete and
+        security_setup.configured
 
     Logger.info("🌐 External Validation Preparation: Ready = #{external_ready}")
 
@@ -639,25 +656,29 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
 
   defp calculate_final_metrics(gap_analysis, automation_results, performance_optimization, automation_time) do
     # Calculate final accuracy based on gap resolution
-    gap_resolution_improvement = automation_results.success_rate * 0.03  # 3% gap completion
+    # 3% gap completion
+    gap_resolution_improvement = automation_results.success_rate * 0.03
     base_accuracy = 0.97
     final_accuracy = base_accuracy + gap_resolution_improvement
 
     # Calculate final validation time with optimizations
-    base_validation_time = 8000  # 8 seconds baseline
+    # 8 seconds baseline
+    base_validation_time = 8000
     optimized_validation_time = round(base_validation_time / performance_optimization.total_speedup)
 
     # Calculate cross-platform consistency
-    sync_improvements = Enum.filter(automation_results.results, fn result ->
-      result.gap_id == "aiad_claude_sync_automation" and result.status == :success
-    end)
+    sync_improvements =
+      Enum.filter(automation_results.results, fn result ->
+        result.gap_id == "aiad_claude_sync_automation" and result.status == :success
+      end)
 
-    consistency_score = if sync_improvements != [] do
-      improvement = List.first(sync_improvements)
-      Map.get(improvement.data, :sync_ratio, 0.85)
-    else
-      0.85
-    end
+    consistency_score =
+      if sync_improvements == [] do
+        0.85
+      else
+        improvement = List.first(sync_improvements)
+        Map.get(improvement.data, :sync_ratio, 0.85)
+      end
 
     %{
       accuracy: final_accuracy,
@@ -671,23 +692,25 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
         accuracy: final_accuracy >= @target_accuracy,
         consistency: consistency_score >= @target_consistency,
         performance: optimized_validation_time <= @target_validation_time_ms,
-        freshness: true  # Monitoring enabled
+        # Monitoring enabled
+        freshness: true
       }
     }
   end
 
   defp update_completion_state(state, final_metrics) do
-    %{state |
-      current_accuracy: final_metrics.accuracy,
-      automation_cycles: state.automation_cycles + 1,
-      last_full_automation: DateTime.utc_now(),
-      performance_metrics: %{
-        avg_validation_time_ms: final_metrics.validation_time_ms,
-        evidence_collection_time_ms: round(final_metrics.validation_time_ms * 0.6),
-        consistency_check_time_ms: round(final_metrics.validation_time_ms * 0.4)
-      },
-      external_validation_ready: final_metrics.external_ready,
-      certification_status: if(final_metrics.accuracy >= @target_accuracy, do: :certified, else: :in_progress)
+    %{
+      state
+      | current_accuracy: final_metrics.accuracy,
+        automation_cycles: state.automation_cycles + 1,
+        last_full_automation: DateTime.utc_now(),
+        performance_metrics: %{
+          avg_validation_time_ms: final_metrics.validation_time_ms,
+          evidence_collection_time_ms: round(final_metrics.validation_time_ms * 0.6),
+          consistency_check_time_ms: round(final_metrics.validation_time_ms * 0.4)
+        },
+        external_validation_ready: final_metrics.external_ready,
+        certification_status: if(final_metrics.accuracy >= @target_accuracy, do: :certified, else: :in_progress)
     }
   end
 
@@ -727,10 +750,12 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
 
   defp calculate_next_cycle_interval(state) do
     # Calculate next cycle interval based on current performance
-    base_interval = 30_000  # 30 seconds
+    # 30 seconds
+    base_interval = 30_000
 
     if state.current_accuracy >= @target_accuracy do
-      base_interval * 2  # Reduce frequency when targets met
+      # Reduce frequency when targets met
+      base_interval * 2
     else
       base_interval
     end

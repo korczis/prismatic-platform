@@ -181,7 +181,7 @@ defmodule AppAiMetacognitive.ReasoningPatternsTest do
   describe "detect_cycles/1" do
     test "detects circular dependencies" do
       assert {:ok, cycles} = ReasoningPatterns.detect_cycles(@circular_trace)
-      assert length(cycles) > 0
+      assert cycles != []
     end
 
     test "returns empty for acyclic trace" do
@@ -224,7 +224,7 @@ defmodule AppAiMetacognitive.ReasoningPatternsTest do
       }
 
       assert {:ok, gaps} = ReasoningPatterns.detect_gaps(gap_trace)
-      assert length(gaps) > 0
+      assert gaps != []
       dep_gap = Enum.find(gaps, fn g -> g.type == :missing_dependency end)
       assert dep_gap != nil
       assert dep_gap.missing == "missing_step"

@@ -27,12 +27,13 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
         {:ok, length(chunk)}
       end
 
-      assert {:ok, result} = StreamingAdapter.process_chunked(
-        data,
-        processor,
-        chunk_size: 10,
-        overlap: 5
-      )
+      assert {:ok, result} =
+               StreamingAdapter.process_chunked(
+                 data,
+                 processor,
+                 chunk_size: 10,
+                 overlap: 5
+               )
 
       # With overlap of 5, step is 5, so we get more chunks
       assert result.total_chunks > 2
@@ -49,13 +50,14 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
 
       start_time = System.monotonic_time(:millisecond)
 
-      assert {:ok, result} = StreamingAdapter.process_chunked(
-        data,
-        processor,
-        chunk_size: 10,
-        parallel: true,
-        max_concurrency: 4
-      )
+      assert {:ok, result} =
+               StreamingAdapter.process_chunked(
+                 data,
+                 processor,
+                 chunk_size: 10,
+                 parallel: true,
+                 max_concurrency: 4
+               )
 
       end_time = System.monotonic_time(:millisecond)
 
@@ -76,7 +78,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
       end
 
       assert {:error, {:chunk_processing_failed, _errors}} =
-        StreamingAdapter.process_chunked(data, processor, chunk_size: 10)
+               StreamingAdapter.process_chunked(data, processor, chunk_size: 10)
     end
 
     test "returns statistics about processing" do
@@ -121,7 +123,8 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
 
       # Take first 3 results (each is sum of 3 elements)
       results = Enum.take(stream, 3)
-      assert results == [6, 15, 24]  # 1+2+3, 4+5+6, 7+8+9
+      # 1+2+3, 4+5+6, 7+8+9
+      assert results == [6, 15, 24]
     end
 
     test "filters out errors" do
@@ -147,12 +150,13 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
     test "creates sliding windows" do
       data = Enum.to_list(1..20)
 
-      stream = StreamingAdapter.windowed_stream(
-        data,
-        window_size: 5,
-        step_size: 2,
-        processor: fn window -> {:ok, Enum.sum(window)} end
-      )
+      stream =
+        StreamingAdapter.windowed_stream(
+          data,
+          window_size: 5,
+          step_size: 2,
+          processor: fn window -> {:ok, Enum.sum(window)} end
+        )
 
       results = Enum.to_list(stream)
 
@@ -164,12 +168,13 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
     test "creates tumbling windows" do
       data = Enum.to_list(1..20)
 
-      stream = StreamingAdapter.windowed_stream(
-        data,
-        window_size: 5,
-        step_size: 5,
-        window_type: :tumbling
-      )
+      stream =
+        StreamingAdapter.windowed_stream(
+          data,
+          window_size: 5,
+          step_size: 5,
+          window_type: :tumbling
+        )
 
       results = Enum.to_list(stream)
 
@@ -180,11 +185,12 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
     test "uses default processor" do
       data = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
 
-      stream = StreamingAdapter.windowed_stream(
-        data,
-        window_size: 5,
-        step_size: 5
-      )
+      stream =
+        StreamingAdapter.windowed_stream(
+          data,
+          window_size: 5,
+          step_size: 5
+        )
 
       results = Enum.to_list(stream)
 
@@ -196,15 +202,16 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
     test "tracks processing time" do
       data = Enum.to_list(1..20)
 
-      stream = StreamingAdapter.windowed_stream(
-        data,
-        window_size: 5,
-        step_size: 5,
-        processor: fn _window ->
-          Process.sleep(1)
-          {:ok, :done}
-        end
-      )
+      stream =
+        StreamingAdapter.windowed_stream(
+          data,
+          window_size: 5,
+          step_size: 5,
+          processor: fn _window ->
+            Process.sleep(1)
+            {:ok, :done}
+          end
+        )
 
       results = Enum.to_list(stream)
 
@@ -225,13 +232,14 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
         {:ok, Enum.sum(means) / length(means)}
       end
 
-      assert {:ok, result} = StreamingAdapter.process_with_windows(
-        data,
-        processor,
-        aggregator,
-        window_size: 10,
-        step_size: 10
-      )
+      assert {:ok, result} =
+               StreamingAdapter.process_with_windows(
+                 data,
+                 processor,
+                 aggregator,
+                 window_size: 10,
+                 step_size: 10
+               )
 
       # Result should be approximately the mean of means
       assert is_float(result)
@@ -251,7 +259,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
       aggregator = fn results -> {:ok, results} end
 
       assert {:error, {:window_processing_failed, _errors}} =
-        StreamingAdapter.process_with_windows(data, processor, aggregator, window_size: 10)
+               StreamingAdapter.process_with_windows(data, processor, aggregator, window_size: 10)
     end
   end
 
@@ -268,11 +276,12 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
         {:ok, Enum.sum(dataset)}
       end
 
-      assert {:ok, results} = StreamingAdapter.batch_process(
-        datasets,
-        processor,
-        parallelism: 2
-      )
+      assert {:ok, results} =
+               StreamingAdapter.batch_process(
+                 datasets,
+                 processor,
+                 parallelism: 2
+               )
 
       assert results == [6, 15, 24, 33]
     end
@@ -289,11 +298,12 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
         _ -> {:error, :invalid_dataset}
       end
 
-      assert {:ok, results} = StreamingAdapter.batch_process(
-        datasets,
-        processor,
-        on_error: :skip
-      )
+      assert {:ok, results} =
+               StreamingAdapter.batch_process(
+                 datasets,
+                 processor,
+                 on_error: :skip
+               )
 
       assert results == [6, 24]
     end
@@ -311,7 +321,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
       end
 
       assert {:error, {:batch_failed, :invalid_dataset}} =
-        StreamingAdapter.batch_process(datasets, processor, on_error: :halt)
+               StreamingAdapter.batch_process(datasets, processor, on_error: :halt)
     end
 
     test "collects all results including errors when on_error is :collect" do
@@ -326,11 +336,12 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
         _ -> {:error, :invalid_dataset}
       end
 
-      assert {:ok, results} = StreamingAdapter.batch_process(
-        datasets,
-        processor,
-        on_error: :collect
-      )
+      assert {:ok, results} =
+               StreamingAdapter.batch_process(
+                 datasets,
+                 processor,
+                 on_error: :collect
+               )
 
       assert length(results) == 3
       assert Enum.any?(results, &match?({:error, _}, &1))
@@ -348,7 +359,8 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapterTest do
       # Add items one by one
       batch_proc.add.(1)
       batch_proc.add.(2)
-      batch_proc.add.(3)  # Triggers batch processing
+      # Triggers batch processing
+      batch_proc.add.(3)
       batch_proc.add.(4)
       batch_proc.add.(5)
 

@@ -280,7 +280,8 @@ defmodule PrismaticClaude.ResourceRegistry.LoaderTest do
       # Create a file, then change permissions to make it unreadable
       agent_file = Path.join(agents_dir, "test-agent.md")
       File.write!(agent_file, "test content")
-      File.chmod!(agent_file, 0o000)  # Remove all permissions
+      # Remove all permissions
+      File.chmod!(agent_file, 0o000)
 
       {:ok, result} = Loader.scan_directory(temp_dir, :aiad)
 
@@ -343,14 +344,16 @@ defmodule PrismaticClaude.ResourceRegistry.LoaderTest do
       # All agents should have valid, non-empty IDs
       ids = Enum.map(result.agents, & &1.id)
       assert Enum.all?(ids, &(is_binary(&1) and String.length(&1) > 0))
-      assert length(Enum.uniq(ids)) == 2  # Should be unique
+      # Should be unique
+      assert length(Enum.uniq(ids)) == 2
     end
 
     test "skips non-resource files correctly", %{temp_dir: temp_dir} do
       # Create non-resource files
       File.write!(Path.join(temp_dir, "README.txt"), "readme content")
       File.write!(Path.join(temp_dir, "image.png"), "fake png content")
-      File.write!(Path.join(temp_dir, "package.json"), ~s({"name": "test"}))  # Should be skipped
+      # Should be skipped
+      File.write!(Path.join(temp_dir, "package.json"), ~s({"name": "test"}))
 
       {:ok, result} = Loader.scan_directory(temp_dir, :aiad)
 
@@ -358,7 +361,8 @@ defmodule PrismaticClaude.ResourceRegistry.LoaderTest do
       assert result.total_loaded == 0
       assert result.agents == []
       assert result.commands == []
-      assert result.metadata == []  # package.json should be filtered out
+      # package.json should be filtered out
+      assert result.metadata == []
     end
 
     test "counts lines correctly in content", %{temp_dir: temp_dir} do
@@ -382,7 +386,8 @@ defmodule PrismaticClaude.ResourceRegistry.LoaderTest do
       assert length(result.agents) == 1
 
       agent = hd(result.agents)
-      assert agent.metadata.line_count == 6  # 5 lines + empty line at end
+      # 5 lines + empty line at end
+      assert agent.metadata.line_count == 6
       assert agent.metadata.file_size == byte_size(multiline_content)
       assert agent.metadata.extension == ".md"
     end
@@ -438,7 +443,8 @@ defmodule PrismaticClaude.ResourceRegistry.LoaderTest do
       {:ok, result} = Loader.scan_directory(temp_dir, :aiad)
 
       # Should handle the permission error gracefully
-      assert result.total_errors >= 0  # May or may not error depending on OS
+      # May or may not error depending on OS
+      assert result.total_errors >= 0
       assert is_list(result.errors)
 
       # Clean up - restore permissions

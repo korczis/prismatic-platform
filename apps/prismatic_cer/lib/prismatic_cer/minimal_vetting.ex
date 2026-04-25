@@ -27,7 +27,8 @@ defmodule PrismaticCer.MinimalVetting do
 
   require Logger
 
-  alias PrismaticOsintSources.Adapters.Czech.{ISIR, Ares, CourtCases}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CourtCases, Isir}
+  alias Isir, as: ISIR
   alias PrismaticCer.Cache
 
   @type compliance_status :: :compliant | :non_compliant | :review_required

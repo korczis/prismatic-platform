@@ -1,18 +1,30 @@
 defmodule PrismaticIntelligence.Decision.StrategiesTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticIntelligence.Types.Hypothesis
-
   alias PrismaticIntelligence.Decision.Strategies.{
     Bayesian,
     CompetingHypotheses,
     MonteCarlo
   }
 
-  @evidence_1 %{id: "e1", type: :registry, content: "registered 2020", weight: 0.8,
-                source: "ares", timestamp: DateTime.utc_now()}
-  @evidence_2 %{id: "e2", type: :financial, content: "no revenue", weight: 0.6,
-                source: "justice", timestamp: DateTime.utc_now()}
+  alias PrismaticIntelligence.Types.Hypothesis
+
+  @evidence_1 %{
+    id: "e1",
+    type: :registry,
+    content: "registered 2020",
+    weight: 0.8,
+    source: "ares",
+    timestamp: DateTime.utc_now()
+  }
+  @evidence_2 %{
+    id: "e2",
+    type: :financial,
+    content: "no revenue",
+    weight: 0.6,
+    source: "justice",
+    timestamp: DateTime.utc_now()
+  }
 
   describe "Bayesian strategy" do
     test "name/0 returns :bayesian" do

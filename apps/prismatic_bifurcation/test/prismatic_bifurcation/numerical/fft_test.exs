@@ -12,9 +12,9 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
 
   use ExUnit.Case, async: true
 
-  doctest PrismaticBifurcation.Numerical.FFT
-
   alias PrismaticBifurcation.Numerical.FFT
+
+  doctest PrismaticBifurcation.Numerical.FFT
 
   @epsilon 1.0e-4
   @pi :math.pi()
@@ -50,22 +50,26 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       n = 64
       # Use normalized frequency that maps cleanly to a bin
       bin = 8
-      frequency = bin / n  # 0.125
+      # 0.125
+      frequency = bin / n
 
       signal = for i <- 0..(n - 1), do: :math.sin(2 * @pi * frequency * i)
 
       {:ok, spectrum} = FFT.fft(signal)
 
       # Find peak in power spectrum (in first half - positive frequencies)
-      power = Enum.map(spectrum, fn %{real: r, imaginary: i} ->
-        r * r + i * i
-      end)
+      power =
+        Enum.map(spectrum, fn %{real: r, imaginary: i} ->
+          r * r + i * i
+        end)
 
       # Only look at first half (positive frequencies) excluding DC
       half_power = Enum.slice(power, 1, div(n, 2))
-      {_max_power, max_idx} = half_power
-                             |> Enum.with_index(1)
-                             |> Enum.max_by(fn {p, _} -> p end)
+
+      {_max_power, max_idx} =
+        half_power
+        |> Enum.with_index(1)
+        |> Enum.max_by(fn {p, _} -> p end)
 
       # Peak should be near expected frequency bin
       assert abs(max_idx - bin) <= 2
@@ -130,7 +134,8 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       max_power = Enum.max(psd)
       peaks = Enum.count(psd, fn p -> p > max_power * 0.5 end)
 
-      assert peaks >= 1 and peaks <= 3  # Main peak and possibly mirror
+      # Main peak and possibly mirror
+      assert peaks >= 1 and peaks <= 3
     end
   end
 
@@ -138,9 +143,11 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
     test "computes Welch PSD estimate" do
       # Generate noisy sine wave
       n = 512
-      signal = for i <- 0..(n - 1) do
-        :math.sin(2 * @pi * 0.1 * i) + :rand.uniform() * 0.1
-      end
+
+      signal =
+        for i <- 0..(n - 1) do
+          :math.sin(2 * @pi * 0.1 * i) + :rand.uniform() * 0.1
+        end
 
       {:ok, psd} = FFT.welch(signal, window_size: 128, overlap: 0.5)
 
@@ -287,8 +294,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       # All magnitudes should be 1.0
       for %{real: r, imaginary: i} <- spectrum do
         magnitude = :math.sqrt(r * r + i * i)
-        assert_in_delta magnitude, 1.0, @epsilon,
-               "Impulse DFT should have constant magnitude 1.0"
+        assert_in_delta magnitude, 1.0, @epsilon, "Impulse DFT should have constant magnitude 1.0"
       end
     end
 
@@ -308,6 +314,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       # All other components should be zero
       for %{real: r, imaginary: i} <- tl(spectrum) do
         magnitude = :math.sqrt(r * r + i * i)
+
         assert magnitude < 0.01,
                "Non-DC components should be near zero for constant signal"
       end
@@ -324,8 +331,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       # All magnitudes should still be 1.0
       for %{real: r, imaginary: i} <- spectrum do
         magnitude = :math.sqrt(r * r + i * i)
-        assert_in_delta magnitude, 1.0, @epsilon,
-               "Shifted impulse should have constant magnitude"
+        assert_in_delta magnitude, 1.0, @epsilon, "Shifted impulse should have constant magnitude"
       end
 
       # Phase should vary linearly (time shift -> frequency-dependent phase)
@@ -338,11 +344,13 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
     @tag :mathematical_correctness
     test "DFT of cosine at frequency k has peaks at +k and -k (N-k)" do
       n = 16
-      k = 3  # Frequency bin
+      # Frequency bin
+      k = 3
 
-      signal = for i <- 0..(n - 1) do
-        :math.cos(2 * @pi * k * i / n)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          :math.cos(2 * @pi * k * i / n)
+        end
 
       {:ok, spectrum} = FFT.fft(signal)
 
@@ -365,11 +373,13 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
     @tag :mathematical_correctness
     test "DFT of sine at frequency k has peaks at +k and -k with phase shift" do
       n = 16
-      k = 4  # Frequency bin
+      # Frequency bin
+      k = 4
 
-      signal = for i <- 0..(n - 1) do
-        :math.sin(2 * @pi * k * i / n)
-      end
+      signal =
+        for i <- 0..(n - 1) do
+          :math.sin(2 * @pi * k * i / n)
+        end
 
       {:ok, spectrum} = FFT.fft(signal)
 
@@ -476,6 +486,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       # Spread should increase with distribution width
       assert narrow_spread < medium_spread,
              "Narrow spread (#{narrow_spread}) should be less than medium (#{medium_spread})"
+
       assert medium_spread < wide_spread,
              "Medium spread (#{medium_spread}) should be less than wide (#{wide_spread})"
     end
@@ -488,8 +499,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       window = FFT.generate_window(:hanning, n)
 
       for i <- 0..(div(n, 2) - 1) do
-        assert_in_delta Enum.at(window, i), Enum.at(window, n - 1 - i), @epsilon,
-               "Hanning window should be symmetric"
+        assert_in_delta Enum.at(window, i), Enum.at(window, n - 1 - i), @epsilon, "Hanning window should be symmetric"
       end
     end
 
@@ -499,8 +509,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       window = FFT.generate_window(:hamming, n)
 
       for i <- 0..(div(n, 2) - 1) do
-        assert_in_delta Enum.at(window, i), Enum.at(window, n - 1 - i), @epsilon,
-               "Hamming window should be symmetric"
+        assert_in_delta Enum.at(window, i), Enum.at(window, n - 1 - i), @epsilon, "Hamming window should be symmetric"
       end
     end
 
@@ -510,8 +519,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
       window = FFT.generate_window(:blackman, n)
 
       for i <- 0..(div(n, 2) - 1) do
-        assert_in_delta Enum.at(window, i), Enum.at(window, n - 1 - i), @epsilon,
-               "Blackman window should be symmetric"
+        assert_in_delta Enum.at(window, i), Enum.at(window, n - 1 - i), @epsilon, "Blackman window should be symmetric"
       end
     end
 
@@ -536,10 +544,8 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
 
       for window_type <- [:hanning, :blackman] do
         window = FFT.generate_window(window_type, n)
-        assert_in_delta hd(window), 0.0, @epsilon,
-               "#{window_type} should have zero at start"
-        assert_in_delta List.last(window), 0.0, @epsilon,
-               "#{window_type} should have zero at end"
+        assert_in_delta hd(window), 0.0, @epsilon, "#{window_type} should have zero at start"
+        assert_in_delta List.last(window), 0.0, @epsilon, "#{window_type} should have zero at end"
       end
     end
 
@@ -550,6 +556,7 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
 
       assert hd(window) > 0.07 and hd(window) < 0.09,
              "Hamming should have ~0.08 at endpoints, got #{hd(window)}"
+
       assert List.last(window) > 0.07 and List.last(window) < 0.09,
              "Hamming should have ~0.08 at endpoints"
     end
@@ -559,9 +566,8 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
     @tag :mathematical_correctness
     test "bin 0 is always DC (0 Hz)" do
       for fft_size <- [64, 128, 256, 512, 1024] do
-        for sample_rate <- [1000.0, 44100.0, 48000.0] do
-          assert_in_delta FFT.bin_to_frequency(0, fft_size, sample_rate), 0.0, @epsilon,
-                 "Bin 0 should always be 0 Hz"
+        for sample_rate <- [1000.0, 44_100.0, 48_000.0] do
+          assert_in_delta FFT.bin_to_frequency(0, fft_size, sample_rate), 0.0, @epsilon, "Bin 0 should always be 0 Hz"
         end
       end
     end
@@ -569,13 +575,14 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
     @tag :mathematical_correctness
     test "bin N/2 is Nyquist frequency" do
       for fft_size <- [64, 128, 256, 512, 1024] do
-        for sample_rate <- [1000.0, 44100.0, 48000.0] do
+        for sample_rate <- [1000.0, 44_100.0, 48_000.0] do
           nyquist_bin = div(fft_size, 2)
           expected_nyquist = sample_rate / 2
 
           assert_in_delta FFT.bin_to_frequency(nyquist_bin, fft_size, sample_rate),
-                         expected_nyquist, @epsilon,
-                         "Bin N/2 should be Nyquist frequency"
+                          expected_nyquist,
+                          @epsilon,
+                          "Bin N/2 should be Nyquist frequency"
         end
       end
     end
@@ -583,12 +590,14 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
     @tag :mathematical_correctness
     test "frequency resolution is sample_rate / fft_size" do
       for fft_size <- [64, 128, 256] do
-        for sample_rate <- [1000.0, 44100.0] do
+        for sample_rate <- [1000.0, 44_100.0] do
           expected_resolution = sample_rate / fft_size
           freq_1 = FFT.bin_to_frequency(1, fft_size, sample_rate)
 
-          assert_in_delta freq_1, expected_resolution, @epsilon,
-                 "Frequency resolution should be #{expected_resolution} Hz"
+          assert_in_delta freq_1,
+                          expected_resolution,
+                          @epsilon,
+                          "Frequency resolution should be #{expected_resolution} Hz"
         end
       end
     end
@@ -608,7 +617,8 @@ defmodule PrismaticBifurcation.Numerical.FFTTest do
     end
 
     test "non-power-of-2 signals are padded correctly" do
-      signal = [1.0, 2.0, 3.0, 4.0, 5.0]  # Length 5
+      # Length 5
+      signal = [1.0, 2.0, 3.0, 4.0, 5.0]
       {:ok, spectrum} = FFT.fft(signal)
       # Should be padded to next power of 2 (8)
       assert length(spectrum) == 8

@@ -209,7 +209,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
       for p <- primatori do
         assert Map.has_key?(p, :city)
         assert is_binary(p.city)
-        assert String.p.city != []
+        assert String.p().city != []
       end
     end
 

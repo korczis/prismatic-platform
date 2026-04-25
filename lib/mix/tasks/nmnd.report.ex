@@ -617,7 +617,7 @@ defmodule Mix.Tasks.Nmnd.Report do
 
     %{
       regression_count: length(regressions),
-      largest_regression: if(regressions != [], do: 15, else: 0),
+      largest_regression: if(regressions == [], do: 0, else: 15),
       regression_patterns: ["Introduction of new features without complete implementation"]
     }
   end

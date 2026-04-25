@@ -10,7 +10,7 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
 
   describe "DAG invariants" do
     property "node count matches number of added nodes" do
-      check all node_ids <- uniq_list_of(Gen.node_id(), min_length: 1, max_length: 50) do
+      check all(node_ids <- uniq_list_of(Gen.node_id(), min_length: 1, max_length: 50)) do
         dag =
           Enum.reduce(node_ids, DAG.new(), fn id, acc ->
             {:ok, new_dag} = DAG.add_node(acc, Node.new(id))
@@ -22,14 +22,14 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
     end
 
     property "topological sort includes all nodes" do
-      check all dag <- Gen.dag(min_nodes: 1, max_nodes: 30) do
+      check all(dag <- Gen.dag(min_nodes: 1, max_nodes: 30)) do
         {:ok, sorted} = DAG.topological_sort(dag)
         assert length(sorted) == DAG.node_count(dag)
       end
     end
 
     property "topological sort respects dependencies" do
-      check all dag <- Gen.dag(min_nodes: 2, max_nodes: 20) do
+      check all(dag <- Gen.dag(min_nodes: 2, max_nodes: 20)) do
         {:ok, sorted} = DAG.topological_sort(dag)
 
         # For each edge, source must come before target in sorted order
@@ -49,7 +49,7 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
     end
 
     property "removing a node decreases count by 1" do
-      check all dag <- Gen.dag(min_nodes: 2, max_nodes: 20) do
+      check all(dag <- Gen.dag(min_nodes: 2, max_nodes: 20)) do
         nodes = DAG.nodes(dag)
 
         if nodes != [] do
@@ -65,7 +65,7 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
     end
 
     property "roots have no incoming edges" do
-      check all dag <- Gen.dag(min_nodes: 1, max_nodes: 30) do
+      check all(dag <- Gen.dag(min_nodes: 1, max_nodes: 30)) do
         roots = DAG.roots(dag)
 
         for root_id <- roots do
@@ -77,7 +77,7 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
     end
 
     property "leaves have no outgoing edges" do
-      check all dag <- Gen.dag(min_nodes: 1, max_nodes: 30) do
+      check all(dag <- Gen.dag(min_nodes: 1, max_nodes: 30)) do
         leaves = DAG.leaves(dag)
 
         for leaf_id <- leaves do
@@ -91,7 +91,7 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
 
   describe "DAG acyclicity" do
     property "DAG never contains cycles after valid operations" do
-      check all operations <- list_of(dag_operation(), min_length: 1, max_length: 50) do
+      check all(operations <- list_of(dag_operation(), min_length: 1, max_length: 50)) do
         dag =
           Enum.reduce(operations, DAG.new(), fn op, acc ->
             apply_operation(acc, op)
@@ -105,9 +105,11 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
 
   describe "Edge operations" do
     property "has_edge? returns true after add_edge" do
-      check all source_id <- Gen.node_id(),
-                target_id <- Gen.node_id(),
-                source_id != target_id do
+      check all(
+              source_id <- Gen.node_id(),
+              target_id <- Gen.node_id(),
+              source_id != target_id
+            ) do
         dag = DAG.new()
         {:ok, dag} = DAG.add_node(dag, Node.new(source_id))
         {:ok, dag} = DAG.add_node(dag, Node.new(target_id))
@@ -124,7 +126,7 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
     end
 
     property "edge_count matches number of successful add_edge calls" do
-      check all edges <- list_of(tuple({Gen.node_id(), Gen.node_id()}), max_length: 20) do
+      check all(edges <- list_of(tuple({Gen.node_id(), Gen.node_id()}), max_length: 20)) do
         # Create nodes for all referenced IDs
         all_ids =
           edges
@@ -142,13 +144,13 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
         # Try to add all edges, count successes
         {final_dag, success_count} =
           Enum.reduce(edges, {dag, 0}, fn {source, target}, {acc, count} ->
-            if source != target do
+            if source == target do
+              {acc, count}
+            else
               case DAG.add_edge(acc, source, target) do
                 {:ok, new_dag} -> {new_dag, count + 1}
                 {:error, _} -> {acc, count}
               end
-            else
-              {acc, count}
             end
           end)
 
@@ -174,13 +176,13 @@ defmodule PrismaticMycelialNx.Graph.DAGPropertyTest do
   end
 
   defp apply_operation(dag, {:add_edge, source, target}) do
-    if source != target do
+    if source == target do
+      dag
+    else
       case DAG.add_edge(dag, source, target) do
         {:ok, new_dag} -> new_dag
         {:error, _} -> dag
       end
-    else
-      dag
     end
   end
 end

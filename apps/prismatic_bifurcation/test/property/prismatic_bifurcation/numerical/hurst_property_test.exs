@@ -25,7 +25,8 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   alias PrismaticBifurcation.Numerical.Hurst
 
   @epsilon 1.0e-6
-  @tolerance 0.25  # Hurst estimation has inherent variability
+  # Hurst estimation has inherent variability
+  @tolerance 0.25
 
   # ==========================================================================
   # Custom Generators for Hurst Testing
@@ -90,13 +91,13 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "Hurst exponent basic properties" do
     @tag :property
     property "Hurst exponent is bounded [0, 1]" do
-      check all n <- StreamData.integer(64..256) do
+      check all(n <- StreamData.integer(64..256)) do
         data = generate_white_noise(n)
 
         case Hurst.estimate(data, method: :rs) do
           {:ok, h} ->
             assert h >= 0.0 - @tolerance and h <= 1.0 + @tolerance,
-              "Hurst exponent should be in [0, 1], got #{h}"
+                   "Hurst exponent should be in [0, 1], got #{h}"
 
           {:error, _} ->
             :ok
@@ -106,7 +107,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "Hurst estimation fails gracefully for insufficient data" do
-      check all n <- StreamData.integer(1..15) do
+      check all(n <- StreamData.integer(1..15)) do
         data = generate_white_noise(n)
         result = Hurst.estimate(data, method: :rs)
         assert match?({:error, _}, result)
@@ -115,8 +116,10 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "Hurst estimation fails for constant data" do
-      check all value <- StreamData.float(min: -100.0, max: 100.0),
-                n <- StreamData.integer(64..128) do
+      check all(
+              value <- StreamData.float(min: -100.0, max: 100.0),
+              n <- StreamData.integer(64..128)
+            ) do
         data = List.duplicate(value, n)
         result = Hurst.estimate(data, method: :rs)
         assert match?({:error, _}, result)
@@ -131,14 +134,14 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "white noise Hurst properties" do
     @tag :property
     property "white noise has Hurst exponent approximately 0.5 (R/S method)" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         case Hurst.rs_method(data) do
           {:ok, h} ->
             # White noise: H should be close to 0.5
             assert h > 0.25 and h < 0.75,
-              "White noise H should be near 0.5, got #{h}"
+                   "White noise H should be near 0.5, got #{h}"
 
           {:error, _} ->
             :ok
@@ -148,16 +151,21 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "white noise classified correctly" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         case Hurst.rs_method(data) do
           {:ok, h} ->
             classification = Hurst.classify_behavior(h)
             # Should be random_walk or close (anti_persistent or persistent)
-            assert classification in [:random_walk, :anti_persistent, :persistent,
-                                      :strongly_anti_persistent, :strongly_persistent],
-              "White noise misclassified as #{classification} with H=#{h}"
+            assert classification in [
+                     :random_walk,
+                     :anti_persistent,
+                     :persistent,
+                     :strongly_anti_persistent,
+                     :strongly_persistent
+                   ],
+                   "White noise misclassified as #{classification} with H=#{h}"
 
           {:error, _} ->
             :ok
@@ -173,7 +181,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "persistent signal Hurst properties" do
     @tag :property
     property "trending signals tend toward H > 0.5" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_trending_signal(n)
 
         case Hurst.rs_method(data) do
@@ -181,7 +189,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
             # Strong trends should show persistence
             # Note: not a strict test due to estimation variability
             assert h > 0.2,
-              "Trending signal should have H > 0.2, got #{h}"
+                   "Trending signal should have H > 0.2, got #{h}"
 
           {:error, _} ->
             :ok
@@ -197,7 +205,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "anti-persistent signal Hurst properties" do
     @tag :property
     property "mean-reverting signals tend toward H < 0.5" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_anti_persistent_signal(n)
 
         case Hurst.rs_method(data) do
@@ -205,7 +213,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
             # Mean-reverting should show anti-persistence
             # Note: not a strict test due to estimation variability
             assert h < 0.8,
-              "Anti-persistent signal should have H < 0.8, got #{h}"
+                   "Anti-persistent signal should have H < 0.8, got #{h}"
 
           {:error, _} ->
             :ok
@@ -221,8 +229,10 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "R/S analysis properties" do
     @tag :property
     property "rescaled_range returns valid value for specific block" do
-      check all n <- StreamData.integer(32..128),
-                block_size <- StreamData.integer(8..16) do
+      check all(
+              n <- StreamData.integer(32..128),
+              block_size <- StreamData.integer(8..16)
+            ) do
         data = generate_white_noise(n)
 
         case Hurst.rescaled_range(data, block_size) do
@@ -237,7 +247,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "R/S full analysis returns expected fields" do
-      check all n <- StreamData.integer(128..256) do
+      check all(n <- StreamData.integer(128..256)) do
         data = generate_white_noise(n)
 
         case Hurst.analyze(data) do
@@ -254,15 +264,21 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "analyze returns classification" do
-      check all n <- StreamData.integer(128..256) do
+      check all(n <- StreamData.integer(128..256)) do
         data = generate_white_noise(n)
 
         case Hurst.analyze(data) do
           {:ok, %{classification: class}} ->
-            valid_classes = [:random_walk, :persistent, :anti_persistent,
-                            :strongly_persistent, :strongly_anti_persistent]
+            valid_classes = [
+              :random_walk,
+              :persistent,
+              :anti_persistent,
+              :strongly_persistent,
+              :strongly_anti_persistent
+            ]
+
             assert class in valid_classes,
-              "Classification should be valid, got #{class}"
+                   "Classification should be valid, got #{class}"
 
           {:error, _} ->
             :ok
@@ -278,13 +294,13 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "variance method properties" do
     @tag :property
     property "variance method returns valid H" do
-      check all n <- StreamData.integer(128..256) do
+      check all(n <- StreamData.integer(128..256)) do
         data = generate_white_noise(n)
 
         case Hurst.estimate(data, method: :variance) do
           {:ok, h} ->
             assert h >= 0.0 - @tolerance and h <= 1.0 + @tolerance,
-              "Variance method H should be in [0, 1], got #{h}"
+                   "Variance method H should be in [0, 1], got #{h}"
 
           {:error, _} ->
             :ok
@@ -294,7 +310,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "variance method white noise H is in valid range" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         case Hurst.estimate(data, method: :variance) do
@@ -302,7 +318,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
             # Variance method can be unstable for finite samples
             # Just verify result is in valid Hurst range [0, 1]
             assert h >= 0.0 and h <= 1.0,
-              "Variance method H should be in [0, 1], got #{h}"
+                   "Variance method H should be in [0, 1], got #{h}"
 
           {:error, _} ->
             :ok
@@ -318,13 +334,13 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "DFA-based Hurst estimation properties" do
     @tag :property
     property "DFA method returns valid H" do
-      check all n <- StreamData.integer(128..256) do
+      check all(n <- StreamData.integer(128..256)) do
         data = generate_white_noise(n)
 
         case Hurst.estimate(data, method: :dfa) do
           {:ok, h} ->
             assert h >= 0.0 - @tolerance and h <= 1.0 + @tolerance,
-              "DFA method H should be in [0, 1], got #{h}"
+                   "DFA method H should be in [0, 1], got #{h}"
 
           {:error, _} ->
             :ok
@@ -340,13 +356,13 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "multi-method ensemble properties" do
     @tag :property
     property "composite estimate is bounded [0, 1]" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         case Hurst.estimate(data, method: :composite) do
           {:ok, h} ->
             assert h >= 0.0 - @tolerance and h <= 1.0 + @tolerance,
-              "Composite H should be in [0, 1], got #{h}"
+                   "Composite H should be in [0, 1], got #{h}"
 
           {:error, _} ->
             :ok
@@ -356,7 +372,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "analyze returns all method results" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         case Hurst.analyze(data) do
@@ -374,7 +390,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "successful methods are tracked" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         case Hurst.analyze(data) do
@@ -396,7 +412,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "Hurst classification properties" do
     @tag :property
     property "classification is deterministic" do
-      check all h <- StreamData.float(min: 0.0, max: 1.0) do
+      check all(h <- StreamData.float(min: 0.0, max: 1.0)) do
         class1 = Hurst.classify_behavior(h)
         class2 = Hurst.classify_behavior(h)
         assert class1 == class2, "Classification should be deterministic"
@@ -405,7 +421,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "H < 0.2 classifies as strongly anti-persistent" do
-      check all h <- StreamData.float(min: 0.0, max: 0.19) do
+      check all(h <- StreamData.float(min: 0.0, max: 0.19)) do
         classification = Hurst.classify_behavior(h)
         assert classification == :strongly_anti_persistent
       end
@@ -413,7 +429,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "H in [0.2, 0.4) classifies as anti-persistent" do
-      check all h <- StreamData.float(min: 0.21, max: 0.39) do
+      check all(h <- StreamData.float(min: 0.21, max: 0.39)) do
         classification = Hurst.classify_behavior(h)
         assert classification == :anti_persistent
       end
@@ -421,7 +437,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "H in [0.4, 0.6) classifies as random walk" do
-      check all h <- StreamData.float(min: 0.41, max: 0.59) do
+      check all(h <- StreamData.float(min: 0.41, max: 0.59)) do
         classification = Hurst.classify_behavior(h)
         assert classification == :random_walk
       end
@@ -429,7 +445,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "H in [0.6, 0.8) classifies as persistent" do
-      check all h <- StreamData.float(min: 0.61, max: 0.79) do
+      check all(h <- StreamData.float(min: 0.61, max: 0.79)) do
         classification = Hurst.classify_behavior(h)
         assert classification == :persistent
       end
@@ -437,7 +453,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "H >= 0.8 classifies as strongly persistent" do
-      check all h <- StreamData.float(min: 0.81, max: 1.0) do
+      check all(h <- StreamData.float(min: 0.81, max: 1.0)) do
         classification = Hurst.classify_behavior(h)
         assert classification == :strongly_persistent
       end
@@ -445,10 +461,9 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "classification returns valid atoms" do
-      check all h <- StreamData.float(min: 0.0, max: 1.0) do
+      check all(h <- StreamData.float(min: 0.0, max: 1.0)) do
         classification = Hurst.classify_behavior(h)
-        valid_classes = [:strongly_anti_persistent, :anti_persistent,
-                        :random_walk, :persistent, :strongly_persistent]
+        valid_classes = [:strongly_anti_persistent, :anti_persistent, :random_walk, :persistent, :strongly_persistent]
         assert classification in valid_classes
       end
     end
@@ -461,12 +476,14 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "confidence interval properties" do
     @tag :property
     property "confidence interval contains estimate" do
-      check all h <- StreamData.float(min: 0.1, max: 0.9),
-                n <- StreamData.integer(100..500) do
+      check all(
+              h <- StreamData.float(min: 0.1, max: 0.9),
+              n <- StreamData.integer(100..500)
+            ) do
         case Hurst.confidence_interval(h, n, 0.95) do
           {:ok, {lower, upper}} ->
             assert lower <= h and h <= upper,
-              "Estimate should be within confidence interval"
+                   "Estimate should be within confidence interval"
 
           {:error, _} ->
             :ok
@@ -476,12 +493,14 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "confidence interval has positive width" do
-      check all h <- StreamData.float(min: 0.1, max: 0.9),
-                n <- StreamData.integer(100..500) do
+      check all(
+              h <- StreamData.float(min: 0.1, max: 0.9),
+              n <- StreamData.integer(100..500)
+            ) do
         case Hurst.confidence_interval(h, n, 0.95) do
           {:ok, {lower, upper}} ->
             assert upper >= lower,
-              "CI upper should be >= CI lower"
+                   "CI upper should be >= CI lower"
 
           {:error, _} ->
             :ok
@@ -491,16 +510,17 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "higher confidence level gives wider interval" do
-      check all h <- StreamData.float(min: 0.3, max: 0.7),
-                n <- StreamData.integer(100..500) do
-        case {Hurst.confidence_interval(h, n, 0.90),
-              Hurst.confidence_interval(h, n, 0.99)} do
+      check all(
+              h <- StreamData.float(min: 0.3, max: 0.7),
+              n <- StreamData.integer(100..500)
+            ) do
+        case {Hurst.confidence_interval(h, n, 0.90), Hurst.confidence_interval(h, n, 0.99)} do
           {{:ok, {l90, u90}}, {:ok, {l99, u99}}} ->
             width90 = u90 - l90
             width99 = u99 - l99
             # 99% CI should be wider than 90% CI
             assert width99 >= width90 - @epsilon,
-              "99% CI should be at least as wide as 90% CI"
+                   "99% CI should be at least as wide as 90% CI"
 
           _ ->
             :ok
@@ -510,15 +530,14 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "larger sample size gives narrower interval" do
-      check all h <- StreamData.float(min: 0.3, max: 0.7) do
-        case {Hurst.confidence_interval(h, 100, 0.95),
-              Hurst.confidence_interval(h, 1000, 0.95)} do
+      check all(h <- StreamData.float(min: 0.3, max: 0.7)) do
+        case {Hurst.confidence_interval(h, 100, 0.95), Hurst.confidence_interval(h, 1000, 0.95)} do
           {{:ok, {l100, u100}}, {:ok, {l1000, u1000}}} ->
             width100 = u100 - l100
             width1000 = u1000 - l1000
             # Larger sample should give narrower interval
             assert width1000 <= width100 + @epsilon,
-              "Larger sample should give narrower CI"
+                   "Larger sample should give narrower CI"
 
           _ ->
             :ok
@@ -534,7 +553,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "method consistency properties" do
     @tag :property
     property "different methods give similar results for white noise" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         results = %{
@@ -544,7 +563,8 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
         }
 
         # Collect successful estimates
-        estimates = results
+        estimates =
+          results
           |> Enum.filter(fn {_, result} -> match?({:ok, _}, result) end)
           |> Enum.map(fn {_, {:ok, h}} -> h end)
 
@@ -556,20 +576,20 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
           # Allow some spread, but methods should be in same ballpark
           assert spread < 0.6,
-            "Methods should roughly agree: spread=#{spread}"
+                 "Methods should roughly agree: spread=#{spread}"
         end
       end
     end
 
     @tag :property
     property "estimate is reproducible for same data" do
-      check all n <- StreamData.integer(128..256) do
+      check all(n <- StreamData.integer(128..256)) do
         data = generate_white_noise(n)
 
         case {Hurst.estimate(data), Hurst.estimate(data)} do
           {{:ok, h1}, {:ok, h2}} ->
             assert abs(h1 - h2) < @epsilon,
-              "Same data should yield same H"
+                   "Same data should yield same H"
 
           _ ->
             :ok
@@ -585,15 +605,16 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "Hurst-DFA relationship properties" do
     @tag :property
     property "DFA alpha and Hurst are related for stationary signals" do
-      check all n <- StreamData.integer(256..512) do
+      check all(n <- StreamData.integer(256..512)) do
         data = generate_white_noise(n)
 
         case {Hurst.dfa_method(data), Hurst.rs_method(data)} do
           {{:ok, h_dfa}, {:ok, h_rs}} ->
             # Both should be in reasonable agreement
             diff = abs(h_dfa - h_rs)
+
             assert diff < 0.4,
-              "DFA and R/S Hurst should be similar: #{h_dfa} vs #{h_rs}"
+                   "DFA and R/S Hurst should be similar: #{h_dfa} vs #{h_rs}"
 
           _ ->
             :ok
@@ -609,7 +630,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
   describe "boundary condition properties" do
     @tag :property
     property "very short data returns error or unstable H" do
-      check all n <- StreamData.integer(16..31) do
+      check all(n <- StreamData.integer(16..31)) do
         data = generate_white_noise(n)
         result = Hurst.rs_method(data)
         # Should error for data < 32
@@ -619,7 +640,7 @@ defmodule PrismaticBifurcation.Numerical.HurstPropertyTest do
 
     @tag :property
     property "analyze requires minimum data length" do
-      check all n <- StreamData.integer(32..63) do
+      check all(n <- StreamData.integer(32..63)) do
         data = generate_white_noise(n)
         result = Hurst.analyze(data)
         # Should error for data < 64

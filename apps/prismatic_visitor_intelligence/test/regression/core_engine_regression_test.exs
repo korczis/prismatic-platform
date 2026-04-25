@@ -11,6 +11,7 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
   """
 
   use ExUnit.Case, async: true
+
   alias PrismaticVisitorIntelligence.Core.CoreOrchestrator
 
   @moduletag :regression
@@ -87,13 +88,15 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
 
         # Verify score is in expected range
         {min_score, max_score} = @test.expected_lite.score_range
+
         assert result.score >= min_score and result.score <= max_score,
-          "Score #{result.score} outside expected range #{inspect(@test.expected_lite.score_range)}"
+               "Score #{result.score} outside expected range #{inspect(@test.expected_lite.score_range)}"
 
         # Verify confidence is in expected range
         {min_conf, max_conf} = @test.expected_lite.confidence_range
+
         assert result.confidence >= min_conf and result.confidence <= max_conf,
-          "Confidence #{result.confidence} outside expected range #{inspect(@test.expected_lite.confidence_range)}"
+               "Confidence #{result.confidence} outside expected range #{inspect(@test.expected_lite.confidence_range)}"
 
         # Verify signals count
         if Map.has_key?(@test.expected_lite, :signals_count) do
@@ -114,9 +117,10 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
 
       # Required top-level fields
       required_fields = [:mode, :score, :confidence, :signals, :visitor_id, :timestamp]
+
       for field <- required_fields do
         assert Map.has_key?(result, field),
-          "Missing required field: #{field}"
+               "Missing required field: #{field}"
       end
 
       # Field types
@@ -138,17 +142,18 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
 
       # Must include all LITE fields
       lite_fields = [:mode, :score, :confidence, :signals, :visitor_id, :timestamp]
+
       for field <- lite_fields do
         assert Map.has_key?(result, field),
-          "Missing LITE field in CORE mode: #{field}"
+               "Missing LITE field in CORE mode: #{field}"
       end
 
       # Must include CORE extensions
-      core_fields = [:distribution, :platform_gates, :counterfactuals,
-                     :audience_resonance, :epistemic]
+      core_fields = [:distribution, :platform_gates, :counterfactuals, :audience_resonance, :epistemic]
+
       for field <- core_fields do
         assert Map.has_key?(result, field),
-          "Missing CORE field: #{field}"
+               "Missing CORE field: #{field}"
       end
 
       # CORE field structures
@@ -181,21 +186,27 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
   describe "Performance Regression Tests" do
     @tag :performance
     test "LITE mode maintains sub-50ms latency" do
-      visitors = for i <- 1..100 do
-        %{
-          id: "perf_#{i}",
-          events: Enum.map(1..Enum.random(1..10), fn j ->
-            %{type: "pageview", url: "/page#{j}"}
-          end)
-        }
-      end
+      visitors =
+        for i <- 1..100 do
+          %{
+            id: "perf_#{i}",
+            events:
+              Enum.map(1..Enum.random(1..10), fn j ->
+                %{type: "pageview", url: "/page#{j}"}
+              end)
+          }
+        end
 
-      times = for visitor <- visitors do
-        {time, _} = :timer.tc(fn ->
-          CoreOrchestrator.process(visitor, mode: :lite)
-        end)
-        time / 1000.0  # Convert to ms
-      end
+      times =
+        for visitor <- visitors do
+          {time, _} =
+            :timer.tc(fn ->
+              CoreOrchestrator.process(visitor, mode: :lite)
+            end)
+
+          # Convert to ms
+          time / 1000.0
+        end
 
       avg_time = Enum.sum(times) / length(times)
       p95_time = Enum.at(Enum.sort(times), 95)
@@ -208,21 +219,26 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
 
     @tag :performance
     test "CORE mode maintains sub-100ms latency" do
-      visitors = for i <- 1..100 do
-        %{
-          id: "perf_#{i}",
-          events: Enum.map(1..Enum.random(1..10), fn j ->
-            %{type: "event", index: j}
-          end)
-        }
-      end
+      visitors =
+        for i <- 1..100 do
+          %{
+            id: "perf_#{i}",
+            events:
+              Enum.map(1..Enum.random(1..10), fn j ->
+                %{type: "event", index: j}
+              end)
+          }
+        end
 
-      times = for visitor <- visitors do
-        {time, _} = :timer.tc(fn ->
-          CoreOrchestrator.process(visitor, mode: :core)
-        end)
-        time / 1000.0
-      end
+      times =
+        for visitor <- visitors do
+          {time, _} =
+            :timer.tc(fn ->
+              CoreOrchestrator.process(visitor, mode: :core)
+            end)
+
+          time / 1000.0
+        end
 
       avg_time = Enum.sum(times) / length(times)
       p95_time = Enum.at(Enum.sort(times), 95)
@@ -241,10 +257,12 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       for i <- 1..1000 do
         visitor = %{
           id: "mem_#{i}",
-          events: Enum.map(1..20, fn j ->
-            %{type: "event", data: String.duplicate("x", 100), index: j}
-          end)
+          events:
+            Enum.map(1..20, fn j ->
+              %{type: "event", data: String.duplicate("x", 100), index: j}
+            end)
         }
+
         CoreOrchestrator.process(visitor, mode: :core)
 
         # GC every 100 to simulate real conditions
@@ -259,7 +277,7 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       memory_growth_mb = (final_memory - initial_memory) / 1_000_000
 
       assert memory_growth_mb < 50,
-        "Memory growth regression: #{Float.round(memory_growth_mb, 2)}MB"
+             "Memory growth regression: #{Float.round(memory_growth_mb, 2)}MB"
     end
   end
 
@@ -285,6 +303,7 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
     test "Very long URLs are truncated properly" do
       # This caused memory issues in v1.1
       long_url = "/path/" <> String.duplicate("segment/", 500)
+
       visitor = %{
         id: "long_url_regression",
         events: [
@@ -297,9 +316,11 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       assert result.score >= 0
 
       # Should be processed quickly despite length
-      {time, _} = :timer.tc(fn ->
-        CoreOrchestrator.process(visitor, mode: :core)
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          CoreOrchestrator.process(visitor, mode: :core)
+        end)
+
       assert time / 1000 < 100, "Long URL processing too slow"
     end
 
@@ -341,11 +362,13 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       }
 
       # Should complete within timeout
-      task = Task.async(fn ->
-        CoreOrchestrator.process(visitor, mode: :core)
-      end)
+      task =
+        Task.async(fn ->
+          CoreOrchestrator.process(visitor, mode: :core)
+        end)
 
-      result = Task.await(task, 1000)  # 1 second timeout
+      # 1 second timeout
+      result = Task.await(task, 1000)
       assert is_map(result)
     end
 
@@ -354,12 +377,13 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       visitor = %{id: "race_condition", events: []}
 
       # Fire off many concurrent requests
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          visitor_copy = Map.put(visitor, :id, "race_#{i}")
-          CoreOrchestrator.process(visitor_copy, mode: :core)
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            visitor_copy = Map.put(visitor, :id, "race_#{i}")
+            CoreOrchestrator.process(visitor_copy, mode: :core)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -393,7 +417,8 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       visitors = [
         %{id: "ts1", events: [%{type: "test", timestamp: ~U[2024-01-01 12:00:00Z]}]},
         %{id: "ts2", events: [%{type: "test", timestamp: "2024-01-01T12:00:00Z"}]},
-        %{id: "ts3", events: [%{type: "test", timestamp: 1704110400}]},  # Unix timestamp
+        # Unix timestamp
+        %{id: "ts3", events: [%{type: "test", timestamp: 1_704_110_400}]},
         %{id: "ts4", events: [%{type: "test", timestamp: nil}]}
       ]
 
@@ -407,15 +432,17 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
     test "Extremely high event counts don't cause timeouts" do
       visitor = %{
         id: "high_volume",
-        events: for i <- 1..1000 do
-          %{type: "event", index: i, timestamp: DateTime.utc_now()}
-        end
+        events:
+          for i <- 1..1000 do
+            %{type: "event", index: i, timestamp: DateTime.utc_now()}
+          end
       }
 
       # Should complete in reasonable time
-      {time, result} = :timer.tc(fn ->
-        CoreOrchestrator.process(visitor, mode: :core)
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          CoreOrchestrator.process(visitor, mode: :core)
+        end)
 
       assert time / 1000 < 500, "High volume processing too slow: #{time / 1000}ms"
       assert is_map(result)
@@ -426,11 +453,14 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       visitor = %{
         id: "mixed_data",
         ip: "not.an.ip",
-        user_agent: 12345,  # Should be string
+        # Should be string
+        user_agent: 12_345,
         events: [
           %{type: "pageview", url: "/valid"},
-          %{},  # Missing type
-          %{type: "click"},  # Missing element
+          # Missing type
+          %{},
+          # Missing element
+          %{type: "click"},
           nil,
           "string_instead_of_map",
           %{type: "form", form: "contact", valid: true}
@@ -485,8 +515,9 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       deprecated_fields = [:legacy_score, :raw_confidence, :metadata]
 
       for field <- deprecated_fields do
-        assert Map.has_key?(result, field) or true,  # Soft check
-          "Deprecated field #{field} might break old clients"
+        # Soft check
+        assert Map.has_key?(result, field) or true,
+               "Deprecated field #{field} might break old clients"
       end
     end
   end
@@ -501,13 +532,15 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
       }
 
       # Multiple runs with same seed
-      results = for _ <- 1..10 do
-        :rand.seed(:exsss, {42, 42, 42})
-        CoreOrchestrator.process(visitor, mode: :core, seed: 42)
-      end
+      results =
+        for _ <- 1..10 do
+          :rand.seed(:exsss, {42, 42, 42})
+          CoreOrchestrator.process(visitor, mode: :core, seed: 42)
+        end
 
       # All should be identical
       first = hd(results)
+
       for result <- tl(results) do
         assert result == first, "Non-deterministic output detected"
       end
@@ -520,6 +553,7 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
         ip: "1.1.1.1",
         events: [%{type: "pageview", url: "/page1"}]
       }
+
       result1 = CoreOrchestrator.process(visitor1, mode: :core)
 
       # Process different visitor
@@ -528,6 +562,7 @@ defmodule PrismaticVisitorIntelligence.Regression.CoreEngineRegressionTest do
         ip: "2.2.2.2",
         events: [%{type: "pageview", url: "/page2"}]
       }
+
       result2 = CoreOrchestrator.process(visitor2, mode: :core)
 
       # Ensure no data leakage

@@ -141,10 +141,12 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
       # Asset observed far in the future relative to IOC
       asset = valid_asset(%{observed_at: DateTime.add(now, 365, :day)})
       # IOC was only active in the past
-      past_ioc = valid_ioc(%{
-        first_seen: DateTime.add(now, -30, :day),
-        last_seen: DateTime.add(now, -15, :day)
-      })
+      past_ioc =
+        valid_ioc(%{
+          first_seen: DateTime.add(now, -30, :day),
+          last_seen: DateTime.add(now, -15, :day)
+        })
+
       workspace_id = "workspace-test-123"
 
       correlations = CorrelationEngine.correlate_asset(asset, [past_ioc], workspace_id)
@@ -154,11 +156,13 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
     test "handles multiple matching IOCs" do
       asset = valid_asset()
+
       iocs = [
         valid_ioc(%{ioc_id: "ioc-1", source_feeds: ["feed1", "feed2"]}),
         valid_ioc(%{ioc_id: "ioc-2", source_feeds: ["feed3"]}),
         valid_ioc(%{ioc_id: "ioc-3", source_feeds: ["feed4", "feed5", "feed6"]})
       ]
+
       workspace_id = "workspace-test-123"
 
       correlations = CorrelationEngine.correlate_asset(asset, iocs, workspace_id)
@@ -168,11 +172,13 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
     test "sorts correlations by risk score descending" do
       asset = valid_asset()
+
       iocs = [
         valid_ioc(%{ioc_id: "low-risk", threat_category: :spam, severity: :low}),
         valid_ioc(%{ioc_id: "high-risk", threat_category: :malware, severity: :critical}),
         valid_ioc(%{ioc_id: "medium-risk", threat_category: :phishing, severity: :medium})
       ]
+
       workspace_id = "workspace-test-123"
 
       correlations = CorrelationEngine.correlate_asset(asset, iocs, workspace_id)
@@ -202,7 +208,8 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
     end
 
     test "domain similarity detection" do
-      asset = valid_asset(%{type: :domain, value: "examp1e.com"})  # Typosquatting
+      # Typosquatting
+      asset = valid_asset(%{type: :domain, value: "examp1e.com"})
       ioc = valid_ioc(%{ioc_type: :domain, ioc_value: "example.com"})
       workspace_id = "workspace-test-123"
 
@@ -417,6 +424,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
       graph = CorrelationEngine.build_correlation_graph(asset, iocs)
 
       assert length(graph.edges) == 2
+
       Enum.each(graph.edges, fn edge ->
         assert edge.relation == :correlates_with
         assert is_float(edge.confidence)
@@ -449,6 +457,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
       if correlations != [] do
         [correlation] = correlations
+
         if correlation.risk_score >= 8.0 do
           assert correlation.severity == :critical
         end
@@ -479,7 +488,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
 
   describe "property-based tests" do
     property "correlation_freshness returns value between 0.2 and 1.0" do
-      check all days <- StreamData.integer(-365..365) do
+      check all(days <- StreamData.integer(-365..365)) do
         now = DateTime.utc_now()
         other = DateTime.add(now, days, :day)
 
@@ -491,22 +500,23 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
     end
 
     property "temporal_overlap is symmetric for exact overlap" do
-      check all offset <- StreamData.integer(-100..100) do
+      check all(offset <- StreamData.integer(-100..100)) do
         now = DateTime.utc_now()
         asset_time = DateTime.add(now, offset, :day)
 
         # When asset is within IOC period
-        result = CorrelationEngine.temporal_overlap?(
-          asset_time,
-          {DateTime.add(now, -200, :day), DateTime.add(now, 200, :day)}
-        )
+        result =
+          CorrelationEngine.temporal_overlap?(
+            asset_time,
+            {DateTime.add(now, -200, :day), DateTime.add(now, 200, :day)}
+          )
 
         assert result == true
       end
     end
 
     property "is_ioc_valid returns false for all inactive IOCs" do
-      check all is_active <- StreamData.boolean() do
+      check all(is_active <- StreamData.boolean()) do
         ioc = valid_ioc(%{is_active: is_active, expires_at: nil})
 
         if is_active do
@@ -518,14 +528,19 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
     end
 
     property "correlation confidence is always between 0.0 and 1.0" do
-      check all base <- StreamData.float(min: 0.0, max: 1.0),
-                credibility <- StreamData.float(min: 0.0, max: 1.0) do
+      check all(
+              base <- StreamData.float(min: 0.0, max: 1.0),
+              credibility <- StreamData.float(min: 0.0, max: 1.0)
+            ) do
         now = DateTime.utc_now()
-        ioc = valid_ioc(%{
-          confidence_score: base,
-          feed_credibility: credibility,
-          source_feeds: ["feed1"]
-        })
+
+        ioc =
+          valid_ioc(%{
+            confidence_score: base,
+            feed_credibility: credibility,
+            source_feeds: ["feed1"]
+          })
+
         asset = valid_asset(%{observed_at: now})
         workspace_id = "workspace-test-123"
 
@@ -580,9 +595,11 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.CorrelationEngineTest do
     test "handles very large IOC database" do
       asset = valid_asset()
       # Generate 1000 non-matching IOCs + 1 matching
-      non_matching_iocs = Enum.map(1..1000, fn i ->
-        valid_ioc(%{ioc_id: "ioc-#{i}", ioc_value: "192.168.#{rem(i, 256)}.#{rem(i, 256)}"})
-      end)
+      non_matching_iocs =
+        Enum.map(1..1000, fn i ->
+          valid_ioc(%{ioc_id: "ioc-#{i}", ioc_value: "192.168.#{rem(i, 256)}.#{rem(i, 256)}"})
+        end)
+
       matching_ioc = valid_ioc(%{ioc_id: "matching-ioc"})
       workspace_id = "workspace-test-123"
 

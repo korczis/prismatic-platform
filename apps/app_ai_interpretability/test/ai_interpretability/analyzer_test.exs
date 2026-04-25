@@ -25,7 +25,7 @@ defmodule AppAiInterpretability.AnalyzerTest do
     test "generates counterfactuals for valid subject" do
       assert {:ok, result} = Analyzer.counterfactuals(@valid_subject)
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
     end
 
     test "counterfactuals have required structure" do
@@ -102,7 +102,7 @@ defmodule AppAiInterpretability.AnalyzerTest do
       analyzer = Analyzer.new()
       assert {:ok, result} = Analyzer.feature_importance(analyzer, @valid_subject, [])
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
 
       first = hd(result)
       assert Map.has_key?(first, :feature)

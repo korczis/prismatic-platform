@@ -105,7 +105,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCzTest do
 
         Enum.each(person.companies, fn company ->
           assert is_binary(company)
-          assert String.company != []
+          assert String.company() != []
         end)
       end
     end

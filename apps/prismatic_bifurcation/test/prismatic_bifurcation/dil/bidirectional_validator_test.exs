@@ -128,10 +128,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "create_context/1" do
     test "creates context with required fields" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test_interface"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test_interface"
+        })
 
       assert context.request_type == :orchestration_command
       assert context.source == "test_interface"
@@ -144,31 +145,34 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "creates context with custom confidence threshold" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :data_mutation,
-        source: "api",
-        confidence_threshold: 0.95
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :data_mutation,
+          source: "api",
+          confidence_threshold: 0.95
+        })
 
       assert context.confidence_threshold == 0.95
     end
 
     test "creates context with rollback disabled" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "query",
-        enable_rollback: false
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "query",
+          enable_rollback: false
+        })
 
       assert context.enable_rollback == false
     end
 
     test "creates context with custom checkpoint interval" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test",
-        checkpoint_interval: 5
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test",
+          checkpoint_interval: 5
+        })
 
       assert context.checkpoint_interval == 5
     end
@@ -186,9 +190,10 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "initializes nabla_context with correct defaults" do
-      context = BidirectionalValidator.create_context(%{
-        confidence_threshold: 0.9
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          confidence_threshold: 0.9
+        })
 
       assert context.nabla_context.axiom_enforcement == true
       assert context.nabla_context.time_decay_enabled == true
@@ -214,10 +219,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "validate_inbound/2" do
     test "validates request with all required fields" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test"
+        })
 
       assert {:ok, validated} = BidirectionalValidator.validate_inbound(context, valid_request())
       assert validated.current_phase == :pre_execution
@@ -225,20 +231,22 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "validates request with minimal valid structure" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :query,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :query,
+          source: "test"
+        })
 
       assert {:ok, validated} = BidirectionalValidator.validate_inbound(context, minimal_valid_request())
       assert validated.current_phase == :pre_execution
     end
 
     test "records validation event in history" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :analyze,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :analyze,
+          source: "test"
+        })
 
       {:ok, validated} = BidirectionalValidator.validate_inbound(context, valid_request())
 
@@ -249,50 +257,55 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "rejects request missing type field" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test"
+        })
 
       assert {:error, {:missing_required_keys, [:type]}} =
                BidirectionalValidator.validate_inbound(context, request_missing_type())
     end
 
     test "rejects request missing payload field" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test"
+        })
 
       assert {:error, {:missing_required_keys, [:payload]}} =
                BidirectionalValidator.validate_inbound(context, request_missing_payload())
     end
 
     test "rejects request missing provenance" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test"
+        })
 
       assert {:error, :missing_provenance} =
                BidirectionalValidator.validate_inbound(context, request_missing_provenance())
     end
 
     test "rejects request with single signal (signal plurality violation)" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test"
+        })
 
       assert {:error, {:nabla_axiom_violation, :signal_plurality, _reason}} =
                BidirectionalValidator.validate_inbound(context, request_single_signal())
     end
 
     test "tracks signal count in validation event" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :analyze,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :analyze,
+          source: "test"
+        })
 
       {:ok, validated} = BidirectionalValidator.validate_inbound(context, valid_request())
 
@@ -307,11 +320,12 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "validate_pre_execution/2" do
     setup do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test",
-        confidence_threshold: 0.80
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test",
+          confidence_threshold: 0.80
+        })
 
       {:ok, validated} = BidirectionalValidator.validate_inbound(context, valid_request())
       %{context: validated}
@@ -343,11 +357,12 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "does not create rollback point when disabled" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test",
-        enable_rollback: false
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test",
+          enable_rollback: false
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, validated} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -356,10 +371,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "rejects when not in pre_execution phase" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       # Still in :inbound phase
       assert {:error, {:invalid_phase, :inbound, :expected, :pre_execution}} =
@@ -373,10 +389,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "risk level assessment" do
     test "system_modification has high risk" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :system_modification,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :system_modification,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
 
@@ -389,10 +406,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "data_mutation has high risk" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :data_mutation,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :data_mutation,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
 
@@ -404,11 +422,12 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
     test "low confidence threshold increases risk" do
       # Use confidence threshold of 0.65 - above VETO threshold (0.6) but low enough to increase risk
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "test",
-        confidence_threshold: 0.65
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "test",
+          confidence_threshold: 0.65
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
 
@@ -419,10 +438,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "read_only has low risk" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       assert {:ok, _validated} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -435,10 +455,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "execute_with_checkpoints/3" do
     setup do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -500,11 +521,12 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "handles execution error without rollback when disabled" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test",
-        enable_rollback: false
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test",
+          enable_rollback: false
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -518,10 +540,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "rejects when not in executing phase" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       execution_fn = fn -> :done end
 
@@ -536,13 +559,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "validate_post_execution/1" do
     setup do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> %{success: true} end)
 
@@ -576,13 +601,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "fails validation for nil result" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> nil end)
 
@@ -591,13 +618,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "fails validation for error result" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> {:error, :failed} end)
 
@@ -606,10 +635,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "rejects when not in post_execution phase" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       assert {:error, {:invalid_phase, :inbound, :expected, :post_execution}} =
                BidirectionalValidator.validate_post_execution(context)
@@ -622,13 +652,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "integrate_feedback/2" do
     setup do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> %{success: true} end)
 
@@ -688,7 +720,8 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
         result: %{},
         duration_ms: 100,
         side_effects: [],
-        confidence_actual: 0.3  # Far from 0.80 threshold
+        # Far from 0.80 threshold
+        confidence_actual: 0.3
       }
 
       {:ok, completed} = BidirectionalValidator.integrate_feedback(context, outcome_with_delta)
@@ -711,10 +744,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "rejects when not in feedback phase" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       assert {:error, {:invalid_phase, :inbound, :expected, :feedback}} =
                BidirectionalValidator.integrate_feedback(context, valid_outcome())
@@ -727,10 +761,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "perform_rollback/2" do
     test "rolls back to previous state" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -743,10 +778,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "records rollback event in history" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -761,10 +797,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "removes used rollback point" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -776,11 +813,12 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "fails when no rollback points available" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test",
-        enable_rollback: false
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test",
+          enable_rollback: false
+        })
 
       assert {:error, :no_rollback_points} =
                BidirectionalValidator.perform_rollback(context, "test")
@@ -793,10 +831,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "checkpoint management" do
     test "create_execution_checkpoint creates valid checkpoint" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       state_snapshot = %{current_step: 5, partial_result: [1, 2, 3]}
       checkpoint = BidirectionalValidator.create_execution_checkpoint(context, state_snapshot)
@@ -879,13 +918,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "to_decision_envelope/1" do
     test "creates valid envelope from completed context" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> %{success: true} end)
 
@@ -898,13 +939,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "envelope has correct confidence bounds" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> %{success: true} end)
 
@@ -920,13 +963,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "envelope includes context metadata" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :orchestration_command,
-        source: "api_endpoint"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :orchestration_command,
+          source: "api_endpoint"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> %{success: true} end)
 
@@ -940,10 +985,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "envelope has halt decision type for rolled back context" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -954,13 +1000,15 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "envelope includes uncertainty sources" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
+
       {:ok, _result, executed} =
         BidirectionalValidator.execute_with_checkpoints(pre_exec, fn -> %{success: true} end)
 
@@ -979,11 +1027,12 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
   describe "full bidirectional validation flow" do
     test "completes full happy path flow" do
       # Create context
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "integration_test",
-        confidence_threshold: 0.80
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "integration_test",
+          confidence_threshold: 0.80
+        })
 
       assert context.current_phase == :inbound
 
@@ -1027,11 +1076,12 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "handles high-risk flow with checkpoint" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :system_modification,
-        source: "admin_interface",
-        confidence_threshold: 0.90
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :system_modification,
+          source: "admin_interface",
+          confidence_threshold: 0.90
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
 
@@ -1045,10 +1095,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "handles error recovery flow" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)
@@ -1070,10 +1121,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
 
   describe "validation history tracking" do
     test "history accumulates across phases" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       assert length(inbound.validation_history) == 1
@@ -1095,10 +1147,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "history events have timestamps" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, validated} = BidirectionalValidator.validate_inbound(context, valid_request())
 
@@ -1108,10 +1161,11 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorTest do
     end
 
     test "history is in reverse chronological order" do
-      context = BidirectionalValidator.create_context(%{
-        request_type: :read_only,
-        source: "test"
-      })
+      context =
+        BidirectionalValidator.create_context(%{
+          request_type: :read_only,
+          source: "test"
+        })
 
       {:ok, inbound} = BidirectionalValidator.validate_inbound(context, valid_request())
       {:ok, pre_exec} = BidirectionalValidator.validate_pre_execution(inbound)

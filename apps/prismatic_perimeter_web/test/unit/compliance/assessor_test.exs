@@ -201,22 +201,28 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
 
     test "calculates weighted framework score" do
       requirements = [
-        %{score: 0.90, priority: :critical},  # weight 1.5
-        %{score: 0.80, priority: :high},      # weight 1.2
-        %{score: 0.70, priority: :medium},    # weight 1.0
-        %{score: 0.60, priority: :low}        # weight 0.8
+        # weight 1.5
+        %{score: 0.90, priority: :critical},
+        # weight 1.2
+        %{score: 0.80, priority: :high},
+        # weight 1.0
+        %{score: 0.70, priority: :medium},
+        # weight 0.8
+        %{score: 0.60, priority: :low}
       ]
 
       weights = %{critical: 1.5, high: 1.2, medium: 1.0, low: 0.8}
 
-      weighted_sum = Enum.reduce(requirements, 0.0, fn r, acc ->
-        weight = Map.get(weights, r.priority, 1.0)
-        acc + (r.score * weight)
-      end)
+      weighted_sum =
+        Enum.reduce(requirements, 0.0, fn r, acc ->
+          weight = Map.get(weights, r.priority, 1.0)
+          acc + r.score * weight
+        end)
 
-      total_weight = Enum.reduce(requirements, 0.0, fn r, acc ->
-        acc + Map.get(weights, r.priority, 1.0)
-      end)
+      total_weight =
+        Enum.reduce(requirements, 0.0, fn r, acc ->
+          acc + Map.get(weights, r.priority, 1.0)
+        end)
 
       weighted_score = weighted_sum / total_weight
 
@@ -230,31 +236,34 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
 
   describe "status determination" do
     test "score >= 0.85 returns :compliant" do
-      status = cond do
-        0.85 >= 0.85 -> :compliant
-        0.85 >= 0.50 -> :partial
-        true -> :non_compliant
-      end
+      status =
+        cond do
+          0.85 >= 0.85 -> :compliant
+          0.85 >= 0.50 -> :partial
+          true -> :non_compliant
+        end
 
       assert status == :compliant
     end
 
     test "score >= 0.50 and < 0.85 returns :partial" do
-      status = cond do
-        0.70 >= 0.85 -> :compliant
-        0.70 >= 0.50 -> :partial
-        true -> :non_compliant
-      end
+      status =
+        cond do
+          0.70 >= 0.85 -> :compliant
+          0.70 >= 0.50 -> :partial
+          true -> :non_compliant
+        end
 
       assert status == :partial
     end
 
     test "score < 0.50 returns :non_compliant" do
-      status = cond do
-        0.40 >= 0.85 -> :compliant
-        0.40 >= 0.50 -> :partial
-        true -> :non_compliant
-      end
+      status =
+        cond do
+          0.40 >= 0.85 -> :compliant
+          0.40 >= 0.50 -> :partial
+          true -> :non_compliant
+        end
 
       assert status == :non_compliant
     end
@@ -263,8 +272,22 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
   describe "finding generation" do
     test "generates findings for non_compliant requirements" do
       requirements = [
-        %{id: "REQ-001", name: "Test Requirement", status: :non_compliant, priority: :critical, controls_passed: 0, controls_total: 5},
-        %{id: "REQ-002", name: "Another Requirement", status: :compliant, priority: :medium, controls_passed: 5, controls_total: 5}
+        %{
+          id: "REQ-001",
+          name: "Test Requirement",
+          status: :non_compliant,
+          priority: :critical,
+          controls_passed: 0,
+          controls_total: 5
+        },
+        %{
+          id: "REQ-002",
+          name: "Another Requirement",
+          status: :compliant,
+          priority: :medium,
+          controls_passed: 5,
+          controls_total: 5
+        }
       ]
 
       non_compliant = Enum.filter(requirements, &(&1.status in [:non_compliant, :partial]))
@@ -274,7 +297,14 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
 
     test "generates findings for partial requirements" do
       requirements = [
-        %{id: "REQ-001", name: "Test Requirement", status: :partial, priority: :high, controls_passed: 3, controls_total: 5}
+        %{
+          id: "REQ-001",
+          name: "Test Requirement",
+          status: :partial,
+          priority: :high,
+          controls_passed: 3,
+          controls_total: 5
+        }
       ]
 
       partial = Enum.filter(requirements, &(&1.status == :partial))
@@ -283,28 +313,30 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
 
     test "assigns correct severity to findings" do
       # Non-compliant + critical priority = critical severity
-      severity = case {:non_compliant, :critical} do
-        {:non_compliant, :critical} -> :critical
-        {:non_compliant, :high} -> :high
-        {:non_compliant, _} -> :medium
-        {:partial, :critical} -> :high
-        {:partial, :high} -> :medium
-        {:partial, _} -> :low
-        _ -> :low
-      end
+      severity =
+        case {:non_compliant, :critical} do
+          {:non_compliant, :critical} -> :critical
+          {:non_compliant, :high} -> :high
+          {:non_compliant, _} -> :medium
+          {:partial, :critical} -> :high
+          {:partial, :high} -> :medium
+          {:partial, _} -> :low
+          _ -> :low
+        end
 
       assert severity == :critical
 
       # Partial + critical priority = high severity
-      severity2 = case {:partial, :critical} do
-        {:non_compliant, :critical} -> :critical
-        {:non_compliant, :high} -> :high
-        {:non_compliant, _} -> :medium
-        {:partial, :critical} -> :high
-        {:partial, :high} -> :medium
-        {:partial, _} -> :low
-        _ -> :low
-      end
+      severity2 =
+        case {:partial, :critical} do
+          {:non_compliant, :critical} -> :critical
+          {:non_compliant, :high} -> :high
+          {:non_compliant, _} -> :medium
+          {:partial, :critical} -> :high
+          {:partial, :high} -> :medium
+          {:partial, _} -> :low
+          _ -> :low
+        end
 
       assert severity2 == :high
     end
@@ -321,70 +353,84 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
   describe "remediation recommendations" do
     test "generates NIS2 risk management remediation" do
       id = "NIS2-RM-001"
-      remediation = case id do
-        "NIS2-RM" <> _ -> "Implement formal risk assessment process and document risk treatment decisions"
-        _ -> "Generic remediation"
-      end
+
+      remediation =
+        case id do
+          "NIS2-RM" <> _ -> "Implement formal risk assessment process and document risk treatment decisions"
+          _ -> "Generic remediation"
+        end
 
       assert String.contains?(remediation, "risk assessment")
     end
 
     test "generates NIS2 incident handling remediation" do
       id = "NIS2-IH-001"
-      remediation = case id do
-        "NIS2-IH" <> _ -> "Establish incident response procedures and test them regularly"
-        _ -> "Generic remediation"
-      end
+
+      remediation =
+        case id do
+          "NIS2-IH" <> _ -> "Establish incident response procedures and test them regularly"
+          _ -> "Generic remediation"
+        end
 
       assert String.contains?(remediation, "incident response")
     end
 
     test "generates NIS2 business continuity remediation" do
       id = "NIS2-BC-001"
-      remediation = case id do
-        "NIS2-BC" <> _ -> "Develop and test business continuity and disaster recovery plans"
-        _ -> "Generic remediation"
-      end
+
+      remediation =
+        case id do
+          "NIS2-BC" <> _ -> "Develop and test business continuity and disaster recovery plans"
+          _ -> "Generic remediation"
+        end
 
       assert String.contains?(remediation, "business continuity")
     end
 
     test "generates NIS2 supply chain remediation" do
       id = "NIS2-SC-001"
-      remediation = case id do
-        "NIS2-SC" <> _ -> "Assess and monitor supplier security posture"
-        _ -> "Generic remediation"
-      end
+
+      remediation =
+        case id do
+          "NIS2-SC" <> _ -> "Assess and monitor supplier security posture"
+          _ -> "Generic remediation"
+        end
 
       assert String.contains?(remediation, "supplier")
     end
 
     test "generates ZKB asset management remediation" do
       id = "ZKB264-AM-001"
-      remediation = case id do
-        "ZKB264-AM" <> _ -> "Maintain comprehensive asset inventory with classification"
-        _ -> "Generic remediation"
-      end
+
+      remediation =
+        case id do
+          "ZKB264-AM" <> _ -> "Maintain comprehensive asset inventory with classification"
+          _ -> "Generic remediation"
+        end
 
       assert String.contains?(remediation, "asset inventory")
     end
 
     test "generates ZKB risk management remediation" do
       id = "ZKB264-RM-001"
-      remediation = case id do
-        "ZKB264-RM" <> _ -> "Conduct regular risk assessments per NUKIB guidelines"
-        _ -> "Generic remediation"
-      end
+
+      remediation =
+        case id do
+          "ZKB264-RM" <> _ -> "Conduct regular risk assessments per NUKIB guidelines"
+          _ -> "Generic remediation"
+        end
 
       assert String.contains?(remediation, "NUKIB")
     end
 
     test "generates ZKB incident reporting remediation" do
       id = "ZKB264-IR-001"
-      remediation = case id do
-        "ZKB264-IR" <> _ -> "Configure NUKIB incident reporting channel"
-        _ -> "Generic remediation"
-      end
+
+      remediation =
+        case id do
+          "ZKB264-IR" <> _ -> "Configure NUKIB incident reporting channel"
+          _ -> "Generic remediation"
+        end
 
       assert String.contains?(remediation, "NUKIB")
     end
@@ -399,7 +445,8 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
         }
       ]
 
-      critical_recs = framework_assessments
+      critical_recs =
+        framework_assessments
         |> Enum.flat_map(& &1.critical_gaps)
         |> Enum.take(3)
         |> Enum.map(&"CRITICAL: Address #{&1}")
@@ -412,7 +459,8 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
     test "limits recommendations to 8" do
       findings = for i <- 1..20, do: %{severity: :critical, remediation: "Fix issue #{i}"}
 
-      recs = findings
+      recs =
+        findings
         |> Enum.take(8)
         |> Enum.map(& &1.remediation)
 
@@ -457,12 +505,14 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
       evidence = [
         %{type: :osint_data, field: "data.domains", value: ["example.com"]}
       ]
+
       control = %{evidence_matchers: [%{field: "data.domains", exists: true}]}
 
-      has_match = Enum.any?(control.evidence_matchers, fn _matcher ->
-        # Simplified check - in real code this would match against evidence
-        true
-      end)
+      has_match =
+        Enum.any?(control.evidence_matchers, fn _matcher ->
+          # Simplified check - in real code this would match against evidence
+          true
+        end)
 
       assert has_match == true
     end
@@ -473,14 +523,17 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
       map = %{data: %{domains: ["example.com"]}}
       field = "data.domains"
 
-      result = field
+      result =
+        field
         |> String.split(".")
         |> Enum.reduce(map, fn key, acc ->
           case acc do
             %{} = m ->
               atom_key = String.to_atom(key)
               Map.get(m, key) || Map.get(m, atom_key)
-            _ -> nil
+
+            _ ->
+              nil
           end
         end)
 
@@ -491,14 +544,17 @@ defmodule PrismaticPerimeterWeb.Compliance.AssessorTest do
       map = %{data: %{}}
       field = "data.domains"
 
-      result = field
+      result =
+        field
         |> String.split(".")
         |> Enum.reduce(map, fn key, acc ->
           case acc do
             %{} = m ->
               atom_key = String.to_atom(key)
               Map.get(m, key) || Map.get(m, atom_key)
-            _ -> nil
+
+            _ ->
+              nil
           end
         end)
 

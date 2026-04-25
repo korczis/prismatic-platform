@@ -102,8 +102,21 @@ defmodule PrismaticDd.Decision.ScoringEngineTest do
         %{category: "legal", direction: "negative", reliability: 0.9, title: "Legal risk"}
       ]
 
-      heavy_legal = ScoringEngine.compute(evidence, legal_weight: 0.7, financial_weight: 0.1, integrity_weight: 0.1, evidence_weight: 0.1)
-      light_legal = ScoringEngine.compute(evidence, legal_weight: 0.1, financial_weight: 0.3, integrity_weight: 0.3, evidence_weight: 0.3)
+      heavy_legal =
+        ScoringEngine.compute(evidence,
+          legal_weight: 0.7,
+          financial_weight: 0.1,
+          integrity_weight: 0.1,
+          evidence_weight: 0.1
+        )
+
+      light_legal =
+        ScoringEngine.compute(evidence,
+          legal_weight: 0.1,
+          financial_weight: 0.3,
+          integrity_weight: 0.3,
+          evidence_weight: 0.3
+        )
 
       assert heavy_legal.overall_score > light_legal.overall_score
     end
@@ -158,7 +171,16 @@ defmodule PrismaticDd.Decision.ScoringEngineTest do
 
     test "more evidence increases confidence" do
       few = [%{category: "legal", direction: "neutral", reliability: 0.5}]
-      many = Enum.map(1..10, fn i -> %{category: Enum.at(["legal", "financial", "integrity", "reputation", "technical", "relationships"], rem(i, 6)), direction: "neutral", reliability: 0.7} end)
+
+      many =
+        Enum.map(1..10, fn i ->
+          %{
+            category:
+              Enum.at(["legal", "financial", "integrity", "reputation", "technical", "relationships"], rem(i, 6)),
+            direction: "neutral",
+            reliability: 0.7
+          }
+        end)
 
       {few_conf, _, _} = ScoringEngine.compute_epistemic_metrics(few)
       {many_conf, _, _} = ScoringEngine.compute_epistemic_metrics(many)

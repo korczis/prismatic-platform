@@ -17,34 +17,35 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   """
 
   use GenServer
+
   require Logger
 
   @type benchmark_result :: %{
-    endpoint: String.t(),
-    response_time_ms: float(),
-    success: boolean(),
-    status_code: integer(),
-    payload_size_bytes: integer(),
-    memory_usage_mb: float(),
-    timestamp: integer()
-  }
+          endpoint: String.t(),
+          response_time_ms: float(),
+          success: boolean(),
+          status_code: integer(),
+          payload_size_bytes: integer(),
+          memory_usage_mb: float(),
+          timestamp: integer()
+        }
 
   @type performance_baseline :: %{
-    endpoint: String.t(),
-    p50_response_time_ms: float(),
-    p95_response_time_ms: float(),
-    p99_response_time_ms: float(),
-    success_rate: float(),
-    throughput_rps: float()
-  }
+          endpoint: String.t(),
+          p50_response_time_ms: float(),
+          p95_response_time_ms: float(),
+          p99_response_time_ms: float(),
+          success_rate: float(),
+          throughput_rps: float()
+        }
 
   @type validation_config :: %{
-    target_response_time_ms: integer(),
-    acceptable_failure_rate: float(),
-    min_throughput_rps: integer(),
-    regression_threshold: float(),
-    validation_interval_ms: integer()
-  }
+          target_response_time_ms: integer(),
+          acceptable_failure_rate: float(),
+          min_throughput_rps: integer(),
+          regression_threshold: float(),
+          validation_interval_ms: integer()
+        }
 
   # Performance targets (ABSOLUTE REQUIREMENTS)
   @target_response_time_ms 100
@@ -71,7 +72,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   """
   @spec run_full_benchmark() :: {:ok, map()} | {:error, term()}
   def run_full_benchmark do
-    GenServer.call(__MODULE__, :run_full_benchmark, 300_000)  # 5 minute timeout
+    # 5 minute timeout
+    GenServer.call(__MODULE__, :run_full_benchmark, 300_000)
   end
 
   @doc """
@@ -210,12 +212,13 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
       GenServer.reply(from, result)
     end)
 
-    new_load_tests = Map.put(state.load_tests, test_id, %{
-      concurrent_users: concurrent_users,
-      duration_seconds: duration_seconds,
-      started_at: System.monotonic_time(:millisecond),
-      status: :running
-    })
+    new_load_tests =
+      Map.put(state.load_tests, test_id, %{
+        concurrent_users: concurrent_users,
+        duration_seconds: duration_seconds,
+        started_at: System.monotonic_time(:millisecond),
+        status: :running
+      })
 
     {:noreply, %{state | load_tests: new_load_tests}}
   end
@@ -320,12 +323,13 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
         successful_tests: benchmark_summary.successful_tests
       )
 
-      {:ok, %{
-        summary: benchmark_summary,
-        results: results,
-        analysis: analysis,
-        regressions: regressions
-      }}
+      {:ok,
+       %{
+         summary: benchmark_summary,
+         results: results,
+         analysis: analysis,
+         regressions: regressions
+       }}
     rescue
       e ->
         execution_time = System.monotonic_time(:millisecond) - start_time
@@ -340,11 +344,18 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
     endpoints
     |> Enum.chunk_every(20)
     |> Enum.flat_map(fn batch ->
-      Task.async_stream(batch, fn endpoint ->
-        benchmark_single_endpoint(endpoint, state)
-      end, timeout: 30_000, max_concurrency: System.schedulers_online() * 2)
+      Task.async_stream(
+        batch,
+        fn endpoint ->
+          benchmark_single_endpoint(endpoint, state)
+        end,
+        timeout: 30_000,
+        max_concurrency: System.schedulers_online() * 2
+      )
       |> Enum.map(fn
-        {:ok, result} -> result
+        {:ok, result} ->
+          result
+
         {:exit, reason} ->
           Logger.warning("[BenchmarkValidator] Benchmark task failed: #{inspect(reason)}")
           {:error, reason}
@@ -410,8 +421,9 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
     # Determine request configuration based on endpoint type
     request_config = get_request_config(endpoint, state)
 
-    case Finch.build(request_config.method, endpoint, request_config.headers, request_config.body)
-         |> Finch.request(Prismatic.Finch, receive_timeout: request_config.timeout) do
+    Finch.build(request_config.method, endpoint, request_config.headers, request_config.body)
+    |> Finch.request(Prismatic.Finch, receive_timeout: request_config.timeout)
+    |> case do
       {:ok, %Finch.Response{status: status, body: body, headers: headers}} ->
         %{
           success: status >= 200 and status < 400,
@@ -447,7 +459,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
           method: :get,
           headers: [{"accept", "text/html"}],
           body: nil,
-          timeout: @target_osint_execution_ms + 25  # Add buffer
+          # Add buffer
+          timeout: @target_osint_execution_ms + 25
         }
 
       String.contains?(endpoint, "/health") ->
@@ -455,7 +468,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
           method: :get,
           headers: [{"accept", "application/json"}],
           body: nil,
-          timeout: 10_000  # Health checks can be slower
+          # Health checks can be slower
+          timeout: 10_000
         }
 
       true ->
@@ -463,7 +477,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
           method: :get,
           headers: [{"accept", "text/html"}],
           body: nil,
-          timeout: @target_response_time_ms + 50  # Add buffer
+          # Add buffer
+          timeout: @target_response_time_ms + 50
         }
     end
   end
@@ -474,38 +489,43 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
 
   @spec execute_single_endpoint_validation(String.t(), map()) :: {:ok, benchmark_result()} | {:error, term()}
   defp execute_single_endpoint_validation(endpoint, state) do
-    try do
-      # Run multiple samples for accurate measurement
-      samples = 5
-      results = Enum.map(1..samples, fn _i ->
+    # Run multiple samples for accurate measurement
+    samples = 5
+
+    results =
+      Enum.map(1..samples, fn _i ->
         benchmark_single_endpoint(endpoint, state)
       end)
 
-      # Calculate aggregated metrics
-      successful_results = Enum.filter(results, & &1.success)
+    # Calculate aggregated metrics
+    successful_results = Enum.filter(results, & &1.success)
 
-      if successful_results != [] do
-        aggregated_result = %{
-          endpoint: endpoint,
-          response_time_ms: calculate_percentile(Enum.map(successful_results, & &1.response_time_ms), 0.95),
-          success: length(successful_results) >= samples * 0.8,  # 80% success rate required
-          status_code: 200,
-          payload_size_bytes: Enum.map(successful_results, & &1.payload_size_bytes) |> Enum.sum() |> div(length(successful_results)),
-          memory_usage_mb: Enum.map(successful_results, & &1.memory_usage_mb) |> Enum.sum() / length(successful_results),
-          timestamp: System.monotonic_time(:millisecond),
-          sample_count: samples
-        }
+    if successful_results == [] do
+      {:error, :all_samples_failed}
 
-        # Validate against performance targets
-        validation_result = validate_against_targets(aggregated_result, state)
+      # 80% success rate required
 
-        {:ok, Map.put(aggregated_result, :validation, validation_result)}
-      else
-        {:error, :all_samples_failed}
-      end
-    rescue
-      e -> {:error, {:validation_failed, e}}
+      # Validate against performance targets
+    else
+      aggregated_result = %{
+        endpoint: endpoint,
+        response_time_ms: calculate_percentile(Enum.map(successful_results, & &1.response_time_ms), 0.95),
+        success: length(successful_results) >= samples * 0.8,
+        status_code: 200,
+        payload_size_bytes:
+          Enum.map(successful_results, & &1.payload_size_bytes) |> Enum.sum() |> div(length(successful_results)),
+        memory_usage_mb:
+          Enum.map(successful_results, & &1.memory_usage_mb) |> (Enum.sum() / length(successful_results)),
+        timestamp: System.monotonic_time(:millisecond),
+        sample_count: samples
+      }
+
+      validation_result = validate_against_targets(aggregated_result, state)
+
+      {:ok, Map.put(aggregated_result, :validation, validation_result)}
     end
+  rescue
+    e -> {:error, {:validation_failed, e}}
   end
 
   @spec validate_against_targets(benchmark_result(), map()) :: map()
@@ -518,7 +538,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
       actual_response_time_ms: result.response_time_ms,
       performance_ratio: result.response_time_ms / target_time,
       meets_success_rate: result.success,
-      compliance_status: if(result.response_time_ms <= target_time and result.success, do: :compliant, else: :non_compliant)
+      compliance_status:
+        if(result.response_time_ms <= target_time and result.success, do: :compliant, else: :non_compliant)
     }
   end
 
@@ -541,18 +562,19 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
     Logger.info("[BenchmarkValidator] Starting load test: #{concurrent_users} users for #{duration_seconds}s")
 
     start_time = System.monotonic_time(:millisecond)
-    end_time = start_time + (duration_seconds * 1000)
+    end_time = start_time + duration_seconds * 1000
 
     try do
       # Select subset of endpoints for load testing
       test_endpoints = select_load_test_endpoints(state.endpoints)
 
       # Start concurrent user simulation
-      user_tasks = Enum.map(1..concurrent_users, fn user_id ->
-        Task.async(fn ->
-          simulate_user_load(user_id, test_endpoints, end_time, state)
+      user_tasks =
+        Enum.map(1..concurrent_users, fn user_id ->
+          Task.async(fn ->
+            simulate_user_load(user_id, test_endpoints, end_time, state)
+          end)
         end)
-      end)
 
       # Collect results from all users
       user_results = Task.await_many(user_tasks, (duration_seconds + 30) * 1000)
@@ -562,7 +584,9 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
       # Analyze load test results
       analysis = analyze_load_test_results(user_results, execution_time)
 
-      Logger.info("[BenchmarkValidator] Load test completed: #{analysis.total_requests} requests, #{analysis.avg_response_time_ms}ms avg")
+      Logger.info(
+        "[BenchmarkValidator] Load test completed: #{analysis.total_requests} requests, #{analysis.avg_response_time_ms}ms avg"
+      )
 
       {:ok, analysis}
     rescue
@@ -602,7 +626,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
         requests_completed: length(results),
         successful_requests: Enum.count(results, & &1.success),
         avg_response_time_ms: calculate_avg_response_time(results),
-        total_duration_ms: current_time - (end_time - length(results) * 1000)  # Approximate
+        # Approximate
+        total_duration_ms: current_time - (end_time - length(results) * 1000)
       }
     else
       # Make a request to a random endpoint
@@ -610,7 +635,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
       result = benchmark_single_endpoint(endpoint, state)
 
       # Add small delay between requests (human behavior simulation)
-      think_time = :rand.uniform(500) + 100  # 100-600ms think time
+      # 100-600ms think time
+      think_time = :rand.uniform(500) + 100
       Process.sleep(think_time)
 
       simulate_user_requests(user_id, endpoints, end_time, state, [result | results])
@@ -620,11 +646,12 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   @spec analyze_load_test_results(list(map()), integer()) :: map()
   defp analyze_load_test_results(user_results, execution_time_ms) do
     # Aggregate results from all users
-    all_requests = Enum.flat_map(user_results, fn user ->
-      # Reconstruct request list from user summary (simplified)
-      # In real implementation, would collect detailed request data
-      []
-    end)
+    all_requests =
+      Enum.flat_map(user_results, fn user ->
+        # Reconstruct request list from user summary (simplified)
+        # In real implementation, would collect detailed request data
+        []
+      end)
 
     total_requests = Enum.sum(Enum.map(user_results, & &1.requests_completed))
     successful_requests = Enum.sum(Enum.map(user_results, & &1.successful_requests))
@@ -690,9 +717,12 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
 
     # LiveView endpoints for specialized apps
     specialized_endpoints = [
-      "/perimeter",           # EASM
-      "/hawkeye",            # Visitor intelligence
-      "/investigations"       # IR/PVM
+      # EASM
+      "/perimeter",
+      # Visitor intelligence
+      "/hawkeye",
+      # IR/PVM
+      "/investigations"
     ]
 
     # Health check endpoints
@@ -727,7 +757,14 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   defp analyze_benchmark_results(results, state) do
     successful_results = Enum.filter(results, & &1.success)
 
-    if successful_results != [] do
+    if successful_results == [] do
+      %{
+        total_endpoints_tested: length(results),
+        successful_endpoints: 0,
+        success_rate: 0.0,
+        error: "No successful requests"
+      }
+    else
       response_times = Enum.map(successful_results, & &1.response_time_ms)
 
       %{
@@ -744,40 +781,37 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
         },
         target_compliance: %{
           sub_100ms_count: Enum.count(successful_results, &(&1.response_time_ms <= @target_response_time_ms)),
-          sub_100ms_rate: Enum.count(successful_results, &(&1.response_time_ms <= @target_response_time_ms)) / length(successful_results),
+          sub_100ms_rate:
+            Enum.count(successful_results, &(&1.response_time_ms <= @target_response_time_ms)) /
+              length(successful_results),
           target_met: calculate_target_compliance(results, state) >= 0.95
         },
         performance_categories: categorize_performance_results(successful_results),
         memory_analysis: analyze_memory_usage(successful_results)
-      }
-    else
-      %{
-        total_endpoints_tested: length(results),
-        successful_endpoints: 0,
-        success_rate: 0.0,
-        error: "No successful requests"
       }
     end
   end
 
   @spec categorize_performance_results(list(benchmark_result())) :: map()
   defp categorize_performance_results(results) do
-    categories = Enum.group_by(results, fn result ->
-      cond do
-        result.response_time_ms <= 50 -> :excellent
-        result.response_time_ms <= 100 -> :good
-        result.response_time_ms <= 200 -> :acceptable
-        result.response_time_ms <= 500 -> :slow
-        true -> :critical
-      end
-    end)
+    categories =
+      Enum.group_by(results, fn result ->
+        cond do
+          result.response_time_ms <= 50 -> :excellent
+          result.response_time_ms <= 100 -> :good
+          result.response_time_ms <= 200 -> :acceptable
+          result.response_time_ms <= 500 -> :slow
+          true -> :critical
+        end
+      end)
 
     Map.new(categories, fn {category, results} ->
-      {category, %{
-        count: length(results),
-        percentage: length(results) / length(results) * 100,
-        avg_response_time: Enum.sum(Enum.map(results, & &1.response_time_ms)) / length(results)
-      }}
+      {category,
+       %{
+         count: length(results),
+         percentage: length(results) / length(results) * 100,
+         avg_response_time: Enum.sum(Enum.map(results, & &1.response_time_ms)) / length(results)
+       }}
     end)
   end
 
@@ -805,15 +839,16 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   defp calculate_target_compliance(results, state) do
     successful_results = Enum.filter(results, & &1.success)
 
-    if successful_results != [] do
-      compliant_count = Enum.count(successful_results, fn result ->
-        target = get_endpoint_target(result.endpoint, state)
-        result.response_time_ms <= target
-      end)
+    if successful_results == [] do
+      0.0
+    else
+      compliant_count =
+        Enum.count(successful_results, fn result ->
+          target = get_endpoint_target(result.endpoint, state)
+          result.response_time_ms <= target
+        end)
 
       compliant_count / length(successful_results)
-    else
-      0.0
     end
   end
 
@@ -919,8 +954,10 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
       p50_response_time_ms: calculate_percentile(response_times, 0.5),
       p95_response_time_ms: calculate_percentile(response_times, 0.95),
       p99_response_time_ms: calculate_percentile(response_times, 0.99),
-      success_rate: length(results) / length(results),  # All successful by filter
-      throughput_rps: 0.0,  # Would need time-based calculation
+      # All successful by filter
+      success_rate: length(results) / length(results),
+      # Would need time-based calculation
+      throughput_rps: 0.0,
       last_updated: System.monotonic_time(:millisecond)
     }
   end
@@ -933,9 +970,13 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   @spec compile_current_baselines(map()) :: map()
   defp compile_current_baselines(_state) do
     # Compile current baselines from ETS
-    :ets.foldl(fn {endpoint, baseline}, acc ->
-      Map.put(acc, endpoint, baseline)
-    end, %{}, :performance_baselines)
+    :ets.foldl(
+      fn {endpoint, baseline}, acc ->
+        Map.put(acc, endpoint, baseline)
+      end,
+      %{},
+      :performance_baselines
+    )
   end
 
   # ============================================================================
@@ -944,7 +985,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
 
   @spec start_continuous_validation() :: :ok
   defp start_continuous_validation do
-    schedule_continuous_validation(60_000)  # Start in 1 minute
+    # Start in 1 minute
+    schedule_continuous_validation(60_000)
     :ok
   end
 
@@ -954,9 +996,10 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
     critical_endpoints = select_critical_endpoints(state.endpoints)
 
     # Validate critical endpoints
-    validation_results = Enum.map(critical_endpoints, fn endpoint ->
-      execute_single_endpoint_validation(endpoint, state)
-    end)
+    validation_results =
+      Enum.map(critical_endpoints, fn endpoint ->
+        execute_single_endpoint_validation(endpoint, state)
+      end)
 
     # Process validation results
     process_validation_results(validation_results, state)
@@ -987,7 +1030,9 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
       {:ok, result} ->
         # Check if result meets targets
         if not meets_performance_targets?(result, state) do
-          Logger.warning("[BenchmarkValidator] Performance target missed: #{result.endpoint} (#{result.response_time_ms}ms)")
+          Logger.warning(
+            "[BenchmarkValidator] Performance target missed: #{result.endpoint} (#{result.response_time_ms}ms)"
+          )
         end
 
       {:error, reason} ->
@@ -1008,17 +1053,21 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
     Logger.info("[BenchmarkValidator] Forcing validation of all critical endpoints")
 
     # Validate all endpoints immediately
-    results = Enum.map(state.endpoints, fn endpoint ->
-      execute_single_endpoint_validation(endpoint, state)
-    end)
+    results =
+      Enum.map(state.endpoints, fn endpoint ->
+        execute_single_endpoint_validation(endpoint, state)
+      end)
 
     # Log summary
-    successful_validations = Enum.count(results, fn
-      {:ok, _} -> true
-      _ -> false
-    end)
+    successful_validations =
+      Enum.count(results, fn
+        {:ok, _} -> true
+        _ -> false
+      end)
 
-    Logger.info("[BenchmarkValidator] Force validation completed: #{successful_validations}/#{length(results)} successful")
+    Logger.info(
+      "[BenchmarkValidator] Force validation completed: #{successful_validations}/#{length(results)} successful"
+    )
 
     :ok
   end
@@ -1069,11 +1118,11 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   defp calculate_avg_response_time(results) do
     successful_results = Enum.filter(results, & &1.success)
 
-    if successful_results != [] do
+    if successful_results == [] do
+      0.0
+    else
       total_time = Enum.sum(Enum.map(successful_results, & &1.response_time_ms))
       total_time / length(successful_results)
-    else
-      0.0
     end
   end
 
@@ -1120,10 +1169,14 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   defp load_validation_config do
     %{
       target_response_time_ms: @target_response_time_ms,
-      acceptable_failure_rate: 0.05,  # 5% failure rate acceptable
-      min_throughput_rps: 100,        # 100 requests per second minimum
-      regression_threshold: 0.2,       # 20% performance degradation = regression
-      validation_interval_ms: 300_000  # 5 minutes between validation cycles
+      # 5% failure rate acceptable
+      acceptable_failure_rate: 0.05,
+      # 100 requests per second minimum
+      min_throughput_rps: 100,
+      # 20% performance degradation = regression
+      regression_threshold: 0.2,
+      # 5 minutes between validation cycles
+      validation_interval_ms: 300_000
     }
   end
 
@@ -1134,6 +1187,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
 
   @spec schedule_performance_monitoring() :: reference()
   defp schedule_performance_monitoring do
-    Process.send_after(self(), :performance_monitoring, 30_000)  # 30 seconds
+    # 30 seconds
+    Process.send_after(self(), :performance_monitoring, 30_000)
   end
 end

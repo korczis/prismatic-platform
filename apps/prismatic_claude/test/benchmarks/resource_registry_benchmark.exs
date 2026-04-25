@@ -57,17 +57,19 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
 
       try do
         start_supervised!(ResourceRegistry)
-        :timer.sleep(2000)  # Allow full scan to complete
+        # Allow full scan to complete
+        :timer.sleep(2000)
 
         # Warm up
         ResourceRegistry.lookup(:agent, "agent-1")
 
         # Benchmark lookup operations
-        {lookup_time, _} = :timer.tc(fn ->
-          for i <- 1..1000 do
-            ResourceRegistry.lookup(:agent, "agent-#{rem(i, 100) + 1}")
-          end
-        end)
+        {lookup_time, _} =
+          :timer.tc(fn ->
+            for i <- 1..1000 do
+              ResourceRegistry.lookup(:agent, "agent-#{rem(i, 100) + 1}")
+            end
+          end)
 
         lookup_time_ms = lookup_time / 1000
         avg_lookup_time = lookup_time_ms / 1000
@@ -101,9 +103,10 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         ]
 
         for {scenario, query} <- search_scenarios do
-          {search_time, results} = :timer.tc(fn ->
-            ResourceRegistry.search(query, limit: 50)
-          end)
+          {search_time, results} =
+            :timer.tc(fn ->
+              ResourceRegistry.search(query, limit: 50)
+            end)
 
           search_time_ms = search_time / 1000
 
@@ -123,9 +126,10 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
     @tag :benchmark
     test "file system scanning performance" do
       # Benchmark directory scanning
-      {scan_time, {:ok, result}} = :timer.tc(fn ->
-        Loader.scan_directory(@temp_dir, :aiad)
-      end)
+      {scan_time, {:ok, result}} =
+        :timer.tc(fn ->
+          Loader.scan_directory(@temp_dir, :aiad)
+        end)
 
       scan_time_ms = scan_time / 1000
       files_per_ms = result.total_loaded / scan_time_ms
@@ -137,8 +141,10 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
       IO.puts("  Errors: #{result.total_errors}")
 
       # Should scan files efficiently
-      assert files_per_ms > 0.1  # At least 0.1 files per millisecond
-      assert scan_time_ms < 5000  # Complete within 5 seconds
+      # At least 0.1 files per millisecond
+      assert files_per_ms > 0.1
+      # Complete within 5 seconds
+      assert scan_time_ms < 5000
     end
 
     @tag :benchmark
@@ -151,11 +157,12 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
       ]
 
       for {type, content} <- content_types do
-        {parse_time, result} = :timer.tc(fn ->
-          for _ <- 1..100 do
-            Parser.parse_metadata(content, :agent, "test.md")
-          end
-        end)
+        {parse_time, result} =
+          :timer.tc(fn ->
+            for _ <- 1..100 do
+              Parser.parse_metadata(content, :agent, "test.md")
+            end
+          end)
 
         parse_time_ms = parse_time / 1000
         avg_parse_time = parse_time_ms / 100
@@ -166,7 +173,8 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         IO.puts("  Average parse time: #{Float.round(avg_parse_time, 3)}ms")
 
         # Parsing should be efficient
-        assert avg_parse_time < 10  # Less than 10ms per parse
+        # Less than 10ms per parse
+        assert avg_parse_time < 10
         assert is_map(result)
       end
     end
@@ -184,22 +192,24 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         num_tasks = 50
         operations_per_task = 20
 
-        {concurrent_time, results} = :timer.tc(fn ->
-          tasks = for i <- 1..num_tasks do
-            Task.async(fn ->
-              for j <- 1..operations_per_task do
-                case rem(j, 4) do
-                  0 -> ResourceRegistry.lookup(:agent, "agent-#{rem(i + j, 100) + 1}")
-                  1 -> ResourceRegistry.search("test#{rem(i, 10)}")
-                  2 -> ResourceRegistry.list(:agent, limit: 5)
-                  3 -> ResourceRegistry.stats()
-                end
+        {concurrent_time, results} =
+          :timer.tc(fn ->
+            tasks =
+              for i <- 1..num_tasks do
+                Task.async(fn ->
+                  for j <- 1..operations_per_task do
+                    case rem(j, 4) do
+                      0 -> ResourceRegistry.lookup(:agent, "agent-#{rem(i + j, 100) + 1}")
+                      1 -> ResourceRegistry.search("test#{rem(i, 10)}")
+                      2 -> ResourceRegistry.list(:agent, limit: 5)
+                      3 -> ResourceRegistry.stats()
+                    end
+                  end
+                end)
               end
-            end)
-          end
 
-          Task.await_many(tasks, 10000)
-        end)
+            Task.await_many(tasks, 10_000)
+          end)
 
         concurrent_time_ms = concurrent_time / 1000
         total_operations = num_tasks * operations_per_task
@@ -213,7 +223,8 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         IO.puts("  Operations per second: #{Float.round(ops_per_second, 2)}")
 
         # Should handle concurrent access efficiently
-        assert ops_per_second > 100  # At least 100 ops per second
+        # At least 100 ops per second
+        assert ops_per_second > 100
         assert length(results) == num_tasks
       after
         File.cd!(original_cwd)
@@ -255,7 +266,8 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         end
 
         # Memory usage should be reasonable
-        assert memory_mb < 100  # Less than 100MB for test dataset
+        # Less than 100MB for test dataset
+        assert memory_mb < 100
       after
         File.cd!(original_cwd)
       end
@@ -274,18 +286,21 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         stats_initial = ResourceRegistry.stats()
 
         # Benchmark rescan operations
-        rescan_times = for _ <- 1..3 do
-          {rescan_time, {:ok, result}} = :timer.tc(fn ->
-            ResourceRegistry.rescan_sync()
-          end)
+        rescan_times =
+          for _ <- 1..3 do
+            {rescan_time, {:ok, result}} =
+              :timer.tc(fn ->
+                ResourceRegistry.rescan_sync()
+              end)
 
-          {rescan_time / 1000, result}
-        end
+            {rescan_time / 1000, result}
+          end
 
-        avg_rescan_time = rescan_times
-        |> Enum.map(&elem(&1, 0))
-        |> Enum.sum()
-        |> Kernel./(length(rescan_times))
+        avg_rescan_time =
+          rescan_times
+          |> Enum.map(&elem(&1, 0))
+          |> Enum.sum()
+          |> Kernel./(length(rescan_times))
 
         IO.puts("\n🔄 Rescan Performance:")
         IO.puts("  Initial resources: #{stats_initial.total_resources}")
@@ -297,11 +312,13 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         end
 
         # Rescans should be consistent and reasonably fast
-        assert avg_rescan_time < 2000  # Less than 2 seconds
+        # Less than 2 seconds
+        assert avg_rescan_time < 2000
 
         # All rescans should load same number of resources
         loaded_counts = Enum.map(rescan_times, fn {_, result} -> result.loaded end)
-        assert Enum.uniq(loaded_counts) |> length() <= 2  # Allow minor variation
+        # Allow minor variation
+        assert Enum.uniq(loaded_counts) |> length() <= 2
       after
         File.cd!(original_cwd)
       end
@@ -320,9 +337,10 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         limits = [10, 50, 100, 500]
 
         for limit <- limits do
-          {list_time, results} = :timer.tc(fn ->
-            ResourceRegistry.list(:agent, limit: limit)
-          end)
+          {list_time, results} =
+            :timer.tc(fn ->
+              ResourceRegistry.list(:agent, limit: limit)
+            end)
 
           list_time_ms = list_time / 1000
 
@@ -336,7 +354,8 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
           end
 
           # List operations should be efficient
-          assert list_time_ms < 100  # Less than 100ms
+          # Less than 100ms
+          assert list_time_ms < 100
           assert length(results) <= limit
         end
       after
@@ -554,7 +573,7 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
         environment: Enum.random(["development", "staging", "production"]),
         features: Enum.take_random(["feature_a", "feature_b", "feature_c", "feature_d"], :rand.uniform(3)),
         settings: %{
-          timeout: :rand.uniform(10000),
+          timeout: :rand.uniform(10_000),
           retries: :rand.uniform(5),
           debug: Enum.random([true, false])
         }
@@ -654,20 +673,23 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
   end
 
   defp create_json_content do
-    Jason.encode!(%{
-      name: "JSON Config",
-      version: "2.1.0",
-      performance: %{
-        max_operations_per_second: 10000,
-        memory_limit_mb: 512,
-        timeout_ms: 30000
+    Jason.encode!(
+      %{
+        name: "JSON Config",
+        version: "2.1.0",
+        performance: %{
+          max_operations_per_second: 10_000,
+          memory_limit_mb: 512,
+          timeout_ms: 30_000
+        },
+        features: ["caching", "compression", "monitoring"],
+        metadata: %{
+          created_by: "benchmark_system",
+          last_modified: DateTime.utc_now() |> DateTime.to_iso8601()
+        }
       },
-      features: ["caching", "compression", "monitoring"],
-      metadata: %{
-        created_by: "benchmark_system",
-        last_modified: DateTime.utc_now() |> DateTime.to_iso8601()
-      }
-    }, pretty: true)
+      pretty: true
+    )
   end
 
   defp create_markdown_content do
@@ -724,27 +746,28 @@ defmodule PrismaticClaude.ResourceRegistryBenchmark do
     """
 
     # Add repetitive content to make it large
-    additional_content = for i <- 1..100 do
-      """
-      ## Section #{i}
+    additional_content =
+      for i <- 1..100 do
+        """
+        ## Section #{i}
 
-      This is section #{i} of the large content test. It contains detailed information
-      about performance testing, benchmarking methodologies, and system optimization
-      techniques that are commonly used in software development and operations.
+        This is section #{i} of the large content test. It contains detailed information
+        about performance testing, benchmarking methodologies, and system optimization
+        techniques that are commonly used in software development and operations.
 
-      ### Subsection #{i}.1
+        ### Subsection #{i}.1
 
-      Performance metrics are essential for understanding system behavior under various
-      load conditions. Key indicators include response time, throughput, error rates,
-      and resource utilization patterns.
+        Performance metrics are essential for understanding system behavior under various
+        load conditions. Key indicators include response time, throughput, error rates,
+        and resource utilization patterns.
 
-      ### Subsection #{i}.2
+        ### Subsection #{i}.2
 
-      Benchmarking provides baseline measurements that help identify performance
-      regressions and validate optimization efforts over time.
+        Benchmarking provides baseline measurements that help identify performance
+        regressions and validate optimization efforts over time.
 
-      """
-    end
+        """
+      end
 
     base_content <> Enum.join(additional_content, "\n")
   end

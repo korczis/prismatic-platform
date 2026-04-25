@@ -15,9 +15,10 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticPresales.CompetitiveIntelligence
 
   alias PrismaticPresales.CompetitiveIntelligence
+
+  doctest PrismaticPresales.CompetitiveIntelligence
 
   # ============================================================================
   # Setup
@@ -239,7 +240,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
     end
 
     test "handles large limit" do
-      {:ok, alerts} = CompetitiveIntelligence.get_alerts(limit: 10000)
+      {:ok, alerts} = CompetitiveIntelligence.get_alerts(limit: 10_000)
       assert is_list(alerts)
     end
   end
@@ -280,7 +281,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
     end
 
     test "handles large limit" do
-      {:ok, trends} = CompetitiveIntelligence.get_trends(limit: 10000)
+      {:ok, trends} = CompetitiveIntelligence.get_trends(limit: 10_000)
       assert is_list(trends)
     end
   end
@@ -319,6 +320,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
       {:ok, dashboard} = CompetitiveIntelligence.get_dashboard_data()
 
       alerts = dashboard[:alerts] || dashboard["alerts"]
+
       if alerts do
         # May have critical, high, medium counts
         assert is_map(alerts)
@@ -329,6 +331,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
       {:ok, dashboard} = CompetitiveIntelligence.get_dashboard_data()
 
       monitoring = dashboard[:monitoring] || dashboard["monitoring"]
+
       if monitoring do
         active = monitoring[:active] || monitoring["active"]
         assert is_boolean(active) or active == nil
@@ -339,6 +342,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
       {:ok, dashboard} = CompetitiveIntelligence.get_dashboard_data()
 
       monitoring = dashboard[:monitoring] || dashboard["monitoring"]
+
       if monitoring do
         last_update = monitoring[:last_update] || monitoring["last_update"]
         assert is_binary(last_update) or last_update == nil
@@ -457,7 +461,7 @@ defmodule PrismaticPresales.CompetitiveIntelligenceTest do
 
       Enum.each(result.win_themes, fn theme ->
         assert is_binary(theme)
-        assert String.theme != []
+        assert String.theme() != []
       end)
     end
   end

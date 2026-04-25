@@ -22,6 +22,7 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   """
 
   use GenServer
+
   require Logger
 
   # ETS table names
@@ -110,12 +111,12 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
 
     # Update state
     updated_state = %{
-      state |
-      last_comprehensive_validation: DateTime.utc_now(),
-      validation_count: state.validation_count + 1,
-      nclb_compliance_ratio: nclb_compliance_ratio,
-      integration_health_score: integration_health_score,
-      systems_healthy: count_healthy_systems(validation_results)
+      state
+      | last_comprehensive_validation: DateTime.utc_now(),
+        validation_count: state.validation_count + 1,
+        nclb_compliance_ratio: nclb_compliance_ratio,
+        integration_health_score: integration_health_score,
+        systems_healthy: count_healthy_systems(validation_results)
     }
 
     # Store results
@@ -123,12 +124,14 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
 
     Logger.info("✅ Comprehensive validation complete: #{Float.round(nclb_compliance_ratio * 100, 1)}% NCLB compliance")
 
-    {:reply, {:ok, %{
-      validation_results: validation_results,
-      nclb_compliance_ratio: nclb_compliance_ratio,
-      integration_health_score: integration_health_score,
-      summary: generate_validation_summary(validation_results)
-    }}, updated_state}
+    {:reply,
+     {:ok,
+      %{
+        validation_results: validation_results,
+        nclb_compliance_ratio: nclb_compliance_ratio,
+        integration_health_score: integration_health_score,
+        summary: generate_validation_summary(validation_results)
+      }}, updated_state}
   end
 
   @impl true
@@ -147,6 +150,7 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
       systems_total: state.systems_total,
       validation_count: state.validation_count
     }
+
     {:reply, {:ok, compliance}, state}
   end
 
@@ -166,7 +170,8 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
     end)
 
     # Schedule next check
-    Process.send_after(self(), :periodic_health_check, 300_000) # 5 minutes
+    # 5 minutes
+    Process.send_after(self(), :periodic_health_check, 300_000)
 
     {:noreply, state}
   end
@@ -186,7 +191,8 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   end
 
   defp initial_health_check do
-    Process.sleep(3000) # Wait for all systems to start
+    # Wait for all systems to start
+    Process.sleep(3000)
     GenServer.call(__MODULE__, :get_integration_health)
   end
 
@@ -199,24 +205,25 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   defp validate_system(system_name, module, function) do
     start_time = System.monotonic_time(:millisecond)
 
-    result = try do
-      case apply(module, function, []) do
-        {:ok, data} ->
-          %{status: :healthy, data: data, response_time: calculate_response_time(start_time)}
+    result =
+      try do
+        case apply(module, function, []) do
+          {:ok, data} ->
+            %{status: :healthy, data: data, response_time: calculate_response_time(start_time)}
 
-        {:error, reason} ->
-          %{status: :error, error: reason, response_time: calculate_response_time(start_time)}
+          {:error, reason} ->
+            %{status: :error, error: reason, response_time: calculate_response_time(start_time)}
 
-        data when is_map(data) ->
-          %{status: :healthy, data: data, response_time: calculate_response_time(start_time)}
+          data when is_map(data) ->
+            %{status: :healthy, data: data, response_time: calculate_response_time(start_time)}
 
-        _ ->
-          %{status: :unknown, response_time: calculate_response_time(start_time)}
+          _ ->
+            %{status: :unknown, response_time: calculate_response_time(start_time)}
+        end
+      rescue
+        error ->
+          %{status: :error, error: inspect(error), response_time: calculate_response_time(start_time)}
       end
-    rescue
-      error ->
-        %{status: :error, error: inspect(error), response_time: calculate_response_time(start_time)}
-    end
 
     # Calculate system-specific metrics
     evidence_ratio = extract_evidence_ratio(system_name, result)
@@ -247,25 +254,32 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
         ratio
 
       {:documentation, %{status: :healthy}} ->
-        0.9 # Documentation engine provides dynamic content
+        # Documentation engine provides dynamic content
+        0.9
 
       {:dynamic_statistics, %{status: :healthy}} ->
-        1.0 # Dynamic statistics eliminates hardcoded values
+        # Dynamic statistics eliminates hardcoded values
+        1.0
 
       {:glossary, %{status: :healthy}} ->
-        1.0 # Evidence-based glossary counts
+        # Evidence-based glossary counts
+        1.0
 
       {:agents, %{status: :healthy}} ->
-        1.0 # Unified agent registry provides dynamic counts
+        # Unified agent registry provides dynamic counts
+        1.0
 
       {_, %{status: :healthy}} ->
-        0.7 # Default for healthy systems without specific evidence metrics
+        # Default for healthy systems without specific evidence metrics
+        0.7
 
       {_, %{status: :error}} ->
-        0.0 # Error systems have no evidence
+        # Error systems have no evidence
+        0.0
 
       _ ->
-        0.0 # Unknown status
+        # Unknown status
+        0.0
     end
   end
 
@@ -316,8 +330,8 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
     nclb_compliance_ratio = calculate_nclb_compliance_ratio(validation_results)
     integration_health_score = calculate_integration_health_score(validation_results)
 
-    healthy_systems = Enum.filter(validation_results, & &1.validation_result.status == :healthy)
-    error_systems = Enum.filter(validation_results, & &1.validation_result.status == :error)
+    healthy_systems = Enum.filter(validation_results, &(&1.validation_result.status == :healthy))
+    error_systems = Enum.filter(validation_results, &(&1.validation_result.status == :error))
 
     %{
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -370,35 +384,45 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   end
 
   defp generate_recommendations(validation_results) do
-    non_compliant = Enum.filter(validation_results, & not &1.nclb_compliant)
+    non_compliant = Enum.filter(validation_results, &(not &1.nclb_compliant))
 
     case length(non_compliant) do
       0 ->
         ["Maintain current NCLB compliance standards", "Continue monitoring integration health"]
 
-      1..2 ->
+      1..2//_ ->
         ["Address specific compliance issues in #{length(non_compliant)} systems"] ++
-        Enum.map(non_compliant, &"Fix #{&1.system} evidence ratio: #{Float.round(&1.evidence_ratio * 100, 1)}%")
+          Enum.map(non_compliant, &"Fix #{&1.system} evidence ratio: #{Float.round(&1.evidence_ratio * 100, 1)}%")
 
       _ ->
         ["Comprehensive NCLB compliance initiative required"] ++
-        ["Focus on systems with lowest evidence ratios"] ++
-        ["Implement systematic claim validation process"]
+          ["Focus on systems with lowest evidence ratios"] ++
+          ["Implement systematic claim validation process"]
     end
   end
 
   defp calculate_current_integration_health do
     all_health_data = :ets.tab2list(@integration_health_table)
 
-    if all_health_data != [] do
-      healthy_count = Enum.count(all_health_data, fn {_system, result} ->
-        result.validation_result.status == :healthy
-      end)
+    if all_health_data == [] do
+      %{
+        health_score: 0.0,
+        healthy_systems: 0,
+        total_systems: 0,
+        status: :unknown,
+        last_check: DateTime.utc_now()
+      }
+    else
+      healthy_count =
+        Enum.count(all_health_data, fn {_system, result} ->
+          result.validation_result.status == :healthy
+        end)
 
-      average_response_time = all_health_data
-      |> Enum.map(fn {_system, result} -> result.validation_result.response_time end)
-      |> Enum.sum()
-      |> Kernel./(length(all_health_data))
+      average_response_time =
+        all_health_data
+        |> Enum.map(fn {_system, result} -> result.validation_result.response_time end)
+        |> Enum.sum()
+        |> Kernel./(length(all_health_data))
 
       %{
         health_score: healthy_count / length(all_health_data),
@@ -407,14 +431,6 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
         average_response_time: average_response_time,
         last_check: DateTime.utc_now(),
         status: determine_health_status(healthy_count / length(all_health_data))
-      }
-    else
-      %{
-        health_score: 0.0,
-        healthy_systems: 0,
-        total_systems: 0,
-        status: :unknown,
-        last_check: DateTime.utc_now()
       }
     end
   end

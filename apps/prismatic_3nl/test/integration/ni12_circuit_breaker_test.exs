@@ -46,8 +46,10 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
       status = NI12CircuitBreaker.get_status()
 
       assert status.circuit_state == :closed
-      assert status.threat_level in [:green, :yellow]  # Should be low threat initially
-      assert analysis.threat_score < 0.5  # Should be relatively low threat
+      # Should be low threat initially
+      assert status.threat_level in [:green, :yellow]
+      # Should be relatively low threat
+      assert analysis.threat_score < 0.5
     end
 
     test "escalates threat level when multiple layers show problems" do
@@ -74,7 +76,8 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
 
       # Monitor should detect elevated threat
       assert {:warning, analysis} = NI12CircuitBreaker.monitor_epistemic_drift()
-      assert analysis.threat_score > 0.2  # Should show increased threat
+      # Should show increased threat
+      assert analysis.threat_score > 0.2
     end
   end
 
@@ -177,8 +180,8 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
       # Should detect correlated issues
       if health_assessment.cross_layer_risks != [] do
         assert Enum.any?(health_assessment.cross_layer_risks, fn risk ->
-          String.contains?(risk, ["authority", "drift", "correlation"])
-        end)
+                 String.contains?(risk, ["authority", "drift", "correlation"])
+               end)
       end
     end
   end
@@ -201,7 +204,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
 
         {:error, reason} ->
           assert is_binary(reason)
-          assert String.reason != []
+          assert String.reason() != []
       end
     end
 
@@ -291,22 +294,25 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
       initial_check_time = initial_status.last_health_check
 
       # Wait for periodic monitoring cycle
-      Process.sleep(6000)  # Wait longer than the 5-minute monitoring cycle
+      # Wait longer than the 5-minute monitoring cycle
+      Process.sleep(6000)
 
       current_status = NI12CircuitBreaker.get_status()
       current_check_time = current_status.last_health_check
 
       # Health check time should have updated (or be very recent)
       time_diff = DateTime.diff(current_check_time, initial_check_time, :second)
-      assert time_diff >= 0  # Should be same or newer
+      # Should be same or newer
+      assert time_diff >= 0
     end
   end
 
   describe "performance and scalability" do
     test "handles monitoring requests efficiently" do
-      {time_micros, result} = :timer.tc(fn ->
-        NI12CircuitBreaker.monitor_epistemic_drift()
-      end)
+      {time_micros, result} =
+        :timer.tc(fn ->
+          NI12CircuitBreaker.monitor_epistemic_drift()
+        end)
 
       assert {:ok, _analysis} = result
       # Should complete monitoring in under 100ms (100,000 microseconds)
@@ -314,11 +320,12 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
     end
 
     test "processes critical indicators quickly" do
-      {time_micros, result} = :timer.tc(fn ->
-        NI12CircuitBreaker.report_critical_indicator(:authority_boundary_violation, %{
-          details: "Performance test violation"
-        })
-      end)
+      {time_micros, result} =
+        :timer.tc(fn ->
+          NI12CircuitBreaker.report_critical_indicator(:authority_boundary_violation, %{
+            details: "Performance test violation"
+          })
+        end)
 
       assert :ok = result
       # Should process indicators in under 5ms (5,000 microseconds)
@@ -326,11 +333,12 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
     end
 
     test "handles concurrent monitoring requests" do
-      tasks = for _ <- 1..10 do
-        Task.async(fn ->
-          NI12CircuitBreaker.monitor_epistemic_drift()
-        end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            NI12CircuitBreaker.monitor_epistemic_drift()
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
 
@@ -397,7 +405,8 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreakerTest do
 
       # L2 should show some concern due to high dependency user
       l2_status = analysis.layer_statuses.l2
-      assert l2_status in [:warning, :critical, :healthy]  # Depends on threshold
+      # Depends on threshold
+      assert l2_status in [:warning, :critical, :healthy]
     end
 
     test "responds to L3 normative filter violations" do

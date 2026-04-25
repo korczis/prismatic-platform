@@ -195,13 +195,13 @@ defmodule AppIde.AIAD.RegistryTest do
   describe "search/2" do
     test "finds resources by name", ctx do
       results = Registry.search("alpha", search_table: ctx.search_table)
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &(&1.id == "alpha-agent"))
     end
 
     test "finds resources by id", ctx do
       results = Registry.search("deploy", search_table: ctx.search_table)
-      assert length(results) >= 1
+      assert results != []
       assert Enum.any?(results, &(&1.id == "deploy"))
     end
 

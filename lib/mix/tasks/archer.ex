@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Archer do
+  @shortdoc "ARCHER SUPREME Anti-Shortcut Enforcement"
+
   @moduledoc """
   ARCHER SUPREME Anti-Shortcut Enforcement Mix Tasks
 
@@ -17,8 +19,6 @@ defmodule Mix.Tasks.Archer do
 
   """
   use Mix.Task
-
-  @shortdoc "ARCHER SUPREME Anti-Shortcut Enforcement"
 
   def run(["scan_shortcuts" | args]) do
     Mix.Tasks.Archer.ScanShortcuts.run(args)
@@ -57,6 +57,8 @@ defmodule Mix.Tasks.Archer do
 end
 
 defmodule Mix.Tasks.Archer.ScanShortcuts do
+  @shortdoc "Scan for forbidden shortcuts"
+
   @moduledoc """
   Scan codebase for forbidden shortcuts.
 
@@ -69,8 +71,6 @@ defmodule Mix.Tasks.Archer.ScanShortcuts do
 
   """
   use Mix.Task
-
-  @shortdoc "Scan for forbidden shortcuts"
 
   @forbidden_patterns [
     # Code patterns
@@ -90,15 +90,16 @@ defmodule Mix.Tasks.Archer.ScanShortcuts do
   ]
 
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        path: :string,
-        format: :string,
-        count_only: :boolean,
-        verbose: :boolean,
-        exclude_test: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          path: :string,
+          format: :string,
+          count_only: :boolean,
+          verbose: :boolean,
+          exclude_test: :boolean
+        ]
+      )
 
     path = opts[:path] || "lib/"
     format = opts[:format] || "human"
@@ -153,13 +154,15 @@ defmodule Mix.Tasks.Archer.ScanShortcuts do
       @forbidden_patterns
       |> Enum.flat_map(fn pattern ->
         if Regex.match?(pattern, line) do
-          [%{
-            file: file_path,
-            line: line_num,
-            content: String.trim(line),
-            pattern: inspect(pattern),
-            severity: classify_severity(line)
-          }]
+          [
+            %{
+              file: file_path,
+              line: line_num,
+              content: String.trim(line),
+              pattern: inspect(pattern),
+              severity: classify_severity(line)
+            }
+          ]
         else
           []
         end
@@ -216,6 +219,8 @@ defmodule Mix.Tasks.Archer.ScanShortcuts do
 end
 
 defmodule Mix.Tasks.Archer.ComplianceCheck do
+  @shortdoc "Full ARCHER SUPREME compliance report"
+
   @moduledoc """
   Comprehensive ARCHER SUPREME compliance check.
 
@@ -228,15 +233,14 @@ defmodule Mix.Tasks.Archer.ComplianceCheck do
   """
   use Mix.Task
 
-  @shortdoc "Full ARCHER SUPREME compliance report"
-
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        format: :string,
-        verbose: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          format: :string,
+          verbose: :boolean
+        ]
+      )
 
     format = opts[:format] || "human"
     verbose = opts[:verbose] || false
@@ -274,12 +278,17 @@ defmodule Mix.Tasks.Archer.ComplianceCheck do
     end
 
     try do
-      {_, 0} = System.cmd("grep", ["-rE", "(TODO|FIXME|XXX|HACK|placeholder|stub|naive|temporary)", "lib/"],
-                          stderr_to_stdout: true)
-      false  # If grep succeeds, shortcuts were found
+      {_, 0} =
+        System.cmd("grep", ["-rE", "(TODO|FIXME|XXX|HACK|placeholder|stub|naive|temporary)", "lib/"],
+          stderr_to_stdout: true
+        )
+
+      # If grep succeeds, shortcuts were found
+      false
     rescue
       _ ->
-        true  # If grep fails (exit code != 0), no shortcuts found
+        # If grep fails (exit code != 0), no shortcuts found
+        true
     end
   end
 
@@ -314,18 +323,20 @@ defmodule Mix.Tasks.Archer.ComplianceCheck do
     Mix.shell().info("")
     Mix.shell().info("Overall Compliance: #{overall}%")
 
-    status_text = case overall do
-      100 -> "COMPLIANT"
-      n when n >= 80 -> "MOSTLY COMPLIANT"
-      n when n >= 50 -> "PARTIALLY COMPLIANT"
-      _ -> "NON-COMPLIANT"
-    end
+    status_text =
+      case overall do
+        100 -> "COMPLIANT"
+        n when n >= 80 -> "MOSTLY COMPLIANT"
+        n when n >= 50 -> "PARTIALLY COMPLIANT"
+        _ -> "NON-COMPLIANT"
+      end
 
-    color = case overall do
-      100 -> :green
-      n when n >= 80 -> :yellow
-      _ -> :red
-    end
+    color =
+      case overall do
+        100 -> :green
+        n when n >= 80 -> :yellow
+        _ -> :red
+      end
 
     Mix.shell().info("Status: #{status_text}")
 
@@ -342,6 +353,8 @@ defmodule Mix.Tasks.Archer.ComplianceCheck do
 end
 
 defmodule Mix.Tasks.Archer.EliminateShortcuts do
+  @shortdoc "Auto-eliminate fixable shortcuts"
+
   @moduledoc """
   Auto-eliminate fixable shortcuts.
 
@@ -354,16 +367,15 @@ defmodule Mix.Tasks.Archer.EliminateShortcuts do
   """
   use Mix.Task
 
-  @shortdoc "Auto-eliminate fixable shortcuts"
-
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        path: :string,
-        dry_run: :boolean,
-        verbose: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          path: :string,
+          dry_run: :boolean,
+          verbose: :boolean
+        ]
+      )
 
     path = opts[:path] || "lib/"
     dry_run = opts[:dry_run] || false
@@ -394,6 +406,8 @@ defmodule Mix.Tasks.Archer.EliminateShortcuts do
 end
 
 defmodule Mix.Tasks.Archer.ValidateTaskDuration do
+  @shortdoc "Validate task duration compliance"
+
   @moduledoc """
   Validate task duration compliance (15-minute maximum).
 
@@ -405,15 +419,14 @@ defmodule Mix.Tasks.Archer.ValidateTaskDuration do
   """
   use Mix.Task
 
-  @shortdoc "Validate task duration compliance"
-
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        threshold: :integer,
-        verbose: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          threshold: :integer,
+          verbose: :boolean
+        ]
+      )
 
     threshold = opts[:threshold] || 15
     verbose = opts[:verbose] || false

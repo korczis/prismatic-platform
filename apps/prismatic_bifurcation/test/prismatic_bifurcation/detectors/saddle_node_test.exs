@@ -22,11 +22,12 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
     end
 
     test "creates detector with custom parameters" do
-      detector = SaddleNode.new(
-        threshold: 0.05,
-        window_size: 200,
-        min_samples: 100
-      )
+      detector =
+        SaddleNode.new(
+          threshold: 0.05,
+          window_size: 200,
+          min_samples: 100
+        )
 
       assert detector.threshold == 0.05
       assert detector.window_size == 200
@@ -181,14 +182,17 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
 
   describe "property tests" do
     property "new/1 always returns valid detector struct" do
-      check all threshold <- float(min: 0.001, max: 1.0),
-                window_size <- integer(10..500),
-                min_samples <- integer(5..100) do
-        detector = SaddleNode.new(
-          threshold: threshold,
-          window_size: window_size,
-          min_samples: min_samples
-        )
+      check all(
+              threshold <- float(min: 0.001, max: 1.0),
+              window_size <- integer(10..500),
+              min_samples <- integer(5..100)
+            ) do
+        detector =
+          SaddleNode.new(
+            threshold: threshold,
+            window_size: window_size,
+            min_samples: min_samples
+          )
 
         assert %SaddleNode{} = detector
         assert detector.threshold == threshold
@@ -198,9 +202,11 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
     end
 
     property "detect/3 confidence is always between 0 and 1 for valid signals" do
-      check all length <- integer(100..1000),
-                variance <- float(min: 0.1, max: 5.0),
-                max_runs: 50 do
+      check all(
+              length <- integer(100..1000),
+              variance <- float(min: 0.1, max: 5.0),
+              max_runs: 50
+            ) do
         time_series = generate_noisy_signal(length, variance)
         detector = SaddleNode.new()
 
@@ -219,10 +225,12 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
     end
 
     property "detect/3 result structure is always consistent" do
-      check all length <- integer(50..500),
-                threshold <- float(min: 0.01, max: 0.5),
-                window_size <- integer(20..100),
-                max_runs: 30 do
+      check all(
+              length <- integer(50..500),
+              threshold <- float(min: 0.01, max: 0.5),
+              window_size <- integer(20..100),
+              max_runs: 30
+            ) do
         detector = SaddleNode.new(threshold: threshold, window_size: window_size)
         time_series = generate_structured_signal(length)
 
@@ -255,10 +263,13 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
     end
 
     property "variance computation is mathematically correct" do
-      check all values <- list_of(float(min: -10.0, max: 10.0), min_length: 2, max_length: 100),
-                max_runs: 50 do
+      check all(
+              values <- list_of(float(min: -10.0, max: 10.0), min_length: 2, max_length: 100),
+              max_runs: 50
+            ) do
         # Calculate expected variance
         mean = Enum.sum(values) / length(values)
+
         expected_variance =
           values
           |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
@@ -287,9 +298,11 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
     end
 
     property "threshold scaling affects detection sensitivity" do
-      check all base_signal <- list_of(float(min: 0.0, max: 1.0), min_length: 200, max_length: 200),
-                step_magnitude <- float(min: 1.0, max: 5.0),
-                max_runs: 20 do
+      check all(
+              base_signal <- list_of(float(min: 0.0, max: 1.0), min_length: 200, max_length: 200),
+              step_magnitude <- float(min: 1.0, max: 5.0),
+              max_runs: 20
+            ) do
         # Create signal with known step change
         time_series = base_signal ++ Enum.map(base_signal, fn x -> x + step_magnitude end)
 
@@ -319,8 +332,10 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeTest do
     end
 
     property "window size affects analysis granularity" do
-      check all length <- integer(300..500),
-                max_runs: 15 do
+      check all(
+              length <- integer(300..500),
+              max_runs: 15
+            ) do
         time_series = generate_multi_step_signal(length)
 
         small_window = SaddleNode.new(window_size: 30)

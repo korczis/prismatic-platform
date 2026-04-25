@@ -17,10 +17,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
   """
 
   use ExUnit.Case, async: false
+
   import ExUnit.CaptureLog
 
+  alias PrismaticCore.Utils.{Telemetry, UUID}
   alias PrismaticCore.ZeroDowntimeEvolution
-  alias PrismaticCore.Utils.{UUID, Telemetry}
 
   doctest ZeroDowntimeEvolution
 
@@ -36,6 +37,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       children = [
         {TestSupervisor, []}
       ]
+
       Supervisor.start_link(children, strategy: :one_for_one)
     end
   end
@@ -127,11 +129,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
   setup do
     # Start the ZeroDowntimeEvolution system
-    {:ok, evolution_pid} = ZeroDowntimeEvolution.start_link([
-      max_concurrent_evolutions: 2,
-      default_safety_level: :standard,
-      checkpoint_interval: 5000
-    ])
+    {:ok, evolution_pid} =
+      ZeroDowntimeEvolution.start_link(
+        max_concurrent_evolutions: 2,
+        default_safety_level: :standard,
+        checkpoint_interval: 5000
+      )
 
     # Start test supervisor
     {:ok, test_sup_pid} = TestSupervisor.start_link([])
@@ -259,8 +262,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
       # Should handle invalid parameters gracefully
       case ZeroDowntimeEvolution.evolve_architecture(invalid_opts) do
-        {:ok, _id} -> :ok  # Implementation may be lenient
-        {:error, _reason} -> :ok  # Or may validate strictly
+        # Implementation may be lenient
+        {:ok, _id} -> :ok
+        # Or may validate strictly
+        {:error, _reason} -> :ok
       end
     end
   end
@@ -283,11 +288,13 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
     test "handles complex schema changes", %{evolution_system: evo_pid} do
       complex_migration = [
         changes: [
-          create_table: {:user_preferences, [
-            {:user_id, :integer, references: :users},
-            {:theme, :string, default: "light"},
-            {:notifications, :boolean, default: true}
-          ]},
+          create_table:
+            {:user_preferences,
+             [
+               {:user_id, :integer, references: :users},
+               {:theme, :string, default: "light"},
+               {:notifications, :boolean, default: true}
+             ]},
           add_column: {:users, :preferences_id, :integer},
           add_index: {:users, [:email, :preferences_id]}
         ],
@@ -404,8 +411,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       assert checkpoint2 != checkpoint3
       assert checkpoint1 != checkpoint3
 
-      all_start_correctly = [checkpoint1, checkpoint2, checkpoint3]
-      |> Enum.all?(&String.starts_with?(&1, "checkpoint_"))
+      all_start_correctly =
+        [checkpoint1, checkpoint2, checkpoint3]
+        |> Enum.all?(&String.starts_with?(&1, "checkpoint_"))
 
       assert all_start_correctly
     end
@@ -425,7 +433,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
       {:ok, checkpoint_id} = ZeroDowntimeEvolution.create_evolution_checkpoint()
 
-      assert_receive {:checkpoint_telemetry, [:prismatic, :core, :zero_downtime_evolution, :checkpoint, :created], measurements, metadata}
+      assert_receive {:checkpoint_telemetry, [:prismatic, :core, :zero_downtime_evolution, :checkpoint, :created],
+                      measurements, metadata}
+
       assert measurements.checkpoint_count == 1
       assert metadata.checkpoint_id == checkpoint_id
 
@@ -566,7 +576,16 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
         {:ok, status} ->
           assert status.id == evolution_id
           assert status.type == :architecture
-          assert status.status in [:initializing, :analyzing, :checkpointing, :evolving, :verifying, :completing, :completed]
+
+          assert status.status in [
+                   :initializing,
+                   :analyzing,
+                   :checkpointing,
+                   :evolving,
+                   :verifying,
+                   :completing,
+                   :completed
+                 ]
 
         {:error, :not_found} ->
           # Evolution might complete very quickly
@@ -632,16 +651,18 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
     @tag :integration
     test "concurrent evolutions with capacity limits", %{evolution_system: evo_pid} do
       # Try to start multiple evolutions to test capacity
-      evolution_tasks = for i <- 1..5 do
-        Task.async(fn ->
-          opts = [
-            from: %{apps: [:"app#{i}"]},
-            to: %{apps: [:"app#{i}", :"service#{i}"]},
-            strategy: :gradual
-          ]
-          ZeroDowntimeEvolution.evolve_architecture(opts)
-        end)
-      end
+      evolution_tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            opts = [
+              from: %{apps: [:"app#{i}"]},
+              to: %{apps: [:"app#{i}", :"service#{i}"]},
+              strategy: :gradual
+            ]
+
+            ZeroDowntimeEvolution.evolve_architecture(opts)
+          end)
+        end
 
       results = Task.await_many(evolution_tasks, 10_000)
 
@@ -667,7 +688,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       ]
 
       case ZeroDowntimeEvolution.evolve_architecture(malformed_opts) do
-        {:ok, _id} -> :ok  # Implementation may be lenient
+        # Implementation may be lenient
+        {:ok, _id} ->
+          :ok
+
         {:error, reason} ->
           assert is_atom(reason) || is_binary(reason)
       end
@@ -675,26 +699,29 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
 
     test "handles system overload gracefully" do
       # Try to overwhelm the system with rapid requests
-      rapid_tasks = for _i <- 1..20 do
-        Task.async(fn ->
-          opts = [
-            from: %{apps: [:test]},
-            to: %{apps: [:test, :overload]},
-            strategy: :immediate
-          ]
-          ZeroDowntimeEvolution.evolve_architecture(opts)
-        end)
-      end
+      rapid_tasks =
+        for _i <- 1..20 do
+          Task.async(fn ->
+            opts = [
+              from: %{apps: [:test]},
+              to: %{apps: [:test, :overload]},
+              strategy: :immediate
+            ]
+
+            ZeroDowntimeEvolution.evolve_architecture(opts)
+          end)
+        end
 
       results = Task.await_many(rapid_tasks, 15_000)
 
       # System should handle overload gracefully
       # Some requests might be rejected due to capacity
-      capacity_errors = Enum.count(results, fn
-        {:error, :capacity_exceeded} -> true
-        {:error, reason} when is_binary(reason) and reason =~ "capacity" -> true
-        _ -> false
-      end)
+      capacity_errors =
+        Enum.count(results, fn
+          {:error, :capacity_exceeded} -> true
+          {:error, reason} when is_binary(reason) and reason =~ "capacity" -> true
+          _ -> false
+        end)
 
       successful = Enum.count(results, fn {status, _} -> status == :ok end)
 
@@ -707,11 +734,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       # For now, just verify the API handles potential errors
 
       # Simulate rapid checkpoint creation
-      checkpoint_tasks = for _i <- 1..10 do
-        Task.async(fn ->
-          ZeroDowntimeEvolution.create_evolution_checkpoint()
-        end)
-      end
+      checkpoint_tasks =
+        for _i <- 1..10 do
+          Task.async(fn ->
+            ZeroDowntimeEvolution.create_evolution_checkpoint()
+          end)
+        end
 
       results = Task.await_many(checkpoint_tasks, 5_000)
 
@@ -730,10 +758,11 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       assert Process.alive?(new_evo_pid)
 
       # Should be able to start new evolutions
-      {:ok, _evolution_id} = ZeroDowntimeEvolution.evolve_architecture([
-        from: %{apps: [:test]},
-        to: %{apps: [:test, :restart_test]}
-      ])
+      {:ok, _evolution_id} =
+        ZeroDowntimeEvolution.evolve_architecture(
+          from: %{apps: [:test]},
+          to: %{apps: [:test, :restart_test]}
+        )
 
       GenServer.stop(new_evo_pid)
     end
@@ -745,9 +774,10 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
     @tag :performance
     test "checkpoint creation performance", %{evolution_system: evo_pid} do
       # Measure checkpoint creation time
-      {time_microseconds, {:ok, _checkpoint_id}} = :timer.tc(fn ->
-        ZeroDowntimeEvolution.create_evolution_checkpoint()
-      end)
+      {time_microseconds, {:ok, _checkpoint_id}} =
+        :timer.tc(fn ->
+          ZeroDowntimeEvolution.create_evolution_checkpoint()
+        end)
 
       # Should complete within reasonable time (< 100ms)
       assert time_microseconds < 100_000
@@ -756,15 +786,17 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
     @tag :performance
     test "evolution status retrieval performance", %{evolution_system: evo_pid} do
       # Start an evolution
-      {:ok, evolution_id} = ZeroDowntimeEvolution.evolve_architecture([
-        from: %{apps: [:perf_test]},
-        to: %{apps: [:perf_test, :perf_service]}
-      ])
+      {:ok, evolution_id} =
+        ZeroDowntimeEvolution.evolve_architecture(
+          from: %{apps: [:perf_test]},
+          to: %{apps: [:perf_test, :perf_service]}
+        )
 
       # Measure status retrieval time
-      {time_microseconds, _result} = :timer.tc(fn ->
-        ZeroDowntimeEvolution.get_evolution_status(evolution_id)
-      end)
+      {time_microseconds, _result} =
+        :timer.tc(fn ->
+          ZeroDowntimeEvolution.get_evolution_status(evolution_id)
+        end)
 
       # Should be very fast (< 10ms)
       assert time_microseconds < 10_000
@@ -773,29 +805,33 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
     @tag :performance
     test "concurrent evolution status queries", %{evolution_system: evo_pid} do
       # Start an evolution
-      {:ok, evolution_id} = ZeroDowntimeEvolution.evolve_architecture([
-        from: %{apps: [:concurrent_test]},
-        to: %{apps: [:concurrent_test, :concurrent_service]}
-      ])
+      {:ok, evolution_id} =
+        ZeroDowntimeEvolution.evolve_architecture(
+          from: %{apps: [:concurrent_test]},
+          to: %{apps: [:concurrent_test, :concurrent_service]}
+        )
 
       # Query status concurrently
-      query_tasks = for _i <- 1..10 do
-        Task.async(fn ->
-          ZeroDowntimeEvolution.get_evolution_status(evolution_id)
-        end)
-      end
+      query_tasks =
+        for _i <- 1..10 do
+          Task.async(fn ->
+            ZeroDowntimeEvolution.get_evolution_status(evolution_id)
+          end)
+        end
 
       results = Task.await_many(query_tasks, 5_000)
 
       # All queries should complete successfully or consistently fail
       first_result = hd(results)
-      consistent_results = Enum.all?(results, fn result ->
-        case {first_result, result} do
-          {{:ok, _}, {:ok, _}} -> true
-          {{:error, reason1}, {:error, reason2}} -> reason1 == reason2
-          _ -> false
-        end
-      end)
+
+      consistent_results =
+        Enum.all?(results, fn result ->
+          case {first_result, result} do
+            {{:ok, _}, {:ok, _}} -> true
+            {{:error, reason1}, {:error, reason2}} -> reason1 == reason2
+            _ -> false
+          end
+        end)
 
       assert consistent_results
     end
@@ -806,13 +842,16 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       initial_memory = :erlang.process_info(evo_pid, :memory) |> elem(1)
 
       # Start multiple evolutions
-      evolution_ids = for i <- 1..5 do
-        {:ok, evo_id} = ZeroDowntimeEvolution.evolve_architecture([
-          from: %{apps: [:"memory_test_#{i}"]},
-          to: %{apps: [:"memory_test_#{i}", :"memory_service_#{i}"]}
-        ])
-        evo_id
-      end
+      evolution_ids =
+        for i <- 1..5 do
+          {:ok, evo_id} =
+            ZeroDowntimeEvolution.evolve_architecture(
+              from: %{apps: [:"memory_test_#{i}"]},
+              to: %{apps: [:"memory_test_#{i}", :"memory_service_#{i}"]}
+            )
+
+          evo_id
+        end
 
       # Wait a bit for processing
       Process.sleep(1000)
@@ -842,13 +881,16 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       )
 
       # Start an evolution
-      {:ok, _evolution_id} = ZeroDowntimeEvolution.evolve_architecture([
-        from: %{apps: [:telemetry_test]},
-        to: %{apps: [:telemetry_test, :telemetry_service]}
-      ])
+      {:ok, _evolution_id} =
+        ZeroDowntimeEvolution.evolve_architecture(
+          from: %{apps: [:telemetry_test]},
+          to: %{apps: [:telemetry_test, :telemetry_service]}
+        )
 
       # Should receive started event
-      assert_receive {:evolution_telemetry, [:prismatic, :core, :zero_downtime_evolution, :started], measurements, metadata}
+      assert_receive {:evolution_telemetry, [:prismatic, :core, :zero_downtime_evolution, :started], measurements,
+                      metadata}
+
       assert measurements.evolution_count == 1
       assert metadata.type == :architecture
 

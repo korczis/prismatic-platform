@@ -17,6 +17,7 @@ defmodule Prismatic.DynamicStatisticsEngine do
   """
 
   use GenServer
+
   require Logger
 
   # ETS tables for statistics caching
@@ -24,17 +25,25 @@ defmodule Prismatic.DynamicStatisticsEngine do
   @metadata_table :dynamic_stats_metadata
 
   # Default refresh intervals (milliseconds)
-  @default_refresh_interval 5_000  # 5 seconds
-  @fast_refresh_interval 1_000     # 1 second for critical metrics
-  @slow_refresh_interval 30_000    # 30 seconds for stable metrics
+  # 5 seconds
+  @default_refresh_interval 5_000
+  # 1 second for critical metrics
+  @fast_refresh_interval 1_000
+  # 30 seconds for stable metrics
+  @slow_refresh_interval 30_000
 
   # Statistics categories
   @stat_categories [
-    :platform_core,     # Apps, LOC, compilation status
-    :aiad_network,      # Agents, commands, workflows
-    :content_ecosystem, # Glossary, academy, documentation
-    :infrastructure,    # Services, dependencies, health
-    :quality_metrics    # Test coverage, warnings, compliance
+    # Apps, LOC, compilation status
+    :platform_core,
+    # Agents, commands, workflows
+    :aiad_network,
+    # Glossary, academy, documentation
+    :content_ecosystem,
+    # Services, dependencies, health
+    :infrastructure,
+    # Test coverage, warnings, compliance
+    :quality_metrics
   ]
 
   ## Client API
@@ -68,10 +77,10 @@ defmodule Prismatic.DynamicStatisticsEngine do
   Get statistics for specific category.
   """
   def get_category_stats(category) when category in @stat_categories do
-    pattern = {{category, :"_"}, :"_"}
+    pattern = {{category, :_}, :_}
+
     :ets.match_object(@stats_table, pattern)
-    |> Enum.map(fn {{_cat, key}, value} -> {key, value} end)
-    |> Map.new()
+    |> Map.new(fn {{_cat, key}, value} -> {key, value} end)
   end
 
   @doc """
@@ -109,12 +118,16 @@ defmodule Prismatic.DynamicStatisticsEngine do
     :ets.new(@metadata_table, [:named_table, :public, :set, {:read_concurrency, true}])
 
     # Initialize status
-    :ets.insert(@metadata_table, {:engine_status, %{
-      status: :initializing,
-      started_at: System.monotonic_time(:millisecond),
-      refresh_count: 0,
-      last_refresh: nil
-    }})
+    :ets.insert(
+      @metadata_table,
+      {:engine_status,
+       %{
+         status: :initializing,
+         started_at: System.monotonic_time(:millisecond),
+         refresh_count: 0,
+         last_refresh: nil
+       }}
+    )
 
     # Configure refresh intervals
     refresh_config = %{
@@ -135,18 +148,25 @@ defmodule Prismatic.DynamicStatisticsEngine do
         schedule_refresh(:slow_interval, refresh_config.slow_interval)
 
         # Update status
-        :ets.insert(@metadata_table, {:engine_status, %{
-          status: :operational,
-          started_at: System.monotonic_time(:millisecond),
-          refresh_count: 0,
-          last_refresh: System.monotonic_time(:millisecond),
-          refresh_config: refresh_config,
-          metrics_count: map_size(stats)
-        }})
+        :ets.insert(
+          @metadata_table,
+          {:engine_status,
+           %{
+             status: :operational,
+             started_at: System.monotonic_time(:millisecond),
+             refresh_count: 0,
+             last_refresh: System.monotonic_time(:millisecond),
+             refresh_config: refresh_config,
+             metrics_count: map_size(stats)
+           }}
+        )
 
         # Notify initialization complete
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "statistics:updates",
-          {:engine_initialized, %{metrics_count: map_size(stats), timestamp: System.monotonic_time(:millisecond)}})
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "statistics:updates",
+          {:engine_initialized, %{metrics_count: map_size(stats), timestamp: System.monotonic_time(:millisecond)}}
+        )
 
         {:ok, refresh_config}
 
@@ -173,11 +193,12 @@ defmodule Prismatic.DynamicStatisticsEngine do
   @impl true
   def handle_info({:refresh, interval_type}, state) do
     # Perform statistics collection based on interval type
-    refresh_categories = case interval_type do
-      :fast_interval -> [:platform_core, :quality_metrics]
-      :default_interval -> [:aiad_network, :content_ecosystem]
-      :slow_interval -> [:infrastructure]
-    end
+    refresh_categories =
+      case interval_type do
+        :fast_interval -> [:platform_core, :quality_metrics]
+        :default_interval -> [:aiad_network, :content_ecosystem]
+        :slow_interval -> [:infrastructure]
+      end
 
     updated_stats = collect_statistics_for_categories(refresh_categories)
 
@@ -215,8 +236,8 @@ defmodule Prismatic.DynamicStatisticsEngine do
   ## Private Implementation
 
   defp collect_all_statistics do
-    try do
-      stats = %{}
+    stats =
+      %{}
       |> Map.merge(collect_platform_core_stats())
       |> Map.merge(collect_aiad_network_stats())
       |> Map.merge(collect_content_ecosystem_stats())
@@ -226,23 +247,24 @@ defmodule Prismatic.DynamicStatisticsEngine do
       |> Map.put("engine_version", "1.0.0")
       |> Map.put("accuracy", "real_time")
 
-      {:ok, stats}
-    rescue
-      error ->
-        Logger.error("Statistics collection failed: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, stats}
+  rescue
+    error ->
+      Logger.error("Statistics collection failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp collect_statistics_for_categories(categories) do
     Enum.reduce(categories, %{}, fn category, acc ->
-      category_stats = case category do
-        :platform_core -> collect_platform_core_stats()
-        :aiad_network -> collect_aiad_network_stats()
-        :content_ecosystem -> collect_content_ecosystem_stats()
-        :infrastructure -> collect_infrastructure_stats()
-        :quality_metrics -> collect_quality_metrics_stats()
-      end
+      category_stats =
+        case category do
+          :platform_core -> collect_platform_core_stats()
+          :aiad_network -> collect_aiad_network_stats()
+          :content_ecosystem -> collect_content_ecosystem_stats()
+          :infrastructure -> collect_infrastructure_stats()
+          :quality_metrics -> collect_quality_metrics_stats()
+        end
+
       Map.merge(acc, category_stats)
     end)
   end
@@ -366,13 +388,16 @@ defmodule Prismatic.DynamicStatisticsEngine do
   end
 
   defp count_lines_with_wc(glob_pattern, exclude_patterns) do
-    files = Path.wildcard(glob_pattern, match_dot: false)
-    |> Enum.reject(fn path ->
-      Enum.any?(exclude_patterns, &String.contains?(path, &1))
-    end)
+    files =
+      Path.wildcard(glob_pattern, match_dot: false)
+      |> Enum.reject(fn path ->
+        Enum.any?(exclude_patterns, &String.contains?(path, &1))
+      end)
 
     case files do
-      [] -> 0
+      [] ->
+        0
+
       files ->
         # Batch wc -l for performance (handles large file lists)
         files
@@ -385,6 +410,7 @@ defmodule Prismatic.DynamicStatisticsEngine do
               total_line = List.last(lines) || "0"
               count = total_line |> String.trim() |> String.split(" ") |> List.first("0")
               acc + String.to_integer(count)
+
             _ ->
               # Fallback: count files * estimated average
               acc + length(chunk) * 30
@@ -423,8 +449,7 @@ defmodule Prismatic.DynamicStatisticsEngine do
     Path.wildcard(".aiad/agents/**/*.agent.md")
     |> Enum.map(&extract_agent_domain/1)
     |> Enum.group_by(& &1)
-    |> Enum.map(fn {domain, agents} -> {domain, length(agents)} end)
-    |> Map.new()
+    |> Map.new(fn {domain, agents} -> {domain, length(agents)} end)
   end
 
   defp count_aiad_commands do
@@ -436,8 +461,7 @@ defmodule Prismatic.DynamicStatisticsEngine do
     Path.wildcard(".aiad/commands/**/*.cmd.md")
     |> Enum.map(&extract_command_category/1)
     |> Enum.group_by(& &1)
-    |> Enum.map(fn {category, commands} -> {category, length(commands)} end)
-    |> Map.new()
+    |> Map.new(fn {category, commands} -> {category, length(commands)} end)
   end
 
   defp count_aiad_workflows do
@@ -465,7 +489,9 @@ defmodule Prismatic.DynamicStatisticsEngine do
           topics when is_list(topics) -> length(topics)
           _ -> Path.wildcard("apps/prismatic_academy/lib/**/topics/**/*.ex") |> length()
         end
-      {:error, _} -> Path.wildcard("apps/prismatic_academy/lib/**/topics/**/*.ex") |> length()
+
+      {:error, _} ->
+        Path.wildcard("apps/prismatic_academy/lib/**/topics/**/*.ex") |> length()
     end
   rescue
     _ -> 0
@@ -497,8 +523,9 @@ defmodule Prismatic.DynamicStatisticsEngine do
   end
 
   defp count_documentation_files do
-    doc_files = Path.wildcard("**/*.md", match_dot: false)
-    |> Enum.reject(&String.contains?(&1, ["deps/", "_build/", "node_modules/"]))
+    doc_files =
+      Path.wildcard("**/*.md", match_dot: false)
+      |> Enum.reject(&String.contains?(&1, ["deps/", "_build/", "node_modules/"]))
 
     length(doc_files)
   end
@@ -527,39 +554,49 @@ defmodule Prismatic.DynamicStatisticsEngine do
       {:ok, content} ->
         # Count {:dep_name, ...} patterns in deps function
         Regex.scan(~r/\{:\w+,/, content) |> length()
-      _ -> 0
+
+      _ ->
+        0
     end
   end
 
   defp get_compilation_status do
     # Check if _build exists and has compiled beam files
     beam_files = Path.wildcard("_build/dev/lib/prismatic/**/*.beam")
-    if beam_files != [], do: :success, else: :unknown
+    if beam_files == [], do: :unknown, else: :success
   end
 
   defp get_warnings_count do
     # Count warning markers in compile manifest if available
     manifest_path = "_build/dev/lib/prismatic/.mix/compile.elixir"
+
     case File.read(manifest_path) do
       {:ok, _content} ->
         # If manifest exists, compilation succeeded
         # Warnings count requires parsing compiler output at compile time
         # For now, check for warning log files
         check_warning_diagnostics()
-      {:error, _} -> -1  # Unknown - not compiled
+
+      # Unknown - not compiled
+      {:error, _} ->
+        -1
     end
   end
 
   defp check_warning_diagnostics do
     # Check diagnostics file if available
     diag_path = "_build/dev/lib/prismatic/.mix/compile.diagnostics"
+
     case File.read(diag_path) do
       {:ok, content} ->
         # Count warning lines
         content
         |> String.split("\n", trim: true)
         |> Enum.count(&String.contains?(&1, "warning"))
-      {:error, _} -> 0  # No diagnostics file = assume clean
+
+      # No diagnostics file = assume clean
+      {:error, _} ->
+        0
     end
   end
 
@@ -581,7 +618,9 @@ defmodule Prismatic.DynamicStatisticsEngine do
         content
         |> String.split("\n")
         |> Enum.count(&String.match?(&1, ~r/^\s+\w+:/))
-      _ -> 0
+
+      _ ->
+        0
     end
   end
 
@@ -626,25 +665,30 @@ defmodule Prismatic.DynamicStatisticsEngine do
   defp calculate_test_coverage do
     # Check for coverage report files
     cover_dir = "_build/test/cover"
+
     case File.ls(cover_dir) do
       {:ok, files} ->
         html_files = Enum.filter(files, &String.ends_with?(&1, ".html"))
+
         if html_files != [] do
           # Parse the summary from excoveralls/cover output if available
           parse_coverage_from_report(cover_dir, html_files)
-        else
           # No coverage data available - report honestly
-          nil
         end
-      {:error, _} -> nil
+
+      {:error, _} ->
+        nil
     end
   end
 
   defp parse_coverage_from_report(cover_dir, html_files) do
     # Try to find and parse modules.html or summary
     summary_file = Enum.find(html_files, &(&1 == "modules.html"))
+
     case summary_file do
-      nil -> nil
+      nil ->
+        nil
+
       file ->
         case File.read(Path.join(cover_dir, file)) do
           {:ok, content} ->
@@ -652,7 +696,9 @@ defmodule Prismatic.DynamicStatisticsEngine do
               [_, pct] -> String.to_float(pct)
               _ -> nil
             end
-          _ -> nil
+
+          _ ->
+            nil
         end
     end
   end
@@ -672,13 +718,16 @@ defmodule Prismatic.DynamicStatisticsEngine do
   defp get_platform_generation do
     # Read from config or version file if available
     config_path = ".claude/quality-dna/current-state.json"
+
     case File.read(config_path) do
       {:ok, content} ->
         case Jason.decode(content) do
           {:ok, %{"generation" => gen}} -> gen
           _ -> detect_generation_from_features()
         end
-      _ -> detect_generation_from_features()
+
+      _ ->
+        detect_generation_from_features()
     end
   end
 
@@ -732,9 +781,10 @@ defmodule Prismatic.DynamicStatisticsEngine do
       {"universal_ai", Path.wildcard("lib/prismatic/universal_ai*")}
     ]
 
-    active = modules
-    |> Enum.filter(fn {_, files} -> files != [] end)
-    |> Enum.map(fn {name, _} -> name end)
+    active =
+      modules
+      |> Enum.filter(fn {_, files} -> files != [] end)
+      |> Enum.map(fn {name, _} -> name end)
 
     case length(active) do
       n when n >= 3 -> "transcendent (#{Enum.join(active, ", ")})"
@@ -776,10 +826,12 @@ defmodule Prismatic.DynamicStatisticsEngine do
   defp update_refresh_metadata do
     case :ets.lookup(@metadata_table, :engine_status) do
       [{:engine_status, status}] ->
-        updated_status = %{status |
-          refresh_count: status.refresh_count + 1,
-          last_refresh: System.monotonic_time(:millisecond)
+        updated_status = %{
+          status
+          | refresh_count: status.refresh_count + 1,
+            last_refresh: System.monotonic_time(:millisecond)
         }
+
         :ets.insert(@metadata_table, {:engine_status, updated_status})
 
       [] ->
@@ -788,11 +840,15 @@ defmodule Prismatic.DynamicStatisticsEngine do
   end
 
   defp broadcast_statistics_update(stats) do
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "statistics:updates",
-      {:statistics_updated, %{
-        stats: stats,
-        timestamp: System.monotonic_time(:millisecond),
-        engine: :dynamic_statistics
-      }})
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "statistics:updates",
+      {:statistics_updated,
+       %{
+         stats: stats,
+         timestamp: System.monotonic_time(:millisecond),
+         engine: :dynamic_statistics
+       }}
+    )
   end
 end

@@ -13,10 +13,11 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticCore.AdaptiveSupervisor
 
   alias PrismaticCore.AdaptiveSupervisor
   alias PrismaticCore.Utils.Telemetry
+
+  doctest PrismaticCore.AdaptiveSupervisor
 
   # Test helper modules
   defmodule TestSupervisor do
@@ -31,15 +32,16 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       worker_count = Keyword.get(opts, :worker_count, 2)
       strategy = Keyword.get(opts, :strategy, :one_for_one)
 
-      children = for i <- 1..worker_count do
-        %{
-          id: :"test_worker_#{i}",
-          start: {TestWorker, :start_link, [i]},
-          restart: :permanent,
-          shutdown: 5000,
-          type: :worker
-        }
-      end
+      children =
+        for i <- 1..worker_count do
+          %{
+            id: :"test_worker_#{i}",
+            start: {TestWorker, :start_link, [i]},
+            restart: :permanent,
+            shutdown: 5000,
+            type: :worker
+          }
+        end
 
       Supervisor.init(children, strategy: strategy)
     end
@@ -106,10 +108,11 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
   describe "AdaptiveSupervisor initialization" do
     test "starts successfully with valid target supervisor", %{test_supervisor: supervisor} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: supervisor,
-        adaptation_config: %{max_workers: 10}
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: supervisor,
+          adaptation_config: %{max_workers: 10}
+        )
 
       assert Process.alive?(adaptive_pid)
 
@@ -123,16 +126,17 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
     test "fails to start with invalid target supervisor" do
       assert {:error, {:invalid_supervisor, :nonexistent_supervisor}} =
-        AdaptiveSupervisor.start_link(target_supervisor: :nonexistent_supervisor)
+               AdaptiveSupervisor.start_link(target_supervisor: :nonexistent_supervisor)
     end
 
     test "merges default config with custom config", %{test_supervisor: supervisor} do
       custom_config = %{max_workers: 100, scaling_factor: 3.0}
 
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: supervisor,
-        adaptation_config: custom_config
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: supervisor,
+          adaptation_config: custom_config
+        )
 
       # Wait for initialization
       Process.sleep(100)
@@ -204,16 +208,20 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     test "predict_scaling_needs analyzes usage trends" do
       # Create trending data showing increasing load
       base_usage = 0.3
-      usage_trends = for i <- 1..10 do
-        %{
-          cpu_usage: base_usage + (i * 0.05),  # Increasing trend
-          memory_usage: 500.0,
-          process_count: 3,
-          message_queue_lengths: [5, 10],
-          failure_rate: 0.01,
-          throughput: 100.0 - (i * 2)  # Decreasing trend
-        }
-      end
+
+      usage_trends =
+        for i <- 1..10 do
+          %{
+            # Increasing trend
+            cpu_usage: base_usage + i * 0.05,
+            memory_usage: 500.0,
+            process_count: 3,
+            message_queue_lengths: [5, 10],
+            failure_rate: 0.01,
+            # Decreasing trend
+            throughput: 100.0 - i * 2
+          }
+        end
 
       prediction = AdaptiveSupervisor.predict_scaling_needs(usage_trends)
 
@@ -229,7 +237,8 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     end
 
     test "predict_scaling_needs handles insufficient data gracefully" do
-      insufficient_data = [%{cpu_usage: 0.5}]  # Only 1 data point
+      # Only 1 data point
+      insufficient_data = [%{cpu_usage: 0.5}]
 
       prediction = AdaptiveSupervisor.predict_scaling_needs(insufficient_data)
 
@@ -241,19 +250,22 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
     test "detect_patterns identifies recurring load patterns" do
       # Create data with recurring daily pattern
-      historical_data = for hour <- 1..48 do  # 48 hours of data
-        daily_cycle = :math.sin(hour * :math.pi() / 12) * 0.3 + 0.5
+      # 48 hours of data
+      historical_data =
+        for hour <- 1..48 do
+          daily_cycle = :math.sin(hour * :math.pi() / 12) * 0.3 + 0.5
 
-        %{
-          timestamp: hour * 3600 * 1000,  # Hour in milliseconds
-          cpu_usage: daily_cycle,
-          memory_usage: 512.0,
-          process_count: 3,
-          message_queue_lengths: [5],
-          failure_rate: 0.005,
-          throughput: 80.0 + (daily_cycle * 40)
-        }
-      end
+          %{
+            # Hour in milliseconds
+            timestamp: hour * 3600 * 1000,
+            cpu_usage: daily_cycle,
+            memory_usage: 512.0,
+            process_count: 3,
+            message_queue_lengths: [5],
+            failure_rate: 0.005,
+            throughput: 80.0 + daily_cycle * 40
+          }
+        end
 
       patterns = AdaptiveSupervisor.detect_patterns(historical_data)
 
@@ -263,7 +275,8 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     end
 
     test "detect_patterns handles insufficient data" do
-      insufficient_data = []  # No data
+      # No data
+      insufficient_data = []
 
       patterns = AdaptiveSupervisor.detect_patterns(insufficient_data)
 
@@ -290,10 +303,11 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
         resource_utilization: 0.75
       }
 
-      {:ok, optimal_config} = AdaptiveSupervisor.calculate_optimal_topology(
-        adaptation_state,
-        performance_metrics
-      )
+      {:ok, optimal_config} =
+        AdaptiveSupervisor.calculate_optimal_topology(
+          adaptation_state,
+          performance_metrics
+        )
 
       assert Map.has_key?(optimal_config, :worker_count)
       assert Map.has_key?(optimal_config, :restart_strategy)
@@ -440,7 +454,10 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
   end
 
   describe "Performance and safety" do
-    test "handles supervisor termination gracefully", %{test_supervisor: supervisor, test_supervisor_pid: test_supervisor_pid} do
+    test "handles supervisor termination gracefully", %{
+      test_supervisor: supervisor,
+      test_supervisor_pid: test_supervisor_pid
+    } do
       {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(target_supervisor: supervisor)
 
       # Monitor the adaptive supervisor
@@ -457,11 +474,13 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       # This is a behavioral test - the circuit breaker logic is internal
       # We verify it exists by testing the state includes circuit_breaker_open
       load_pattern = %{
-        cpu_usage: 0.95,  # Very high load
+        # Very high load
+        cpu_usage: 0.95,
         memory_usage: 2048.0,
         process_count: 10,
         message_queue_lengths: [50, 60, 70],
-        failure_rate: 0.25,  # High failure rate
+        # High failure rate
+        failure_rate: 0.25,
         throughput: 50.0
       }
 
@@ -500,16 +519,18 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
   describe "Machine Learning and Predictions" do
     test "trend calculation works with sufficient data" do
       # Test the private trend calculation logic through public API
-      increasing_pattern = for i <- 1..10 do
-        %{
-          cpu_usage: 0.1 + (i * 0.08),  # Steady increase
-          memory_usage: 500.0,
-          process_count: 2,
-          message_queue_lengths: [5],
-          failure_rate: 0.01,
-          throughput: 100.0
-        }
-      end
+      increasing_pattern =
+        for i <- 1..10 do
+          %{
+            # Steady increase
+            cpu_usage: 0.1 + i * 0.08,
+            memory_usage: 500.0,
+            process_count: 2,
+            message_queue_lengths: [5],
+            failure_rate: 0.01,
+            throughput: 100.0
+          }
+        end
 
       prediction = AdaptiveSupervisor.predict_scaling_needs(increasing_pattern)
 
@@ -520,18 +541,20 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
     test "confidence calculation reflects data quality" do
       # High variance data should have low confidence
-      high_variance_data = for i <- 1..10 do
-        random_cpu = if rem(i, 2) == 0, do: 0.9, else: 0.1  # Alternating high/low
+      high_variance_data =
+        for i <- 1..10 do
+          # Alternating high/low
+          random_cpu = if rem(i, 2) == 0, do: 0.9, else: 0.1
 
-        %{
-          cpu_usage: random_cpu,
-          memory_usage: 500.0,
-          process_count: 2,
-          message_queue_lengths: [5],
-          failure_rate: 0.01,
-          throughput: 100.0
-        }
-      end
+          %{
+            cpu_usage: random_cpu,
+            memory_usage: 500.0,
+            process_count: 2,
+            message_queue_lengths: [5],
+            failure_rate: 0.01,
+            throughput: 100.0
+          }
+        end
 
       prediction = AdaptiveSupervisor.predict_scaling_needs(high_variance_data)
 
@@ -539,47 +562,51 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       assert prediction.confidence < 0.8
 
       # Low variance data should have higher confidence
-      stable_data = for _i <- 1..10 do
-        %{
-          cpu_usage: 0.5,  # Stable CPU
-          memory_usage: 500.0,
-          process_count: 2,
-          message_queue_lengths: [5],
-          failure_rate: 0.01,
-          throughput: 100.0
-        }
-      end
+      stable_data =
+        for _i <- 1..10 do
+          %{
+            # Stable CPU
+            cpu_usage: 0.5,
+            memory_usage: 500.0,
+            process_count: 2,
+            message_queue_lengths: [5],
+            failure_rate: 0.01,
+            throughput: 100.0
+          }
+        end
 
       stable_prediction = AdaptiveSupervisor.predict_scaling_needs(stable_data)
       assert stable_prediction.confidence >= prediction.confidence
     end
 
     test "pattern detection scales with data size" do
-      small_dataset = for i <- 1..12 do
-        %{
-          cpu_usage: 0.5 + 0.3 * :math.sin(i * :math.pi() / 6),
-          memory_usage: 500.0,
-          process_count: 2,
-          message_queue_lengths: [5],
-          failure_rate: 0.01,
-          throughput: 100.0,
-          timestamp: i * 3600 * 1000
-        }
-      end
+      small_dataset =
+        for i <- 1..12 do
+          %{
+            cpu_usage: 0.5 + 0.3 * :math.sin(i * :math.pi() / 6),
+            memory_usage: 500.0,
+            process_count: 2,
+            message_queue_lengths: [5],
+            failure_rate: 0.01,
+            throughput: 100.0,
+            timestamp: i * 3600 * 1000
+          }
+        end
 
       small_patterns = AdaptiveSupervisor.detect_patterns(small_dataset)
 
-      large_dataset = for i <- 1..100 do
-        %{
-          cpu_usage: 0.5 + 0.3 * :math.sin(i * :math.pi() / 6),
-          memory_usage: 500.0,
-          process_count: 2,
-          message_queue_lengths: [5],
-          failure_rate: 0.01,
-          throughput: 100.0,
-          timestamp: i * 3600 * 1000
-        }
-      end
+      large_dataset =
+        for i <- 1..100 do
+          %{
+            cpu_usage: 0.5 + 0.3 * :math.sin(i * :math.pi() / 6),
+            memory_usage: 500.0,
+            process_count: 2,
+            message_queue_lengths: [5],
+            failure_rate: 0.01,
+            throughput: 100.0,
+            timestamp: i * 3600 * 1000
+          }
+        end
 
       large_patterns = AdaptiveSupervisor.detect_patterns(large_dataset)
 
@@ -591,13 +618,14 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
   describe "Integration with real supervisors" do
     test "can monitor and adapt TestSupervisor", %{test_supervisor: supervisor} do
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: supervisor,
-        adaptation_config: %{
-          learning_window: :timer.seconds(5),
-          adaptation_threshold: 0.6
-        }
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: supervisor,
+          adaptation_config: %{
+            learning_window: to_timeout(second: 5),
+            adaptation_threshold: 0.6
+          }
+        )
 
       # Wait for initial metrics collection
       Process.sleep(200)
@@ -607,7 +635,8 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       assert length(state.current_children) >= 0
 
       # Should be collecting metrics
-      Process.sleep(6000)  # Wait for metrics collection
+      # Wait for metrics collection
+      Process.sleep(6000)
 
       updated_state = AdaptiveSupervisor.get_state(adaptive_pid)
       assert updated_state.metrics_history != []
@@ -632,16 +661,20 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     test "handles malformed configuration gracefully", %{test_supervisor: supervisor} do
       # Test with some invalid config values
       weird_config = %{
-        max_workers: -5,  # Negative value
-        scaling_factor: "not_a_number",  # Wrong type
-        adaptation_threshold: 1.5  # Out of range
+        # Negative value
+        max_workers: -5,
+        # Wrong type
+        scaling_factor: "not_a_number",
+        # Out of range
+        adaptation_threshold: 1.5
       }
 
       # Should still start (config merging should handle defaults)
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: supervisor,
-        adaptation_config: weird_config
-      )
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: supervisor,
+          adaptation_config: weird_config
+        )
 
       assert Process.alive?(adaptive_pid)
       GenServer.stop(adaptive_pid)
@@ -657,19 +690,29 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
     test "extreme load patterns don't crash topology evolution" do
       extreme_load = %{
-        cpu_usage: 10.0,  # Over 100%
-        memory_usage: -100.0,  # Negative memory
-        process_count: 1_000_000,  # Extreme count
-        message_queue_lengths: [],  # Empty queues
-        failure_rate: 5.0,  # Over 100%
-        throughput: -50.0  # Negative throughput
+        # Over 100%
+        cpu_usage: 10.0,
+        # Negative memory
+        memory_usage: -100.0,
+        # Extreme count
+        process_count: 1_000_000,
+        # Empty queues
+        message_queue_lengths: [],
+        # Over 100%
+        failure_rate: 5.0,
+        # Negative throughput
+        throughput: -50.0
       }
 
       extreme_perf = %{
-        avg_response_time: -1.0,  # Negative time
-        error_rate: 10.0,  # Over 100%
-        queue_depth: -5,  # Negative depth
-        resource_utilization: 50.0  # High but valid
+        # Negative time
+        avg_response_time: -1.0,
+        # Over 100%
+        error_rate: 10.0,
+        # Negative depth
+        queue_depth: -5,
+        # High but valid
+        resource_utilization: 50.0
       }
 
       # Should handle extreme values without crashing
@@ -685,16 +728,18 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       for _ <- 1..50 do
         # Generate random usage trends
         trend_length = Enum.random(5..20)
-        random_trends = for _i <- 1..trend_length do
-          %{
-            cpu_usage: :rand.uniform(),
-            memory_usage: :rand.uniform() * 1000,
-            process_count: Enum.random(1..10),
-            message_queue_lengths: [Enum.random(0..50)],
-            failure_rate: :rand.uniform() * 0.1,
-            throughput: :rand.uniform() * 200
-          }
-        end
+
+        random_trends =
+          for _i <- 1..trend_length do
+            %{
+              cpu_usage: :rand.uniform(),
+              memory_usage: :rand.uniform() * 1000,
+              process_count: Enum.random(1..10),
+              message_queue_lengths: [Enum.random(0..50)],
+              failure_rate: :rand.uniform() * 0.1,
+              throughput: :rand.uniform() * 200
+            }
+          end
 
         prediction = AdaptiveSupervisor.predict_scaling_needs(random_trends)
 
@@ -725,7 +770,8 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
 
         case AdaptiveSupervisor.evolve_topology(random_load, random_perf) do
           {:ok, child_specs} ->
-            assert child_specs != []  # Should always suggest at least one worker
+            # Should always suggest at least one worker
+            assert child_specs != []
 
           {:error, _reason} ->
             # Error is acceptable for some edge cases
@@ -750,21 +796,23 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
       )
 
       # Create multiple adaptive supervisors to generate events
-      supervisors = for i <- 1..5 do
-        {:ok, test_sup} = TestSupervisor.start_link(worker_count: 2)
-        {:ok, adaptive} = AdaptiveSupervisor.start_link(target_supervisor: test_sup)
-        {test_sup, adaptive}
-      end
+      supervisors =
+        for i <- 1..5 do
+          {:ok, test_sup} = TestSupervisor.start_link(worker_count: 2)
+          {:ok, adaptive} = AdaptiveSupervisor.start_link(target_supervisor: test_sup)
+          {test_sup, adaptive}
+        end
 
       # Collect telemetry events
-      events = for _i <- 1..5 do
-        receive do
-          {:telemetry_check, event_name, measurements, metadata} ->
-            {event_name, measurements, metadata}
-        after
-          1000 -> nil
+      events =
+        for _i <- 1..5 do
+          receive do
+            {:telemetry_check, event_name, measurements, metadata} ->
+              {event_name, measurements, metadata}
+          after
+            1000 -> nil
+          end
         end
-      end
 
       # Clean up
       for {test_sup, adaptive} <- supervisors do
@@ -796,43 +844,50 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     @tag :benchmark
     test "adaptation decision speed under load" do
       # Create large metrics history
-      large_history = for i <- 1..1000 do
-        %{
-          timestamp: System.system_time(:millisecond) - (i * 1000),
-          cpu_usage: 0.5 + 0.3 * :math.sin(i / 10),
-          memory_usage: 500 + (i * 0.1),
-          process_count: 5,
-          message_queue_lengths: [10, 15, 20],
-          failure_rate: 0.01 + (i * 0.00001),
-          throughput: 100 - (i * 0.01)
-        }
-      end
+      large_history =
+        for i <- 1..1000 do
+          %{
+            timestamp: System.system_time(:millisecond) - i * 1000,
+            cpu_usage: 0.5 + 0.3 * :math.sin(i / 10),
+            memory_usage: 500 + i * 0.1,
+            process_count: 5,
+            message_queue_lengths: [10, 15, 20],
+            failure_rate: 0.01 + i * 0.00001,
+            throughput: 100 - i * 0.01
+          }
+        end
 
       # Benchmark prediction speed
-      {prediction_time, _result} = :timer.tc(fn ->
-        AdaptiveSupervisor.predict_scaling_needs(large_history)
-      end)
+      {prediction_time, _result} =
+        :timer.tc(fn ->
+          AdaptiveSupervisor.predict_scaling_needs(large_history)
+        end)
 
       # Should complete within reasonable time (< 100ms for 1000 data points)
-      assert prediction_time < 100_000  # microseconds
+      # microseconds
+      assert prediction_time < 100_000
 
       # Benchmark pattern detection
-      {pattern_time, _patterns} = :timer.tc(fn ->
-        AdaptiveSupervisor.detect_patterns(large_history)
-      end)
+      {pattern_time, _patterns} =
+        :timer.tc(fn ->
+          AdaptiveSupervisor.detect_patterns(large_history)
+        end)
 
       # Pattern detection should also be reasonably fast
-      assert pattern_time < 200_000  # microseconds
+      # microseconds
+      assert pattern_time < 200_000
     end
 
     @tag :benchmark
     test "memory usage remains bounded during long operation" do
       # Start adaptive supervisor
       {:ok, test_sup} = TestSupervisor.start_link(worker_count: 3)
-      {:ok, adaptive_pid} = AdaptiveSupervisor.start_link(
-        target_supervisor: test_sup,
-        adaptation_config: %{learning_window: :timer.seconds(1)}
-      )
+
+      {:ok, adaptive_pid} =
+        AdaptiveSupervisor.start_link(
+          target_supervisor: test_sup,
+          adaptation_config: %{learning_window: to_timeout(second: 1)}
+        )
 
       # Measure initial memory
       initial_memory = :erlang.process_info(adaptive_pid, :memory) |> elem(1)

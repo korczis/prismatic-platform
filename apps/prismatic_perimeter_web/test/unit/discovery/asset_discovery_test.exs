@@ -52,8 +52,8 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscoveryTest do
         {:ok, discovery} ->
           # Should only query crtsh
           assert :crtsh in discovery.sources_queried
-          assert :shodan not in discovery.sources_queried
-          assert :viewdns not in discovery.sources_queried
+          refute :shodan in discovery.sources_queried
+          refute :viewdns in discovery.sources_queried
 
         {:error, _reason} ->
           # crt.sh doesn't require API key, so failure indicates network issue

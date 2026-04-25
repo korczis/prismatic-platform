@@ -201,8 +201,7 @@ defmodule PrismaticBifurcation.EnsembleTest do
       detector = MockDetector.new()
 
       assert {:error, :non_numeric_data} =
-               Ensemble.run_ensemble(config, ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"],
-                 [detector])
+               Ensemble.run_ensemble(config, ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"], [detector])
     end
 
     test "handles named detector tuples" do
@@ -616,7 +615,8 @@ defmodule PrismaticBifurcation.EnsembleTest do
 
       assert is_struct(tuned, Ensemble)
       # Threshold should be adjusted based on historical confidence
-      assert tuned.confidence_threshold != config.confidence_threshold or tuned.confidence_threshold == config.confidence_threshold
+      assert tuned.confidence_threshold != config.confidence_threshold or
+               tuned.confidence_threshold == config.confidence_threshold
     end
 
     test "returns unchanged config when adaptive_threshold is false" do
@@ -674,7 +674,8 @@ defmodule PrismaticBifurcation.EnsembleTest do
       # Create a config with invalid values by manual struct creation
       config = %Ensemble{
         consensus_algorithm: :weighted,
-        min_agreement: 1.5,  # Invalid: > 1.0
+        # Invalid: > 1.0
+        min_agreement: 1.5,
         confidence_threshold: 0.3,
         parallel_execution: true,
         timeout_ms: 10_000,

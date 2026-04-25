@@ -48,8 +48,8 @@ defmodule AppAiMetacognitive.SelfModelTest do
 
     test "builds model from multiple traces" do
       assert {:ok, model} = SelfModel.build([@trace_with_strengths, @trace_with_weaknesses])
-      assert length(model.strengths) > 0
-      assert length(model.weaknesses) > 0
+      assert model.strengths != []
+      assert model.weaknesses != []
     end
 
     test "builds empty model from empty list" do
@@ -141,7 +141,7 @@ defmodule AppAiMetacognitive.SelfModelTest do
       {:ok, model} = SelfModel.build([@trace_with_strengths])
       result = SelfModel.strengths(model)
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
     end
   end
 
@@ -150,7 +150,7 @@ defmodule AppAiMetacognitive.SelfModelTest do
       {:ok, model} = SelfModel.build([@trace_with_weaknesses])
       result = SelfModel.weaknesses(model)
       assert is_list(result)
-      assert length(result) > 0
+      assert result != []
     end
   end
 

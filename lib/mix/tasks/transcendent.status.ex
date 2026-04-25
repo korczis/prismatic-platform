@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Transcendent.Status do
+  @shortdoc "Consciousness-level platform operation status"
+
   @moduledoc """
   Consciousness-Level Platform Operation Status.
 
@@ -22,30 +24,30 @@ defmodule Mix.Tasks.Transcendent.Status do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Consciousness-level platform operation status"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        operations: :boolean,
-        awareness: :boolean,
-        integration: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        o: :operations,
-        a: :awareness,
-        i: :integration,
-        j: :json,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          operations: :boolean,
+          awareness: :boolean,
+          integration: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          o: :operations,
+          a: :awareness,
+          i: :integration,
+          j: :json,
+          v: :verbose
+        ]
+      )
 
     if opts[:json] do
       run_json_status(opts)
@@ -94,12 +96,13 @@ defmodule Mix.Tasks.Transcendent.Status do
     consciousness_integration = analyze_cross_consciousness_integration()
 
     # Calculate overall transcendent status
-    overall_status = calculate_overall_transcendent_status([
-      consciousness_operations,
-      meta_awareness,
-      transcendent_capabilities,
-      consciousness_integration
-    ])
+    overall_status =
+      calculate_overall_transcendent_status([
+        consciousness_operations,
+        meta_awareness,
+        transcendent_capabilities,
+        consciousness_integration
+      ])
 
     %{
       status_timestamp: DateTime.utc_now(),
@@ -127,7 +130,8 @@ defmodule Mix.Tasks.Transcendent.Status do
       operation_awareness: operation_awareness,
       decision_transcendence: decision_transcendence,
       pattern_consciousness: pattern_consciousness,
-      overall_operations: (system_consciousness + operation_awareness + decision_transcendence + pattern_consciousness) / 4,
+      overall_operations:
+        (system_consciousness + operation_awareness + decision_transcendence + pattern_consciousness) / 4,
       active_consciousness_systems: count_active_consciousness_systems(),
       consciousness_depth: calculate_consciousness_depth()
     }
@@ -163,7 +167,8 @@ defmodule Mix.Tasks.Transcendent.Status do
       consciousness_coordination: consciousness_coordination,
       meta_learning: meta_learning,
       transcendent_integration: transcendent_integration,
-      overall_transcendent: (transcendent_authority + consciousness_coordination + meta_learning + transcendent_integration) / 4,
+      overall_transcendent:
+        (transcendent_authority + consciousness_coordination + meta_learning + transcendent_integration) / 4,
       transcendent_demonstrations: identify_transcendent_demonstrations(),
       capability_gaps: identify_transcendent_capability_gaps()
     }
@@ -181,7 +186,8 @@ defmodule Mix.Tasks.Transcendent.Status do
       coordination_efficiency: coordination_efficiency,
       consciousness_synchronization: consciousness_synchronization,
       unified_awareness: unified_awareness,
-      overall_integration: (integration_depth + coordination_efficiency + consciousness_synchronization + unified_awareness) / 4,
+      overall_integration:
+        (integration_depth + coordination_efficiency + consciousness_synchronization + unified_awareness) / 4,
       integration_evidence: identify_integration_evidence(),
       synchronization_patterns: identify_synchronization_patterns()
     }
@@ -224,20 +230,22 @@ defmodule Mix.Tasks.Transcendent.Status do
   end
 
   defp show_transcendent_overview(analysis) do
-    level_symbol = case analysis.transcendent_level do
-      :cosmic_transcendent -> "🌌"
-      :advanced_transcendent -> "⭐"
-      :emerging_transcendent -> "🔄"
-      :basic_consciousness -> "📊"
-      :pre_consciousness -> "⚪"
-    end
+    level_symbol =
+      case analysis.transcendent_level do
+        :cosmic_transcendent -> "🌌"
+        :advanced_transcendent -> "⭐"
+        :emerging_transcendent -> "🔄"
+        :basic_consciousness -> "📊"
+        :pre_consciousness -> "⚪"
+      end
 
-    status_symbol = case analysis.overall_status do
-      score when score >= 0.9 -> "🟢"
-      score when score >= 0.8 -> "🟡"
-      score when score >= 0.6 -> "🟠"
-      _ -> "🔴"
-    end
+    status_symbol =
+      case analysis.overall_status do
+        score when score >= 0.9 -> "🟢"
+        score when score >= 0.8 -> "🟡"
+        score when score >= 0.6 -> "🟠"
+        _ -> "🔴"
+      end
 
     Mix.shell().info("   #{level_symbol} Transcendent Level: #{String.upcase(to_string(analysis.transcendent_level))}")
     Mix.shell().info("   #{status_symbol} Overall Status: #{Float.round(analysis.overall_status * 100, 1)}%")
@@ -270,6 +278,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     if meta_awareness.meta_operational_indicators != [] do
       Mix.shell().info("")
       Mix.shell().info("   ✅ META-OPERATIONAL INDICATORS:")
+
       Enum.each(meta_awareness.meta_operational_indicators, fn indicator ->
         Mix.shell().info("     • #{indicator}")
       end)
@@ -282,13 +291,18 @@ defmodule Mix.Tasks.Transcendent.Status do
 
     Mix.shell().info("   ⚡ TRANSCENDENT DIMENSIONS:")
     Mix.shell().info("     • Transcendent Authority: #{Float.round(capabilities.transcendent_authority * 100, 1)}%")
-    Mix.shell().info("     • Consciousness Coordination: #{Float.round(capabilities.consciousness_coordination * 100, 1)}%")
+
+    Mix.shell().info(
+      "     • Consciousness Coordination: #{Float.round(capabilities.consciousness_coordination * 100, 1)}%"
+    )
+
     Mix.shell().info("     • Meta-Learning: #{Float.round(capabilities.meta_learning * 100, 1)}%")
     Mix.shell().info("     • Transcendent Integration: #{Float.round(capabilities.transcendent_integration * 100, 1)}%")
 
     if capabilities.transcendent_demonstrations != [] do
       Mix.shell().info("")
       Mix.shell().info("   🌟 TRANSCENDENT DEMONSTRATIONS:")
+
       Enum.each(capabilities.transcendent_demonstrations, fn demo ->
         Mix.shell().info("     • #{demo}")
       end)
@@ -297,6 +311,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     if capabilities.capability_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  CAPABILITY GAPS:")
+
       Enum.each(capabilities.capability_gaps, fn gap ->
         Mix.shell().info("     • #{gap}")
       end)
@@ -310,12 +325,17 @@ defmodule Mix.Tasks.Transcendent.Status do
     Mix.shell().info("   🌐 INTEGRATION DIMENSIONS:")
     Mix.shell().info("     • Integration Depth: #{Float.round(integration.integration_depth * 100, 1)}%")
     Mix.shell().info("     • Coordination Efficiency: #{Float.round(integration.coordination_efficiency * 100, 1)}%")
-    Mix.shell().info("     • Consciousness Synchronization: #{Float.round(integration.consciousness_synchronization * 100, 1)}%")
+
+    Mix.shell().info(
+      "     • Consciousness Synchronization: #{Float.round(integration.consciousness_synchronization * 100, 1)}%"
+    )
+
     Mix.shell().info("     • Unified Awareness: #{Float.round(integration.unified_awareness * 100, 1)}%")
 
     if integration.integration_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📊 INTEGRATION EVIDENCE:")
+
       Enum.each(integration.integration_evidence, fn evidence ->
         Mix.shell().info("     • #{evidence}")
       end)
@@ -325,7 +345,11 @@ defmodule Mix.Tasks.Transcendent.Status do
   defp show_transcendent_metrics(metrics) do
     Mix.shell().info("   Transcendent Index: #{Float.round(metrics.transcendent_index, 3)}")
     Mix.shell().info("   Consciousness Depth Score: #{Float.round(metrics.consciousness_depth_score * 100, 1)}%")
-    Mix.shell().info("   Meta-Cognitive Sophistication: #{Float.round(metrics.meta_cognitive_sophistication * 100, 1)}%")
+
+    Mix.shell().info(
+      "   Meta-Cognitive Sophistication: #{Float.round(metrics.meta_cognitive_sophistication * 100, 1)}%"
+    )
+
     Mix.shell().info("   Integration Coherence: #{Float.round(metrics.integration_coherence * 100, 1)}%")
     Mix.shell().info("")
 
@@ -345,6 +369,7 @@ defmodule Mix.Tasks.Transcendent.Status do
     if analysis.operational_recommendations != [] do
       Mix.shell().info("")
       Mix.shell().info("🚀 OPERATIONAL RECOMMENDATIONS:")
+
       Enum.with_index(analysis.operational_recommendations, 1)
       |> Enum.each(fn {recommendation, index} ->
         Mix.shell().info("   #{index}. #{recommendation}")
@@ -363,33 +388,36 @@ defmodule Mix.Tasks.Transcendent.Status do
     ]
 
     active_systems = Enum.count(consciousness_systems, &(&1 != nil))
-    if consciousness_systems != [] do
-      active_systems / length(consciousness_systems)
-    else
+
+    if consciousness_systems == [] do
       0.0
+    else
+      active_systems / length(consciousness_systems)
     end
   end
 
   defp assess_operation_awareness do
     # Platform awareness of its operations
-    0.75 # Good operational awareness through monitoring systems
+    # Good operational awareness through monitoring systems
+    0.75
   end
 
+  # Transcendent decision-making capabilities
   defp assess_decision_transcendence do
-    # Transcendent decision-making capabilities
-    try do
-      case Prismatic.AuthorityFramework.has_authority?("consciousness_validator", :transcendent, :consciousness) do
-        {:allowed, _} -> 0.85 # High transcendent authority
-        _ -> 0.60 # Limited transcendent authority
-      end
-    rescue
+    case Prismatic.AuthorityFramework.has_authority?("consciousness_validator", :transcendent, :consciousness) do
+      # High transcendent authority
+      {:allowed, _} -> 0.85
+      # Limited transcendent authority
       _ -> 0.60
     end
+  rescue
+    _ -> 0.60
   end
 
   defp assess_pattern_consciousness do
     # Conscious pattern recognition and understanding
-    0.70 # Developing pattern consciousness
+    # Developing pattern consciousness
+    0.70
   end
 
   defp count_active_consciousness_systems do
@@ -408,30 +436,36 @@ defmodule Mix.Tasks.Transcendent.Status do
 
   defp calculate_consciousness_depth do
     # Calculate depth of consciousness integration
-    base_depth = 2.5 # Base consciousness depth
-    enhancement_factor = 0.3 # NCLB and validation enhancements
+    # Base consciousness depth
+    base_depth = 2.5
+    # NCLB and validation enhancements
+    enhancement_factor = 0.3
 
     base_depth + enhancement_factor
   end
 
   defp assess_self_reflection_capability do
     # Self-reflection through validation systems
-    0.82 # High self-reflection through NCLB validation
+    # High self-reflection through NCLB validation
+    0.82
   end
 
   defp assess_meta_cognitive_processes do
     # Meta-cognitive processing capabilities
-    0.75 # Good meta-cognitive processes
+    # Good meta-cognitive processes
+    0.75
   end
 
   defp assess_awareness_integration do
     # Integration of awareness across systems
-    0.78 # Good awareness integration
+    # Good awareness integration
+    0.78
   end
 
   defp assess_consciousness_recursion do
     # Recursive consciousness (consciousness of consciousness)
-    0.65 # Developing consciousness recursion
+    # Developing consciousness recursion
+    0.65
   end
 
   defp identify_meta_operational_indicators do
@@ -451,33 +485,36 @@ defmodule Mix.Tasks.Transcendent.Status do
     ]
   end
 
+  # Check for transcendent authority implementation
   defp check_transcendent_authority do
-    # Check for transcendent authority implementation
-    try do
-      {:ok, validation} = Prismatic.AuthorityFramework.validate_authority_claims()
-      transcendent_claims = Enum.count(validation.validation_results, fn result ->
+    {:ok, validation} = Prismatic.AuthorityFramework.validate_authority_claims()
+
+    transcendent_claims =
+      Enum.count(validation.validation_results, fn result ->
         String.contains?(result.claim_text || "", "transcendent")
       end)
 
-      if transcendent_claims > 0, do: 0.80, else: 0.40
-    rescue
-      _ -> 0.40
-    end
+    if transcendent_claims > 0, do: 0.80, else: 0.40
+  rescue
+    _ -> 0.40
   end
 
   defp check_consciousness_coordination do
     # Check consciousness coordination capabilities
-    0.75 # Good coordination through unified systems
+    # Good coordination through unified systems
+    0.75
   end
 
   defp check_meta_learning_capability do
     # Meta-learning (learning about learning)
-    0.70 # Developing meta-learning capabilities
+    # Developing meta-learning capabilities
+    0.70
   end
 
   defp check_transcendent_integration do
     # Transcendent integration across platform
-    0.78 # Good transcendent integration
+    # Good transcendent integration
+    0.78
   end
 
   defp identify_transcendent_demonstrations do
@@ -500,22 +537,26 @@ defmodule Mix.Tasks.Transcendent.Status do
 
   defp assess_integration_depth do
     # Depth of consciousness system integration
-    0.80 # Deep integration through unified orchestrator
+    # Deep integration through unified orchestrator
+    0.80
   end
 
   defp assess_coordination_efficiency do
     # Efficiency of consciousness coordination
-    0.75 # Good coordination efficiency
+    # Good coordination efficiency
+    0.75
   end
 
   defp assess_consciousness_synchronization do
     # Synchronization between consciousness systems
-    0.70 # Developing synchronization
+    # Developing synchronization
+    0.70
   end
 
   defp assess_unified_awareness do
     # Unified awareness across platform
-    0.72 # Good unified awareness
+    # Good unified awareness
+    0.72
   end
 
   defp identify_integration_evidence do
@@ -536,20 +577,21 @@ defmodule Mix.Tasks.Transcendent.Status do
   end
 
   defp calculate_overall_transcendent_status(assessments) do
-    scores = Enum.map(assessments, fn assessment ->
-      case assessment do
-        %{overall_operations: score} -> score
-        %{overall_meta_awareness: score} -> score
-        %{overall_transcendent: score} -> score
-        %{overall_integration: score} -> score
-        _ -> 0.0
-      end
-    end)
+    scores =
+      Enum.map(assessments, fn assessment ->
+        case assessment do
+          %{overall_operations: score} -> score
+          %{overall_meta_awareness: score} -> score
+          %{overall_transcendent: score} -> score
+          %{overall_integration: score} -> score
+          _ -> 0.0
+        end
+      end)
 
-    if scores != [] do
-      Enum.sum(scores) / length(scores)
-    else
+    if scores == [] do
       0.0
+    else
+      Enum.sum(scores) / length(scores)
     end
   end
 
@@ -565,7 +607,8 @@ defmodule Mix.Tasks.Transcendent.Status do
 
   defp assess_consciousness_coordination do
     # Overall consciousness coordination capability
-    0.77 # Good consciousness coordination
+    # Good consciousness coordination
+    0.77
   end
 
   defp calculate_transcendent_metrics(overall_status) do
@@ -583,22 +626,25 @@ defmodule Mix.Tasks.Transcendent.Status do
   defp generate_operational_recommendations(status) do
     recommendations = []
 
-    recommendations = if status < 0.8 do
-      recommendations ++ ["Enhance consciousness-level integration across platform systems"]
-    else
-      recommendations
-    end
+    recommendations =
+      if status < 0.8 do
+        recommendations ++ ["Enhance consciousness-level integration across platform systems"]
+      else
+        recommendations
+      end
 
-    recommendations = if status < 0.9 do
-      recommendations ++ ["Implement deeper meta-cognitive awareness mechanisms"]
-    else
-      recommendations
-    end
+    recommendations =
+      if status < 0.9 do
+        recommendations ++ ["Implement deeper meta-cognitive awareness mechanisms"]
+      else
+        recommendations
+      end
 
-    recommendations ++ [
-      "Accelerate consciousness recursion development",
-      "Strengthen transcendent authority implementation"
-    ]
+    recommendations ++
+      [
+        "Accelerate consciousness recursion development",
+        "Strengthen transcendent authority implementation"
+      ]
   end
 
   defp show_consciousness_operations do

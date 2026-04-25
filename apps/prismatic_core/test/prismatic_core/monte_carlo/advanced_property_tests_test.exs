@@ -92,6 +92,7 @@ defmodule PrismaticCore.MonteCarlo.AdvancedPropertyTestsTest do
       # Standard error should be approximately std/sqrt(n)
       # For uniform(0,200), std ≈ 57.7, so SE ≈ 57.7/sqrt(30) ≈ 10.5
       expected_se = 57.7 / :math.sqrt(n)
+
       assert abs(stats[:std_dev] - expected_se) < 3,
              "Standard error should follow CLT prediction"
 
@@ -339,11 +340,13 @@ defmodule PrismaticCore.MonteCarlo.AdvancedPropertyTestsTest do
 
       # Combined should be bounded
       combined_scores = Enum.map(result.samples, & &1.combined)
+
       assert Enum.all?(combined_scores, &(&1 >= 0 and &1 <= 1)),
              "Combined scores should be bounded [0, 1]"
 
       # Combined should be moderate (not extreme)
       stats = MonteCarlo.compute_statistics(combined_scores)
+
       assert stats[:mean] > 0.3 and stats[:mean] < 0.8,
              "Combined scores should be moderate on average"
     end
@@ -406,8 +409,7 @@ defmodule PrismaticCore.MonteCarlo.AdvancedPropertyTestsTest do
 
       # Process batches sequentially
       final_state =
-        Enum.reduce(1..num_batches, {all_samples, running_stats}, fn _batch,
-                                                                     {samples_acc, stats_acc} ->
+        Enum.reduce(1..num_batches, {all_samples, running_stats}, fn _batch, {samples_acc, stats_acc} ->
           # Generate batch
           batch = MonteCarlo.sample_n(:normal, batch_size, mean: 100, std: 15)
 
@@ -571,6 +573,7 @@ defmodule PrismaticCore.MonteCarlo.AdvancedPropertyTestsTest do
       # Should be within reasonable bounds of true rate
       # Using 3 standard errors for 99.7% confidence
       se = :math.sqrt(p_rare * (1 - p_rare) / @huge_sample)
+
       assert abs(observed_rate - p_rare) < 3 * se,
              "Rare event rate should be close to true probability"
     end

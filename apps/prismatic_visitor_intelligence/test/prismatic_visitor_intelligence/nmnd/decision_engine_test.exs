@@ -17,15 +17,17 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         resolved_at: DateTime.utc_now()
       }
 
-      assert {:ok, decision} = DecisionEngine.decide_entity_resolution(
-        high_confidence_entity,
-        nmnd_level: :standard
-      )
+      assert {:ok, decision} =
+               DecisionEngine.decide_entity_resolution(
+                 high_confidence_entity,
+                 nmnd_level: :standard
+               )
 
       assert decision.decision == :accept
       assert decision.confidence >= 0.80
       assert decision.nmnd_level == :standard
-      assert length(decision.audit_trail) == 4 # All 4 gates
+      # All 4 gates
+      assert length(decision.audit_trail) == 4
       assert Enum.all?(decision.audit_trail, &(&1.status == :passed))
     end
 
@@ -38,10 +40,11 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         resolved_at: DateTime.utc_now()
       }
 
-      assert {:ok, decision} = DecisionEngine.decide_entity_resolution(
-        low_confidence_entity,
-        nmnd_level: :standard
-      )
+      assert {:ok, decision} =
+               DecisionEngine.decide_entity_resolution(
+                 low_confidence_entity,
+                 nmnd_level: :standard
+               )
 
       assert decision.decision == :reject
       assert decision.confidence < 0.80
@@ -61,17 +64,21 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
       }
 
       # Should pass standard level
-      assert {:ok, standard_decision} = DecisionEngine.decide_entity_resolution(
-        medium_confidence_entity,
-        nmnd_level: :standard
-      )
+      assert {:ok, standard_decision} =
+               DecisionEngine.decide_entity_resolution(
+                 medium_confidence_entity,
+                 nmnd_level: :standard
+               )
+
       assert standard_decision.decision == :accept
 
       # Should fail critical level (requires 0.95+)
-      assert {:ok, critical_decision} = DecisionEngine.decide_entity_resolution(
-        medium_confidence_entity,
-        nmnd_level: :critical
-      )
+      assert {:ok, critical_decision} =
+               DecisionEngine.decide_entity_resolution(
+                 medium_confidence_entity,
+                 nmnd_level: :critical
+               )
+
       # May fail if combined score doesn't reach 0.95
     end
 
@@ -96,14 +103,16 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         name: "Single Source Corp",
         domain: "single.com",
         confidence: 0.85,
-        sources: [:web_scraping], # Only one low-reliability source
+        # Only one low-reliability source
+        sources: [:web_scraping],
         resolved_at: DateTime.utc_now()
       }
 
-      assert {:ok, decision} = DecisionEngine.decide_entity_resolution(
-        single_source_entity,
-        require_multiple_sources: true
-      )
+      assert {:ok, decision} =
+               DecisionEngine.decide_entity_resolution(
+                 single_source_entity,
+                 require_multiple_sources: true
+               )
 
       # Should fail due to single source requirement
       data_gate = Enum.find(decision.audit_trail, &(&1.gate == :data_validation))
@@ -157,10 +166,11 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         ]
       }
 
-      assert {:ok, :accept} = DecisionEngine.validate_enrichment_quality(
-        high_quality_enrichment,
-        nmnd_level: :standard
-      )
+      assert {:ok, :accept} =
+               DecisionEngine.validate_enrichment_quality(
+                 high_quality_enrichment,
+                 nmnd_level: :standard
+               )
     end
 
     test "rejects low-quality enrichment" do
@@ -171,10 +181,11 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         enrichment_metadata: %{}
       }
 
-      assert {:ok, :reject} = DecisionEngine.validate_enrichment_quality(
-        low_quality_enrichment,
-        nmnd_level: :standard
-      )
+      assert {:ok, :reject} =
+               DecisionEngine.validate_enrichment_quality(
+                 low_quality_enrichment,
+                 nmnd_level: :standard
+               )
     end
 
     test "enforces GDPR compliance when required" do
@@ -185,10 +196,11 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         enrichment_metadata: %{}
       }
 
-      assert {:ok, status} = DecisionEngine.validate_enrichment_quality(
-        enrichment_without_gdpr,
-        gdpr_compliance: true
-      )
+      assert {:ok, status} =
+               DecisionEngine.validate_enrichment_quality(
+                 enrichment_without_gdpr,
+                 gdpr_compliance: true
+               )
 
       # May accept or reject based on implementation
       assert status in [:accept, :reject]
@@ -200,13 +212,15 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         osint_intelligence: %{},
         entity_resolutions: [],
         enrichment_metadata: %{},
-        audit_trail: [] # Empty audit trail
+        # Empty audit trail
+        audit_trail: []
       }
 
-      assert {:ok, status} = DecisionEngine.validate_enrichment_quality(
-        enrichment_no_audit,
-        audit_completeness: true
-      )
+      assert {:ok, status} =
+               DecisionEngine.validate_enrichment_quality(
+                 enrichment_no_audit,
+                 audit_completeness: true
+               )
 
       # Should reject due to incomplete audit trail
       assert status == :reject
@@ -241,11 +255,12 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         ]
       }
 
-      assert {:ok, result} = DecisionEngine.execute_nmnd_pipeline(
-        visitor_data,
-        osint_results,
-        nmnd_level: :standard
-      )
+      assert {:ok, result} =
+               DecisionEngine.execute_nmnd_pipeline(
+                 visitor_data,
+                 osint_results,
+                 nmnd_level: :standard
+               )
 
       # Verify pipeline result structure
       assert Map.has_key?(result, :visitor_context)
@@ -272,10 +287,11 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
       invalid_visitor_data = nil
       valid_osint_results = %{entities: []}
 
-      assert {:error, {stage, _reason}} = DecisionEngine.execute_nmnd_pipeline(
-        invalid_visitor_data,
-        valid_osint_results
-      )
+      assert {:error, {stage, _reason}} =
+               DecisionEngine.execute_nmnd_pipeline(
+                 invalid_visitor_data,
+                 valid_osint_results
+               )
 
       # Should fail early in pipeline
       assert stage in [:input_validation, :entity_resolution]
@@ -289,10 +305,11 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
 
       osint_results = %{entities: []}
 
-      assert {:ok, result} = DecisionEngine.execute_nmnd_pipeline(
-        visitor_data,
-        osint_results
-      )
+      assert {:ok, result} =
+               DecisionEngine.execute_nmnd_pipeline(
+                 visitor_data,
+                 osint_results
+               )
 
       # Should have timing information
       assert is_integer(result.pipeline_duration_ms)
@@ -307,14 +324,14 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
 
       for level <- nmnd_levels do
         case DecisionEngine.execute_nmnd_pipeline(
-          visitor_data,
-          osint_results,
-          nmnd_level: level
-        ) do
+               visitor_data,
+               osint_results,
+               nmnd_level: level
+             ) do
           {:ok, result} ->
             # Should track NMND level in metadata
             assert get_in(result, [:enrichment_metadata, :nmnd_level]) == level ||
-                   Map.has_key?(result, :quality_assessment)
+                     Map.has_key?(result, :quality_assessment)
 
           {:error, {stage, reason}} ->
             # Pipeline might fail at higher NMND levels
@@ -330,8 +347,10 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
       # Entity with good confidence but incomplete data
       mixed_quality_entity = %{
         name: "Mixed Quality Corp",
-        confidence: 0.90, # Good confidence
-        sources: [:czech_ares], # Good source but only one
+        # Good confidence
+        confidence: 0.90,
+        # Good source but only one
+        sources: [:czech_ares],
         # Missing domain field
         resolved_at: DateTime.utc_now()
       }
@@ -385,7 +404,8 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         nil,
         %{},
         %{name: nil, confidence: "not_a_number"},
-        %{confidence: 1.5}, # Invalid confidence range
+        # Invalid confidence range
+        %{confidence: 1.5},
         %{sources: "not_a_list"}
       ]
 
@@ -429,9 +449,10 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
         resolved_at: DateTime.utc_now()
       }
 
-      {time_microseconds, {:ok, _decision}} = :timer.tc(fn ->
-        DecisionEngine.decide_entity_resolution(test_entity)
-      end)
+      {time_microseconds, {:ok, _decision}} =
+        :timer.tc(fn ->
+          DecisionEngine.decide_entity_resolution(test_entity)
+        end)
 
       # Should complete within 100ms
       time_ms = time_microseconds / 1000
@@ -443,23 +464,26 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngineTest do
 
       # OSINT results with multiple entities
       osint_results = %{
-        entities: for i <- 1..5 do
-          %{
-            name: "Entity #{i}",
-            domain: "entity#{i}.com",
-            confidence: 0.7 + (i * 0.05),
-            sources: [:czech_ares]
-          }
-        end
+        entities:
+          for i <- 1..5 do
+            %{
+              name: "Entity #{i}",
+              domain: "entity#{i}.com",
+              confidence: 0.7 + i * 0.05,
+              sources: [:czech_ares]
+            }
+          end
       }
 
-      {time_microseconds, result} = :timer.tc(fn ->
-        DecisionEngine.execute_nmnd_pipeline(visitor_data, osint_results)
-      end)
+      {time_microseconds, result} =
+        :timer.tc(fn ->
+          DecisionEngine.execute_nmnd_pipeline(visitor_data, osint_results)
+        end)
 
       # Should handle multiple entities efficiently
       time_ms = time_microseconds / 1000
-      assert time_ms < 500 # 500ms for 5 entities
+      # 500ms for 5 entities
+      assert time_ms < 500
 
       assert {:ok, _pipeline_result} = result
     end

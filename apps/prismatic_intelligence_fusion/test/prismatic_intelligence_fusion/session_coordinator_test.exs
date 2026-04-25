@@ -127,7 +127,8 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinatorTest do
       assert is_map(state.osint_results)
       assert is_list(state.academy_cases)
       assert is_list(state.evidence_chain)
-      assert state.evidence_chain != []  # Should have initialization event
+      # Should have initialization event
+      assert state.evidence_chain != []
     end
 
     test "automatically advances through workflow phases" do
@@ -189,12 +190,16 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinatorTest do
         case state.status do
           :initializing ->
             case wait_for_session_status(session_id, :osint_running, 2000) do
-              {:ok, osint_state} -> osint_state
+              {:ok, osint_state} ->
+                osint_state
+
               {:error, :timeout} ->
                 {:ok, s} = PrismaticIntelligenceFusion.get_session_state(session_id)
                 s
             end
-          other_state -> state
+
+          other_state ->
+            state
         end
 
       # Session should have progressed from :initializing

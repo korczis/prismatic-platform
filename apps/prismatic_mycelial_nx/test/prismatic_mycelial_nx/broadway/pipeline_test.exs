@@ -6,8 +6,8 @@ defmodule PrismaticMycelialNx.Broadway.PipelineTest do
   use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.Broadway.Pipeline
-  alias PrismaticMycelialNx.Pipeline.Event
   alias PrismaticMycelialNx.Cache.Store
+  alias PrismaticMycelialNx.Pipeline.Event
 
   describe "use PrismaticMycelialNx.Broadway.Pipeline" do
     @tag :unit

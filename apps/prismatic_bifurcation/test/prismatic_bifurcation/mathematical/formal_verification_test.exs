@@ -1,8 +1,9 @@
 defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
   use ExUnit.Case, async: true
-  doctest PrismaticBifurcation.Mathematical.FormalVerification
 
   alias PrismaticBifurcation.Mathematical.FormalVerification
+
+  doctest PrismaticBifurcation.Mathematical.FormalVerification
 
   # ============================================================================
   # Bifurcation Type Verification Tests
@@ -281,9 +282,13 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       jacobian = [[0.0, 1.0], [-1.0, 0.0]]
       parameters = %{mu: 0.0}
 
-      result = FormalVerification.verify_pitchfork_bifurcation(
-        eigenvalues, jacobian, parameters, symmetry_axis: :x
-      )
+      result =
+        FormalVerification.verify_pitchfork_bifurcation(
+          eigenvalues,
+          jacobian,
+          parameters,
+          symmetry_axis: :x
+        )
 
       assert {:ok, proof} = result
       assert proof.theorem == :pitchfork_bifurcation
@@ -303,9 +308,13 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       jacobian = [[-1.0, 1.0], [-1.0, -1.0]]
       parameters = %{mu: 0.0}
 
-      {:ok, proof} = FormalVerification.verify_pitchfork_bifurcation(
-        eigenvalues, jacobian, parameters, symmetry_axis: :x
-      )
+      {:ok, proof} =
+        FormalVerification.verify_pitchfork_bifurcation(
+          eigenvalues,
+          jacobian,
+          parameters,
+          symmetry_axis: :x
+        )
 
       assert Map.has_key?(proof.numerical_evidence, :criticality)
       # Check criticality matches cubic coefficient sign
@@ -329,9 +338,13 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       jacobian = [[1.0, 0.5], [-0.5, -2.0]]
       parameters = %{mu: 0.0}
 
-      {:ok, proof} = FormalVerification.verify_pitchfork_bifurcation(
-        eigenvalues, jacobian, parameters, symmetry_axis: :x
-      )
+      {:ok, proof} =
+        FormalVerification.verify_pitchfork_bifurcation(
+          eigenvalues,
+          jacobian,
+          parameters,
+          symmetry_axis: :x
+        )
 
       assert Map.has_key?(proof.numerical_evidence, :criticality)
       assert proof.numerical_evidence.criticality == :subcritical
@@ -346,9 +359,13 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       jacobian = [[0.0, 1.0], [-1.0, 0.0]]
       parameters = %{mu: 0.0}
 
-      result = FormalVerification.verify_pitchfork_bifurcation(
-        eigenvalues, jacobian, parameters, symmetry_axis: :y
-      )
+      result =
+        FormalVerification.verify_pitchfork_bifurcation(
+          eigenvalues,
+          jacobian,
+          parameters,
+          symmetry_axis: :y
+        )
 
       assert {:ok, proof} = result
       assert proof.numerical_evidence.symmetry_axis == :y
@@ -363,9 +380,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       jacobian = [[0.0, 1.0], [-1.0, 0.0]]
       parameters = %{mu: 0.0}
 
-      {:ok, proof} = FormalVerification.verify_pitchfork_bifurcation(
-        eigenvalues, jacobian, parameters
-      )
+      {:ok, proof} =
+        FormalVerification.verify_pitchfork_bifurcation(
+          eigenvalues,
+          jacobian,
+          parameters
+        )
 
       assert proof.numerical_evidence.symmetry_axis == :x
     end
@@ -381,9 +401,13 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       jacobian = [[0.0, 1.0], [-1.0, 0.0]]
       parameters = %{mu: 0.0}
 
-      {:ok, proof} = FormalVerification.verify_pitchfork_bifurcation(
-        eigenvalues, jacobian, parameters, symmetry_axis: :z
-      )
+      {:ok, proof} =
+        FormalVerification.verify_pitchfork_bifurcation(
+          eigenvalues,
+          jacobian,
+          parameters,
+          symmetry_axis: :z
+        )
 
       # Should not crash, but Z2 symmetry check should fail
       symmetry_step = Enum.find(proof.proof_steps, &(&1.name =~ "Z_2 symmetry"))
@@ -399,9 +423,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       jacobian = [[0.0, 1.0], [-1.0, 0.0]]
       parameters = %{mu: 0.0}
 
-      {:ok, proof} = FormalVerification.verify_pitchfork_bifurcation(
-        eigenvalues, jacobian, parameters
-      )
+      {:ok, proof} =
+        FormalVerification.verify_pitchfork_bifurcation(
+          eigenvalues,
+          jacobian,
+          parameters
+        )
 
       # Should have: zero eigenvalue, Z2 symmetry, cubic coefficient, quadratic zero
       assert length(proof.proof_steps) >= 4
@@ -446,9 +473,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-0.5, 0.5}, p2: {-0.5, 0.5}}
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian_fn, parameter_ranges, resolution: 5
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          parameter_ranges,
+          resolution: 5
+        )
 
       # Should complete without error
       assert is_list(region.boundary_points)
@@ -462,9 +492,13 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-2.0, 2.0}, p2: {-1.0, 1.0}}
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian_fn, parameter_ranges, method: :pseudo_arclength, resolution: 8
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          parameter_ranges,
+          method: :pseudo_arclength,
+          resolution: 8
+        )
 
       assert is_list(region.boundary_points)
     end
@@ -478,11 +512,15 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-1.0, 1.0}, p2: {-1.0, 1.0}}
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian_fn, parameter_ranges, resolution: 15
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          parameter_ranges,
+          resolution: 15
+        )
 
       assert region.bifurcation_curves != []
+
       Enum.each(region.bifurcation_curves, fn curve ->
         assert Map.has_key?(curve, :type)
         assert Map.has_key?(curve, :points)
@@ -496,9 +534,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-1.0, 1.0}, p2: {-1.0, 1.0}}
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian_fn, parameter_ranges, resolution: 5
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          parameter_ranges,
+          resolution: 5
+        )
 
       assert region.interior_classification == :stable
     end
@@ -510,9 +551,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-1.0, 1.0}, p2: {-1.0, 1.0}}
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian_fn, parameter_ranges, resolution: 5
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          parameter_ranges,
+          resolution: 5
+        )
 
       assert region.interior_classification == :unstable
     end
@@ -524,9 +568,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-1.0, 1.0}, p2: {-1.0, 1.0}}
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian_fn, parameter_ranges, resolution: 5
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          parameter_ranges,
+          resolution: 5
+        )
 
       assert region.interior_classification == :marginal
     end
@@ -553,9 +600,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-2.0, 2.0}, p2: {-2.0, 2.0}}
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian, parameter_ranges, resolution: 50
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian,
+          parameter_ranges,
+          resolution: 50
+        )
 
       # High resolution should produce more boundary points (if on boundary)
       assert is_list(region.boundary_points)
@@ -571,9 +621,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       parameter_ranges = %{p1: {-1.0, 1.0}, p2: {-1.0, 1.0}}
 
-      result = FormalVerification.compute_stability_region(
-        jacobian_fn, parameter_ranges, resolution: 5
-      )
+      result =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          parameter_ranges,
+          resolution: 5
+        )
 
       assert {:error, {:stability_region_computation_failed, _}} = result
     end
@@ -918,7 +971,8 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
         case result do
           {:error, {:nx_computation_failed, _}} -> assert true
           {:error, {:verification_failed, _}} -> assert true
-          {:ok, _} -> assert true # Module may normalize malformed input
+          # Module may normalize malformed input
+          {:ok, _} -> assert true
         end
       end
     end
@@ -1077,6 +1131,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
       # Euler characteristic should alternate signs for Betti numbers
       betti = index.betti_numbers
+
       expected_euler =
         betti
         |> Enum.with_index()
@@ -1101,6 +1156,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
 
     test "handles neighborhood with exit set" do
       jacobian = [[-1.0, 0.0], [0.0, -1.0]]
+
       neighborhood = %{
         type: :ball,
         radius: 1.0,
@@ -1139,6 +1195,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
         %{real: 0.0, imaginary: 1.0},
         %{real: 0.0, imaginary: -1.0}
       ]
+
       jacobian = [[0.0, -1.0], [1.0, 0.0]]
       parameters = %{mu: 0.0}
 
@@ -1151,9 +1208,13 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
       assert normal_form.type == :hopf
 
       # Step 3: Compute topological degree
-      {:ok, degree} = FormalVerification.compute_topological_degree(
-        jacobian, %{radius: 1.0, sample_points: 50}, method: :analytical
-      )
+      {:ok, degree} =
+        FormalVerification.compute_topological_degree(
+          jacobian,
+          %{radius: 1.0, sample_points: 50},
+          method: :analytical
+        )
+
       assert is_integer(degree)
 
       # All steps should complete successfully
@@ -1165,6 +1226,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
         %{real: 0.0, imaginary: 0.0},
         %{real: -1.0, imaginary: 0.0}
       ]
+
       jacobian = [[0.0, 0.0], [1.0, -1.0]]
       parameters = %{mu: 0.0}
 
@@ -1189,6 +1251,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
         %{real: 0.0, imaginary: 0.0},
         %{real: -1.0, imaginary: 0.0}
       ]
+
       jacobian = [[0.0, 1.0], [-1.0, 0.0]]
       parameters = %{mu: 0.0}
 
@@ -1202,9 +1265,12 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationTest do
         [[mu, 1.0], [-1.0, 0.0]]
       end
 
-      {:ok, region} = FormalVerification.compute_stability_region(
-        jacobian_fn, %{p1: {-1.0, 1.0}, p2: {-1.0, 1.0}}, resolution: 10
-      )
+      {:ok, region} =
+        FormalVerification.compute_stability_region(
+          jacobian_fn,
+          %{p1: {-1.0, 1.0}, p2: {-1.0, 1.0}},
+          resolution: 10
+        )
 
       assert is_list(region.boundary_points)
       assert is_list(region.bifurcation_curves)

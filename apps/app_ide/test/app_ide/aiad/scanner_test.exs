@@ -237,7 +237,7 @@ defmodule AppIde.AIAD.ScannerTest do
     test "discovers policy files" do
       {:ok, policies} = Scanner.scan_policies(@fixture_root)
 
-      assert length(policies) >= 1
+      assert policies != []
 
       policy = Enum.find(policies, &(&1.id == "test-enforcement"))
       assert policy != nil

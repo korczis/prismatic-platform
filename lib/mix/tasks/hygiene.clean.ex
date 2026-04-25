@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Hygiene.Clean do
+  @shortdoc "Remove Apple metadata contamination from repository"
+
   @moduledoc """
   Hygiene cleanup task for Prismatic Platform.
 
@@ -45,8 +47,6 @@ defmodule Mix.Tasks.Hygiene.Clean do
   """
 
   use Mix.Task
-
-  @shortdoc "Remove Apple metadata contamination from repository"
 
   @doc false
   def run(args) do
@@ -252,26 +252,24 @@ defmodule Mix.Tasks.Hygiene.Clean do
   end
 
   defp find_files_recursive(dir) do
-    try do
-      File.ls!(dir)
-      |> Enum.flat_map(fn file ->
-        full_path = Path.join(dir, file)
+    File.ls!(dir)
+    |> Enum.flat_map(fn file ->
+      full_path = Path.join(dir, file)
 
-        cond do
-          File.dir?(full_path) and not skip_directory?(file) ->
-            [full_path | find_files_recursive(full_path)]
+      cond do
+        File.dir?(full_path) and not skip_directory?(file) ->
+          [full_path | find_files_recursive(full_path)]
 
-          File.regular?(full_path) ->
-            [full_path]
+        File.regular?(full_path) ->
+          [full_path]
 
-          true ->
-            []
-        end
-      end)
-    rescue
-      File.Error ->
-        []
-    end
+        true ->
+          []
+      end
+    end)
+  rescue
+    File.Error ->
+      []
   end
 
   defp skip_directory?(dirname) do
@@ -323,7 +321,10 @@ defmodule Mix.Tasks.Hygiene.Clean do
 
       {:error, total_count} ->
         if config.dry_run do
-          Mix.shell().info("#{IO.ANSI.yellow()}Dry run complete - #{total_count} files would be removed#{IO.ANSI.reset()}")
+          Mix.shell().info(
+            "#{IO.ANSI.yellow()}Dry run complete - #{total_count} files would be removed#{IO.ANSI.reset()}"
+          )
+
           :ok
         else
           proceed_with_cleanup(base_path, config, total_count)
@@ -333,15 +334,15 @@ defmodule Mix.Tasks.Hygiene.Clean do
 
   defp proceed_with_cleanup(base_path, config, total_count) do
     # Confirmation unless forced
-    unless config.force do
+    if !config.force do
       response =
         Mix.shell().yes?(
           "#{IO.ANSI.red()}🚨 Proceed with removal of #{total_count} contaminated files? This is IRREVERSIBLE.#{IO.ANSI.reset()}"
         )
 
-      unless response do
+      if !response do
         Mix.shell().info("Cleanup cancelled by user")
-        return :ok
+        return(:ok)
       end
     end
 
@@ -368,7 +369,9 @@ defmodule Mix.Tasks.Hygiene.Clean do
     # Force filesystem sync (platform-specific)
     sync_filesystem()
 
-    Mix.shell().info("#{IO.ANSI.green()}✅ Emergency cleanup complete - #{removed_count} files eliminated#{IO.ANSI.reset()}")
+    Mix.shell().info(
+      "#{IO.ANSI.green()}✅ Emergency cleanup complete - #{removed_count} files eliminated#{IO.ANSI.reset()}"
+    )
 
     # Verify cleanup
     verify_cleanup(base_path)
@@ -393,7 +396,9 @@ defmodule Mix.Tasks.Hygiene.Clean do
         Mix.shell().info("#{IO.ANSI.green()}✅ Verification PASSED - Repository is now CLEAN#{IO.ANSI.reset()}")
 
       {:error, remaining} ->
-        Mix.shell().error("#{IO.ANSI.red()}❌ Verification FAILED - #{remaining} contaminated files remain#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}❌ Verification FAILED - #{remaining} contaminated files remain#{IO.ANSI.reset()}"
+        )
     end
   end
 
@@ -414,7 +419,10 @@ defmodule Mix.Tasks.Hygiene.Clean do
 
         contaminated_staged = Enum.filter(staged_files, &is_contaminated_file?/1)
 
-        if contaminated_staged != [] do
+        if contaminated_staged == [] do
+          Mix.shell().info("#{IO.ANSI.green()}✅ Git staging area is clean#{IO.ANSI.reset()}")
+          :ok
+        else
           Mix.shell().error("#{IO.ANSI.red()}🚨 Git staging contamination detected:#{IO.ANSI.reset()}")
 
           Enum.each(contaminated_staged, fn file ->
@@ -423,9 +431,6 @@ defmodule Mix.Tasks.Hygiene.Clean do
 
           show_git_remediation()
           {:error, length(contaminated_staged)}
-        else
-          Mix.shell().info("#{IO.ANSI.green()}✅ Git staging area is clean#{IO.ANSI.reset()}")
-          :ok
         end
 
       {error, _} ->

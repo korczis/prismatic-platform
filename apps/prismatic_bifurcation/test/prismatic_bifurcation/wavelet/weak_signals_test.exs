@@ -260,7 +260,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsTest do
 
   defp generate_test_signal(length) do
     for i <- 0..(length - 1) do
-      :math.sin(2 * :math.pi * 0.1 * i) + 0.5 * :math.sin(2 * :math.pi * 0.25 * i)
+      :math.sin(2 * :math.pi() * 0.1 * i) + 0.5 * :math.sin(2 * :math.pi() * 0.25 * i)
     end
   end
 
@@ -274,11 +274,11 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsTest do
   defp generate_signal_with_transition(length) do
     mid = div(length, 2)
 
-    first_half = for i <- 0..(mid - 1), do: :math.sin(2 * :math.pi * 0.05 * i)
+    first_half = for i <- 0..(mid - 1), do: :math.sin(2 * :math.pi() * 0.05 * i)
 
     second_half =
       for i <- mid..(length - 1) do
-        :math.sin(2 * :math.pi * 0.1 * i) + 0.5
+        :math.sin(2 * :math.pi() * 0.1 * i) + 0.5
       end
 
     first_half ++ second_half
@@ -292,7 +292,7 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsTest do
     second_half =
       for i <- mid..(length - 1) do
         progress = (i - mid) / (length - mid)
-        0.1 * progress * :math.sin(2 * :math.pi * 0.1 * i)
+        0.1 * progress * :math.sin(2 * :math.pi() * 0.1 * i)
       end
 
     first_half ++ second_half
@@ -301,8 +301,8 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignalsTest do
   defp generate_signal_approaching_bifurcation(length) do
     # Signal with increasing oscillation amplitude (Hopf-like approach)
     for i <- 0..(length - 1) do
-      amplitude = (i / length) * (i / length)
-      amplitude * :math.sin(2 * :math.pi * 0.1 * i)
+      amplitude = i / length * (i / length)
+      amplitude * :math.sin(2 * :math.pi() * 0.1 * i)
     end
   end
 end

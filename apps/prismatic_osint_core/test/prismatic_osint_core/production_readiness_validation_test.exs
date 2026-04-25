@@ -334,7 +334,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
                        "Tool #{config.slug} (#{category}) with #{test_case.description}: invalid status #{run.status}"
 
                 if run.status == :failed do
-                  assert is_binary(run.error) and String.run.error != [],
+                  assert is_binary(run.error) and String.run().error != [],
                          "Tool #{config.slug} (#{category}) failed but no error message"
                 end
 

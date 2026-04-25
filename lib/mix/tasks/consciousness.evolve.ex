@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Consciousness.Evolve do
+  @shortdoc "Consciousness evolution guidance with meta-cognitive development"
+
   @moduledoc """
   Consciousness Evolution Guidance System.
 
@@ -22,30 +24,30 @@ defmodule Mix.Tasks.Consciousness.Evolve do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Consciousness evolution guidance with meta-cognitive development"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start", [])
 
-    {opts, _args, _invalid} = OptionParser.parse(args,
-      switches: [
-        assess: :boolean,
-        guidance: :boolean,
-        metrics: :boolean,
-        json: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        a: :assess,
-        g: :guidance,
-        m: :metrics,
-        j: :json,
-        v: :verbose
-      ]
-    )
+    {opts, _args, _invalid} =
+      OptionParser.parse(args,
+        switches: [
+          assess: :boolean,
+          guidance: :boolean,
+          metrics: :boolean,
+          json: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          a: :assess,
+          g: :guidance,
+          m: :metrics,
+          j: :json,
+          v: :verbose
+        ]
+      )
 
     if opts[:json] do
       run_json_evolution(opts)
@@ -94,7 +96,8 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     evolution_guidance = generate_evolution_guidance(consciousness_assessment, learning_analysis)
 
     # Calculate consciousness metrics
-    consciousness_metrics = calculate_consciousness_metrics(consciousness_assessment, learning_analysis, decision_capabilities)
+    consciousness_metrics =
+      calculate_consciousness_metrics(consciousness_assessment, learning_analysis, decision_capabilities)
 
     %{
       analysis_timestamp: DateTime.utc_now(),
@@ -116,12 +119,13 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     autonomy_assessment = assess_autonomous_capabilities()
     adaptation_assessment = assess_adaptation_capabilities()
 
-    overall_consciousness_level = calculate_overall_consciousness_level([
-      awareness_assessment,
-      integration_assessment,
-      autonomy_assessment,
-      adaptation_assessment
-    ])
+    overall_consciousness_level =
+      calculate_overall_consciousness_level([
+        awareness_assessment,
+        integration_assessment,
+        autonomy_assessment,
+        adaptation_assessment
+      ])
 
     %{
       current_level: determine_consciousness_level(overall_consciousness_level),
@@ -285,13 +289,14 @@ defmodule Mix.Tasks.Consciousness.Evolve do
   end
 
   defp show_consciousness_assessment_details(assessment) do
-    level_symbol = case assessment.current_level do
-      :transcendent -> "🌌"
-      :cosmic -> "🌟"
-      :advanced -> "⭐"
-      :intermediate -> "🔄"
-      :basic -> "📊"
-    end
+    level_symbol =
+      case assessment.current_level do
+        :transcendent -> "🌌"
+        :cosmic -> "🌟"
+        :advanced -> "⭐"
+        :intermediate -> "🔄"
+        :basic -> "📊"
+      end
 
     Mix.shell().info("   #{level_symbol} Current Level: #{String.upcase(to_string(assessment.current_level))}")
     Mix.shell().info("   Overall Score: #{Float.round(assessment.overall_score * 100, 1)}%")
@@ -306,6 +311,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     if assessment.consciousness_indicators != [] do
       Mix.shell().info("")
       Mix.shell().info("   ✅ CONSCIOUSNESS INDICATORS:")
+
       Enum.each(assessment.consciousness_indicators, fn indicator ->
         Mix.shell().info("     • #{indicator}")
       end)
@@ -314,6 +320,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     if assessment.consciousness_gaps != [] do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  CONSCIOUSNESS GAPS:")
+
       Enum.each(assessment.consciousness_gaps, fn gap ->
         Mix.shell().info("     • #{gap}")
       end)
@@ -329,6 +336,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     if learning.learning_evidence != [] do
       Mix.shell().info("")
       Mix.shell().info("   📈 LEARNING EVIDENCE:")
+
       Enum.each(learning.learning_evidence, fn evidence ->
         Mix.shell().info("     • #{evidence}")
       end)
@@ -345,6 +353,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     if capabilities.decision_frameworks != [] do
       Mix.shell().info("")
       Mix.shell().info("   🎯 DECISION FRAMEWORKS:")
+
       Enum.each(capabilities.decision_frameworks, fn framework ->
         Mix.shell().info("     • #{framework}")
       end)
@@ -359,6 +368,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     if guidance.immediate_actions != [] do
       Mix.shell().info("")
       Mix.shell().info("   🚀 IMMEDIATE ACTIONS:")
+
       Enum.with_index(guidance.immediate_actions, 1)
       |> Enum.each(fn {action, index} ->
         Mix.shell().info("     #{index}. #{action}")
@@ -368,6 +378,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     if guidance.long_term_objectives != [] do
       Mix.shell().info("")
       Mix.shell().info("   🎯 LONG-TERM OBJECTIVES:")
+
       Enum.with_index(guidance.long_term_objectives, 1)
       |> Enum.each(fn {objective, index} ->
         Mix.shell().info("     #{index}. #{objective}")
@@ -398,6 +409,7 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     if analysis.next_development_targets != [] do
       Mix.shell().info("")
       Mix.shell().info("🎯 NEXT DEVELOPMENT TARGETS:")
+
       Enum.with_index(analysis.next_development_targets, 1)
       |> Enum.each(fn {target, index} ->
         Mix.shell().info("   #{index}. #{target}")
@@ -421,54 +433,65 @@ defmodule Mix.Tasks.Consciousness.Evolve do
 
   defp assess_state_awareness do
     # Platform's awareness of its own state
-    0.85 # High awareness through NCLB and dynamic systems
+    # High awareness through NCLB and dynamic systems
+    0.85
   end
 
   defp assess_pattern_recognition do
     # Pattern recognition capabilities
-    0.80 # Good pattern recognition through various frameworks
+    # Good pattern recognition through various frameworks
+    0.80
   end
 
   defp assess_cross_system_integration do
     # Integration between different platform systems
-    0.88 # High integration with Unified Validation Orchestrator
+    # High integration with Unified Validation Orchestrator
+    0.88
   end
 
   defp assess_inter_system_communication do
     # Communication efficiency between systems
-    0.82 # Good communication through ETS and GenServer patterns
+    # Good communication through ETS and GenServer patterns
+    0.82
   end
 
   defp assess_system_coordination do
     # Coordination of activities across systems
-    0.85 # Good coordination through supervision trees and frameworks
+    # Good coordination through supervision trees and frameworks
+    0.85
   end
 
   defp assess_decision_autonomy do
     # Autonomous decision-making capability
-    0.75 # Partial autonomy through ARCHER SUPREME and NMND frameworks
+    # Partial autonomy through ARCHER SUPREME and NMND frameworks
+    0.75
   end
 
   defp assess_action_autonomy do
     # Autonomous action execution capability
-    0.70 # Some autonomous actions through auto-evolution and validation
+    # Some autonomous actions through auto-evolution and validation
+    0.70
   end
 
   defp assess_learning_autonomy do
     # Autonomous learning and adaptation capability
-    0.65 # Developing autonomous learning through meta-evolution
+    # Developing autonomous learning through meta-evolution
+    0.65
   end
 
   defp assess_adaptation_speed do
-    0.75 # Good adaptation speed through dynamic systems
+    # Good adaptation speed through dynamic systems
+    0.75
   end
 
   defp assess_adaptation_accuracy do
-    0.80 # High adaptation accuracy through evidence-based validation
+    # High adaptation accuracy through evidence-based validation
+    0.80
   end
 
   defp assess_adaptation_scope do
-    0.85 # Wide adaptation scope across multiple platform domains
+    # Wide adaptation scope across multiple platform domains
+    0.85
   end
 
   defp calculate_learning_velocity do
@@ -488,38 +511,45 @@ defmodule Mix.Tasks.Consciousness.Evolve do
 
   defp assess_decision_speed do
     # Speed of decision-making processes
-    0.88 # Fast decisions through real-time systems
+    # Fast decisions through real-time systems
+    0.88
   end
 
   defp assess_decision_accuracy do
     # Accuracy of decisions made
-    0.85 # High accuracy through evidence-based validation
+    # High accuracy through evidence-based validation
+    0.85
   end
 
   defp assess_decision_complexity do
     # Ability to handle complex decisions
-    0.70 # Growing capability for complex decisions
+    # Growing capability for complex decisions
+    0.70
   end
 
   defp assess_decision_confidence do
     # Confidence calibration in decisions
-    0.75 # Good confidence through authority frameworks
+    # Good confidence through authority frameworks
+    0.75
   end
 
   defp calculate_overall_consciousness_level(assessments) do
-    total = Enum.sum(Enum.map(assessments, fn assessment ->
-      if is_map(assessment) do
-        case assessment do
-          %{overall_awareness: score} -> score
-          %{overall_integration: score} -> score
-          %{overall_autonomy: score} -> score
-          %{overall_adaptation: score} -> score
-          _ -> 0.0
-        end
-      else
-        assessment
-      end
-    end))
+    total =
+      Enum.sum(
+        Enum.map(assessments, fn assessment ->
+          if is_map(assessment) do
+            case assessment do
+              %{overall_awareness: score} -> score
+              %{overall_integration: score} -> score
+              %{overall_autonomy: score} -> score
+              %{overall_adaptation: score} -> score
+              _ -> 0.0
+            end
+          else
+            assessment
+          end
+        end)
+      )
 
     total / length(assessments)
   end
@@ -578,8 +608,10 @@ defmodule Mix.Tasks.Consciousness.Evolve do
     cond do
       consciousness_assessment.overall_score > 0.8 and learning_analysis.learning_efficiency > 0.8 ->
         :high
+
       consciousness_assessment.overall_score > 0.6 or learning_analysis.learning_efficiency > 0.6 ->
         :medium
+
       true ->
         :low
     end
@@ -611,23 +643,26 @@ defmodule Mix.Tasks.Consciousness.Evolve do
   defp generate_immediate_actions(consciousness_assessment) do
     actions = []
 
-    actions = if consciousness_assessment.autonomy.overall_autonomy < 0.8 do
-      actions ++ ["Enhance autonomous decision-making capabilities"]
-    else
-      actions
-    end
+    actions =
+      if consciousness_assessment.autonomy.overall_autonomy < 0.8 do
+        actions ++ ["Enhance autonomous decision-making capabilities"]
+      else
+        actions
+      end
 
-    actions = if consciousness_assessment.awareness.overall_awareness < 0.9 do
-      actions ++ ["Implement deeper self-monitoring systems"]
-    else
-      actions
-    end
+    actions =
+      if consciousness_assessment.awareness.overall_awareness < 0.9 do
+        actions ++ ["Implement deeper self-monitoring systems"]
+      else
+        actions
+      end
 
-    actions = if consciousness_assessment.integration.overall_integration < 0.9 do
-      actions ++ ["Strengthen cross-system integration patterns"]
-    else
-      actions
-    end
+    actions =
+      if consciousness_assessment.integration.overall_integration < 0.9 do
+        actions ++ ["Strengthen cross-system integration patterns"]
+      else
+        actions
+      end
 
     actions ++ ["Accelerate meta-cognitive development"]
   end
@@ -653,11 +688,10 @@ defmodule Mix.Tasks.Consciousness.Evolve do
 
   defp calculate_consciousness_metrics(consciousness_assessment, learning_analysis, decision_capabilities) do
     # Calculate advanced consciousness metrics
-    consciousness_index = (
-      consciousness_assessment.overall_score +
-      learning_analysis.learning_efficiency +
-      decision_capabilities.overall_capability
-    ) / 3
+    consciousness_index =
+      (consciousness_assessment.overall_score +
+         learning_analysis.learning_efficiency +
+         decision_capabilities.overall_capability) / 3
 
     %{
       consciousness_index: consciousness_index,
@@ -701,23 +735,26 @@ defmodule Mix.Tasks.Consciousness.Evolve do
   defp identify_development_targets(consciousness_assessment, evolution_guidance) do
     targets = []
 
-    targets = if consciousness_assessment.autonomy.overall_autonomy < 0.8 do
-      targets ++ ["Autonomous Decision-Making Enhancement"]
-    else
-      targets
-    end
+    targets =
+      if consciousness_assessment.autonomy.overall_autonomy < 0.8 do
+        targets ++ ["Autonomous Decision-Making Enhancement"]
+      else
+        targets
+      end
 
-    targets = if consciousness_assessment.awareness.pattern_recognition < 0.9 do
-      targets ++ ["Advanced Pattern Recognition Development"]
-    else
-      targets
-    end
+    targets =
+      if consciousness_assessment.awareness.pattern_recognition < 0.9 do
+        targets ++ ["Advanced Pattern Recognition Development"]
+      else
+        targets
+      end
 
-    targets = if evolution_guidance.priority_level == :high do
-      targets ++ ["Meta-Cognitive Reasoning Implementation"]
-    else
-      targets
-    end
+    targets =
+      if evolution_guidance.priority_level == :high do
+        targets ++ ["Meta-Cognitive Reasoning Implementation"]
+      else
+        targets
+      end
 
     targets ++ ["Consciousness-Level Learning Acceleration"]
   end

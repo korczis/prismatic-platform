@@ -12,8 +12,8 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
 
   use ExUnit.Case, async: true
 
+  alias Prismatic3NL.L3Language.{ContextManager, NLPEngine}
   alias Prismatic3NL.QeveBridge
-  alias Prismatic3NL.L3Language.{NLPEngine, ContextManager}
 
   @moduletag :integration
   @moduletag :qeve
@@ -38,8 +38,9 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
       assert {:ok, result} = QeveBridge.translate_to_epistemic(input)
 
       assert result.confidence > 0.7
+
       assert "certain" in Enum.map(result.certainty_markers, &String.downcase/1) or
-             "absolutely" in Enum.map(result.certainty_markers, &String.downcase/1)
+               "absolutely" in Enum.map(result.certainty_markers, &String.downcase/1)
     end
 
     test "extracts low confidence from uncertainty markers" do
@@ -57,8 +58,8 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
 
       # Should contain negation in logical form or belief
       assert String.contains?(result.logical_form, "¬") or
-             String.contains?(result.belief, "not") or
-             String.contains?(result.belief, "¬")
+               String.contains?(result.belief, "not") or
+               String.contains?(result.belief, "¬")
     end
 
     test "extracts entities from input" do
@@ -125,7 +126,7 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
 
   describe "conversation sessions" do
     test "start_conversation creates session" do
-      session_id = "test_session_#{:rand.uniform(10000)}"
+      session_id = "test_session_#{:rand.uniform(10_000)}"
 
       assert {:ok, session} = QeveBridge.start_conversation(session_id)
 
@@ -137,7 +138,7 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
     end
 
     test "add_statement accumulates beliefs" do
-      session_id = "add_stmt_test_#{:rand.uniform(10000)}"
+      session_id = "add_stmt_test_#{:rand.uniform(10_000)}"
 
       {:ok, session} = QeveBridge.start_conversation(session_id)
       {:ok, session2} = QeveBridge.add_statement(session, "Company ABC exists")
@@ -153,17 +154,17 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
     end
 
     test "add_statement updates logical context" do
-      session_id = "context_update_#{:rand.uniform(10000)}"
+      session_id = "context_update_#{:rand.uniform(10_000)}"
 
       {:ok, session} = QeveBridge.start_conversation(session_id)
       {:ok, session2} = QeveBridge.add_statement(session, "First statement")
 
       assert session2.logical_context != ""
-      assert String.session2.logical_context != []
+      assert String.session2().logical_context != []
     end
 
     test "verify_conversation processes accumulated beliefs" do
-      session_id = "verify_conv_#{:rand.uniform(10000)}"
+      session_id = "verify_conv_#{:rand.uniform(10_000)}"
 
       {:ok, session} = QeveBridge.start_conversation(session_id)
       {:ok, session2} = QeveBridge.add_statement(session, "Entity exists")
@@ -267,7 +268,7 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
 
   describe "context manager integration" do
     test "creates context for conversation session" do
-      session_id = "ctx_mgr_test_#{:rand.uniform(10000)}"
+      session_id = "ctx_mgr_test_#{:rand.uniform(10_000)}"
 
       {:ok, session} = QeveBridge.start_conversation(session_id)
 
@@ -289,7 +290,7 @@ defmodule Prismatic3NL.QeveBridgeIntegrationTest do
     end
 
     test "adds turns to context" do
-      session_id = "turns_test_#{:rand.uniform(10000)}"
+      session_id = "turns_test_#{:rand.uniform(10_000)}"
 
       {:ok, session} = QeveBridge.start_conversation(session_id)
       {:ok, _updated} = QeveBridge.add_statement(session, "Test statement")

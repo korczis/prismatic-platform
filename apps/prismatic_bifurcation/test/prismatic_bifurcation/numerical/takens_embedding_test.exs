@@ -260,7 +260,8 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       signal = sinusoidal_signal(500)
       {:ok, result} = TakensEmbedding.optimal_dimension(signal, max_dimension: 5)
 
-      assert length(result.fnn_percentages) == 4  # 1 to max-1
+      # 1 to max-1
+      assert length(result.fnn_percentages) == 4
     end
 
     test "respects fnn_threshold option" do
@@ -326,6 +327,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       {:ok, result} = TakensEmbedding.false_nearest_neighbors(signal, 2, 5)
 
       assert is_list(result.details)
+
       if result.details != [] do
         detail = hd(result.details)
         assert Map.has_key?(detail, :index)
@@ -441,8 +443,10 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       # Later E1 values should be close to 1
       if length(result.e1_values) > 3 do
         later_values = Enum.take(result.e1_values, -3)
+
         for {_, e1} <- later_values do
-          assert e1 > 0.5  # Should be approaching 1
+          # Should be approaching 1
+          assert e1 > 0.5
         end
       end
     end
@@ -576,9 +580,11 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
 
   describe "property: embedding dimension preservation" do
     property "embedded points have correct dimension" do
-      check all dim <- integer(1..10),
-                delay <- integer(1..5),
-                n <- integer(50..200) do
+      check all(
+              dim <- integer(1..10),
+              delay <- integer(1..5),
+              n <- integer(50..200)
+            ) do
         signal = sinusoidal_signal(n)
 
         if n >= (dim - 1) * delay + 1 do
@@ -589,9 +595,11 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
     end
 
     property "embedding produces expected number of points" do
-      check all dim <- integer(1..5),
-                delay <- integer(1..3),
-                n <- integer(50..150) do
+      check all(
+              dim <- integer(1..5),
+              delay <- integer(1..3),
+              n <- integer(50..150)
+            ) do
         signal = sinusoidal_signal(n)
 
         if n >= (dim - 1) * delay + 1 do
@@ -605,8 +613,10 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
 
   describe "property: delay selection consistency" do
     property "optimal delay is always positive" do
-      check all n <- integer(100..300),
-                period <- integer(10..50) do
+      check all(
+              n <- integer(100..300),
+              period <- integer(10..50)
+            ) do
         signal = sinusoidal_signal(n, period)
         {:ok, result} = TakensEmbedding.optimal_delay(signal)
 
@@ -615,7 +625,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
     end
 
     property "autocorrelation method returns bounded delay" do
-      check all n <- integer(100..300) do
+      check all(n <- integer(100..300)) do
         signal = sinusoidal_signal(n)
         {:ok, result} = TakensEmbedding.optimal_delay(signal, method: :autocorrelation)
 
@@ -627,8 +637,10 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
 
   describe "property: FNN convergence" do
     property "FNN percentage is bounded between 0 and 1" do
-      check all dim <- integer(2..6),
-                delay <- integer(1..5) do
+      check all(
+              dim <- integer(2..6),
+              delay <- integer(1..5)
+            ) do
         signal = sinusoidal_signal(300)
 
         if 300 >= (dim + 1) * delay + 10 do
@@ -640,7 +652,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
     end
 
     property "higher dimension generally has lower or equal FNN" do
-      check all delay <- integer(1..3) do
+      check all(delay <- integer(1..3)) do
         signal = sinusoidal_signal(400)
 
         {:ok, result2} = TakensEmbedding.false_nearest_neighbors(signal, 2, delay)
@@ -654,7 +666,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
 
   describe "property: attractor reconstruction invariants" do
     property "reconstruction preserves data bounds" do
-      check all n <- integer(100..300) do
+      check all(n <- integer(100..300)) do
         signal = sinusoidal_signal(n)
         {:ok, result} = TakensEmbedding.reconstruct_attractor(signal)
 
@@ -672,7 +684,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
     end
 
     property "effective length is always positive and less than original" do
-      check all n <- integer(100..300) do
+      check all(n <- integer(100..300)) do
         signal = sinusoidal_signal(n)
         {:ok, result} = TakensEmbedding.reconstruct_attractor(signal)
 
@@ -685,7 +697,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
 
   describe "property: parameter selection bounds" do
     property "optimal dimension is bounded by max_dimension" do
-      check all max_dim <- integer(5..15) do
+      check all(max_dim <- integer(5..15)) do
         signal = sinusoidal_signal(300)
         {:ok, result} = TakensEmbedding.optimal_dimension(signal, max_dimension: max_dim)
 
@@ -697,7 +709,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
 
   describe "property: mathematical properties" do
     property "embedding is shift-invariant" do
-      check all shift <- float(min: -100.0, max: 100.0) do
+      check all(shift <- float(min: -100.0, max: 100.0)) do
         signal = sinusoidal_signal(100)
         shifted = Enum.map(signal, &(&1 + shift))
 
@@ -708,6 +720,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
         for {p1, p2} <- Enum.zip(embedded1, embedded2) do
           diffs = Enum.zip(p1, p2) |> Enum.map(fn {a, b} -> b - a end)
           expected = List.duplicate(shift, 3)
+
           for {d, e} <- Enum.zip(diffs, expected) do
             assert_in_delta d, e, 1.0e-10
           end
@@ -716,7 +729,7 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
     end
 
     property "embedding is scale-covariant" do
-      check all scale <- float(min: 0.1, max: 10.0) do
+      check all(scale <- float(min: 0.1, max: 10.0)) do
         signal = sinusoidal_signal(100)
         scaled = Enum.map(signal, &(&1 * scale))
 
@@ -746,13 +759,14 @@ defmodule PrismaticBifurcation.Numerical.TakensEmbeddingTest do
       {:ok, dim_result} = TakensEmbedding.optimal_dimension(signal, delay: delay_result.delay)
 
       # Reconstruct attractor
-      {:ok, attractor} = TakensEmbedding.reconstruct_attractor(signal,
-        delay: delay_result.delay,
-        dimension: dim_result.dimension)
+      {:ok, attractor} =
+        TakensEmbedding.reconstruct_attractor(signal,
+          delay: delay_result.delay,
+          dimension: dim_result.dimension
+        )
 
       # Validate embedding
-      {:ok, validation} = TakensEmbedding.validate_embedding(signal,
-        dim_result.dimension, delay_result.delay)
+      {:ok, validation} = TakensEmbedding.validate_embedding(signal, dim_result.dimension, delay_result.delay)
 
       assert attractor.num_points > 0
       assert validation.valid or validation.recommendations != []

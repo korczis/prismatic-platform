@@ -17,12 +17,13 @@ defmodule PrismaticIntelligenceFusion.ProductionPipelineIntegrationTest do
   use ExUnit.Case, async: true
 
   alias PrismaticIntelligenceFusion
+
   alias PrismaticIntelligenceFusion.{
-    OsintAdapter,
-    DdIntegrator,
     AcademyContextInjector,
-    TrinityGateVerifier,
-    KnowledgeGraphUpdater
+    DdIntegrator,
+    KnowledgeGraphUpdater,
+    OsintAdapter,
+    TrinityGateVerifier
   }
 
   @moduletag :integration
@@ -174,6 +175,7 @@ defmodule PrismaticIntelligenceFusion.ProductionPipelineIntegrationTest do
     test "DD integrator creates entity from company investigation" do
       session_id = Ecto.UUID.generate()
       entity = %{type: :company, identifier: "DD Integration Test Corp"}
+
       osint_results = %{
         Ecto.UUID.generate() => %{
           tool: "czech-ares",
@@ -202,16 +204,18 @@ defmodule PrismaticIntelligenceFusion.ProductionPipelineIntegrationTest do
     test "Academy injector generates cases for intelligence findings" do
       session_id = Ecto.UUID.generate()
       entity = %{type: :company, identifier: "Academy Integration Corp"}
+
       osint_results = %{
         Ecto.UUID.generate() => %{findings: [%{type: :osint_data}]}
       }
 
-      assert {:ok, case_ids} = AcademyContextInjector.generate_cases(
-               session_id,
-               entity,
-               osint_results,
-               Ecto.UUID.generate()
-             )
+      assert {:ok, case_ids} =
+               AcademyContextInjector.generate_cases(
+                 session_id,
+                 entity,
+                 osint_results,
+                 Ecto.UUID.generate()
+               )
 
       assert is_list(case_ids)
       assert case_ids != []

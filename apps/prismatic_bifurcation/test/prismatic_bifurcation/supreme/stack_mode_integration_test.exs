@@ -1194,7 +1194,7 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegrationTest do
         {:hard_stop, _, data} ->
           Enum.each(data.recovery_options, fn option ->
             assert is_binary(option.description)
-            assert String.option.description != []
+            assert String.option().description != []
           end)
 
         _ ->

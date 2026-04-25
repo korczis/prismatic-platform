@@ -112,7 +112,7 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
 
         assert result.metadata.target_type == unquote(type)
         assert is_binary(result.title)
-        assert String.result.content != []
+        assert String.result().content != []
       end
     end
   end
@@ -260,9 +260,9 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
         assert is_binary(example.title)
         assert is_binary(example.code)
         assert is_binary(example.explanation)
-        assert String.example.title != []
-        assert String.example.code != []
-        assert String.example.explanation != []
+        assert String.example().title != []
+        assert String.example().code != []
+        assert String.example().explanation != []
       end
     end
 

@@ -93,7 +93,9 @@ defmodule PrismaticDd.Decision.BehavioralModelTest do
       actor = build_actor()
 
       inputs = [
-        build_input("The organization must protect its assets, maintain a safe and stable environment, preserve operations, and defend its interests")
+        build_input(
+          "The organization must protect its assets, maintain a safe and stable environment, preserve operations, and defend its interests"
+        )
       ]
 
       assert {:ok, profile} = BehavioralModel.profile(actor, inputs)
@@ -390,7 +392,13 @@ defmodule PrismaticDd.Decision.BehavioralModelTest do
 
     test "confidence is bounded [0, 1]" do
       actor = build_actor()
-      inputs = [build_input("profit revenue growth acquisition return " <> "power authority control influence dominate " <> "protect safe stable preserve defend")]
+
+      inputs = [
+        build_input(
+          "profit revenue growth acquisition return " <>
+            "power authority control influence dominate " <> "protect safe stable preserve defend"
+        )
+      ]
 
       assert {:ok, profile} = BehavioralModel.profile(actor, inputs)
       assert profile.confidence >= 0.0 and profile.confidence <= 1.0

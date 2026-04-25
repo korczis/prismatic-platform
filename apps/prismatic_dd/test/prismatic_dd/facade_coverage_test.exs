@@ -401,42 +401,48 @@ defmodule PrismaticDd.FacadeCoverageTest do
     end
 
     test "changeset/1 validates required fields" do
-      cs = Intake.changeset(%{
-        transaction_type: :acquisition,
-        capital_size_range: :range_10m_50m,
-        jurisdiction: "Czech Republic",
-        target_entity: "Acme Corp",
-        risk_hypothesis: "Test hypothesis text here.",
-        contact_email: "test@example.com",
-        consent: true
-      })
+      cs =
+        Intake.changeset(%{
+          transaction_type: :acquisition,
+          capital_size_range: :range_10m_50m,
+          jurisdiction: "Czech Republic",
+          target_entity: "Acme Corp",
+          risk_hypothesis: "Test hypothesis text here.",
+          contact_email: "test@example.com",
+          consent: true
+        })
+
       assert cs.valid?
     end
 
     test "changeset/1 rejects invalid email" do
-      cs = Intake.changeset(%{
-        transaction_type: :acquisition,
-        capital_size_range: :range_10m_50m,
-        jurisdiction: "CZ",
-        target_entity: "Corp",
-        risk_hypothesis: "Test",
-        contact_email: "not-an-email",
-        consent: true
-      })
+      cs =
+        Intake.changeset(%{
+          transaction_type: :acquisition,
+          capital_size_range: :range_10m_50m,
+          jurisdiction: "CZ",
+          target_entity: "Corp",
+          risk_hypothesis: "Test",
+          contact_email: "not-an-email",
+          consent: true
+        })
+
       # email validation may or may not be in changeset, check it compiles
       assert is_map(cs.changes)
     end
 
     test "changeset/1 with string keys" do
-      cs = Intake.changeset(%{
-        "transaction_type" => "acquisition",
-        "capital_size_range" => "range_10m_50m",
-        "jurisdiction" => "Czech Republic",
-        "target_entity" => "Test Corp",
-        "risk_hypothesis" => "Test hypothesis.",
-        "contact_email" => "test@test.com",
-        "consent" => "true"
-      })
+      cs =
+        Intake.changeset(%{
+          "transaction_type" => "acquisition",
+          "capital_size_range" => "range_10m_50m",
+          "jurisdiction" => "Czech Republic",
+          "target_entity" => "Test Corp",
+          "risk_hypothesis" => "Test hypothesis.",
+          "contact_email" => "test@test.com",
+          "consent" => "true"
+        })
+
       assert is_map(cs.changes)
     end
   end

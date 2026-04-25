@@ -37,20 +37,23 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
     test "generate_cases/4 returns case IDs for company entity" do
       session_id = Ecto.UUID.generate()
       entity = %{type: :company, identifier: "Test Academy Company s.r.o."}
+
       osint_results = %{
         Ecto.UUID.generate() => %{
           tool: "czech-ares",
           findings: [%{type: :company_registration}]
         }
       }
+
       dd_entity_id = Ecto.UUID.generate()
 
-      assert {:ok, case_ids} = AcademyContextInjector.generate_cases(
-               session_id,
-               entity,
-               osint_results,
-               dd_entity_id
-             )
+      assert {:ok, case_ids} =
+               AcademyContextInjector.generate_cases(
+                 session_id,
+                 entity,
+                 osint_results,
+                 dd_entity_id
+               )
 
       assert is_list(case_ids)
       assert case_ids != []
@@ -63,12 +66,13 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
       osint_results = %{}
       dd_entity_id = nil
 
-      assert {:ok, case_ids} = AcademyContextInjector.generate_cases(
-               session_id,
-               entity,
-               osint_results,
-               dd_entity_id
-             )
+      assert {:ok, case_ids} =
+               AcademyContextInjector.generate_cases(
+                 session_id,
+                 entity,
+                 osint_results,
+                 dd_entity_id
+               )
 
       assert is_list(case_ids)
       assert case_ids != []
@@ -80,12 +84,13 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
       osint_results = %{}
       dd_entity_id = nil
 
-      assert {:ok, case_ids} = AcademyContextInjector.generate_cases(
-               session_id,
-               entity,
-               osint_results,
-               dd_entity_id
-             )
+      assert {:ok, case_ids} =
+               AcademyContextInjector.generate_cases(
+                 session_id,
+                 entity,
+                 osint_results,
+                 dd_entity_id
+               )
 
       assert is_list(case_ids)
       assert case_ids != []
@@ -96,12 +101,13 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
       entity = %{type: :company, identifier: "Empty OSINT Company"}
       osint_results = %{}
 
-      assert {:ok, case_ids} = AcademyContextInjector.generate_cases(
-               session_id,
-               entity,
-               osint_results,
-               nil
-             )
+      assert {:ok, case_ids} =
+               AcademyContextInjector.generate_cases(
+                 session_id,
+                 entity,
+                 osint_results,
+                 nil
+               )
 
       assert case_ids != []
     end
@@ -116,12 +122,13 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
         Ecto.UUID.generate() => %{findings: [%{type: :court}]}
       }
 
-      assert {:ok, case_ids} = AcademyContextInjector.generate_cases(
-               session_id,
-               entity,
-               osint_results,
-               Ecto.UUID.generate()
-             )
+      assert {:ok, case_ids} =
+               AcademyContextInjector.generate_cases(
+                 session_id,
+                 entity,
+                 osint_results,
+                 Ecto.UUID.generate()
+               )
 
       assert case_ids != []
     end
@@ -182,8 +189,12 @@ defmodule PrismaticIntelligenceFusion.AcademyContextInjectorTest do
     test "health_check returns healthy status" do
       pid =
         case Process.whereis(AcademyContextInjector) do
-          nil -> {:ok, p} = AcademyContextInjector.start_link([]); p
-          p -> p
+          nil ->
+            {:ok, p} = AcademyContextInjector.start_link([])
+            p
+
+          p ->
+            p
         end
 
       assert {:ok, health} = GenServer.call(pid, :health_check)
