@@ -1,0 +1,111 @@
++++
+title = "Subakutní relační restrukturalizace"
+description = "Longitudinální rekonstruktivní protokol — restrukturalizace interpersonálních vzorců."
+weight = 10
+
+[taxonomies]
+tags = ["kompendium", "recovery-protocol", "klinicke", "subacute"]
+categories = ["academic", "clinical"]
+
+[extra]
+parent = "kompendium-recovery-protocols"
+toc = true
+phase = "subacute"
++++
+
+# Subakutní relační restrukturalizace
+
+> **Status**: Klinicky strukturovaný longitudinální protokol — integrace evidence-based modalit s diagnostickou optikou kompendia.
+> **Fáze**: `subacute`
+> **Cílový rámec**: Měsíce 1–3 po dosažení akutní stabilizace.
+
+## 1. Cílová populace
+
+Pacienti vykazující [traumatické vazebné vzorce](/glossary/traumatic-bonding/) — vzorce vztahování přenesené z patologického původního vztahu. Charakterizováno opakovanou volbou podobných partnerů (pachatelů), submisivním copingem, idealizací-devalvací cyklem, fawn response.
+
+## 2. Časový rámec
+
+Měsíce 1–3 po dosažení akutní stabilizace. Intenzita: 1–2 sezení týdně. Délka sezení: 50–60 min standard, 90 min pro EMDR/TF-CBT bloky.
+
+## 3. Cíle protokolu
+
+1. Strukturovaná dekonstrukce internalizovaných pachatelských obsahů (narativy, hodnoty, hlasy).
+2. Vývoj **epistemic vigilance** — schopnost detekovat manipulativní vzorce v reálném čase.
+3. Rekonstrukce primárních hodnotových orientací autentickou cestou.
+4. Zpracování klíčových traumatických memorií skrze evidence-based modality (EMDR, TF-CBT).
+5. Příprava na středně-dobou fázi rehabilitace kognitivních a sociálních funkcí.
+
+## 4. Implementační kroky
+
+1. **Hloubkové hodnocení (týden 5–6)**: Klinické instrumenty (PCL-5, ITQ, IES-R), kognitivní baseline, narativní mapování. Identifikace primárních manipulačních vzorců.
+2. **Strukturovaná psychoedukace (měsíc 2)**: Vzdělávací moduly o specifických technikách EA, kterým byl klient vystaven. **Kontrolovaná dávka** — psychoedukace musí být tolerována bez retraumatizace.
+3. **Narativní práce (měsíce 1–3)**: Týdenní sezení zaměřená na konstrukci koherentní traumatické narace. Externalizace pachatelského hlasu (technika "pojmenuj postavu"). Postupné přepisování klíčových scén.
+4. **Trauma-focused intervence (měsíce 2–3)**: Zahájení EMDR nebo TF-CBT, jakmile dostatečná stabilizace. Cíl: zpracování klíčových traumatických memorií, ne celého spektra.
+5. **Detekční trénink (měsíc 3)**: Strukturované cvičení rozpoznávání manipulativních vzorců — hypotetické scénáře, role-play, video case studies. Budování **epistemic vigilance**.
+6. **Hodnotová inventarizace (měsíc 3)**: Strukturovaná práce s hodnotovým systémem — co je autentické, co implantované, co potřeba rekonstruovat.
+
+## 5. Hodnotící kritéria
+
+- **PCL-5 redukce** o ≥ 30 % oproti baseline do měsíce 3.
+- **Narativní koherence** — Linguistic Inquiry and Word Count (LIWC) ukazuje **decreased self-discrepancy markers** + **increased coherence markers**.
+- **Detekční accuracy** — strukturované scénáře, cíl ≥ 75 % správných identifikací manipulativních vzorců.
+- **Interpersonal Reactivity Index (IRI)** — obnovení normativní empatie bez fawn response markers.
+- **Hodnotová koherence** — Schwartz Values Survey, klient identifikuje ≥ 5 autentických hodnot.
+
+## 6. Adaptace pro EA typ
+
+Protokol vyžaduje adaptaci podle dominantního typu EA, kterému byl klient vystaven:
+
+- **Pseudoempatická vazba ([love-bombing](/glossary/love-bombing/) → [discard](/glossary/discard/) cyklus)**: Důraz na rekonstrukci [bezpečné vazby](/glossary/secure-attachment/) a detekci idealizace-devalvace cyklu.
+- **Gaslighting / hermeneutic outsourcing**: Důraz na [reality testing](/glossary/reality-testing/), externí epistemic peer review, validační rámce.
+- **Coercive control / izolace**: Důraz na sociální rekonekci, autonomy training, finanční nezávislost.
+- **Kultovní indoktrinace**: Důraz na deconstruction totalistických rámců, peer support s ex-členy, identity reconstruction.
+- **Online/digitální EA**: Důraz na informační hygienu, OSINT awareness, digital security.
+
+## 7. Kontraindikace
+
+**Absolutní a relativní kontraindikace pro tento protokol**: Nedokončená akutní stabilizace; aktivní substance use disorder bez paralelní léčby; aktivní psychóza; pokud klient dosud žije v EA prostředí — protokol nelze aplikovat, přechod do akutní fáze.
+
+V přítomnosti kontraindikací je nutné nejprve zajistit jejich řešení (psychiatrická konzultace, krizová hospitalizace, paralelní léčba komorbidit) a teprve poté zahájit rekonstrukční práci.
+
+## 8. Cross-linky
+
+### Sesterské protokoly
+- [Subakutní rekonstrukce smyslu](/kompendium/recovery-protocols/subacute-meaning-reconstruction/)
+- [Subakutní axiologická restaurace](/kompendium/recovery-protocols/subacute-axiological-restoration/)
+- [Subakutní detekční trénink](/kompendium/recovery-protocols/subacute-detection-training/)
+
+### Klinické články (sekce 06)
+- [Klinické aplikace — index](/kompendium/06-klinicke-aplikace/)
+- [Diagnostické indikátory EA expozice](/kompendium/06-klinicke-aplikace/diagnosticke-indikatory/)
+- [Diferenciální diagnostika](/kompendium/06-klinicke-aplikace/diferencialni-diagnostika/)
+- [Epistemická rekonstrukce](/kompendium/06-klinicke-aplikace/epistemicka-rekonstrukce/)
+- [Kolektivní intervence](/kompendium/06-klinicke-aplikace/kolektivni-intervence/)
+- [Preventivní strategie](/kompendium/06-klinicke-aplikace/preventivni-strategie/)
+
+### EA techniky a fenomény
+- [Gaslighting (technika)](/glossary/gaslighting/)
+- [Pseudoempatická vazba](/glossary/pseudoempaticka-vazba/)
+- [Hermeneutic outsourcing](/glossary/hermeneuticky-outsourcing/)
+- [Identity destruction](/glossary/identity-destruction/)
+
+### Glosář
+- [C-PTSD](/glossary/c-ptsd/)
+- [Betrayal trauma](/glossary/betrayal-trauma/)
+- [Epistemické trauma](/glossary/epistemicke-trauma/)
+- [Trauma bonding](/glossary/trauma-bonding/)
+- [Epistemická anihilace](/glossary/epistemicka-anihilace/)
+
+### Platformové reference
+- [Kompendium — hlavní index](/kompendium/)
+- [Sekce 06: Klinické aplikace](/kompendium/06-klinicke-aplikace/)
+- [Hlavní glosář](/glossary/)
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

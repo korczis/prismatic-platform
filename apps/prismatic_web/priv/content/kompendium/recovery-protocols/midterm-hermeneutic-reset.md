@@ -1,0 +1,111 @@
++++
+title = "Středně-dobý hermeneutický reset"
+description = "Longitudinální rekonstruktivní protokol — rekonstrukce interpretačního aparátu."
+weight = 14
+
+[taxonomies]
+tags = ["kompendium", "recovery-protocol", "klinicke", "midterm"]
+categories = ["academic", "clinical"]
+
+[extra]
+parent = "kompendium-recovery-protocols"
+toc = true
+phase = "midterm"
++++
+
+# Středně-dobý hermeneutický reset
+
+> **Status**: Klinicky strukturovaný longitudinální protokol — integrace evidence-based modalit s diagnostickou optikou kompendia.
+> **Fáze**: `midterm`
+> **Cílový rámec**: Měsíce 3–12.
+
+## 1. Cílová populace
+
+Pacienti s reziduální [hermeneutickou erozí](/glossary/hermeneuticka-eroze/) — neschopnost interpretovat sociální situace bez referencování pachatelova rámce. **Hermeneutic outsourcing** zůstává jako automatismus i po extrakci. Cíl: znovu-vybudování vlastního interpretačního systému.
+
+## 2. Časový rámec
+
+Měsíce 3–12. Intenzita: týdně, postupně 1× za 14 dní u stabilizovaných klientů. Délka: 50–60 min. Zahrnuje skill-building skupiny + individuální práci.
+
+## 3. Cíle protokolu
+
+1. Obnovení vyšších metakognitivních a hermeneutických funkcí narušených EA.
+2. Rekonstrukce stabilní identitní struktury nezávislé na pachatelových implantátech.
+3. Praktická rehabilitace — vokační, finanční, vzdělávací reintegrace.
+4. Vybudování zdravých interpersonálních vzorců s funkčním detekčním filtrem.
+5. Příprava klienta na dlouhodobou autonomní fázi.
+
+## 4. Implementační kroky
+
+1. **Komprehenzivní reassessment (měsíc 3–4)**: Re-administrace baseline instrumentů. Identifikace **reziduálních deficitů** vs. nově se objevujících potřeb.
+2. **Metakognitivní trénink (měsíce 4–8)**: Specifický program (např. **Metacognitive Reflection and Insight Therapy** — MERIT). Cíl: obnovení kapacity reflektovat vlastní procesy myšlení.
+3. **Hermeneutický reset (měsíce 4–8)**: Strukturovaná práce s interpretačními rámci — identifikace internalizovaných pachatelových rámců, jejich oddělení, konstrukce vlastního.
+4. **Identitní rekonstrukce (měsíce 4–10)**: Práce s **possible selves** (Markus & Nurius), narativní identita (McAdams), values clarification. Postupné budování koherentního self-konceptu.
+5. **Kompetence a vokace (měsíce 6–12)**: Praktický skill-building — finanční gramotnost, profesní rekvalifikace, vzdělávání. Návrat na trh práce nebo studia.
+6. **Reintegrace vztahů (měsíce 6–12)**: Obnovení vztahů s rodinou (kde bezpečné), budování nových vztahů s **detekčním filtrem** — schopnost rozpoznat varovné signály při novém vztahu.
+
+## 5. Hodnotící kritéria
+
+- **Metakognitivní funkce** — Metacognitions Questionnaire (MCQ-30), pokles maladaptivních metakognic o ≥ 40 %.
+- **Identitní integrace** — Self-Concept Clarity Scale (SCC), nárůst o ≥ 1 SD.
+- **Funkční status** — WHODAS 2.0, redukce disability o ≥ 50 %.
+- **Vokační reintegrace** — návrat na práci/studium, ekonomická soběstačnost.
+- **Vztahy** — alespoň 2 stabilní zdravé vztahy bez idealizace-devalvace dynamiky.
+
+## 6. Adaptace pro EA typ
+
+Protokol vyžaduje adaptaci podle dominantního typu EA, kterému byl klient vystaven:
+
+- **Pseudoempatická vazba ([love-bombing](/glossary/love-bombing/) → [discard](/glossary/discard/) cyklus)**: Důraz na rekonstrukci [bezpečné vazby](/glossary/secure-attachment/) a detekci idealizace-devalvace cyklu.
+- **Gaslighting / hermeneutic outsourcing**: Důraz na [reality testing](/glossary/reality-testing/), externí epistemic peer review, validační rámce.
+- **Coercive control / izolace**: Důraz na sociální rekonekci, autonomy training, finanční nezávislost.
+- **Kultovní indoktrinace**: Důraz na deconstruction totalistických rámců, peer support s ex-členy, identity reconstruction.
+- **Online/digitální EA**: Důraz na informační hygienu, OSINT awareness, digital security.
+
+## 7. Kontraindikace
+
+**Absolutní a relativní kontraindikace pro tento protokol**: Reziduální akutní symptomatologie (vyžaduje návrat k akutní/subakutní fázi); nezpracované klíčové trauma memory (EMDR/TF-CBT není dokončeno); aktivní suicidalita; aktivní substance use; klient nedosáhl základní funkční stabilizace.
+
+V přítomnosti kontraindikací je nutné nejprve zajistit jejich řešení (psychiatrická konzultace, krizová hospitalizace, paralelní léčba komorbidit) a teprve poté zahájit rekonstrukční práci.
+
+## 8. Cross-linky
+
+### Sesterské protokoly
+- [Středně-dobá rekonstrukce identity](/kompendium/recovery-protocols/midterm-identity-reconstruction/)
+- [Středně-dobé obnovení kompetencí](/kompendium/recovery-protocols/midterm-skill-rebuilding/)
+- [Středně-dobá metakognitivní rehabilitace](/kompendium/recovery-protocols/midterm-metacognitive-rehab/)
+
+### Klinické články (sekce 06)
+- [Klinické aplikace — index](/kompendium/06-klinicke-aplikace/)
+- [Diagnostické indikátory EA expozice](/kompendium/06-klinicke-aplikace/diagnosticke-indikatory/)
+- [Diferenciální diagnostika](/kompendium/06-klinicke-aplikace/diferencialni-diagnostika/)
+- [Epistemická rekonstrukce](/kompendium/06-klinicke-aplikace/epistemicka-rekonstrukce/)
+- [Kolektivní intervence](/kompendium/06-klinicke-aplikace/kolektivni-intervence/)
+- [Preventivní strategie](/kompendium/06-klinicke-aplikace/preventivni-strategie/)
+
+### EA techniky a fenomény
+- [Gaslighting (technika)](/glossary/gaslighting/)
+- [Pseudoempatická vazba](/glossary/pseudoempaticka-vazba/)
+- [Hermeneutic outsourcing](/glossary/hermeneuticky-outsourcing/)
+- [Identity destruction](/glossary/identity-destruction/)
+
+### Glosář
+- [C-PTSD](/glossary/c-ptsd/)
+- [Betrayal trauma](/glossary/betrayal-trauma/)
+- [Epistemické trauma](/glossary/epistemicke-trauma/)
+- [Trauma bonding](/glossary/trauma-bonding/)
+- [Epistemická anihilace](/glossary/epistemicka-anihilace/)
+
+### Platformové reference
+- [Kompendium — hlavní index](/kompendium/)
+- [Sekce 06: Klinické aplikace](/kompendium/06-klinicke-aplikace/)
+- [Hlavní glosář](/glossary/)
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

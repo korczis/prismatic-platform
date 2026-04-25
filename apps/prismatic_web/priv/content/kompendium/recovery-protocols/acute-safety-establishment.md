@@ -1,0 +1,112 @@
++++
+title = "Akutní zajištění bezpečnosti"
+description = "Longitudinální rekonstruktivní protokol — obnovení fyzické a informační bezpečnosti."
+weight = 2
+
+[taxonomies]
+tags = ["kompendium", "recovery-protocol", "klinicke", "acute"]
+categories = ["academic", "clinical"]
+
+[extra]
+parent = "kompendium-recovery-protocols"
+toc = true
+phase = "acute"
++++
+
+# Akutní zajištění bezpečnosti
+
+> **Status**: Klinicky strukturovaný longitudinální protokol — integrace evidence-based modalit s diagnostickou optikou kompendia.
+> **Fáze**: `acute`
+> **Cílový rámec**: Týdny 1–4 po extrakci z EA prostředí.
+
+## 1. Cílová populace
+
+Klienti v aktivním ohrožení po vystoupení z manipulativního prostředí — domácí násilí, kultovní extrakce, kontrolující rodinné systémy. Typické rizikové vektory: stalking, právní šikana, finanční kontrola, **intermitentní bombing-and-blocking** (cykly love-bombingu a vyhrožování), kompromitující materiály, sdílené účty.
+
+## 2. Časový rámec
+
+Týdny 1–4 po extrakci z EA prostředí. Intenzita: denní kontakt v prvním týdnu, 2–3× týdně ve druhém, týdně ve 3.–4. týdnu. Délka sezení: krátká (30–45 min) v prvních dnech, postupně delší.
+
+## 3. Cíle protokolu
+
+1. Akutní stabilizace fyziologického a emočního stavu — redukce hyperarousal, prevence dissociativních epizod.
+2. Zajištění bezprostřední bezpečnosti — fyzické, právní, finanční, informační.
+3. Prevence epistemického relapsu (návratu k pachateli) v kritické 0–30 denní periodě.
+4. Etablování pracovní terapeutické aliance jako kotvy reality testingu.
+5. Připravení podmínek pro přechod do subakutní fáze (měsíc 2+).
+
+## 4. Implementační kroky
+
+1. **Krizové hodnocení (den 0–1)**: Strukturovaný klinický rozhovor + suicidalita + safety mapping. Přímá detekce aktivních hrozeb (stalking, právní šikana, finance).
+2. **Stabilizační intervence (den 1–7)**: Denní kontakt v prvním týdnu — telefon nebo in-person. Psychoedukace o akutních reakcích jako normálních. Validace bez interpretace.
+3. **Bezpečné prostředí (den 1–14)**: Fyzická separace od pachatele — bydlení, finance, právní oddělení. Změna hesel, dvoufaktorová autentizace, kontrola surveillance aplikací.
+4. **Somatická regulace (denně, týdny 1–4)**: Krátké regulační cvičení 3× denně — orientation, dechové techniky, grounding. Vyhnout se intenzivním tělově-orientovaným technikám (riziko retraumatizace).
+5. **Sociální opora (týdny 1–4)**: Identifikace 2–3 bezpečných kontaktů. Aktivace formální podpůrné sítě (krizová linka, krizové centrum).
+6. **Spánek a režim (týdny 1–4)**: Sleep hygiene protokol. Žádné přepracování, žádná velká rozhodnutí. Strukturovaný denní režim jako externalizovaný kontejner.
+
+## 5. Hodnotící kritéria
+
+- **Subjektivní stabilita** — týdenní self-report (PHQ-9, GAD-7, IES-R weekly).
+- **Spánková kontinuita** — sleep diary, cíl: 6+ hodin noční spánek, sleep latency <30 min do týdne 4.
+- **Suicidalita** — žádné aktivní suicidální ideace, pasivní ideace v ústupu.
+- **Safety milestones** — fyzická separace ✓, finanční oddělení ✓, právní status ✓ do týdne 3.
+- **Reduktivní prevence relapsu** — žádný kontakt s pachatelem v týdnech 2–4.
+- **Trvalá terapeutická aliance** — Working Alliance Inventory (WAI) ≥ 5/7 do týdne 4.
+
+## 6. Adaptace pro EA typ
+
+Protokol vyžaduje adaptaci podle dominantního typu EA, kterému byl klient vystaven:
+
+- **Pseudoempatická vazba ([love-bombing](/glossary/love-bombing/) → [discard](/glossary/discard/) cyklus)**: Důraz na rekonstrukci [bezpečné vazby](/glossary/secure-attachment/) a detekci idealizace-devalvace cyklu.
+- **Gaslighting / hermeneutic outsourcing**: Důraz na [reality testing](/glossary/reality-testing/), externí epistemic peer review, validační rámce.
+- **Coercive control / izolace**: Důraz na sociální rekonekci, autonomy training, finanční nezávislost.
+- **Kultovní indoktrinace**: Důraz na deconstruction totalistických rámců, peer support s ex-členy, identity reconstruction.
+- **Online/digitální EA**: Důraz na informační hygienu, OSINT awareness, digital security.
+
+## 7. Kontraindikace
+
+**Absolutní a relativní kontraindikace pro tento protokol**: Aktivní psychóza neléčená; akutní intoxikace; aktivní suicidalita vyžadující hospitalizaci; klient stále v aktivním kontaktu s pachatelem (vyžaduje napřed safety planning); těžká dissociativní porucha bez stabilizace.
+
+V přítomnosti kontraindikací je nutné nejprve zajistit jejich řešení (psychiatrická konzultace, krizová hospitalizace, paralelní léčba komorbidit) a teprve poté zahájit rekonstrukční práci.
+
+## 8. Cross-linky
+
+### Sesterské protokoly
+- [Akutní somatická regulace](/kompendium/recovery-protocols/acute-somatic-regulation/)
+- [Akutní kognitivní ukotvení](/kompendium/recovery-protocols/acute-cognitive-anchoring/)
+- [Akutní stabilizační protokol](/kompendium/recovery-protocols/acute-stabilization-protocol/)
+
+### Klinické články (sekce 06)
+- [Klinické aplikace — index](/kompendium/06-klinicke-aplikace/)
+- [Diagnostické indikátory EA expozice](/kompendium/06-klinicke-aplikace/diagnosticke-indikatory/)
+- [Diferenciální diagnostika](/kompendium/06-klinicke-aplikace/diferencialni-diagnostika/)
+- [Epistemická rekonstrukce](/kompendium/06-klinicke-aplikace/epistemicka-rekonstrukce/)
+- [Kolektivní intervence](/kompendium/06-klinicke-aplikace/kolektivni-intervence/)
+- [Preventivní strategie](/kompendium/06-klinicke-aplikace/preventivni-strategie/)
+
+### EA techniky a fenomény
+- [Gaslighting (technika)](/glossary/gaslighting/)
+- [Pseudoempatická vazba](/glossary/pseudoempaticka-vazba/)
+- [Hermeneutic outsourcing](/glossary/hermeneuticky-outsourcing/)
+- [Identity destruction](/glossary/identity-destruction/)
+
+### Glosář
+- [C-PTSD](/glossary/c-ptsd/)
+- [Betrayal trauma](/glossary/betrayal-trauma/)
+- [Epistemické trauma](/glossary/epistemicke-trauma/)
+- [Trauma bonding](/glossary/trauma-bonding/)
+- [Epistemická anihilace](/glossary/epistemicka-anihilace/)
+
+### Platformové reference
+- [Kompendium — hlavní index](/kompendium/)
+- [Sekce 06: Klinické aplikace](/kompendium/06-klinicke-aplikace/)
+- [Hlavní glosář](/glossary/)
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
