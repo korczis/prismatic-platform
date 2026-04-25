@@ -26,8 +26,8 @@ A vulnerability scan is not security. A report is not security. Security is the 
 
 ## The four edges
 
-```
-           ┌─────────────┐
+<div id="easm-cycle-canvas" style="height:380px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;position:relative">
+  <noscript><pre>           ┌─────────────┐
            │  Discover   │
            └──────┬──────┘
                   ▼
@@ -43,8 +43,78 @@ A vulnerability scan is not security. A report is not security. Security is the 
            │   Verify    │
            └──────┬──────┘
                   │
-                  └──── (loop back to Discover)
-```
+                  └──── (loop back to Discover)</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js" defer></script>
+<script>
+(function(){
+  function start(){
+    if (!window.p5) { setTimeout(start, 200); return; }
+    var el = document.getElementById('easm-cycle-canvas');
+    if (!el) return;
+    new p5(function(p){
+      var stages = [
+        {label:'DISCOVER',  detail:'find what you own'},
+        {label:'RATE',      detail:'score what matters'},
+        {label:'REMEDIATE', detail:'fix what is broken'},
+        {label:'VERIFY',    detail:'prove it stayed fixed'}
+      ];
+      var pulses = [];
+      var w = 0, h = 0;
+      p.setup = function(){
+        w = el.clientWidth || 800; h = el.clientHeight || 380;
+        var c = p.createCanvas(w, h);
+        c.style('display','block');
+        for (var i=0;i<6;i++) pulses.push({t:i/6,speed:0.0028,red:Math.random()<0.18});
+      };
+      p.windowResized = function(){
+        w = el.clientWidth || 800; h = el.clientHeight || 380;
+        p.resizeCanvas(w, h);
+      };
+      function pos(angle){
+        var cx = w/2, cy = h/2;
+        var r = Math.min(w, h) * 0.32;
+        return {x: cx + r*Math.cos(angle), y: cy + r*Math.sin(angle)};
+      }
+      p.draw = function(){
+        p.clear(); p.background(0,0);
+        // ring
+        p.noFill(); p.stroke(255,255,255,30); p.strokeWeight(1.5);
+        p.ellipse(w/2, h/2, Math.min(w,h)*0.64);
+        // stage nodes
+        for (var i=0;i<4;i++){
+          var a = -Math.PI/2 + (i/4)*Math.PI*2;
+          var pp = pos(a);
+          var isLast = (i===3);
+          p.noStroke(); p.fill(isLast?220:255, isLast?38:255, isLast?38:255, 50);
+          p.circle(pp.x, pp.y, 76);
+          p.fill(isLast?220:255, isLast?38:255, isLast?38:255);
+          p.circle(pp.x, pp.y, 16);
+          p.fill(230); p.textFont('Inter, system-ui, sans-serif'); p.textAlign(p.CENTER); p.textSize(13); p.textStyle(p.BOLD);
+          p.text(stages[i].label, pp.x, pp.y+38);
+          p.fill(140); p.textSize(10); p.textStyle(p.NORMAL);
+          p.text(stages[i].detail, pp.x, pp.y+52);
+        }
+        // pulses orbiting
+        for (var k=pulses.length-1;k>=0;k--){
+          var pu = pulses[k];
+          pu.t = (pu.t + pu.speed) % 1;
+          var ang = -Math.PI/2 + pu.t*Math.PI*2;
+          var pp2 = pos(ang);
+          p.noStroke();
+          if (pu.red) p.fill(220,38,38,220); else p.fill(255,255,255,200);
+          p.circle(pp2.x, pp2.y, 5 + 2*Math.sin(p.frameCount*0.1+k));
+        }
+        // hint
+        p.noStroke(); p.fill(120); p.textSize(10); p.textAlign(p.CENTER);
+        p.text('Continuous loop · break any edge and the loop dies', w/2, h-12);
+      };
+    }, el);
+  }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+})();
+</script>
 
 Most "EASM tools" are single-edge: they scan. They hand you a PDF. The remaining three edges are left to humans who then drift out of sync within a week.
 

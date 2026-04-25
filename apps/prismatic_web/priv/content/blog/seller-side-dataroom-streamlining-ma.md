@@ -43,11 +43,42 @@ Each item has a status: Not Started, In Progress, Ready for Review, Approved, or
 
 Documents progress through a state machine:
 
-```
-Not Started → In Progress → Ready for Review → Approved
+<div id="dataroom-fsm-vis" style="height:340px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;position:relative">
+  <noscript><pre>Not Started → In Progress → Ready for Review → Approved
                                      │
-                                     └──► Needs Revision → In Progress
-```
+                                     └──► Needs Revision → In Progress</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.js" defer></script>
+<script>
+(function(){
+  function init(){
+    var el = document.getElementById('dataroom-fsm-vis');
+    if (!el || !window.vis) { setTimeout(init, 200); return; }
+    var nodes = new vis.DataSet([
+      {id:'ns',label:'Not Started',color:{background:'#1f2937',border:'#9ca3af'},font:{color:'#fff'}},
+      {id:'ip',label:'In Progress',color:{background:'#1f2937',border:'#ffffff'},font:{color:'#fff'}},
+      {id:'rr',label:'Ready for Review',color:{background:'#1f2937',border:'#ffffff'},font:{color:'#fff'}},
+      {id:'ap',label:'Approved',color:{background:'#065f46',border:'#10b981'},font:{color:'#fff'}},
+      {id:'nr',label:'Needs Revision',color:{background:'#7f1d1d',border:'#dc2626'},font:{color:'#fff'}}
+    ]);
+    var edges = new vis.DataSet([
+      {from:'ns',to:'ip',label:'start',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}},
+      {from:'ip',to:'rr',label:'submit',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}},
+      {from:'rr',to:'ap',label:'approve · deal_lead',arrows:'to',color:{color:'#10b981'},font:{color:'#10b981',size:10,strokeWidth:0,background:'#000'}},
+      {from:'rr',to:'nr',label:'reject · reviewer',arrows:'to',color:{color:'#dc2626'},font:{color:'#dc2626',size:10,strokeWidth:0,background:'#000'}},
+      {from:'nr',to:'ip',label:'rework',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}}
+    ]);
+    new vis.Network(el, {nodes:nodes,edges:edges}, {
+      layout:{hierarchical:{direction:'LR',sortMethod:'directed',levelSeparation:160,nodeSpacing:100}},
+      physics:{enabled:false},
+      interaction:{hover:true,zoomView:true,dragView:true},
+      edges:{smooth:{type:'cubicBezier'}}
+    });
+  }
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
+})();
+</script>
 
 State transitions require role-appropriate authorization:
 

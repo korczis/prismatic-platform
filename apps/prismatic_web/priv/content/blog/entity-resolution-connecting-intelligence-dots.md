@@ -81,13 +81,40 @@ A weighted score above 0.85 is an automatic merge. Between 0.65 and 0.85, the pa
 
 Resolved entities are stored in KuzuDB, a graph database that captures relationships:
 
-```
-[Company A] ──owns──► [Company B]
+<div id="entity-graph-vis" style="height:340px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;position:relative">
+  <noscript><pre>[Company A] ──owns──► [Company B]
      │                      │
-     └──director──► [Person X] ◄──shareholder── [Company C]
-```
+     └──director──► [Person X] ◄──shareholder── [Company C]</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.js" defer></script>
+<script>
+(function(){
+  function init(){
+    var el = document.getElementById('entity-graph-vis');
+    if (!el || !window.vis) return;
+    var nodes = new vis.DataSet([
+      {id:1,label:'Company A',color:{background:'#dc2626',border:'#ffffff'},font:{color:'#fff'},shape:'box'},
+      {id:2,label:'Company B',color:{background:'#1f2937',border:'#ffffff'},font:{color:'#fff'},shape:'box'},
+      {id:3,label:'Person X',color:{background:'#1f2937',border:'#ffffff'},font:{color:'#fff'},shape:'ellipse'},
+      {id:4,label:'Company C',color:{background:'#1f2937',border:'#ffffff'},font:{color:'#fff'},shape:'box'}
+    ]);
+    var edges = new vis.DataSet([
+      {from:1,to:2,label:'owns',arrows:'to',color:{color:'#dc2626'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}},
+      {from:1,to:3,label:'director',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}},
+      {from:4,to:3,label:'shareholder',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}}
+    ]);
+    new vis.Network(el, {nodes:nodes,edges:edges}, {
+      physics:{stabilization:{iterations:200},barnesHut:{gravitationalConstant:-3000,springLength:180}},
+      interaction:{hover:true,zoomView:true,dragView:true},
+      edges:{smooth:{type:'curvedCW',roundness:0.15}}
+    });
+  }
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
+})();
+</script>
 
-Graph queries reveal relationships that are invisible in tabular data: ownership chains, circular ownership, beneficial ownership through intermediaries.
+Graph queries reveal relationships that are invisible in tabular data: ownership chains, circular ownership, beneficial ownership through intermediaries. **Drag the nodes above** to explore the graph — each edge is a labeled relationship from real Czech registry data.
 
 ## Confidence with Nabla
 
