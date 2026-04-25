@@ -119,15 +119,47 @@ For each entity in a DD case, the pipeline produces a comprehensive profile:
 
 The graph database (KuzuDB) captures relationships between entities:
 
-```
-[Target s.r.o.] ──owned_by(70%)──► [Holding a.s.]
+<div id="ma-dd-ownership-vis" style="height:380px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;position:relative">
+  <noscript><pre>[Target s.r.o.] ──owned_by(70%)──► [Holding a.s.]
        │                                  │
        ├──director──► [Jan Novak]         ├──director──► [Jan Novak]
        │                                  │
        └──address──► [Praha 1]            └──owned_by──► [Offshore Ltd.]
                                                               │
-                                                              └──jurisdiction──► [Cyprus]
-```
+                                                              └──jurisdiction──► [Cyprus]</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.js" defer></script>
+<script>
+(function(){
+  function init(){
+    var el = document.getElementById('ma-dd-ownership-vis');
+    if (!el || !window.vis) { setTimeout(init, 200); return; }
+    var nodes = new vis.DataSet([
+      {id:'target',label:'Target s.r.o.',color:{background:'#dc2626',border:'#ffffff'},font:{color:'#fff'},shape:'box'},
+      {id:'holding',label:'Holding a.s.',color:{background:'#1f2937',border:'#ffffff'},font:{color:'#fff'},shape:'box'},
+      {id:'novak',label:'Jan Novak',color:{background:'#374151',border:'#9ca3af'},font:{color:'#fff'},shape:'ellipse'},
+      {id:'praha',label:'Praha 1',color:{background:'#1f2937',border:'#9ca3af'},font:{color:'#9ca3af'},shape:'diamond'},
+      {id:'offshore',label:'Offshore Ltd.',color:{background:'#7f1d1d',border:'#dc2626'},font:{color:'#fff'},shape:'box'},
+      {id:'cyprus',label:'Cyprus',color:{background:'#1f2937',border:'#9ca3af'},font:{color:'#9ca3af'},shape:'diamond'}
+    ]);
+    var edges = new vis.DataSet([
+      {from:'holding',to:'target',label:'owns 70%',arrows:'to',color:{color:'#dc2626'},font:{color:'#dc2626',size:10,strokeWidth:0,background:'#000'}},
+      {from:'target',to:'novak',label:'director',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}},
+      {from:'holding',to:'novak',label:'director',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}},
+      {from:'target',to:'praha',label:'address',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}},
+      {from:'offshore',to:'holding',label:'owns',arrows:'to',color:{color:'#dc2626'},font:{color:'#dc2626',size:10,strokeWidth:0,background:'#000'}},
+      {from:'offshore',to:'cyprus',label:'jurisdiction',arrows:'to',color:{color:'#9ca3af'},font:{color:'#9ca3af',size:10,strokeWidth:0,background:'#000'}}
+    ]);
+    new vis.Network(el, {nodes:nodes,edges:edges}, {
+      physics:{stabilization:{iterations:300},barnesHut:{gravitationalConstant:-3500,springLength:170,centralGravity:0.1}},
+      interaction:{hover:true,zoomView:true,dragView:true},
+      edges:{smooth:{type:'curvedCW',roundness:0.18}}
+    });
+  }
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
+})();
+</script>
 
 This reveals the complete ownership chain: Target is majority-owned by a Czech holding company, which is owned by a Cypriot entity. The same director appears in both Czech entities -- a common pattern that is not inherently problematic but warrants investigation.
 

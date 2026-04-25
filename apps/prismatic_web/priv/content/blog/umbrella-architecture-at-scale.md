@@ -35,42 +35,57 @@ The umbrella architecture provides three properties that alternatives lack:
 
 ## The 94-App Landscape
 
-Our apps fall into natural layers:
+Our apps fall into natural layers — hover any bar for representative apps:
 
-```
-Layer 1: Core (12 apps)
-├── prismatic              # Core business logic
-├── prismatic_auth         # Authentication/authorization
-├── prismatic_telemetry    # Metrics and telemetry
-├── prismatic_nabla        # Epistemic confidence framework
-└── ...
-
-Layer 2: Storage (8 apps)
-├── prismatic_storage_core # Storage trait system
-├── prismatic_storage_ecto # PostgreSQL adapter
-├── prismatic_storage_ets  # In-memory cache
-├── prismatic_storage_meilisearch  # Full-text search
-└── prismatic_storage_kuzudb       # Graph database
-
-Layer 3: Domain (35 apps)
-├── prismatic_osint_core           # OSINT framework
-├── prismatic_osint_sources        # 128 OSINT adapters
-├── prismatic_compliance           # NIS2/ZKB compliance
-├── prismatic_dd                   # Due diligence engine
-├── prismatic_perimeter            # EASM system
-└── ...
-
-Layer 4: Interface (15 apps)
-├── prismatic_web          # Phoenix web interface
-├── prismatic_api          # REST API gateway
-├── prismatic_mcp          # Model Context Protocol
-└── ...
-
-Layer 5: Tools (24 apps)
-├── prismatic_agents       # Agent runtime
-├── prismatic_quality_intelligence # Quality analysis
-└── ...
-```
+<div id="umbrella-layers-chart" style="height:340px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;position:relative;padding:8px">
+  <canvas id="umbrella-layers-canvas"></canvas>
+  <noscript><pre>Layer 1: Core (12 apps) — prismatic, prismatic_auth, prismatic_telemetry, prismatic_nabla
+Layer 2: Storage (8 apps) — prismatic_storage_core, prismatic_storage_ecto, prismatic_storage_ets, prismatic_storage_meilisearch, prismatic_storage_kuzudb
+Layer 3: Domain (35 apps) — prismatic_osint_core, prismatic_osint_sources, prismatic_compliance, prismatic_dd, prismatic_perimeter
+Layer 4: Interface (15 apps) — prismatic_web, prismatic_api, prismatic_mcp
+Layer 5: Tools (24 apps) — prismatic_agents, prismatic_quality_intelligence</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+<script>
+(function(){
+  function init(){
+    if (!window.Chart) { setTimeout(init, 200); return; }
+    var ctx = document.getElementById('umbrella-layers-canvas');
+    if (!ctx) return;
+    var apps = {
+      'Layer 5: Tools':       ['prismatic_agents','prismatic_quality_intelligence','+22 more'],
+      'Layer 4: Interface':   ['prismatic_web','prismatic_api','prismatic_mcp','+12 more'],
+      'Layer 3: Domain':      ['prismatic_osint_core','prismatic_osint_sources (128 adapters)','prismatic_compliance','prismatic_dd','prismatic_perimeter','+30 more'],
+      'Layer 2: Storage':     ['prismatic_storage_core','prismatic_storage_ecto','prismatic_storage_ets','prismatic_storage_meilisearch','prismatic_storage_kuzudb','+3 more'],
+      'Layer 1: Core':        ['prismatic','prismatic_auth','prismatic_telemetry','prismatic_nabla','+8 more']
+    };
+    var labels = Object.keys(apps);
+    var counts = [24, 15, 35, 8, 12];
+    new Chart(ctx, {
+      type:'bar',
+      data:{labels:labels, datasets:[{label:'Apps per layer', data:counts,
+        backgroundColor:['rgba(220,38,38,0.85)','rgba(245,158,11,0.85)','rgba(255,255,255,0.85)','rgba(16,185,129,0.65)','rgba(59,130,246,0.65)'],
+        borderColor:'rgba(255,255,255,0.2)', borderWidth:1}]},
+      options:{
+        indexAxis:'y',
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{callbacks:{
+            afterBody:function(items){var l=items[0].label; return apps[l] ? ['Examples:'].concat(apps[l].map(function(a){return '  · '+a;})) : [];}
+          }, backgroundColor:'rgba(10,10,10,0.96)', titleColor:'#fff', bodyColor:'#d1d5db', borderColor:'rgba(220,38,38,0.4)', borderWidth:1, padding:10}
+        },
+        scales:{
+          x:{ticks:{color:'#9ca3af'}, grid:{color:'rgba(255,255,255,0.05)'}, title:{display:true,text:'Number of apps',color:'#6b7280'}},
+          y:{ticks:{color:'#e5e7eb',font:{family:'JetBrains Mono, monospace'}}, grid:{display:false}}
+        }
+      }
+    });
+  }
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
+})();
+</script>
 
 ## Dependency Management at Scale
 

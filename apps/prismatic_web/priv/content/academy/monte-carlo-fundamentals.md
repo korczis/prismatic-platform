@@ -32,21 +32,90 @@ related_courses = ["probabilistic-algorithms", "data-drift-detection", "financia
 
 This comprehensive tutorial teaches you to use Monte Carlo simulation for real-world applications including **drift detection**, **risk assessment**, **system reliability analysis**, and **model validation**. You'll master `PrismaticCore.MonteCarlo` through hands-on examples and practical exercises.
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                   MONTE CARLO LEARNING JOURNEY                     │
-│                                                                     │
-│   Theory          Hands-On         Real-World      Advanced        │
-│   ┌─────────────┐ ┌─────────────┐   ┌─────────────┐ ┌─────────────┐ │
-│   │ • Sampling  │ │ • Code Labs │   │ • Drift     │ │ • Portfolio │ │
-│   │ • Distrib.  │─▶│ • Examples  │──▶│   Detection │▶│   Risk      │ │
-│   │ • Central   │ │ • Exercises │   │ • A/B Tests │ │ • Reliability│ │
-│   │   Limit     │ │             │   │ • Validation│ │ • Bootstrap │ │
-│   └─────────────┘ └─────────────┘   └─────────────┘ └─────────────┘ │
-│                                                                     │
-│   Foundation       Skills           Application     Mastery         │
-└─────────────────────────────────────────────────────────────────────┘
-```
+<div id="mc-journey-canvas" style="height:380px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;position:relative">
+  <noscript><pre>MONTE CARLO LEARNING JOURNEY
+Theory (Foundation): Sampling · Distrib. · Central Limit
+  → Hands-On (Skills): Code Labs · Examples · Exercises
+    → Real-World (Application): Drift Detection · A/B Tests · Validation
+      → Advanced (Mastery): Portfolio Risk · Reliability · Bootstrap</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js" defer></script>
+<script>
+(function(){
+  function start(){
+    if (!window.p5) { setTimeout(start, 200); return; }
+    var el = document.getElementById('mc-journey-canvas');
+    if (!el) return;
+    new p5(function(p){
+      var stages = [
+        {title:'Theory',     tier:'Foundation',  detail:['Sampling','Distributions','Central Limit'],  color:[59,130,246]},
+        {title:'Hands-On',   tier:'Skills',      detail:['Code Labs','Examples','Exercises'],          color:[245,158,11]},
+        {title:'Real-World', tier:'Application', detail:['Drift Detection','A/B Tests','Validation'],  color:[16,185,129]},
+        {title:'Advanced',   tier:'Mastery',     detail:['Portfolio Risk','Reliability','Bootstrap'],  color:[220,38,38]}
+      ];
+      var pulses = [];
+      var w = 0, h = 0;
+      p.setup = function(){
+        w = el.clientWidth || 900; h = el.clientHeight || 380;
+        var c = p.createCanvas(w, h); c.style('display','block');
+        for (var i=0;i<3;i++) pulses.push({t:i*0.33,speed:0.0024+Math.random()*0.001});
+      };
+      p.windowResized = function(){
+        w = el.clientWidth || 900; h = el.clientHeight || 380;
+        p.resizeCanvas(w, h);
+      };
+      function stagePos(i){ return {x: 90 + i*((w-180)/3), y: h/2}; }
+      p.draw = function(){
+        p.clear(); p.background(0,0);
+        p.textFont('Inter, system-ui, sans-serif');
+        // title
+        p.noStroke(); p.fill(220,38,38); p.textSize(11); p.textStyle(p.BOLD); p.textAlign(p.CENTER);
+        p.text('MONTE CARLO LEARNING JOURNEY', w/2, 22);
+        // arrows between stages
+        for (var i=0;i<3;i++){
+          var a = stagePos(i), b = stagePos(i+1);
+          p.stroke(255,255,255,30); p.strokeWeight(1.5);
+          p.line(a.x+60, a.y, b.x-60, a.y);
+          p.fill(255,255,255,40); p.noStroke();
+          p.triangle(b.x-60, a.y-5, b.x-60, a.y+5, b.x-50, a.y);
+        }
+        // stages
+        for (var k=0;k<4;k++){
+          var s = stages[k]; var pos = stagePos(k);
+          p.noStroke(); p.fill(s.color[0], s.color[1], s.color[2], 40);
+          p.rect(pos.x-58, pos.y-58, 116, 116, 4);
+          p.stroke(s.color[0], s.color[1], s.color[2], 200); p.strokeWeight(1.5); p.noFill();
+          p.rect(pos.x-58, pos.y-58, 116, 116, 4);
+          p.noStroke(); p.fill(s.color[0], s.color[1], s.color[2]);
+          p.textSize(13); p.textStyle(p.BOLD); p.textAlign(p.CENTER); p.textBaseline = undefined;
+          p.text(s.title, pos.x, pos.y-38);
+          p.fill(220); p.textSize(10); p.textStyle(p.NORMAL);
+          for (var d=0;d<s.detail.length;d++){
+            p.text('· '+s.detail[d], pos.x, pos.y-15+d*16);
+          }
+          p.fill(140); p.textSize(9); p.textStyle(p.ITALIC);
+          p.text(s.tier, pos.x, pos.y+50);
+        }
+        // pulses traveling
+        for (var k=0;k<pulses.length;k++){
+          var pu = pulses[k];
+          pu.t = (pu.t + pu.speed) % 1;
+          var seg = Math.min(2, Math.floor(pu.t*3));
+          var local = (pu.t*3) - seg;
+          var a2 = stagePos(seg), b2 = stagePos(seg+1);
+          var x = (a2.x+60) + ((b2.x-60) - (a2.x+60))*local;
+          p.noStroke(); p.fill(255,255,255,200);
+          p.circle(x, h/2, 6);
+        }
+        p.noStroke(); p.fill(120); p.textSize(10); p.textAlign(p.CENTER); p.textStyle(p.NORMAL);
+        p.text('Sequential mastery — each stage gates the next', w/2, h-10);
+      };
+    }, el);
+  }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+})();
+</script>
 
 ## Prerequisites
 

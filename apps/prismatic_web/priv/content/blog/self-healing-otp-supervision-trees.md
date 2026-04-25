@@ -121,8 +121,8 @@ When a process crashes, the supervisor's init callback can consult the remediati
 
 For external dependencies (HTTP APIs, databases), we use circuit breakers to prevent cascade failures:
 
-```
-Closed (normal) ──[5 failures]──► Open (stopped)
+<div id="circuit-breaker-fsm-vis" style="height:380px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;position:relative">
+  <noscript><pre>Closed (normal) ──[5 failures]──► Open (stopped)
                                        │
                                   [30s timeout]
                                        │
@@ -132,9 +132,37 @@ Closed (normal) ──[5 failures]──► Open (stopped)
                               [success]─┼─[failure]
                                  │      │      │
                                  ▼      │      ▼
-                              Closed    │    Open
-                                       │
-```
+                              Closed    │    Open</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.js" defer></script>
+<script>
+(function(){
+  function init(){
+    var el = document.getElementById('circuit-breaker-fsm-vis');
+    if (!el || !window.vis) { setTimeout(init, 200); return; }
+    var nodes = new vis.DataSet([
+      {id:'closed',label:'Closed\n(normal)',color:{background:'#065f46',border:'#10b981'},font:{color:'#fff',multi:true}},
+      {id:'open',label:'Open\n(stopped)',color:{background:'#7f1d1d',border:'#dc2626'},font:{color:'#fff',multi:true}},
+      {id:'half',label:'Half-Open\n(testing)',color:{background:'#78350f',border:'#f59e0b'},font:{color:'#fff',multi:true}}
+    ]);
+    var edges = new vis.DataSet([
+      {from:'closed',to:'open',label:'5 failures',arrows:'to',color:{color:'#dc2626'},font:{color:'#dc2626',size:10,strokeWidth:0,background:'#000'}},
+      {from:'open',to:'half',label:'30s timeout',arrows:'to',color:{color:'#f59e0b'},font:{color:'#f59e0b',size:10,strokeWidth:0,background:'#000'}},
+      {from:'half',to:'closed',label:'success',arrows:'to',color:{color:'#10b981'},font:{color:'#10b981',size:10,strokeWidth:0,background:'#000'}},
+      {from:'half',to:'open',label:'failure',arrows:'to',color:{color:'#dc2626'},font:{color:'#dc2626',size:10,strokeWidth:0,background:'#000'}}
+    ]);
+    new vis.Network(el, {nodes:nodes,edges:edges}, {
+      layout:{hierarchical:{direction:'LR',sortMethod:'directed',levelSeparation:200,nodeSpacing:120}},
+      physics:{enabled:false},
+      interaction:{hover:true,zoomView:true,dragView:true},
+      edges:{smooth:{type:'curvedCW',roundness:0.25}},
+      nodes:{shape:'box',widthConstraint:{minimum:120}}
+    });
+  }
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
+})();
+</script>
 
 When an OSINT adapter fails 5 consecutive times, the circuit opens. No requests are sent for 30 seconds. Then a single test request is made. If it succeeds, the circuit closes. If it fails, the circuit reopens.
 

@@ -95,23 +95,55 @@ Our approach addresses each of these gaps through the Prismatic Platform's agent
 
 ### 3.1 Overview
 
-The zola build performance profiler system is implemented as a Prismatic-native application following the platform's standard architectural patterns. The architecture comprises four principal layers:
+The zola build performance profiler system is implemented as a Prismatic-native application following the platform's standard architectural patterns. The architecture comprises four principal layers — hover for component breakdown:
 
-```
-┌─────────────────────────────────────────────────┐
-│                Presentation Layer                 │
-│         LiveView Dashboard + REST API             │
-├─────────────────────────────────────────────────┤
-│              Coordination Layer                   │
-│     Blackboard + Agent Ensemble + Supervisor      │
-├─────────────────────────────────────────────────┤
-│               Processing Layer                   │
-│   Feature Extraction + Scoring + Validation       │
-├─────────────────────────────────────────────────┤
-│              Infrastructure Layer                 │
-│   OTP Supervision + ETS + PostgreSQL + PubSub     │
-└─────────────────────────────────────────────────┘
-```
+<div id="profiler-arch-chart" style="height:320px;border:1px solid rgba(255,255,255,0.08);background:#000;border-radius:6px;margin:1.5rem 0;padding:8px;position:relative">
+  <canvas id="profiler-arch-canvas"></canvas>
+  <noscript><pre>Presentation Layer:   LiveView Dashboard + REST API
+Coordination Layer:   Blackboard + Agent Ensemble + Supervisor
+Processing Layer:     Feature Extraction + Scoring + Validation
+Infrastructure Layer: OTP Supervision + ETS + PostgreSQL + PubSub</pre></noscript>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+<script>
+(function(){
+  function init(){
+    if (!window.Chart) { setTimeout(init, 200); return; }
+    var ctx = document.getElementById('profiler-arch-canvas');
+    if (!ctx) return;
+    var detail = {
+      'Presentation':   ['LiveView Dashboard','REST API'],
+      'Coordination':   ['Blackboard','Agent Ensemble','Supervisor'],
+      'Processing':     ['Feature Extraction','Scoring','Validation'],
+      'Infrastructure': ['OTP Supervision','ETS','PostgreSQL','PubSub']
+    };
+    var labels = ['Presentation','Coordination','Processing','Infrastructure'];
+    var counts = labels.map(function(l){ return detail[l].length; });
+    new Chart(ctx, {
+      type:'bar',
+      data:{labels:labels, datasets:[{label:'Components', data:counts,
+        backgroundColor:['rgba(220,38,38,0.85)','rgba(245,158,11,0.85)','rgba(16,185,129,0.85)','rgba(59,130,246,0.65)'],
+        borderColor:'rgba(255,255,255,0.2)', borderWidth:1}]},
+      options:{
+        indexAxis:'y',
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{callbacks:{
+            afterBody:function(items){var l=items[0].label; return detail[l] ? ['Components:'].concat(detail[l].map(function(c){return '  · '+c;})) : [];}
+          }, backgroundColor:'rgba(10,10,10,0.96)', titleColor:'#fff', bodyColor:'#d1d5db', borderColor:'rgba(220,38,38,0.4)', borderWidth:1, padding:10}
+        },
+        scales:{
+          x:{ticks:{color:'#9ca3af',stepSize:1}, grid:{color:'rgba(255,255,255,0.05)'}, title:{display:true,text:'Component count',color:'#6b7280'}},
+          y:{ticks:{color:'#e5e7eb',font:{family:'JetBrains Mono, monospace'}}, grid:{display:false}}
+        }
+      }
+    });
+  }
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
+})();
+</script>
 
 ### 3.2 OTP Process Topology
 
