@@ -145,6 +145,7 @@ import {
 import { LandingHero3D } from './hooks/landing-hero-3d.js';
 import { LandingDecisionFlow } from './hooks/landing-decision-flow.js';
 import { LandingChart } from './hooks/landing-chart.js';
+import { LandingArchitecture3D } from './hooks/landing-architecture-3d.js';
 
 const {
   ChatInterface,
@@ -174,6 +175,7 @@ const Hooks = {
   LandingHero3D,
   LandingDecisionFlow,
   LandingChart,
+  LandingArchitecture3D,
   DDChart,
   DecisionInfraGraph,
   InfraPipelineChart,

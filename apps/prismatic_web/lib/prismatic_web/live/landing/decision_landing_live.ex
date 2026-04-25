@@ -738,12 +738,20 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
             </div>
 
             <div
-              class="bg-gray-950 border border-white/[0.08] p-8 sm:p-12 font-mono text-sm overflow-x-auto"
+              id="landing-arch-3d"
+              phx-hook="LandingArchitecture3D"
+              phx-update="ignore"
+              class="bg-gray-950 border border-white/[0.08] h-72 sm:h-96 relative overflow-hidden"
               role="img"
               aria-label="System architecture pipeline showing Input, Context, Agents, Orchestration flowing to Validation, Decision, Audit, and Calibration"
             >
-              <pre class="text-gray-400 leading-relaxed">{Phoenix.HTML.raw(architecture_diagram())}</pre>
+              <noscript>
+                <pre class="text-gray-400 leading-relaxed font-mono text-xs p-6 overflow-x-auto">{Phoenix.HTML.raw(architecture_diagram())}</pre>
+              </noscript>
             </div>
+            <p class="mt-2 text-xs text-gray-600 font-mono">
+              Interactive · Three.js scene · mouse-orbit · auto-rotate · pulse-particle data flow
+            </p>
 
             <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
               <.link navigate={~p"/hub/dd/cases"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
