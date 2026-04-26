@@ -78,16 +78,16 @@ Pravidlo "one share, one vote", veřejné minutes z AGM, právo na nezávislý a
 
 ## 6. Cross-linky
 
-- [Odolnost představenstva](@/kompendium/organizational-defense/1-board-resilience.md)
-- [Ochrana zakládací listiny](@/kompendium/organizational-defense/2-charter-protection.md)
-- [Politika střetu zájmů](@/kompendium/organizational-defense/3-conflict-of-interest-policy.md)
-- [Kontinuita podnikání s EA fokusem](@/kompendium/organizational-defense/37-business-continuity-EA.md)
-- [Náhrada vedení](@/kompendium/organizational-defense/38-leadership-replacement.md)
-- [Kulturní obnova](@/kompendium/organizational-defense/39-cultural-rebuild.md)
-- [Učení po incidentu](@/kompendium/organizational-defense/40-post-incident-learning.md)
-- [Kompendium — Hlavní index](@/kompendium/_index.md)
-- [Detection Signatures](@/kompendium/detection-signatures/_index.md)
-- [Recovery Protocols](@/kompendium/recovery-protocols/_index.md)
+- [Odolnost představenstva](/kompendium/organizational-defense/1-board-resilience/)
+- [Ochrana zakládací listiny](/kompendium/organizational-defense/2-charter-protection/)
+- [Politika střetu zájmů](/kompendium/organizational-defense/3-conflict-of-interest-policy/)
+- [Kontinuita podnikání s EA fokusem](/kompendium/organizational-defense/37-business-continuity-EA/)
+- [Náhrada vedení](/kompendium/organizational-defense/38-leadership-replacement/)
+- [Kulturní obnova](/kompendium/organizational-defense/39-cultural-rebuild/)
+- [Učení po incidentu](/kompendium/organizational-defense/40-post-incident-learning/)
+- [Kompendium — Hlavní index](/kompendium/_index/)
+- [Detection Signatures](/kompendium/detection-signatures/_index/)
+- [Recovery Protocols](/kompendium/recovery-protocols/_index/)
 
 ## 7. Connect
 
@@ -96,5 +96,5 @@ Pravidlo "one share, one vote", veřejné minutes z AGM, právo na nezávislý a
 - **Otázky / konzultace**: [korczis@gmail.com](mailto:korczis@gmail.com)
 - **GitHub**: [github.com/korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
 - **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
-- **Kompendium**: [Hlavní index](@/kompendium/_index.md)
+- **Kompendium**: [Hlavní index](/kompendium/_index/)
 
