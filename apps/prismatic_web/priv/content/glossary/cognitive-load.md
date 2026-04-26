@@ -35,6 +35,101 @@ The Decision Engine treats cognitive-load proxies as **explicit inputs to confid
 
 The M5M doctrine (5-minute task chunks with 1-minute breaks) is grounded in cognitive-load research: load accumulates on timescales of minutes, recovery requires explicit rest, and load is most dangerous when it has been sustained long enough to compromise self-monitoring of one's own load state.
 
+## Interactive: The Bandwidth Container
+
+Working memory holds about four chunks. Intrinsic load is task-inherent, extraneous load is presentation overhead, germane load builds the schemas that future-proof understanding. When the three stack above the ceiling, processing collapses to heuristic shortcuts — and the loaded subject does not feel it happen.
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 my-8 p-6" x-data="cognitiveLoad()">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+                Intrinsic Load: <span class="text-indigo-300 font-mono" x-text="intrinsic"></span>
+            </label>
+            <input type="range" min="0" max="100" x-model.number="intrinsic" class="w-full accent-indigo-500" />
+            <p class="text-xs text-gray-400 mt-1">Demand inherent to the task</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+                Extraneous Load: <span class="text-rose-300 font-mono" x-text="extraneous"></span>
+            </label>
+            <input type="range" min="0" max="100" x-model.number="extraneous" class="w-full accent-rose-500" />
+            <p class="text-xs text-gray-400 mt-1">Demand from poor presentation / clutter</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+                Germane Load: <span class="text-emerald-300 font-mono" x-text="germane"></span>
+            </label>
+            <input type="range" min="0" max="100" x-model.number="germane" class="w-full accent-emerald-500" />
+            <p class="text-xs text-gray-400 mt-1">Productive load building schemas</p>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+        <button @click="intrinsic = 30; extraneous = 10; germane = 30" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Well-designed Task</button>
+        <button @click="intrinsic = 30; extraneous = 60; germane = 15" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Cluttered UI</button>
+        <button @click="intrinsic = 75; extraneous = 20; germane = 25" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">High-Complexity</button>
+        <button @click="intrinsic = 60; extraneous = 80; germane = 30" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Overload Attack (EA-1.1)</button>
+    </div>
+
+    <div class="bg-gray-900 rounded-lg p-4">
+        <svg viewBox="0 0 600 240" class="w-full h-60">
+            <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Working Memory Capacity (~4 chunks)</text>
+
+            <line x1="40" y1="180" x2="580" y2="180" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6,3"/>
+            <text x="510" y="174" fill="#f43f5e" font-size="11" font-family="ui-monospace,monospace" font-weight="700">CEILING</text>
+
+            <rect x="200" :y="180 - intrinsicH" width="200" :height="intrinsicH" fill="#6366f1" opacity="0.85"/>
+            <text x="300" :y="180 - intrinsicH/2 + 4" fill="#e0e7ff" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="intrinsicH > 18">Intrinsic <tspan x-text="intrinsic"></tspan></text>
+
+            <rect x="200" :y="180 - intrinsicH - extraneousH" width="200" :height="extraneousH" fill="#f43f5e" opacity="0.85"/>
+            <text x="300" :y="180 - intrinsicH - extraneousH/2 + 4" fill="#fee2e2" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="extraneousH > 18">Extraneous <tspan x-text="extraneous"></tspan></text>
+
+            <rect x="200" :y="180 - intrinsicH - extraneousH - germaneH" width="200" :height="germaneH" fill="#10b981" opacity="0.85"/>
+            <text x="300" :y="180 - intrinsicH - extraneousH - germaneH/2 + 4" fill="#d1fae5" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="germaneH > 18">Germane <tspan x-text="germane"></tspan></text>
+
+            <text x="300" y="220" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">
+                Total: <tspan :fill="overload ? '#f43f5e' : '#10b981'" font-weight="700" x-text="totalLoad"></tspan> / 240
+            </text>
+        </svg>
+
+        <div class="grid grid-cols-2 gap-4 mt-3 px-2">
+            <div>
+                <span class="text-xs text-gray-400 font-mono">Germane remaining (productive):</span>
+                <div class="text-base font-mono font-bold" :class="germaneRemaining > 0 ? 'text-emerald-400' : 'text-rose-400'" x-text="Math.max(0, germaneRemaining)"></div>
+            </div>
+            <div x-show="overload" class="text-right">
+                <span class="text-xs text-rose-300 font-mono animate-pulse">⚠ OVERLOAD</span>
+                <div class="text-xs text-rose-400">Heuristic fallback engaged</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-sm text-gray-300" x-show="!overload">
+        <span class="text-emerald-400 font-semibold">Within capacity.</span> Integrative processing is available. Schema construction (germane load) can proceed without crowding out task-critical evaluation.
+    </div>
+    <div class="mt-4 text-sm text-gray-300" x-show="overload">
+        <span class="text-rose-400 font-semibold">Capacity exceeded.</span> Total load is past the ceiling. Comprehension fails silently — the subject feels confident while the integrative routines have collapsed to whichever heuristic the manipulator pre-positioned.
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('cognitiveLoad', () => ({
+        intrinsic: 30,
+        extraneous: 20,
+        germane: 25,
+        get totalLoad() { return this.intrinsic + this.extraneous + this.germane; },
+        get ceiling() { return 180; },
+        get scale() { return 0.75; },
+        get intrinsicH() { return this.intrinsic * this.scale; },
+        get extraneousH() { return this.extraneous * this.scale; },
+        get germaneH() { return this.germane * this.scale; },
+        get overload() { return (this.intrinsicH + this.extraneousH + this.germaneH) > this.ceiling; },
+        get germaneRemaining() { return Math.round(100 - this.intrinsic - this.extraneous); }
+    }));
+});
+</script>
+
 ## See Also
 
 - [Working Memory Limit](/glossary/working-memory-limit/) — Capacity bound

@@ -35,6 +35,106 @@ The kompendium distinguishes between **belief-level attacks** (changing what the
 
 The Decision Engine's design treats subject testimony as **embedded in implicit models** that may themselves require investigation. When systematic patterns appear across many of a subject's statements suggesting a corrupted underlying model — for example, all interpretations of a perpetrator's behavior cohering with an idealized rather than evidence-warranted picture — the platform surfaces the model-level pattern explicitly rather than evaluating individual statements in isolation.
 
+## Interactive: Schema Network
+
+A mental model is a network of concepts (nodes) connected by relations (edges). Adjust **schema coherence** to see how internal consistency strengthens or weakens the binding edges. Adjust **model accuracy vs reality** to see which nodes diverge from the world they purport to represent — and the resulting prediction error.
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 my-8 p-6" x-data="mentalModels()">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+                Schema Coherence: <span class="text-emerald-300 font-mono" x-text="coherence"></span>
+            </label>
+            <input type="range" min="0" max="100" x-model.number="coherence" class="w-full accent-emerald-500" />
+            <p class="text-xs text-gray-400 mt-1">Internal consistency of the network's relations</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+                Model Accuracy vs Reality: <span class="text-indigo-300 font-mono" x-text="accuracy"></span>
+            </label>
+            <input type="range" min="0" max="100" x-model.number="accuracy" class="w-full accent-indigo-500" />
+            <p class="text-xs text-gray-400 mt-1">How well the model corresponds to the external world</p>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+        <button @click="coherence = 90; accuracy = 90" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Coherent &amp; Accurate</button>
+        <button @click="coherence = 90; accuracy = 20" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Coherent but Wrong (delusional)</button>
+        <button @click="coherence = 25; accuracy = 60" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Incoherent</button>
+        <button @click="coherence = 85; accuracy = 15" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Schema Substitution (EA-1.4)</button>
+    </div>
+
+    <div class="bg-gray-900 rounded-lg p-4">
+        <svg viewBox="0 0 600 300" class="w-full h-72">
+            <template x-for="edge in edges" :key="edge.id">
+                <line :x1="nodes[edge.from].x" :y1="nodes[edge.from].y" :x2="nodes[edge.to].x" :y2="nodes[edge.to].y" :stroke="edgeColor" :stroke-width="edgeWidth" stroke-opacity="0.85"/>
+            </template>
+            <template x-for="(node, idx) in nodes" :key="idx">
+                <g>
+                    <circle :cx="node.x" :cy="node.y" r="26" :fill="nodeFill(idx)" stroke="#f3f4f6" stroke-width="2"/>
+                    <text :x="node.x" :y="node.y + 4" fill="#f9fafb" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle" x-text="node.label"></text>
+                </g>
+            </template>
+            <text x="10" y="290" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">
+                Prediction error: <tspan :fill="predictionError > 50 ? '#f43f5e' : predictionError > 25 ? '#f59e0b' : '#10b981'" font-weight="700" x-text="predictionError.toFixed(0) + '%'"></tspan>
+            </text>
+        </svg>
+    </div>
+
+    <div class="mt-4 text-sm text-gray-300" x-show="coherence >= 65 && accuracy >= 65">
+        <span class="text-emerald-400 font-semibold">Healthy model.</span> Concepts cohere internally and the structure tracks reality. Predictions succeed; revision is parsimonious when warranted.
+    </div>
+    <div class="mt-4 text-sm text-gray-300" x-show="coherence >= 65 && accuracy < 35">
+        <span class="text-rose-400 font-semibold">Coherent but wrong.</span> The structure binds tightly to itself, not to the world — the most dangerous failure mode. Counter-evidence is rejected as not-fitting rather than as model-disconfirming. Hallmark of installed adversarial schemas.
+    </div>
+    <div class="mt-4 text-sm text-gray-300" x-show="coherence < 35">
+        <span class="text-amber-400 font-semibold">Incoherent model.</span> Edges thin and fragmented; the model cannot generate stable predictions. Reasoning is local and ad hoc.
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('mentalModels', () => ({
+        coherence: 75,
+        accuracy: 75,
+        nodes: [
+            { x: 100, y: 70, label: 'Self' },
+            { x: 300, y: 50, label: 'Other' },
+            { x: 500, y: 80, label: 'World' },
+            { x: 150, y: 200, label: 'Goal' },
+            { x: 350, y: 220, label: 'Action' },
+            { x: 520, y: 200, label: 'Outcome' }
+        ],
+        edges: [
+            { id: 1, from: 0, to: 1 },
+            { id: 2, from: 1, to: 2 },
+            { id: 3, from: 0, to: 3 },
+            { id: 4, from: 3, to: 4 },
+            { id: 5, from: 4, to: 5 },
+            { id: 6, from: 2, to: 5 },
+            { id: 7, from: 1, to: 4 }
+        ],
+        get edgeWidth() { return 1 + (this.coherence / 100) * 5; },
+        get edgeColor() {
+            if (this.coherence >= 65) return '#10b981';
+            if (this.coherence >= 35) return '#f59e0b';
+            return '#f43f5e';
+        },
+        nodeFill(idx) {
+            const corruptIndices = [1, 2, 5];
+            if (this.accuracy < 40 && corruptIndices.includes(idx)) return '#9f1239';
+            if (this.accuracy < 65 && idx === 1) return '#92400e';
+            return '#1e3a8a';
+        },
+        get predictionError() {
+            const incoherencePenalty = (100 - this.coherence) * 0.3;
+            const inaccuracyPenalty = (100 - this.accuracy) * 0.7;
+            return Math.max(0, Math.min(100, incoherencePenalty + inaccuracyPenalty));
+        }
+    }));
+});
+</script>
+
 ## See Also
 
 - [Schema Theory](/glossary/schema-theory/) — Templates from which models are built
