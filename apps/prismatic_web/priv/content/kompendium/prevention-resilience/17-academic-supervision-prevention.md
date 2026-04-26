@@ -1,0 +1,83 @@
++++
+title = "Akademický dohled"
+description = "Prevence a rezilience — akademický dohled."
+weight = 17
+[taxonomies]
+tags = ["kompendium", "prevention-resilience", "secondary"]
+categories = ["academic", "prevention"]
+[extra]
+parent = "kompendium-prevention-resilience"
+toc = true
++++
+
+# Akademický dohled
+
+**Kategorie**: Sekundární prevence | **Pořadí**: 17/30
+
+---
+
+## Cíl prevence
+
+Školní/univerzitní personál jako včasní detektoři EA u žáků a studentů.
+
+---
+
+## Klíčové komponenty
+
+Class climate monitoring, academic performance drift, social isolation, attendance patterns, online behavior, peer reports, mandatory reporting.
+
+---
+
+## Implementační postup
+
+1. Týdenní třídní reflexe
+2. Performance drop alert system
+3. Anonymní hlášení peer-to-peer
+4. Školní psycholog 1 na 500 žáků
+5. Mandatory reporting (CAN, suicide)
+6. Family contact protocol
+
+---
+
+## Indikátory úspěchu
+
+- Detection within 4 weeks of onset
+- Referral rate to school psych >5%
+- Drop-out prevention >70%
+- Bullying reports following up <48h
+
+---
+
+## Cílová populace
+
+Učitelé, výchovní poradci, školní psychologové, pedagogové, ředitelé, OSPOD.
+
+---
+
+## Cross-linky
+
+- [Klinické aplikace](/kompendium/06-klinicke-aplikace/)
+- [Glossary bridges](/kompendium/glossary-bridges/)
+- [Detection signatures](/kompendium/detection-signatures/)
+- [Emergency protocols](/kompendium/emergency-protocols/)
+- [Case studies](/kompendium/case-studies/)
+- [Educational scenarios](/kompendium/educational-scenarios/)
+- [Forensic & legal](/kompendium/forensic-legal/)
+- [Organizational defense](/kompendium/organizational-defense/)
+- [Quick reference](/kompendium/quick-reference/)
+- [Cross-domain](/kompendium/cross-domain/)
+- [Glosář](/glossary/)
+- [Blog](/blog/)
+- [Budování dětské reziliencie](/kompendium/prevention-resilience/1-childhood-resilience-foundation/)
+- [Školní prevence EA](/kompendium/prevention-resilience/2-school-based-prevention/)
+
+---
+
+## Connect
+
+- **Web**: [prismatic.dev](https://prismatic.dev)
+- **GitHub**: [github.com/korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
+- **Kontakt**: [korczis@gmail.com](mailto:korczis@gmail.com)
+- **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
+
+*Built with precision. Optimized for resilience.*
