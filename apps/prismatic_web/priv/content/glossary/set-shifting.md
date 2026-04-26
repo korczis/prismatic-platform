@@ -1,0 +1,55 @@
++++
+title = "Set Shifting"
+weight = 60
+
+[extra]
+category = "epistemic"
+description = "The executive subprocess of disengaging from one cognitive set and reconfiguring to another — the operation by which interpretive frame revision is implemented and which adversarial techniques deliberately impede."
+related_terms = ["cognitive-flexibility", "inhibitory-control", "dorsolateral-pfc", "schema-theory", "mental-models", "anterior-cingulate"]
+author = "Tomáš Korcak (korczis)"
+reading_time = "3 min"
+word_count = 505
+date_created = "2026-04-26"
+date_modified = "2026-04-26"
+keywords = ["set shifting", "task switching", "Wisconsin Card Sorting", "perseveration", "executive function", "epistemic"]
+tags = ["glossary", "epistemic", "kompendium", "cognitive-science"]
+quality_score = 82
+see_also = ["kompendium", "epistemicka-anihilace"]
+image = "/images/sections/glossary.png"
+image_alt = "Set Shifting - glossary"
++++
+
+## Definition
+
+**Set shifting** is the executive subprocess of disengaging from one currently-active cognitive set — the configuration of attention, rules, and response mappings being applied to the present task — and reconfiguring to another. The operation is canonically measured by the **Wisconsin Card Sorting Test**, in which participants sort cards according to an unannounced rule (color, shape, or number); the rule changes periodically without notice, and participants must detect the change from the pattern of feedback and shift to the new rule. Failure typically takes the form of **perseveration**: continued application of the now-incorrect rule despite repeated negative feedback. Perseveration is the canonical sign of frontal-lobe dysfunction in clinical neuropsychology.
+
+Set shifting decomposes into multiple sub-operations: detecting the need to shift (anterior cingulate function), inhibiting the current set (right inferior frontal gyrus), retrieving or constructing the alternative set (dorsolateral PFC and posterior parietal cortex), and reconfiguring response mappings (basal ganglia gating). Switch costs — the latency increase observed on the first trial after a shift — provide a behavioral marker of the reconfiguration overhead.
+
+Set shifting deteriorates under load, fatigue, acute stress, and aging, and is impaired in conditions including obsessive-compulsive disorder (perseverative ruminative thinking), autism spectrum (cognitive-behavioral inflexibility), Parkinson disease (basal ganglia involvement), and frontal-lobe damage of various etiologies. Trauma exposure also produces persistent shifting deficits, particularly in shifting away from threat-related interpretive sets.
+
+## Context
+
+Within Prismatic's threat model, set shifting is the **operation that mental-model revision actually consists of**. Updating a mental model in light of new evidence requires detecting that the current model has stopped fitting (an ACC-like operation), inhibiting the current set, and constructing or retrieving an alternative. Each step has resource cost, and each can fail independently — producing the various failure modes documented in the kompendium.
+
+Many epistemic annihilation techniques operate by **deliberately blocking set shifting** rather than by installing a particular content. Sustained engagement with material framed in a single interpretive set produces strong activation that resists displacement; high cognitive load consumes the resources required for set reconfiguration; emotional engagement with the current set raises the cost of disengagement; affirming the current set socially through in-group reinforcement adds further resistance. The cumulative effect is **frame lock** — the target cannot leave a corrupted interpretive set even when presented with overwhelmingly disconfirming evidence.
+
+The Decision Engine treats set-shifting load as a **specific epistemic resource** that platform design must protect. Decision interfaces actively prompt consideration of alternative frames — explicit "what if this is wrong" scaffolding — to reduce the resource cost of considering alternatives and thereby preserve flexibility under conditions where it would otherwise be exhausted.
+
+## See Also
+
+- [Cognitive Flexibility](/glossary/cognitive-flexibility/) — Set shifting is core component
+- [Inhibitory Control](/glossary/inhibitory-control/) — Shifts require inhibition
+- [Dorsolateral PFC](/glossary/dorsolateral-pfc/) — Set representation
+- [Schema Theory](/glossary/schema-theory/) — Schemas as sets to shift between
+- [Mental Models](/glossary/mental-models/) — Models require shifting to revise
+- [Anterior Cingulate](/glossary/anterior-cingulate/) — Detects need for shift
+- [Kompendium](/kompendium/) — EA technique taxonomy
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
