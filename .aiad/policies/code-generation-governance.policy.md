@@ -1,11 +1,23 @@
-# Code Generation Governance Policy
+# Politika správy generování kódu / Code Generation Governance Policy
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Status**: ACTIVE
 **Related**: [SEAL Doctrine](seal-security-enforcement.policy.md)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika definuje řízený rámec pro generování kódu za běhu na Prismatic platformě. AI-generovaný kód, sebevyvíjející se moduly (SEADF), genetická optimalizace (MENDEL) a samoléčení formou hot-reloadu vyžadují legitimní použití `Code.compile_*` a `Code.eval_*`, které jsou jinak pilířem SEAL striktně zakázány. Politika tento konflikt řeší zavedením auditovaného výjimečného režimu — generování kódu je povoleno **pouze** v modulech, které prokazatelně splňují všechny požadavky na bezpečnost, validaci, telemetrii a možnost rollbacku.
+
+**Hierarchie bezpečnosti** definuje sedm úrovní (T1 až T7) podle míry rizika. Preferovány jsou kompilační makra a `quote/unquote` (T1, žádné riziko), poté AST-based runtime kompilace přes `Code.compile_quoted` (T2) a `Module.create/3` (T3). Vyšší rizikové úrovně — `Code.compile_string` (T4) a `Code.eval_file` se známými cestami (T5) — vyžadují explicitní zdůvodnění. **Absolutně zakázány** zůstávají `Code.eval_string` (T6) a `Code.eval_file` s uživatelskou cestou (T7).
+
+**Požadavky na správu** musí splňovat každý bod generování kódu. (1) **Marker SEAL** — povinný komentář `# SEAL:CODE_EVAL_OK` s identifikací komponenty, účelem a odkazem na tuto politiku. (2) **Validace vstupu** — generovaný kód nesmí obsahovat nesanitizovaný uživatelský řetězec; cesty k souborům musí být validovány proti allowlistu. (3) **Bezpečnostní validace** — SEADF CodeGenerator používá SafetyValidator L3+ s 11 kontrolami nebezpečných vzorů; HotReloadCoordinator vyžaduje zdravotní brány (CPU/paměť/error-rate/latence/GC). (4) **Auditní stopa** — všechny události generování emitují telemetrii `[:prismatic, :code_generation, :compile]` s metadaty modulu, zdroje a tieru. (5) **Schopnost rollbacku** — generované moduly musí být odstranitelné přes `:code.purge/1` a `:code.delete/1`, stavové změny reverzibilní snapshot/restore vzorem.
+
+**Autorizované body** zahrnují SEADF CodeGenerator (T2), HotReloadCoordinator (T4), Evolution Steroids (T4), Benchmark Runner (T5) a Release Seeds (T5). Standardní Phoenix/Mix vzory (`mix.lock`, `seeds.exs`, Benchee, `.credo.exs`) NEJSOU touto politikou regulovány — mají hardcoded cesty kontrolované vývojářem. **Vynucování** probíhá přes `just validate-seal` a `mix check.doctrines --pillar seal` na úrovni AST.
+
+## Original English specification
 
 ## Purpose
 

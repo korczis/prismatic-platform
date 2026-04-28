@@ -1,11 +1,23 @@
-# Executive Hard Gating Policy
+# Tvrdé manažerské zábrany — Executive Hard Gating (Executive Hard Gating Policy)
 
-**VERSION**: 1.0.0
+**VERSION**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **AUTHORITY**: ARCHER SUPREME COSMIC CLEARANCE
 **ENFORCEMENT**: ABSOLUTE - NO BYPASS, NO EXCEPTIONS
 **PURPOSE**: Prevent architect addiction, enforce executive mindset
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato doktrína je tvrdá zábrana proti syndromu "architecture addiction" — sklonu zakladatele platformy donekonečna refaktorovat, optimalizovat a vylepšovat technickou vrstvu místo toho, aby přinášel obchodní hodnotu. Pilíř vynucuje **executive mindset**: každý commit, každá session, každá akce musí mít prokazatelnou vazbu na generování příjmů, snižování rizika, konkurenční výhodu nebo tržní příležitost.
+
+Platforma tento pilíř vynucuje proto, že technická excelence bez obchodní exekuce je samoúčel — slovy doktríny "intelectual masturbation". Solo zakladatel s 92 umbrella aplikacemi a nulovým ARR je klasickým ohroženým případem; proto systém zavádí tvrdé pre-commit gates, které blokují commity obsahující "refactor", "optimize", "enhance", "architecture", "framework", "ecosystem", "agent", "orchestrator", "pipeline" — slova typická pro architektonickou prokrastinaci. Naopak povolené termíny zahrnují "revenue", "customer", "sale", "pilot", "demo", "ship", "deliver", "deploy", "compliance", "audit".
+
+V praxi se pilíř projevuje čtyřmi tvrdými branami: (1) denní executive report (rozhodnutí, killy, dodávky, revenue justification, risk assessment) — bez něj žádný commit; (2) detekce architektonické závislosti přes zakázané termíny v commit message; (3) povinná deklarace business outcome na začátku každé Claude session; (4) whitelist revenue-generujících aplikací (`apps/prismatic_perimeter/`, `apps/prismatic_api/`, `sites/promo/`) — práce mimo tento okruh musí být explicitně zdůvodněna.
+
+Důsledky porušení jsou eskalační: L1 warning → L2 blokovaný commit → L3 zablokované veškeré dění → L4 ruční review na úrovni Cosmic Clearance. Po 30 dnech bez prokázaného zákazníka aktivuje "nuclear option": totální technický lockdown, vynucený sales mode, externí accountability. Cílem je systematické behaviorální podmínění přechodu architekt → exekutiva.
+
+## Original English specification
 
 ## CORE PRINCIPLE
 

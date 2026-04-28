@@ -1,13 +1,25 @@
-# Enforced Evidence Policy
+# Vynucené důkazy uzavření — Enforced Evidence (Enforced Evidence Policy)
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Status**: Production Ready - CRITICAL
 **Scope**: All GitLab Issues (Closed Status)
 **Authority**: ARCHER SUPREME + AIAD Governance
-**Last Updated**: 2025-12-20
+**Last Updated**: 2026-04-28
 **Enforcement Level**: MANDATORY - NO EXCEPTIONS
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Pilíř Enforced Evidence vyžaduje, aby **každá uzavřená GitLab issue měla doložený důkaz** v podobě konkrétní commit reference, která issue vyřešila. Pilíř kompletuje širší NCLB doktrínu (No Claim Left Behind) tím, že rozšiřuje princip "claim must have evidence" z platformových tvrzení na issue tracking. Bez tohoto pilíře by uzavřené issues mohly být pouhým administrativním aktem — potvrzením úmyslu řešit, nikoliv prokazatelným řešením.
+
+Platforma tento pilíř vynucuje proto, že po stovkách commitů a tisících issues přes celý vývojový cyklus se ztrácí auditovatelnost. Bez vazby issue → commit nelze ověřit, zda byl bug skutečně opraven, kde regresní test sedí, ani jaká změna kódu skutečně dodala požadovanou funkcionalitu. To podkopává schopnost platformy odpovídat na jednoduché dotazy jako "kdy bylo toto opraveno?" nebo "co se změnilo, když jsme zavřeli #1234?". Proto pilíř zavádí povinný formát evidence komentáře u každé uzavřené issue: `**Evidence:** Fixed in commit [HASH](URL) - COMMIT_MESSAGE`.
+
+V praxi pilíř působí přes čtyři automatické triggery: (1) **on issue close** — okamžité přidání evidence komentáře; (2) **on commit push** — automatické linkování commitů k odkazovaným issues; (3) **nightly scan** — záchyt zmeškaných důkazů; (4) **PR merge** — verifikace, že všechny linkované issues mají důkaz. Nástroje: `mix evidence.enforce --all` (force scan), `mix evidence.check --issue 945` (kontrola konkrétní issue), `mix evidence.report --format markdown` (compliance reporting). GitLab CI integrace běží v `post-deploy` stage na main branch.
+
+Cílové metriky jsou tvrdé: 100 % issues s důkazem, 90 %+ auto-linked commitů, < 10 % vyžadujících manuální review, 99 %+ accuracy důkazů. Audit cyklus: daily automated scan, weekly compliance report, monthly full audit. Schválené výjimky pouze pro: external dependencies (vyřešeno externími aktualizacemi), won't fix (s justifikací), duplicate (link na original) — vše s povinným formátem `**Exception:** [REASON] - [JUSTIFICATION]` + approver + date. Eskalace porušení: automated warning (24h grace) → flag for review → team notification → manager → policy enforcement. Quality gate `mix quality.gates` integruje evidence check; PR nelze mergovat bez compliance.
+
+## Original English specification
 
 ## Overview
 

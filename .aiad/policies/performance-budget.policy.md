@@ -1,12 +1,14 @@
 ---
 policy-spec:
   name: "performance-budget"
-  version: "1.0.0"
+  version: "1.1.0"
   category: "performance"
   priority: "P1"
   enforcement: "mandatory"
   created: "2026-02-11"
+  updated: "2026-04-28"
   author: "ARCHER SUPREME"
+  notes: "CZE bilingual upgrade 2026-04-28"
 
 enforcement:
   doctrine: "no-mercy-no-doubts"
@@ -14,7 +16,19 @@ enforcement:
   compliance: mandatory
 ---
 
-# Performance Budget Policy
+# Výkonový rozpočet platformy — Performance Budget (Performance Budget Policy)
+
+## 🇨🇿 Manažerské shrnutí
+
+Pilíř Performance Budget definuje tvrdé limity výkonu napříč celou Prismatic platformou — od bootu BEAM VM až po latenci API endpointů. Každá komponenta musí dodržet stanovený rozpočet; porušení znamená **blokovaný merge a blokovaný deploy**, dokud není regrese odstraněna. Doktrína vychází z předpokladu, že pomalý kód je rozbitý kód: systém splňující funkční požadavky, ale ne výkonové, je stále selhavší systém.
+
+Platforma tento pilíř vynucuje proto, že výkon je přímo svázán s uživatelskou zkušeností a provozními náklady. Jakékoliv zpomalení bootu nad 10 s, latence prvního požadavku nad 100 ms, paměťová stopa BEAM VM nad 300 MB nebo hloubka message queue nad 100 zpráv aktivuje BLOCKING enforcement. Měkčí limity (kompilace, počty procesů, scheduler utilization) generují WARNING. Pre-commit gate spouští `mix benchmark.startup --check-regression --format json` a porovnává proti baseline; regrese > 20 % je WARNING, > 50 % je BLOCK.
+
+V praxi pilíř pokrývá čtyři kategorie rozpočtů: (1) **startup performance** — full boot < 10 s, per-app start < 500 ms, kompilace inkrementální < 5 s; (2) **memory budgets** — BEAM total < 300 MB, per-process max < 10 MB; (3) **process/ETS budgets** — celkové procesy < 3000, ETS tabulky < 800; (4) **runtime/API latency** — health check < 5 ms, simple GET < 50 ms, complex query < 500 ms, OSINT investigation < 30 s (vše P95). Každá nová GenServer nesmí alokovat > 1 MB při init, polling intervaly musí být ≥ 5 s, žádné `Process.sleep` v init.
+
+Důsledky porušení jsou stupňovité: INFO (log), WARNING (alert + investigate), CRITICAL (block + immediate fix), EMERGENCY (halt all + emergency response). Anti-patterny zakázané doktrínou: synchronní HTTP v init, nahrávání velkých souborů v init, ukládání plného obsahu souborů ve stavu GenServer, neomezený růst ETS. Baseline se ukládá do `.claude/reports/performance/startup_baseline.json` a aktualizuje se přes `mix benchmark.startup --save-baseline`.
+
+## Original English specification
 
 ## Purpose
 

@@ -1,4 +1,16 @@
-# Agent Coordination Module
+# Modul Koordinace Agentů (Agent Coordination Module)
+
+## 🇨🇿 Manažerské shrnutí
+
+Modul **Agent Coordination** definuje architekturu, autoritní hierarchii a routing patterny pro 552-agent ekosystém platformy Prismatic. Načítá se při všech úkolech vyžadujících orchestraci více agentů — komplexní cross-domain mise, eskalace, paralelní execution napříč doménami nebo výběr správného specialisty pro daný úkol.
+
+Ekosystém obsahuje **552 AIAD agentů** napříč všemi doménami, z nichž **223 je runtime agentů** (aktivních za běhu) a **20 color-team agentů** rozdělených do 6 bezpečnostních týmů. K dispozici je **228 AIAD příkazů** pro jejich invokaci. Hlavní vstupní body koordinace jsou tři: `/mycelialize "task"` (Living Intelligence, doporučeno pro 95 % úkolů — používá mycelial network propagaci), `/orchestrate "task"` (AI-powered routing, legacy compatible) a `/archer-supreme "mission"` (COSMIC CLEARANCE pro nemožné mise s nejvyšší autoritou a strict quality enforcement).
+
+Autoritní hierarchie je čtyřvrstvá: **ARCHER SUPREME** (COSMIC CLEARANCE) pro nemožné mise → **Supreme Commander** (SUPREME) pro multi-domain koordinaci → **Strategic Command** (COMMAND) pro cross-domain workflows → **Domain Specialists** (SPECIALIST) pro doménové úkoly. Eskalační cesta jde zdola nahoru: `/orchestrate` → domain specialists → coordinators → supreme commanders → ARCHER SUPREME. Discovery agentů je dynamický přes `./.aiad/bin/aiad index` a verifikace přes `mix stats --summary`.
+
+Typické use-cases: nasazení 16 paralelních agentů pro Credo cleanup marathon, koordinace red-team + blue-team v purple-team cvičení, `/mycelialize` pro autonomní propagaci performance optimalizace napříč 142 umbrella aplikacemi, ARCHER SUPREME pro plné platform audity. Návaznost: agenti orchestrují všechny ostatní moduly — [Security](../security/security.md) (color teams), [Features](../features/features.md) (OSINT toolbox), [Quality](../quality.md) (quality gates), [Evolution](../evolution/evolution.md) (mycelial propagation). Plný katalog v [Agent Registry](../../AGENT_REGISTRY.md).
+
+## Original English content
 
 ## Ecosystem Scale
 - 552 AIAD agents across all domains

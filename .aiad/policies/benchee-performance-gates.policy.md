@@ -1,14 +1,26 @@
-# Benchee Performance Gates Policy
+# Benchmarkové výkonové brány — Benchee Performance Gates (Benchee Performance Gates Policy)
 
 **Policy ID**: `benchee-performance-gates-v1`
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Status**: MANDATORY
 **Authority**: SUPREME COMMAND
-**Last Updated**: 2025-12-28
+**Last Updated**: 2026-04-28
 **Sig Nihl Classification**: L3 (Publicly Shareable)
 **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Pilíř Benchee Performance Gates ustanovuje knihovnu **Benchee** jako autoritativní nástroj pro statisticky podloženou výkonovou validaci. Veškerý produkční kód musí projít benchmarkovými branami před mergem; pilíř kompletuje Performance Budget tím, že přidává **statistickou důvěryhodnost** (95% confidence interval, kontrolovaná reprodukovatelnost, minimální iterace). Tam, kde Performance Budget definuje cíle, Benchee Gates poskytují aparát pro jejich měření a kontinuální regresní detekci.
+
+Platforma tento pilíř vynucuje proto, že bez statisticky podloženého měření jsou výkonové cíle pouhé přání. Pomalý kód v produkci se projeví jako ztráta zákazníků — proto platforma vyžaduje 100 % pokrytí pro performance-critical cesty (API endpointy, databázové operace, storage adaptéry). Každý commit prochází `mix benchmark.gate --critical` (BLOCKING, 300 s timeout), `mix benchmark.compare --baseline` (regresní detekce) a `mix benchmark.gate --check-budgets` (kontrola rozpočtů). CI/CD pipeline navíc spouští load testing s 1000+ iteracemi a regression analysis proti production baseline před deployem.
+
+V praxi pilíř definuje tři kategorie pokrytí: **critical** (100 % coverage, regrese ≥ 5 % = block), **standard** (80 % coverage, regrese ≥ 10 % = block), **exploratory** (50 % coverage, regrese ≥ 20 % = block). Standardní Benchee konfigurace: 10 s běh, 2 s memory measurement, 2 s warmup, 4 paralelní procesy, formátování Console + HTML + Markdown, povinný `after_each: &validate_performance_budget/1`. Klasifikace porušení: V1 (< 10 % over) → WARNING, V2 (10–25 %) → BLOCK, V3 (25–50 %) → REJECTION + architecture review, V4 (> 50 %) → REJECTION + Supreme Command review.
+
+Baselines jsou udržovány s 30denní retencí, weekly archived 1 rok, production baseline samostatně. Statistické požadavky: micro-benchmarks min 10 000 iterací (StdDev < 10 %), unit min 1000 iterací (StdDev < 15 %), integration min 100 (StdDev < 20 %). Každý benchmark musí zachytit time metrics (mean, median, P50/P95/P99, min/max, stddev), memory metrics (allocation, peak, GC pressure) a throughput (ops/s, IPS, concurrent capacity). Pro non-critical cesty existují výjimky pouze přes ADR + tech lead approval + timeline.
+
+## Original English specification
 
 ## Philosophical Foundation
 

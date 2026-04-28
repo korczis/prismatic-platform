@@ -1,10 +1,22 @@
-# Open Source IP Protection Policy
+# Open Source IP Protection — Ochrana duševního vlastnictví v open-source kontextu (Open Source IP Protection Policy)
 
-**Version**: 1.0.0
-**Author**: Security Architecture Team
-**Date**: 2026-02-21
-**Authority**: COSMIC CLEARANCE
-**Enforcement**: AUTOMATIC + MANDATORY
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autor**: Security Architecture Team
+**Datum**: 2026-02-21
+**Autorita**: COSMIC CLEARANCE
+**Vynucování**: AUTOMATICKÉ + POVINNÉ
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika chrání duševní vlastnictví Prismatic Platform při interakci s open-source ekosystémy a externími přispěvateli. Hlavní rizika: neúmyslný leak proprietárních algoritmů přes copy-paste do veřejných gist souborů nebo Stack Overflow odpovědí, copy z LLM kontextu do veřejných ChatGPT/Claude konverzací, vendoring proprietárních dependency balíčků do open-source forků, nebo distribuce platformy pod nesprávnou licencí.
+
+Politika definuje GHL licenci (proprietární licence Tomáš Korčák, Able Group), která určuje, co lze a nelze sdílet. Code, který obsahuje business-critical algoritmy (DD scoring engine, OSINT adapter implementations specifické pro CZ trh, M&A risk evaluation logika), není možné publikovat v open-source kontextu bez explicitního souhlasu vlastníka. Naproti tomu, generická infrastrukturní vrstva (supervision tree patterns, telemetry helpers, generic OTP utilities) může být open-sourcovaná pod GHL.
+
+V praxi pre-commit hook scanuje staged files pro signature business-critical modules a varuje při potenciálním leaku. CI gate kontroluje LICENSE soubor v každé umbrella aplikaci. AI assistanty mají v system promptu zákaz citovat z proprietárních modulů do veřejných odpovědí.
+
+Politika souvisí s SEAL pilířem (security enforcement) v širším smyslu — leak duševního vlastnictví je security incident, ne jen legal incident. Reaguje se na něj jako na security breach: incident response, root cause analysis, mitigation, post-mortem.
+
+## Original English specification
 
 ---
 

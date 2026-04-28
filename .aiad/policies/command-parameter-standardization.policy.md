@@ -1,6 +1,22 @@
-# AIAD Command Parameter Standardization Policy
+# Politika standardizace parametrů AIAD příkazů / AIAD Command Parameter Standardization Policy
 
-`policy-spec yaml id: "command-parameter-standardization" name: "Command Parameter Standardization Policy" version: "1.0.0" category: "interface_governance" authority: "autonomous_enforcement" scope: commands: ["auto", "orchestrate", "evolve", "*"] parameters: ["action", "scope", "mode", "level", "target"] consistency_level: "strict" standardization_rules: parameter_naming: scope_parameter: standardized_name: "scope" aliases: ["arg1", "target", "workflow", "mission"] type: "string" description: "Target scope for command execution" action_parameter: standardized_name: "action" aliases: ["mode", "operation", "task"] type: "enum" description: "Primary action to be performed" automation_level: standardized_name: "automation_level" aliases: ["level", "authority", "intensity"] type: "enum" values: ["conservative", "intelligent", "aggressive", "supreme"] description: "Level of autonomous authority" parameter_ordering: position_1: "action" position_2: "scope" position_3: "automation_level" position_4: "options" enforcement: validation: "automatic" migration_path: "backward_compatible" alias_support: "maintained" deprecation_timeline: "6_months"`
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika standardizuje názvy a pořadí parametrů napříč všemi AIAD příkazy platformy (`/auto`, `/orchestrate`, `/evolve` a všech budoucích). Cílem je eliminovat kognitivní zátěž vývojářů, kteří dnes musí pamatovat různá jména parametrů pro stejný koncept v různých příkazech, a umožnit spolehlivé řetězení příkazů v automatizovaných pipeline.
+
+**Identifikované nekonzistence**: Příkaz `/auto` používá `action` na pozici 1 a `scope` na pozici 2 (standardní vzor). Příkaz `/orchestrate` slévá akci a scope do jednoho parametru `arg1` (nestandardní). Příkaz `/evolve` používá `mode` na pozici 1 (nestandardní) a postrádá explicitní parametr scope. Parametr autority/úrovně je nekonzistentně reprezentován různými flagy (`/auto`), zcela chybí (`/orchestrate`) nebo je vložen do hodnot mode (`/evolve`).
+
+**Standardizovaná struktura**: Všechny příkazy musí přijímat čtyři parametry v tomto pořadí. (1) `action` na pozici 1 — typ enum, definuje primární akci (např. `analyze`, `optimize`, `evolve`). (2) `scope` na pozici 2 — typ string, definuje cíl provádění (workflow, mise, modul). (3) `automation_level` na pozici 3 — typ enum s hodnotami `conservative`, `intelligent`, `aggressive`, `supreme`. (4) `options` na pozici 4 — volné flagy.
+
+**Zpětně kompatibilní migrace** probíhá ve třech fázích po dobu 6 měsíců. **Fáze 1**: zavedení mapování legacy parametrů (`arg1` → `scope`, `mode` → `action`) tak, aby existující skripty nadále fungovaly. **Fáze 2**: implementace standardizovaných parametrů paralelně s legacy aliasy. **Fáze 3**: postupná migrace s deprecation varováním. Validace probíhá při parsování příkazu, ne při exekuci, a varování blokují commit pouze v supreme režimu.
+
+**Očekávané přínosy**: konzistence názvů parametrů z 62 % na 98 %, snížení chybovosti při psaní příkazů o 50 %, zkrácení doby vyhledávání správného parametru o 30 %, úspěšnost řetězení příkazů 95 %+. **Autonomní vynucování** přes AIAD systém: automatická detekce nekonzistencí ve specifikacích příkazů, automatické generování aliasních map, automatická validace přijetí obou variant parametrů. Implementace je inkrementální, bez breaking změn — zachovává 100/100 kvalitní skóre s 8% zlepšením efektivity parsování a routování příkazů.
+
+## Original English specification
+
+`policy-spec yaml id: "command-parameter-standardization" name: "Command Parameter Standardization Policy" version: "1.0.0" category: "interface_governance" authority: "autonomous_enforcement" scope: commands: ["auto", "orchestrate", "evolve", "*"] parameters: ["action", "scope", "mode", "level", "target"] consistency_level: "strict" standardization_rules: parameter_naming: scope_parameter: standardized_name: "scope" aliases: ["arg1", "target", "workflow", "mission"] type: "string" description: "Target scope for command execution" action_parameter: standardized_name: "action" aliases: ["mode", "operation", "task"] type: "enum" description: "Primary action to be performed" automation_level: standardized_name: "automation_level" aliases: ["level", "authority", "intensity"] values: ["conservative", "intelligent", "aggressive", "supreme"] description: "Level of autonomous authority" parameter_ordering: position_1: "action" position_2: "scope" position_3: "automation_level" position_4: "options" enforcement: validation: "automatic" migration_path: "backward_compatible" alias_support: "maintained" deprecation_timeline: "6_months"`
 
 ## Analysis of Current Parameter Inconsistencies
 

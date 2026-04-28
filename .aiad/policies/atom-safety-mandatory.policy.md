@@ -1,4 +1,4 @@
-# Atom Safety Mandatory Policy
+# Politika povinné bezpečnosti atomů / Atom Safety Mandatory Policy
 
 | Attribute | Value |
 |-----------|-------|
@@ -8,6 +8,21 @@
 | **Enforcement Level** | ABSOLUTE |
 | **Confidence** | 0.91 |
 | **Signal** | network_stress_resolved (MODERATE) |
+| **Version** | 2.1.0 (CZE bilingual upgrade 2026-04-28) |
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika představuje striktnější variantu pilíře ZERO zaměřenou specificky na bezpečnost vytváření atomů v Elixiru. Atomy v BEAM VM nejsou nikdy uvolňovány z paměti — jakmile vzniknou, žijí po celou dobu běhu virtuálního stroje. Pokud útočník dokáže do platformy vstříknout libovolný řetězec, který je následně převeden na atom (`String.to_atom/1`), může vyčerpat globální tabulku atomů a způsobit pád celého BEAM uzlu. Jde o klasický vektor útoku typu odmítnutí služby (DoS), který kompromituje dostupnost platformy bez nutnosti exploitovat aplikační logiku.
+
+**Co je zakázáno**: jakékoliv použití `String.to_atom/1` na vstupu, který není striktně omezen na předem známou konečnou množinu hodnot. Konkrétně je zakázána atomizace uživatelského vstupu, externích API odpovědí, dynamických klíčů map bez whitelistu, a jakýkoliv generický fallback typu `try/rescue → String.to_atom/1`. Tyto vzory představují přímou cestu k DoS.
+
+**Co je povinné**: pět bezpečných vzorů pro různé použití. (1) **Whitelist známé množiny** — porovnání proti modulové konstantě `@known_fields` před voláním `String.to_atom/1`. (2) **Předdefinované mapování** — kompilační mapa `%{string => atom}` pro transformaci konečné množiny řetězců. (3) **Bezpečný case mapping** — explicitní `case` výrazy s definovaným fallback atomem. (4) **`String.to_existing_atom/1` s rescue** — pro situace, kdy atom by měl již existovat v systému, s explicitním návratem `:unknown_module` při chybě. (5) **Bezpečný přístup k mapám** — `Map.get(map, key, default)` místo přímé indexace.
+
+**Vynucování**: Předkomitová kontrola spouští grep skenování stagovaných souborů na výskyt `String.to_atom(`, vylučuje testovací soubory a komentáře `# safe:`. Nálezy blokují commit. Mix task `mix quality.memory_safety` poskytuje audit na úrovni celého projektu. Credo kontrola `Credo.Check.Warning.UnsafeToAtom` doplňuje statickou analýzu. Výjimky jsou možné pouze s explicitní bezpečnostní revizí, dokumentací v komentáři `# ATOM_SAFETY_EXCEPTION:` a sledováním v auditním logu.
+
+**Klíčový dopad**: Po nasazení politiky byly všechny existující porušení odstraněny, kvalitní skóre paměti dosáhlo 100/100 a bylo eliminováno 6 potenciálních DoS vektorů. Politika platí pro celý monorepo včetně všech budoucích modulů.
+
+## Original English specification
 
 ## Policy Statement
 

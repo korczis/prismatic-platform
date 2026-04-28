@@ -1,11 +1,23 @@
-# AIAD Formal Verification Enforcement Policy
+# Formální verifikace AIAD — Formal Verification Enforcement (AIAD Formal Verification Enforcement Policy)
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Classification**: NO MERCY, NO DOUBTS - L3 Critical
 **Status**: ACTIVE
-**Last Updated**: 2025-12-27
+**Last Updated**: 2026-04-28
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Pilíř Formal Verification Enforcement vyžaduje **matematicky dokázanou správnost** kritických AIAD agentů, příkazů a invariantů platformy. Nasazuje dva nezávislé verifikační stacky: **Lean4** pro důkazy invariantů (state machines, security properties, evolution monotonicity) a **Prolog** pro logickou validaci (NMND compliance, quality domain compliance, Trinity gate verification). Doktrína vychází z předpokladu, že u kritického kódu — decision engine, security-sensitive logic, distribuované invarianty — testy nestačí; potřebujeme **formální matematický důkaz**, že nepřípustné stavy jsou nereprezentovatelné.
+
+Platforma tento pilíř vynucuje proto, že 552-agentní ekosystém s autonomním rozhodováním nemůže záviset jen na unit testech a property testing. Selhání v decision logice se projeví jako špatná due-diligence rekomendace pro klienta; selhání security verifikace jako únik capability. Proto každý commit musí projít `mix formal.verify --pre_commit` (BLOCKING, NEVER_ALLOWED bypass), CI/CD spouští `mix formal.verify --verbose` s artefakty `formal_verification_report.json`, a každé nasazení agenta vyžaduje úspěšný Lean4 proof + Prolog validation pro ten konkrétní agent ID.
+
+V praxi pilíř pokrývá čtyři vrstvy invariantů přes Lean4: (1) **Agent Invariants** (Generation ≥ 15, Fitness ∈ [0.0, 1.0], Quality = 100, Mycelial = true); (2) **State Machine Properties** (validní přechody, terminální stavy, no deadlock); (3) **Security Properties** (capability containment, autorizační hranice, access control); (4) **Evolution Properties** (fitness monotonicity, populace neprázdná, fairness). Prolog rules paralelně validují `valid_agent/1`, `nmnd_compliant/1`, quality domain coverage a Trinity gate (structural / logical / formal / consciousness layers).
+
+Systém je **self-evolving**: supervision tree obsahuje `Prismatic.FormalVerification.Supervisor`, každých 5 minut (`@auto_evolve_interval :timer.minutes(5)`) běží auto-reload proofs/rules + zvýšení evolution generation. Pro nové agenty se proofs a rules generují template-based. Eskalace: L1 (block commit, dev fix) → L2 (block merge, code review) → L3 (block deployment, architecture review) → L4 (Supreme review, platform lockdown). Cílové metriky: success rate 100 %, avg verification time < 1 s, proof coverage 100 % agentů. Žádné výjimky.
+
+## Original English specification
 
 ## Overview
 

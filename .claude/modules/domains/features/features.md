@@ -1,4 +1,16 @@
-# Features Module
+# Modul Funkce (Features Module)
+
+## 🇨🇿 Manažerské shrnutí
+
+Modul **Features** je katalog uživatelsky viditelných funkčních domén platformy Prismatic — **OSINT toolbox**, **Academy**, **Due Diligence**, **Perimeter EASM**, **API Gateway**, **Hawkeye** visitor intelligence a další produktové subsystémy. Načítá se vždy, když uživatel pracuje na konkrétní produktové feature: rozšíření OSINT adapteru, přidání Academy lekce, úprava DD pipeline, integrace nového API endpointu nebo lokalizace.
+
+Klíčové komponenty: **OSINT Toolbox** (128 self-registering adapterů v 7 kategoriích, LiveView UI na `/osint/toolbox`, REST API přes `PrismaticAPI`), **Academy** (20 topic modulů s ETS-based registry, interconnections a Labs integrací), **Due Diligence** (entity loading pipeline, source group management, real-time PubSub streaming, DD Cases REST API, iterativní `QuickInvestigateLive` workflow s case detail tabs), **Perimeter EASM** (NIS2/ZKB compliance scanning, security ratings, asset discovery), **API Gateway** (auto-introspecting REST na portu 4004 s OpenAPI 3.0 specs na `/api/swaggerui`), **Hawkeye** (visitor tracking, session replay, behavioral analytics).
+
+Doplňkové features: **Quality Reports Dashboard** (real-time test/benchmark data na `/hub/quality-reports`), **i18n / Locale Switching** (Czech/English přes Gettext), **Singularity Self-Healing** (SupervisionIntrospector, RemediationRegistry, LessonsLearned), **Error Feed and Log Streaming** (ETS-based dedup s frequency analysis), **Anti-Drift Validation** (`mix prismatic.stats.validate` cross-validuje 15+ platform claims), **Glossary Term Enhanced** (SEO-optimized stránky s Chart.js vizualizacemi a cross-system integrací), **Browser Orchestration** (`prismatic_browser_orchestrator` pro automatizovanou web interakci v DD workflows), **Prefix SEO Routing** (500+ rout s Open Graph a Twitter Card meta tagy), **NLLB Doctrine** (No Link Left Behind enforcement) a **Garden Prompts Library** (149 prompts z legacy repos).
+
+Návaznost: každá feature volá [Infrastructure](../infrastructure/infrastructure.md) backend, validuje se přes [Quality](../quality.md) gates, používá [Agents](../agents/agent-coordination.md) pro orchestraci a respektuje [Security](../security/security.md) authorization context.
+
+## Original English content
 
 ## Platform Features
 

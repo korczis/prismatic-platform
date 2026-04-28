@@ -9,7 +9,21 @@ created: 2026-03-13
 related_adr: ADR-001-platform-scalability-renaissance
 ---
 
-# Platform Scalability Renaissance Enforcement Policy
+# Platform Scalability Renaissance — Doktrína architektonické renesance (Platform Scalability Renaissance Enforcement Policy)
+
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika definuje pět kritických architektonických intervencí pro Prismatic Platform, které zajišťují škálovatelnost na úrovni 92 umbrella aplikací bez progresivního zhroucení do chaosu. Architektonická renesance je nutná, protože platforma roste organicky — přidávají se nové domény, agenti, příkazy, OSINT zdroje — a bez disciplíny by každý nový kus kódu zhoršoval celkovou kvalitu.
+
+Pět intervencí: testovací koordinace (centralizovaný `TestCoordinator` místo decentralizovaných test setupů), supervisní stratifikace (jasné supervisor stromy s definovanými restart strategiemi pro každou doménu), boundary enforcement (každá umbrella aplikace má jasně definované veřejné rozhraní a nesahá do interních modulů jiných aplikací), telemetry standardization (jednotné `:telemetry` schema napříč všemi GenServers), a code generation governance (AI-generovaný kód musí projít stejnými quality gates jako lidsky napsaný kód).
+
+V praxi politika znamená: pokud přidáš nový umbrella app, musí mít vlastní `application/2` callback, vlastní top-level supervisor, vlastní telemetry events s konzistentním namespacem, vlastní API module jako single point of entry. Cross-app volání jdou jen přes API moduly, nikdy přes interní moduly.
+
+Politika je vázána na ADR-001 (Architecture Decision Record č. 1) a slouží jako zastřešující reference pro všechny ostatní pilíře — TACH testuje, ZERO chrání běh, SEAL chrání bezpečnost, ale platform-scalability dává tomu všemu konzistentní strukturní kontext, ve kterém ty pilíře dávají smysl.
+
+## Original English specification
 
 ## Overview
 
