@@ -1,9 +1,19 @@
-# Prismatic Browser Orchestrator (`prismatic_browser_orchestrator`) - Policy-Gated Browser Task Orchestration
+# Aplikace Prismatic Browser Orchestrator — Orchestrace browser úloh s vynucováním politik (Prismatic Browser Orchestrator — Policy-Gated Browser Task Orchestration)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-Browser_Automation-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_browser_orchestrator` koordinuje smyčku plánuj-validuj-vykonej-persistuj pro úlohy automatizace prohlížeče v rámci platformy Prismatic. Modul implementuje striktní bezpečnostní model, ve kterém je obsah webové stránky považován za nedůvěryhodný, výstup plánovače je validován proti přísnému schématu a pro citlivé operace (přihlašování, platby, přechody mezi doménami) je vyžadováno lidské schválení. Orchestrator vynucuje allowlist domén, detekuje citlivá pole a blokuje destruktivní akce — což umožňuje bezpečnou autonomní automatizaci prohlížeče pro OSINT vyšetřování.
+
+Orchestrační smyčka funguje následovně: Planner navrhne akci → PolicyGuard rozhodne (allow / deny / require_approval) → ApprovalGate řeší případné lidské schválení → BrowserAdapter provede validovanou akci → ArtifactStore persistuje snapshoty, screenshoty a strukturovaná data. Smyčka pokračuje, dokud úloha neskončí nebo není zablokována. Klíčové moduly zahrnují `TaskRuntime` (GenServer řídící životní cyklus úloh), `Planner` chování (kontrakt pro plánovače), `Planners.Static` (rule-based implementace), `PolicyGuard` (vynucování allowlistu domén a detekce citlivých polí), `ApprovalGate` (workflow human-in-the-loop) a typové struktury akcí (navigate, click, fill, extract, screenshot).
+
+Bezpečnostní principy vynucují, že žádný kód JavaScript pocházející z plánovače ani z obsahu stránky se nikdy nevyhodnocuje, výstup plánovače je validován proti striktnímu schématu před vykonáním a operátor potvrzuje citlivé operace explicitním approval mechanismem. V rámci Prismatic Platform se `prismatic_browser_orchestrator` integruje s `prismatic_browser` (jako spodní vrstva headless prohlížeče), `prismatic_osint_core` (strukturovaná data putují do OSINT pipeline), `prismatic_audit` (kompletní logování akcí a schvalovacích rozhodnutí pro auditní stopy) a `prismatic_core` (sdílené utility a typy).
+
+## Original English content
 
 ## Abstract
 

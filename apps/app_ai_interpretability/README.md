@@ -1,8 +1,18 @@
-# AI Interpretability (`app_ai_interpretability`) - Model Explainability Engine
+# Aplikace AI Interpretability — Engine vysvětlitelnosti modelů (AI Interpretability — Model Explainability Engine)
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+
+## 🇨🇿 Manažerské shrnutí
+
+`app_ai_interpretability` je klíčovou komponentou platformy Prismatic, která transformuje neprůhledná rozhodnutí umělé inteligence na lidsky srozumitelné vysvětlení. Modul implementuje pokročilé techniky Explainable AI (XAI) — výpočet SHAP hodnot (Shapley Additive Explanations) pro férové přiřazení příspěvku jednotlivých rysů, lokální vysvětlení LIME (Local Interpretable Model-agnostic Explanations) pomocí náhradního lineárního modelu, žebříčky důležitosti rysů, sledování rozhodovacích cest a generování kontrafaktuálních vysvětlení odpovídajících na otázku „Co kdyby?".
+
+Z hlediska governance AI je interpretovatelnost základním stavebním kamenem pro řešení problému slazení (AI Alignment Problem). Bez schopnosti porozumět vnitřnímu uvažování modelu nelze detekovat odchylky od lidských hodnot, diagnostikovat příčiny nezamýšleného chování ani navrhnout cílené intervence. Modul rozlišuje lokální vysvětlení (proč model učinil tuto konkrétní predikci pro tento vstup) a globální vysvětlení (jak model obecně funguje a které rysy jsou nejvlivnější napříč všemi predikcemi).
+
+V kontextu Prismatic Platform plní `app_ai_interpretability` roli middleware mezi modely (`prismatic_agents`), auditní vrstvou (`prismatic_ai_alignment_core`) a uživatelským rozhraním (`prismatic_web`). Vysvětlení jsou propagována přes Mycelial Bridge napříč platformou, validována proti 7 axiomům NABLA a zpřístupněna programově přes `prismatic_api`. Modul tak podporuje regulatorní compliance (EU AI Act, GDPR), detekci algoritmických zkreslení, ladění modelů a budování důvěry v AI nasazení.
+
+## Original English content
 
 ## Abstract
 

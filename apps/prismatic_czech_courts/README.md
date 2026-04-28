@@ -1,3 +1,15 @@
+# Aplikace Prismatic Czech Courts — Právní intelligence a analýza judikatury (Prismatic Czech Courts - Legal Intelligence & Case Law Analysis)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_czech_courts` je specializovaný modul pro sběr a analýzu právních informací z českých soudních systémů. Poskytuje real-time přístup k judiciálním záznamům, pokročilé vyhledávání v judikatuře, automatizovaný parsing soudních dokumentů a přesnou extrakci entit (účastníci řízení, soudci, výroky, typy případů, spisové značky) z právních textů. Modul využívá specializované techniky NLP pro češtinu — pojmenovaná entita (NER) přizpůsobená právní terminologii, sémantické vyhledávání precedentů přesahující prosté klíčové slovo, klasifikaci řízení (trestní, civilní, správní) a rekonstrukci časové osy soudních proceedings.
+
+Pokrývá celou hierarchii české justice: Ústavní soud (ÚS), Nejvyšší soud (NS), Nejvyšší správní soud (NSS), vrchní soudy (VS), krajské soudy (KS) a okresní soudy (OS) — primárně přes portál InfoSoud (`https://infosoud.justice.cz`) a další veřejné rejstříky. Klíčové moduly zahrnují `APIClient` (komunikace s InfoSoud API), `CaseSearch` (pokročilé hledání precedentů), `DocumentParser` (extrakce textu ze soudních dokumentů), `EntityExtractor` (NER pro právní texty), `CaseClassifier` (klasifikace případů), `TimelineBuilder` (chronologické rekonstrukce) a `LegalNLP` (jádro NLP funkcí pro češtinu). Konfigurovatelná TTL cache (86 400 s default) zajišťuje efektivitu opakovaných dotazů.
+
+Modul je klíčovou komponentou pro legal due diligence, compliance a OSINT investigace v českém právním prostředí. Přímo se integruje s `prismatic_cer` (právní rizika zaměstnanců a dodavatelů kritické infrastruktury), `prismatic_osint_core` (obohacení OSINT analýz judikaturou), `prismatic_crawler` (akvizice dat z dynamických soudních webů), `prismatic_browser` (headless automatizace) a `prismatic_3nl` (pokročilé NLP pro češtinu). Důraz na **provenanci dat a auditovatelnost** — všechny extrakce a přístupy jsou logovány v `prismatic_audit` s nezměnitelnou stopou, což je kritické pro právní integritu, defenzibilitu a regulatorní soulad.
+
+## Original English content
+
 # Prismatic Czech Courts (`prismatic_czech_courts`) - Legal Intelligence & Case Law Analysis
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()

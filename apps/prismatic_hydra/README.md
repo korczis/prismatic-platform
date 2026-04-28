@@ -1,3 +1,15 @@
+# Aplikace Prismatic Hydra — Engine kontinuální zpravodajské pipeline (Prismatic Hydra)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_hydra` je engine kontinuální zpravodajské pipeline pro Prismatic Platformu. Automaticky objevuje a katalogizuje všech 127+ OSINT adaptérů napříč sedmi kategoriemi (Czech, Global, Sanctions, EU, UK, US, Universal) a propojuje jejich raw výstupy se sjednoceným modelem entit v `prismatic_nexus` skrze produkčně grade streamingovou architekturu. Jádrem jsou Broadway pipeliny s GenStage producer-consumer řetězci, demand-driven dispatchem a tlakem zpětné vazby (backpressure), navržené odděleně pro Czech (34 adaptérů, 5 procesorů), Global (85 adaptérů, 10 procesorů) a Sanctions (3 adaptéry, 3 procesory) datové toky.
+
+Hydra implementuje content-addressable detekci změn pomocí SHA-256 fingerprintů s deterministickou kanonizací (Jason.OrderedObject), což umožňuje klasifikaci výstupů adaptérů do kategorií new / modified / confirmed / error / removed. Toky chrání třístavový circuit breaker (closed → open → half_open) s dynamickou úpravou demand a 30s recovery timeoutem. Selhané operace ukládá Dead Letter Queue (ETS, max 10K položek, retence 24 h) s retry backoff strategií. Změnové události se broadcastují přes Phoenix.PubSub do hierarchických topiců (firehose, per-category, per-adapter, per-pipeline, errors).
+
+Per-kategorie jsou definovány polling intervaly (1–24 h), rate limity (20–120 rpm) a priority. Aktuální stav: Phase 2 dokončena (130 testů, 0 selhání), Phase 3 (automatický scheduler, NEXUS integrace, LiveView dashboard) je plánovaná. REST endpointy `/api/v1/hydra/*`.
+
+## Original English content
+
 # Prismatic Hydra (`prismatic_hydra`)
 
 ## Abstract

@@ -1,3 +1,15 @@
+# Aplikace Prismatic Intelligence — Engine sjednoceného rozhodování (Prismatic Intelligence)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_intelligence` je centrální Intelligence Engine platformy Prismatic, který sjednocuje rozhodovací logiku, vyhodnocování kvality rozhodnutí a kontinuální učení do jednoho koherentního rámce. Modul řeší fundamentální problém OSINT a due diligence systémů: jak činit kalibrovaná rozhodnutí pod nejistotou, měřit jejich přesnost vůči reálným výsledkům a postupně zlepšovat výkon agentů. Architektura sleduje jednoduchý ale silný cyklus: vstup → Decision Coordinator → výběr strategie → rozhodnutí → výsledek → Evaluation Pipeline → Agent Profile → zpětnovazební smyčka, která adaptuje váhy strategií podle prokázané úspěšnosti.
+
+Engine nabízí tři pluggable rozhodovací strategie pro různé scénáře: **Bayesian** (optimální pro pravděpodobnostní evidenci, aktualizuje priors přes Bayesovu větu — ideální pro postupné hromadění důkazů u entit), **Competing Hypotheses (ACH)** (analýza konkurenčních hypotéz penalizující inkonzistence — standard zpravodajské analýzy pro situace s více možnými vysvětleními), a **Monte Carlo** (stochastická simulace pro kvantifikaci nejistoty — využití při komplexních scénářích s mnoha proměnnými). Každé rozhodnutí je vyhodnocováno vůči skutečnému outcome pomocí metrik jako Brier score (kvalita kalibrace, čím nižší tím lepší), accuracy a calibration error (rozdíl mezi deklarovanou a reálnou přesností).
+
+Klíčovou inovací je **Benchmark Suite s Kill Switch metrikami** — systematické testování strategií proti ground truth datasetům s breakdown podle obtížnosti a automatickou detekcí kritického zhoršení (`check_kill_switches/1` vrací atomy jako `:critical_accuracy`, které mohou spouštět rollback strategie). ETS-backed Agent Profile Registry sleduje výkon jednotlivých agentů, takže platforma dokáže rozhodovat, kterému agentovi důvěřovat pro daný typ úkolu. `prismatic_intelligence` je **dynamickou výkladní deskou kvality** celé platformy — napájí Decision Engine, Calibration Dashboard, DD pipeline a SEADF auto-evolution framework. Závisí pouze na lehkých externích knihovnách (`phoenix_pubsub`, `jason`, `uuid`, `telemetry`).
+
+## Original English content
+
 # Prismatic Intelligence
 
 [Parent](../README.md)

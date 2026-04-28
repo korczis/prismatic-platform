@@ -1,3 +1,15 @@
+# Aplikace Prismatic Intelligence Fusion — Centrum cross-system zpravodajské fúze (Prismatic Intelligence Fusion)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_intelligence_fusion` je centrum cross-system zpravodajské korelace a integrace v rámci Prismatic Platformy. Propojuje subsystémy OSINT, Due Diligence (DD), Academy a Storage do jednotného produktu prostřednictvím aktualizací znalostního grafu, koordinace investigativních session, přemostění PubSub událostí a monitorování zdraví produkční pipeline. Izolované signály mají omezenou hodnotu — fúze přes domény násobí hodnotu zpravodajství díky korelaci, detekci kontradikcí a Bayesianské agregaci konfidence z nezávislých zdrojů.
+
+Architektura je založena na OTP supervision tree s GenServer komponentami: SessionRegistry (ETS-backed sub-millisecond lookups), SessionSupervisor (DynamicSupervisor pro až 100 souběžných session), PubSubBridge (cross-system event routing), OsintAdapter (napojení na `PrismaticOsintCore.ToolRegistry`), DdIntegrator (vytváření DD entit přes `PrismaticDd.Entity.Store`), AcademyContextInjector (generování learning cases) a KnowledgeGraphUpdater (real-time aktualizace KuzuDB grafu). Trinity Gate Verifier provádí třívrstvou epistemickou verifikaci (graph, rule, logic) s úrovněmi strict/standard/permissive.
+
+Investigativní session prochází pěti fázemi: initializing → osint_running → dd_processing → academy_generating → complete. Každá fáze publikuje události do `intelligence:fusion:{session_id}` a globálního topicu pro real-time koordinaci. Modul má 100% pokrytí testy a všechny veřejné funkce jsou automaticky vystaveny na `/api/v1/intelligence_fusion/*` přes `prismatic_api`. Verze 2.0.0, produkční stav.
+
+## Original English content
+
 # Prismatic Intelligence Fusion (`prismatic_intelligence_fusion`)
 
 ## Abstract

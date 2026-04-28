@@ -1,3 +1,30 @@
+# Aplikace Prismatic Crawler Core — Jádro distribuovaného web crawlingu (Prismatic Crawler Core - Distributed Web Crawling Foundation)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_crawler_core` je základní stavební kámen pro celý ekosystém distribuovaného web crawlingu na platformě Prismatic. Definuje sjednocené chování crawleru (`@behaviour`), spravuje pool až 10 paralelních pracovníků a zajišťuje serializaci artefaktů do standardizovaného formátu IRResult, který lze plynule napojit na navazující analytické a OSINT pipelines. Modul je navržen pro vysoký průtok, odolnost vůči chybám a etickou shodu — striktně respektuje `robots.txt`, adaptivní rate limiting a sběr výhradně veřejně dostupných dat v souladu s GDPR.
+
+Kromě klasických komponent (CrawlerBehaviour, CrawlCoordinator, ArtifactSerializer) integruje tři revoluční vzory: **nano-latency koordinaci** (notifikace artefaktů pod 50 µs, řádově rychlejší než HTTP polling), **AI prediktivní alokaci** (>85 % přesnost odhadu optimálních zdrojů — pracovníci, paměť, doba běhu) a **holografickou obnovu stavu** (rekonstrukce běžící relace pod 100 ms s nulovou ztrátou dat díky distribuovanému checkpointing). Tato kombinace umožňuje provozovat dlouhotrvající OSINT investigace, které přežijí pády procesů, výpadky sítě i restarty uzlů.
+
+V rámci platformy slouží `prismatic_crawler_core` jako infrastrukturní backbone, na kterém staví specializované crawlery (`prismatic_crawler` pro české registry, `prismatic_czech_autocrawler` pro autonomní 3NL akvizici, `prismatic_czech_courts` pro soudní data). Integruje se s `prismatic_browser` pro headless automatizaci, `prismatic_storage` pro perzistenci artefaktů, `prismatic_audit` pro auditní stopu a `prismatic_ai_alignment_core` pro etický dohled. Modul tvoří 1 058 řádků produkčního kódu v 6 modulech, doplněných 546 řádky testů (36 testů, 100 % průchodnost) — kompaktní, plně pokrytá a produkčně ověřená komponenta.
+
+### Klíčové komponenty
+
+- **CrawlerBehaviour**: Definuje standardní rozhraní (`@behaviour`) pro všechny implementace crawlerů, zajišťuje modularitu a rozšiřitelnost ekosystému.
+- **CrawlCoordinator**: Spravuje multi-crawler orchestraci včetně worker pool managementu (až 10 paralelních crawlerů), distribuce úloh a load balancingu.
+- **ArtifactSerializer**: Transformuje extrahovaná data do standardizovaného IRResult formátu pro plynulou integraci s navazujícími systémy.
+- **RevolutionaryPatterns**: Modul kapsulující pokročilé strategie koordinace, predikce a odolnosti (nano-latency, AI prediction, holographic restore).
+
+### Klíčové výkonnostní metriky
+
+- **Worker Pool**: dynamicky řízený až 10 paralelních crawlerů (konfigurovatelné).
+- **Throughput**: >100 požadavků/s agregovaně napříč poolem.
+- **Nano-Latency Coordination**: notifikace artefaktů pod 50 µs.
+- **Holographic Recovery**: pod 100 ms od pádu k plné obnově stavu.
+- **AI Prediction Accuracy**: >85 % přesnost predikce optimální alokace zdrojů.
+
+## Original English content
+
 # Prismatic Crawler Core (`prismatic_crawler_core`) - Distributed Web Crawling Foundation
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

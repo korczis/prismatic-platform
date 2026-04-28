@@ -1,3 +1,15 @@
+# Aplikace Prismatic Hawkeye Web — Webové rozhraní a API brána pro Visitor Intelligence (Prismatic Hawkeye Web)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_hawkeye_web` je dedikovaná Phoenix LiveView webová aplikace v rámci Prismatic Platformy, která slouží jako primární uživatelské rozhraní a API brána pro doménu Hawkeye Visitor Intelligence. Záměrem modulu je přenášet komplexní behaviorální data a probabilistické závěry vyprodukované jádrem `prismatic_hawkeye` do podoby srozumitelných, akčních dashboardů — návštěvnické analytiky v reálném čase, interaktivních session replays, vizualizací inferovaných profilů rozhodovatelů (role, vliv, zájmy, konfidence) a správy předplatného a fakturace.
+
+Architektonicky je `prismatic_hawkeye_web` záměrně izolovaný od hlavní platformové webové aplikace `prismatic_web`. Tato izolace umožňuje nezávislý deploy, optimalizované škálování pro provoz dominovaný návštěvnickými událostmi a přísnější kontrolu nad prezentací citlivých dat. Phoenix LiveView 1.1 zajišťuje sub-sekundové aktualizace bez nutnosti rozsáhlého JavaScriptu, čímž poskytuje rich real-time UX s minimální klientskou stopou. Modul využívá sdílené UI komponenty z `prismatic_web` a autentizaci přes `prismatic_auth`.
+
+Stav modulu: aktuálně foundational skeleton (Phoenix 1.8 + LiveView 1.1) — popisovaná architektura reprezentuje plánovanou cílovou funkcionalitu. Striktní privacy-by-design (anonymizace, agregace, explicitní souhlas, GDPR) je integrální součástí návrhu UI. Všechny uživatelské akce jsou auditovány přes `prismatic_audit`.
+
+## Original English content
+
 # Prismatic Hawkeye Web (`prismatic_hawkeye_web`) - Visitor Intelligence UI & API Gateway
 
 > **NOTE**: This module is currently a foundational skeleton with no runtime impact. The architecture and capabilities described below represent its **intended design and future role** within the Prismatic Platform, adhering to the **MANDATORY FEATURE FREEZE** notice.

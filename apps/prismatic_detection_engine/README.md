@@ -1,3 +1,15 @@
+# Aplikace Prismatic Detection Engine — Univerzální vícevektorové detekční jádro (Prismatic Detection Engine)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_detection_engine` je univerzální, vícevektorová detekční a srovnávací platforma pro pokročilé white-hat zpravodajské operace v rámci Prismatic Platformy. Sjednocuje pět specializovaných detekčních vektorů — korelaci entit (OSINT), bezpečnostní analýzu hrozeb, validaci kvality dat, detekci vzorů (ML) a konkurenční zpravodajství — pod jednotné, vysoce výkonné API. Klíčovou vlastností je cross-vector korelace, která spojuje slabé signály z jednotlivých domén do silných indikátorů a odhaluje souvislosti, jež izolovaná analýza nezachytí.
+
+Engine využívá strojové učení (Nx, Scholar, Explorer, Flow) pro detekci anomálií (Isolation Forest, clustering, statistické metody jako Z-score a IQR), behaviorální analýzu hrozeb (IOC, C2, APT vzorce) a kvantifikaci důvěryhodnosti zdrojů. Kvalita dat je hodnocena ve čtyřech dimenzích: úplnost, přesnost, konzistence a aktuálnost. Konkurenční vektor pracuje s rámci jako SWOT a Porterových pět sil, sleduje patenty, finanční reporty a inovační aktivity.
+
+V provozu `prismatic_detection_engine` napájí scénáře jako due diligence, KYC, fraud detection, security assessment a tržní analýzu. Latence pod 100 ms pro warm-cache cross-vector korelaci a propustnost desítek tisíc operací za sekundu (paralelně) jej činí vhodným pro real-time SOC i strategické rozhodování. Všechny detekce jsou auditovány přes `prismatic_audit` a vystaveny přes `prismatic_api`.
+
+## Original English content
+
 # Prismatic Detection Engine (`prismatic_detection_engine`) - Universal Multi-Vector Intelligence Detection
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()

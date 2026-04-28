@@ -1,8 +1,18 @@
-# AI Transparency (`app_ai_transparency`) - Accountability and Provenance Engine
+# Aplikace AI Transparency — Engine odpovědnosti a původu dat (AI Transparency — Accountability and Provenance Engine)
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+
+## 🇨🇿 Manažerské shrnutí
+
+`app_ai_transparency` operacionalizuje principy transparentnosti a odpovědnosti v rámci AI systémů platformy Prismatic. Modul poskytuje robustní infrastrukturu pro sledování datového původu (data provenance), udržování neměnných auditních záznamů AI rozhodnutí a generování lidsky čitelných reportů o transparentnosti. Pečlivě zaznamenává linii dat od zdroje přes transformace až po využití, dokumentuje zdůvodnění AI rozhodnutí, vstupy, výstupy, hodnoty důvěry (confidence scores) i kontextuální informace.
+
+Architektura modulu odpovídá rostoucím regulatorním požadavkům — EU AI Act, GDPR a obdobné normy stále důrazněji vyžadují prokazatelnou auditovatelnost a odpovědnost provozovatele za rozhodnutí činěná AI systémy. Datový původ umožňuje verifikaci integrity dat, detekci zkreslení a splnění auditních povinností. Decision Audit poskytuje neměnnou stopu pro post-hoc explainability — možnost zpětně rekonstruovat rozhodovací proces a diagnostikovat neočekávané chování. Reporty o transparentnosti agregují tato data do formy srozumitelné regulátorům, interním auditorům i koncovým uživatelům.
+
+V ekosystému Prismatic je `app_ai_transparency` těsně integrován s `prismatic_audit` (jako specializovaný zdroj AI auditních událostí), `prismatic_ai_alignment_core` (pro diagnostiku misalignmentu a verifikaci bezpečnostních intervencí) a `app_ai_interpretability` (jehož vygenerovaná vysvětlení jsou sama předmětem sledování provenance). Modul vynucuje compliance s 7 axiomy NABLA, vypočítává metriky transparentnosti (audit coverage, completeness, depth) a propaguje audit insights přes Mycelial Bridge pro decentralizovanou kontrolu napříč platformou.
+
+## Original English content
 
 ## Abstract
 

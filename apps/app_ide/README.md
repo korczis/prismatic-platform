@@ -1,9 +1,23 @@
-# Prismatic IDE (`app_ide`)
+# Aplikace Prismatic IDE — Vývojové prostředí v prohlížeči (Prismatic IDE)
 
 [![Status](https://img.shields.io/badge/status-Foundation-orange.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+
+## 🇨🇿 Manažerské shrnutí
+
+`app_ide` poskytuje vývojářské prostředí Claude Code dostupné přímo v prohlížeči, postavené na Phoenix LiveView. Místo přímého shellového přístupu zavádí zabezpečenou architekturu řízenou jobs — všechny operace běží jako supervidované úlohy s úplným auditním záznamem. Uživatel získává procházení adresářů workspace v postranním panelu, čtení obsahu souborů v hlavní editorové oblasti, integraci Claude Code přes process manager a stream parser, gitové operace s klient/server architekturou a skenování AIAD artefaktů (Quality DNA, registry, session context).
+
+Bezpečnostní model je vrstvený: workspace allowlist umožňuje přístup pouze k předem schváleným adresářům, Path Validator blokuje path traversal, citlivé soubory a únik přes symbolické odkazy, Rate Limiter aplikuje per-session sliding window (výchozí 60 operací za minutu) a Job Isolation zajišťuje běh všech operací jako supervidovaných tasků. Audit trail je neměnný a implementovaný přes telemetrické události. Idle session se automaticky uklízejí (výchozí timeout 1 hodina).
+
+V rámci Prismatic Platform je `app_ide` mountován jako LiveView route v `prismatic_web` na portu 4000 (vlastní endpoint na portu 4006), využívá `prismatic_kernel` pro feature gating přes ProductGate, `prismatic_safety` pro circuit breakers a quality floor, integruje se s `prismatic_labs` jako sandboxovaným cílem pro testování kódu, a podporuje katas a cvičení z `prismatic_academy`. Auditní stopy jsou emitovány přes `prismatic_telemetry`, autorizace probíhá přes `prismatic_auth` s RBAC pro řízení přístupu k workspace.
+
+Architektura supervizního stromu pokrývá Phoenix.PubSub pro distribuci událostí, Telemetry.Supervisor s telemetry_pollerem pro periodická měření, Session.Registry jako GenServer spravující session, Jobs.Supervisor s Task.Supervisorem pro vykonávání úloh a Jobs.Registry pro sledování životního cyklu úloh, AuditLogger jako GenServer pro neměnný auditní záznam a samotný AppIdeWeb.Endpoint pro Phoenix webový endpoint. Konfigurace umožňuje nastavit allowlist pracovních prostorů, maximální počet sessions, timeout idle session, maximální dobu trvání jobu, maximální počet souběžně běžících jobů a aktivaci auditního logování.
+
+Prismatic IDE je určeno pro vývojáře pracující v týmech, kde musí být zachována striktní bezpečnostní hygiena — žádný přímý shellový přístup, žádné neošetřené spouštění příkazů, žádné nesledované úpravy souborů. Místo toho jsou všechny operace zapouzdřeny do supervidovaných jobs s ověřenou cestou, kvótami na rychlost a stopou v auditním logu. Tato vrstva odpovědnosti je důležitá pro nasazení v regulovaných prostředích a pro tým s mnoha vývojáři pracujícími paralelně na stejném umbrella projektu, kde nekontrolovaný shellový přístup představuje riziko.
+
+## Original English content
 
 **Browser-based Claude Code IDE -- Secure job-based interface for AI-assisted development.**
 

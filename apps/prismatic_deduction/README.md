@@ -1,3 +1,15 @@
+# Aplikace Prismatic Deduction — Deterministický logický a evidenční odvozovací engine (Prismatic Deduction)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_deduction` je deterministický a čistě funkcionální logický engine Prismatic Platformy, určený pro evidenční usuzování nad grafy tvrzení. Umožňuje konstrukci typovaných tvrzení (claims) se strukturou subjekt-predikát-objekt, vytváření vazeb mezi nimi (implies, contradicts, requires, supports) a systematickou detekci kontradikcí, chybějících předpokladů a implikovaných znalostí. Pravidlový stroj R1–R4 aplikuje předem definované deduktivní pravidla a generuje nálezy se závažností odvozenou z konfidence tvrzení a vah relací.
+
+Modul je navržen jako základní komponenta pro integritu znalostních bází a vysoce důvěryhodné AI usuzování. Propojuje se s formální verifikací prostřednictvím Lean4 (`prismatic_lean4`) a Prologu (`prismatic_logic_prolog`), s epistemickým rámcem NABLA (`prismatic_nabla`) pro práci s nejistotou a modální logikou, a s vrstvou Decision Integrity Layer (DIL) pro auditovatelné rozhodování. Šíření konfidence napříč grafem poskytuje kvantifikovatelnou míru spolehlivosti odvozených závěrů.
+
+V praxi `prismatic_deduction` slouží AI agentům pro kontrolu konzistence, detekci znalostních mezer a podporu rozhodovacích procesů s matematickými zárukami. Každý nález je auditovatelně zapsán přes `prismatic_audit`, sdílen přes `prismatic_blackboard` a vystaven externě skrze `prismatic_api`. Aktuální stav: ~1203 testů, pokrytí 98 %+, produkční nasazení.
+
+## Original English content
+
 # Prismatic Deduction (`prismatic_deduction`) - Deterministic Logic & Evidential Reasoning Engine
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()

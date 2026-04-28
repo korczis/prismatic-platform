@@ -1,10 +1,20 @@
-# Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)
+# Aplikace Prismatic AI Alignment Core — Jádro slazení AI (Prismatic AI Alignment Core)
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Domain](https://img.shields.io/badge/Domain-AI%20Safety-red.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_ai_alignment_core` je základní knihovna definující 12 traitů, 8 protokolů, 6 GenServer behavioru, adapter makro s ověřením v době kompilace a automatizované kontraktní testy pro operace slazení AI (AI alignment). Sleduje stejný architektonický vzor jako `PrismaticStorageCore` a poskytuje trait-based architekturu, vůči které všechny aplikace AI alignmentu implementují své adaptéry. Jde o knihovnu bez umbrella závislostí — slouží jako fundament, na kterém staví ostatní AI alignment moduly.
+
+Traity jsou organizovány do 4 kategorií: Core Alignment (Alignable, ValueAssessable, SafetyCheckable) pokrývá fundamentální alignment operace, Analysis (Interpretable, Transparent, Measurable) pokrývá vysvětlení, audit a metriky, Evolution (Evolvable, Verifiable) řeší detekci driftu a formální verifikaci a Integration (Mycelializable, EpistemicAware, Observable, Configurable) zajišťuje konektivitu napříč platformou. Každý trait specifikuje povinné callbacky — například Alignable vyžaduje `assess_alignment/3` a `enforce_alignment/3`, Mycelializable vyžaduje `create_knowledge_state/3`, `propagate_knowledge/3` a `merge_knowledge/4` (CRDT-based knowledge sync).
+
+Adapter makro vynucuje compliance přes `@after_compile` hook — pokud adaptér deklaruje implementaci traitu, ale nemá všechny požadované callbacky, kompilace selže. ContractTest makro automaticky generuje testovací sadu pro každý implementovaný trait. Health modul v runtime ověřuje, že všech 12 traitů je nahráno, a poskytuje discovery mechanismus pro zaregistrované adaptéry. Konzumentskými aplikacemi jsou `app_ai_value_align`, `app_ai_safety`, `app_ai_interpretability`, `app_ai_transparency`, `app_ai_metacognitive` a `app_ai_drift` — každá implementuje podmnožinu traitů relevantní pro svou doménu.
+
+## Original English content
 
 **Foundational trait-based architecture for AI alignment operations across the Prismatic Platform.**
 

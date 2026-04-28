@@ -1,3 +1,15 @@
+# Aplikace Prismatic Czech Autocrawler — Autonomní 3NL OSINT engine pro české registry (Prismatic Czech Autocrawler - Autonomous 3NL OSINT Engine for Czech Registries)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_czech_autocrawler` je inteligentní autonomní crawling engine specializovaný na sběr OSINT dat z českých business registrů s vysokou věrností. Jako jediný modul v platformě implementuje kompletní 3NL (Three Nested Layers) kognitivní architekturu, která propojuje rozpoznávání vzorů (L1), syntézu znalostí (L2) a meta-učení (L3). Vrstva L1 zajišťuje validaci IČO/DIČ, parsing HTML adaptovaný na jednotlivé registry (ARES, Justice.cz, ČÚZK) a vícerozměrné skórování kvality dat. Vrstva L2 řeší entity resolution a deduplikaci napříč registry, mapuje vlastnické a manažerské vztahy a buduje znalostní graf české ekonomiky. Vrstva L3 pak optimalizuje strategie crawlingu pomocí reinforcement learning — adaptivní rate limiting, dynamickou alokaci pracovníků a detekci anomálií.
+
+Modul podporuje sedm klíčových českých registrů s prioritizací (P1: ARES, Justice.cz; P2: CEDR, ČNB; P3: SÚKL, ERÚ, ČTÚ) a poskytuje real-time indexaci do Meilisearch s plnou podporou české diakritiky a fasetovým vyhledáváním. Performance targety jsou ambiciózní a v praxi překračované: validace IČO pod 1 ms (typicky 0,1 ms), zpracování entity pod 100 ms (typicky 50 ms), batch 100 entit pod 5 s (typicky 2–3 s), throughput >1000 entit/hod (typicky 1500/hod). Filtr kvality (completeness ≥ 0,7, validity ≥ 0,8, consistency ≥ 0,75) zajišťuje, že do indexu se dostávají pouze entity splňující doménové standardy.
+
+Autocrawler je páteří automatizovaných due diligence workflow pro český trh — napájí `prismatic_compliance` (ZKB hodnocení), `prismatic_cer` (vetting zaměstnanců a dodavatelů kritické infrastruktury) a OSINT agenty platformy. Postaven na Broadway/GenStage pipeline, řeší backpressure a paralelizaci elegantně, a integruje se s `prismatic_crawler_core` (foundational behaviors), `prismatic_browser` (headless interakce s dynamickými UI registrů) a `prismatic_storage_meilisearch` (real-time search backend). Jde o produkční komponentu milestone M44 dodanou v autoritě ARCHER SUPREME.
+
+## Original English content
+
 # Prismatic Czech Autocrawler (`prismatic_czech_autocrawler`) - Autonomous 3NL OSINT Engine for Czech Registries
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
