@@ -2,11 +2,21 @@
 
 ## 🇨🇿 Manažerské shrnutí
 
-`prismatic_hydra` je engine kontinuální zpravodajské pipeline pro Prismatic Platformu. Automaticky objevuje a katalogizuje všech 127+ OSINT adaptérů napříč sedmi kategoriemi (Czech, Global, Sanctions, EU, UK, US, Universal) a propojuje jejich raw výstupy se sjednoceným modelem entit v `prismatic_nexus` skrze produkčně grade streamingovou architekturu. Jádrem jsou Broadway pipeliny s GenStage producer-consumer řetězci, demand-driven dispatchem a tlakem zpětné vazby (backpressure), navržené odděleně pro Czech (34 adaptérů, 5 procesorů), Global (85 adaptérů, 10 procesorů) a Sanctions (3 adaptéry, 3 procesory) datové toky.
+### Co je `prismatic_hydra`
 
-Hydra implementuje content-addressable detekci změn pomocí SHA-256 fingerprintů s deterministickou kanonizací (Jason.OrderedObject), což umožňuje klasifikaci výstupů adaptérů do kategorií new / modified / confirmed / error / removed. Toky chrání třístavový circuit breaker (closed → open → half_open) s dynamickou úpravou demand a 30s recovery timeoutem. Selhané operace ukládá Dead Letter Queue (ETS, max 10K položek, retence 24 h) s retry backoff strategií. Změnové události se broadcastují přes Phoenix.PubSub do hierarchických topiců (firehose, per-category, per-adapter, per-pipeline, errors).
+`prismatic_hydra` je engine kontinuální zpravodajské pipeline pro Prismatic Platformu. Automaticky objevuje a katalogizuje všech 127 a více OSINT adaptérů napříč sedmi kategoriemi (Czech, Global, Sanctions, EU, UK, US, Universal) a propojuje jejich raw výstupy se sjednoceným modelem entit v `prismatic_nexus` skrze produkčně-grade streamingovou architekturu. Adapter Registry provádí auto-discovery v okamžiku bootu prostřednictvím skenování modulů `PrismaticOsintSources.Adapters.*` a ukládá metadata (capabilities, rate limity, priority) do ETS tabulky pro rychlý přístup. Jádrem jsou Broadway pipeliny s GenStage producer-consumer řetězci, demand-driven dispatchem a tlakem zpětné vazby (backpressure), navržené odděleně pro Czech (34 adaptérů, 5 procesorů), Global (85 adaptérů, 10 procesorů) a Sanctions (3 adaptéry, 3 procesory) datové toky. Schedule Policy definuje per-kategorii polling intervaly, rate limity, priority a backoff strategie.
 
-Per-kategorie jsou definovány polling intervaly (1–24 h), rate limity (20–120 rpm) a priority. Aktuální stav: Phase 2 dokončena (130 testů, 0 selhání), Phase 3 (automatický scheduler, NEXUS integrace, LiveView dashboard) je plánovaná. REST endpointy `/api/v1/hydra/*`.
+### Detekce změn a flow control
+
+Hydra implementuje content-addressable detekci změn pomocí SHA-256 fingerprintů s deterministickou kanonizací (Jason.OrderedObject pro stabilní řazení klíčů map), což umožňuje klasifikaci výstupů adaptérů do kategorií `new` (první pozorování), `modified` (změna oproti předchozímu fingerprintu), `confirmed` (data nezměněna), `error` (chyba adaptéru) a `removed` (entita zmizela). Toky chrání třístavový circuit breaker s přechody `closed` → `open` (po pěti po sobě jdoucích selháních) → `half_open` (po 30s recovery timeoutu) → zpět do `closed` nebo `open` podle výsledku testovacího volání. Backpressure modul dynamicky upravuje demand a hloubku fronty na základě stavu okruhu. Selhané operace ukládá Dead Letter Queue (ETS, max 10 000 položek, retence 24 hodin) s retry backoff strategií, filtrováním per-adapter a možností manuálního přehrání či purge.
+
+### Eventní sběrnice a integrace
+
+Změnové události se broadcastují přes Phoenix.PubSub do hierarchických topiců — firehose `hydra:changes` pro všechny události, per-category `hydra:changes:{category}` (například `hydra:changes:czech`), per-adapter `hydra:changes:{adapter_key}` (například `hydra:changes:czech_ares`), per-pipeline `hydra:pipeline:{name}` pro životní cyklus pipeline a `hydra:errors` pro chybové události. Telemetrie skrze `:telemetry` events poskytuje metriky pro každou fázi zpracování (entity batch, monitoring batch, message failed, circuit opened, dead letter enqueued, change emitted). Konzumenti se mohou přihlašovat na libovolnou granularitu — od jednoho adaptéru po celý ekosystém.
+
+### Per-kategorie a stav modulu
+
+Per-kategorie jsou definovány polling intervaly (1–24 hodin), rate limity (20–120 rpm) a priority (1 = sankce nejvyšší, 6 = univerzální nejnižší). Aktuální stav: Phase 1 (Adapter Registry, Schedule Policy, Bridge Infrastructure) a Phase 2 (Broadway Pipelines, Change Detection, Flow Control, Event Emission) jsou kompletní (130 testů, 0 selhání, 0 warnings), Phase 3 (automatický scheduler, NEXUS integrace, LiveView dashboard) je plánovaná. Verze modulu 0.2.0. REST endpointy `/api/v1/hydra/*` poskytují přístup k stavu pipeline, statistikám fingerprintů a konfiguraci. Hydra představuje páteř kontinuální datové akvizice pro celou platformu — od českých veřejných rejstříků přes globální sanctions seznamy až po komerční OSINT zdroje.
 
 ## Original English content
 

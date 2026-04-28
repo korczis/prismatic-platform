@@ -14,6 +14,8 @@ Traity jsou organizovány do 4 kategorií: Core Alignment (Alignable, ValueAsses
 
 Adapter makro vynucuje compliance přes `@after_compile` hook — pokud adaptér deklaruje implementaci traitu, ale nemá všechny požadované callbacky, kompilace selže. ContractTest makro automaticky generuje testovací sadu pro každý implementovaný trait. Health modul v runtime ověřuje, že všech 12 traitů je nahráno, a poskytuje discovery mechanismus pro zaregistrované adaptéry. Konzumentskými aplikacemi jsou `app_ai_value_align`, `app_ai_safety`, `app_ai_interpretability`, `app_ai_transparency`, `app_ai_metacognitive` a `app_ai_drift` — každá implementuje podmnožinu traitů relevantní pro svou doménu.
 
+Modul je navržen jako trvalá architektonická základna pro odpovědnou AI v rámci celé platformy. Trait-based přístup zajišťuje, že nové AI moduly se mohou snadno připojit do ekosystému slazení tím, že implementují požadované rozhraní bez nutnosti znalosti vnitřních detailů ostatních modulů. Protokoly umožňují odeslání zpráv napříč adaptéry — například AlignmentProtocol pro přenos výsledků hodnocení slazení, EpistemicProtocol pro distribuci epistemických operací nebo SyncProtocol pro synchronizaci znalostí přes mycelial síť. GenServer behaviory poskytují připravené šablony pro nejčastější vzory — alignment engine, safety monitor, value assessor, transparency tracker — a tím urychlují vývoj nových adaptérů. Tato vrstva separace zaručuje, že platforma může růst o nové AI služby, aniž by docházelo k narušení kontraktu mezi stávajícími moduly.
+
 ## Original English content
 
 **Foundational trait-based architecture for AI alignment operations across the Prismatic Platform.**

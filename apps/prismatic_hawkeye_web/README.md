@@ -2,11 +2,21 @@
 
 ## 🇨🇿 Manažerské shrnutí
 
-`prismatic_hawkeye_web` je dedikovaná Phoenix LiveView webová aplikace v rámci Prismatic Platformy, která slouží jako primární uživatelské rozhraní a API brána pro doménu Hawkeye Visitor Intelligence. Záměrem modulu je přenášet komplexní behaviorální data a probabilistické závěry vyprodukované jádrem `prismatic_hawkeye` do podoby srozumitelných, akčních dashboardů — návštěvnické analytiky v reálném čase, interaktivních session replays, vizualizací inferovaných profilů rozhodovatelů (role, vliv, zájmy, konfidence) a správy předplatného a fakturace.
+### Co je `prismatic_hawkeye_web`
 
-Architektonicky je `prismatic_hawkeye_web` záměrně izolovaný od hlavní platformové webové aplikace `prismatic_web`. Tato izolace umožňuje nezávislý deploy, optimalizované škálování pro provoz dominovaný návštěvnickými událostmi a přísnější kontrolu nad prezentací citlivých dat. Phoenix LiveView 1.1 zajišťuje sub-sekundové aktualizace bez nutnosti rozsáhlého JavaScriptu, čímž poskytuje rich real-time UX s minimální klientskou stopou. Modul využívá sdílené UI komponenty z `prismatic_web` a autentizaci přes `prismatic_auth`.
+`prismatic_hawkeye_web` je dedikovaná Phoenix LiveView webová aplikace v rámci Prismatic Platformy, která slouží jako primární uživatelské rozhraní a API brána pro doménu Hawkeye Visitor Intelligence. Záměrem modulu je přenášet komplexní behaviorální data a probabilistické závěry vyprodukované jádrem `prismatic_hawkeye` do podoby srozumitelných, akčních dashboardů. Mezi plánované klíčové funkce patří návštěvnická analytika v reálném čase, interaktivní session replays s kompletním přehráním uživatelské cesty, vizualizace inferovaných profilů rozhodovatelů (role, vliv, zájmy, konfidence), privacy-compliant správa souhlasů a granulární řízení přístupu k citlivým údajům, a také kompletní billing a subscription rozhraní pro Hawkeye-specifické předplatné a fakturaci.
 
-Stav modulu: aktuálně foundational skeleton (Phoenix 1.8 + LiveView 1.1) — popisovaná architektura reprezentuje plánovanou cílovou funkcionalitu. Striktní privacy-by-design (anonymizace, agregace, explicitní souhlas, GDPR) je integrální součástí návrhu UI. Všechny uživatelské akce jsou auditovány přes `prismatic_audit`.
+### Architektonická izolace a real-time UX
+
+Architektonicky je `prismatic_hawkeye_web` záměrně izolovaný od hlavní platformové webové aplikace `prismatic_web`. Tato izolace umožňuje nezávislý deploy, optimalizované škálování pro provoz dominovaný návštěvnickými událostmi a přísnější kontrolu nad prezentací citlivých dat. Aplikace má vlastní HTTP endpoint, vlastní jmenný prostor session a vlastní router, čímž se odděluje od hlavního provozu platformy a získává prostor pro samostatné SLO a bezpečnostní politiky. Phoenix LiveView 1.1 zajišťuje sub-sekundové aktualizace bez nutnosti rozsáhlého JavaScriptu, čímž poskytuje rich real-time UX s minimální klientskou stopou. Modul využívá sdílené UI komponenty z `prismatic_web` (TailwindCSS, Flowbite design systém) a autentizaci přes `prismatic_auth` s rolemi a granulárním RBAC.
+
+### Privacy-by-design a soulad s regulacemi
+
+Striktní privacy-by-design je integrální součástí návrhu UI. Anonymizace, agregace, explicitní souhlas uživatele a granulární kontroly přístupu jsou zabudovány do každé komponenty zobrazující návštěvnická data. Modul je navržen pro plný soulad s GDPR, včetně práva na výmaz, přenositelnosti a transparentnosti zpracování. Všechny uživatelské akce v rozhraní — přihlášení, dotazy na dashboardy, session replay přehrávání i administrativní operace — jsou auditovány přes `prismatic_audit` s nezměnitelným záznamem pro forenzní analýzu a compliance. Etická prezentace zpravodajství a mitigace bias ve vizualizacích jsou řízeny přes `prismatic_ai_alignment_core` a monitorovány skrze `app_ai_safety` a `app_ai_transparency`.
+
+### Stav a pozice v platformě
+
+Stav modulu: aktuálně foundational skeleton (Phoenix 1.8 + LiveView 1.1) — popisovaná architektura reprezentuje plánovanou cílovou funkcionalitu v souladu s feature-freeze politikou. Klíčové moduly v plánu zahrnují `Endpoint` (HTTP s vyhrazeným portem), `Router` (dashboardy, analytika, administrace), `DashboardLive` (real-time analytika), `SessionReplayLive` (přehrávání návštěv), `BillingLive` (předplatné a fakturace), `PrivacyControlsLive` (souhlasy a privacy nastavení) a sdílené komponenty. V provozním cílovém stavu modul slouží jako most mezi probabilistickou inferencí v `prismatic_hawkeye` a koncovými uživateli — analytiky, marketingovými profesionály a vlastníky byznysu, kteří potřebují akční vhled do návštěvnického chování bez kompromisu na soukromí a bez nutnosti hloubkové datové gramotnosti.
 
 ## Original English content
 

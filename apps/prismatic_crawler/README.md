@@ -8,6 +8,24 @@ Pod kapotou používá Finch s connection poolingem (50 spojení × 10 poolů), 
 
 Crawler důsledně dodržuje právní a etické rámce: striktní respekt `robots.txt`, jasná identifikace prostřednictvím User-Agent, sběr výhradně veřejně dostupných dat, žádné obcházení autentizace či CAPTCHA, plný soulad s GDPR a českou legislativou ochrany osobních údajů. Performance dosahuje p50 latencí 650 ms–1,2 s pro registrové dotazy a 30–50 req/min throughput. Crawler slouží jako primární vstupní bod pro `prismatic_osint_core`, dodává data do `prismatic_storage` (perzistence) a `prismatic_storage_meilisearch` (full-text search), a tvoří klíčovou součást Czech DD wedge produktové strategie platformy.
 
+### Hlavní schopnosti
+
+- **Expertíza na české registry**: specializované crawlery pro ARES (Obchodní rejstřík), Justice.cz (OR), ČÚZK (Katastr nemovitostí) a ISIR (Insolvenční rejstřík).
+- **Etický a obnovitelný scraping**: vestavěný inteligentní rate limiting, soulad s `robots.txt` a perzistentní správa stavu pro dlouhotrvající investigace odolné vůči pádům.
+- **Adaptivní strategie crawlingu**: vícestrategická analýza dotazů s fuzzy matchingem, zpracováním diakritiky a dynamickou adaptací na měnící se struktury webů.
+- **Forenzní zachycení důkazů**: pečlivé zachycení full-page screenshotů, HTML snapshotů a network logs — kompletní chain of custody pro veškerá extrahovaná data.
+- **Produkční odolnost**: Finch HTTP klient s connection poolingem, circuit breakers a inteligentní retry logikou pro robustní provoz v náročných prostředích.
+- **Extrakce strukturovaných dat**: transformace surového HTML do strukturovaných, sémanticky bohatých dat vhodných pro analýzu a další integraci.
+
+### Křížová korelace napříč registry
+
+Engine propojuje záznamy z různých registrů do jednotného entitního grafu:
+
+- **Identifikační markery**: jména s variantami, datum narození, adresní historie, daňová ID (IČO).
+- **Skórování důvěryhodnosti**: Levenshtein vzdálenost pro jména, fuzzy matching adres, multi-source verifikace, temporální konzistence.
+- **Časové osy**: chronologická rekonstrukce klíčových událostí (akvizice nemovitostí, registrace firem, jmenování do funkcí).
+- **Risk flags**: detekce vzorců (násobné insolvence, rychlé změny adres, kruhové vlastnictví).
+
 ## Original English content
 
 # Prismatic Crawler (`prismatic_crawler`) - Specialized Web Crawling & OSINT Data Acquisition

@@ -2,11 +2,21 @@
 
 ## 🇨🇿 Manažerské shrnutí
 
-`prismatic_detection_engine` je univerzální, vícevektorová detekční a srovnávací platforma pro pokročilé white-hat zpravodajské operace v rámci Prismatic Platformy. Sjednocuje pět specializovaných detekčních vektorů — korelaci entit (OSINT), bezpečnostní analýzu hrozeb, validaci kvality dat, detekci vzorů (ML) a konkurenční zpravodajství — pod jednotné, vysoce výkonné API. Klíčovou vlastností je cross-vector korelace, která spojuje slabé signály z jednotlivých domén do silných indikátorů a odhaluje souvislosti, jež izolovaná analýza nezachytí.
+### Co je `prismatic_detection_engine`
 
-Engine využívá strojové učení (Nx, Scholar, Explorer, Flow) pro detekci anomálií (Isolation Forest, clustering, statistické metody jako Z-score a IQR), behaviorální analýzu hrozeb (IOC, C2, APT vzorce) a kvantifikaci důvěryhodnosti zdrojů. Kvalita dat je hodnocena ve čtyřech dimenzích: úplnost, přesnost, konzistence a aktuálnost. Konkurenční vektor pracuje s rámci jako SWOT a Porterových pět sil, sleduje patenty, finanční reporty a inovační aktivity.
+`prismatic_detection_engine` je univerzální, vícevektorová detekční a srovnávací platforma pro pokročilé white-hat zpravodajské operace v rámci Prismatic Platformy. Sjednocuje pět specializovaných detekčních vektorů — korelaci entit (OSINT), bezpečnostní analýzu hrozeb, validaci kvality dat, detekci vzorů (ML) a konkurenční zpravodajství — pod jednotné, vysoce výkonné API. Klíčovou vlastností je cross-vector korelace, která spojuje slabé signály z jednotlivých domén do silných indikátorů a odhaluje souvislosti, jež izolovaná analýza nezachytí. Hlavním vstupním bodem je `UniversalDetector`, který paralelně provádí detekci napříč všemi vektory a generuje sjednocenou rizikovou skóre s rekomendacemi.
 
-V provozu `prismatic_detection_engine` napájí scénáře jako due diligence, KYC, fraud detection, security assessment a tržní analýzu. Latence pod 100 ms pro warm-cache cross-vector korelaci a propustnost desítek tisíc operací za sekundu (paralelně) jej činí vhodným pro real-time SOC i strategické rozhodování. Všechny detekce jsou auditovány přes `prismatic_audit` a vystaveny přes `prismatic_api`.
+### Pět detekčních vektorů
+
+Vektor A (Entity Correlation) provádí korelaci entit napříč 33 a více OSINT zdroji s pokročilými algoritmy: přesné shody identifikátorů (IČO, LEI, VAT), fuzzy matching jmen s mezinárodními variantami, normalizace adres, geografická korelace a temporální analýza. Vektor B (Threat Analysis) analyzuje indikátory kompromitace (IP adresy, domény, hashe, URL, e-maily), behaviorální vzorce (C2 komunikace, exfiltrace, laterální pohyb) a rozpoznává APT skupiny, ransomware a malwarové rodiny. Vektor C (Quality Validation) hodnotí kvalitu dat ve čtyřech dimenzích — úplnost, přesnost, konzistence a aktuálnost — s váženým skóre a klasifikací A+ až F. Vektor D (Pattern Detection) využívá strojové učení (Isolation Forest, clustering, neuronové sítě) a statistické metody (Z-score, IQR) pro detekci anomálií a podvodů. Vektor E (Competitive Intelligence) provádí strategickou analýzu trhu pomocí rámců SWOT a Porterových pěti sil, sleduje patenty, finanční reporty a inovační aktivity konkurence.
+
+### Strojové učení a výkon
+
+Engine je postaven na knihovnách Nx (numerické výpočty), Scholar (ML algoritmy), Explorer (datová analýza) a Flow (paralelní pipeline). Pro warm-cache dosahuje latence pod 200 ms pro univerzální detekci napříč všemi pěti vektory, pod 50 ms pro jednovektorovou analýzu a pod 100 ms pro cross-vector korelaci. Propustnost paralelních detekcí se pohybuje od 2 000 entit za sekundu (Entity Correlation) až po 40 000 záznamů za sekundu (Quality Validation) na čtyřjádrovém systému. ETS cache, lazy loading ML modelů a konfigurovatelná hloubka analýzy (light, standard, deep) umožňují přizpůsobení výkonu konkrétnímu use-case.
+
+### Praktické nasazení a integrace
+
+V provozu `prismatic_detection_engine` napájí scénáře jako due diligence a KYC ověření právnických osob, fraud detection v bankovních transakcích, security assessment síťových logů, tržní analýzu konkurence a strategický monitoring inovací. Latence a propustnost jej činí vhodným pro real-time security operation centra (SOC), kontinuální monitorování compliance i strategické rozhodování v M&A operacích. Všechny detekce jsou auditovány přes `prismatic_audit`, vystaveny přes `prismatic_api` a vizualizovány v dashboardech `prismatic_web`. Telemetrie skrze `:telemetry` event handlery umožňuje real-time monitoring a metriky. Ethické usuzování garantuje `prismatic_ai_alignment_core` a bezpečnost dat dohledá `app_ai_safety` s plnou trasovatelností v `app_ai_transparency`.
 
 ## Original English content
 

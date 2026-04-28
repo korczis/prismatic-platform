@@ -2,11 +2,21 @@
 
 ## 🇨🇿 Manažerské shrnutí
 
-`prismatic_deduction` je deterministický a čistě funkcionální logický engine Prismatic Platformy, určený pro evidenční usuzování nad grafy tvrzení. Umožňuje konstrukci typovaných tvrzení (claims) se strukturou subjekt-predikát-objekt, vytváření vazeb mezi nimi (implies, contradicts, requires, supports) a systematickou detekci kontradikcí, chybějících předpokladů a implikovaných znalostí. Pravidlový stroj R1–R4 aplikuje předem definované deduktivní pravidla a generuje nálezy se závažností odvozenou z konfidence tvrzení a vah relací.
+### Co je `prismatic_deduction`
 
-Modul je navržen jako základní komponenta pro integritu znalostních bází a vysoce důvěryhodné AI usuzování. Propojuje se s formální verifikací prostřednictvím Lean4 (`prismatic_lean4`) a Prologu (`prismatic_logic_prolog`), s epistemickým rámcem NABLA (`prismatic_nabla`) pro práci s nejistotou a modální logikou, a s vrstvou Decision Integrity Layer (DIL) pro auditovatelné rozhodování. Šíření konfidence napříč grafem poskytuje kvantifikovatelnou míru spolehlivosti odvozených závěrů.
+`prismatic_deduction` je deterministický a čistě funkcionální logický engine Prismatic Platformy, určený pro evidenční usuzování nad grafy tvrzení. Umožňuje konstrukci typovaných tvrzení (claims) se strukturou subjekt-predikát-objekt, vytváření vazeb mezi nimi (implies, contradicts, requires, supports) a systematickou detekci kontradikcí, chybějících předpokladů a implikovaných znalostí. Pravidlový stroj R1–R4 aplikuje předem definovaná deduktivní pravidla a generuje nálezy se závažností odvozenou z konfidence tvrzení a vah relací. Každé tvrzení nese atributy polarity (negace), modality (hypotetičnost, nutnost, možnost), konfidence v intervalu 0.0 až 1.0 a scope (rozsah platnosti). Tvrzení a relace tvoří orientovaný graf, jehož uzly i hrany jsou typované a auditovatelné.
 
-V praxi `prismatic_deduction` slouží AI agentům pro kontrolu konzistence, detekci znalostních mezer a podporu rozhodovacích procesů s matematickými zárukami. Každý nález je auditovatelně zapsán přes `prismatic_audit`, sdílen přes `prismatic_blackboard` a vystaven externě skrze `prismatic_api`. Aktuální stav: ~1203 testů, pokrytí 98 %+, produkční nasazení.
+### Pravidlový stroj R1–R4
+
+Pravidlový stroj implementuje čtyři čistě funkcionální deduktivní pravidla. Pravidlo R1 (Implication Contradiction) detekuje kontradikci vznikající v implikačním řetězci, kdy tvrzení A implikuje tvrzení B, ale negace tvrzení B v grafu rovněž existuje. Pravidlo R2 (Direct Contradiction) označuje fundamentální explicitní logickou nekonzistenci mezi dvěma tvrzeními, ať už explicitně přes relaci `contradicts`, nebo skrze vzájemně se vylučující polaritu. Pravidlo R3 (Missing Requirement) hlásí kritickou závislostní mezeru, kdy tvrzení A vyžaduje tvrzení B, které však chybí. Pravidlo R4 (Implied Missing) navrhuje rozšíření znalostí — pokud A implikuje B a B chybí, je možné B přidat při dostatečném důkazu. Každý nález má vypočtenou závažnost dle vzorce kombinujícího konfidenci tvrzení a váhu relace.
+
+### Integrace s formální verifikací a epistemickým rámcem
+
+Modul je navržen jako základní komponenta pro integritu znalostních bází a vysoce důvěryhodné AI usuzování. Propojuje se s formální verifikací prostřednictvím Lean4 (`prismatic_lean4`) skrze theorem prover most (`Bridges.Lean4Bridge`) a Prologu (`prismatic_logic_prolog`) skrze exportér znalostní báze (`Prolog.Exporter`), s epistemickým rámcem NABLA (`prismatic_nabla`) pro práci s nejistotou, revizí přesvědčení a modální logikou, a s vrstvou Decision Integrity Layer (DIL) pro auditovatelné rozhodování. Šíření konfidence napříč grafem poskytuje kvantifikovatelnou míru spolehlivosti odvozených závěrů. Modální operátory v `Logic.Modal` umožňují vyjádřit nutnost, možnost a kontingenci, což rozšiřuje výrazovou sílu znalostní báze.
+
+### Praktické využití a stav modulu
+
+V praxi `prismatic_deduction` slouží AI agentům pro kontrolu konzistence, detekci znalostních mezer a podporu rozhodovacích procesů s matematickými zárukami. Každý nález je auditovatelně zapsán přes `prismatic_audit`, sdílen přes `prismatic_blackboard` skrze rámcový adaptér (`BlackboardAdapter`) a vystaven externě skrze `prismatic_api`. Streamovací pipeline (`Stream`) umožňuje deduktivní zpracování velkých dávek znalostí v reálném čase. Aktuální stav: přibližně 1203 testů, pokrytí 98 % a více, produkční nasazení, nulové dialyzer warnings, plné typespec pokrytí. Modul tvoří základní pilíř pro `prismatic_bifurcation` (analýza stability znalostních bází), `prismatic_annihilation` (obrana proti epistemologickým útokům) a `prismatic_ai_alignment_core` (zarovnání AI usuzování s lidskými hodnotami).
 
 ## Original English content
 

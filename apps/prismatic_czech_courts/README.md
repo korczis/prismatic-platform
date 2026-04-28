@@ -8,6 +8,20 @@ Pokrývá celou hierarchii české justice: Ústavní soud (ÚS), Nejvyšší so
 
 Modul je klíčovou komponentou pro legal due diligence, compliance a OSINT investigace v českém právním prostředí. Přímo se integruje s `prismatic_cer` (právní rizika zaměstnanců a dodavatelů kritické infrastruktury), `prismatic_osint_core` (obohacení OSINT analýz judikaturou), `prismatic_crawler` (akvizice dat z dynamických soudních webů), `prismatic_browser` (headless automatizace) a `prismatic_3nl` (pokročilé NLP pro češtinu). Důraz na **provenanci dat a auditovatelnost** — všechny extrakce a přístupy jsou logovány v `prismatic_audit` s nezměnitelnou stopou, což je kritické pro právní integritu, defenzibilitu a regulatorní soulad.
 
+### Hlavní schopnosti
+
+- **Court Data Access**: robustní napojení na české soudní databáze (InfoSoud) s real-time nebo near-real-time akvizicí dat.
+- **Case Law Search**: pokročilé vyhledávání zahrnující sémantickou search a fasetové filtrování pro nalezení relevantních precedentů, statutů a judiciálních výroků.
+- **Document Analysis**: automatický parsing a strukturování soudních dokumentů (rozsudky, žaloby) s extrakcí klíčových informací z nestrukturovaného textu.
+- **Entity Extraction**: NER pro českou právní terminologii — strany řízení, soudci, právní zástupci, soudní rozhodnutí, **spisová značka**.
+- **Timeline Construction**: rekonstrukce průběhu případů a historických událostí pro chronologické pochopení proceedings.
+- **Automated Risk Profiling**: identifikace vzorců sporů, insolvencí a porušení compliance asociovaných s entitami nebo osobami.
+- **Multilingual Support**: NLP přizpůsobené českým právním textům s vysokou přesností v specializované lingvistické doméně.
+
+### Pokrytí justice
+
+Modul pokrývá kompletní hierarchii: Ústavní soud (US), Nejvyšší soud (NS), Nejvyšší správní soud (NSS), vrchní soudy (KS), krajské soudy (KSU), okresní soudy (OS) — všechny dostupné přes InfoSoud portál.
+
 ## Original English content
 
 # Prismatic Czech Courts (`prismatic_czech_courts`) - Legal Intelligence & Case Law Analysis

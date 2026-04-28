@@ -8,6 +8,19 @@ Modul podporuje sedm klíčových českých registrů s prioritizací (P1: ARES,
 
 Autocrawler je páteří automatizovaných due diligence workflow pro český trh — napájí `prismatic_compliance` (ZKB hodnocení), `prismatic_cer` (vetting zaměstnanců a dodavatelů kritické infrastruktury) a OSINT agenty platformy. Postaven na Broadway/GenStage pipeline, řeší backpressure a paralelizaci elegantně, a integruje se s `prismatic_crawler_core` (foundational behaviors), `prismatic_browser` (headless interakce s dynamickými UI registrů) a `prismatic_storage_meilisearch` (real-time search backend). Jde o produkční komponentu milestone M44 dodanou v autoritě ARCHER SUPREME.
 
+### Klíčové schopnosti
+
+- **3vrstvá architektura**: kompletní 3NL implementace pro autonomní crawling — L1 Pattern Recognition, L2 Knowledge Synthesis, L3 Meta-Learning.
+- **Multi-Registry podpora**: ARES, Justice.cz, CEDR, ČNB, SÚKL, ERÚ, ČTÚ, RŽP — sedm oficiálních českých registrů s prioritizací P1/P2/P3.
+- **Automatic Entity Discovery**: autonomní identifikace a validace klíčových identifikátorů (IČO, DIČ, osoby) s českým NLP zpracováním.
+- **Relationship Mapping**: automatické objevování a mapování vlastnických struktur, manažerských pozic a partnerských sítí napříč registry.
+- **Real-time indexace**: integrace s Meilisearch pro okamžité full-text vyhledávání s podporou české diakritiky.
+- **ML-driven optimalizace**: machine learning pro adaptivní rate limiting, optimální alokaci zdrojů a dynamické úpravy strategie.
+
+### Filtr kvality dat
+
+Modul aplikuje vícerozměrné skórování kvality (completeness, validity, consistency) a do indexu propouští pouze entity splňující doménové prahy: `min_completeness ≥ 0.7`, `min_validity ≥ 0.8`, `min_consistency ≥ 0.75`. Tím udržuje vysokou signal-to-noise ratio v důsledných doménách (compliance, vetting), kde špatná data znamenají falešně pozitivní rizikové signály a regulatorní expozici.
+
 ## Original English content
 
 # Prismatic Czech Autocrawler (`prismatic_czech_autocrawler`) - Autonomous 3NL OSINT Engine for Czech Registries

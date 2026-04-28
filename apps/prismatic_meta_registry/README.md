@@ -1,38 +1,32 @@
 # Prismatic Meta Registry — Registr registrů (`prismatic_meta_registry`)
 
-## 🇨🇿 Manažerské shrnutí
+## Manažerské shrnutí
 
-Tato aplikace je unified cross-system entity a pattern registry, která propojuje OSINT, Academy a Due Diligence subsystémy v Prismatic Platform. Poskytuje meta-vrstvu pro objevování entit, vzorů a vztahů napříč všemi platform registries, umožňuje federated queries a cross-domain pattern matching přes dedikované bridge moduly. Slouží jako platform's „registr registrů".
+Tato aplikace je sjednocený cross-system registr entit a vzorců, který propojuje subsystémy OSINT, Academy a Due Diligence v rámci Prismatic Platform. Poskytuje meta-vrstvu pro objevování entit, vzorců a vztahů napříč všemi platformními registry, umožňuje federované dotazy a cross-doménový pattern matching skrze dedikované bridge moduly. Slouží jako platformní "registr registrů".
 
-V praxi: každý subsystém má svou vlastní entity registry (OSINT tool registry, Academy topic registry, DD source registry). Meta Registry nabízí jednotné rozhraní pro discovery napříč všemi — uživatel hledá „signal analysis" a dostane výsledky z OSINT tools, Academy topics i DD sources, all unified into common entity schema. Bridge moduly zajišťují source-specific schema translation; entity store (ETS-backed) udržuje normalizovaný cache; pattern engine objevuje cross-system relationships.
+V praxi se jedná o meta-vrstvu, která dotazy z jediné fasády dispečuje na vhodné subsystémové registry (Academy témata, OSINT nástroje, DD zdroje), normalizuje výsledky do sjednoceného entitního schématu a identifikuje cross-system vzorce. Aplikace běží jako supervidovaný OTP systém s ETS-backed entity cache a per-bridge GenServery sledujícími dostupnost subsystémů. Pozičně koordinuje namespace mezi aplikacemi a umožňuje cross-app discovery.
 
-Klíčové schopnosti: universal entity access (single search interface pro all platform entities), cross-system pattern discovery (workflow, complementary, alternative, hierarchical, temporal patterns), bridge module architecture (Academy/OSINT/DD bridges), real-time registry synchronization přes Phoenix PubSub, federated query engine s parallel bridge queries, semantic relationship engine (automatic discovery cross-domain entity connections). Performance: <500ms universal search, <50ms entity retrieval, <30s pattern discovery, 150+ concurrent queries. Cross-pillar s prismatic_osint_core, prismatic_academy, prismatic_dd, prismatic_api (auto-discovery).
-
-## Original English content
-
-## Abstract
-
-Prismatic Meta Registry is a unified cross-system entity and pattern registry that bridges OSINT, Academy, and Due Diligence subsystems within the Prismatic Platform. It provides a meta-layer for discovering entities, patterns, and relationships across all platform registries, enabling cross-domain queries and pattern matching through dedicated bridge modules. The system serves as the platform's "registry of registries."
+Klíčové funkce: univerzální vyhledávání entit, retrieval entit (přes ID i source), cross-system pattern discovery (workflow, complementary, alternative, hierarchical, temporal), federovaná dotazová vrstva s faceted search, real-time synchronizace registrů přes Phoenix.PubSub a sémantické propojování vztahů. Cross-pillar návaznost na `prismatic_osint_core`, `prismatic_academy`, `prismatic_dd`, `prismatic_api`.
 
 ---
 
-## 1. Theoretical Foundation
+## 1. Teoretické základy
 
-### 1.1 Problem Space
+### 1.1 Prostor problému
 
-Large platforms with multiple subsystems (OSINT, DD, Academy) each maintain their own registries. Cross-system queries require a meta-registry that understands the schema and access patterns of each subsystem's registry and can federate queries across them.
+Velké platformy s více subsystémy (OSINT, DD, Academy) udržují každý vlastní registr. Cross-system dotazy vyžadují meta-registr, který rozumí schématu a přístupovým vzorům každého subsystémového registru a dokáže federovat dotazy napříč nimi.
 
-### 1.2 Algorithmic Approach
+### 1.2 Algoritmický přístup
 
-- **Bridge Pattern**: Dedicated bridge modules translate between subsystem-specific schemas
-- **Meta-Pattern Matching**: Cross-registry pattern discovery through unified entity representation
-- **Federated Queries**: Single query interface that dispatches to appropriate subsystem registries
+- **Bridge Pattern**: Dedikované bridge moduly překládají mezi subsystémově specifickými schématy
+- **Meta-Pattern Matching**: Cross-registry objevování vzorců přes sjednocenou reprezentaci entit
+- **Federované dotazy**: Jediné dotazové rozhraní, které dispečuje na vhodné subsystémové registry
 
 ---
 
-## 2. Architecture & Design
+## 2. Architektura & návrh
 
-### 2.1 System Composition
+### 2.1 Skladba systému
 
 ```mermaid
 graph TD
@@ -47,45 +41,45 @@ graph TD
     E --> J[Prismatic DD]
 ```
 
-### 2.2 Supervision Tree
+### 2.2 Strom supervize
 
-The Meta Registry runs as a supervised GenServer with bridge modules initialized on startup. The Entity store provides local caching for cross-system entity resolution.
+Meta Registry běží jako supervidovaný GenServer s bridge moduly inicializovanými při spuštění. Entity store poskytuje lokální cachování pro cross-system rozlišování entit.
 
-### 2.3 Data Flow
+### 2.3 Tok dat
 
-1. Cross-system queries arrive at the Meta Registry facade
-2. Meta Registry Core dispatches to appropriate bridge modules
-3. Bridge modules translate queries to subsystem-specific formats
-4. Results are normalized into the unified entity schema
-5. Meta Pattern Engine identifies cross-system patterns
-6. Federated results returned with provenance tracking
+1. Cross-system dotazy přicházejí na fasádu Meta Registry
+2. Meta Registry Core dispečuje na vhodné bridge moduly
+3. Bridge moduly překládají dotazy do subsystémově specifických formátů
+4. Výsledky jsou normalizovány do sjednoceného entitního schématu
+5. Meta Pattern Engine identifikuje cross-system vzorce
+6. Federované výsledky vraceny s trasováním provenience
 
 ---
 
-## 3. Implementation Details
+## 3. Detaily implementace
 
-### 3.1 Key Modules
+### 3.1 Klíčové moduly
 
-- `PrismaticMetaRegistry`: Main facade module
+- `PrismaticMetaRegistry`: Hlavní fasádový modul
 - `PrismaticMetaRegistry.Application`: OTP application supervisor
-- `PrismaticMetaRegistry.MetaRegistry`: Core registry GenServer
-- `PrismaticMetaRegistry.Entity`: Unified entity schema
-- `PrismaticMetaRegistry.MetaPattern`: Cross-system pattern definition
-- `PrismaticMetaRegistry.Bridges.AcademyBridge`: Academy topic registry bridge
-- `PrismaticMetaRegistry.Bridges.OsintBridge`: OSINT tool registry bridge
-- `PrismaticMetaRegistry.Bridges.DdBridge`: DD source registry bridge
+- `PrismaticMetaRegistry.MetaRegistry`: Centrální registry GenServer
+- `PrismaticMetaRegistry.Entity`: Sjednocené entitní schéma
+- `PrismaticMetaRegistry.MetaPattern`: Cross-system definice vzorců
+- `PrismaticMetaRegistry.Bridges.AcademyBridge`: Bridge na registr Academy témat
+- `PrismaticMetaRegistry.Bridges.OsintBridge`: Bridge na registr OSINT nástrojů
+- `PrismaticMetaRegistry.Bridges.DdBridge`: Bridge na registr DD zdrojů
 
-### 3.2 State Management
+### 3.2 Správa stavu
 
-- **Registry Cache**: ETS-backed unified entity cache
-- **Bridge State**: Per-bridge GenServer state tracking subsystem availability
-- **Pattern Index**: Compiled patterns for efficient cross-system matching
+- **Registry Cache**: ETS-backed cache sjednocených entit
+- **Bridge State**: Per-bridge GenServer stav sledující dostupnost subsystémů
+- **Pattern Index**: Zkompilované vzorce pro efektivní cross-system matching
 
 ---
 
-## 4. API Specification
+## 4. Specifikace API
 
-### 4.1 Public Interface
+### 4.1 Veřejné rozhraní
 
 ```elixir
 @spec search(query :: String.t(), opts :: keyword()) :: {:ok, [entity()]} | {:error, reason()}
@@ -95,24 +89,24 @@ The Meta Registry runs as a supervised GenServer with bridge modules initialized
 
 ---
 
-## 5. Platform Integration
+## 5. Integrace s platformou
 
-- **[Prismatic OSINT Core](../prismatic_osint_core/README.md)**: OSINT tool registry bridge
-- **[Prismatic Academy](../prismatic_academy/README.md)**: Topic registry bridge
-- **[Prismatic DD](../prismatic_dd/README.md)**: Source registry bridge
-- **[Prismatic API](/api)**: REST endpoints at `/api/v1/meta_registry/*`
+- **[Prismatic OSINT Core](../prismatic_osint_core/README.md)**: Bridge na registr OSINT nástrojů
+- **[Prismatic Academy](../prismatic_academy/README.md)**: Bridge na registr témat
+- **[Prismatic DD](../prismatic_dd/README.md)**: Bridge na registr zdrojů
+- **[Prismatic API](/api)**: REST endpointy na `/api/v1/meta_registry/*`
 
 ---
 
-## 6. Implementation & Usage
+## 6. Implementace & použití
 
-### 6.1 Installation
+### 6.1 Instalace
 
 ```elixir
 {:prismatic_meta_registry, in_umbrella: true}
 ```
 
-### 6.2 Configuration
+### 6.2 Konfigurace
 
 ```elixir
 config :prismatic_meta_registry,
@@ -122,21 +116,21 @@ config :prismatic_meta_registry,
 
 ---
 
-## 7. References
+## 7. Reference
 
 - [Federated Information Systems](https://en.wikipedia.org/wiki/Federated_database_system)
 - [Service Registry Pattern](https://microservices.io/patterns/service-registry.html)
 
 ---
 
-## Connect & Contribute
+## Spojte se a přispějte
 
-**Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Vytvořil [Tomas Korcak (korczis)](https://github.com/korczis)** | Open Source pod licencí [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Kontakt](mailto:korczis@gmail.com)
+- [Vývojářský portál](/developers/) | [Architektura](/architecture/) | [Seznamte se s autorem](/about/author/)
 
 
 ---
 
-[Back to Apps Overview](../README.md)
+[Zpět na přehled aplikací](../README.md)
