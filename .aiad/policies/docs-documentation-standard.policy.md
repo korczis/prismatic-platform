@@ -1,12 +1,27 @@
-# DOCS (Documentation Omnipresent Comprehensive Standard) Doctrine Policy
+# DOCS — Doktrína všudypřítomné dokumentace (Documentation Omnipresent Comprehensive Standard)
 
-**Version**: 2.0.0
-**Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
-**Enforcement**: MANDATORY - Pre-commit hook `.githooks/pre-commit.d/30-docs-enforcement`
-**Status**: ACTIVE
-**Updated**: 2026-03-22 (v2.0.0 - NMND doctest enforcement)
+**Policy ID**: DOCS-DOCUMENTATION-STANDARD
+**Verze**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: ARCHER SUPREME (COSMIC CLEARANCE)
+**Vynucování**: POVINNÉ — pre-commit hook `.githooks/pre-commit.d/30-docs-enforcement`
+**Status**: AKTIVNÍ
+**Aktualizováno**: 2026-03-22 (v2.0.0 — NMND doctest enforcement)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+DOCS pilíř (Documentation Omnipresent Comprehensive Standard) je doktrína, která říká: **dokumentace není dekorace, je to spustitelná specifikace**. Prismatic Platforma odmítá běžnou softwarovou tradici, kde se dokumentace píše „později“ — což v praxi znamená nikdy. Místo toho DOCS vynucuje, aby každý veřejný modul, každá veřejná funkce a každý veřejný typ byly povinně dokumentovány už v okamžiku, kdy se kód dostává do staging area gitu.
+
+Konkrétně to znamená čtyři kontroly s blokujícím režimem. **MODULEDOC** vyžaduje, aby každý `defmodule` měl `@moduledoc` popisující jeho účel — nikoli `@moduledoc false`, pokud se jedná o veřejně přístupný modul. **DOC** vyžaduje, aby každá nová veřejná funkce měla `@doc` blok. **SPEC** vyžaduje, aby každá veřejná funkce měla `@spec` typespec — to umožňuje statickou typovou kontrolu přes Dialyzer a poskytuje strojově čitelný kontrakt. **DOCTEST** je nejtvrdší pravidlo: každý `@doc` blok musí obsahovat alespoň jeden `iex>` doctest, který skutečně proběhne během `mix test`. Tím se dokumentace stává nelhatelnou — pokud doctest neprojde, dokumentace lže a build padá.
+
+Důvod této přísnosti je čistě praktický. Platforma má 15 334 zdrojových souborů a 552 AIAD agentů. Bez vynucené dokumentace by žádný nový vývojář, žádný AI agent a žádný auditor nedokázal pochopit, co která funkce dělá, jaké jsou její vstupy, a jak se chová v hraničních případech. Doctesty fungují jako příklady použití i regresní testy zároveň — jeden zápis, dvojí hodnota. NMND princip „No Mercy, No Doubts“ zde znamená, že dokumentace bez doctestu je považována za neexistující a commit se nezdaří.
+
+Výjimky jsou striktně vymezené: callbacks (`init`, `handle_*`, `terminate`, `child_spec`, `start_link`, `mount`, `render`, `changeset`) jsou auto-exempted, protože jejich kontrakt je definován chováním. Side-effectful funkce (zápis do DB, posílání zpráv, spouštění procesů) mohou použít marker `# DOCS:NO_DOCTEST_OK`, ale stále potřebují `@doc` a `@spec`. Každá výjimka musí mít explicitní zdůvodnění.
+
+---
+
+## Original English specification
 
 ## Purpose
 

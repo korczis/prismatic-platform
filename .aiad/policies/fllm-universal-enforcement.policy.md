@@ -1,7 +1,7 @@
 ---
 policy-spec: "2.0"
 name: "fllm-universal-enforcement"
-version: "2.0.0"
+version: "2.1.0"
 description: "FLLM (Flowbite LLM) Universal Mandatory Enforcement - Cosmic Clearance Authority"
 enforcement: ultra-mandatory
 scope: "**/*"
@@ -13,7 +13,23 @@ clearance: "cosmic"
 integration: "universal-doctrine"
 ---
 
-# FLLM Universal Enforcement Policy
+# FLLM — Doktrína CSS hygieny pro Tailwind/Flowbite ekosystém (FLLM Universal Enforcement Policy)
+
+**Policy ID**: `fllm-universal-enforcement`
+**Verze**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: COSMIC CLEARANCE
+
+## 🇨🇿 Manažerské shrnutí
+
+**FLLM (Flowbite LLM)** je čtvrtým pilířem univerzální platformové doktríny a slouží jako **absolutní hradba proti CSS-driftu** v Prismatic Platformě. Pilíř kodifikuje pravidlo, že veškeré uživatelské rozhraní v platformě (HEEx šablony, LiveView komponenty, Tera šablony Zola promo webu, Markdown rendrovaný v dokumentačních portálech) **musí používat výhradně Tailwind utility třídy a komponenty Flowbite designového systému**. Žádné inline `style="..."` atributy, žádné custom `<style>` bloky v šablonách, žádné vlastní CSS class definice v `.css` zdrojových souborech.
+
+V praxi tato doktrína existuje proto, že LLM-generovaný UI kód má silnou tendenci k regresivním vzorcům: bez tvrdého ohraničení AI agenti přidávají ad-hoc inline styly, kopírují Bootstrap třídy z tréninkových dat nebo vymýšlejí semantické class names („`.card-special`", „`.error-banner-v2`"), které okamžitě fragmentují vizuální konzistenci platformy. FLLM tomuto bránní třemi prostředky: **statickým skenem v pre-commit hooku** (grep-based detekce zakázaných vzorců v staged `.heex` a `.css` souborech), **strukturální validací v CI** (`mix fllm.validate`) a **prompt-engineering vrstvou** v AI agentech (každý UI-generující agent má v systémovém promptu explicitní FLLM constraint).
+
+Pro AI asistenty pracující na Prismatic Platformě to znamená několik konkrétních pravidel: (1) **Žádné `style="margin-top: 10px"` v HEEx** — místo toho `class="mt-2"`. (2) **Žádné `<style>.banner { color: red }</style>`** — místo toho `class="text-red-600"` přímo na elementu. (3) **Custom CSS pouze přes `@apply` direktivu** v dedikovaných `.css` souborech s explicitním FLLM:CUSTOM_CSS_OK markerem (například `assets/css/swagger_ui.css`). (4) **PDF/export šablony jsou výjimkou** označenou `# FLLM:EXEMPT` markerem v komentáři, protože renderování do PDF má jiné CSS limity než webový prohlížeč.
+
+Pilíř má **COSMIC CLEARANCE** autoritu — to znamená, že violations jsou tvrdě blokovány v pre-commit hooku, nemohou být obejity skrze `--no-verify`, a opravy musí být součástí stejné pull-requesty, ne odložené technické debet. Kombinace s FLLM:EXEMPT/FLLM:CSS_OK markery umožňuje pragmatickou flexibilitu pro legitimní case (PDF, vendored knihovny, animované SVG), aniž by se rozbila celková disciplína. Výsledkem je platforma, kde **přidání 100. komponenty vypadá konzistentně s 1. komponentou** — bez per-developer kosmetického driftu.
+
+## Original English specification
 
 ## Purpose
 

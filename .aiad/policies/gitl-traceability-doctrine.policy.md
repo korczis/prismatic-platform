@@ -1,14 +1,31 @@
-# GITL Traceability Doctrine Policy
+# GITL — Doktrína traceability a propojení s GitLabem (GitLab Integration & Traceability Linkage)
 
-**Full Name**: GitLab Integration & Traceability Linkage
-**Acronym**: GITL
-**Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
-**Enforcement**: MANDATORY - Pre-commit hook blocking
-**Version**: 1.0.0
-**Created**: 2026-03-16
-**Author**: Tomas Korcak (korczis)
+**Policy ID**: GITL-TRACEABILITY-DOCTRINE
+**Plný název**: GitLab Integration & Traceability Linkage
+**Akronym**: GITL
+**Autorita**: ARCHER SUPREME (COSMIC CLEARANCE)
+**Vynucování**: POVINNÉ — pre-commit hook blokující
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Vytvořeno**: 2026-03-16
+**Autor**: Tomáš Korcak (korczis)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+GITL pilíř (GitLab Integration & Traceability Linkage) je 14. doktrinální pilíř a říká: **každý řádek kódu v platformě musí být dohledatelný zpět k požadavku a odpovědnému člověku**. Bez traceability je codebase historický artefakt — víte, *co* tam je, ale ne *proč* to tam je, *kdo* to chtěl, a *jaký problém* to řešilo. GITL tuto díru zavírá tím, že mechanicky propojuje commits, branches a merge requests s GitLab issues, milestones a labels.
+
+V praxi to znamená několik konkrétních pravidel. **Conventional commit format** je povinný: každá zpráva musí začínat prefixem typu (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `perf:`, `security:`) a obsahovat scope. Pre-commit hook tento formát ověřuje a odmítne commit s vágními zprávami typu „update stuff“. **Commit-issue linkage** vyžaduje, aby commit message obsahoval odkaz na GitLab issue (`Refs: #123`, `Closes #456`, `Fixes #789`) — bez toho se ztrácí kontext rozhodnutí. Tento požadavek je v současnosti aspirační (advisory) a postupně se překlápí do blokujícího režimu.
+
+**Issue structure** definuje povinný tvar issue: titul pod 100 znaků, alespoň jeden type label (`type/feat`, `type/fix`, atd.), alespoň jeden scope label (`scope/quantum`, `scope/web`, atd.), priority label (`priority/P0` až `priority/P3`), milestone a assignee. Description musí obsahovat sekci Summary a Acceptance Criteria. Tato struktura vznikla z empirického pozorování: issues bez akceptačních kritérií se neuzavírají, protože nikdo neví, kdy jsou hotové. **Branch naming** sleduje vzor `{type}/{issue-number}-{description}`, což umožňuje automatické párování branch ↔ issue v CI/CD.
+
+Důvod této disciplíny je provozní. Platforma s 552 agenty, 92 apps a denními commits potřebuje audit trail, který přežije roky. Když za rok někdo bude debugovat regresi v Decision Engine, GITL umožní vystopovat změnu zpět ke commitu, ke commit message s issue číslem, k issue popisující původní požadavek, a k merge requestu s kódovým review. Bez GITL se tato řetězová stopa rozpadá a debugování se stává hádáním. Výjimky existují pro automatické commity (`chore: update platform context`) a emergency commits označené `[skip-gitl]` se zdůvodněním post-hoc.
+
+GITL je 14. pilíř doktrinálního rámce **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL**.
+
+---
+
+## Original English specification
 
 ## Doctrine Statement
 

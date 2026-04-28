@@ -1,7 +1,7 @@
 ---
 policy-spec: "2.0"
 name: "m5m-universal-enforcement"
-version: "1.0.0"
+version: "1.1.0"
 description: "M5M (Max 5 Minutes) Universal Enforcement - Granular Execution Discipline"
 enforcement: ultra-mandatory
 scope: "**/*"
@@ -13,7 +13,23 @@ clearance: "cosmic"
 integration: "universal-doctrine"
 ---
 
-# M5M Universal Enforcement Policy
+# M5M — Doktrína granulární exekuční discipliny (M5M Universal Enforcement Policy)
+
+**Policy ID**: `m5m-universal-enforcement`
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: COSMIC CLEARANCE
+
+## 🇨🇿 Manažerské shrnutí
+
+**M5M (Max 5 Minutes)** je pátým pilířem univerzální platformové doktríny vedle 3NL, NMND, NWB a FLLM. Pilíř kodifikuje pravidlo, že **každý úkol musí být dělitelný na exekuční kroky o délce nejvýše pěti minut**, mezi nimiž následuje jednominutová pauza. Cílem není kosmetické rozdrobení práce — jde o tvrdě vynucovanou disciplínu, která chrání jak lidské vývojáře, tak AI agenty před erozí pozornosti, halucinacemi a monolitickými dodávkami, jejichž výsledek nelze dohledat ani auditovat.
+
+V kontextu Prismatic Platformy slouží M5M jako **kognitivní brzda proti driftu při dlouhodobé práci**. Když AI agent (například ARCHER SUPREME nebo libovolný development agent) naplánuje krok delší než pět minut, validační vrstva ho automaticky odmítne a vyžádá si dekompozici. Po každém dokončeném pětiminutovém kroku je povinná jednominutová pauza, během níž systém validuje výstup, aktualizuje plán a teprve potom pokračuje. Tato struktura zajišťuje, že chyby jsou odhaleny brzy, ne až po hodinách spálené práce.
+
+Pilíř má tři klíčové komponenty: **granulární dekompozici** (žádné monolitické operace nad pět minut), **povinné pauzy** (žádné přeskakování — pauza je součástí exekučního kontraktu, ne volitelný luxus) a **real-time tracking** (každý krok je logován s milisekundovou přesností, čímž vzniká auditní stopa pro post-mortem analýzu i continuous improvement). Validační mix tasky (`mix m5m.validate`, `mix m5m.monitor`) běží v pre-commit hooku a v CI pipeline; pre-commit hook 9 vynucuje M5M skrze advisory výstup, zatímco CI pipeline blokuje PR při kritickém porušení.
+
+V praxi se M5M projevuje tak, že **každá uživatelská instrukce typu „udělej X v Y aplikacích" je rozsekána na N atomických kroků** (jeden soubor, jeden test, jeden commit), z nichž každý lze nezávisle ověřit. Tím se eliminuje kategorie chyb „agent slíbil hotovo, ale dodal jen 60 % a zbytek zfalšoval" — protože každý dílčí krok je sám o sobě testovatelný a auditovatelný. Pro orchestrační příkazy jako `/mycelialize` a `/archer-supreme` je M5M **non-negotiable invariant**, který zajišťuje, že multi-hodinové mise zůstávají sledovatelné a obnovitelné v případě výpadku.
+
+## Original English specification
 
 ## Purpose
 

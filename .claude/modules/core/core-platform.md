@@ -1,4 +1,14 @@
-# Core Platform Module
+# Modul jádra platformy (Core Platform Module)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento modul je tier-1 zdroj pravdy o aktuálním stavu Prismatic Platform — jaké statistiky, jaké klíčové úspěchy, jaký aktuální evoluční generační milník. Načítá se vždy jako první při studiu platformy a slouží jako rozcestník pro detailnější domény.
+
+Všechna čísla v tomto modulu jsou validována dynamicky přes mix tasky (`mix truth.report`, `mix health.score`, `mix prismatic.stats.validate`). Pravidlo NCLB („no claim left behind") znamená, že nesmí existovat ručně udržovaná statistika — vše musí být počitatelné z aktuálního stavu repozitáře. Pokud se statistika v dokumentaci rozchází s realitou, pre-commit hook commit zablokuje a vyzve k synchronizaci.
+
+Hlavní agregáty: 552 specializovaných AIAD agentů ve všech doménách (vývoj, OSINT, bezpečnost, kvalita, infrastruktura), 228 ověřených AIAD příkazů (každý má svou specifikaci v adresáři `.aiad/commands/`), 92 umbrella aplikací organizovaných podle domén, evoluční generace 18 (plná autonomie s bezpečnostními zábranami), 19 doktrínních pilířů aktivně vynucovaných na úrovni pre-commit hooků a CI gates.
+
+Modul také eviduje klíčové milníky platformy v chronologickém pořadí — typové stabilizace, eliminace hardkódovaných statistik, postupné rozšiřování doktrinální vrstvy, dokončení i18n přepínání Czech/English, dosažení 100% README pokrytí napříč aplikacemi. Tento záznam slouží jako kotva pro retrospektivu a plánování dalších fází.
 
 ## Platform Statistics (Dynamically Validated)
 - **AIAD Agents**: 552 (all domains + real-time discovery)

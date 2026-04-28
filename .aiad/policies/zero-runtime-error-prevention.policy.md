@@ -1,11 +1,23 @@
-# ZERO (Zero Error Runtime Operations) Doctrine Policy
+# ZERO — Prevence pádových chyb za běhu (Zero Error Runtime Operations)
 
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY - Pre-commit hook `.githooks/pre-commit.d/22-zero-enforcement`
-**Status**: ACTIVE
+**Status**: ACTIVE (AKTIVNÍ)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+ZERO je doktrína, která chrání platformu před třídou chyb způsobujících pády za běhu — chyb, které kompilátor nezachytí, ale které v produkci vedou k vyčerpání tabulky atomů, tichému polykání výjimek, nečekanému umírání procesů a degradaci celého systému. Cílem ZERO je posunout detekci těchto antipatternů co nejvíc doleva, tedy do okamžiku commitu, kdy je oprava nejlevnější a kdy autor ještě má kontext čerstvě v hlavě.
+
+Klíčové vzory, které ZERO blokuje, jsou postaveny na tvrdé zkušenosti s provozem Erlang/Elixir systémů. Volání `String.to_atom/1` na neomezeném vstupu je zakázáno, protože tabulka atomů v BEAM virtuálním stroji není garbage-collected — útočník může jednoduše naplnit paměť triviálním HTTP požadavkem a uzlem otřást. Místo toho se používá `String.to_existing_atom/1` nebo allowlist. Bare `rescue _ -> :error` je zakázán, protože spolkne všechny výjimky bez logování a skryje skutečný problém — typovaná `rescue` klauzule je vyžadována. `:erlang.binary_to_term/1` bez `[:safe]` opce umožňuje vzdálené spuštění kódu deserializací nedůvěryhodných dat. `Process.sleep/1` v handler funkci GenServeru blokuje zpracování zpráv a způsobuje akumulaci mailboxu — místo toho se používá neblokující `receive ... after`.
+
+Speciální pozornost si zaslouží osmá kontrola — `UNSAFE_MAP_DOT` v HEEx šablonách. Tečková notace `option.field` na obyčejné mapě v šabloně zvedne `KeyError`, pokud klíč chybí. Mapy přicházející z externích zdrojů (ScenarioEngine, API odpovědi, externí JSON) tuto garanci nemají, takže šablona padá za běhu render fáze. Vynucené řešení je `Map.get(option, :field)`, případně řetězec `Map.get/3` s fallback hodnotami, který tolerantně zpracuje různé varianty názvů polí.
+
+Když je vzor opodstatněně potřeba (například bare rescue na hranici procesu, kde chceme odchytit cokoliv a logovat), používají se `# ZERO:*` markery se zdůvodněním. Tyto markery vytvářejí auditovatelnou stopu a jsou pravidelně revidovány. Porušení ZERO znamená okamžité odmítnutí commitu — pre-commit hook `22-zero-enforcement` je blokující a netoleruje obejití bez explicitního markeru s argumentem, proč je vzor v daném kontextu bezpečný.
+
+## Original English specification
 
 ## Purpose
 

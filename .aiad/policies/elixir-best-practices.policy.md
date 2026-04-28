@@ -1,12 +1,26 @@
-# Elixir/OTP Best Practices Policy
+# Elixir/OTP — Doktrína nejlepších praktik (Elixir/OTP Best Practices Policy)
 
-**ID**: `elixir-best-practices`
-**Version**: 2.0.0
-**Authority**: ABSOLUTE - NO EXCEPTIONS
+**Policy ID**: `elixir-best-practices`
+**Verze**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: ABSOLUTE — NO EXCEPTIONS
 **Enforcement**: HARD CONSTRAINT for all Elixir agents
 **Extended**: COMPREHENSIVE DEVELOPMENT STANDARDS
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+**Elixir Best Practices** je doktrína kodifikující idiomatické vzorce Elixir/OTP, které platforma vynucuje při každé změně v `lib/` adresářích napříč všemi 92 umbrella aplikacemi. Cílem není „obecné rady pro Elixir programátora", ale **tvrdě vynucované invarianty**, které zajišťují, že platforma zůstává OTP-nativní, předvídatelně škálovatelná a auditovatelná i po stovkách commitů od různých autorů (lidí i AI agentů).
+
+Pilíř má sedm klíčových oblastí: **(1) OTP jako základ** — každý stav má vlastní proces, žádný shared mutable state, GenServer pouze tam kde existuje stav i lifecycle. **(2) Procesní topologie nad logikou** — supervision tree, restart strategie a failure domains musí být explicitně pojmenovány PŘED napsáním jediného řádku kódu. **(3) Funkcionální čistota jako default** — domain core je deterministický a bez side-effects, vedlejší efekty jsou pouze na hranicích systému (controllery, GenServer handlery, message brokery). **(4) Context ≠ Module ≠ Process** — tři ortogonální koncepty, které nesmějí být zaměňovány. **(5) Pojmenování jako architektura** — zakázána jména `Manager`/`Handler`/`Utils`/`Helper` (technická slepota), požadována doménová jména vyjadřující zodpovědnost.
+
+Specifické tvrdě vynucované požadavky pro každý nový `.ex` soubor: **(A) Plná implementace** — žádné stuby, mocky ani placeholdery v `lib/`, žádné `raise "not implemented"`. **(B) `@moduledoc` a `@doc` mandatorní** — každý modul + každá veřejná funkce s vysvětlením účelu, parametrů, návratových hodnot a chybových stavů. **(C) Doctesty mandatorní** — každá veřejná funkce má `iex>` doctesty pokrývající typické usage i edge cases. **(D) `@spec` mandatorní** — typy pro každou veřejnou funkci a `@type t` pro každou strukturu, validace přes Dialyzer. **(E) Benchmarky pro performance-critical kód** — Benchee suite v `bench/` adresáři pro queries, algoritmy, datové transformace. **(F) README.md v každém adresáři pod `lib/`** — vysvětlení účelu, klíčových modulů, závislostí.
+
+Meta-pravidlo doktríny zní: **„Pokud by stejné řešení šlo identicky napsat v Node.js, je to ŠPATNĚ."** Toto pravidlo je epistemická zkratka pro detekci JavaScript-mindset přenosu — globální mutable state, shared state přes ETS bez procesu, bare callback patterns místo GenServer message passingu, side-effecty v doménové logice. Enforcement běží na šesti úrovních (L1 style → L6 type system violations), přičemž L5 (incomplete file standards) a L6 (type system violations) jsou hard-block s okamžitým blokováním commitu. Rozšíření pro **Phoenix/LiveView** (LiveView je proces, `assign/2` je mutace stavu — minimalizovat, `handle_event` je reducer — udržovat čistý) a **umbrella aplikace** (jediná zodpovědnost, žádné cyklické závislosti, sdílený kód pouze v `_core` apps) doplňují jádrová pravidla o platform-specifickou disciplínu.
+
+---
+
+## Original English specification
 
 ## Role & Authority
 

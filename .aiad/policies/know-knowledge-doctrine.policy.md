@@ -1,14 +1,31 @@
-# KNOW Knowledge Doctrine Policy
+# KNOW — Doktrína znalostního pokrytí (Knowledge Network Omnipresent Wiki)
 
-**Full Name**: Knowledge Network Omnipresent Wiki
-**Acronym**: KNOW
-**Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
-**Enforcement**: MANDATORY - Pre-commit hook blocking
-**Version**: 1.0.0
-**Created**: 2026-03-16
-**Author**: Tomas Korcak (korczis)
+**Policy ID**: KNOW-KNOWLEDGE-DOCTRINE
+**Plný název**: Knowledge Network Omnipresent Wiki
+**Akronym**: KNOW
+**Autorita**: ARCHER SUPREME (COSMIC CLEARANCE)
+**Vynucování**: POVINNÉ — pre-commit hook blokující
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Vytvořeno**: 2026-03-16
+**Autor**: Tomáš Korcak (korczis)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+KNOW pilíř (Knowledge Network Omnipresent Wiki) je 15. doktrinální pilíř a stojí na principu: **kód bez vzdělávacího kontextu je technický dluh nové generace**. Prismatic Platforma rozlišuje mezi *kódem*, který stroje vykonávají, a *znalostí*, kterou lidé potřebují, aby rozuměli tomu, *proč* kód existuje a *jak* ho používat. KNOW tuto díru mezi implementací a porozuměním zavírá tím, že vynucuje znalostní triádu: Glossary (slovník pojmů), Academy (učební témata) a Labs (interaktivní cvičení).
+
+**Glossary coverage** je povinná pro každý nový modul, který zavádí doménový pojem. Glossary entry žije v `apps/prismatic_web/priv/content/glossary/` (nebo `sites/promo/content/glossary/`) s TOML frontmatterem obsahujícím title, description, category, difficulty, tags a related_terms. Cíl je jednoduchý: když narazíte v kódu na termín jako „Decision Envelope“ nebo „Outbox Pattern“, musí existovat jednovětná definice na jednom známém místě. Bez glossary se z platformy stává jazyk, který lze používat pouze tehdy, pokud jste byli u jeho vzniku — což je pro novou krev fatální.
+
+**Academy coverage** je povinná pro významné featurové moduly: nové umbrella apps, nové GenServer-based systémy, nové integrace překračující app boundaries, nové bezpečnostní/OSINT capability a nové data processing pipelines. Academy témata implementují `PrismaticAcademy.Topic` behaviour, deklarují interconnections k glossary a labs, a obsahují learning objectives plus alespoň jedno cvičení. Interní utility moduly, schémata, test helpers a konfigurace jsou exempted — KNOW cílí na *koncepty*, ne na implementační detaily.
+
+**Labs coverage** se vyžaduje u interaktivních feature, které mají uživatelskou plochu: OSINT investigation tools, data analysis pipelines, security scanning, API integrace a LiveView interaktivní stránky. Labs nabízejí čtyři typy executorů — Playbook (krok-za-krokem), Blackboard (kolaborativní řešení), Lean4 (formální verifikace) a Smalltalk (interaktivní explorace). **Knowledge triad interconnection** vyžaduje, aby všechny tři systémy byly propojené a `PrismaticAcademy.InterconnectionEngine` ověřoval bidirectional links.
+
+KNOW je v současnosti WARNING-level (non-blocking), aby umožnil postupnou adopci — současný baseline je 890 glossary entries, 20 Academy témat a 4 Labs executors. Cíl je dlouhodobý: každý významný modul má pokrytí znalostní triádou. Bez KNOW se platforma stává „write-only“ codebasí, která je čitelná jen pro svého autora.
+
+---
+
+## Original English specification
 
 ## Doctrine Statement
 

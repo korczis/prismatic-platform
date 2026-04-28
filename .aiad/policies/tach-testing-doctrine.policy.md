@@ -1,14 +1,26 @@
-# TACH Testing Doctrine Policy
+# TACH — Doktrína komplexního testování (Total Assurance Comprehensive Hardened)
 
 **Full Name**: Total Assurance through Comprehensive Hardened testing
 **Acronym**: TACH
 **Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY - Pre-commit hook blocking
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Created**: 2026-03-16
 **Author**: Tomas Korcak (korczis)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+TACH je sedmý pilíř doktríny Prismatic Platformy a představuje absolutní závazek ke komplexnímu testování. Každá řádka nového nebo změněného kódu musí projít vícevrstvou validací — žádný kód se nedostane do produkce bez pokrytí jednotkovými testy, property-based testy, funkčními testy, integračními testy, end-to-end testy a výkonnostními benchmarky tam, kde to dává smysl. Tato doktrína není doporučení, ale tvrdá brána, kterou vynucuje pre-commit hook a CI pipeline.
+
+Důvod, proč platforma TACH vynucuje tak striktně, je jednoduchý: bez testů nelze prokázat, že kód funguje, a bez prokazatelnosti nelze platformu provozovat v produkci s očekávanou spolehlivostí. Každý modul `lib/*.ex` musí mít odpovídající `_test.exs` soubor — tato podmínka je hlídána automaticky a porušení blokuje commit. Pro čisté, stavové neutralní moduly (validátory, parsery, enkodéry, transformátory) je navíc povinné property-based testování, protože tyto moduly se nejlépe prověřují algebraickými invarianty (idempotence, asociativita, round-trip vlastnosti). Moduly přesahující hranice mezi aplikacemi v umbrella struktuře vyžadují integrační testy. LiveView komponenty a controllery vyžadují E2E testy přes Wallaby, protože pouze prohlížečová automatizace ověří skutečné chování viditelné uživateli.
+
+V praxi se TACH projevuje jako sada osmi automatických kontrol v pre-commit hooku `20-tach-enforcement`, které ověřují existenci testovacího souboru, jeho neprázdnost, pokrytí veřejných funkcí, přítomnost property testů u čistých modulů, integračních testů u cross-app modulů, E2E testů u LiveView/Controller modulů, benchmarků u výkonově kritického kódu a dostatečnou hustotu assertions v testovacích souborech. Každá z těchto kontrol může commit zablokovat. Pokud je obejití nutné z opodstatněného důvodu (generovaný kód, tenké wrappery, boilerplate), používají se `# TACH:*` markery se zdůvodněním na stejné nebo následující řádce — markery jsou auditovatelné a jejich nadužívání spouští review.
+
+Důsledky porušení TACH jsou okamžité a tvrdé: commit je odmítnut, autor musí doplnit chybějící testy nebo přidat řádně zdůvodněný marker. Bug-fix commity (`fix:`, `bugfix:`, `hotfix:`) navíc vyžadují regresní testy, které selhávají před opravou a procházejí po ní — tato podmínka je vynucována na úrovni commit-message hooku a zaručuje, že každá oprava chyby je trvale chráněna před regresí.
+
+## Original English specification
 
 ## Doctrine Statement
 

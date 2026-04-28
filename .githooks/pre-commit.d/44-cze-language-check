@@ -49,8 +49,11 @@ if [[ -z "$COMMIT_MSG_FILE" ]] && [[ -f .git/COMMIT_EDITMSG ]]; then
     COMMIT_MSG_FILE=".git/COMMIT_EDITMSG"
 fi
 if [[ -n "$COMMIT_MSG_FILE" ]] && [[ -f "$COMMIT_MSG_FILE" ]]; then
-    if grep -qE '\[skip-cze\]|\[cze-skip\]|\[no-cze\]' "$COMMIT_MSG_FILE" 2>/dev/null; then
-        echo -e "${YELLOW}⊘ [skip-cze] tag v commit message — validation přeskočena${NC}"
+    # Only check the first line (subject) to avoid false positives when
+    # commit body discusses the bypass mechanism in policy/documentation.
+    SUBJECT=$(head -1 "$COMMIT_MSG_FILE" 2>/dev/null)
+    if echo "$SUBJECT" | grep -qE '\[skip-cze\]|\[cze-skip\]|\[no-cze\]' 2>/dev/null; then
+        echo -e "${YELLOW}⊘ [skip-cze] tag v commit subject — validation přeskočena${NC}"
         exit 0
     fi
 fi

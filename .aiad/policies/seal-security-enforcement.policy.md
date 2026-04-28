@@ -1,12 +1,24 @@
-# SEAL (Security Enforcement Absolute Lock) Doctrine Policy
+# SEAL — Absolutní zámek bezpečnostní vymahatelnosti (Security Enforcement Absolute Lock)
 
-**Version**: 2.0.0
+**Verze**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY — Pre-commit hook + CI pipeline
-**Status**: ACTIVE
+**Status**: ACTIVE (AKTIVNÍ)
 **OWASP Coverage**: A01, A02, A03, A05, A08
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+SEAL je bezpečnostní pilíř, který platforma vynucuje s nulovou tolerancí. Jeho úkolem je zachytit OWASP Top 10 zranitelnosti v okamžiku commitu — tedy dříve, než se zranitelný kód dostane do CI, do code review, do staging prostředí, nebo do produkce. Tato třívrstvá obrana kombinuje rychlý pre-commit hook (bash, grep-based), Mix task pro CI integraci (regex-based, JSON výstup) a hluboký AST checker (Macro.prewalk, sémantická analýza). Každá vrstva je samostatná a všechny tři musí projít.
+
+SEAL pokrývá dvanáct konkrétních kontrol napříč pěti kategoriemi z OWASP. **Injection (A03)** zahrnuje SQL injection přes interpolaci v `fragment(...)`, code injection přes `Code.eval_string/eval_quoted` a command injection přes `System.cmd` s `#{}` interpolací. **Broken Access Control (A01)** detekuje open redirect z neověřených parametrů, path traversal s uživatelem řízenou cestou a mass assignment přes raw `conn.params` předané do changesetu. **Sensitive Data Exposure (A02)** chytá hardcoded hesla, API klíče, tokeny a credentials přímo v kódu, plus citlivá data v logovacích zprávách. **Insecure Deserialization (A08)** blokuje `:erlang.binary_to_term/1` bez `[:safe]` opce a uživatelský vstup pipovaný do `File/System/Code/:os` operací. **Security Misconfiguration (A05)** detekuje použití nešifrovaného `:rand` pro security tokens a SSRF přes HTTP klienty s uživatelem řízeným URL.
+
+Každá kontrola má jasné severity (CRITICAL, HIGH, MEDIUM) a jasnou cestu k bezpečnému patternu. Místo string interpolace v SQL se používají parameterized queries: `fragment("column = ?", ^value)` nebo `Repo.query("SELECT * FROM t WHERE id = $1", [user_id])`. Místo hardcoded hesla `System.get_env("API_KEY")` nebo `Application.get_env(:my_app, :secret_key)`. Místo `System.cmd("ls #{user_input}")` explicitní seznam argumentů `System.cmd("ls", ["-la", validated_dir])`. Místo `:rand.uniform/1` pro tokeny `:crypto.strong_rand_bytes(32) |> Base.url_encode64()`.
+
+Když je výjimka opodstatněná — například raw SQL pro pokročilý postgres dotaz manuálně sanitovaný, nebo `:rand` pro jitter mimo bezpečnostní kontext — používají se `# SEAL:*` markery se zdůvodněním. Tato exemption je vědomé přijetí rizika a vytváří auditovatelnou stopu pro pozdější bezpečnostní review. Soubory v `test/`, `config/`, migracích a v samotné SEAL infrastruktuře jsou automaticky vyňaty, protože tam jsou nebezpečné vzory očekávané a kontrolované. Porušení SEAL je commit-blocking a v CI selže pipeline — bezpečnostní pilíř netoleruje žádný "fix later" přístup.
+
+## Original English specification
 
 ## Purpose
 

@@ -16,15 +16,39 @@ policy-spec:
   exceptions: "NONE"
 ---
 
-# Universal App Quality Standard
+# Universal App Quality Standard — Doktrína univerzálních standardů kvality umbrella aplikací
 
 **Policy ID**: `universal-app-quality-standard`
-**Version**: 1.0.0
-**Authority**: ABSOLUTE SUPREME - No exceptions, no bypasses, no waivers
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: ABSOLUTE SUPREME — No exceptions, no bypasses, no waivers
 **Enforcement**: MANDATORY for ALL 99 umbrella applications
 **Doctrine**: NO MERCY, NO DOUBTS
-**Classification**: P0 - ABSOLUTE
+**Classification**: P0 — ABSOLUTE
 **Created**: 2026-02-07
+
+---
+
+## 🇨🇿 Manažerské shrnutí
+
+**Universal App Quality Standard** je **zastřešující doktrína kvality** pro celou Prismatic Platformu — definuje single source of truth pro požadavky kvality napříč všemi 99 umbrella aplikacemi (aktuálně 92 v provozu, plánovaných 99). Žádná aplikace, bez ohledu na doménu, velikost, zralost ani historii, nesmí stát mimo tyto standardy. Tento dokument má **ABSOLUTE SUPREME** autoritu, což znamená, že přepisuje per-app konvence, historické výjimky i neformální ujednání. Neexistují grandfather klauzule, dočasná povolení ani bypass mechanismy.
+
+Doktrína je strukturovaná do 19 sekcí pokrývajících kompletní spektrum kvalitativních dimenzí: **mix.exs standardní konfigurace** (sjednocená napříč všemi apps — aliases, deps, compile flags), **kompilační požadavky** (`--warnings-as-errors` mandatorní, žádné výjimky), **statická analýza** (Credo strict mode, Dialyzer s `--halt-exit-status`, formátování přes `mix format --check-formatted`), **testovací požadavky** (TACH compliance — unit + property + integration + E2E + benchmark coverage), **dokumentační požadavky** (DOCS pillar — `@moduledoc`, `@doc`, `@spec`, doctesty), **code style** (FLLM CSS hygiene + naming conventions), **Quality DNA** (per-app `current-state.json` snímky kvality), **OTP/Elixir best practices** (odkazem na `elixir-best-practices.policy.md`), **performance** (PERF pillar — žádné N+1, žádné unbounded `Repo.all`), **security** (SEAL pillar — žádné SQL injection, žádné hardcoded secrets) a **compliance scoring** (kvantifikované metriky pro každou aplikaci).
+
+V praxi to znamená, že **každá z 92 umbrella aplikací musí projít stejnou validační maticí**: pre-commit hook (9 blokujících pilířů) + CI pipeline (`mix check.doctrines` validuje 17 z 18 pilířů) + per-app `mix health.score` výpočet. Pokud aplikace klesne pod platform minimum (typicky score < 70), je v `current-state.json` označena jako non-compliant a její další PR jsou blokovány až do remediace. Tento přístup zajišťuje, že přidání 93. nebo 99. aplikace nesnižuje celkovou kvalitu platformy — **každá nová app dědí kompletní standard od commitu nula**.
+
+Klíčové integrace: doktrína odkazuje a zastřešuje všechny ostatní pilíře (3NL, NMND, NWB, FLLM, M5M, NCLB, TACH, ZERO, PERF, SEAL, DEPS, DOCS, OTEL, GITL, KNOW, RDME, NLLB, HYGIENE — celkem 18 pilířů). Generátor nových umbrella aplikací (`/app-scaffold` skill) automaticky aplikuje kompletní standard na vygenerovaný projekt včetně mix.exs aliases, .githooks, .claude/quality-dna struktury, README.md s parent navigation linky a CLAUDE.md template. Migrační guide (Appendix D) poskytuje deterministický postup pro povýšení non-compliant aplikací na úplnou compliance ve lhůtě 30 dnů od identifikace gap.
+
+Důležité upozornění pro vývojáře a AI agenty: **tento dokument je SUPREME authority — pokud jakýkoli jiný policy soubor, README, CLAUDE.md sekce nebo agent prompt obsahuje protichůdný požadavek, vítězí Universal App Quality Standard.** Přepsání je možné pouze cestou explicitní revize tohoto dokumentu se schválením od ARCHER SUPREME, ne ad-hoc per-PR rozhodnutím. Tato hierarchie je záměrná — bez ní by 99-app umbrella ekosystém rychle divergoval do stovek per-app variant kvality.
+
+### Praktický dopad doktríny
+
+Každá nová aplikace v platformě (`/app-scaffold` skill generuje skeleton) okamžitě dědí kompletní sadu standardů: standardní mix.exs šablonu se sjednocenými aliases (`mix quality`, `mix test`, `mix check`, `mix format`), pre-commit hook v `.githooks/`, kvalitativní DNA snapshot v `.claude/quality-dna/current-state.json`, README.md s navigačními odkazy na rodičovský umbrella i sourozenecké aplikace, a CLAUDE.md s odkazem na tento policy dokument. Tím je zaručeno, že vývojář (lidský nebo AI agent) přicházející do nové aplikace najde identické rozhraní jako v ostatních 91 aplikacích — žádné per-app speciality, žádné hádanky, kde je co.
+
+Existující aplikace, které ještě plně nesplňují standard, jsou identifikovány periodickým auditem (`mix prismatic.stats.validate` + `mix health.score` napříč umbrella) a jejich gap je trackován v `.claude/quality-dna/`. Migrační lhůta činí 30 dnů od identifikace nedostatku — během této doby může aplikace fungovat v provozu, ale nesmí přijmout žádné nové funkční rozšíření, dokud není gap uzavřen. Tato „freeze-until-fixed" politika je zásadní pro zabránění technického dluhu, který by se jinak v 92-app ekosystému kumuloval rychleji než schopnost ho splácet. Každý uzavřený gap je validován regresním testem a zápisem do quality DNA snapshotu, čímž vzniká auditní stopa demonstrující skutečnou — ne pouze deklarovanou — soulad s doktrínou.
+
+---
+
+## Original English specification
 
 ---
 
