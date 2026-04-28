@@ -98,6 +98,43 @@ defmodule Mix.Tasks.Check.Doctrines.Helpers do
   end
 
   @doc """
+  Checks if a violation at `line_num` is opted-out by a line-scoped marker.
+
+  Granular per-violation counterpart to `has_marker?/2`. Marker is honored if
+  present on the violation line itself or within 3 lines on either side, so a
+  developer can annotate a defensive boundary inline, via a comment above, or
+  on the body line that follows a multi-line `rescue ->` form — without
+  exempting the entire file.
+
+  Indexing is 1-based to match `scan_lines/2` output.
+
+  ## Examples
+
+      iex> alias Mix.Tasks.Check.Doctrines.Helpers
+      iex> lines = ["a", "# ZERO:BARE_RESCUE_OK", "rescue _ -> :ok"]
+      iex> Helpers.line_scoped_skip?(lines, 3, "# ZERO:BARE_RESCUE_OK")
+      true
+      iex> Helpers.line_scoped_skip?(lines, 1, "# ZERO:BARE_RESCUE_OK")
+      true
+      iex> Helpers.line_scoped_skip?(["foo"], 1, "# ZERO:BARE_RESCUE_OK")
+      false
+  """
+  @spec line_scoped_skip?([String.t()], non_neg_integer(), String.t()) :: boolean()
+  def line_scoped_skip?(lines, line_num, marker) when is_integer(line_num) and line_num >= 1 do
+    first = max(1, line_num - 3)
+    last = line_num + 3
+
+    Enum.any?(first..last, fn n ->
+      case Enum.at(lines, n - 1) do
+        nil -> false
+        line -> String.contains?(line, marker)
+      end
+    end)
+  end
+
+  def line_scoped_skip?(_lines, _line_num, _marker), do: false
+
+  @doc """
   Checks if file path is in an excluded directory.
   """
   @spec excluded?(String.t()) :: boolean()
