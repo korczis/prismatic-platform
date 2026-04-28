@@ -1,8 +1,20 @@
 # AGENTS.md - Agent Navigation Hub
 
-**Version**: 14.2.0 (18-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE)
-**Last Updated**: 2026-03-26
+**Version**: 14.3.0 (19-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE)
+**Last Updated**: 2026-04-28
 **Stats**: 552 agents | 228 commands | 92 apps | 21 pre-commit hooks
+
+## 🇨🇿 Language Doctrine (CZE pillar #19)
+
+**Default human-facing language**: Czech (cs-CZ).
+
+- Conversational replies, summaries, status updates, end-of-turn reports → **Czech**.
+- Code, identifiers, log messages, Elixir idioms, conventional commit prefixes → **English (always)**.
+- When user writes English, **mirror English**.
+- Bilingual governance docs: CZ headline/rationale, EN technical body.
+- Override: user-supplied language directive in turn always wins.
+- Opt-out per file: `<!-- cze-skip -->` magic comment in header.
+- Full policy: [.aiad/policies/cze-czech-language-excellence.policy.md](.aiad/policies/cze-czech-language-excellence.policy.md)
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -11,10 +23,11 @@
     <div>
         <span class="font-medium text-red-200">🚨 UNIVERSAL DOCTRINE ENFORCEMENT - ALL SESSIONS 🚨</span>
         <div class="mt-2 space-y-1">
-            <p><strong>18-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE</p>
+            <p><strong>19-PILLAR DOCTRINE</strong>: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE</p>
             <p><strong>🛡️ MANDATORY EVERY SESSION | ALL AI TOOLING BOUND | ZERO EXCEPTIONS</strong></p>
-            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 18-PILLAR DOCTRINE</strong></p>
+            <p><strong>⚠️ NO CODE, NO ANALYSIS, NO RESPONSES VIOLATING 19-PILLAR DOCTRINE</strong></p>
             <p><strong>🔧 Engineering pillars: [TACH](.aiad/policies/tach-testing-doctrine.policy.md) + [ZERO](.aiad/policies/zero-runtime-error-prevention.policy.md) + [PERF](.aiad/policies/perf-performance-enforcement.policy.md) + [SEAL](.aiad/policies/seal-security-enforcement.policy.md) + [DEPS](.aiad/policies/deps-dependency-hygiene.policy.md) + [DOCS](.aiad/policies/docs-documentation-standard.policy.md) + [OTEL](.aiad/policies/otel-observability-enforcement.policy.md) + [GITL](.aiad/policies/gitl-traceability-doctrine.policy.md)</strong></p>
+            <p><strong>🇨🇿 Language pillar: [CZE](.aiad/policies/cze-czech-language-excellence.policy.md) — Czech default for human-facing text; English for code identifiers (hard invariant)</strong></p>
             <p><strong>🔍 ALL AGENT CLAIMS MUST BE EVIDENCE-BACKED | REAL-TIME VALIDATION ENFORCED</strong></p>
             <p><strong>⛔ BANNED: String.to_atom/1, bare rescue, Process.sleep in GenServers, length(x)==0, unbounded Repo.all, hardcoded secrets, Code.eval with user input</strong></p>
             <p><strong>✅ USE: String.to_existing_atom/1, specific rescue clauses, receive/after, x==[], Repo.all+limit, System.get_env, parameterized queries</strong></p>

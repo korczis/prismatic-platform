@@ -102,5 +102,11 @@ else
   echo "Layer 2 skipped (mix unavailable)"
 fi
 
+# Layer 4: CZE advisory (pillar #19, non-blocking)
+# Czech-Language Excellence — flags EN-dominant governance docs as advisory
+if [ -x ".githooks/pre-commit.d/44-cze-language-check" ]; then
+  bash .githooks/pre-commit.d/44-cze-language-check || true
+fi
+
 echo "Doctrine enforcement passed"
 exit 0

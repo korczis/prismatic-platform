@@ -258,6 +258,45 @@
       ],
       "mix_tasks": [],
       "notes": "Undeclared pillar; has pre-commit hook but not listed in 15-pillar doctrine"
+    },
+    "CZE": {
+      "name": "Czech-Language Excellence",
+      "status": "advisory",
+      "pre_commit_hooks": [
+        "44-cze-language-check"
+      ],
+      "ci_gates": [],
+      "justfile_commands": [
+        "validate-cze"
+      ],
+      "mix_tasks": [],
+      "policy_file": ".aiad/policies/cze-czech-language-excellence.policy.md",
+      "scope_level": "Level 2 MODERATE",
+      "scope_paths": [
+        "CLAUDE.md",
+        "AGENTS.md",
+        "README.md",
+        "AGENT_REGISTRY.md",
+        ".aiad/policies/*.policy.md",
+        ".claude/modules/core/*.md",
+        ".claude/modules/domains/*.md",
+        ".claude/modules/reference/protocols/*.md",
+        "sites/promo/**/*.md",
+        "apps/*/README.md"
+      ],
+      "hard_invariant_en": [
+        "code identifiers (modules, functions, atoms, vars)",
+        "Elixir/Phoenix idioms (defmodule, @moduledoc, @doc, @spec, iex>)",
+        "package names",
+        "log severity tokens",
+        "configuration keys",
+        "conventional commit prefixes (feat, fix, refactor, perf, build, ci, style, test, revert)",
+        "URLs and file paths",
+        "HTML/Tailwind classes"
+      ],
+      "opt_out_marker": "<!-- cze-skip -->",
+      "detection_threshold": 0.05,
+      "notes": "Pillar #19. Advisory pre-commit (non-blocking). Czech for human-facing prose; English hard invariant for code/identifiers. Level 3 blocking enforcement opt-in later."
     }
   },
   "other_hooks": {
@@ -272,12 +311,15 @@
   },
   "summary": {
     "total_pillars": 15,
+    "supplementary_pillars": 4,
+    "total_doctrine_pillars": 19,
     "enforced": 4,
     "partially_enforced": 10,
     "declarative_only": 1,
-    "supplementary_hooks": 3,
-    "total_pre_commit_hooks": 9,
-    "hooks_with_pillar_mapping": 19,
+    "supplementary_hooks": 4,
+    "advisory_pillars": 1,
+    "total_pre_commit_hooks": 10,
+    "hooks_with_pillar_mapping": 20,
     "hooks_without_pillar_mapping": 2,
     "ci_gates_total": 2,
     "enforced_pillars": [
@@ -300,6 +342,17 @@
     ],
     "declarative_only_pillars": [
       "M5M"
-    ]
+    ],
+    "advisory_pillars_list": [
+      "CZE"
+    ],
+    "supplementary_pillars_list": [
+      "RDME",
+      "REAL",
+      "NLLB",
+      "CZE"
+    ],
+    "doctrine_string": "3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE",
+    "version": "19-pillar"
   }
 }

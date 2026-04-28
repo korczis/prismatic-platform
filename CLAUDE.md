@@ -1,9 +1,11 @@
 # CLAUDE.md - Prismatic Platform Navigation Hub
 
-**Version**: 18.4.0
-**Last Updated**: 2026-03-26
+**Version**: 18.5.0 (CZE pillar #19 added 2026-04-28)
+**Last Updated**: 2026-04-28
 **Platform Statistics**: 552 AIAD agents | 228 AIAD commands | 92 apps | 15,334 source files | 6,501 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
-**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE** - 18-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene
+**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE** - 19-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene, **Czech-language excellence**
+
+> 🇨🇿 **CZE pilíř #19 (advisory, Level 2 MODERATE)**: Mateřský jazyk pro lidi, anglický pro stroje. Default response language: čeština. Code identifiers, Elixir/Phoenix idioms, log severity tokens, conventional commit prefixes → vždy EN. Detail v `.aiad/policies/cze-czech-language-excellence.policy.md`.
 
 ---
 
@@ -33,7 +35,7 @@
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
     </svg>
     <div>
-        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE - 18 PILLARS MANDATORY EVERY SESSION</span>
+        <span class="font-medium text-red-200">🚨 CRITICAL: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE - 19 PILLARS MANDATORY EVERY SESSION</span>
         <ul class="mt-1 list-disc list-inside text-red-300">
             <li>**3NL (THREE-NESTED-LOOPS)**: ALL SESSIONS MUST OPERATE L1+L2+L3 SIMULTANEOUSLY</li>
             <li>**NMND (NO MERCY, NO DOUBTS)**: ZERO TOLERANCE + DECISIVE EXECUTION MANDATORY</li>
@@ -56,8 +58,8 @@
     </div>
 </div>
 
-### **18-PILLAR DOCTRINE INTEGRATION MANDATE** (COSMIC CLEARANCE)
-### 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE
+### **19-PILLAR DOCTRINE INTEGRATION MANDATE** (COSMIC CLEARANCE)
+### 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL + DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + CZE
 
 <div class="p-6 bg-red-900/50 border-2 border-red-500 rounded-lg mb-6">
     <div class="flex items-center mb-4">
@@ -557,6 +559,61 @@ Code.eval_string(user_code)          # ❌ Arbitrary code execution
     </ul>
 </div>
 
+### **CZE (CZECH-LANGUAGE EXCELLENCE)** — NATIVE-FIRST GOVERNANCE
+
+<div class="p-6 bg-red-900/30 border border-red-600 rounded-lg">
+    <div class="flex items-center mb-3">
+        <span class="bg-red-600 text-white text-xs font-medium me-2 px-2.5 py-0.5 rounded">CZE</span>
+        <h4 class="text-lg font-semibold text-red-200">🇨🇿 Mateřský jazyk pro lidi, anglický pro stroje</h4>
+    </div>
+    <ul class="space-y-2 text-red-200">
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Default response language</strong>: čeština (cs-CZ). AI replies, briefy, debriefy, summaries, status updates → česky.</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Hard invariant — vždy EN</strong>: code identifiers, Elixir/Phoenix idioms (defmodule, @moduledoc, @doc, @spec, iex>), package names, log severity, conventional commit prefixes (feat:/fix:/refactor:/perf:/build:/ci:/style:/test:/revert:).</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Bilingual governance docs</strong>: CZ headlines + rationale; EN technical body povolen pro interoperabilitu.</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Commit prefixes preference</strong>: <code>docs:</code>/<code>chore:</code>/<code>session:</code> → CZ preferred. <code>feat:</code>/<code>fix:</code> → EN technical (zachovává standard).</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Opt-out</strong>: <code>&lt;!-- cze-skip --&gt;</code> magic comment v hlavičce souboru (technical/generated/vendored).</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Enforcement</strong>: pre-commit advisory (non-blocking) v <code>.githooks/cze-language-check.sh</code> + CI advisory přes <code>mix doctrine.validate --pillar cze</code>. Level 2 MODERATE; Level 3 blocking opt-in později.</span>
+        </li>
+        <li class="flex items-start">
+            <svg class="w-4 h-4 me-2 mt-1 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>
+            </svg>
+            <span><strong>Override</strong>: when user writes EN, mirror EN. User-supplied language directive in turn always wins.</span>
+        </li>
+    </ul>
+</div>
+
+**Plná policy**: [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md)
+
 ### **Regression Test Protocol** (NON-BYPASSABLE)
 Every bug fix MUST include regression test + validation report:
 ```
@@ -568,6 +625,7 @@ Validation: ✅ Test fails before fix, passes after fix
 NMND Compliance: ✅ No shortcuts, full implementation
 NWB Compliance: ✅ Permanent fix, no backwards compatibility
 NCLB Compliance: ✅ All claims validated, evidence updated
+CZE Compliance: ✅ Governance docs touched are bilingual or CZ-headlined
 Evidence Status: ✅ Claims automatically synchronized across docs
 ```
 
