@@ -1,9 +1,21 @@
-# HYGIENE: Repository Cleanliness Policy
+# HYGIENE — Čistota repozitáře (Repository Cleanliness Policy)
 
-**Version**: 1.0.0
-**Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: Pre-commit BLOCKING (Tier 1)
 **Pillar**: HYGIENE (18th pillar)
+
+## 🇨🇿 Manažerské shrnutí
+
+Pilíř HYGIENE prosazuje čistotu repozitáře nulovou tolerancí pro OS metadata, build artefakty a dočasné soubory. Tyto soubory nemají v repozitáři co dělat — znečišťují commit historii, způsobují merge konflikty napříč platformami (macOS vs. Windows vs. Linux), prozrazují informace o vývojářově prostředí a zbytečně nafukují clone size. HYGIENE je 18. pilíř doktríny a jeho enforcement běží jako Tier 1 BLOCKING v pre-commit hooku.
+
+**Co je zakázáno commitnout.** Tři kategorie souborů jsou striktně blokované. (1) OS metadata: `.DS_Store` (macOS Finder cache, prozrazuje strukturu adresářů), `Thumbs.db` a `ehthumbs.db` (Windows Explorer thumbnail cache), `Desktop.ini` (Windows folder konfigurace), `__MACOSX/` (metadata z macOS ZIP archivů), `.Spotlight-V100/`, `.Trashes/`, `.fseventsd/` (macOS systémové adresáře). (2) Build artefakty: `*.pyc` a `__pycache__/` (Python bytecode), `*.beam` mimo `_build/` (Erlang compiled moduly), `*.o` a `*.so` (C/C++ object files a shared libraries). (3) Dočasné editor soubory: `*.swp`, `*.swo` (Vim swap), `*~` (backup soubory), `.nfs*` (NFS lock files).
+
+**Proč to platforma vynucuje na úrovni Tier 1.** Build artefakty zaplavují diff šum, který znemožňuje rozumný code review. OS metadata typu `.DS_Store` jsou klasický zdroj merge konfliktů, když na projektu spolupracují vývojáři z macOS a Linuxu. Editor swap soubory mohou obsahovat rozeditovaný kód s tajnými údaji nebo nedokončenými myšlenkami. Žádná z těchto kategorií nemá v Git historii smysl a jejich přítomnost signalizuje neudržovaný workflow.
+
+**Dvouvrstvá obrana.** První linie je `.gitignore`, který by měl obsahovat všechny zakázané vzory — pre-commit hook ale chytá to, co kvůli `git add -f` nebo zapomenutému `.gitignore` propadne. Příkaz `mix check.doctrines --changed --pillar hygiene` skenuje staged soubory a blokuje commit, pokud najde shodu s banned vzory. Pro plný sken celého repozitáře slouží `just validate-hygiene` (užitečné při periodických auditech nebo po importu legacy kódu).
+
+**Praktický dopad.** Pokud commit padne na HYGIENE violation, neobcházej to přidáním `--no-verify` (to je striktně zakázáno). Místo toho odstraň zakázané soubory ze staging area (`git rm --cached <soubor>`), přidej vzor do `.gitignore`, a commit znovu. Pokud potřebuješ commitnout binární artefakt jako legitimní součást releasu (např. ikona, fixture), použij Git LFS nebo umísti soubor mimo zakázané vzory s jasným placement (např. `priv/static/images/`).
 
 ## Purpose
 

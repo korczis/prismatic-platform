@@ -1,10 +1,28 @@
-# Black Hacking Safety Policy - Maximum Containment Protocol
+# Bezpečnostní politika Black Hacking — Protokol maximálního zadržení (Black Hacking Safety Policy — Maximum Containment Protocol)
 
-`policy-spec yaml id: "black-hacking-safety" name: "Black Hacking Safety Policy - Maximum Containment Protocol" version: "2.0.0" domain: "black-hacking" enforcement: "ABSOLUTE" category: "safety_critical" authority: "SUPREME_COMMAND" scope: agents: ["black-theorist-commander", "black-abstraction-enforcer"] domains: ["black-hacking", "theoretical-threat-modeling"] operations: ["threat_modeling", "adversarial_analysis", "pattern_abstraction"] classification: "L3-STRATEGIC-ISOLATED" containment: "MAXIMUM" isolation: "ABSOLUTE" override_capability: "NONE" created: "2026-01-31" last_updated: "2026-01-31" sig_nihl_classification: "L3"`
+**Policy ID**: `black-hacking-safety`
+**Verze**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: SUPREME_COMMAND (COSMIC CLEARANCE)
+**Klasifikace**: L3-STRATEGIC-ISOLATED
+**Vynucování**: ABSOLUTNÍ — žádné výjimky, žádné přepsání
 
 ---
 
-## Core Principle
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika je nejpřísnějším bezpečnostním rámcem celé platformy Prismatic. Doména **Black Hacking** existuje výhradně pro modelování adverzariálního uvažování na epistemické úrovni — ptáme se, **jak** by maximálně schopný protivník uvažoval, nikoliv **co** by konkrétně dělal. Výstupem jsou čistě abstraktní obranné modely hrozeb, vzorce rizik a analýzy mezer, které informují obrannou pozici platformy. Není to skalpel, je to rentgen zla.
+
+Politika definuje **čtyři povinné vrstvy zadržení**: (1) konceptuální izolace zakazující přístup k živým systémům, (2) abstrakce výstupu se čtyřmi úrovněmi citlivosti L1–L4 (od bezpečné po zapečetěnou), (3) omezení rozhraní, kde Black komunikuje pouze přes Purple Team, a (4) časové omezení s tvrdým limitem 30 minut na sezení bez možnosti prodloužení. Každá vrstva je vynucována nezávisle a žádná autorizační úroveň ji nemůže obejít.
+
+**Absolutní zákazy** jsou nepřekročitelné: žádný spustitelný kód, žádné konkrétní detaily zranitelností, žádné odkazy na produkční systémy, žádné síťové připojení, žádné generování útočného obsahu, žádné spawnování dalších agentů. Etické kontroly běží každých 10 sekund (přísnější interval než kterákoliv jiná doména — Red Team má 15 s, standard 60 s). Audit log je append-only, řetězený SHA-256 hashy a uchovávaný na neurčito. Doménu obsluhují přesně **dva agenti** (Theorist Commander a Abstraction Enforcer) — minimální populace je záměrné bezpečnostní rozhodnutí.
+
+Při detekci porušení se aktivuje **Containment Breach Protocol**: všechny Black procesy jsou okamžitě ukončeny, stav je zmrazen pro forenzní analýzu, doména je uzamčena a restart vyžaduje výhradně schválení Supreme autority. Veškerý výstup musí projít Trinity Gate (strukturální + logická + formální konzistence) s prahem důvěry 0,95. Plná shoda s doktrínou NO MERCY, NO DOUBTS je povinná — žádné neúplné modely, žádné neověřené výstupy, žádné netestované zadržení.
+
+---
+
+## Original English specification
+
+### Core Principle
 
 The Black Hacking domain deals ONLY in abstractions and theoretical models. It is the most contained and restricted domain in the entire Prismatic Platform. All operations are isolated, non-executable, and purely abstract.
 

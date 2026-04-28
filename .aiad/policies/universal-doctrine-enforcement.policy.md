@@ -1,6 +1,22 @@
-# Universal Doctrine Enforcement Policy
+# Universal Doctrine Enforcement — Univerzální vynucování doktríny (Universal Doctrine Enforcement Policy)
 
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Stav**: POVINNÉ — VŠECHNY SESSION
+**Autorita**: COSMIC CLEARANCE
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika je zastřešující pro všech devatenáct doktrínních pilířů Prismatic Platform. Definuje, jak jsou jednotlivé pilíře integrovány do jednotného enforcement systému, který běží na třech vrstvách: pre-commit hooks (rychlá grep-based kontrola pro nejkritičtější vzory ZERO/SEAL), CI gates (kompletní mix-task validace přes `mix check.doctrines` při každém PR), a runtime monitoring (telemetry events pro průběžnou observaci compliance metrik).
+
+Univerzální princip: žádný pilíř nesmí pracovat izolovaně. Všechny pilíře sdílejí společný registry v `.aiad/registries/doctrine-enforcement.json`, společné severity tokens (BLOCKING/STRICT-ADVISORY/ADVISORY), společné bypass mechanismy (per-file marker, per-commit tag, emergency env var), a společný auditní formát ve formě commit messages a CI logů. Tato koherence umožňuje cross-pillar validace.
+
+V praxi enforcement vypadá takto: vývojář edituje soubor, pre-commit hook kontroluje rychlé patterns (String.to_atom, hardcoded secrets, missing CZ headlines), `mix check.precommit` spustí formální validaci s warnings-as-errors a doctrine validation. Při push běží CI s plným `mix check.doctrines` proti všem 19 pilířům. Pokud kterýkoli z nich selže s blocking severity, PR nelze sloučit.
+
+Politika také eviduje migration paths — některé pilíře jsou plně enforced (NMND, TACH, ZERO, SEAL), jiné partially_enforced (3NL, NWB, FLLM, NCLB, PERF, DEPS, DOCS, OTEL, GITL, KNOW), jeden je declarative_only (M5M), supplementary jsou RDME, REAL, NLLB, HYGIENE a nově CZE. Cílem je posunout všechny do plně enforced stavu během letošního a následujícího roku.
+
+## Original English specification
+
+**Version**: 1.0.0 (original)
 **Status**: MANDATORY - ALL SESSIONS
 **Authority**: COSMIC CLEARANCE
 **Last Updated**: 2026-03-12

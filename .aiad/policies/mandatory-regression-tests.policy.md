@@ -1,14 +1,28 @@
-# Mandatory Regression Tests - Enforcement Policy
+# Povinné regresní testy (Mandatory Regression Tests) — Enforcement Policy
 
 **Policy ID**: `regression-tests-mandatory-v1`
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Status**: MANDATORY
-**Authority**: ABSOLUTE SUPREME
+**Autorita**: ABSOLUTE SUPREME
 **Last Updated**: 2026-01-30
 **Sig Nihl Classification**: L3 (Publicly Shareable)
 **Bypass**: NONE - NO EXCEPTIONS
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Doktrína povinných regresních testů zní jednoduše: každá oprava chyby musí přidat regresní test, který selhával před opravou a prochází po opravě. Bez regresního testu není oprava platná — žádný `fix:` commit nesmí být přijat, dokud test neprokáže, že problém je skutečně vyřešen a v budoucnu se nemůže vrátit. Politika je nebypassovatelná, vždy aktivní a absolutní. Žádné výjimky, žádné odložení na "později", žádné "doplníme to v dalším sprintu".
+
+**Proč je to nepřekročitelné pravidlo.** Citát z politiky: *"A bug fixed without a regression test is a bug waiting to return."* Bez regresního testu je oprava jen domněnka — kdokoli později refaktoruje dotčený kód, může chybu omylem znovu zavést a nikdo si toho nevšimne. Regresní test plní pět funkcí současně: (1) brání opětovnému výskytu chyby, (2) dokumentuje povahu chyby pro budoucí čtenáře, (3) validuje, že oprava skutečně funguje, (4) buduje sebevědomí v codebase v čase, (5) tvoří živou dokumentaci historických problémů.
+
+**Protokol má tři fáze.** Před opravou: identifikuj root cause, zdokumentuj failure mode, naplánuj test, který by chybu zachytil. Během opravy: napiš regresní test JAKO PRVNÍ, ověř, že selhává s nezopraveným kódem (tím dokážeš, že test je správný), aplikuj opravu, ověř, že test nyní prochází. Po opravě: vygeneruj povinný report ve standardním formátu (Bug Fixed / Root Cause / Test Added / Validation / Coverage), zdokumentuj v commit message, informuj uživatele.
+
+**Vynucovací úrovně.** Oprava chyby bez regresního testu = BLOCKED. Test, který neselhává před opravou = INVALID (test neprokazuje, že chytá chybu). Test, který neprochází po opravě = INCOMPLETE (oprava není hotová). Pokus o bypass = REJECTED (protokol je nebypassovatelný). Politika se vztahuje na všechny opravy: bug fixes, hotfixes, error corrections, fix porušení kvality, jakákoli změna kódu opravující neočekávané chování. Vyňato je pouze nové funkce bez existující chyby, refaktoring bez změny chování a změny pouze v dokumentaci.
+
+**Praktický dopad pro vývojáře.** Když opravuješ bug, neotevírej rovnou opravený kód. Otevři nejprve test soubor, napiš test reprodukující bug, spusť ho a ujisti se, že selhává s konkrétní chybovou hláškou. Teprve pak oprav production kód. Spusť test znovu — musí projít. Tento workflow tě donutí pochopit chybu před tím, než ji opravíš, což výrazně snižuje riziko, že "opravíš" symptom místo příčiny.
+
+## Original English specification
 
 ## Policy Statement
 

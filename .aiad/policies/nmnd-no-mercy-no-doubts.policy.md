@@ -1,9 +1,19 @@
-# NMND (No Mercy, No Doubts) Policy
+# NMND — Žádná milost, žádné pochyby (No Mercy, No Doubts Policy)
 
 **Policy ID**: NMND-001
-**Version**: 1.0.0
-**Authority**: COSMIC CLEARANCE
-**Enforcement**: ABSOLUTE
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: COSMIC CLEARANCE
+**Vynucování**: ABSOLUTNÍ
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika je alternativní specifikací NMND pilíře (vedle podrobnější `no-mercy-no-doubts-enforcement.policy.md`). Definuje krátký a jasný core: nulová tolerance vůči zástupným implementacím, decisive action místo váhání, kompletní implementace místo polovičatých řešení.
+
+V praxi NMND znamená, že vývojář nesmí napsat `# TODO: implement later` v `lib/` kódu a commitnout to. Nesmí napsat `def fetch_user(_), do: %{name: "stub"}` jako placeholder. Nesmí říct „toto je MVP, doplníme" — buď je feature implementována kompletně, nebo není v platformě. Pre-commit hook scanuje staged files pro typické zástupné vzory (TODO, FIXME, HACK, placeholder, stub, mock v lib/) a blokuje commit při nálezu.
+
+Pro AI asistenty platí stejná disciplína: žádné odpovědi typu „doplňte si tuto část", žádné simulované implementace, žádné fake data v produkčních cestách. Každý generovaný kód musí být plně funkční a otestovaný. Pokud AI nemá dost kontextu pro úplnou implementaci, musí se zeptat — ne hádat.
+
+Filozofický základ: technický dluh je metastáza. Začíná malým TODO, pokračuje placeholderem v adjacent funkci, končí ekosystémem fake implementací, na kterých nelze nic stavět. NMND tuto kaskádu zastavuje na nejnižší úrovni — u prvního commitu. Pokud něco nelze implementovat kompletně teď, počkáme s commitem až to bude možné.
 
 ## Overview
 NMND enforces zero-tolerance execution standards with decisive action and complete implementations across all platform operations.

@@ -1,16 +1,29 @@
-# Forbidden Patterns Enforcement - Policy
+# Vynucování zakázaných vzorů — Politika (Forbidden Patterns Enforcement Policy)
 
 **Policy ID**: `forbidden-patterns-enforcement-v1`
-**Version**: 1.0.0
-**Status**: MANDATORY
-**Authority**: ABSOLUTE SUPREME
-**Last Updated**: 2026-02-20
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Status**: POVINNÉ (MANDATORY)
+**Autorita**: ABSOLUTE SUPREME
 **Sig Nihl Classification**: L3 (Publicly Shareable)
-**Bypass**: NONE - NO EXCEPTIONS
+**Obejití**: ŽÁDNÉ — žádné výjimky
 
 ---
 
-## Policy Statement
+## 🇨🇿 Manažerské shrnutí
+
+Politika definuje globální blocklist anti-vzorů, které **nesmí** být přítomny v produkčním kódu napříč celou platformou Prismatic. Produkční kód musí být kompletní a připravený k nasazení od okamžiku vytvoření — žádné mocky, žádné stuby, žádné placeholdery, žádné naivní implementace, žádné natvrdo zadrátované hodnoty. Politika je **nepřekonatelná**: neexistuje mechanismus, jak ji obejít, je vynucována při každém sezení, každém commitu a každém scanu. Je plně automatizována přes pre-commit hook a quality gates.
+
+Politika zavádí **šest kategorií vzorů**: (1) Mocks — `Mox.defmock` v `lib/` blokuje commit (mocky patří výhradně do test/), (2) Stubs — `raise "not implemented"` blokuje commit (každá funkce musí být plně implementována), (3) Placeholder komentáře — `PLACEHOLDER`, `STUB`, `MOCK`, `FIXME`, `HACK`, `WORKAROUND`, `XXX` blokují commit (oprav problém, neoznačuj ho na později), (4) Naivní markery — `naive`, `temporary`, `quick and dirty` v lib/ blokují commit, (5) Hardcoded localhost URLs vyvolávají varování (URL musí jít přes `Application.get_env` nebo `System.get_env`), a (6) Test skips bez issue reference vyvolávají varování. Vzor každé kategorie se vynucuje ve specifickém scope (pouze lib/, pouze test/, nebo všude).
+
+**Whitelisted lokace** existují pouze pro infrastrukturu, která tyto vzory referencuje legitimně: `lib/mix/tasks/quality/` (kontrolní nástroje), `prismatic_credo/lib/` (Credo checks detekující vzory), `adapters/global/`, `sdk/`, `config/`, `garden/` (legacy archiv), `deps/` a `_build/`. Whitelisted obsah řádku zahrnuje `@moduledoc`, `@doc`, `iex>` doctesty, `System.get_env`, `Application.get_env` a moduleattribute konfiguraci.
+
+Vynucovací infrastruktura zahrnuje pre-commit hook (`.githooks/pre-commit-forbidden-patterns`, fáze 8, scan staged files <2 s), Mix task `mix quality.forbidden_patterns` pro plný scan, a integraci do `mix quality.gates` s dopadem na quality score (BLOCK = 2 QDP, max 20 odečet; WARN = 0 QDP). Všichni agenti generující kód **musí** skenovat svůj výstup před doručením a nahradit jakýkoliv placeholder skutečnou implementací. Politika přímo vynucuje doktrínu NO MERCY, NO DOUBTS — Zero Stubs/Mocks, Production-Ready, No Excuses, Complete Execution.
+
+---
+
+## Original English specification
+
+### Policy Statement
 
 Production code MUST NOT contain mocks, stubs, placeholders, naive implementations, or hardcoded values.
 This policy is:

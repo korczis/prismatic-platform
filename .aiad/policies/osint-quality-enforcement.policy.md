@@ -1,14 +1,28 @@
-# OSINT Quality Enforcement Policy
+# Politika vynucování kvality OSINT (OSINT Quality Enforcement Policy)
 
 **Policy ID**: `osint-quality-enforcement`
-**Version**: 2.0.0
-**Authority**: ABSOLUTE SUPREME
-**Enforcement**: MANDATORY
-**Doctrine**: NO MERCY, NO DOUBTS
+**Verze**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: ABSOLUTE SUPREME
+**Vynucování**: POVINNÉ (MANDATORY)
+**Doktrína**: NO MERCY, NO DOUBTS
 
 ---
 
-## Overview
+## 🇨🇿 Manažerské shrnutí
+
+Politika definuje **zero-tolerance** kvalitativní rámec pro OSINT (Open Source Intelligence) komponenty platformy Prismatic. Veškeré změny ovlivňující OSINT kód musí projít **pětivrstvými quality gates** předtím, než jsou commitnuty do repository. Politika se vztahuje na `apps/prismatic_osint_core/`, `apps/prismatic_osint_sources/` (157+ self-registering tool adapterů), OSINT LiveView komponenty, jakýkoliv soubor obsahující `register_tool` nebo `use PrismaticOsintCore.Tool`, a všechny OSINT routes, controllery a API endpointy.
+
+**Layer 1 (Static Analysis)** vynucuje nulové kompilační warningy s `--warnings-as-errors`, nulové Dialyzer chyby (success typing), nulové Credo issues v strict módu a typespec coverage >90 % pro OSINT moduly. **Layer 2 (Unit Testing)** vyžaduje 100% pass rate kontraktů všech registrovaných nástrojů, validace ETS operací registru, behaviour testy a validní konfigurace. **Layer 3 (Integration Testing)** validuje async/sync execution workflows, real-time PubSub event broadcasting, dual storage (ETS + PostgreSQL) a LiveView integraci. **Layer 4 (Performance Gates)** vynucuje kritické prahy: registry access <1 ms, tool listing <10 ms, search operace <50 ms, 20+ souběžně běžících nástrojů. **Layer 5 (System Integration)** ověřuje self-registraci všech 157+ nástrojů, automatickou expozici přes PrismaticAPI, dynamicky generované formuláře z konfigurací a celosystémové health checks.
+
+OSINT-specifické validace zahrnují **kontrolu konfigurace nástrojů** (slug v kebab-case, validní category atom, povinný `auth_env_var` při `requires_auth: true`, validní `input_fields` struktura), **bezpečnostně kritickou kontrolu autentizace** (povinné ENV variable jméno, runtime validace API klíče), a **automatickou detekci memory safety vzorů** (nekonečná rekurze blokuje commit, nebounded streamy a memory leaks generují varování). Telemetry je povinná na úrovni adapter execution (`:telemetry.span` wrap), source attribution musí být v evidence chain a citation rank tracking je požadován.
+
+Vynucovací infrastruktura zahrnuje pre-commit hook (`.githooks/pre-commit-osint-quality`), Mix task `mix quality.osint` (s `--blocking`, `--fix`, `--report`, `--layer`, `--verbose`), a CI/CD pipeline gates v GitLab CI. **Standardní výjimky neexistují** — autorita je ABSOLUTE SUPREME a žádné bypass není povoleno. Pouze emergency override pro P0 produkční incident vyžaduje explicitní autorizaci Supreme autority, je časově omezen na maximálně 24 hodin a vyžaduje plný remediation plán. Quality metriky (layer pass rates, performance metriky, violation counts) jsou automaticky sbírány a denně reportovány. Měsíční audity, čtvrtletní revize a roční hodnocení zajišťují trvalou shodu.
+
+---
+
+## Original English specification
+
+### Overview
 
 This policy defines zero-tolerance quality enforcement for the OSINT (Open Source Intelligence) platform components within the Prismatic ecosystem. All OSINT-related code changes MUST pass 5-layer quality gates before being committed to the repository.
 

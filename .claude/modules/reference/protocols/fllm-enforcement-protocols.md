@@ -1,3 +1,22 @@
+# Modul FLLM Enforcement — Vynucování CSS hygieny (FLLM Enforcement Protocols)
+
+**Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
+**Doctrine**: 13-PILLAR (3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL)
+**Version**: 2.0.0
+**Last Updated**: 2026-03-13
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento modul detailně specifikuje **FLLM pilíř** (Flowbite LLM) Prismatic Platform a slouží jako referenční dokument pro CSS hygienu napříč Phoenix LiveView, HEEx šablonami a Elixir komponentami. Načítá se vždy, když agent pracuje na UI úlohách, navrhuje nové komponenty, nebo musí ověřit, že generovaný frontend kód odpovídá designovému systému Tailwind a Flowbite.
+
+FLLM funguje jako **čtvrtý pilíř** univerzální platformové doctríny vedle 3NL, NMND a NWB. Vynucování probíhá ve třech úrovních závažnosti. **L1 (kritické)** porušení vede k okamžitému ukončení relace a blokování commitu — typicky použití ne-Flowbite UI komponent nebo vlastních stylů odchylujících se od Flowbite vzorů. **L2 (závažné)** porušení blokuje commit skrze pre-commit hook a způsobí selhání CI/CD pipeline — typicky nekonzistentní paleta barev nebo špatné responsive breakpointy. **L3 (drobné)** porušení produkuje varování s 48hodinovou eskalační lhůtou pro nápravu.
+
+Validační pipeline má několik vstupních bodů. Pre-commit hook v `.githooks/pre-commit.d/10-fllm-compliance` automaticky kontroluje markdown blockquote alerty, `dark:` prefixy v always-dark sites, hardcoded barvy a responsive breakpointy. Sada `just` příkazů (`validate-fllm`, `validate-fllm-components`, `validate-fllm-colors`, `validate-fllm-typography`, `validate-fllm-responsive`, `validate-fllm-documentation`) poskytuje granulární validaci jednotlivých aspektů. Mix tasky (`mix fllm.validate` se variantami `--strict`, `--json`, `--save-results`) integrují validaci do CI/CD pipeline.
+
+Typické scénáře použití zahrnují: generování nové LiveView komponenty (musí použít Flowbite alert/badge/card vzory), audit existujících šablon pro odchylky od designového systému, a integraci nových agentů, kteří musí dodržovat FLLM compliance při generování UI výstupu. Modul má těsnou vazbu na **primary policy** v `.aiad/policies/fllm-universal-enforcement.policy.md`, **Flowbite reference** v `sites/promo/FLOWBITE-REFERENCE.md` a **comprehensive guide** v `.claude/knowledge/llm-integration/flowbite-llm-comprehensive-guide.md`. ARCHER SUPREME je finální autoritou pro řešení sporných případů a žádné výjimky z FLLM compliance nejsou povoleny.
+
+## Original English content
+
 # FLLM Enforcement Protocols
 
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)

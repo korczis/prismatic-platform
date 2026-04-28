@@ -1,3 +1,17 @@
+# Modul Core Enforcement — Hlavní vynucovací protokoly (Core Enforcement Protocols)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento modul je **referenční tabulkou** všech 18 doctrínových pilířů Prismatic Platform a slouží jako kanonický zdroj pravdy pro to, jak se každý pilíř validuje, jakou má závažnost a zda blokuje commit nebo je pouze advisory. Načítá se vždy, když agent potřebuje rychle ověřit konkrétní pilíř, nebo když se navrhuje nová úloha a je nutné zkontrolovat, kterým validačním bránám bude muset odpovídat.
+
+Doctrína je rozdělena do tří kategorií podle síly vynucování. **Striktně blokující** pilíře (9 z 18) zastaví commit při jakémkoliv porušení a vyžadují okamžitou opravu před pokračováním: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DOCS, DEPS, RDME. **Středně striktní** pilíře běží v CI a blokují merge, ale ne lokální commit. **Advisory** pilíře produkují varování, ale neblokují (KNOW, GITL, NLLB v některých kontextech).
+
+Modul také dokumentuje speciální protokoly pro mimořádné situace. **NMND (No Mercy, No Doubts)** zakazuje nedokončené implementace, vyžaduje 100% test coverage pro nový/změněný kód a kategoricky zakazuje použití `--no-verify` flagu při commitu. **NWB (No Way Back)** vyžaduje, aby všechna řešení byla permanentní, bez backwards compatibility shims a bez dočasných hacků. **ARCHER SUPREME** je anti-shortcut protokol, který nastavuje 15-minutový limit pro úlohy a vyžaduje 3-vrstvé hnízdění (Task > Subtasks > Micro-tasks).
+
+Typické scénáře použití zahrnují: rychlou validaci konkrétního pilíře skrze odpovídající `just validate-*` příkaz, audit pre-commit hook pipeline (6 hooků očíslovaných 22-32), a referenci policy souborů v `.aiad/policies/` adresáři, které poskytují detailní specifikaci každé doctríny. Modul má obousměrnou vazbu na quality modul (kde se brány spouštějí), development modul (kde se standardy aplikují) a core-platform modul (kde se prezentují výsledky validace).
+
+## Original English content
+
 # Core Enforcement Protocols
 
 ## 18-Pillar Doctrine (ALL SESSIONS)

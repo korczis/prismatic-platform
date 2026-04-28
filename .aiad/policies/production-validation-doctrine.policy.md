@@ -1,12 +1,26 @@
-# Production Validation Doctrine
+# Production Validation Doctrine — Doktrína produkční validace
 
 **ID**: `production-validation-doctrine`
-**Version**: 1.0.0
-**Authority**: ABSOLUTE SUPREME - NO EXCEPTIONS
-**Enforcement**: MANDATORY for ALL production deployments
-**Doctrine**: 3NL + NMND + NWB + FLLM + M5M + PRODUCTION EXCELLENCE
-**Classification**: P0 - ABSOLUTE
-**Created**: 2026-03-13
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: ABSOLUTE SUPREME — BEZ VÝJIMEK
+**Vynucování**: POVINNÉ pro VŠECHNY produkční deploye
+**Doktrína**: 3NL + NMND + NWB + FLLM + M5M + CZE + PRODUCTION EXCELLENCE
+**Klasifikace**: P0 — ABSOLUTNÍ
+**Vytvořeno**: 2026-03-13
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato doktrína definuje třífázový pipeline produkčního deploymentu, který je nutný pro každý release na Fly.io produkční prostředí. Není to volitelný proces — bez splnění všech tří fází nelze deployovat. Cílem je předejít situaci, kdy něco co prošlo lokálně nebo v staging selhává v produkci kvůli rozdílu prostředí, latence, datovému objemu nebo race conditions.
+
+První fáze (`just pre-deploy-validate`) běží před jakýmkoli buildem: spustí lokální quality gates (formátování, compile s warnings-as-errors, full test suite), validuje doctrine compliance přes `mix check.doctrines` proti všem devatenácti pilířům, ověří security posture (žádné hardcoded secrets, žádné nezavřené SEAL violations), zkontroluje dependency hygienu (žádné unstable git deps, žádné override bez justification).
+
+Druhá fáze (`just deploy-validate <env>`) provede actual deployment na cílové prostředí (staging nebo production), počká na health-check stabilization, ověří že migrace proběhly cleanly, a sebere baseline performance metriky pro post-deploy comparison. V této fázi může deployment ještě být rolled back bez impactu na uživatele, pokud cokoli selže.
+
+Třetí fáze (`just post-deploy-validate <env>`) běží po úspěšném deployi: smoke test core endpoints (health, key API routes, LiveView pages), functional checks proti reálné databázi, performance regression check proti baseline. Pokud post-deploy validace selže, automaticky spustí `just production-recover` který provede roll-back na předchozí release.
+
+Politika also eviduje recovery scenarios, on-call protocols, a integration s production monitoring (telemetry, error tracking, alerting). Žádný production incident nesmí trvat déle než 5 minut bez aktivního response — to je tvrdé SLA pro platformu.
+
+## Original English specification
 
 ---
 

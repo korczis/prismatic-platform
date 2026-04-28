@@ -1,14 +1,28 @@
-# NLLB (No Link Left Behind) Doctrine Policy
+# NLLB — Žádný odkaz neopustit (No Link Left Behind)
 
 **Full Name**: No Link Left Behind
 **Acronym**: NLLB
 **Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY - Pre-commit hook `.githooks/pre-commit.d/42-nllb-enforcement`
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Created**: 2026-03-19
 **Author**: Tomas Korcak (korczis)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Pilíř NLLB (No Link Left Behind) prosazuje strukturální integritu všech navigovatelných cest v platformě s nulovou tolerancí pro broken linky. Každý interní odkaz v markdownu, každý Zola `@/` reference, každá Phoenix routa, každý cross-reference v dokumentaci musí resolvovat na existující cíl. Rozbitý odkaz není drobnost — je to porušený slib uživateli a okamžitý zásah do důvěryhodnosti i SEO ranku promo stránky.
+
+**Proč je to kritické.** Platforma má více než 21 000 dokumentů, 1 191 routů, 124 článků v Kompendiu a hustou síť cross-referencí mezi glossary entries, modulovými dokumenty a session logy. Bez automatické validace by se broken linky množily exponenciálně při každém přesunu nebo přejmenování souboru. Historicky (2026-03-13) došlo k tichému rozbití glossary cross-referencí, které nebylo zachyceno týdny — to byl zlomový moment, který vedl ke vzniku NLLB doktríny.
+
+**Co se kontroluje.** Pre-commit hook `42-nllb-enforcement` sleduje osm typů porušení: ZOLA_CONTENT_SYMLINK (kritický symlink `sites/promo/content` → `apps/prismatic_web/priv/content`, jehož rozbití způsobí, že promo site má 0 stránek), ZOLA_INTERNAL_LINK (`@/path/file.md` na neexistující soubor), ZOLA_SECTION_INDEX (sekce bez `_index.md`), GLOSSARY_XREF (link na neexistující glossary entry), TEMPLATE_GET_PATH (`get_section`/`get_page` s nevalidní cestou), MARKDOWN_BROKEN_LINK (běžný `[text](path)` na neexistující soubor), ROUTE_ORPHAN (routa definovaná, ale controller chybí) a NAV_DEAD_LINK (navigační odkaz na nedefinovanou routu).
+
+**Vyňato je rozumné minimum.** Externí URL (https://, http://) jsou validovány zvlášť přes `zola check`, kotvy (`#section`) jsou v rámci stránky, template proměnné (`{{ var }}`) jsou dynamické, testy a config soubory jsou mimo scope. Markery `# NLLB:EXEMPT`, `# NLLB:EXTERNAL_OK`, `# NLLB:PLANNED_OK`, `# NLLB:SYMLINK_OK`, `# NLLB:ROUTE_OK` slouží pro explicitní výjimky s odůvodněním.
+
+**Recovery protokol je rychlý.** Pokud se symlink rozbije: `cd sites/promo && ln -sf ../../apps/prismatic_web/priv/content content`. Pokud chybí `_index.md`, vytvoř s frontmatter. Pokud je `@/` link broken, buď oprav target nebo vytvoř chybějící soubor. Validace `just validate-nllb` (a podvarianty `validate-nllb-zola`, `validate-nllb-routes`, `validate-nllb-xrefs`) ti ukážou všechna porušení v jednom přehledu.
+
+## Original English specification
 
 ## Doctrine Statement
 

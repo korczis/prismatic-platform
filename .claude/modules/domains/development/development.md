@@ -1,3 +1,17 @@
+# Modul Development — Vývojářské standardy (Development Module)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento modul je **vývojářskou doménou** Prismatic Platform a slouží jako kanonický zdroj pravdy pro standardy psaní kódu v Elixir/OTP, Phoenix, LiveView a souvisejících technologiích. Načítá se vždy, když agent pracuje na úlohách typu implementace nové funkce, refaktoring, oprava chyby, nebo kdykoliv je nutné ověřit, že změna splňuje technické a kvalitativní standardy platformy.
+
+Modul pokrývá několik klíčových oblastí. **Elixir/OTP standardy** vyžadují povinné `@moduledoc`, `@doc` a `@spec` u všech veřejných funkcí, preferenci pattern matchingu před podmínkovou logikou, použití GenServer pro stavové procesy a Task pro asynchronní práci. **Testovací požadavky** podle TACH doctríny pokrývají unit testy (mirrored path), property testy (ExUnitProperties pro čisté moduly), integration testy (s tagem `:integration`), E2E testy (Wallaby pro LiveView/Controller změny) a Benchee benchmarky pro výkonově kritický kód.
+
+Modul také definuje **zakázané vzory kódu**, které jsou striktně vynucovány skrze ZERO, PERF a SEAL pilíře. ZERO blokuje runtime crash patterny jako `String.to_atom/1` nebo bare rescue. PERF blokuje výkonové anti-patterny typu `length(list) == 0` nebo neomezené `Repo.all`. SEAL blokuje bezpečnostní zranitelnosti typu SQL injection nebo hardcoded secrets. Všechny tyto kontroly běží jako součást pre-commit hooku a `mix check.doctrines` validátoru.
+
+Typické scénáře použití zahrnují onboarding nového vývojáře (modul slouží jako referenční mapa), code review (validace dodržování standardů), a investigaci chyby (banned patterns často vedou k rychlé identifikaci root cause). Modul má těsnou vazbu na **Ultimate Best Practices Guide** v `docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md`, který poskytuje detailní rozšíření pro každou kategorii standardů. Také se odkazuje na navigation policy v `.aiad/policies/navbar-routing-integrity.policy.md` a SEO patterny v `.aiad/policies/zero-runtime-error-prevention.policy.md`.
+
+## Original English content
+
 # Development Module
 
 ## Elixir/OTP Standards

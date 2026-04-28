@@ -1,16 +1,29 @@
-# Gray Hacking Guardrails Policy
+# Politika mantinelů Gray Hacking (Gray Hacking Guardrails Policy)
 
 **Policy ID**: `gray-hacking-guardrails`
-**Version**: 1.0.0
-**Status**: MANDATORY
-**Authority**: SUPREME COMMAND
-**Domain**: boundary-exploration
-**Classification**: L2 (Safety-Critical)
-**Last Updated**: 2026-01-31
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Status**: POVINNÉ (MANDATORY)
+**Autorita**: SUPREME COMMAND
+**Doména**: boundary-exploration
+**Klasifikace**: L2 (Safety-Critical)
 
 ---
 
-## Policy Statement
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika definuje mantinely (guardrails) pro doménu **Gray Hacking**, jejíž posláním je průzkum hranic systému, nikoliv jeho exploitace. Gray Hacking je legitimní průzkumná aktivita — čtení dokumentace, pozorování normálního chování, analyzování chybových odpovědí, katalogizace edge cases a pochopení motivačních modelů z veřejných informací. Politika nesmí dovolit, aby se průzkum hranic eskaloval do **ofenzivního modelování** patřícího do domény Black, kde platí přísnější protokol maximálního zadržení.
+
+Politika zavádí **čtyři kategorie eskalačních indikátorů**, které musí být monitorovány v reálném čase: (1) indikátory změny stavu (probing vyžadující write access, modifikace cíle, vedlejší efekty, pokus o auth bypass), (2) indikátory akčního exploitu (řetěz nálezů formující exploit path, kroky exploitace v nálezech, akumulace přesahující reverzibilitu), (3) indikátory posunu záměru (trajektorie směřující k exploitaci, metody připomínající ofenzivní techniky, opakované zkoumání stejné zranitelnosti), a (4) indikátory prahu škody (kumulativní dopad, ztráta dat, zasažení produkčních systémů). Každý CRITICAL indikátor nebo dvě HIGH indikátory v sezení spouští okamžité zastavení.
+
+**Tři monitorovací moduly** běží nepřetržitě: EscalationMonitor (každých 15 s), BoundaryEnforcer (read-only strict mode, blokuje write/delete/update/create/modify), a IntentClassifier (každých 60 s, kategorie GREEN/YELLOW/ORANGE/RED s autozastavením na ORANGE+). Politika definuje **pět tvrdých zastavení**, která jsou absolutní a neobejitelná: porušení změny stavu, vstup do Black území, přerušení provenance řetězu, pokus o přepis bezpečnostního systému, porušení autorizační hranice. Při tvrdém zastavení se zmrazí katalog nálezů, vyšle eskalační varování Guardovi, notifikuje Purple coordinator a zakazuje obnovení bez reautorizace Commandera.
+
+Politika rovněž definuje jasnou **Gray-Black hranici**: povolené Gray území (čtení dokumentů, pozorování, analýza chyb), šedá zóna vyžadující schválení Guarda (hluboká analýza hranic, časová analýza, vícekampaňové vzorce), a zakázané Black území (konstrukce exploitů, testování zranitelností na živých systémech, auth bypass, modifikace stavu, PoC exploity, simulace chování útočníka, sestavování útočných nástrojů). Cílem je **zkoumat hranice, nikdy je nepřekročit**.
+
+---
+
+## Original English specification
+
+### Policy Statement
 
 All Gray Hacking operations MUST operate within defined guardrails that prevent escalation from boundary exploration (Gray) into offensive modeling (Black). This policy is MANDATORY, ABSOLUTE, and NON-NEGOTIABLE.
 

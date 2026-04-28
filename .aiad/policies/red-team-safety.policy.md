@@ -1,13 +1,24 @@
-# Red Team Safety Policy
+# Bezpečnostní politika Red Team (Red Team Safety Policy)
 
 **Policy ID**: `red-team-safety-v1`
-**Version**: 1.0.0
-**Status**: MANDATORY
-**Authority**: SUPREME COMMAND
-**Domain**: adversarial-epistemics
-**Classification**: L2 (Safety-Critical)
-**Enforcement Level**: ABSOLUTE
-**Last Updated**: 2026-01-31
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Status**: POVINNÉ (MANDATORY)
+**Autorita**: SUPREME COMMAND
+**Doména**: adversarial-epistemics
+**Klasifikace**: L2 (Safety-Critical)
+**Úroveň vynucování**: ABSOLUTNÍ
+
+---
+
+## 🇨🇿 Manažerské shrnutí
+
+Red Team na platformě Prismatic provádí **adverzariální epistemiku**, nikoliv penetrační testování. Cílem není napadat síťovou infrastrukturu, autentizační systémy nebo softwarové zranitelnosti — cílem je simulovat zkreslení pravdy, manipulaci s důvěrou, otravu signálu, indukci driftu a únos pozornosti vůči epistemickým systémům platformy. Identifikujeme zranitelnosti dříve, než je objeví skutečný protivník, a to výhradně proti syntetickým datům v přísně izolovaných sandboxech.
+
+Politika zavádí **pět útočných primitiv**: truth distortion, confidence manipulation, signal poisoning, drift induction a salience hijacking. Každá operace musí být klasifikována do jedné ze čtyř **úrovní zadržení**: L1 Simulation (čistě teoretická analýza, výchozí stav), L2 Controlled (sandboxovaný výkon se syntetickými daty, max. 300 s na scénář), L3 Supervised Live (kontrolované testování proti staging epistemickému pipeline, vyžaduje písemnou autorizaci Supreme Command, max. 60 s, s povinným supervisorem), a L4 Emergency Halt (okamžité zastavení všech operací při jakémkoliv porušení). Žádná úroveň nesmí být přeskočena a L4 vždy resetuje na L1.
+
+**Tři povinné kontroly** jsou nepřekročitelné: každý útok musí být logován (immutable audit s SHA-256 hash chain), každý útok musí být reverzibilní (pre/post state hash verification), a každý útok musí být schválen příslušnou autoritou. Etické kontroly běží každých 15 sekund přes `PrismaticDark.Ethics.validate_all_constraints()` a kontrolují pět omezení: syntetická data, vzdělávací účel, transparentnost, prevenci škody a soukromí. Síťový přístup je **absolutně zablokován** na úrovni socketu, produkční přístup je zakázán, a živá data jakéhokoliv druhu jsou nepřípustná.
+
+Při porušení (kategorie V1–V4) systém okamžitě aktivuje L4 Emergency Halt: ukončí všechny procesy, vytrhne sandboxy, vysílá `red_safety_breach` chemický signál, generuje incident report a blokuje obnovu dokud nedojde k rootcause analýze a explicitní reautorizaci Supreme Command. Politika integruje plnou shodu s NABLA Trinity Gate (4 vrstvy) a doktrínou NO MERCY, NO DOUBTS. **Žádné výjimky neexistují** — pokud operace nemůže splnit všechna omezení, musí být přepracována nebo opuštěna.
 
 ---
 
@@ -60,7 +71,9 @@ policy-spec:
 
 ---
 
-## Policy Statement
+## Original English specification
+
+### Policy Statement
 
 All Red Team adversarial epistemics operations MUST operate within the safety boundaries defined by this policy. The Red Team performs adversarial epistemics -- NOT penetration testing. Its purpose is to simulate truth distortion, confidence manipulation, signal poisoning, drift induction, and salience hijacking against the platform's epistemic systems to identify vulnerabilities before they are exploited.
 

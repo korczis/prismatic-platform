@@ -1,14 +1,28 @@
-# RDME README Documentation Policy
+# RDME — Povinná README dokumentace všude (README Documentation Mandatory Everywhere)
 
 **Full Name**: README Documentation Mandatory Everywhere
 **Acronym**: RDME
 **Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY - Pre-commit hook blocking
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Created**: 2026-03-16
 **Author**: Tomas Korcak (korczis)
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Pilíř RDME (README Documentation Mandatory Everywhere) prosazuje pravidlo, že žádný adresář v platformě není dokumentačním ostrovem. Každý sledovaný adresář musí obsahovat README.md s nadpisem, popisem účelu a obousměrnými odkazy: vzhůru na README rodičovského adresáře a dolů na všechny podadresáře, které mají vlastní README. Tím vzniká navigační graf, ve kterém se kdokoli (vývojář, agent, externí kontributor) může pohybovat odshora dolů i odzdola nahoru, aniž by se ztratil ve struktuře 92 umbrella aplikací.
+
+**Proč to platforma vynucuje.** Bez RDME by se znalost organizovala pouze v hlavách jednotlivých kontributorů — což u repository s 15 334 zdrojovými soubory není udržitelné. RDME zajišťuje, že každý adresář má alespoň minimální popis "k čemu slouží a co v něm najdu". To dramaticky zkracuje onboarding čas pro nové vývojáře i AI agenty, kteří strukturu poprvé prozkoumávají. Zároveň RDME poskytuje deterministický mechanizmus, kterým agent (např. /investigate nebo /orchestrate) najde správný kontext pro úkol — projde grafem README od kořene k cíli.
+
+**Co kontroluje pre-commit hook.** Hook `38-rdme-enforcement` při každém commitu sleduje šest typů porušení: chybějící README v adresáři se sledovanými soubory (WARNING), prázdný README (BLOCKING), README bez nadpisu (WARNING), README bez parent linku (WARNING), README bez child linků na existující podadresáře s README (WARNING) a broken linky na neexistující soubory (WARNING). V default módu jsou většinou warningy; nastavením `RDME_BLOCKING=true` se přepne na strict režim a commit padne při jakémkoli porušení.
+
+**Co je vyňato.** Generované adresáře (`_build/`, `deps/`, `node_modules/`, `.elixir_ls/`, `.cache/`, `.venv/`), IDE konfigurace (`.vscode/`, `.idea/`), git interní (`.git/`), dočasné (`tmp/`, `cover/`) a snapshot packs (`.pack/`) jsou automaticky přeskočeny. Konkrétní adresář lze označit markerem `# RDME:EXEMPT` v README nebo souborem `.rdme-exempt`. Pro listové adresáře existuje `# RDME:NO_CHILDREN`, pro datové adresáře `# RDME:DATA` (minimální README stačí).
+
+**Praktický dopad.** Když přidáš nový umbrella app, agent skript nebo modulový adresář, vždy začni vytvořením README s nadpisem, jednou až třemi větami účelu a navigačními odkazy. Šablona je v doktríně — copy-paste a uprav. Validace `just validate-rdme` ti ukáže pokrytí celé platformy a `just rdme-generate-missing` ti vygeneruje šablony pro chybějící adresáře.
+
+## Original English specification
 
 ## Doctrine Statement
 
