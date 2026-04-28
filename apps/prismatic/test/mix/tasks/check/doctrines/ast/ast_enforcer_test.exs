@@ -172,10 +172,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
   end
 
   describe "check_file/1 - PERF doctrine" do
-    test "detects x == []" do
+    test "detects length(list) == 0" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: list == []
+        def bad(list), do: length(list) == 0
       end
       """
 
@@ -190,10 +190,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       File.rm!(file)
     end
 
-    test "detects x != []" do
+    test "detects length(list) > 0" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: list != []
+        def bad(list), do: length(list) > 0
       end
       """
 
@@ -205,7 +205,9 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       File.rm!(file)
     end
 
-    test "does NOT flag pattern match emptiness check" do
+    test "does NOT flag direct emptiness pattern check (list == [])" do
+      # Per CLAUDE.md doctrine: `list == []` is the GOOD O(1) pattern;
+      # `length(list) == 0` is the O(n) anti-pattern.
       source = ~S"""
       defmodule TestMod do
         def good(list) do
@@ -418,7 +420,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       # ZERO:EXEMPT
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: list == []
+        def bad_perf(list), do: length(list) == 0
       end
       """
 
@@ -597,7 +599,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
 
       source2 = ~S"""
       defmodule Mod2 do
-        def bad(list), do: list == []
+        def bad(list), do: length(list) == 0
       end
       """
 
@@ -690,7 +692,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: list == []
+        def bad_perf(list), do: length(list) == 0
         def bad_seal(code), do: Code.eval_string(code)
       end
       """
@@ -713,7 +715,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule BadModule do
         def atom_bad(x), do: String.to_atom(x)
         def sleep_bad, do: Process.sleep(100)
-        def length_bad(list), do: list == []
+        def length_bad(list), do: length(list) == 0
         def eval_bad(code), do: Code.eval_string(code)
       end
       """
