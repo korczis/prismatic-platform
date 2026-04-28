@@ -1,12 +1,24 @@
-# ABSOLUTE URL ELIMINATION DOCTRINE
+# Doktrína eliminace absolutních URL (Absolute URL Elimination Doctrine)
 
 **Policy ID**: absolute-url-elimination-doctrine
 **Authority**: ARCHER SUPREME - COSMIC CLEARANCE
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Status**: ACTIVE
 **Enforcement**: MANDATORY
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato doktrína zakazuje použití absolutních URL adres v interním kódu, šablonách a navigaci platformy Prismatic. Místo zápisu typu `https://platform.prismatic.io/api/...` musí každý interní odkaz použít buď relativní cestu (`/api/...`), nebo konfigurovatelný základ načtený z prostředí (`Application.get_env/2`, environment proměnná, šablonový kontext). Cílem je portabilita mezi prostředími — `localhost`, `staging`, `production`, `preview` deploys, fork-y a self-hosted instalace musí pracovat se stejným zdrojovým kódem bez patchování stringů.
+
+Hlavní motivace jsou tři. **Za prvé portabilita**: hardcoded doména v navigaci znemožňuje white-label nasazení a brání dev-prod parity. **Za druhé výkon**: relativní URL šetří DNS lookupy a redirect overhead. **Za třetí flexibilita prostředí**: stejný build artefakt musí jet ve všech prostředích bez přebuildu. Doktrína definuje úzce vymezené výjimky pro SEO meta tagy (`og:url`, `canonical`), e-mailové šablony, externí reference (cizí domény) a kanonické URL — kdekoliv jinde je absolutní URL zakázáno.
+
+Vynucování probíhá ve třech vrstvách: `scripts/eliminate-absolute-urls.sh --check-only` v pre-commit hooku, šablonová validace pro Zola (`templates/`) která hledá `{{ config.base_url }}` mimo dovolené sekce, a code review checklist. Porušení jsou klasifikována od L1 (single hardcoded localhost — varování + auto-fix) přes L2 (vícenásobné porušení — block merge) a L3 (systémové použití — architektonický review) až po L4 (porušení portability — supreme intervention). Dotčené anti-patterny zahrnují `https://prismatic-reality.com/page` (správně: `https://${DOMAIN:-prismatic-reality.com}/page`), `http://localhost:4000/api` (správně: `${API_BASE_URL:-http://localhost:4000}/api`) a podobné šablonové konstrukce.
+
+Doktrína je úzce provázaná s pilíři DEPS (dependency hygiene), SEAL (security enforcement — předchází vendor lock-in) a NWB (no way back — permanentní eliminace, ne dočasné záplaty). Tým musí každou novou URL revidovat oproti tabulce povolených kontextů a v případě legitimní potřeby absolutní URL ji nakonfigurovat přes environment variable s defaultní hodnotou.
+
+## Original English specification
 
 ## Doctrine Statement
 

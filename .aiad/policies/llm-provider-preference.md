@@ -1,9 +1,21 @@
-# LLM Provider Preference Policy
+# Politika preference LLM poskytovatelů (LLM Provider Preference Policy)
 
-**Policy ID**: `llm-provider-preference-v1.0`
+**Policy ID**: `llm-provider-preference-v1.1` (CZE bilingual upgrade 2026-04-28)
 **Created**: 2025-12-04
 **Authority**: ARCHER SUPREME Local LLM Integration
 **Scope**: All AIAD agents, commands, and workflows
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika ustanovuje **lokální LLM jako prvotní volbu** pro všechny AI operace v rámci AIAD framework. Pořadí preference je závislé na prostředí: ve **vývojovém prostředí** je primární Ollama (lokální), fallback 1 LM Studio (lokální), fallback 2 OpenAI (vzdálený, placený) a fallback 3 Anthropic (vzdálený, placený). V **produkčním prostředí** je primární Ollama (pokud k dispozici), fallback 1 OpenAI, fallback 2 Anthropic a fallback 3 LM Studio. Tato strategie kombinuje úspory nákladů, kontrolu privacy a operační rezilienci.
+
+Klíčové motivace jsou ekonomické a provozní. **Nulové API náklady** během vývoje — lokální Ollama eliminuje OpenAI/Anthropic poplatky pro experimenty, prototypování a regresní testy. **Žádné rate limity** — neomezený počet inference volání pro CI/CD pipeline a opakované benchmarky. **Privacy** — citlivá data (OSINT subjekty, M&A target informace, klientské dokumenty) nikdy neopouští lokální prostředí. **Nízká latence** — lokální inference je typicky rychlejší než API volání přes internet. **Offline schopnost** — vývoj pokračuje bez internetové konektivity. Konkrétní implementace ukládá `LLM_DEFAULT_PROVIDER="ollama"` a `LLM_FALLBACK_PROVIDERS="lm_studio,openai,anthropic"` jako environment proměnné a auto-detekuje běžící Ollama (port 11434) / LM Studio (port 1234) instance.
+
+Politika je vynucována na úrovni AIAD agentů (default behavior všech LLM volání), AIAD příkazů (`/code`, `/explain`, `/doc` musí preferovat lokální reasoning, OSINT příkazy mohou eskalovat na vzdálené pro specializovanou analýzu) a AIAD workflows (IR/PVM pipeline, MCP koordinace, agent orchestrace). Modely doporučené pro lokální použití jsou `llama3.2`, `codellama` a `mistral`. Health monitoring kontinuálně sleduje dostupnost lokálních providerů a graceful degradation aktivuje vzdálené teprve při selhání lokálních.
+
+Quality assurance vyžaduje testy se všemi providery (lokální + fallback chain), trackování usage telemetrie (který provider, latence, náklady) a měsíční cost analýzu. Politika je integrovaná s `Prismatic.LLM` modulem v `apps/prismatic/lib/prismatic/llm.ex` a s AIAD manifest `manifest.toml`. Aktuální implementační status: Core LLM Module má default `:ollama` (✅), AIAD Runtime načítá politiku (🔄), PVM a MCP integrace jsou pending (⏳).
+
+## Original English specification
 
 ## Overview
 

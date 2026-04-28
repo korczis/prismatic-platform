@@ -1,12 +1,24 @@
-# Hardcoded URL Prevention Policy
+# Politika prevence hardcoded URL (Hardcoded URL Prevention Policy)
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Author**: Archer Supreme
 **Date**: 2026-02-20
 **Authority**: COSMIC CLEARANCE
 **Enforcement**: AUTOMATIC + MANDATORY
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika představuje silnější formu doktríny eliminace absolutních URL — **žádné produkční URL nesmí být hardcoded NIKDE v konfiguraci, kódu, skriptech ani CI/CD pipeline**. Konkrétně cílí na doménu `prismatic-prod.fly.dev` a všechny její varianty: každý výskyt mimo dokumentaci (`*.md`), test fixtures a vysvětlující komentáře je automaticky blokován. Veškeré produkční URL musí být odvozeny z environment proměnných — primárně `FLY_APP_NAME` (kterou Fly.io nastavuje automaticky), případně `PHX_HOST` nebo `BASE_URL` jako override.
+
+Rozdíl oproti obecné anti-absolute-URL doktríně je v tom, že tato politika je **jmenovitá** — adresuje konkrétní hardcoded produkční domain, který v minulosti vedl k incidentům: zaměnitelné staging/production endpointy, deploy artefakty které jely jen v jednom prostředí, a CI/CD pipeline svázaná s konkrétním Fly.io app slugem. Správný pattern v Elixir konfiguraci je `host: System.get_env("PHX_HOST") || (System.get_env("FLY_APP_NAME", "localhost") <> ".fly.dev")`. V GitLab CI je to `url: https://${FLY_APP_NAME:-prismatic-prod}.fly.dev`. V shell skriptech je to `ENDPOINT="https://${FLY_APP_NAME:-prismatic-prod}.fly.dev/health"`.
+
+Vynucování probíhá v Phase 9 pre-commit hooku, který skenuje staged soubory s příponami `.ex`, `.exs`, `.js`, `.ts`, `.heex`, `.yml`, `.yaml`, `.json`, `.sh` a blokuje commit, pokud najde regex `https?://prismatic-prod\.fly\.dev` v kódu (mimo `.md`). Mix tasky `mix quality.validate_urls` a `mix quality.fix_urls` umožňují masivní audit a auto-fix napříč codebase. Severity levels jsou L1 (varování — staging), L2 (block — produkční config), L3 (reject — CI/CD pipeline) a L4 (emergency — security-sensitive kontext). Aktuálně neexistují žádné schválené výjimky — všechny hardcoded URL byly eliminovány k 2026-02-20.
+
+Politika integruje pilíře SEAL (žádné credentials/identifikátory v kódu), DEPS (žádný vendor lock-in přes konkrétní hostname) a NCLB (každý URL claim musí být verifikovatelný proti env). Tým musí při každém novém URL nejdříve zkontrolovat seznam sekundárních proměnných (`MCP_BASE_URL`, `ALLOWED_ORIGIN_1-3`, `WEBHOOK_BASE_URL`) a teprve pokud žádná neexistuje, navrhnout novou s odpovídajícím defaultem.
+
+## Original English specification
 
 ## Policy Statement
 

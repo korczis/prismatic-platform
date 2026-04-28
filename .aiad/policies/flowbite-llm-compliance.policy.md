@@ -1,7 +1,7 @@
 ---
 policy-spec: "1.0"
 name: "flowbite-llm-compliance"
-version: "1.0.0"
+version: "1.1.0"
 description: "Enforces Flowbite LLM design system compliance across all documentation and user interfaces"
 enforcement: mandatory
 scope: "**/*.md, **/*.html, **/*.heex, **/*.eex"
@@ -12,7 +12,21 @@ authority: "archer-supreme"
 clearance: "cosmic"
 ---
 
-# Flowbite LLM Compliance Policy
+# FLLM — Vynucování souladu s Flowbite LLM (Flowbite LLM Compliance Policy)
+
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika vynucuje **přísnou CSS hygienu pro veškerý LLM-generovaný HTML/HEEx kód** napříč platformou Prismatic. Hlavní cíl: zajistit, aby AI asistent (Claude Code) **nikdy negeneroval inline `style="..."` atributy, vlastní `<style>` bloky, ani vlastní CSS class definice**. Místo toho musí výhradně používat utility třídy z Tailwind CSS frameworku a hotové komponenty z knihovny Flowbite. Důvod této striktnosti je čistě praktický — když každý vygenerovaný kus UI sleduje stejný design systém, výsledek je vizuálně konzistentní napříč 92 umbrella aplikacemi a 1 191+ routami, bez ručního "vyžehlování" stylů post-hoc.
+
+Politika definuje **5 povinných kategorií komponent**: alerty/callouty (musí používat Flowbite alert pattern s `role="alert"` a SVG ikonou), badges (status pilíře jako `NMND`, `NWB`, `ARCHER SUPREME` mají přidělené barvy z palety), karty (metric cards pro statistiky, content cards pro sekce dokumentace), navigace (tabulky s Flowbite stylováním, nikoliv markdown tabulky), a typografická hierarchie (H1-H4 s konkrétní velikostí + váhou). Dále vynucuje dark theme barevný systém — pozadí `bg-gray-900`/`bg-gray-800`, text `text-white`/`text-gray-300`, status barvy zelená/žlutá/červená/modrá/fialová pro success/warning/error/info/cosmic.
+
+Mobile-first responsive design je **mandatorní** — `lg:` breakpoint je primární (desktop 1024px+), sidebary musí mít `hidden lg:block` (jinak překrývají hlavní obsah na tabletu), grid layouty `lg:grid-cols-4` (3/4 main + 1/4 sidebar) nebo `lg:grid-cols-3` (2/3 main + 1/3 sidebar). Zakázáno je používat `dark:` prefix třídy — celá platforma je vždy dark, takže prefix je redundantní a způsobuje inkonzistenci.
+
+Vynucování probíhá **dvoufázově**: pre-commit hook (pomocí `scripts/validate-flowbite-components.sh`, `validate-flowbite-colors.sh`, `validate-flowbite-typography.sh`, `validate-flowbite-responsive.sh`) blokuje commit při porušení L1-L4 (komponenty, barvy, typografie, responsive design), CI/CD gate pak validuje L5 (accessibility — ARIA labels, sémantický HTML, klávesová navigace). Politika nemá výjimky — každá komponenta, která neprojde Flowbite LLM compliance, musí být buď redesignována, nebo úplně odstraněna z platformy. Autoritu nad standardem má **ARCHER SUPREME (COSMIC CLEARANCE)**, eskalační cesta vede přes automatickou validaci → pre-commit → CI/CD → manuální review.
+
+## Original English specification
 
 ## Purpose
 

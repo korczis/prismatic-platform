@@ -1,10 +1,22 @@
-# AIAD Context Compression Enforcement Policy
+# AIAD — Vynucování kontextové komprese (AIAD Context Compression Enforcement Policy)
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Created**: 2025-12-06 (ARCHER SUPREME Context Compression Integration Mission)
 **Authority**: SUPREME COMMAND - Universal Enforcement
 **Classification**: MANDATORY - Zero Tolerance Policy
 **Scope**: ALL AI Providers (Claude, Gemini, Zed, Aide, Universal AIAD)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato policy stanovuje povinné mechanismy správy kontextu v AI sessions Prismatic Platform tak, aby se předešlo přetečení kontextového okna a ztrátě kritických informací. Pravidla určují, kdy spustit `/compress` (komprimace dlouhých konverzací), kdy aktivovat `/session-track` (sledování stavu probíhající mise) a kdy archivovat session do `.claude/session-context-archive/` pro pozdější referenci. Cílem je udržet AI assistenta v provozním stavu i při dlouhých multi-hour misích bez ztráty institucionálního kontextu.
+
+Kompresní požadavky jsou stupňovány podle velikosti kontextu: pod 50 KB je komprese volitelná (doporučený poměr 2:1, retence ≥95%), v rozmezí 50-100 KB je povinná s minimálním poměrem 5:1 a retencí ≥85%, a při velikosti nad 100 KB se aktivuje **emergency protocol** s extrémním poměrem 10:1 (retence ≥80%). Kritická fakta — modifikované soubory, vytvořené deliverables, učiněná rozhodnutí, todo tickety, performance metriky a quality gate výsledky — musí být zachovány na 100%, žádná ztráta není přípustná. Procesní čas komprese je limitován na 3 sekundy pro standardní kontexty a 10 sekund pro emergency, jinak se operace blokuje.
+
+Enforcement probíhá v šesti vrstvách: **Bootstrap (Phase 0)** kontroluje připravenost compression infrastruktury před spuštěním všech ostatních fází; **Operation-Level** validuje každou save operaci v reálném čase přes pětistupňovou sekvenci (size check → compression check → ratio validation → retention validation → performance validation); **Cross-Provider** koordinuje synchronizaci mezi Claude (mycelial context system), Gemini (Python adapter), Zed (TypeScript extension) a univerzálním AIAD adapterem; emergency protokoly aktivují extreme compression při kontextu >100 KB nebo přepnou na fallback při selhání infrastruktury.
+
+Audit trail je trvalý a obsahuje timestamp, identifikaci AI provideru, velikost před a po kompresi, dosažený poměr, retenci, processing time a výsledky quality gates. Politika má **nulovou toleranci** — žádná varování, jen okamžité blokování operace při porušení. Implementace probíhá ve 14denním timeline od bootstrap integrace přes provider-specific implementaci až po production deployment s real-time monitoring. Tato pravidla platí univerzálně pro všechny AIAD-kompatibilní providery bez výjimky.
+
+## Original English specification
 
 ## Executive Summary
 

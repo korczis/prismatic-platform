@@ -1,12 +1,24 @@
-# M&A Platform Enforcement Policy
+# Politika vynucování M&A platformy (M&A Platform Enforcement Policy)
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Status**: MANDATORY
 **Effective Date**: 2025-12-13
 **Classification**: STRATEGIC ENFORCEMENT
 **Authority**: ECHO SQUAD DEPLOYMENT
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika ustanovuje povinné vynucování M&A platformy (Mergers & Acquisitions — fúze a akvizice) — všechny akviziční vyšetřování, deal evaluace a due diligence aktivity automaticky aktivují komplexní sadu specializovaných agentů, workflows a kvalitativních bran. Cílem je zajistit, že žádná M&A operace neprobíhá ad-hoc bez strukturované metodologie, ale prochází standardizovaným pipeline pokrývajícím finanční analýzu, technologické posouzení, market intelligence, risk assessment a integrační plánování.
+
+Detekce M&A kontextu je automatická a probíhá ve čtyřech vrstvách. **Klíčová slova** v investigaci (primární: "acquisition", "merger", "M&A", "due diligence", "deal", "target company", "valuation"; sekundární: "synergy", "integration", "strategic rationale"). **Presales indikátory** (`/presales` příkaz s deal kontextem, případy typu "M&A", "strategic transaction"). **OSINT indikátory** (`/investigate` cílící na akviziční target, analýza SEC EDGAR filings, technology stack assessment s integration intent). **File system indikátory** (soubory v `data/presales/ma/`, deal tracking dokumenty). Při dosažení confidence 50+ se aktivuje automatic routing na L2 koordinátora `ma-deal-manager` a paralelní L3 specialisty: `ma-financial-analyst` (DCF, multiples, synergy quantification), `ma-tech-assessor` (Shodan integration, integration complexity), `ma-market-analyst` (TAM/SAM/SOM, Porter's Five Forces), `ma-risk-assessor` (probability × impact scoring) a `ma-integration-planner` (100-day roadmap, ADKAR framework).
+
+Workflows aktivované automaticky zahrnují **M&A Deal Lifecycle Workflow** (90 dní, 3 go/no-go gates: Preliminary → Due Diligence → Valuation → Negotiation → Integration) a **M&A Due Diligence Workflow** (45 dní, 5 paralelních workstreams, 100+ stránkový DD package). Quality gates jsou striktní: finanční analýza minimálně 3 roky historických dat + 2 valuation metodologie + ±15% accuracy target; tech assessment kompletní stack inventory + architektonický scoring 0-100 + Shodan vulnerability assessment; market analýza s TAM/SAM/SOM metodologií + 5-letý forecast; risk assessment minimálně 20 rizik napříč 5 doménami; integration planning s ADKAR change management. Kvalitativní skóre se počítá váženým průměrem (Financial 30%, Tech 25%, Market 20%, Risk 15%, Integration 10%) s minimem 80/100 pro deal recommendation a target 90/100 pro executive presentation.
+
+Vynucování má tři úrovně: **L1 ADVISORY** (M&A keywords detected → suggestion, user může odmítnout), **L2 RECOMMENDED** (high confidence 70%+ → automatic routing, override přes `--skip-ma-routing`) a **L3 MANDATORY** (explicit `/ma-*` commands → full activation, no override). 34 MCP tools (deal management, financial, tech, market, risk, integration — každá kategorie 5-6 nástrojů) je auto-registrováno na startup. Compliance monitoring trackuje detection rate (target 95%+), routing accuracy (98%+), quality score (85+) a time-to-first-insight (<24 hodin). Compliance s českou regulací (ČNB, FAÚ AML, GDPR) je zahrnuta v risk assessment workstream.
+
+## Original English specification
 
 ## Overview
 

@@ -1,11 +1,23 @@
-# Page Load Performance Policy
+# Výkonové limity stránek (Page Load Performance Policy)
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Last Updated**: 2026-03-01
 **Authority**: NO MERCY, NO DOUBTS - P0 ABSOLUTE
 **Enforcement**: BLOCKING - merge rejected on violation
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato policy stanovuje absolutní výkonové limity pro všechny stránky obsluhované Prismatic Platform. Cílem je zajistit perceptivní rychlost pro uživatele i AI agenty, kteří platformu používají k due diligence misím, OSINT investigacím a interaktivním decision flows. Žádná stránka nesmí překročit **250 ms** end-to-end server response — to je tvrdý kontrakt vynucený automaticky v pre-commit, CI a produkčním monitoringu.
+
+Konkrétní rozpočty: **first paint a server-side render < 100 ms** (Phoenix dispatch time), **LiveView mount < 150 ms** (initial mount callback včetně data hydration), **LiveView handle_event < 50 ms** (interaktivní odezva), **health check < 10 ms** (`/api/v1/health` endpoint). Pre-deploy benchmarky v CI testují všech 24 monitorovaných tras (health, dashboard, perimeter, DD, OSINT toolbox, agents, blackboard, MCP, kernel, labs, academy, prompts, IDE, LLM). Pre-commit `--quick` mode testuje pouze 5 nejkritičtějších tras s timeoutem 45 sekund pro rychlou validaci.
+
+Enforcement chain je třístupňový. **Pre-commit** spouští `mix performance.check --quick` a blokuje commit při porušení rozpočtu. **CI/CD pipeline** spouští `scripts/ci/performance-gate.sh` na všech 24 trasách s timeoutem 120 sekund a generuje evidenci do `.aiad/evidence/performance_gate_evidence.json`. **Produkční monitoring** používá telemetrii přes `PrismaticWeb.Plugs.PerformanceMonitor` s eventem `[:prismatic_web, :request, :duration]`; alert se spouští při P95 > 200 ms a automatický rollback při P99 > 500 ms.
+
+Violation levels mají čtyřstupňovou eskalaci: **V1 (100-150 ms)** je warning v logu, **V2 (150-250 ms)** vyžaduje investigation, **V3 (250-500 ms)** blokuje merge a vyžaduje opravu, **V4 (>500 ms)** spouští automatický rollback v produkci. Baseline management přes `mix performance.check --save-baseline` ukládá referenční měření; `--check-regression` detekuje degradaci o více než 20% oproti baseline. **Žádné výjimky** — pokud trasa nesplňuje rozpočet, je nutné ji profilovat, optimalizovat dotazy, přidat ETS caching, defer těžké výpočty do async procesů nebo zjednodušit LiveView template. Performance je závazek, ne aspirace.
+
+## Original English specification
 
 ## Performance Budgets
 

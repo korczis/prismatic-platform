@@ -1,4 +1,16 @@
-# Agent Infrastructure Module
+# Modul infrastruktury agentů (Agent Infrastructure Module)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento modul popisuje technickou infrastrukturu, na které agentní ekosystém Prismatic Platform běží. Agenti jsou definováni jako markdown soubory v `.aiad/agents/<doména>/<jméno>.agent.md` s YAML frontmatter, který deklaruje název, popis, role, capabilities a system prompt template. Auto-indexace probíhá při startu platformy přes mix task `mix aiad.index`, který scanuje filesystem, ověří validitu YAML a zaregistruje agenty do ETS registry pro sub-millisecond access.
+
+Klíčové infrastrukturní komponenty: AIAD doménový jazyk (`.aiad/` adresářová struktura jako single source of truth), ETS registry (`PrismaticAiad.AgentRegistry` s read-concurrency), command dispatch (`PrismaticAiad.CommandRouter`), context management (`PrismaticAiad.ContextStore`), telemetry (`:telemetry.execute([:aiad, :agent, :invoke], ...)`), a session lifecycle (`PrismaticAiad.SessionLifecycle`).
+
+V praxi vývojář přidá nového agenta vytvořením souboru `.aiad/agents/development/my-new-agent.agent.md`, runs `mix aiad.index --dry-run` pro validaci. Po commitu pre-commit hook ověří, že YAML frontmatter je validní, name je unikátní, system prompt template kompiluje. Při startu Prismatic platformy se agent automaticky zaregistruje a stane se dostupným přes `/orchestrate` routing.
+
+Modul také popisuje agent invocation pipeline: orchestrator nejprve identifikuje vhodné agenty podle úkolu (matching capabilities + domain), poté volá agent s contextem, čeká na response, agreguje výsledky, předává zpět uživateli. Telemetry events pokrývají každý krok — `agent.selected`, `agent.invoked`, `agent.completed`, `agent.failed` — pro debugging a performance monitoring.
+
+## Original English content
 
 ## Agent Architecture
 - Agents defined as `.aiad/agents/*.agent.md` with YAML frontmatter

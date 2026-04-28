@@ -1,12 +1,24 @@
-# CASCADE Quality Policy v2.0.0
+# CASCADE — Kvalitativní kaskáda (CASCADE Quality Policy)
 
 **Policy Name**: CASCADE Quality Enhancement
-**Version**: 2.0.0 (Enhanced from ARCHER SUPREME Success)
+**Version**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
 **Authority**: Quality Assurance Council + ARCHER SUPREME
 **Classification**: Zero-Regression Quality Improvement
 **Domain**: Platform-Wide Quality Enforcement
 **Effective Date**: 2025-11-30
 **Review Date**: 2025-12-30
+
+## 🇨🇿 Manažerské shrnutí
+
+CASCADE (kvalitativní kaskáda) je systematická metodologie pro odstraňování technického dluhu v Prismatic Platform s nulovou tolerancí pro regrese. Filozofie kaskády je jednoduchá: když jeden kvalitní pilíř detekuje problém v určitém modulu, automaticky se aktivují kontroly přilehlých invariants v ostatních pilířích. Pokud například TACH detekuje chybějící test pro nový modul, kaskáda spustí DOCS kontrolu chybějícího `@moduledoc`, KNOW ověření přítomnosti glossary entry a OTEL revizi telemetrie. Tento cross-pillar enforcement zachycuje souvislé problémy, které by jednotlivé pilíře přehlédly.
+
+CASCADE se opírá o pět hlavních patternů technického dluhu: **UnsafeMapAccess** (přístup `map["key"]` který může vyhodit KeyError), **StringToAtom** (riziko vyčerpání atom tabulky), **ProcessSleep** (blokování procesů v produkčním kódu), **GuardViolations** (volání funkcí v guard klauzulích) a **DateTimePrecision** (nesoulad mezi mikrosekundovou a sekundovou přesností). Pro každý pattern existuje deterministická transformační šablona, která zachovává 100% kompilační bezpečnost a funkční ekvivalenci. Cílová prahová hodnota je minimálně 3 porušení v souboru pro kvalifikaci do kaskády; soubory s ≥8 porušeními mají vysokou prioritu a vyžadují plán CASCADE před commitem.
+
+Klíčový princip je **Zero-Regression Policy**: každá CASCADE operace musí projít čtyřmi obligatorními verifikacemi — `mix compile --warnings-as-errors --force`, `mix credo --strict`, `mix test --cover` a `mix quality.gates`. Jakékoliv selhání spouští automatický rollback. Historický důkaz pochází z mise ARCHER SUPREME (2025-11-30), která eliminovala 88 UnsafeMapAccess porušení (61% redukce) v 8 produkčně kritických souborech bez jediného regresního incidentu.
+
+Enforcement běží na třech úrovních: pre-commit hook detekuje příležitosti pro kaskádu na modifikovaných souborech, CI/CD pipeline blokuje merge requesty s novými porušeními, a v code review je vyžadována CASCADE impact analysis pro každý quality-related change. Autorizováni jsou specializovaní agenti (`cascade-quality-specialist`, `archer-supreme`, `regression-prevention-specialist`), kteří mohou provádět taktické (single-file), strategické (multi-file) nebo supreme (platform-wide) operace.
+
+## Original English specification
 
 ## Policy Overview
 

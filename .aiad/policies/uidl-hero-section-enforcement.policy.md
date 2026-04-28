@@ -1,7 +1,7 @@
 ---
 policy-spec: "2.0"
 name: "uidl-hero-section-enforcement"
-version: "1.0.0"
+version: "1.1.0"
 description: "UIDL (UI Design Language) Hero Section Enforcement - FLLM Superset for unified page heroes"
 enforcement: mandatory
 scope: "apps/prismatic_web/**/*.html.heex"
@@ -13,7 +13,19 @@ clearance: "cosmic"
 parent-doctrine: "fllm-universal-enforcement"
 ---
 
-# UIDL Hero Section Enforcement Policy
+# UIDL — Vynucování unifikovaných hero sekcí (UIDL Hero Section Enforcement Policy)
+
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika definuje **UIDL (UI Design Language)** jako **superset doktríny FLLM**, který vynucuje unifikované hero sekce napříč všemi stránkami platformy. Každá stránka, která zobrazuje hero/header sekci na vrcholu, MUSÍ používat sdílenou komponentu `<.hero_section>` z `PrismaticWeb.Components.HeroSection` — žádné vlastní `<section class="bg-gradient-to-br ...">` markup, žádné inline `min-h-[80vh]` styling. Důvod: brand consistency. Když 1 191+ rout používá stejný hero komponent se stejnými prop (title, subtitle, gradient, min_height, badge slot, cta slot), výsledná platforma má jednotný vizuální jazyk — uživatel okamžitě pozná, že je v "Prismatic" prostředí, bez ohledu na konkrétní doménu (OSINT, DD, Academy, EASM).
+
+Politika definuje **5 pravidel (R1-R5)**: R1 mandatorní použití komponenty — BANNED jsou custom hero markup a inline hero styling, REQUIRED je `<.hero_section title=... subtitle=... gradient=... min_height=...>` s `<:badge>` a `<:cta>` slots. R2 konzistentní hero struktura — každý hero MUSÍ mít title (povinné), subtitle (povinné pro presentation pages), gradient (unikátní per-section barevná identita), min_height (`min-h-[60vh]` pro tab pages, `min-h-[80vh]` pro landing pages), badge slot (recommended), cta slot (recommended). R3 CTA button consistency — primary CTA má `class="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200"`, secondary CTA má identickou strukturu ale `text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white`. R4 gradient color identity — každá doménová sekce má designovaný gradient (Overview `from-indigo-900 via-blue-900 to-slate-900`, Pipeline `from-cyan-900 via-blue-900 to-slate-900`, Agents `from-emerald-900 via-teal-900 to-slate-900`, NMND `from-orange-900 via-red-900 to-slate-900`, Architecture `from-violet-900 via-purple-900 to-slate-900`, atd. — celkem 15 doménových identit). R5 content below hero — sekce pod heroem MUSÍ následovat: `max-w-screen-xl mx-auto px-4 py-12` container, `bg-gray-900 border border-gray-800 rounded-xl` card pattern s `hover:border-gray-700 transition-colors`, responsive grid `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`.
+
+Vynucování probíhá ve **třech vrstvách**: (1) Pre-commit hook validuje, že všechny nové/modifikované `.heex` soubory používají `hero_section` komponent, (2) Code review — UIDL compliance je mandatorní review criterion, (3) CI/CD gate — automatizovaná UIDL validation v pipeline. Validační příkazy: `just validate-uidl`, `grep -rn "hero_section" apps/prismatic_web/lib/ --include="*.heex"`, `grep -rn "min-h-\[.*vh\].*bg-gradient" apps/prismatic_web/lib/ --include="*.heex" | grep -v "hero_section"` (detekce non-compliant custom heroes). Exemptions (UIDL:EXEMPT): admin pages (`/admin/*`), API documentation (`/api/*`), error pages (400, 404, 500), modal/dialog komponenty, embedded widgets — označení `<%!-- UIDL:EXEMPT - [reason] --%>`. Doctrine hierarchy: FLLM (Flowbite LLM Design System parent) → UIDL (FLLM superset specializovaný na hero sekce, page headers, tab navigation) s povinným použitím `PrismaticWeb.Components.HeroSection` komponenty. Autoritou je ARCHER SUPREME s COSMIC CLEARANCE.
+
+## Original English specification
 
 ## Purpose
 

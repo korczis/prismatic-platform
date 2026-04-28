@@ -1,7 +1,7 @@
 ---
 policy-spec: "1.0"
 name: "flowbite-liveview-compliance"
-version: "1.0.0"
+version: "1.1.0"
 description: "Enforces Flowbite LLM best practices across all Phoenix LiveView templates"
 enforcement: mandatory
 scope: "apps/prismatic_web/lib/prismatic_web/live/**/*.heex"
@@ -11,7 +11,19 @@ doctrine: "no-mercy-no-doubts"
 compliance: mandatory
 ---
 
-# Flowbite LiveView Compliance Policy
+# FLLM-LV — Soulad LiveView šablon s Flowbite (Flowbite LiveView Compliance Policy)
+
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika **specializuje obecnou FLLM doktrínu pro Phoenix LiveView prostředí** — tedy pro `.heex` šablony pod `apps/prismatic_web/lib/prismatic_web/live/`. Zatímco kořenová FLLM politika definuje principy CSS hygieny napříč celou platformou, tento dokument popisuje **konkrétní HEEx patterny**, které musí každý LiveView template následovat. Důvod existence: LiveView šablony mají specifické konstrukty (`phx-submit`, `phx-click`, `:if=`, slots), které se kombinují s Tailwind utility třídami — bez explicitních patternů by každý vývojář vytvářel vlastní styl a konzistence by se rozpadla.
+
+Politika definuje **10 povinných pravidel (R1-R10)**: R1 page container struktura (`p-4 sm:p-6 space-y-6` wrapper s header + content), R2 grid layouts (`grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` pro karty, `lg:grid-cols-4` s `lg:col-span-3` + `lg:col-span-1` pro dashboard se sidebarem), R3 card komponenty (`bg-white/[0.03] rounded-lg border border-white/5` jako default, stats cards s ikonou v `bg-indigo-500/20`), R4 button patterny (primary indigo, secondary `bg-white/5`, success emerald, danger red — všechny s `focus:ring-4` pro accessibility), R5 form komponenty (`bg-gray-800` inputs s `border-gray-600`, label nahoře, helper text dole), R6 tabulky (`overflow-x-auto` wrapper, `bg-gray-800` thead, `hover:bg-white/5` rows, empty state s SVG ikonou), R7 modaly (Alpine.js `x-show` + `x-transition` patterns), R8 dark mode (přímé třídy `bg-gray-950`/`bg-white/[0.03]` — žádný `dark:` prefix), R9 responsive design (mobile-first, `sm:` breakpoint pro tablet, `lg:` pro desktop), R10 Alpine.js integrace (dropdowns s `@click.outside`, tabs s `:class` conditionals, vše s `x-transition`).
+
+Politika **prioritizuje compliance areas P1-P3**: P1 critical user-facing pages (`/hub/dashboard`, `/labs/*`, `/hub/osint/*`, `/hub/dd/*`, `/hub/perimeter/*`), P2 feature pages (investigation dashboards, analytics, admin), P3 internal tools (debug pages, dev tools). Implementační strategie probíhá ve 4 fázích: template standards (tento dokument), priority page updates, systematic rollout, validation automation. Vynucování je aktuálně manuální (manual review), automatizovaný `scripts/validate-flowbite-liveview.sh` je plánovaná položka. Hlavní benefit je sjednocený UX napříč 1 191+ routami, mobile-first responsive design, konzistentní dark theme bez `dark:` šumu, hladké Alpine.js interakce a WCAG-compliant accessibility patterny.
+
+## Original English specification
 
 ## Purpose
 

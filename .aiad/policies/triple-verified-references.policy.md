@@ -1,9 +1,21 @@
-# Triple-Verified References Policy
+# Politika trojnásobně ověřených referencí (Triple-Verified References Policy)
 
-**Version**: 1.0.0
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 **Status**: MANDATORY ENFORCEMENT
 **Created**: 2025-12-14
 **Authority**: ARCHER SUPREME COSMIC CLEARANCE
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika nařizuje, že **každý claim, implementace nebo tvrzení v dokumentaci, kódu i reportech musí obsahovat trojnásobně ověřené reference** s přesnými cestami k souborům a čísly řádků. Cílem je nulová tolerance vůči neověřitelným tvrzením — pokud agent (lidský i AI) napíše "platforma podporuje feature X", musí ihned doložit zdrojový soubor, test verifikující chování a dokumentační odkaz. Politika přímo implementuje pilíř NCLB (No Claim Left Behind) na granularitě jednotlivých vět a odstavců.
+
+Tři úrovně ověření jsou povinné. **Level 1 — Source Reference**: přesná cesta k souboru (`/apps/module/lib/file.ex`), číslo řádku (`:123`), název modulu/funkce. **Level 2 — Verification Reference**: odkaz na test soubor (pokud existuje), metoda verifikace (manuál/automatizovaná), ISO 8601 timestamp ověření. **Level 3 — Cross-Reference**: odkaz na související dokumentaci, řetězec závislostí, integrační bod. Standardizovaný formát zápisu vypadá takto: každý claim má pod sebou tři očíslované odrážky (Source, Test, Documentation), pak řádek s metodou + timestamp ověření a confidence procentem. Příklad: claim "Prolog knowledge base supports backtracking inference" je doložen souborem `apps/prismatic_logic_prolog/lib/prismatic_logic_prolog.ex:78-92` (funkce `query/3`), testem `apps/prismatic/test/.../prolog_lean4_kuzudb_integration_test.exs:52-78` ("Rule-based inference with backtracking") a sekcí "Resolution Engine" v CLAUDE.md.
+
+Vynucování probíhá automaticky i manuálně. **Automatické**: pre-commit hook validuje formát referencí, AIAD agenti musí zahrnout reference do všech outputů, CI/CD pipeline kontroluje validitu odkazů (existence souborů, validní čísla řádků). **Manuální**: code reviews ověřují reference, dokumentační updaty vyžadují validation, technické reporty procházejí reference auditem. Penalizace jsou striktní — chybějící reference blokuje commit/merge, neplatné reference vyžadují korekci před pokračováním, neověřené claims jsou flagovány jako UNVERIFIED.
+
+Politika integruje s celou AIAD infrastrukturou (`.aiad/agents/`, `.aiad/commands/`, `.claude/protocols/`, `.claude/workflows/`) a všichni AIAD-kompatibilní agenti musí: (1) přečíst tuto politiku při inicializaci, (2) zahrnout triple-verified reference do outputů, (3) reportovat neověřitelné claims jako warningy a (4) udržovat reference accuracy nad 99%. V kontextu české Prismatic platformy to znamená, že každé tvrzení o glossary článku, kompendium kapitole nebo OSINT adapteru musí ukazovat na konkrétní řádek konkrétního souboru — bez výjimky. Bez triple-verified reference není claim kompletní a politika autorizuje jeho odmítnutí.
+
+## Original English specification
 
 ## Purpose
 

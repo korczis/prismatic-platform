@@ -1,7 +1,7 @@
 ---
 policy-spec: "1.0"
 name: "flowbite-sidebar-layout"
-version: "1.1.0"
+version: "1.2.0"
 description: "Enforces Flowbite-compliant responsive sidebar patterns in promo site templates"
 enforcement: mandatory
 scope: "sites/promo/templates/**/*.html"
@@ -11,7 +11,19 @@ doctrine: "no-mercy-no-doubts"
 compliance: mandatory
 ---
 
-# Flowbite Sidebar Layout Policy
+# FLLM-SIDEBAR — Standardní sidebar layout (Flowbite Sidebar Layout Policy)
+
+**Verze**: 1.2.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika **vynucuje konzistentní, neoverlapující responsive sidebar layout** napříč všemi šablonami promo site (`sites/promo/templates/**/*.html`). Hlavní problém, který řeší: bez explicitních pravidel se sidebar na mobile/tablet viewport překrývá s hlavním obsahem nebo se renderuje pod ním "v limbu" mimo grid hierarchii. Politika definuje **standardní sidebar pattern**: levý sidebar 256px (resp. `lg:col-span-1` v 4-sloupcovém gridu), top navbar, hlavní content area, vše konzistentně napříč `/hub/*`, `/admin/*`, `/dd/*` a všemi list/page/detail šablonami v Zola statickém generátoru.
+
+Politika definuje **7 mandatorních pravidel (R1-R7)**: R1 — sidebar `<div>` v gridu MUSÍ mít `hidden lg:block` třídy (jinak overlapuje na mobilu/tabletu, kde grid columns nejsou aktivní). R2 — grid container MUSÍ používat `lg:grid-cols-*` breakpoint, NIKOLIV `md:grid-cols-*` (768px+ tablet je příliš úzký pro sidebar 256px + content). R3 — main content MUSÍ mít odpovídající `lg:col-span-*`: pro 3/4+1/4 layout → `lg:col-span-3` + `lg:col-span-1`, pro 2/3+1/3 layout → `lg:col-span-2` + `lg:col-span-1`. R4 — fixed sidebar (`fixed top-0 left-0 z-40 w-64`) MUSÍ mít mobile toggle button s `sm:hidden`. R5 — `{{ section.content | safe }}` MUSÍ být obalen v `<div class="prose prose-invert prose-lg ...">` containeru, NIKDY ne v `<p>` tagu (Tera template injektuje block-level HTML, který se v `<p>` invalidní). R6 — používat přímé dark mode třídy (`bg-gray-900`, `text-white`, `border-gray-700`), zákaz `dark:` prefix conditional tříd (site je vždy dark). R7 — `section.content` MUSÍ renderovat inline uvnitř `lg:col-span-3` main column, po cards/tiles a pagination, NIKOLIV ve standalone full-width `<section>` mimo grid (jinak vzniká vizuální disconnect od sidebar gridu).
+
+Vynucování probíhá automaticky přes **`scripts/validate-flowbite-sidebar.sh`** v pre-commit hook. Checks: (1) všechny sidebar `<div>` v grid layoutech mají `hidden lg:block`, (2) žádné `<p>` tagy obalují `{{ section.content | safe }}`, (3) grid containery používají `lg:grid-cols-*` (ne `md:grid-cols-*`), (4) žádné `dark:` prefix třídy. Violation levels: V1 chybějící `hidden lg:block` — BLOCK COMMIT, V2 `<p>` wrapping section.content — BLOCK COMMIT, V3 špatný breakpoint — WARNING, V4 `dark:` prefix usage — WARNING, V5 `section.content` mimo main grid column — BLOCK COMMIT. Politika referuje Flowbite Sidebar (https://flowbite.com/docs/components/sidebar/), Flowbite Drawer (https://flowbite.com/docs/components/drawer/) a project-specific `sites/promo/FLOWBITE-REFERENCE.md`. Standard layout patterns: 3/4+1/4 pro section list templates (`*/list.html`), 2/3+1/3 pro page/detail templates (`*/page.html`, `*/detail.html`).
+
+## Original English specification
 
 ## Purpose
 

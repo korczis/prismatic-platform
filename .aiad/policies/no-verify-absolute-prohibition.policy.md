@@ -1,6 +1,20 @@
-# --no-verify Absolute Prohibition Policy
+# Absolutní zákaz --no-verify (--no-verify Absolute Prohibition Policy)
+
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 
 **AIAD SIX SIGMA PSYCHO MODE - SECURITY POLICY**
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato policy ustanovuje **absolutní, neměnný zákaz** používání flagu `--no-verify` (a jeho zkrácené formy `-n`) v jakékoliv git operaci na Prismatic Platform. Pokrývá `git commit`, `git push`, `git merge`, `git cherry-pick`, `git revert` a `git am`. Důvod je jednoduchý: `--no-verify` obchází pre-commit hooks vynucující quality gates, obchází pre-push hooks bránící špatnému kódu dostat se do remote repository, obchází veškerou kvalitativní enforcement zabudovanou do platformy a vytváří technický dluh povolením nevalidovaného kódu. Toto je přímé porušení doctriny **NO MERCY, NO DOUBTS**.
+
+Politika je doplněna zákazem environment proměnných: `GIT_SKIP_HOOKS`, `HUSKY_SKIP_HOOKS`, `PRE_COMMIT_ALLOW_NO_CONFIG`, `SKIP_HOOKS` a `NO_VERIFY`. Pre-commit-bypass-guard hook (`.githooks/pre-commit-bypass-guard`) detekuje pokus o bypass na vícero úrovních: kontroluje běžné prostředí, skenuje staged files na bypass patterny a zaznamenává pokus do audit trailu (`.aiad/audit/no_verify_attempts.jsonl` a `bypass_attempts.jsonl`, format jsonl s timestamp, violation_type, user, hostname, command, blocked fields, permanent retention).
+
+Enforcement je implementován v šesti vrstvách. **Layer 1 (Shell Guard)** — `.git-no-verify-guard` shell funkce sourcovaná v profilu zachytí git příkazy před jejich spuštěním. **Layer 2 (Git Hooks)** — pre-commit a pre-push bypass guard hooks. **Layer 3 (Git Wrapper)** — `scripts/git-no-verify-guard.sh` slouží jako náhrada za `git` a blokuje při detekci `--no-verify`. **Layer 4 (Direnv)** — `.envrc` automaticky načítaný direnv chrání environment před bypass proměnnými. **Layer 5 (CI/CD)** — GitLab CI job `.gitlab-ci/no-verify-detector.yml` selže pokud `--no-verify` byl použit. **Layer 6 (AIAD)** — Six Sigma PSYCHO MODE integrovaná detekce, 3NL Framework pattern recognition a Mycelial Network propagace security eventů.
+
+Při detekci bypass pokusu následuje okamžité blokování operace, audit log zápis s plným kontextem, vytvoření critical incidentu a alert security týmu (pokud je konfigurován). Eskalace je třístupňová: Level 1 — immediate block, Level 2 — critical incident, Level 3 — security team notification. Argumenty "pre-commit je pomalý", "spěchám", "je to malá oprava", "hook má bug", "někdo to zreviewuje" nebo "CI to chytí" jsou explicitně neplatné. Pokud hook selže, **opravte underlying issue**. Toto pravidlo nemá review cycle — je immutable a platné navždy.
+
+## Original English specification
 
 ## Machine-Readable Specification
 

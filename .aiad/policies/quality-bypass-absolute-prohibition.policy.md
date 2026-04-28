@@ -1,6 +1,20 @@
-# Quality Bypass Absolute Prohibition Policy
+# Absolutní zákaz obcházení kvality (Quality Bypass Absolute Prohibition Policy)
+
+**Version**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
 
 **AIAD SIX SIGMA PSYCHO MODE - SECURITY POLICY**
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato policy ustanovuje **absolutní, neměnný zákaz** jakéhokoliv mechanismu obcházení quality gates v Prismatic Platform. Žádná emergency situace, žádný hotfix, žádný deadline neopravňuje k bypassu kvalitativních kontrol. Pokud quality gates selžou, jediná povolená cesta je **opravit root cause** — nikoliv obejít kontroly. Tato pravidla doplňují souhrn `--no-verify` zákazu o širší ochranu před environment proměnnými, source code patterny a CI konfiguracemi, které by se mohly pokusit kvalitu obejít.
+
+Zakázáno je 14 environment proměnných, mezi nimi `SKIP_QUALITY_GATES`, `SKIP_PRE_COMMIT`, `SKIP_QUALITY`, `SKIP_SIX_SIGMA`, `NO_VERIFY`, `ALLOW_QUALITY_BYPASS`, `BYPASS_QUALITY`, `SKIP_HOOKS`, `SKIP_ALL_CHECKS`, `NO_QUALITY_CHECK`, `DISABLE_QUALITY_GATES`, `SKIP_CREDO`, `SKIP_DIALYZER` a `SKIP_TESTS`. Detekce kterékoliv z nich v environment, source kódu, konfiguračních souborech, skriptech, CI/CD pipelines, git hooks nebo dokumentaci spouští okamžité blokování operace, zápis do audit trailu (`.aiad/audit/`, format jsonl, permanent retention) a vytvoření critical incidentu.
+
+Enforcement běží v šesti vrstvách: **Layer 1 (Git Hooks)** — `.githooks/pre-commit-bypass-guard` a `pre-push-bypass-guard` skenují environment a staged files; **Layer 2 (Custom Credo Checks)** — `Credo.Check.Security.SkipQualityGatesProhibition` a `Credo.Check.Security.QualityBypassInCode` s prioritou `:critical` a exit status 1; **Layer 3 (Mix Tasks)** — `mix quality.bypass_scan` provádí komprehensivní sken codebase, flag `--strict` selže při jakémkoliv nálezu; **Layer 4 (Runtime)** — `Prismatic.AIAD.SkipQualityGatesEnforcer` ověřuje environment runtime a vyhazuje výjimku; **Layer 5 (CI/CD)** — `.gitlab-ci/skip-quality-gates-enforcer.yml` blokuje pipeline; **Layer 6 (AIAD)** — Six Sigma PSYCHO MODE a TamperGuard chrání samotné enforcement soubory před modifikací.
+
+Eskalace je třístupňová: Level 1 — okamžité blokování operace, Level 2 — vytvoření critical incidentu s plným kontextem (timestamp, violation type, user, hostname, details), Level 3 — notifikace security týmu pokud je nakonfigurován. Doctrine **NO MERCY, NO DOUBTS** zde neumožňuje žádný warning či tichý průchod. Argumenty typu "je to jen rychlá oprava", "CI je pomalé", "spravím to později", "je to hotfix" nebo "tlačí mě deadline" jsou explicitně neplatné. Quality je nenegociabilní; bypass je nemožný. Review cycle je **nikdy** — policy je immutable.
+
+## Original English specification
 
 ## Machine-Readable Specification
 
