@@ -13,11 +13,19 @@ clearance: "cosmic"
 integration: "universal-doctrine"
 ---
 
-# NCLB Universal Enforcement Policy
+# NCLB — Žádné tvrzení nezůstane bez důkazu (Universal Enforcement Policy)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika definuje pilíř NCLB („No Claim Left Behind" — žádné tvrzení nezůstane bez důkazu). Hlavní myšlenkou je, že každé tvrzení o platformě v dokumentaci, marketingu, agentních popisech či CLI nápovědě musí být validováno proti skutečnému stavu kódu a dat. Není dovoleno říkat „máme 552 agentů", pokud kontrola adresáře `.aiad/agents/` ukáže jiné číslo. Není povoleno tvrdit „skóre zdraví je 95 %", pokud `mix health.score` vrátí jinou hodnotu.
+
+V praxi NCLB znamená: každé tvrzení o platformě musí mít svůj evidence link na konkrétní zdroj (mix task, soubor, CI gate, registry); statistiky musí být generovány dynamicky, ne ručně udržovány; cross-platform konzistence (CLAUDE.md, AGENTS.md, README.md, sites/promo) musí být zajištěna automatickým procesem `mix nclb.pipeline`. Pre-commit hook `.githooks/pre-commit.d/95-nclb-validation` blokuje commity, které zavedou neověřená tvrzení nebo neaktualizují evidence při změně klíčových dat.
+
+Pro AI asistenty to znamená: před tvrzením čísla nebo faktoru o platformě je nutné ověřit aktuální stav přes mix task nebo přímé čtení souborů. Žádné „myslím, že je to..." odpovědi — vše musí být podloženo verifikovatelným zdrojem.
 
 ## Purpose
 
-Establish **NCLB (No Claim Left Behind)** as a core pillar of the **13-pillar** universal platform doctrine **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL**, enforcing absolute evidence-based integrity where every platform claim MUST be validated, tested, and dynamically verified against the actual codebase.
+Establish **NCLB (No Claim Left Behind)** as a core pillar of the **19-pillar** universal platform doctrine **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE**, enforcing absolute evidence-based integrity where every platform claim MUST be validated, tested, and dynamically verified against the actual codebase.
 
 ## Doctrine Integration
 

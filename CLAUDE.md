@@ -1,15 +1,33 @@
-# CLAUDE.md - Prismatic Platform Navigation Hub
+# CLAUDE.md — Navigační uzel platformy Prismatic
 
-**Version**: 18.5.0 (CZE pillar #19 added 2026-04-28)
-**Last Updated**: 2026-04-28
-**Platform Statistics**: 552 AIAD agents | 228 AIAD commands | 92 apps | 15,334 source files | 6,501 test files | **Health Score: `mix health.score`** | Validated by `mix prismatic.stats.validate`
-**Doctrine**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE** - 19-pillar enforcement: architecture, execution, permanence, design system, time discipline, evidence validation, testing assurance, runtime safety, performance gates, security locks, dependency hygiene, documentation completeness, observability enforcement, traceability linkage, knowledge coverage, README enforcement, link integrity, repository hygiene, **Czech-language excellence**
+**Verze**: 18.6.0 (CZE pilíř #19 eskalace na Level 3 BLOCKING — 2026-04-28)
+**Poslední aktualizace**: 2026-04-28
+**Statistiky platformy**: 552 AIAD agentů | 228 AIAD příkazů | 92 aplikací | 15 334 zdrojových souborů | 6 501 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
+**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE** — devatenáct pilířů vynucování: architektura, exekuce, permanence, design systém, časová disciplína, validace evidence, zajištění testů, bezpečnost běhu, výkonová zábrana, bezpečnostní zámky, hygiena závislostí, úplnost dokumentace, vynucování pozorovatelnosti, linkování sledovatelnosti, pokrytí znalostí, vynucování README, integrita odkazů, hygiena repozitáře, **excelence českého jazyka**
 
-> 🇨🇿 **CZE pilíř #19 (advisory, Level 2 MODERATE)**: Mateřský jazyk pro lidi, anglický pro stroje. Default response language: čeština. Code identifiers, Elixir/Phoenix idioms, log severity tokens, conventional commit prefixes → vždy EN. Detail v `.aiad/policies/cze-czech-language-excellence.policy.md`.
+> 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky najdete v souboru `.aiad/policies/cze-czech-language-excellence.policy.md`. Bypass per-commit: `[skip-cze]` v commit zprávě. Bypass per-soubor: `<!-- cze-skip -->` v hlavičce. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
 
 ---
 
-## 🎯 **INTELLIGENT TASK ROUTING**
+## 🇨🇿 Manažerské shrnutí — co tato platforma dělá a proč
+
+Prismatic Platform je interaktivní rozhodovací a OSINT pracovní prostor postavený na ekosystému Elixir/Phoenix, který slouží jako zázemí pro náročnou due-diligence práci, vyšetřování ohrožení kritické infrastruktury a M&A analýzy. Platforma je organizována jako monorepo s 92 umbrella aplikacemi, 552 specializovanými AIAD agenty a 228 příkazy AIAD doménového jazyka.
+
+Klíčový princip: **každý uživatelsky orientovaný text musí být v češtině, každý technický identifikátor musí zůstat v angličtině**. Tato dualita je vynucována pilířem CZE jako blokující pre-commit kontrola na nejvýše postavených dokumentech (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md). Pro ostatní řídící dokumenty (politiky AIAD, moduly Claude, README jednotlivých aplikací, marketingové stránky) platí poradní (advisory) režim, který signalizuje, kde je třeba doplnit českou hlavičku nebo vysvětlující odstavec.
+
+Platforma sleduje jednotnou doktrínu zahrnující devatenáct pilířů. Tyto pilíře nejsou jen abstraktní zásady — každý z nich má svůj policy soubor v adresáři `.aiad/policies/`, často také pre-commit hook v adresáři `.githooks/pre-commit.d/` a CI gate, který běží přes `mix check.doctrines`. Pilíře vznikaly postupně podle praktických potřeb: ZERO pro prevenci pádových chyb za běhu, SEAL pro bezpečnost, PERF pro výkonnostní omezení, NMND („žádná milost, žádné pochyby") pro nulovou toleranci k zástupným implementacím, NWB („žádná cesta zpět") pro permanentní řešení bez zpětné kompatibility, a tak dále až k nejnovějšímu CZE pro zajištění komunikační jasnosti pro česky mluvící tým a zákazníky.
+
+### Jak používat tento dokument
+
+Tento soubor slouží jako rozcestník — ne jako kompletní specifikace. Pro konkrétní úkol najdete v tabulce níže odkaz na příslušný modul. Tabulky a technické bloky jsou ponechány v angličtině podle pravidla CZE o zachování technické interoperability, ale nadpisy sekcí, vysvětlující odstavce a manažerská shrnutí jsou česky.
+
+Pokud jste nový člen týmu, doporučujeme tento postup: nejprve si přečtěte [Core Platform modul](.claude/modules/core/core-platform.md), poté [AGENTS.md](AGENTS.md) pro pochopení agentního ekosystému, a nakonec relevantní doménové moduly podle vaší role (vývojářská, bezpečnostní, kvalitativní, atd.). Pro přístup k přepsanému návodu, jak doplnit CZE-kompatibilní nadpisy do existujících dokumentů, použijte šablonu na konci souboru `.aiad/policies/cze-czech-language-excellence.policy.md`.
+
+Pravidla pro práci s platformou jsou jednoduchá, ale striktní: nepřipouští se zástupné implementace v `lib/` kódu, není povolena obejití pre-commit hooků pomocí `--no-verify`, každá oprava chyby musí mít regresní test, každá změna musí projít přes 19-pilířovou validaci. Toto není byrokracie — je to ochrana před technickým dluhem, který se v platformě s 15 334 zdrojovými soubory dokáže rychle nahromadit.
+
+---
+
+## 🎯 **INTELLIGENT TASK ROUTING / Inteligentní směrování úkolů**
 
 **For any task, find the optimal module below:**
 
@@ -212,7 +230,7 @@
                     <li>• README.md in every app</li>
                     <li>• Parent navigation links</li>
                     <li>• Standard structure enforced</li>
-                    <li>• 95/94 apps covered</li>
+                    <li>• 95/92 apps covered</li>
                 </ul>
             </div>
             <div class="p-4 bg-fuchsia-900/50 border border-fuchsia-500 rounded">

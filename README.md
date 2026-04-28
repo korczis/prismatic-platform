@@ -1,6 +1,6 @@
-# Prismatic Platform
+# Prismatic Platform — zpravodajská platforma pro náročnou DD a OSINT práci
 
-**Enterprise-grade intelligence platform built on Elixir/OTP**
+**Podniková zpravodajská platforma postavená na Elixir/OTP**
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple)](https://elixir-lang.org/)
 [![Phoenix](https://img.shields.io/badge/Phoenix-1.7+-orange)](https://phoenixframework.org/)
@@ -9,9 +9,23 @@
 
 ---
 
-## What is Prismatic?
+## 🇨🇿 Co je Prismatic?
 
-Prismatic is a monorepo intelligence platform with **94 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and an 18-pillar automated governance system that validates every commit.
+Prismatic je monorepo zpravodajská platforma se **92 OTP aplikacemi** v jediném Elixir umbrella projektu. Pokrývá oblasti OSINT (open-source intelligence), due-diligence vyšetřování, bezpečnostní analýzu a AI-orchestrovaný vývoj. Pro reálné dashboardy používá Phoenix LiveView, pro odolnost vůči chybám OTP supervisory stromy, a každý commit prochází automatickým systémem devatenácti doktrínních pilířů, který kontroluje kvalitu, bezpečnost a konzistenci.
+
+Platforma slouží jako zázemí pro investigativní pracoviště, kde se kombinují české zdroje (ARES, ČÚZK, ISIR, Sbírka listin, justice.cz) s mezinárodními (sankce, korporátní rejstříky, soudní databáze). Jádrem je rozhodovací engine, který na základě sebraných dat skóruje rizika, generuje kalibrované odhady pravděpodobnosti a vede operativní reporty pro klienty z oblasti M&A, ochrany kritické infrastruktury a profesionální due-diligence.
+
+### Hlavní stavební kameny
+
+Platforma je rozdělena do logických domén, každá doména má vlastní umbrella aplikaci s nezávislou supervizí. Důležité oblasti zahrnují: OSINT jádro s více než 128 adaptéry zdrojů, decision engine s deterministickým bodováním, kalibrační smyčku pro průběžnou validaci predikcí, due-diligence pracovní prostor pro investigativní záležitosti, akademickou doménu pro výuku a knihovnu kompendií, systém M&A pro řízení transakcí, a frontend webovou aplikaci s LiveView dashboardy.
+
+### Doktrinální zázemí
+
+Platforma vynucuje devatenáct doktrínních pilířů na úrovni pre-commit hooků a CI gateways. Mezi nejdůležitější patří NMND (žádná milost, žádné pochyby — nulová tolerance k zástupným implementacím), NWB (žádná cesta zpět — permanentní řešení bez zpětných kompatibilních hacků), ZERO (prevence pádových chyb v běhu), SEAL (bezpečnostní invarianty), PERF (výkonnostní zábrany), TACH (povinná testová pokrytí) a nově **CZE pilíř #19 — Excelence českého jazyka**, který zajišťuje, aby řídící dokumentace byla čitelná pro česky mluvící tým a klienty.
+
+### English summary
+
+Prismatic is a monorepo intelligence platform with **92 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 19-pillar automated governance system that validates every commit. The newest pillar (CZE — Czech-Language Excellence) enforces Czech-first communication for human-facing governance documentation while preserving English for code identifiers and technical interoperability.
 
 ### At a Glance
 
@@ -20,8 +34,8 @@ Prismatic is a monorepo intelligence platform with **94 OTP applications** in a 
 | Metric | Value |
 |--------|-------|
 | **Umbrella Apps** | 92 |
-| **Source Files** | 15,334 `.ex`/`.exs` files |
-| **Test Files** | 6,501 |
+| **Source Files** | 15,474 `.ex`/`.exs` files |
+| **Test Files** | 6,581 |
 | **AIAD Agents** | 552 |
 | **AIAD Commands** | 228 |
 | **Mix Task Files** | 448 |

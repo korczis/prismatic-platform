@@ -1,9 +1,17 @@
-# NWB (No Way Back) Policy
+# NWB — Žádná cesta zpět (No Way Back Policy)
 
 **Policy ID**: NWB-001
-**Version**: 1.0.0
-**Authority**: COSMIC CLEARANCE
-**Enforcement**: PERMANENT
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: COSMIC CLEARANCE
+**Vynucování**: PERMANENTNÍ
+
+## 🇨🇿 Manažerské shrnutí
+
+Politika NWB („No Way Back" — žádná cesta zpět) zakazuje zpětnou kompatibilitu a vyžaduje, aby každá změna byla navržena jako permanentní řešení. Hlavní princip: pokud platforma něco rozhodne, nezačne to později vypínat ani přepisovat zpět; jediný směr je vpřed, do dalšího lepšího stavu.
+
+V praxi to znamená: žádné kompatibilní vrstvy pro starý kód, žádné feature flagy které dovolují vypnout nové chování, žádné dual-write mechanismy během přechodu. Změny se dělají naráz, čistě, bez sítě bezpečnostních kompromisů. Tato disciplína má dva přínosy — zaprvé udržuje kódovou základnu jednoduchou (žádný legacy-cleanup batch nikdy nevisí v backlogu), zadruhé nutí navrhovat změny rozumně dopředu, protože se ví, že není cesta zpět.
+
+NWB se uplatňuje při refaktorech, migracích datových modelů, změnách API, přejmenování identifikátorů a každém zásahu do veřejných rozhraní. Pro každou breaking change platí pravidlo „udělat to dobře jednou", ne „udělat dvě verze a postupně migrovat". Architektonické revize MUSÍ ověřovat NWB compliance — bez tohoto pravidla by platforma během několika let zarostla feature flagy, conditional logikou a backwards-compat shimmy.
 
 ## Overview
 NWB mandates permanent solutions with no backwards compatibility, ensuring forward-only evolution and irreversible improvements.

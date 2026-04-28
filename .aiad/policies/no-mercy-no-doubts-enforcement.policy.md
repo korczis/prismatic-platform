@@ -1,14 +1,24 @@
-# NO MERCY, NO DOUBTS - Enforcement Policy
+# NMND — Žádná milost, žádné pochyby (Enforcement Policy)
 
 **Policy ID**: `nmnd-enforcement-v2`
-**Version**: 2.0.0
-**Status**: MANDATORY
-**Authority**: SUPREME COMMAND
-**Last Updated**: 2025-12-23
-**Sig Nihl Classification**: L3 (Publicly Shareable)
-**Architectural Integration**: Nabla/Prismatic Verified
+**Verze**: 2.1.0 (CZE bilingual upgrade 2026-04-28)
+**Stav**: POVINNÉ
+**Autorita**: NEJVYŠŠÍ VELENÍ
+**Poslední aktualizace**: 2026-04-28
+**Klasifikace Sig Nihl**: L3 (Veřejně sdílitelné)
+**Architektonická integrace**: Nabla/Prismatic ověřeno
 
 ---
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika definuje pilíř NMND („No Mercy, No Doubts" — žádná milost, žádné pochyby). Jde o nejtvrdší doktrínní pilíř platformy, který říká: nepřipouští se zástupné implementace, není povolena tolerance vůči nedokončené práci, žádné kompromisy s kvalitou. Každá změna musí být úplná, otestovaná a odpovídající za své chování v produkci.
+
+Filozofickým základem je věta „Realita má paměť. A žádný smysl pro humor." Systémy nezajímají záměry — odpovídají jen na exekuci. Buď držíte strukturu, nebo vás svět rozloží. NMND je proto prevencí proti technickému dluhu, který se v platformě s patnácti tisíci zdrojovými soubory dokáže rychle zacyklit a nakonec znemožnit pokrok.
+
+V praxi NMND vynucuje toto: žádné `TODO`, `FIXME` ani `HACK` v `lib/` kódu (testy a komentáře v doctest blocích jsou vyňaty); žádné stuby, mocky ani placeholdery v produkčních cestách; každá oprava chyby musí mít regresní test; commitování se nesmí obcházet pomocí `--no-verify`. Pre-commit hook v adresáři `.githooks/pre-commit.d/05-nmnd-enforcement` skenuje staged soubory a blokuje commit při nálezu zakázaných vzorů.
+
+Pro AI asistenty platí stejná disciplína: žádné odpovědi typu „toto je placeholder, doplňte si později", žádné generování fake dat, žádné simulované implementace. Každý generovaný kód musí být plně funkční a otestovaný.
 
 ## Philosophical Foundation
 

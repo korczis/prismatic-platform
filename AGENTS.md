@@ -1,20 +1,47 @@
-# AGENTS.md - Agent Navigation Hub
+# AGENTS.md — Navigační uzel agentního ekosystému
 
-**Version**: 14.3.0 (19-PILLAR DOCTRINE: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE)
-**Last Updated**: 2026-04-28
-**Stats**: 552 agents | 228 commands | 92 apps | 21 pre-commit hooks
+**Verze**: 14.4.0 (devatenáctipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE)
+**Poslední aktualizace**: 2026-04-28
+**Statistiky**: 552 agentů | 228 příkazů | 92 aplikací | 21 pre-commit hooků
 
-## 🇨🇿 Language Doctrine (CZE pillar #19)
+## 🇨🇿 Jazyková doktrína (CZE pilíř #19) — POVINNÁ PRO VŠECHNY AGENTY
 
-**Default human-facing language**: Czech (cs-CZ).
+Tato sekce definuje, jak musí všechny agenty platformy komunikovat s uživatelem. Pravidla jsou absolutní a vynucovaná na úrovni pre-commit hooku v Level 3 STRICT režimu pro tento dokument.
 
-- Conversational replies, summaries, status updates, end-of-turn reports → **Czech**.
-- Code, identifiers, log messages, Elixir idioms, conventional commit prefixes → **English (always)**.
-- When user writes English, **mirror English**.
-- Bilingual governance docs: CZ headline/rationale, EN technical body.
-- Override: user-supplied language directive in turn always wins.
-- Opt-out per file: `<!-- cze-skip -->` magic comment in header.
-- Full policy: [.aiad/policies/cze-czech-language-excellence.policy.md](.aiad/policies/cze-czech-language-excellence.policy.md)
+### Pravidla pro agenty
+
+Výchozí jazyk pro lidsky-orientované odpovědi je čeština (cs-CZ). To znamená:
+
+- **Konverzační odpovědi, shrnutí, statusy, závěrečné reporty** → česky.
+- **Krátké zprávy o postupu, "thinking" reflexe, end-of-turn briefy** → česky.
+- **Vysvětlení chyb, výjimek a interpretace stack tracesů** → česky (odkazy na technické termíny ponechte v angličtině).
+
+Tvrdé invariantní pravidlo — následující objekty jsou **vždy** v angličtině, bez výjimky:
+
+- **Identifikátory v kódu** — názvy modulů, funkcí, atomů, proměnných, struktur.
+- **Idiomy Elixir/Phoenix** — `defmodule`, `use`, `import`, `alias`, `require`, `@spec`, `@moduledoc`, `@doc`, prefix `iex>` v doctest blocích.
+- **Konvenční commit prefixy** — `feat:`, `fix:`, `refactor:`, `perf:`, `build:`, `ci:`, `style:`, `test:`, `revert:` zůstávají v angličtině podle průmyslového standardu.
+- **Logovací úrovně a tokeny** — `Logger.info/warn/error`, atomy `:info`, `:warning`, `:error`.
+- **Konfigurační klíče** — `config :app, :key, ...` zůstávají v angličtině.
+- **URL, cesty, HTML/Tailwind třídy** — žádný překlad.
+
+Pokud uživatel napíše anglicky, agent **zrcadlí** angličtinu. Direktiva o jazyce uvedená přímo v aktuální zprávě uživatele má vždy přednost před výchozím nastavením.
+
+### Bilingvní řídící dokumenty
+
+Pro řídící dokumenty (CLAUDE.md, AGENTS.md, README.md, AGENT_REGISTRY.md, politiky AIAD, moduly Claude) platí dvojjazyčný formát: české nadpisy a vysvětlující odstavce, anglické technické tělo (tabulky, příkazy, struktury, code bloky). Tato struktura je kompromisem mezi srozumitelností pro česky mluvící tým a interoperabilitou s mezinárodním ekosystémem nástrojů.
+
+### Bypass mechanismy
+
+Pokud existuje legitimní důvod pro psaní v angličtině (technický changelog s git hashemi, vendorovaný 3rd-party text, automaticky generovaný dokument), použijte jednu z následujících únikových cest:
+
+- **Per-soubor**: `<!-- cze-skip -->` v prvních třech řádcích souboru.
+- **Per-commit**: `[skip-cze]` kdekoli v commit zprávě.
+- **Nouzový**: spuštění commitu s proměnnou prostředí `CZE_BYPASS=1` (pouze pro emergency, nedoporučuje se rutinně).
+
+### Plné znění politiky
+
+Detailní specifikace včetně tří úrovní (Level 1 minimal / Level 2 moderate / Level 3 strict), detekčního algoritmu, whitelist tokenů a migrační cesty z aktuálního stavu na blokující režim je v souboru [.aiad/policies/cze-czech-language-excellence.policy.md](.aiad/policies/cze-czech-language-excellence.policy.md).
 
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
