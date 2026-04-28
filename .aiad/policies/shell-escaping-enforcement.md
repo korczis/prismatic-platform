@@ -1,6 +1,20 @@
-# Shell Escaping Enforcement Policy
+# Shell Escaping — Vynucování bezpečného shell escapování (Shell Escaping Enforcement Policy)
 
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika vynucuje bezpečné předávání argumentů shell příkazům napříč Prismatic Platform. Hlavní cíl: prevence shell injection útoků, kdy by user-supplied data mohla obsahovat shell metacharacters (`;`, `|`, `&&`, `$()`, ` `` `) a vést k arbitrary command execution. Toto je klasická SEAL pillar oblast, ale specificky cílená na shell layer.
+
+V praxi pravidla: nikdy nepoužívat `System.cmd("sh", ["-c", "command #{user_input}"])` — string interpolace umožňuje injection. Vždy `System.cmd("command", ["--flag", user_input])` s argumenty jako separate list elementy. Pro `Port.open` totéž — `[args: [user_input]]`, nikoli concatenated string. Pro `Mix.shell.cmd` totéž.
+
+Pre-commit hook scanuje `lib/` pro vzory `System.cmd("sh"`, `System.cmd("bash"`, `Port.open(.*"sh ` a flaguje je k review. Některé jsou legitimní (kdy user_input je validated allowlist), ale většina je bezpečnostní díra. Pro legitimní cases existuje exemption marker `# SEAL:SHELL_OK` s justification.
+
+Politika také pokrývá output handling: shell output je untrusted data — nikdy ho nepoužít přímo v SQL query, HTML rendering, nebo dalším shell command bez validation. Cross-pillar s SEAL (security enforcement) a ZERO (runtime safety). Tests musí zahrnovat shell-injection regression cases.
+
+## Original English specification
+
+**Version**: 1.0.0 (original)
 **Authority**: ABSOLUTE
 **Enforcement**: MANDATORY
 **Last Updated**: 2025-12-15

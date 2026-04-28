@@ -1,4 +1,20 @@
-# Security Policy
+# Security Policy — Bezpečnostní politika AIAD (Security Policy)
+
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika je doménová security policy AIAD frameworku — kombinuje principy z SEAL (security enforcement absolute lock) a ZERO (zero error runtime operations) do jednotné bezpečnostní vrstvy specifické pro AIAD agentní operace. Slouží jako reference pro authorization patterns, threat modeling a incident response v AIAD ekosystému.
+
+Klíčové bezpečnostní invarianty: žádný AIAD agent nesmí provádět offensive security operations bez explicit authorization context (CTF prostředí, autorizovaný pentest, security research). Žádný agent nesmí ukládat user secrets v logs, telemetry events, nebo session context. Žádný agent nesmí volat external APIs bez rate limiting a error handling. Veškeré agent invocations jsou audit-logged s actor identity a timestamp.
+
+V praxi: před každou potenciálně senzitivní operací agent provede authorization check — má uživatel přístup k tomuto zdroji? Je tento příkaz povolen v aktuálním sessionu? Existuje legitimní business důvod pro tuto operaci? Pokud ne, agent operaci odmítne a zaloguje pokus.
+
+Pro červené týmy a security researchery: existuje samostatný authorization framework přes `.aiad/policies/red-team-safety.policy.md` a `gray-hacking-guardrails.policy.md`. Tyto policies definují, jaké offensive capabilities jsou aktivovány v authorized contextu a jak musí být sandboxovány. Bez explicit user-grant authorization context žádné offensive capabilities nejsou dostupné.
+
+Cross-pillar: SEAL (security enforcement), ZERO (runtime safety), open-source-ip-protection (data leak prevention), forbidden-patterns-enforcement (banned anti-patterns).
+
+## Original English specification
 
 This policy defines security standards for AIAD operations.
 

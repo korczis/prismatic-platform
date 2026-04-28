@@ -1,4 +1,18 @@
-# Multiuser Coordination Policy
+# Multiuser Coordination — Koordinace více uživatelů (Multiuser Coordination Policy)
+
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika definuje, jak Prismatic Platform koordinuje práci více uživatelů paralelně na sdílených zdrojích — DD případech, M&A dealech, OSINT vyšetřováních, Academy lekcích. Bez koordinace by docházelo ke konfliktům: dva analytici editují stejný report, jeden přepíše práci druhého; nebo dva agenti vykonávají operace na stejném entity bez vědomí o sobě.
+
+V praxi koordinace běží přes Phoenix PubSub a Phoenix Presence — když uživatel otevře LiveView page, platforma zaregistruje jeho session do presence registry s metadaty (kdo, kdy začal, jaké zdroje editue). Ostatní uživatelé pracující na stejných zdrojích vidí presence indicator a typing notifications. Při uložení změny pubsub broadcastuje event všem subscribed clients, kteří refreshnou svůj view.
+
+Konfliktní scenarios: optimistic locking pro tabulkové edity (verze v Ecto schema kontroluje, jestli mezitím někdo nezměnil stejný řádek), edit locking pro long-running transactions (DD report generation lockne case na dobu kompilace), append-only logy pro auditní stopu (kdo co kdy změnil, viz REAL pillar). Žádné silent overwrites — vždy explicit user resolution.
+
+Politika také pokrývá agent-to-agent coordination — pokud dva agenti pracují na stejném tasku přes /coordinate, platforma alokuje work tree paralelně přes git worktrees a merguje výsledky. Pre-commit hook validuje, že žádný komponent nemá race condition v shared state mutation. CI pipeline má integration tests proti concurrent access patterns.
+
+## Original English specification
 
 ## Policy Specification
 

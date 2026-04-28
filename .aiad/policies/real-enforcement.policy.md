@@ -1,4 +1,19 @@
-# REAL (Reality Enforcement Absolute Lock) Doctrine
+# REAL — Absolutní zámek vynucování reality (Reality Enforcement Absolute Lock Doctrine)
+
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Autorita**: ARCHER SUPREME (COSMIC CLEARANCE)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato doktrína vynucuje absolutní soulad mezi tvrzeními platformy a její skutečnou realitou. Princip: pokud Prismatic Platform tvrdí, že má feature X, musí to skutečně mít feature X — nejen v dokumentaci, ale v běžícím kódu, otestovaného, nasazeného, použitelného. Žádné simulace, žádné fake demos, žádné „bude implementováno later".
+
+V praxi REAL pillar pre-commit hook kontroluje konsistenci napříč třemi vrstvami: dokumentace (CLAUDE.md, AGENTS.md, README.md, sites/promo), kód (lib/ moduly, route definitions, agent definitions), runtime stav (ETS registries, GenServer state, telemetry events). Pokud existuje rozpor — například AGENTS.md tvrdí 552 agentů, ale ETS registry má 540 — REAL hook blokuje commit s konkrétní indikací, kde je drift.
+
+REAL je úzce spojený s NCLB (no claim left behind) a enforced-evidence pillarem. Liší se v tom, že REAL pokrývá runtime aspekt — tvrzení musí být ověřitelné nejen statickou analýzou, ale i živým systémem. Mix task `mix real.validate` spustí kombinaci unit testů, integration testů a runtime probes a porovnává výsledky proti tvrzením v dokumentech.
+
+V kontextu AI assistantů: agent nesmí říct „platforma má modul X", aniž by ověřil, že modul skutečně existuje a kompiluje. Žádné hallucinace o capabilities. Před každým tvrzením o platformě je nutné spustit verification step. Toto je obzvlášť důležité pro features pages a API documentation, kde uživatel očekává, že to, co čte, skutečně funguje.
+
+## Original English specification
 
 **Authority**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Version**: 1.0.0

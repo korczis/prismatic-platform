@@ -1,6 +1,22 @@
-# AIAD Quality Policy (ENFORCED)
+# AIAD Quality Policy — Doménová politika kvality (AIAD Quality Policy ENFORCED)
 
-**Version**: 2.1.0 - NO MERCY, NO DOUBTS Enforcement
+**Verze**: 2.2.0 (CZE bilingual upgrade 2026-04-28) — ŽÁDNÁ MILOST, ŽÁDNÉ POCHYBY VYNUCENO
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika je doménová quality policy AIAD frameworku — kombinuje principy z TACH (testovací doktrína), DOCS (dokumentační standard) a PERF (výkonové zábrany) do jednotné kvalitativní vrstvy specifické pro AIAD agentní ekosystém. Slouží jako reference pro development workflow všech agentů, příkazů a AIAD nástrojů.
+
+Klíčové požadavky: každý nový AIAD agent v `.aiad/agents/<doména>/<jméno>.agent.md` musí mít validní YAML frontmatter (name, description, role, capabilities, system prompt template), musí být discovery-validated přes `mix aiad.index --dry-run`, musí mít hand-crafted test ve `test/aiad/<doména>/<jméno>_test.exs` pokrývající typické use-cases a edge cases. Bez těchto requirements pre-commit hook commit blokuje.
+
+Pro AIAD příkazy: každý příkaz v `.aiad/commands/<jméno>.cmd.md` musí mít specifikaci s parameter schemou, expected behavior, error handling, a integration tests. Příkazy bez testů jsou považovány za experimental a CI gate blokuje jejich produkční použití.
+
+Politika také definuje quality metrics pro AIAD ecosystem health — agent invocation success rate, average response latency, context utilization efficiency, error categorization. Tyto metriky se sledují přes telemetry events a vizualizují v Quality Dashboard na `/hub/quality-reports`. Pokud klíčová metrika klesne pod baseline, alert ovi do Slack.
+
+Cross-pillar dependencies: NMND (žádné stub agenty), NCLB (každé tvrzení agenta evidence-backed), KNOW (každý nový agent má glossary entry vysvětlující jeho doménu).
+
+## Original English specification
+
+**Version**: 2.1.0 (original) - NO MERCY, NO DOUBTS Enforcement
 **Last Updated**: 2025-12-22
 **Enforcement Level**: MANDATORY P0 - No Exceptions
 **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence

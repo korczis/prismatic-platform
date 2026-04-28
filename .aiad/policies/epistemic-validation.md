@@ -1,7 +1,22 @@
-# Epistemic Validation Policy
+# Epistemic Validation — Epistemická validace tvrzení (Epistemic Validation Policy)
 
-**Version**: 1.0.0
-**Status**: Production Ready
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Stav**: Připravené pro produkci
+**Scope**: RC1 Elixir Epistemic Run System
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika řídí epistemickou validaci tvrzení v rozhodovacím enginu Prismatic Platform. Epistemická validace je proces, kterým platforma ověřuje pravdivostní status každého tvrzení — od OSINT pozorování přes M&A risk faktory po DD findings — předtím, než se to tvrzení použije pro automatizovaná rozhodnutí. Bez této validace by se mohly hromadit nepřesnosti a malé chyby narůst do velkých systémových problémů.
+
+V praxi epistemická validace znamená trojvrstvou kontrolu: zaprvé ověření zdroje (kdo to tvrzení udělal, jaká je jeho track record, je primary nebo secondary source), zadruhé cross-validation (existují nezávislé zdroje potvrzující to samé), zatřetí Bayesian updating (jak nový důkaz mění apriori pravděpodobnost hypotézy). Decision engine ukládá pro každé klíčové tvrzení confidence score, evidence chain a calibration history.
+
+Kalibrace je klíčová součást — když platforma předpoví „85% pravděpodobnost, že tato firma má skryté závazky", a ex-post ukáže že to bylo pravda, musí se ten datapoint zapsat zpět do kalibrační smyčky. Po 100+ predikcích máme Brier score a ECE metriky, které ukazují, jestli je platforma over-confident nebo under-confident. Cílem je well-calibrated systém — když řeknu 80%, znamená to skutečně 80%.
+
+Pre-commit hook validuje, že žádný decision logic v kódu nepředstavuje confidence score bez evidence trail. CI pipeline pravidelně analyzuje historie predikcí a upozorňuje, pokud kalibrace driftuje. Cross-pillar s NCLB (no claim left behind) — každé tvrzení musí mít evidence + calibration record.
+
+## Original English specification
+
+**Status**: Production Ready (original)
 **Scope**: RC1 Elixir Epistemic Run System
 **Authority**: ARCHER SUPREME + AIAD Governance
 **Last Updated**: 2025-11-12

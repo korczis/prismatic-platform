@@ -1,6 +1,18 @@
-# MYCELIALIZE NO-STUBS POLICY
+# MYCELIALIZE NO-STUBS — Žádné stuby v mycelial síti (Mycelialize No-Stubs Policy)
 
-**Version**: 1.0.0
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika rozšiřuje NMND (žádná milost, žádné pochyby) na mycelial pattern propagation systém Prismatic Platform. Mycelialize je mechanismus, kterým platforma synchronizuje vzory napříč 92 umbrella aplikacemi — když se v jedné aplikaci osvědčí pattern (např. supervisor strategy, telemetry naming, error handling), mycelial network propaguje tento pattern do dalších aplikací, kde dává smysl.
+
+Princip „no stubs": žádný node v mycelial síti nesmí být stub implementation. Pokud platforma propaguje pattern do `apps/prismatic_dd/`, ta aplikace musí mít plnou implementaci, ne jen prázdný skeleton. Stuby vytvářejí false positive signály — analyzer vidí, že pattern existuje (soubor je tam), ale runtime ho nedokáže použít. Lepší je explicitně označit aplikaci jako „pattern not applicable" než ji zahltit nefunkčními stubsy.
+
+V praxi mycelialize-no-stubs hook scanuje aplikace označené jako pattern-recipients a kontroluje, že jejich implementace má nenulové behavior — funkce vrací data, GenServers handlují messages, supervisors mají skutečné child specs. Pre-commit hook blokuje commit, který by přidal stub do mycelial pathu.
+
+Politika je cross-pillar s NMND (no zástupné implementace), TACH (každá nová funkce má test), DOCS (každý nový modul má @moduledoc). Mycelial network je akcelerátor — pomáhá propagovat dobré vzory rychleji — ale jen pokud nepřipouští degradaci kvality v procesu.
+
+## Original English specification
 **Classification**: MANDATORY - COSMIC CLEARANCE
 **Effective**: 2025-12-13 (IMMEDIATE)
 **Authority**: ARCHER SUPREME DX DIRECTIVE

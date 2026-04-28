@@ -1,6 +1,21 @@
-# Zero Stub Tolerance Policy
+# Zero Stub Tolerance — Nulová tolerance vůči stubům (Zero Stub Tolerance Policy)
 
 **Policy ID**: `zero-stub-tolerance-v1`
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika je striktnější varianta NMND (žádná milost, žádné pochyby) zaměřená specificky na stub functions a placeholder kód. Definuje absolutní zákaz: žádné `def my_function(_), do: :ok` jako placeholder, žádné `defp helper(_), do: %{}` jako stub return, žádné `def calculate(_input), do: 0` v produkčních cestách.
+
+Princip: stubs jsou technický dluh v plné podobě. Vypadají jako implementace, ale neimplementují skutečnou logiku. Vývojář, který je spotřebovává, neví, že je to stub, a staví na něm další kód. Když se konečně dostane na implementaci, ostatní moduly už předpokládají určité chování, které stub předstíral. Refactor je drahý a riskantní.
+
+V praxi pre-commit hook scanuje staged `lib/*.ex` files pro typické stub patterns: funkce s podtržítkovými argumenty vracející constant, funkce s body kratším než 3 řádky a triviálním návratem, modules s `# TODO: implement` komentáři. Hook blokuje commit a vyžaduje plnou implementaci nebo explicitní `@deprecated` marker s migration path.
+
+Výjimky existují pro legitimní cases — `defp passthrough(x), do: x` v middleware vrstvách je OK, `def empty_state(), do: %{}` v initial state factories je OK. Tyto vyžadují explicit `# ZERO_STUB:OK` marker s justification v komentáři.
+
+Cross-pillar: NMND (no mercy execution standards), TACH (every function has test — stubs by failed tests selhaly), DOCS (every public function has @spec — stub @spec by ukázal triviální type signature).
+
+## Original English specification
 **Version**: 1.0.0
 **Status**: MANDATORY
 **Authority**: SUPREME COMMAND

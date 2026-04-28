@@ -1,6 +1,21 @@
-# Ultimate Best Practices Enforcement Policy
+# Ultimate Best Practices — Zastřešující politika nejlepších praktik (Ultimate Best Practices Enforcement Policy)
 
 **ID**: `ultimate-best-practices-enforcement`
+**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato politika je zastřešující reference pro všechny vývojářské nejlepší praktiky napříč Prismatic Platform. Odkazuje na master dokument `docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md` (rock-solid Elixir/Phoenix/LiveView guide), který shrnuje konvence, patterns, anti-patterns a battle-tested řešení získaná během budování platformy s 92 umbrella aplikacemi.
+
+Politika definuje, kdy je nutné konzultovat ULTIMATE_BEST_PRACTICES_GUIDE: před zaváděním nového designového vzoru (kontrola, jestli už pattern není zdokumentován), před refaktorem (existuje doporučený postup pro daný typ refaktoru), při onboarding nového vývojáře (mandatory reading), při code review (reviewer kontroluje konzistenci s best practices). Politika není rigidní — best practices se vyvíjejí — ale každá odchylka musí být zdůvodněna v PR description.
+
+Klíčové oblasti pokryté nejlepšími praktikami: OTP supervision tree design (when to use one_for_one vs rest_for_one), GenServer state management (when to use ETS vs GenServer state), Phoenix LiveView lifecycle (mount vs handle_params vs handle_event), Ecto query patterns (preloads vs joins vs separate queries), error handling (`with` vs `case` vs `try/rescue`), telemetry naming conventions, test organization patterns, deployment workflows.
+
+V praxi pre-commit hook kontroluje pattern adherence — například pokud se zavádí nová GenServer, hook ověří že má telemetry events, supervisor child_spec, init/1 pattern matching. Pokud se přidává Phoenix controller, hook kontroluje render conventions.
+
+Cross-pillar: ULTIMATE je meta-pillar — konzoliduje insights ze všech ostatních pilířů (TACH/ZERO/SEAL/PERF/DEPS/DOCS) do prakticky použitelných konvencí.
+
+## Original English specification
 **Version**: 1.0.0
 **Authority**: ABSOLUTE SUPREME - NO EXCEPTIONS
 **Enforcement**: MANDATORY for ALL development activities
