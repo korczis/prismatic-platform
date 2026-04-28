@@ -1,4 +1,12 @@
-# Agents Module (Hub)
+# Modul agentů — Hub (Agents Module Hub)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento modul je vstupním rozcestníkem pro celý agentní ekosystém Prismatic Platform. 552 specializovaných AIAD agentů je organizováno do několika domén, každá doména má vlastní detailní modul. Tento hub poskytuje overview a navigation, detaily žijí v doménových modulech.
+
+V praxi: pokud chcete najít konkrétního agenta nebo skupinu agentů pro úkol, začnete tady. Hub-modul obsahuje high-level přehled — jaké domény existují, jaké jsou orchestrační commands pro každou doménu, jaké jsou typické use-cases. Z hub-modulu pak proklikáte do specifického domain modulu (specialized-agents, agent-infrastructure, color-team-agents), kde najdete detail.
+
+## Original English content
 
 This is the top-level agents module. For detailed information, see the domain-specific modules:
 
