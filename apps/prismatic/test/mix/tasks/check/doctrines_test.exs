@@ -438,6 +438,59 @@ defmodule Mix.Tasks.Check.DoctrinesTest do
   end
 
   # ============================================================
+  # Audit Snapshot Envelope Tests
+  # ============================================================
+
+  describe "build_audit_envelope/1" do
+    test "produces summary with zero violations for all-pass data" do
+      data = [
+        %{pillar: :zero, status: "pass", violations: []},
+        %{pillar: :perf, status: "pass", violations: []},
+        %{pillar: :seal, status: "pass", violations: []}
+      ]
+
+      envelope = Mix.Tasks.Check.Doctrines.build_audit_envelope(data)
+
+      assert envelope.summary.total_pillars == 3
+      assert envelope.summary.passed == 3
+      assert envelope.summary.failed == 0
+      assert envelope.summary.total_violations == 0
+      assert envelope.summary.per_pillar_violations == %{zero: 0, perf: 0, seal: 0}
+      assert is_binary(envelope.generated_at)
+      assert envelope.results == data
+    end
+
+    test "aggregates per-pillar violation counts when failures present" do
+      data = [
+        %{pillar: :zero, status: "pass", violations: []},
+        %{
+          pillar: :perf,
+          status: "fail",
+          violations: [
+            %{file: "a.ex", line: 1, message: "v1"},
+            %{file: "b.ex", line: 2, message: "v2"}
+          ]
+        },
+        %{pillar: :seal, status: "fail", violations: [%{file: "c.ex", line: 3, message: "v3"}]}
+      ]
+
+      envelope = Mix.Tasks.Check.Doctrines.build_audit_envelope(data)
+
+      assert envelope.summary.passed == 1
+      assert envelope.summary.failed == 2
+      assert envelope.summary.total_violations == 3
+      assert envelope.summary.per_pillar_violations[:perf] == 2
+      assert envelope.summary.per_pillar_violations[:seal] == 1
+      assert envelope.summary.per_pillar_violations[:zero] == 0
+    end
+
+    test "generated_at is a valid ISO8601 timestamp" do
+      envelope = Mix.Tasks.Check.Doctrines.build_audit_envelope([])
+      assert {:ok, _, _} = DateTime.from_iso8601(envelope.generated_at)
+    end
+  end
+
+  # ============================================================
   # Helpers for test file management
   # ============================================================
 

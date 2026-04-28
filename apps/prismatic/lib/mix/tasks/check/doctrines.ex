@@ -186,6 +186,49 @@ defmodule Mix.Tasks.Check.Doctrines do
           %{pillar: pillar, status: "fail", violations: violations}
       end)
 
+    # Stdout: bare data list (preserves backwards compatibility for CI parsers).
     Mix.shell().info(Jason.encode!(data, pretty: true))
+
+    # Persistence: enriched envelope with summary aggregate, suitable for
+    # dashboards and historical trending via git log of the snapshot file.
+    persist_audit_snapshot(data)
+  end
+
+  @spec persist_audit_snapshot([map()]) :: :ok
+  defp persist_audit_snapshot(data) do
+    audit_dir = Path.join([File.cwd!(), ".claude", "audit", "doctrines"])
+    File.mkdir_p!(audit_dir)
+
+    envelope = build_audit_envelope(data)
+    snapshot_path = Path.join(audit_dir, "latest.json")
+    File.write!(snapshot_path, Jason.encode!(envelope, pretty: true))
+    :ok
+  rescue
+    File.Error -> :ok
+  end
+
+  @doc false
+  @spec build_audit_envelope([map()]) :: map()
+  def build_audit_envelope(data) do
+    per_pillar_counts =
+      Map.new(data, fn entry ->
+        {entry.pillar, length(entry.violations)}
+      end)
+
+    total_violations = per_pillar_counts |> Map.values() |> Enum.sum()
+    passed_count = Enum.count(data, &(&1.status == "pass"))
+    failed_count = Enum.count(data, &(&1.status == "fail"))
+
+    %{
+      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      summary: %{
+        total_pillars: length(data),
+        passed: passed_count,
+        failed: failed_count,
+        total_violations: total_violations,
+        per_pillar_violations: per_pillar_counts
+      },
+      results: data
+    }
   end
 end
