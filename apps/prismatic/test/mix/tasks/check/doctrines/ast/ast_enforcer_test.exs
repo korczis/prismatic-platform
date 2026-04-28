@@ -435,6 +435,158 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
     end
   end
 
+  describe "documented marker aliases" do
+    test "ZERO:RESCUE_OK suppresses bare_rescue on the next line" do
+      source = """
+      defmodule TestMod do
+        def boundary do
+          # ZERO:RESCUE_OK
+          try do
+            something()
+          rescue
+            _ -> :error
+          end
+        end
+      end
+      """
+
+      file = write_tmp(source)
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
+      bare = Enum.filter(violations, &(&1.violation_type == :bare_rescue))
+      assert bare == []
+      File.rm!(file)
+    end
+
+    test "ZERO:BARE_RESCUE_OK suppresses bare_rescue when placed before try" do
+      source = """
+      defmodule TestMod do
+        def boundary do
+          # ZERO:BARE_RESCUE_OK
+          try do
+            something()
+          rescue
+            _ -> :error
+          end
+        end
+      end
+      """
+
+      file = write_tmp(source)
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
+      bare = Enum.filter(violations, &(&1.violation_type == :bare_rescue))
+      assert bare == []
+      File.rm!(file)
+    end
+
+    test "ZERO:TO_ATOM_OK suppresses string_to_atom" do
+      source = """
+      defmodule TestMod do
+        # ZERO:TO_ATOM_OK
+        def cast(x), do: String.to_atom(x)
+      end
+      """
+
+      file = write_tmp(source)
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
+      atoms = Enum.filter(violations, &(&1.violation_type == :string_to_atom))
+      assert atoms == []
+      File.rm!(file)
+    end
+
+    test "SEAL:HARDCODED_OK suppresses hardcoded_secret" do
+      source = """
+      defmodule TestMod do
+        def fixture do
+          # SEAL:HARDCODED_OK
+          api_key = "***REMOVED***"
+          api_key
+        end
+      end
+      """
+
+      file = write_tmp(source)
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:seal])
+      secrets = Enum.filter(violations, &(&1.violation_type == :hardcoded_secret))
+      assert secrets == []
+      File.rm!(file)
+    end
+
+    test "SEAL:CODE_EVAL_OK suppresses code_execution" do
+      source = """
+      defmodule TestMod do
+        # SEAL:CODE_EVAL_OK
+        def run(code), do: Code.eval_string(code)
+      end
+      """
+
+      file = write_tmp(source)
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:seal])
+      evals = Enum.filter(violations, &(&1.violation_type == :code_execution))
+      assert evals == []
+      File.rm!(file)
+    end
+
+    test "PERF:LENGTH_OK suppresses length_comparison" do
+      source = """
+      defmodule TestMod do
+        # PERF:LENGTH_OK
+        def empty?(list), do: list == []
+      end
+      """
+
+      file = write_tmp(source)
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:perf])
+      lens = Enum.filter(violations, &(&1.violation_type == :length_comparison))
+      assert lens == []
+      File.rm!(file)
+    end
+
+    test "unknown marker tag is ignored without crashing" do
+      source = """
+      defmodule TestMod do
+        # ZERO:THIS_TAG_DOES_NOT_EXIST_ANYWHERE_xyz_999
+        def bad(x), do: String.to_atom(x)
+      end
+      """
+
+      file = write_tmp(source)
+      # Must not raise, must still detect the violation
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
+      assert Enum.any?(violations, &(&1.violation_type == :string_to_atom))
+      File.rm!(file)
+    end
+
+    test "marker only suppresses on its own line and the next line" do
+      source = """
+      defmodule TestMod do
+        # ZERO:RESCUE_OK
+        def fenced do
+          try do
+            x()
+          rescue
+            _ -> :ok
+          end
+        end
+
+        def unfenced do
+          try do
+            y()
+          rescue
+            _ -> :ok
+          end
+        end
+      end
+      """
+
+      file = write_tmp(source)
+      {:ok, violations} = AstEnforcer.check_file(file, doctrines: [:zero])
+      bare = Enum.filter(violations, &(&1.violation_type == :bare_rescue))
+      # Second function is far from the marker — must still be flagged
+      assert bare != []
+      File.rm!(file)
+    end
+  end
+
   describe "check_files/1" do
     test "checks multiple files in parallel" do
       source1 = ~S"""

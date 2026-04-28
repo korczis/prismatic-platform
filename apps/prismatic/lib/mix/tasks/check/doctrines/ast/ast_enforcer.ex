@@ -24,6 +24,41 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcer do
           suppressions: MapSet.t()
         ]
 
+  # Suppression marker aliases — translate documented `*_OK` tags to
+  # the canonical `violation_type` atoms emitted by the checker modules.
+  # Why: policies, agents and skill files document markers like
+  # `# ZERO:RESCUE_OK`, but the AST checker emits `:bare_rescue` — without
+  # this map the documented markers are silently ignored.
+  @violation_aliases %{
+    zero: %{
+      "rescue_ok" => :bare_rescue,
+      "bare_rescue_ok" => :bare_rescue,
+      "to_atom_ok" => :string_to_atom,
+      "string_to_atom_ok" => :string_to_atom,
+      "binary_term_ok" => :unsafe_binary_to_term,
+      "binary_to_term_ok" => :unsafe_binary_to_term,
+      "sleep_ok" => :process_sleep,
+      "process_sleep_ok" => :process_sleep
+    },
+    perf: %{
+      "n_plus_one_ok" => :n_plus_one,
+      "unbounded_ok" => :unbounded_query,
+      "string_concat_ok" => :string_concat,
+      "sync_in_async_ok" => :sync_in_async,
+      "length_ok" => :length_comparison,
+      "length_comparison_ok" => :length_comparison
+    },
+    seal: %{
+      "hardcoded_ok" => :hardcoded_secret,
+      "hardcoded_secret_ok" => :hardcoded_secret,
+      "code_eval_ok" => :code_execution,
+      "code_execution_ok" => :code_execution,
+      "sql_injection_ok" => :sql_injection,
+      "insecure_random_ok" => :insecure_random,
+      "log_sensitive_ok" => :log_sensitive
+    }
+  }
+
   @doc """
   Check a single file for doctrine violations using AST analysis.
 
@@ -140,17 +175,40 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcer do
           case Regex.run(~r/#\s*(ZERO|PERF|SEAL):(\w+)/, line) do
             [_, doctrine_str, tag] ->
               doctrine = doctrine_str |> String.downcase() |> String.to_existing_atom()
-              tag_atom = tag |> String.downcase() |> String.to_existing_atom()
-
-              acc
-              |> MapSet.put({line_num, doctrine, tag_atom})
-              |> MapSet.put({line_num + 1, doctrine, tag_atom})
+              add_marker_suppressions(acc, doctrine, tag, line_num)
 
             _ ->
               acc
           end
       end
     end)
+  end
+
+  # Add suppression entries for a parsed marker. Honors documented `*_OK`
+  # aliases (e.g., `RESCUE_OK` -> `:bare_rescue`) and degrades safely on
+  # unknown tags instead of crashing on `String.to_existing_atom/1`.
+  @spec add_marker_suppressions(MapSet.t(), atom(), String.t(), pos_integer()) :: MapSet.t()
+  defp add_marker_suppressions(acc, doctrine, raw_tag, line_num) do
+    tag_str = String.downcase(raw_tag)
+    doctrine_aliases = Map.get(@violation_aliases, doctrine, %{})
+
+    canonical_tag = Map.get(doctrine_aliases, tag_str)
+    direct_tag = safe_to_existing_atom(tag_str)
+
+    [canonical_tag, direct_tag]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.reduce(acc, fn tag_atom, current ->
+      current
+      |> MapSet.put({line_num, doctrine, tag_atom})
+      |> MapSet.put({line_num + 1, doctrine, tag_atom})
+    end)
+  end
+
+  @spec safe_to_existing_atom(String.t()) :: atom() | nil
+  defp safe_to_existing_atom(str) do
+    String.to_existing_atom(str)
+  rescue
+    ArgumentError -> nil
   end
 
   @spec suppressed?(violation(), MapSet.t()) :: boolean()
