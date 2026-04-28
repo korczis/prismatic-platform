@@ -1,4 +1,10 @@
-# AI Drift (`ai_drift`)
+# AI Drift — Sledování driftu AI modelů (`ai_drift`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace implementuje statistické sledování driftu AI/ML systémů napříč Prismatic Platform. AI model drift je jev, kdy LLM provider (Claude, OpenAI, Ollama) nebo trained ML model postupně mění své chování — distribuce výstupů se posouvá, kvalita kalibrace klesá, response latencies driftují. Bez systematického monitoringu by tyto změny prošly bez povšimnutí, dokud by nezačaly degradovat downstream systémy.
+
+V praxi `ai_drift` poskytuje 5-vrstvý kalibrovaný rozhodovací pipeline (Detection → Calibration → Uncertainty → Policy → Monitoring) s rigorózními statistickými testy (KS, PSI, ensemble), HR decision monitoringem s detekcí biasu a fairness analýzou, a golden dataset managementem pro validaci modelů. Rozhoduje na základě cost modelu — žádné magic constants, vše derivováno z `cost_fp / (cost_fp + cost_fn)`.
 
 ## Abstract
 

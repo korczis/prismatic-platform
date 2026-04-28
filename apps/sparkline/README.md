@@ -1,4 +1,11 @@
-# Sparkline - Content Analysis Platform
+# Sparkline — Platforma pro analýzu obsahu (Content Analysis Platform)
+
+## 🇨🇿 Manažerské shrnutí
+
+Sparkline je samostatná SaaS aplikace běžící na portu 4002 (vedle hlavního Prismatic webu na 4000). Specializuje se na sofistikovanou analýzu obsahu — virality scoring, engagement analysis, security risk assessment, business intelligence. Slouží jako standalone servis pro klienty, kteří potřebují content analytics bez plné Prismatic suite.
+
+Architektonicky Sparkline využívá Phoenix Umbrella umbrella + LiveView, multi-tenant architekturu s workspace isolation a RBAC, multi-provider billing (Stripe, LemonSqueezy, Dodo), a security perimeter pro risk assessment a CVE tracking. Klíčové funkce: epistemická virality engine s Monte Carlo confidence intervaly (90/95/99% CI), vision analysis pipeline s multi-provider image classification, a comprehensive security middleware (API auth, JWT, rate limiting, quota enforcement, audit logging).
+
 ## Abstract
 
 [PROMPT: Describe this application.]

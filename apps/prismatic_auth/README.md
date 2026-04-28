@@ -1,3 +1,17 @@
+# Aplikace prismatic_auth — Autentizace a autorizace (Prismatic Auth)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_auth` je **nativní autorizační engine** Prismatic Platformy implementující všechny tři dominantní modely řízení přístupu: **ACL** (přímé povolení subjektu na objekt), **RBAC** (role s hierarchickou dědičností) a **ABAC** (atributová pravidla zohledňující kontext — IP, čas, oddělení). Modul absorboval ověřené vzory z `casbin-ex` a přepracoval je pro idiomatický Elixir (doktrína ABSORB > ADAPT > WRAP) — výsledkem je **PERM meta-model** (Policy, Effect, Request, Matcher), který odděluje deklaraci bezpečnostních pravidel od aplikační logiky.
+
+Rozhodovací jádro běží jako fault-tolerantní GenServer s **vyměnitelnými úložišti** zásad: ETS pro vývoj a malé instalace (O(1) lookup, volatilní), Ecto pro produkci (perzistentní, dotazovatelné). Vlastní matcher funkce zahrnují regulární výrazy, klíčové vzory, IP rozsahy a libovolnou doménově specifickou logiku — můžete tedy zapsat zásadu typu „uživatelé z oddělení Finance smí číst Finanční výkazy v pracovní době z firemní sítě" a engine ji vyhodnotí v jednom volání `PrismaticAuth.can?/4`.
+
+Pro platformu plní `prismatic_auth` roli **centrálního Policy Decision Point (PDP)**: každý API endpoint, LiveView akce i akce agenta prochází jeho rozhodnutím, každé rozhodnutí teče do `prismatic_audit` (nezpochybnitelná auditní stopa pro NIS2/GDPR) a UI vrstva jej využívá ke skrývání nedostupných prvků. Tranzitivní role hierarchie (admin → manager → user) odstraňují kombinatorickou explozi pravidel; podpora domén umožňuje multi-tenant izolaci v rámci jednoho enforceru.
+
+---
+
+## Original English content
+
 # Prismatic Auth (`prismatic_auth`)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

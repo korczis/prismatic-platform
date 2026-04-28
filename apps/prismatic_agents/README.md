@@ -1,3 +1,15 @@
+# Aplikace Prismatic Agents — Podnikový agentní runtime (Prismatic Agents - Enterprise Agent Runtime)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_agents` je páteří autonomních operací platformy — runtime na bázi OTP, který spravuje, vykonává a koordinuje rozsáhlé hierarchické portfolio specializovaných AI agentů. Aplikace propojuje principy systémů více agentů (MAS) s hierarchickou kontrolou a odolností proti chybám: nadřízené, strategické, taktické, doménové a specializované agenty supervizuje stromová struktura `DynamicSupervisor` + `Registry`, takže každý proces je izolovaný, samoléčící a dynamicky objevitelný v souladu s filozofií „Let It Crash".
+
+Klíčové schopnosti zahrnují dynamickou registraci agentů (393+ specialistů), inteligentní směrování úloh dle deklarovaných capabilities a aktuální zátěže, kontinuální monitoring zdraví (heartbeat každých 60 s, agregace stavu celé platformy) a komplexní telemetrii s integrací na Prometheus a DataDog. Agenti obsluhují celý životní cyklus úlohy — od přijetí přes provedení až po reportování metrik (úspěšnost, doba trvání, chybovost) — a navzájem komunikují přes blackboard nebo PostgreSQL informační vrstvu.
+
+V doméně AIAD (AI-Assisted Development) je tato aplikace přímým runtime základem pro `.agent.md` specifikace a vynucuje doktrínu „NO MERCY, NO DOUBTS" napříč všemi ekosystémovými agenty (např. `archer-supreme` pro nemožné mise, `tactical-command` pro multi-squad koordinaci). Generace 18 přináší plnou autonomii s matematickými důkazy bezpečnosti a 100% pokrytí myceliální sítě (393/393 agentů).
+
+## Original English content
+
 # Prismatic Agents - Enterprise Agent Runtime
 
 [![Status](https://img.shields.io/badge/status-production-green.svg)](https://github.com/korczis/prismatic-platform)

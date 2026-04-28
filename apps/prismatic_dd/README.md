@@ -1,10 +1,18 @@
-# Prismatic DD (`prismatic_dd`)
+# Aplikace prismatic_dd — Due Diligence platforma (Prismatic DD)
 
 [![Status](https://img.shields.io/badge/status-Production-green.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Domain](https://img.shields.io/badge/Domain-due%20diligence-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `prismatic_dd` je core systém pro Due Diligence v rámci Prismatic Platform — komplexní platforma pro řízení DD vyšetřování zahrnující multi-source OSINT investigace, správu entit (osoby, společnosti, aktiva), case management workflow, deterministický scoring engine, hypothesis generation a recommendation engine. Modul slouží jako **hlavní wedge** platformy pro český DD trh, integruje 47 českých OSINT adaptérů (ARES, Justice.cz, ISIR, ČÚZK, beneficial ownership) a dodává auditovatelný evidence-based pipeline od vstupu ICO přes scoring až k finálnímu reportu (HTML/MD/JSON export).
+
+Architektonicky kombinuje legacy ETS-based stores (Entity.Store, Graph.Store, Case.Store) s moderním Client/Loader pipeline (PostgreSQL fortress tables, content-hash diff detection, periodic Scheduler pro 10 source groups: forbes, parliament, senate, local_gov, isds, sanctions, pep, top_firms, ares_sweep, isir). Decision Engine implementuje 10-stage deterministic pipeline (normalize → signals → sources → anomalies → actors → score → uncertainty → hypotheses → recommend → explain) s CalibrationLoop uzavírající feedback smyčku přes Brier/ECE metriky. Seller-Side Dataroom poskytuje M&A deal lifecycle, document checklist, Q&A workflow s approval, RBAC role (admin/reviewer/contributor/observer) a immutable audit trail.
+
+Typické use-cases: spuštění komplexního DD pro firmu (ICO 06853919) s automatickým paralelním fetchem ze všech českých registrů, generování "No Bullshit" DD Reportu pro investora, kalibrace risk modelu na historických outcomes, M&A dataroom Q&A workflow s role-based přístupem, Czech sanctions/PEP screening pro compliance. Modul integruje `prismatic_osint_core` (tool registry), `prismatic_osint_sources` (128 adaptérů), `prismatic_api` (auto-discovered REST endpoints na `/api/v1/dd/*`), `prismatic_web` (DD dashboard `/hub/dd/*`), `prismatic_compliance` (NIS2/ZKB), `prismatic_convergence` (cross-domain pipelines).
 
 **Comprehensive Due Diligence platform -- multi-source OSINT investigations, entity management, case tracking, capital risk assessment, and deterministic frame engine.**
 

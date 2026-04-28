@@ -1,4 +1,10 @@
-# PrismaticSupervisor - Compositional Supervision Framework
+# PrismaticSupervisor — Kompoziční supervisorní framework (Compositional Supervision Framework)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace poskytuje pokročilý supervisorní framework pro Prismatic Platform — abstrakci nad standardním OTP Supervisor, která zajišťuje dependency-aware startup ordering přes topological sort, doménové grupování aplikací (core, storage, web, AI, atd.), pravidelný health monitoring, a pluggable registry backend (ETS pro vývoj, Horde pro distribuovanou produkci) napříč 100+ umbrella aplikacemi.
+
+V praxi: napříč 92 umbrella aplikacemi platforma startuje aplikace v správném pořadí (žádné race conditions na missing dependencies), monitoruje jejich zdraví v 30s intervalu, a v případě výpadku Tier 1/Tier 2 kritické služby okamžitě alertuje. Platform health score je vážený průměr (Tier 1 50%, Tier 2 35%, Tier 3 15%) a slouží jako deployment gate — žádný deploy s health score pod 0.85.
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)

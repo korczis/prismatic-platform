@@ -1,3 +1,17 @@
+# Aplikace prismatic_telemetry — Observabilita a metriky (Prismatic Telemetry)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_telemetry` je **jednotná observační vrstva** Prismatic Platformy — sjednocuje sběr metrik, událostí a výkonnostních dat napříč všemi 92 aplikacemi umbrelly do jedné koherentní infrastruktury. Postaveno nad standardní Erlang/OTP knihovnou `:telemetry`, modul exportuje **455+ metrik** v Prometheus formátu (endpoint `http://localhost:9568/metrics`), poskytuje nativní integraci s Phoenix LiveDashboard a obsahuje pokročilé schopnosti pro produkční provoz: detekci anomálií (Z-score s adaptivním baseline), prediktivní analýzu výkonu a inteligentní korelaci alertů.
+
+Pro provozovatele je klíčový **enterprise monitoring** s vynucováním SLA: stránka musí načíst pod 250 ms, server render pod 100 ms, LiveView mount pod 150 ms, health check pod 10 ms — překročení vyvolává automatickou eskalaci podle závažnosti (kritické do 2 minut, vysoké do 5, střední do 15, nízké do 30). Health checks běží paralelně s 15s timeoutem a rozlišují kritické vs. nekritické komponenty. Modul podporuje **udržovací mód** (potlačení alertů během plánované údržby) a **auto-remediaci** běžných problémů (restart spojení, vynucení garbage collection).
+
+Pro Grafana dashboardy existují předpřipravené Prometheus exporty s histogramy optimalizovanými na výkon; alertovací kanály jsou rozšiřitelné (konzole, strukturované logy, Slack, webhooks, e-mail) a směrovatelné podle závažnosti. Anomaly detector se učí baseline na 1000 datových bodech a dokáže odhalit změny trendu lineární regresí. Strukturované logování (`PrismaticTelemetry.info/2,3`) sjednocuje formát napříč všemi 92 aplikacemi — jeden grep, jedna pravda.
+
+---
+
+## Original English content
+
 # Prismatic Telemetry
 ## Abstract
 

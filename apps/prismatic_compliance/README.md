@@ -1,3 +1,17 @@
+# Aplikace prismatic_compliance — Automatizovaný compliance framework (Prismatic Compliance)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_compliance` je **automatizovaný framework regulační compliance** Prismatic Platformy, který transformuje výsledky OSINT vyšetřování (z IR/PVM systému) na strukturovaná hodnocení proti reálným regulačním rámcům — především **NIS2** (evropská kybernetická směrnice o bezpečnosti sítí a informací) a **ZKB** (česká povinná due diligence pro finanční služby, regulované entity a kritickou infrastrukturu, vč. AML/KYC podle zákona č. 253/2008 Sb.). Místo manuálních checklistů a tabulek se dodržování pravidel **kontinuálně vyhodnocuje proti aktuálním důkazům**: každé zjištění (analýza rizik, KYC výsledek, sanction screening) je důkaz se skóre důvěry, který se programaticky páruje s deklarativně definovanou kontrolou.
+
+Architektura je úmyslně **read-only vůči existujícím systémům** (přes behaviour `IRContext`) — žádné modifikace zdrojových dat, jen čisté čtení a normalizace do struktury `Evidence`. Pravidla jsou data, nikoli kód: rámec NIS2 obsahuje 13 požadavků s 18 kontrolami, ZKB pokrývá ICO/ARES, identifikaci skutečného majitele (UBO), sankční seznamy, PEP a adverse media. Skóre compliance (`:compliant ≥ 0.9`, `:partial 0.3-0.9`, `:non_compliant < 0.3`, `:not_assessed`) se vypočítává agregací důkazů s konfigurovatelným prahem důvěry.
+
+Modul vytváří „digitální dvojče compliance pozice" organizace — auditní stopa od surového důkazu přes kontrolu ke konečnému reportu (PDF/JSON/API), kterou ocení regulátor i interní governance. Fáze 2D přidala **stavové GenServery** pro životní cyklus assessmentů, registr rizik a incident management se vzájemnou křížovou vazbou (incident → riziko → compliance hodnocení). Pro české kritické subjekty (CER) je `prismatic_compliance` přímou cestou od OSINT vyšetřování k podepsanému compliance výstupu.
+
+---
+
+## Original English content
+
 # Prismatic Compliance (`prismatic_compliance`) - Automated Regulatory Compliance Framework
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

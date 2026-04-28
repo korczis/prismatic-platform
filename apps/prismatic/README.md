@@ -1,9 +1,17 @@
-# Prismatic (`prismatic`) - Core Platform Orchestration & Business Logic Hub
+# Aplikace prismatic — Jádro platformy a centrální orchestrace (Core Platform Orchestration & Business Logic Hub)
 
 [![Status](https://img.shields.io/badge/status-active-success.svg)]()
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `prismatic` představuje jádro celé Prismatic Platform — centrální orchestrační vrstvu a hub veškeré business logiky. Postavena na Elixir/OTP umbrella architektuře integruje a koordinuje osm hlavních domén: orchestraci LLM (OpenAI, Anthropic, Ollama, LMStudio s automatickým failover), komplexní OSINT operace nad 27 000+ zdroji, koordinaci multi-agentního systému, správu prompt templates, Blackboard Pattern pro sdílení znalostí, integraci s českými státními registry (ARES, Justice.cz, ČÚZK, ISIR), property intelligence a fault-tolerant storage subsystém.
+
+Modul slouží jako **hlavní vstupní bod** pro většinu platform features — definuje fundamentální typy, schémata, behaviour kontrakty a supervision tree, ze kterých čerpají všechny ostatní `prismatic_*` aplikace. Implementuje Domain-Driven Design s ohraničenými kontexty, hierarchické supervision trees pro odolnost vůči chybám (`:one_for_one` strategy s nezávislou izolací failure), a actor model concurrency přes GenServers a DynamicSupervisors. Obsahuje rovněž epistemic verification system s 9-bodovým validačním frameworkem pro evidence chains a hot code upgrade infrastrukturu pro zero-downtime deployments.
+
+Typické use-cases: spuštění komplexního DD vyšetřování (ARES + Justice.cz + ISIR + ČÚZK paralelně), orchestrace LLM chatu s persistentní pamětí přes ChatSessionSupervisor, správa OSINT pipeline s rate-limited HTTP klienty, koordinace specializovaných AI agentů přes PrismaticAgents runtime. Prismatic spolupracuje úzce s `prismatic_web` (UI vrstva), `prismatic_api` (REST gateway), `prismatic_agents` (agent runtime) a všemi `prismatic_storage_*` adaptéry pro persistenci dat.
 
 ## Abstract
 

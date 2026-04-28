@@ -1,4 +1,10 @@
-# PrismaticHealth - Universal Health Check System
+# PrismaticHealth — Univerzální systém health-check (Universal Health Check System)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace implementuje robustní, fool-proof a production-ready health monitoring systém pro Elixir/OTP aplikace. Poskytuje komplexní health checking s konfigurovatelnými thresholds, circuit breaker patterns, a rozsáhlou telemetry integrací. Sleduje doktrínu „NO MERCY, NO DOUBTS" se 100% fault tolerance — nikdy neblokuje ani nepadá, vždy vrací výsledek v rámci specified timeoutu.
+
+V praxi PrismaticHealth poskytuje 5 vestavěných health checkerů (Memory, Disk Space, Database, Redis, External APIs), Circuit Breaker pattern pro prevenci kaskádových selhání, multiple output formáty (JSON, HTML, Prometheus, text), dynamickou konfiguraci s runtime updates, custom checker support a real-time monitoring. Cross-pillar s SEAL (security), OTEL (telemetry), DOCS (documentation standard).
 
 ## Overview
 

@@ -1,3 +1,15 @@
+# Aplikace Prismatic Academy — Interaktivní vzdělávací centrum (Prismatic Academy)
+
+## 🇨🇿 Manažerské shrnutí
+
+Prismatic Academy je interaktivní vzdělávací centrum a uzel správy znalostí celé platformy. Místo statické dokumentace nabízí strukturované, prakticky orientované učení postavené na principech konstruktivismu, spaced repetition (Leitnerův systém) a živého experimentování. Kurátorované tutoriály, spustitelná dokumentace a živé „katas" v IDE umožňují vývojářům i analytikům získat hluboké zvládnutí architektury Prismaticu rychleji a s vyšší retencí.
+
+Technicky je Academy postavena jako Phoenix aplikace s metaprogramovou architekturou — 20 tematických modulů ve 6 kategoriích (OSINT, bezpečnost, datová věda, AI/ML, rozhodování, krizový management) se automaticky registruje přes behaviour + makro při kompilaci. Sub-milisekundový přístup zajišťuje ETS-based `TopicRegistry` se třemi tabulkami (témata, vzájemné vazby, fulltextový index). `InterconnectionEngine` na bázi `:digraph` vytváří sémantické propojení mezi tématy, Labs experimenty a Glossary termíny s Jaccardovou podobností a generováním učebních cest.
+
+Tři integrační moduly (`GlossaryIntegration`, `LabsIntegration`, `UnifiedNavigation`) orchestrují kontextové doporučování pojmů, multi-lab session chaining a personalizovanou navigaci napříč systémy. Pět Alpine.js komponent (SignalMatrix, ConfidenceTracker, GraceWizard a další) poskytuje real-time vizualizaci důvěry pomocí Chart.js a evidence-based hodnocení. Akademie je auto-discovery integrovaná s Prismatic API, takže všechny endpointy se zobrazují automaticky ve Swagger UI bez další konfigurace. Doménová znalost je tak dostupná interaktivně a dohledatelně.
+
+## Original English content
+
 # Prismatic Academy (`prismatic_academy`)
 
 ## Abstract
@@ -206,7 +218,7 @@ config :prismatic_academy,
 
 ## Connect & Contribute
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

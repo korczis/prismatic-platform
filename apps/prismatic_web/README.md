@@ -1,9 +1,17 @@
-# Prismatic Web - Management & Monitoring Interface (`prismatic_web`)
+# Aplikace prismatic_web — Webové rozhraní platformy (Management & Monitoring Interface)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Phoenix Version](https://img.shields.io/badge/phoenix-1.7+-blue.svg)](https://phoenixframework.org/)
 [![LiveView](https://img.shields.io/badge/liveview-enabled-green.svg)](https://hexdocs.pm/phoenix_live_view/)
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `prismatic_web` je hlavní Phoenix LiveView frontend Prismatic Platform — konsolidované interaktivní rozhraní pro správu, monitoring a vizualizaci celého systému. Poskytuje real-time dashboardy postavené na WebSocket spojení (Phoenix LiveView), administrativní konzole pro storage adaptéry a migrace, interaktivní data exploration tools, OSINT toolbox s dynamicky generovanými formuláři pro 157 self-registering adaptérů, Due Diligence dashboard (`/hub/dd/*`) s case management workflow, M&A Risk Console, kalibrační dashboard pro decision engine, a Living Intelligence monitoring (`/mycelial/living`).
+
+Architektonicky využívá tři klíčové sdílené utility patterns: **HierarchicalCache** (3-úrovňový ETS→Cachex→external pro sub-50ms response), **BulkOperations** (concurrent async pro 10-50× zrychlení) a **MarkdownRenderer** (cached rendering s 2000%+ gain). UI staví výhradně na Tailwind + Flowbite design systému (FLLM doctrine compliance — žádné inline styles, žádné custom CSS classes), Chart.js pro vizualizace, Alpine.js komponenty pro interaktivitu (interactive dashboards, advanced search, data tables, command palette, network graphs). Routes pokrývají `/dashboard`, `/system/*`, `/analytics/*`, `/hub/*` (admin), `/osint/*` (intelligence tools), `/admin/*` panely a auto-introspecting `/api/*` endpoints.
+
+Typické use-cases: monitoring health adaptérů a load average serveru v reálném čase, spuštění OSINT investigace s živým streaming progressem přes PubSub, prohlížení DD case s entity grafem a timeline, generování NBS Reportu jedním klikem, kalibrace decision engine přes Brier/ECE metriky. Aplikace přímo integruje `prismatic` (core API), `prismatic_api` (REST gateway na portu 4004), `prismatic_dd` (DD backend), `prismatic_osint_core` (tool registry), `prismatic_auth` (autentizace), `prismatic_agents` (552 agentů) a všechny `prismatic_storage_*` adaptéry. Běží defaultně na portu 4000.
 
 ## Abstract
 

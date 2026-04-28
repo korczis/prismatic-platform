@@ -1,3 +1,17 @@
+# Aplikace prismatic_storage_core — Základní vrstva úložiště (Prismatic Storage Core - Foundation Layer)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_storage_core` je **kořenová abstrakce úložiště** Prismatic Platformy — definuje jednotný systém vlastností (traits), protokolů a behaviour, který umožňuje vyměnit konkrétní backend (PostgreSQL, ETS, Meilisearch, KuzuDB, DuckDB) bez dopadu na zbytek systému. Inspirováno trait systémem jazyka Rust: každá vlastnost (`Storable`, `Identifiable`, `Queryable`, `Streamable`, `Transactional`, `Observable`) deklaruje úzký kontrakt, který adaptér musí splnit. Adapter, který slíbí `Streamable`, ale nedodá streamovací funkce, **selže už při kompilaci** — ne až za běhu v produkci.
+
+Tento přístup řeší klasický problém heterogenních úložných technologií ("nejnižší společný jmenovatel" vs. dynamická dispatch s režií). Místo toho **nulová běhová režie** — všechna kontrola typů a kontraktu se odehrává v době kompilace přes makro systém Elixiru. Výsledkem je polymorfní úložná vrstva, kde Postgres může držet auditní záznamy s ACID transakcemi, ETS poskytuje sub-mikrosekundový cache pro horká data, Meilisearch obsluhuje fulltext a KuzuDB ukládá grafové vztahy — to vše za jediným, kompilačně ověřeným rozhraním.
+
+Pro provozovatele to znamená: jednu testovací sadu na všechny backendy (contract testing), jednotnou observabilitu (`Observable` trait emituje telemetrii bez ohledu na backend) a možnost optimalizovat každou doménu na míru bez fragmentace API. `prismatic_storage_core` záměrně nemá žádné externí závislosti — je to čisté "jádro" abstrakce, na které se napojují všechny ostatní úložné aplikace v ekosystému (`prismatic_storage_postgres`, `prismatic_storage_ets`, `prismatic_storage_meilisearch`, `prismatic_storage_kuzu` aj.).
+
+---
+
+## Original English content
+
 # Prismatic Storage Core - Foundation Layer
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

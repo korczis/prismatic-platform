@@ -1,8 +1,16 @@
-# Prismatic OSINT Core
+# Aplikace prismatic_osint_core — Jádro OSINT frameworku (Prismatic OSINT Core)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![OSINT](https://img.shields.io/badge/OSINT-Foundation-green.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `prismatic_osint_core` představuje fundamentální vrstvu OSINT (Open-Source Intelligence) ekosystému Prismatic Platform — definuje core behaviours, protokoly, schémata a infrastrukturu pro standardizovaný, rozšiřitelný a fault-tolerant intelligence gathering. Klíčovou inovací je **Self-Registering Tool System** — 128+ OSINT adaptérů se automaticky registruje do ETS registry přes `use PrismaticOsintCore.Tool` macro + `register_tool/1` + `@after_compile` hook, což eliminuje hardcoded tool lists a umožňuje plug-and-play architekturu intelligence frameworku.
+
+Architektonicky modul kombinuje pět klíčových komponent: **Tool Behaviour + Macro** (compile-time self-registration via metaprogramming), **ToolRegistry** (ETS-based GenServer s 3 indexy — primary storage, search index, category index pro sub-millisecond lookup), **ToolRunStore** (dual-layer storage — ETS hot path + PostgreSQL persistence pro audit trail), **ToolExecutor** (async execution přes Task.Supervisor + PubSub streaming s `:started`/`:running`/`:progress`/`:completed`/`:failed` events) a **Finding Schema** (type-safe data structures s risk assessment). Infrastruktura obsahuje production-grade RateLimiter (token bucket s ETS storage, per-source limity), standardizovaný Tesla HTTP client stack s Hackney connection poolingem, telemetry integration a (planned) CircuitBreaker pro fault tolerance.
+
+Typické use-cases: registrace nového OSINT adaptéru jediným `register_tool/1` voláním (automatické UI generation v ToolboxLive + REST endpoint exposure přes PrismaticAPI), spuštění OSINT search s real-time progress streamingem do LiveView UI, agregace findings z více zdrojů přes Finding schema, rate-limited paralelní fetch z externí API se signal-to-noise filtrováním. Modul je foundation pro `prismatic_osint_sources` (128 adaptérů), `prismatic_osint_social_media`, `prismatic_osint_czech_legal`, `prismatic_dd` (DD investigations), `prismatic_api` (auto-exposed REST `/api/v1/osint/*`), `prismatic_web` (ToolboxLive + ToolDetailLive UI).
 
 ## Abstract
 

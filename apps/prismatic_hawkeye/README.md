@@ -1,4 +1,14 @@
-# Prismatic Hawkeye (`prismatic_hawkeye`) - Visitor Intelligence & Probabilistic Decision-Maker Inference
+# Prismatic Hawkeye — Visitor Intelligence (`prismatic_hawkeye`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je doménová vrstva pro Hawkeye Visitor Intelligence — B2B systém sledování návštěvníků s privacy-respecting analytics. Obsahuje core business logiku a doménové modely pro tracking návštěvníků, session management, billing & subscription management, feature extraction a probabilistic decision-maker inference. Doplňuje sparkline (content analysis) pohled o behavior tracking dimenzi.
+
+V praxi: aplikace eviduje každou session návštěvníka platformy, agreguje engagement metriky (scroll depth, dwell time, page transitions), spojuje sessions do company-level intelligence (B2B fingerprinting), a feeduje prismatic_competitive_intelligence app o konkurenční signal. GDPR-compliant — žádné PII bez explicit consent, anonymous fingerprinting jen do company-level granularity.
+
+> **POZNÁMKA**: Tento modul je aktuálně foundational skeleton s minimální business logikou. Architektura a schopnosti popsané níže reprezentují **zamýšlený design a budoucí roli** v Prismatic Platform, v souladu s **MANDATORY FEATURE FREEZE** notice.
+
+## Original English content
 
 > **NOTE**: This module is currently a foundational skeleton with minimal business logic. The architecture and capabilities described below represent its **intended design and future role** within the Prismatic Platform, adhering to the **MANDATORY FEATURE FREEZE** notice.
 

@@ -1,3 +1,17 @@
+# Aplikace prismatic_credo — Vlastní kontroly kvality kódu (Prismatic Credo)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_credo` je **specializované rozšíření Credo statické analýzy** o kontroly specifické pro Prismatic Platformu — vynucuje doménově specifická pravidla, která standardní Credo neumí zachytit: správnou implementaci storage trait systému, strukturu agent modulů (`@behaviour`), konzistentní pojmenování telemetry událostí a dodržování konfiguračních vzorů. V kontextu **AI-Assisted Development (AIAD)**, kdy LLM generují významné části kódu, slouží jako automatická kontrolní brána zajišťující, že strojově vygenerovaný kód splňuje stejně přísné standardy jako kód psaný člověkem.
+
+Filosofie je deklarativní: pravidlo *co* je problém je odděleno od toho *jak* se detekuje (modul `Credo.Check` s `Macro.prewalk` AST procházením). Pravidla jsou tagována (`:prismatic`) a kategorizovaná podle priority (`:high`, `:medium`, `:low`), takže CI pipeline může selektivně blokovat critical violations a varovat na minor patterns. Klíčové vlastní kontroly: `StorageTraitUsage` (správná implementace `PrismaticStorage.Trait`), `AgentBehaviour` (struktura agent modulů), `TelemetryEvents` (jmenné konvence událostí), `ConfigValidation` (povinné konfigurační klíče), a do budoucna `NablaAxiomIntegrity` (compliance s NABLA axiomy epistemického jádra).
+
+Pro platformu je `prismatic_credo` **napříč-pilířovým nástrojem** — nepatří do žádné konkrétní domény, ale slouží všem 18 doktrinálním pilířům (3NL, NMND, NWB, FLLM, ZERO, PERF, SEAL, DOCS atd.). V dubnu 2026 zachytil regression bug ve vlastní `SuggestUnusedVariablePrefix` kontrole (43K falešně pozitivních), který byl opraven přidáním AST body walkeru s allow-listem (`conn`, `assigns`, `socket`); tato oprava je nyní pokryta regresním testem v `apps/prismatic_credo/test/credo/check/regression/`. Rozšiřitelnost je triviální: implementujte `Credo.Check` behaviour, otagujte `:prismatic`, registrujte v `.credo.exs`.
+
+---
+
+## Original English content
+
 # Prismatic Credo (`prismatic_credo`) - Code Quality & Architectural Compliance Enforcer
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

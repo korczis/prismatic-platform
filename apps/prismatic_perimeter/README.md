@@ -1,3 +1,15 @@
+# Aplikace Prismatic Perimeter — Správa externího útočného povrchu (Prismatic Perimeter - External Attack Surface Management)
+
+## 🇨🇿 Manažerské shrnutí
+
+Prismatic Perimeter zajišťuje správu externího útočného povrchu (External Attack Surface Management, EASM) pro celou platformu. Umožňuje kontinuální objevování, monitoring a hodnocení rizik externě dostupných aktiv — domén, IP adres, certifikátů, cloudových zdrojů, exponovaných služeb a chybných konfigurací. Cílem je dosáhnout konkurenční parity s nástroji jako BitSight, Black Kite či SecurityScorecard, a navíc přidat to, co tito hráči nenabízejí: nativně zabudovanou českou a evropskou regulatorní vrstvu.
+
+Architektura stojí na hierarchickém OTP supervision stromu se čtyřmi izolovanými doménami (Core, Intelligence, Risk, Operations) — každá s vlastní strategií restartu pro maximální fault tolerance. Funkční bloky pokrývají: pasivní CVE inferenci, korelační engine threat intelligence (napříč 84+ adaptéry přes `prismatic_osint_sources`), evidence-based scoring s vysvětlitelnými řetězci důkazů, A–F bezpečnostní hodnocení s benchmarky vůči odvětví, kryptografické podepisování auditních reportů a generování PDF výstupů.
+
+Klíčový rozdíl: aplikace nativně rozumí směrnici NIS2 (EU 2022/2555) i českému zákonu **ZKB 264/2025 Sb.** (sekce 7–11, 16–17 včetně NÚKIB compliance) a poskytuje compliance assessment ihned po nasazení, bez nutnosti externí konzultantské vrstvy. Multi-tenant izolace, kontinuální monitoring s konfigurovatelnými webhooky a integrace s 120+ OSINT zdroji dělají z Perimeteru produkčně připravený nástroj pro defenzivní bezpečnostní operace v evropském regulatorním kontextu.
+
+## Original English content
+
 # Prismatic Perimeter - External Attack Surface Management
 ## Abstract
 

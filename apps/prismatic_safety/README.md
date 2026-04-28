@@ -1,3 +1,15 @@
+# Aplikace Prismatic Safety — Bezpečnostní pojistky a kvalitativní obrana (Prismatic Safety)
+
+## 🇨🇿 Manažerské shrnutí
+
+Prismatic Safety je kritická bezpečnostní infrastruktura platformy: vrstva ochranných pojistek (guardrails), prediktivní prevence regresí a autonomního monitoringu zdraví. Klíčová odpovědnost — udržet kvalitativní skóre platformy na 100/100 prostřednictvím proaktivního pozorování a včasných intervencí. Aplikace kombinuje patterny circuit breakerů, rate limiting, autorizační brány a kvalitativní enforcement do jednoho ucelenného obranného systému.
+
+Srdcem řešení je **Quality Floor Guardian** — autonomní GenServer, který kontinuálně sleduje skóre a reaguje podle čtyř eskalačních úrovní: OPTIMAL (100–99 %, jen monitoring), WARNING (98–99 %, alert a investigace), CRITICAL (95–98 %, spuštění auto-evolution) a EMERGENCY (<95 %, blokování commitů a eskalace). Detekované rizikové vzory zahrnují anti-patterny `length() > 0`, nové `Process.sleep` volání, chybějící `@spec` anotace a nebezpečné přístupy k mapám. Quality DNA systém zajišťuje cross-session perzistenci kvalitativního stavu — žádná regrese tak nepřežije přes hranici sezení.
+
+Predictive Pre-Commit modul provádí analýzu rizika regrese před každým commitem na základě historických violací (evolutionary immunity — systém se učí z vlastních minulých chyb). Circuit breakery a konfigurovatelný rate limiting (default 1000 API volání / 60 s, 10 těžkých operací / 60 s) chrání platformu před přetížením. PubSub broadcasting všech bezpečnostních událostí umožňuje navazujícím aplikacím real-time reakci. Doktrína „NO MERCY, NO DOUBTS" je zde implementována jako kód, ne jen jako pravidlo.
+
+## Original English content
+
 # Prismatic Safety
 ## Abstract
 

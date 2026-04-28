@@ -1,4 +1,13 @@
-# Prismatic NABLA
+# Prismatic NABLA (∇∞) — Epistemický engine
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `prismatic_nabla` implementuje NABLA-Infinity kognitivní architekturu — 14-úrovňový hierarchický systém zpracování přesvědčení pro pokročilé epistemické reasoning, handling paradoxů a management kognitivního stavu. Symbol nabla (∇) odkazuje na gradient operator, infinity (∞) symbolizuje neukončené learning loop.
+
+V praxi NABLA prochází input postupně 14 úrovněmi: Level 0 raw perception, Level 1 belief formation, Level 2 uncertainty quantification, Level 3 counterfactual reasoning, Level 4 contradiction detection, Level 5 belief revision, Level 6 meta-cognition, Level 7 paradox mapping, Level 8 value alignment, Level 9 identity integration, Level 10 belief decomposition, Level 11-13 reserved, Level ∞ recursive convergence. Každá úroveň má svůj specializovaný processor a sdílí stav přes Blackboard pattern.
+
+Cross-pillar s NCLB (no claim left behind), epistemic-validation policy, decision engine runtime pipeline. Aplikace slouží jako epistemický backbone pro DD scoring, OSINT belief propagation a M&A risk reasoning.
+
 ## Abstract
 
 [PROMPT: Describe this application.]

@@ -1,10 +1,18 @@
-# Prismatic API (`prismatic_api`)
+# Aplikace prismatic_api — Auto-introspekční REST API gateway (Prismatic API)
 
 [![Status](https://img.shields.io/badge/status-Development-orange.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Port](https://img.shields.io/badge/Port-4004-green.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `prismatic_api` je samostatná Phoenix aplikace běžící na portu 4004, která **automaticky objevuje** všechny veřejné funkce napříč každým `Prismatic*` facade modulem prostřednictvím Elixir runtime introspekce (`Code.fetch_docs/1`, `Code.Typespec.fetch_specs/1`, `Module.__info__/1`) a vystavuje je jako plně dokumentované REST API podle OpenAPI 3.0 specifikace — **bez jakékoli manuální konfigurace per modul**. Celá design filosofie stojí na pěti principech: Zero Configuration (přidaná funkce s `@spec` se objeví v API), Code Is The Spec (`@spec` + `@doc` + `@moduledoc` jako single source of truth pro OpenAPI), Generic Dispatch (jeden controller pro všechny requesty), Type Safety (validace přes typespec-derived schémata) a Standalone Port (nezávislost na `prismatic_web` portu 4000).
+
+Architektonicky se skládá z Discovery Engine (skenuje všechny loaded `prismatic_*` OTP aplikace při startu), Module/Function Filteru (rozhoduje, co je facade vs. internal), TypeMapperu (převádí Elixir `@spec` AST → OpenAPI JSON Schema, včetně union types `oneOf`, tuple→array, recursive types `$ref`, struct fields), ETS-backed Registry GenServeru (sub-millisecond endpoint lookup), DispatchControlleru (jediný generic controller pro routing `/api/v1/:app/:action` → `apply(mod, fun, args)`), HTTP method inference (`get_*`/`fetch_*`→GET, `create_*`→POST, `update_*`→PUT, `delete_*`→DELETE) a built-in Swagger UI na `/api/v1/swagger`. Performance targets: full module scan <2s, registry lookup <1ms, dispatch overhead <5ms, spec generation <500ms.
+
+Typické use-cases: automatické vystavení všech 128 OSINT tools jako REST endpoints (`POST /api/v1/osint/execute_tool`), invocace DD investigation z externího klienta (`POST /api/v1/prismatic_dd/start_investigation`), runtime explorace dostupných API přes `/api/v1/endpoints` + Swagger UI, hot rescan registry bez restartu (`POST /api/v1/admin/rescan`), generování OpenAPI spec pro SDK auto-generation. Modul integruje `prismatic_auth` (autentizace inherited via Plug pipeline), `prismatic` (Repo access), `prismatic_dd`/`prismatic_labs`/`prismatic_academy` (auto-discovered API targets) a `prismatic_telemetry` (request lifecycle events). Důležité: opravdovou hodnotou je eliminace per-endpoint boilerplate — přidat nový facade modul znamená pouze napsat funkci s `@spec` a `@doc`.
 
 **Auto-introspecting REST API gateway -- discovers all Prismatic facade modules and exposes them as OpenAPI 3.0 endpoints with zero manual configuration.**
 
