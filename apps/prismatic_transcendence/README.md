@@ -8,6 +8,12 @@ Klíčové subsystémy: (1) **L4 Quality Paradigm Evolution** — translates bey
 
 V praxi aplikace běží paralelní GenServer engines s Phoenix.PubSub event coordination a comprehensive telemetry. Mix tasky exponují všechny capabilities: `mix transcendence.start`, `mix market.deploy`, `mix data.predictive`, `mix security.supremacy`. Cross-pillar s prismatic_storage_core (data foundation), prismatic_telemetry (instrumentation). Klasifikace ARCHER SUPREME L4 Transcendence + OMEGA squads COSMIC CLEARANCE.
 
+Tato aplikace patří mezi nejexperimentálnější vrstvy platformy — je to laboratorní výzkumná oblast, kde se testují hraniční schopnosti AI systémů, které ještě nejsou plně vyspělé pro produkční nasazení. Operuje v izolovaném supervisorním stromu, takže její selhání neovlivní zbytek platformy. Doporučení pro provozovatele: nepoužívat výstupy transcendence engine přímo pro kritická obchodní rozhodnutí bez human-in-the-loop verifikace. Výstupy jsou predictive a probabilistic, nejsou deterministic.
+
+Architektonicky aplikace kombinuje několik patterns: **GenServer pool** pro paralelní engines, **Phoenix.PubSub** pro event-driven coordination mezi engines, **Telemetry** pro průběžné monitoring metrics, **Mix tasks** pro CLI exposure capabilities, **REST API** přes prismatic_api auto-discovery. Operace nejsou bezstavové — engines udržují modely, predikce a baseline metriky v ETS tabulkách s periodickým snapshotem do prismatic_storage_core. Lifecycle aplikace zahrnuje warm-up fázi (nakrmit engines historickými daty), aktivní operations (real-time monitoring + prediction generation), a cool-down (snapshot + cleanup před restart).
+
+Cross-pillar závislosti jsou rozsáhlé: prismatic_safety pro circuit breakers (chrání produkční systémy před experimenty), prismatic_audit pro evidence trail (každá decision audit-logged), prismatic_credo pro custom checks (transcendence-specific anti-patterns), prismatic_telemetry pro observability, prismatic_health pro liveness monitoring. NABLA epistemic engine se používá pro confidence scoring transcendence outputs — žádný engine nesmí tvrdit certainty bez evidence, vše je probabilistic s explicit confidence intervals.
+
 ## Original English content
 
 ## Abstract

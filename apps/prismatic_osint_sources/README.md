@@ -8,6 +8,12 @@ V praxi: aplikace organizuje adaptéry podle kategorie — Czech (ARES, Justice,
 
 Source Registry udržuje 27K+ source definitions s metadata (name, category, query_template, rate_limit, adapter, reliability, cost, requires_auth). Loader inicializuje all sources při startup, dispatcher routuje requests k vhodnému adaptéru, telemetry monitoruje usage napříč adaptéry. Cross-pillar s prismatic_osint_core (framework), prismatic_meta_registry (cross-system queries), prismatic_dd (DD investigations).
 
+Adaptery jsou rozděleny do několika kategorií podle geografie a typu. **České právní zdroje** zahrnují ARES (registr ekonomických subjektů), Justice.cz (obchodní rejstřík), ISIR (insolvenční rejstřík), ČÚZK (katastr nemovitostí), Sbírka listin (účetní závěrky), Hlídač státu (veřejné zakázky), NS (Nejvyšší soud). **Globální zdroje** pokrývají Shodan (síťová exposure), VirusTotal (malware analytics), Censys (internet scan), Hunter.io (email discovery), SecurityTrails (DNS history), Have I Been Pwned (breach databáze). **Sanctions zdroje** zahrnují EU sanctions list, OFAC SDN list, UN consolidated list. **EU institucionální** pokrývají Parliament, Commission, ECJ judgments, EUR-Lex legal database, Tenders Electronic Daily.
+
+Každý adaptér implementuje povinné callbacks: search(query, opts) pro vyhledávání, get_details(id, opts) pro detail entity, health_check() pro monitoring, rate_limit_info() pro quota tracking. Standardní rate limiting je vynucen na úrovni adaptéru — některé zdroje mají přísné limity (Shodan 100 req/min), jiné jsou volnější (ARES bez auth limit). Pro authenticated zdroje aplikace spravuje API klíče přes prismatic_secrets. Pro každý zdroj se vede audit trail (kdo kdy co dotázal) podle GITL pillaru — pro forenzní analýzu pozdější.
+
+Operativně se vlastní zdroje připojují přes simple registration: vývojář vytvoří modul implementující behaviour, registruje ho přes register_tool/1 ve startup hooku, a platforma automaticky zahrne nový zdroj do dispatcher routing. Self-registration pattern znamená, že žádný globální seznam není třeba ručně udržovat — registry je dynamicky budována při startu z modulů, které ji deklarují. Cross-pillar synergy s NCLB (každé tvrzení agentu evidence-backed přes citation), TACH (každý adapter má test), DOCS (každý má @moduledoc + @spec), OTEL (telemetry events na každý dotaz).
+
 ## Original English content
 
 ## Abstract

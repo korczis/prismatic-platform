@@ -6,6 +6,10 @@ Tento dokument je quality baseline report pro fázi 1 promo stránky Prismatic P
 
 V praxi: skripty v `sites/promo/scripts/` periodicky generují quality reports, ukládají snapshots, porovnávají s baseline a alertují při regression (broken links nárůst, performance pokles >10%, accessibility violations). Report je input pro ENHANCEMENT_PLAN.md — identifikuje, kde investovat enhancement work nejpřínosněji.
 
+Baseline metriky pokrývají několik dimenzí: **Content quality** — počet článků, průměrná délka, čtenářská obtížnost (Flesch-Kincaid), keyword density. **SEO health** — počet meta tagů, schema.org structured data coverage, broken links, missing alt texty. **Performance** — Core Web Vitals (LCP, FID, CLS), bundle size, image optimization status. **Accessibility** — WCAG 2.1 AA compliance score, ARIA attribute coverage, keyboard navigation completeness, color contrast ratios. **Technical health** — build success rate, deployment frequency, regression test pass rate.
+
+Pro každou metriku je definován target a alert threshold. Pokud aktuální hodnota klesne pod target, generuje se warning. Pokud klesne pod alert threshold, blokuje se další deployment. Tato gating logika zajišťuje, že kvalita se nezhoršuje přes čas — každá change musí udržet baseline nebo lepší. Pro maximalizaci hodnoty enhancement procesu skripty také analyzují korelaci mezi traffic analytics (Google Analytics, Plausible) a quality metrics — high-traffic články s nízkou kvalitou jsou prioritizovány k vylepšení.
+
 **Generated**: 2026-02-01
 **Target Agents**: 100 (L1: 23, L2: 31, L4: 31, L3: 15)
 **Glossary Terms**: 45 (20 existing + 25 new)

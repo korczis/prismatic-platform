@@ -6,6 +6,10 @@ Tento dokument popisuje komplexní testovací sadu pro bulletproof glossary hove
 
 Test suite poskytuje 100% pokrytí napříč doménami: unit tests pro hover logic, integration tests pro DOM manipulation, E2E tests pro user interactions (Playwright), accessibility tests (axe-core, WCAG 2.1 AA compliance), performance tests (hover response <50ms), browser compat tests (Chromium/Firefox/WebKit). Cross-pillar s prismatic_academy (glossary content source), TACH (test coverage requirements), KNOW (knowledge graph integration).
 
+Pro vývojáře doplňujícího nové glossary termy: každý nový term musí mít test pokrývající (1) DOM injection — ověření, že hover handler je správně připojen na elementu s `data-glossary-term`; (2) popup rendering — ověření, že tooltip se správně pozicuje vzhledem k viewportu (nepřesahuje hrany); (3) accessibility — ověření, že tooltip má správné ARIA attributes (aria-describedby, role="tooltip"); (4) keyboard navigation — Tab, Esc fungují podle WCAG; (5) mobile fallback — na touch devices se tooltip otevírá tap-to-show, ne hover. Bez všech těchto testů se nový term nedostane do produkce.
+
+Architektonicky test suite je organizována do několika vrstev. **Unit layer** testuje pure functions glossary lookup, term matching, popup positioning. **DOM layer** testuje Hover handler attachment, tooltip rendering, click-outside-to-close. **Integration layer** testuje propojení s glossary API endpointem. **E2E layer** používá Playwright pro plné user journey testing — uživatel hover přes term, tooltip se otevře, uživatel klikne na "Read more", a navigace na glossary detail page funguje. **Performance layer** měří hover response time, tooltip render time, memory usage při rychlém hovering přes mnoho termů.
+
 ## Overview
 
 This is a comprehensive test suite for the bulletproof glossary hover system, providing 100% coverage across all testing domains with rigorous quality assurance and compliance testing.

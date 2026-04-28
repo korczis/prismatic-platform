@@ -8,6 +8,10 @@ V praxi: aplikace generuje fingerprint z incoming HTTP requestu, trackuje events
 
 Klíčové features: privacy-compliant passive fingerprinting, behavioral analytics (page sequences, dwell time, scroll depth), session reconstruction across devices, attribution modeling (first-touch, last-touch, multi-touch), GDPR compliance (anonymize_ip, consent management). Cross-pillar s prismatic_visitor_intelligence (processing), prismatic_hawkeye (domain), prismatic_telemetry (events).
 
+Z hlediska privacy a souladu s GDPR aplikace neukládá žádné osobní identifikátory ve formě, která by mohla vést k re-identifikaci jednotlivců. Všechny fingerprint hashes jsou jednosměrné, IP adresy jsou anonymizovány na úrovni /24 (IPv4) nebo /48 (IPv6), session TTL je konfigurovatelný (default 30 minut). Aplikace je vázána legitimate-interest legal basis pro B2B kontext a vyžaduje explicit consent pro kontext B2C podle preferencí uživatele platformy. Operativně aplikace vyhodnocuje, zda návštěvník je company representative (pro B2B) nebo consumer (pro B2C), a podle toho aplikuje různé tracking limits.
+
+Architektonicky aplikace běží jako stateless service s Phoenix.PubSub pro real-time event distribution a ETS pro session cache. Sessions s životností delší než 30 minut se persistují do prismatic_storage (Postgres adapter). Performance targets: fingerprint generation pod 5 ms, session lookup pod 1 ms (ETS hit), session create pod 10 ms (Postgres write). Throughput target: 10 000+ events/second, P99 latency pod 100 ms. Implementačně používá Erlang erlang_phash2 pro rychlé hashování + crypto:hash pro cryptographic hash kde je třeba (canvas fingerprint).
+
 ## Original English content
 
 ## Abstract
