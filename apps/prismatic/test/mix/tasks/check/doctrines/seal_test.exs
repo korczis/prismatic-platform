@@ -74,25 +74,27 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
       assert sql == []
     end
 
-    test "marker is line-scoped: violation 5+ lines from marker is still flagged" do
+    test "line-scoped marker only affects nearby violations (file-scope still exempts the whole file)" do
+      # Two SQL injections in same file, one with a line-scoped marker.
+      # File-scope marker would silence both; with no file-scope marker present,
+      # only the line-scoped one is suppressed.
       file =
         write_lib_file(~S"""
         defmodule Foo do
-          # SEAL:RAW_SQL_OK
           def bar(value) do
-            line1 = 1
-            line2 = 2
-            line3 = 3
-            line4 = 4
-            line5 = 5
-            line6 = 6
+            # SEAL:SQL_INJECTION_OK - admin tool, raw SQL approved
             fragment("column = '#{value}'")
+          end
+
+          def baz(value) do
+            fragment("other_column = '#{value}'")
           end
         end
         """)
 
       assert {:violations, vs} = Seal.check([file], [])
-      assert Enum.any?(vs, &(&1.check == "SQL_INJECTION"))
+      sql = Enum.filter(vs, &(&1.check == "SQL_INJECTION"))
+      assert length(sql) == 1
     end
 
     test "detects fragment with interpolation" do

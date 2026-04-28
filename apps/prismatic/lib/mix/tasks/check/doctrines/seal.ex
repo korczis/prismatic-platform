@@ -38,12 +38,19 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
 
   ## Bypass Markers
 
-  Markers are line-scoped: a `# SEAL:<MARKER>` comment within ±3 lines of a violation
-  suppresses just that violation. Use `# SEAL:EXEMPT` at the file head to skip the
-  entire SEAL pillar for the file (broad escape hatch for fixtures and SDK templates).
+  Three escape hatches, in increasing scope:
+
+  1. **Line-scoped marker** — `# SEAL:<MARKER>` within ±3 lines of a violation
+     suppresses just that violation. Granular per-occurrence opt-out.
+  2. **File-scoped per-check marker** — `# SEAL:<MARKER>` anywhere in the file
+     suppresses every match of that check inside the file. Use for SDK templates
+     or fixtures that legitimately contain the pattern in many places.
+  3. **File pillar exemption** — `# SEAL:EXEMPT` skips the whole SEAL pillar
+     for the file. Reserve for test fixtures with intentional anti-patterns.
 
   Marker aliases let the doctrine-language short forms developers tend to write
-  (`SEAL:HARDCODED_OK`, `SEAL:CODE_EVAL_OK`) work alongside the canonical check name.
+  (`SEAL:HARDCODED_OK`, `SEAL:CODE_EVAL_OK`) work alongside the canonical
+  check name (`HARDCODED_SECRET`, `CODE_INJECTION`).
   """
 
   alias Mix.Tasks.Check.Doctrines.Helpers
@@ -157,44 +164,67 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
 
       pattern_violations =
         Enum.flat_map(@checks, fn {_id, pattern, check_name, message, marker} ->
-          scan_content
-          |> Helpers.scan_lines(pattern)
-          |> reject_marked(lines_list, marker)
-          |> Enum.map(fn {line, _} ->
-            Helpers.violation(file, check_name, message, :seal, line)
-          end)
+          if file_marker_present?(full_content, marker) do
+            []
+          else
+            scan_content
+            |> Helpers.scan_lines(pattern)
+            |> reject_marked(lines_list, marker)
+            |> Enum.map(fn {line, _} ->
+              Helpers.violation(file, check_name, message, :seal, line)
+            end)
+          end
         end)
 
       secret_violations =
-        scan_content
-        |> Helpers.scan_lines(@secret_pattern)
-        |> reject_marked(lines_list, "SEAL:HARDCODED_OK")
-        |> Enum.map(fn {line, _} ->
-          Helpers.violation(
-            file,
-            "HARDCODED_SECRET",
-            "Hardcoded secret detected. Use System.get_env/1.",
-            :seal,
-            line
-          )
-        end)
+        if file_marker_present?(full_content, "SEAL:HARDCODED_OK") do
+          []
+        else
+          scan_content
+          |> Helpers.scan_lines(@secret_pattern)
+          |> reject_marked(lines_list, "SEAL:HARDCODED_OK")
+          |> Enum.map(fn {line, _} ->
+            Helpers.violation(
+              file,
+              "HARDCODED_SECRET",
+              "Hardcoded secret detected. Use System.get_env/1.",
+              :seal,
+              line
+            )
+          end)
+        end
 
       log_violations =
-        scan_content
-        |> Helpers.scan_lines(@log_sensitive)
-        |> reject_marked(lines_list, "SEAL:LOG_SENSITIVE_OK")
-        |> Enum.map(fn {line, _} ->
-          Helpers.violation(
-            file,
-            "LOG_SENSITIVE",
-            "Sensitive data in log. Redact before logging.",
-            :seal,
-            line
-          )
-        end)
+        if file_marker_present?(full_content, "SEAL:LOG_SENSITIVE_OK") do
+          []
+        else
+          scan_content
+          |> Helpers.scan_lines(@log_sensitive)
+          |> reject_marked(lines_list, "SEAL:LOG_SENSITIVE_OK")
+          |> Enum.map(fn {line, _} ->
+            Helpers.violation(
+              file,
+              "LOG_SENSITIVE",
+              "Sensitive data in log. Redact before logging.",
+              :seal,
+              line
+            )
+          end)
+        end
 
       pattern_violations ++ secret_violations ++ log_violations
     end
+  end
+
+  # File-scope marker presence — canonical name only, by design.
+  # Aliases are deliberately line-scope only: a developer who writes the
+  # violation-type form (e.g. `# SEAL:SQL_INJECTION_OK`) on a single line
+  # gets per-occurrence opt-out, not whole-file exemption. The canonical
+  # form (`# SEAL:RAW_SQL_OK`) remains the broad escape hatch — preserves
+  # legacy behaviour for files that already place it at file head.
+  @spec file_marker_present?(String.t(), String.t()) :: boolean()
+  defp file_marker_present?(full_content, marker) do
+    Helpers.has_marker?(full_content, "# #{marker}")
   end
 
   # Filters scan-line matches against the canonical marker plus any short-form
