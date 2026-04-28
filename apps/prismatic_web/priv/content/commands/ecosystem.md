@@ -24,7 +24,7 @@ image_alt = "/ecosystem - Prismatic Platform"
 
 ## Overview
 
-**/ecosystem** is a production command in the **Framework** category of the Prismatic Platform that provides a comprehensive real-time overview of the entire platform ecosystem, including all umbrella applications, agents, commands, quality metrics, and infrastructure status. The platform consists of nearly 100 OTP applications, over 400 [AIAD](/glossary/aiad/) agents, and 216 slash commands, making a unified visibility tool essential for understanding the health and state of the system at any point in time.
+**/ecosystem** is a production command in the **Framework** category of the Prismatic Platform that provides a comprehensive real-time overview of the entire platform ecosystem, including all umbrella applications, agents, commands, quality metrics, and infrastructure status. The platform consists of nearly 100 OTP applications, over 400 [AIAD](/glossary/aiad/) agents, and 228 slash commands, making a unified visibility tool essential for understanding the health and state of the system at any point in time.
 
 This command operates under the **L2+** authority level and is executed by the `ecosystem-coordinator` agent. It is part of the platform's 216-command slash command [registry](/glossary/registry-otp/), built on the AIAD (Autonomous Intelligence Agent Design) standard. The ecosystem coordinator agent aggregates status information from multiple sources, including OTP application supervisors, the AIAD registry, the quality gate system, and the [telemetry](/glossary/telemetry/) infrastructure.
 

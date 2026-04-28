@@ -13,7 +13,7 @@ Modul také eviduje klíčové milníky platformy v chronologickém pořadí —
 ## Platform Statistics (Dynamically Validated)
 - **AIAD Agents**: 552 (all domains + real-time discovery)
 - **AIAD Commands**: 228 verified commands
-- **Umbrella Apps**: 94 (run `mix truth.report` for current .ex/.exs counts)
+- **Umbrella Apps**: 92 (run `mix truth.report` for current .ex/.exs counts)
 - **Source Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_source_files/0)
 - **Test Files**: Run `mix truth.report` (canonical source: PlatformTruth.compute_test_files/0)
 - **Quality Score**: Run `mix health.score` (canonical source: HealthScore.compute/0)
@@ -33,7 +33,7 @@ All statistics dynamically calculated via `mix stats --summary`. No hardcoded va
 - 18-Pillar Doctrine Engine (2026-03-26): `mix check.doctrines` with RDME+NLLB+HYGIENE (18 enforceable pillars)
 - i18n Complete (2026-03-25): Czech/English locale switching with Gettext + LocaleController
 - Quality Reports Dashboard (2026-03-25): /hub/quality-reports with ExUnit/Benchee formatters
-- 100% README Coverage (2026-03-25): All 94 apps have READMEs with parent links
+- 100% README Coverage (2026-03-25): All 92 apps have READMEs with parent links
 - 100% LiveView Tests (2026-03-25): 428/428 routes tested (snapshot from 2026-03-25, not continuously validated)
 - Benchee 363 Routes (2026-03-25): 10 benchmark files across all route categories
 - Singularity Self-Healing (2026-03-24): SupervisionIntrospector + RemediationRegistry

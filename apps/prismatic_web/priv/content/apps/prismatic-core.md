@@ -32,7 +32,7 @@ The library establishes the platform's type system through entity protocols for 
 ## Architecture
 
 ```
-Every Prismatic Application (141 apps)
+Every Prismatic Application (92 apps)
        |
   depends on
        |

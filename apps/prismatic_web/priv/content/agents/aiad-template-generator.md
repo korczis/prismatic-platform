@@ -42,7 +42,7 @@ The agent coordinates with peer agents through the platform's mycelial network, 
 
 - **Autonomous execution**: Self-directed operation within defined authority boundaries and quality constraints
 
-- **Multi-agent coordination**: Integration with the platform's 1,090+ agent ecosystem through structured communication protocols
+- **Multi-agent coordination**: Integration with the platform's 552+ agent ecosystem through structured communication protocols
 
 - **Quality gate compliance**: All outputs validated against the platform's zero-tolerance quality standards
 
@@ -88,7 +88,7 @@ agent-spec:
 
 ## Related Agents
 
-This agent operates within a broader ecosystem of 1,090+ AIAD agents. Related agents in the **aiad** domain share communication channels and can be coordinated through the platform's orchestration layer.
+This agent operates within a broader ecosystem of 552+ AIAD agents. Related agents in the **aiad** domain share communication channels and can be coordinated through the platform's orchestration layer.
 
 For the complete agent catalog, see the [Agent Ecosystem](/agents/) index.
 

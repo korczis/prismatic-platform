@@ -448,7 +448,7 @@ end
 
 When a module grows large enough to warrant its own application, extract it from the parent:
 
-The platform's 141 applications are the result of this refactoring pattern applied consistently over the project's lifetime. Each application has a focused responsibility, its own test suite, and explicit dependencies.
+The platform's 92 applications are the result of this refactoring pattern applied consistently over the project's lifetime. Each application has a focused responsibility, its own test suite, and explicit dependencies.
 
 ## Refactoring Anti-Patterns
 

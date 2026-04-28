@@ -378,7 +378,7 @@ Process.alive?(GenServer.whereis(PrismaticPerimeter.Rating.Engine))
 ## See Also
 
 - [prismatic_supervisor](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_supervisor/README.md) -- Compositional supervision with dependency-aware startup
-- [prismatic_agents](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_agents/README.md) -- Domain supervisor hierarchy for 434 agents
+- [prismatic_agents](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_agents/README.md) -- Domain supervisor hierarchy for 552 agents
 - [prismatic_core](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_core/README.md) -- Core platform supervision tree
 - [prismatic_safety](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_safety/README.md) -- Quality Floor Guardian supervised process
 - [Architecture](/architecture/) -- Platform architecture overview

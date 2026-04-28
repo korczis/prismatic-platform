@@ -25,7 +25,7 @@ A system prompt is the instruction text provided to a Large Language Model (LLM)
 
 System prompts operate at the foundational layer of LLM interaction. They set the "rules of engagement" -- what the model should and should not do, how it should format responses, what domain knowledge it should prioritize, and what safety constraints it must respect. A well-crafted system prompt transforms a generic language model into a focused specialist: a security analyst, a code reviewer, a data pipeline debugger, or an OSINT intelligence collector.
 
-In the Prismatic Platform, system prompts are the core mechanism through which 1,090 AIAD agents are specialized. Each agent's `.agent.md` specification file defines the system prompt that transforms a base LLM into a domain-specific agent. The CLAUDE.md file itself serves as a system prompt for Claude Code sessions, establishing the platform's NO MERCY doctrine, quality standards, and operational protocols. The platform's approach treats system prompts as version-controlled, auditable configuration -- not as ephemeral text.
+In the Prismatic Platform, system prompts are the core mechanism through which 552 AIAD agents are specialized. Each agent's `.agent.md` specification file defines the system prompt that transforms a base LLM into a domain-specific agent. The CLAUDE.md file itself serves as a system prompt for Claude Code sessions, establishing the platform's NO MERCY doctrine, quality standards, and operational protocols. The platform's approach treats system prompts as version-controlled, auditable configuration -- not as ephemeral text.
 
 ## Technical Deep Dive
 
@@ -68,11 +68,11 @@ defmodule PrismaticAgents.SystemPrompt do
     #{config.doctrine}
 
     ## Platform Context
-    - Platform: Prismatic Platform (Elixir/OTP umbrella, 141 apps)
+    - Platform: Prismatic Platform (Elixir/OTP umbrella, 92 apps)
     - Quality Standard: 100/100, NO MERCY doctrine
     - OSINT Tools: 127 self-registering adapters
     - Storage: 7 pluggable backends via adapter pattern
-    - Agent Count: 1,090 AIAD agents across 16 domains
+    - Agent Count: 552 AIAD agents across 16 domains
 
     ## Response Format
     - Be direct, concise, and technical

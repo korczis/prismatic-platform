@@ -164,7 +164,7 @@ DevSecOps platforms add security checks to CI/CD pipelines. Prismatic integrates
 
 2. **The compliance artifacts are continuous.** Audit readiness is not a quarterly sprint. It is a byproduct of normal operations.
 
-3. **The AI is governed.** 434 agents operate within formal specifications with defined authority levels, behavioral contracts, and verification requirements. This is not "AI doing whatever it wants."
+3. **The AI is governed.** 552 agents operate within formal specifications with defined authority levels, behavioral contracts, and verification requirements. This is not "AI doing whatever it wants."
 
 4. **The decisions are traceable.** From initial signals through evidence formation to formal verification, every significant decision has a complete provenance chain.
 

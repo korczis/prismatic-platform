@@ -247,7 +247,7 @@ end
 
 ### Agent Coordination
 
-PubSub enables coordination across the 1,090-agent AIAD ecosystem:
+PubSub enables coordination across the 552-agent AIAD ecosystem:
 
 ```elixir
 defmodule PrismaticAgents.CoordinationHub do
@@ -638,7 +638,7 @@ Phoenix PubSub serves as the backbone for real-time communication across the Pri
 | **OSINT Toolbox** | 157 tool topics | ~5,000/hour | Progress updates, results |
 | **Security Perimeter** | 15 alert topics | ~1,200/hour | Threat alerts, ratings |
 | **Quality Guardian** | 8 quality topics | ~800/hour | Quality score updates |
-| **Agent Coordination** | 1,090 agent topics | ~15,000/hour | Task distribution, results |
+| **Agent Coordination** | 552 agent topics | ~15,000/hour | Task distribution, results |
 | **LiveView UI** | 200+ UI topics | ~25,000/hour | Real-time UI updates |
 
 The platform handles peak loads of over 50,000 PubSub messages per second during intensive operations, with sub-millisecond message delivery latency across distributed nodes.

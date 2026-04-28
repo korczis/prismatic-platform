@@ -173,7 +173,7 @@ The `/evolve` command follows the canonical 5-phase evolution cycle, wrapped in 
 | [Git Trees](/glossary/git-trees/) | Scanning | Codebase survey (~100x faster) |
 | [SEADF](/glossary/seadf/) | Framework | Self-evolving framework integration |
 | [Mycelial Network](/glossary/mycelial-network/) | Distribution | Pattern propagation for evolved mutations |
-| [Prismatic Agents](/glossary/prismatic-agents/) | Execution | 434 agents participating in evolution |
+| [Prismatic Agents](/glossary/prismatic-agents/) | Execution | 552 agents participating in evolution |
 | [Telemetry](/glossary/telemetry/) | Monitoring | Evolution [metrics](/glossary/metrics/) and phase timing |
 | GitLab API | Observability | Generation tracking, milestone updates |
 | [GARDEN](/glossary/garden/) | Knowledge | 116 repositories of legacy patterns |

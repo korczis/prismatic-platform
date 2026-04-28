@@ -187,7 +187,7 @@ If you are a developer evaluating Prismatic, here is what to expect:
 
 2. **The quality enforcement is strict but fair.** Every rule exists because a real problem was encountered. The 905 quality debt patterns that were eliminated were all real bugs, real risks, real maintenance burdens.
 
-3. **The agent system amplifies your work.** You are not writing code alone. 434 agents are analyzing, verifying, and improving alongside you. The mandatory regression test protocol means every fix makes the system permanently stronger.
+3. **The agent system amplifies your work.** You are not writing code alone. 552 agents are analyzing, verifying, and improving alongside you. The mandatory regression test protocol means every fix makes the system permanently stronger.
 
 4. **The commit process is slower. The delivery is faster.** Pre-commit checks take seconds. Debugging production issues that could have been caught at commit time takes days. The math is obvious.
 
@@ -198,7 +198,7 @@ If you are a developer evaluating Prismatic, here is what to expect:
 - [For Architects](/about/for-architects/) -- How Prismatic handles contradictions, signal plurality, and the 16-level epistemic pipeline
 - [QEVE Deep Dive](/about/qeve-deep-dive/) -- The formal verification engine behind Trinity Gate
 - [Platform Capabilities](/capabilities/) -- The full doctrinal framework
-- [Agent Ecosystem](/agents/) -- Browse all 434 agents
+- [Agent Ecosystem](/agents/) -- Browse all 552 agents
 - [Glossary](/glossary/) -- Precise definitions for platform terminology
 
 ---

@@ -279,7 +279,7 @@ The mycelial network's design ensures that Strategic Command can communicate wit
 
 ## Authority Level
 
-**L1** - Supreme Authority - Platform-wide strategic and tactical control over all 434 agents and all operational domains.
+**L1** - Supreme Authority - Platform-wide strategic and tactical control over all 552 agents and all operational domains.
 
 ---
 

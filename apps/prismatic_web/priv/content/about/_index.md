@@ -111,7 +111,7 @@ The word "epistemic" is deliberate. Traditional development tools care about syn
 
 **Not an IDE extension.** Prismatic does not live inside VS Code or IntelliJ. It is a standalone platform -- 99 umbrella applications, ~2.8 million lines of Elixir code, and a supervision tree that would make most distributed systems architects raise an eyebrow.
 
-**Not a copilot.** Copilots suggest code. Prismatic orchestrates 434 agents across 14 domains -- from security simulation to formal verification to autonomous quality healing. It does not suggest; it decides, verifies, and enforces.
+**Not a copilot.** Copilots suggest code. Prismatic orchestrates 552 agents across 14 domains -- from security simulation to formal verification to autonomous quality healing. It does not suggest; it decides, verifies, and enforces.
 
 **Not a code generator.** Generating code is trivial. The hard problem is knowing whether the code should exist at all, whether it contradicts existing decisions, whether it introduces drift, and whether the reasoning behind it is sound. Prismatic solves the hard problem.
 
@@ -172,7 +172,7 @@ Prismatic does not complete code. It **verifies decisions**. When a Prismatic ag
 
 These tools answer questions about code. You describe a problem, they propose a solution. The interaction is fundamentally question-and-answer. There is no persistent state, no decision tracking, no contradiction preservation, and no formal verification of the answers.
 
-Prismatic's 434 agents have persistent state (each agent is an OTP process with a lifecycle), formal behavioral specifications (AIAD standard), and verification requirements. They do not just answer questions -- they participate in a structured pipeline where their outputs are cross-validated, contradictions are preserved, and conclusions pass through Trinity Gate before being established.
+Prismatic's 552 agents have persistent state (each agent is an OTP process with a lifecycle), formal behavioral specifications (AIAD standard), and verification requirements. They do not just answer questions -- they participate in a structured pipeline where their outputs are cross-validated, contradictions are preserved, and conclusions pass through Trinity Gate before being established.
 
 ### Category 3: IDE-Integrated AI (Cursor, Windsurf)
 
