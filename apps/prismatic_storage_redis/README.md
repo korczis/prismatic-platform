@@ -1,3 +1,15 @@
+# PrismaticStorageRedis — vysokovýkonný Redis adaptér pro cache a pub/sub
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_storage_redis` je adaptér pro Prismatic Storage systém, který přes Redis poskytuje ultrarychlou in-memory cache, fronty, množiny, hash struktury a real-time pub/sub messaging. Slouží jako horká vrstva — sub-milisekundové GET/SET operace pro session storage, rate-limiting čítače, distribuované zámky, krátkodobé tokeny, leaderboardy a fan-out notifikací mezi platformovými moduly.
+
+Implementuje pět standardních Prismatic Storage traitů: **Storable** (put/get/delete s TTL), **Identifiable** (validace/normalizace klíčů), **Queryable** (libovolné Redis příkazy + DBSIZE), **Streamable** (SCAN-based enumerace, batch zápisy), **Observable** (publish/subscribe, pattern subscriptions, named observers, listen-once). Tím se napojuje na unifikované storage rozhraní stejně jako PostgreSQL, ETS nebo Meilisearch adaptéry — kód aplikace tedy nemusí vědět, jestli pod ním běží Redis.
+
+Architektura počítá s connection poolem (default 10, max 50), 5s timeoutem, automatickou rekonekcí a periodickým health checkem (PING + INFO + zápisový/čtecí cyklus). Měřené metriky pokrývají počet operací, cache hit/miss poměr, počet pub/sub zpráv a chyb. Doporučené nasazení: Docker s `--appendonly yes` pro perzistenci, Redis Sentinel pro HA, oddělené instance pro cache a pub/sub při vysoké zátěži. Limitace jsou inherentně Redisové — data v RAM, single-thread, žádný built-in clustering bez Sentinelu/Cluster módu, TTL je přibližný. Vhodný kdykoli je rychlost důležitější než trvanlivost.
+
+## Original English content
+
 # PrismaticStorageRedis
 ## Abstract
 

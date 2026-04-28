@@ -1,4 +1,15 @@
-# Prismatic Tracking
+# Prismatic Tracking — Pasivní web tracking a analytika
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace poskytuje pasivní web visitor tracking a analytiku přes browser fingerprinting techniky. Identifikuje návštěvníky **bez cookies** — používá kombinaci browser/UA string, screen resolution, timezone/language, installed fonts, canvas fingerprint, WebGL renderer a audio context pro vytvoření jedinečného fingerprintu. GDPR-aware tracking s anonymizací IP a konfigurovatelným session TTL.
+
+V praxi: aplikace generuje fingerprint z incoming HTTP requestu, trackuje events (page_view, click, scroll, dwell), rekonstruuje sessions na základě fingerprint matching, a provádí marketing attribution analysis (jaká kampaň přivedla konkrétního návštěvníka k conversion). Doplňuje prismatic_visitor_intelligence (low-level processing) a prismatic_hawkeye (B2B doménová vrstva).
+
+Klíčové features: privacy-compliant passive fingerprinting, behavioral analytics (page sequences, dwell time, scroll depth), session reconstruction across devices, attribution modeling (first-touch, last-touch, multi-touch), GDPR compliance (anonymize_ip, consent management). Cross-pillar s prismatic_visitor_intelligence (processing), prismatic_hawkeye (domain), prismatic_telemetry (events).
+
+## Original English content
+
 ## Abstract
 
 [PROMPT: Describe this application.]

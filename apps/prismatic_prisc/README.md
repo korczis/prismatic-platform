@@ -1,4 +1,18 @@
 # Prismatic PRISC
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_prisc` (Prismatic Succession Control) je kryptograficky ověřitelný **dead-man switch systém** s governance Strážcovské rady (Guardian Council), kontrolovaným uvolňováním tajemství a integrací NI-12 verdiktu o životním stavu. Účelem systému je bezpečně řídit přechod hodnot, tajemství a rozhodovací autority pro případ smrti, ztráty způsobilosti nebo nedostupnosti vlastníka — bez nutnosti důvěry v jediný centrální orgán.
+
+Systém spravuje stavové přechody přes čtyři fáze: **ALIVE** (běžný provoz, pravidelné heartbeaty), **PENDING** (21 dní bez heartbeatu — varovná fáze), **FINALIZING** (dalších 30 dní pro zásah strážců) a **EXECUTED** (uvolnění tajemství a předání autority). Veškeré přechody jsou logovány do immutable event store s plnou možností replay.
+
+Klíčové komponenty: `StateMachine` (jádro FSM postavené na GenStateMachine), `Heartbeat` (kryptografický proof-of-life — git commity, PGP podpisy, mobilní zařízení, video), `Guardian` (governance rady s pravidlem 1-z-3 pause / 2-z-3 action voting), `Vault` (šifrované úložiště tajemství přes Cloak), `DecisionInput` (vážené signály pro rozhodnutí o životním stavu) a `Audit.EventStore` (neměnný log).
+
+Konfigurovatelné: `heartbeat_timeout_days: 21`, `pending_duration_days: 21`, `finalizing_duration_days: 30`, `grace_period_days: 10`. Závisí na `prismatic_core`, `prismatic_blackboard`, `social_vault`, `gen_state_machine`, `cloak`/`cloak_ecto`, `ecto_sql`/`postgrex`. Poznámka: README dříve zmiňovalo "Reduced Instruction Set Computing" — autoritativní popis viz `CLAUDE.md`, jde o Succession Control.
+
+## Original English content
+
+# Prismatic PRISC
 ## Abstract
 
 [PROMPT: Describe this application.]

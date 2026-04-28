@@ -1,3 +1,17 @@
+# Prismatický Presales
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_presales` je modul pro presales inteligenci určený obchodním týmům — pokrývá celý proces od prvotního průzkumu firmy přes kvalifikaci příležitosti až po generování nabídek. Cílem je zkrátit čas mezi prvním kontaktem s prospektem a kvalifikovaným rozhodnutím "go / no-go", přičemž každý krok je podložen daty z OSINT zdrojů a algoritmickým skórováním.
+
+Hlavní schopnosti: **Competitive Analysis** (sledování a analýza konkurentů na cílovém trhu), **Opportunity Scoring** (kvalifikace a řazení obchodních příležitostí podle pevně definovaných vah), **Company Intelligence** (sběr informací o prospektovi z veřejných zdrojů), **Deal Management** (sledování presales aktivit) a **Proposal Generation** (automatizovaná podpora tvorby návrhů).
+
+Skórovací model váží čtyři faktory: velikost firmy 20 % (revenue, počet zaměstnanců), technologický fit 30 % (kompatibilita stacku), rozpočet 25 % (indikátory dostupného budgetu) a timeline 25 % (rozhodovací horizont). Výsledné skóre 0-100 mapuje příležitost do kategorií `:hot`, `:warm`, `:cold` s přiřazenou pravděpodobností uzavření.
+
+Klíčové moduly: `PrismaticPresales` (hlavní API), `PrismaticPresales.Competitor` (kompetitivní inteligence), `PrismaticPresales.Scoring` (skórovací engine), `PrismaticPresales.Company` (firemní průzkum) a `PrismaticPresales.Deal` (sledování dealů). Závisí na `prismatic_core`, `prismatic_storage`, `prismatic_agents` a OSINT modulech (`prismatic_osint_business_financial`). Slouží jako vstupní brána pro M&A workflow a CER vetting procesy.
+
+## Original English content
+
 # Prismatic Presales
 ## Abstract
 

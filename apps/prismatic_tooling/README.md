@@ -1,3 +1,15 @@
+# Prismatic Tooling — jednotná páteř pro health, kvalitu a kontext
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_tooling` je jednotný backbone pro monitoring zdraví platformy, vynucování kvality a operační inteligenci. Konsoliduje tři dříve roztříštěné subsystémy — **Quality** (kvalitativní brány a statická analýza), **MCP** (zdraví Model Context Protocol infrastruktury) a **Context** (správa session kontextu) — do jednoho stateless API. Funguje jako single source of truth: Mix tasky, CI/CD pipeline, AI agenti a UI dashboardy jsou tenké klienty, které jen volají funkce tohoto modulu.
+
+Hlavní vstupní body: `health/0` vrátí kompletní zhodnocení (overall_status `:healthy` / `:degraded` / `:unhealthy` / `:critical` + numerické skóre 0–100), `verdict/0` poskytne binární `:ok | :error` pro deployment gates a `status/0` lehkou variantu pro časté polling. Quality subsystém pokrývá memory safety (`String.to_atom` violations), timing patterns (`Process.sleep` v lib/), kompilaci ve všech prostředích, Credo strict, formátování, testy, TODO management s povinnými ticket referencemi a guard funkce. MCP subsystém monitoruje šest serverů (prismatic-mcp, context7, github, postgres, filesystem, memory) v pěti zdravotních stavech. Context subsystém validuje sessiony, kontroluje staleness (30 min / 4 h / 24 h prahy), spravuje snapshoty a zjišťuje dostupnost závislostí (IR/PVM, detection engine, MCP blackboard, agent coordination).
+
+Architektura je čistě funkcionální (žádný GenServer), všechny health checky běží paralelně v `Task.await_many` s 30 s timeoutem, defenzivní programování graceful degraduje při chybějících závislostech. Trvání cca 100–500 ms. Připraveno pro Prometheus telemetrii a LiveView dashboardy.
+
+## Original English content
+
 # Prismatic Tooling
 ## Abstract
 

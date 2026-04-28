@@ -1,3 +1,17 @@
+# Prismatická realitní inteligence
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_property_intelligence` je český systém realitní inteligence pro automatizovaný sběr nemovitostních dat, přístup do katastru nemovitostí a oceňování. Jádrem je přímá integrace s ČÚZK (Český úřad zeměměřický a katastrální) přes `nahlizenidokn.cuzk.cz`, doplněná o aktivní crawler, multimetodické oceňování a verifikaci vlastnictví proti oficiálnímu rejstříku.
+
+Hlavní schopnosti: **Cadastral Registry Access** (přímé čtení z ČÚZK), **Automated Property Crawling** (systematický sběr s inteligentní traversal), **Property Valuation** (porovnávací analýza, lokační prémie, market trend adjustment), **Owner Verification** (ověření proti oficiálním datům), **Market Analysis** (historické transakce a trendy), **Rate Limiting** (token bucket, default 30 req/min, burst 5) a **Caching** (TTL 24 h pro detaily, 1 h pro market data, 6 h pro ownership searches).
+
+Použití pokrývá vyhledávání podle vlastníka (jméno + datum narození), podle adresy nebo přímo přes List vlastnictví (LV). Výstup zahrnuje parcely, budovy, vlastnické podíly, břemena, věcná břemena a právní omezení. Oceňovací engine vrací odhad v CZK, value range, cenu za m², confidence skóre a počet srovnatelných nemovitostí.
+
+Datové zdroje: ČÚZK (katastr), Justice.cz (obchodní rejstřík), ČSÚ, transakční databáze a realitní agregátory. Klíčové moduly: `PropertyCrawler`, `ValuationAgent`, `MarketData`, `RateLimiter`. Závisí na `prismatic_core` a `prismatic_czech_courts`. Typické use-cases: due diligence (kompletní soupis majetku osoby), portfolio monitoring, M&A oceňování. Výkon: search by owner ~1-2 s, property details ~500 ms (cached <10 ms), valuation ~200 ms.
+
+## Original English content
+
 # Prismatic Property Intelligence
 ## Abstract
 

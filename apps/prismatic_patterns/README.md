@@ -1,3 +1,15 @@
+# Prismatické vzory (`prismatic_patterns`)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_patterns` je sdílená knihovna OTP vzorů pro celou platformu Prismatic. Soustřeďuje na jedno místo opakovaně používané, ověřené řešení nejčastějších problémů distribuovaných systémů: bezpečné volání procesů, idempotentní start, vícerežimové startovací strategie, detekci změn obsahu a validaci tajemství. Cílem je zabránit ad-hoc reimplementacím napříč 92 aplikacemi a zajistit jednotné, spolehlivé chování při správě procesů, inicializaci stavu a zacházení s daty.
+
+Knihovna obsahuje šest základních vzorů: **SafeCall** (defenzivní volání služeb s timeoutem a okruhovým jističem), **MultiModeStartup** (různé supervizní stromy podle prostředí — `:full`, `:minimal`, `:ui_preview`, `:hawkeye_mode`, `:test`, `:development`), **SecretValidation** (fail-fast validace tajemství při startu aplikace s okamžitým pádem při nesouladu), **IdempotentStart** (bezpečné restarty sdílené infrastruktury, korektně řeší `{:already_started, pid}`), **ETSPreInit** (vytvoření ETS tabulek PŘED spuštěním supervizního stromu — eliminace race condition) a **ContentDiff** (SHA256 hash detekce změn pro přeskočení redundantního zpracování).
+
+Všechny vzory se integrují s circuit breakery pro externí volání. Latenční cíle: SafeCall < 10 ms, ContentDiff < 5 ms (do 1 MB obsahu), ETSPreInit < 1 ms, SecretValidation < 50 ms při startu. Příjemci jsou všechny aplikace umbrelly, zejména Prismatic Live Intelligence (stream processing), Transcendence Engine (správa procesů) a Prismatic Core (základní traity a protokoly). Kompiluje se bez warnings ve všech prostředích, dialyzer čistý, 100% pokrytí unit testy.
+
+## Original English content
+
 # Prismatic Patterns (`prismatic_patterns`)
 
 ## Abstract

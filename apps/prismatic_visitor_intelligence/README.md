@@ -1,4 +1,15 @@
-# Prismatic Visitor Intelligence
+# Prismatic Visitor Intelligence — HAWKEYE B2B systém
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je HAWKEYE B2B Visitor Intelligence System — vysoký-throughput zpracování visitor dat s epistemic guardrails. Doplňuje prismatic_hawkeye (doménová vrstva) jako low-level processing engine. Performance targets: 10 000+ events/second, P99 latency <100ms, session enrichment <500ms, intent calculation <50ms.
+
+V praxi: aplikace používá Broadway pipeline pro high-throughput event ingestion, GenStage coordinators pro multi-source enrichment, a Flow transformations pro paralelní analytics. Hlavní operace: real-time visitor tracking + session management, company identification z IP intelligence (MaxMind, Clearbit), engagement + intent scoring, role hypothesis inference s epistemic guardrails (Nabla Infinity princip — všechny inferences jako hypotheses, ne verified facts), GDPR-compliant data handling.
+
+Klíčové features: Nabla Infinity epistemic honesty (abstention preferred over false confidence manufacturing, full provenance tracking), confidence-threshold based PII handling, real-time analytics dashboards. Cross-pillar s prismatic_hawkeye (B2B domain), prismatic_hawkeye_web (LiveView frontend), prismatic_tracking (fingerprinting), prismatic_storage (persistence), prismatic_nabla (epistemic engine).
+
+## Original English content
+
 ## Abstract
 
 [PROMPT: Describe this application.]

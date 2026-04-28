@@ -1,3 +1,15 @@
+# Prismatic System — nervová soustava platformy: crash intelligence a self-healing
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_system` je centrální nervová soustava Prismatic platformy — engine pro celoplatformní system intelligence a self-healing. Sbírá hrubé systémové signály (crashy, varování, výkonnostní degradace, drift konfigurace), klasifikuje je, analyzuje root cause, automaticky se pokouší o nápravu a v reálném čase je broadcastuje konzumentům. Bez této vrstvy by signály padaly do logů a operátoři by museli ručně diagnostikovat a obnovovat služby.
+
+Architektura stojí na šesti spolupracujících GenServerech pod vlastním supervizorem: **CrashIntelligence** (rozpoznávání patternů, atribuce příčin, sledování opakování), **EventRouter** (topic-based dispatch s prioritami a registry subscriberů), **AutoHeal** (rule-driven engine s eskalačními tiery: restart → rekonfigurace → izolace → eskalace), **PersistentStore** (ETS archiv s retencí pro post-mortem), **StreamBroadcaster** (Phoenix.PubSub bridge pro live konzumenty) a **LoggerHandler** (custom Erlang `:logger` handler). Všechny události jsou kanonizovány do struktury `Events.SystemEvent` (typ, severity, zdroj, metadata, timestamp).
+
+Veřejné API (`status/0`, `emit_event/4`, `get_crash_report/1`, `heal/1`, `query_events/1`) plus REST endpointy `/api/v1/system/*` umožňují integraci s libovolnou částí platformy. Klíčoví konzumenti: Prismatic Safety (Quality Floor Guardian), Prismatic Performance (degradace), Prismatic Disaster Recovery (eskalace). Telemetry události pokrývají emit/route/persist/broadcast a celý heal cyklus. Cílové parametry: 10 000 událostí/s, latence zpracování pod 10 ms, response na heal pod 60 s, 80% kompresní efektivita storage. Aplikace transformuje pasivní logování na aktivní samouzdravující smyčku.
+
+## Original English content
+
 # Prismatic System (`prismatic_system`)
 
 ## Abstract

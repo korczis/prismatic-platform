@@ -1,3 +1,15 @@
+# Prismatický PowerGraph
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_power_graph` je vysoce výkonný, verzovaný grafový úložný engine překlenující propast mezi rychlostí transakčního in-memory zpracování a perzistentními analytickými možnostmi grafových databází. Implementuje dvouvrstvou architekturu: nízkolatenční konkurentní in-memory store (založený na ETS) pro real-time operace, a mechanismus eventuální konzistence se synchronizací do KuzuDB pro komplexní traversal a analytické dotazy. Tento hybridní přístup umožňuje platformě udržet vysokou propustnost při ingesci entit a zároveň podporovat hluboké link analysis a rekonstrukci historického stavu.
+
+Konkrétně řeší problém českých a EU veřejných napájecích sítí (power networks): poskytuje verzované úložiště entit s kompletní historií, atomické souborové operace pomocí tmp+rename pattern a obousměrnou synchronizaci s KuzuDB pro analýzu vztahů. Entitní typy zahrnují české firmy (podle IČO), české fyzické osoby a EU instituce; vztahy pokrývají vlastnictví, členství v představenstvu a další korporátní vazby.
+
+Klíčové moduly: `VersionedStore` (centrální GenServer pro versionování a konkurentní přístup), `VersionedStore.Coordinator` (koordinace entitních procesů), `KuzuSync` (mapování objektově orientovaných struktur Elixiru na property-graph model KuzuDB) a `AtomicWriter` (zaručení integrity dat přes temporary files a atomický rename). Algoritmicky využívá MVCC vzor s nemožnými verzovými ukazateli a delta synchronizaci pro minimalizaci write amplification. Závisí na `prismatic_storage_core` a `prismatic_storage_kuzudb`.
+
+## Original English content
+
 # Prismatic PowerGraph
 
 ## Abstract
