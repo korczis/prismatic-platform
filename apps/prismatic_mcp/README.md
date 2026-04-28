@@ -1,4 +1,14 @@
-# Prismatic MCP Gateway (`prismatic_mcp`) - Model Context Protocol Gateway
+# Prismatic MCP Gateway — Model Context Protocol brána (`prismatic_mcp`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je production-grade implementace Model Context Protocol (MCP) brány umožňující sofistikovanou koordinaci více Claude Code instancí a AI agentů. Poskytuje distribuovanou koordinaci agentů, fault tolerance přes circuit breaker a connection pooling, health monitoring s degradation detection, intelligent caching s TTL-based invalidation, comprehensive telemetry stack, a deterministický cooperation protocol pro multi-agent handoffs.
+
+V praxi MCP Gateway exponuje capabilities Prismatic Platform externím MCP klientům (Claude Desktop, IDE pluginy, custom agenti). 47 modulů, ~18 244 LOC, 28 testovacích souborů, production-ready. Architektura má 6 vrstev: client layer (high-level API), worker pool (Poolboy 10 workers + 5 overflow + circuit breaker), discovery (ETS registry, health checks, round-robin routing), application (cache, context, capability, blackboard), communication (PubSub, SSE stream, WebSocket transport), MCP protocol (JSON-RPC 2.0 server, router, schema validation).
+
+Klíčové features: multi-instance coordination, blackboard tools (12+), epistemic tools (5), SEADF tools (8), reload tools (5), routing strategies (round_robin, least_connections, weighted, capability_based, health_aware). Performance targets: 100+ req/s, <200ms avg latency, 70-80% cache hit ratio, <100ms circuit breaker fail-fast. Cross-pillar s prismatic_kernel, prismatic_core, prismatic_agents, prismatic_storage.
+
+## Original English content
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()

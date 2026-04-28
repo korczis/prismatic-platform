@@ -1,4 +1,19 @@
-# Prismatic OSINT Business Financial
+# Prismatic OSINT Business Financial — Globální obchodní a finanční zpravodajství
+
+## Manažerské shrnutí
+
+`prismatic_osint_business_financial` je doménová agregační vrstva pro mezinárodní obchodní a finanční zpravodajství. Sjednocuje data z 8 OSINT zdrojů — **OpenCorporates** (200M+ firem globálně), **Companies House** (UK účetní výkazy a statutární orgány), **SEC EDGAR** (USA — výkazy 10-K, 10-Q, 8-K), **GLEIF** (globální Legal Entity Identifier registr), **OFAC SDN** (americké sankce), **EU consolidated sanctions**, **UN Security Council** sankce a **OpenOwnership** (skutečné konečné vlastnictví, UBO) — do uceleného firemního profilu, vlastnické struktury a hodnocení finančního rizika.
+
+**Pro koho je to určeno:** compliance týmy provádějící AML/KYC kontroly, M&A due diligence specialisté, korporátní bezpečnost, sankční screening operací, investigativní novináři a forenzní účetní mapující skryté vlastnické sítě napříč jurisdikcemi.
+
+**Klíčové funkce:** screening sankčních seznamů s nulovou tolerancí, korelace přes LEI/CIK/UK company number/EU VAT, analýza UBO řetězců do hloubky 3 úrovní, detekce kruhového vlastnictví, hodnocení rizika 0.0–1.0 (Low → Critical) podle PEP statusu, insolvencí, jurisdikčních příznaků a adverse media. Profil zahrnuje statutární orgány, finanční výkazy, historii podání a propojení napříč zdroji.
+
+**Provozní model:** ETS cache s TTL 12–48h (95% cache hit rate, business data se mění pomalu), circuit breakery pro chráněné API, rate limiting (OpenCorporates 100 req/min, Companies House 600 req/5min, SEC EDGAR 10 req/s), graceful degradation při výpadku zdroje. Stav: **Pattern Propagation Complete — Ready for Development**.
+
+**Doktrína:** NO MERCY, NO DOUBTS — kompletní sankční screening, ověřené vlastnické řetězce, evidence-based risk assessment.
+
+---
+
 ## Abstract
 
 [PROMPT: Describe this application.]

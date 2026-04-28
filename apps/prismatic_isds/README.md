@@ -1,9 +1,35 @@
-# Prismatic ISDS (`prismatic_isds`) - Czech Data Box System Integration
+# Prismatic ISDS (`prismatic_isds`) — Integrace s českými datovými schránkami
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-OSINT_Czech-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_isds` je produkční Elixir SOAP klient pro **Informační systém datových schránek (ISDS)** — oficiální e-government systém České republiky pro elektronickou komunikaci se státní správou. Modul přináší autentizovaný přístup ke všem klíčovým ISDS operacím a integruje datové schránky jako prvotřídní zdroj do OSINT a Due Diligence pipeline platformy.
+
+**Pokrytí ISDS operací:**
+
+- **Vyhledávání datových schránek** (`find_data_box`) — podle jména, IČO, typu (FO / PFO / PO / OVM), full-text vyhledávání (`isds_search`).
+- **Ověření datové schránky** (`check_data_box`) — kontrola existence, statusu, oprávnění.
+- **Práce se zprávami** — odeslání (`send_message`) s přílohami, příjem (`list_received`, `download_message`), podepsané PKCS#7 verze (`download_signed_message`), envelope-only metadata, zjištění autora.
+- **Tracking doručení** (`get_delivery_info`) — kompletní timeline událostí: `:sent` → `:delivered` → `:read` → `:downloaded`.
+- **Owner info** — detailní údaje o vlastníkovi schránky (rodné údaje, registrační údaje právnické osoby, adresa).
+
+**Integrace na platformu:**
+
+- ISDS jako OSINT adapter v `prismatic_osint_sources` (Czech adapter set, 47+ adapterů).
+- ISDS jako DD source v `prismatic_dd` — automatické načítání entit z metadat schránek pro due diligence.
+- Doplňuje `prismatic_osint_czech_legal` (rejstříky, soudy).
+
+**Architektura:** SOAP přes `req` (HTTP) + `sweet_xml` (parsing), authentizace user/pass nebo certifikátem, telemetrie přes `:telemetry`, GDPR-aware zpracování osobních dat. Test mode i production endpoint, mockovatelné přes `Mox` (100 % coverage cíl). Credentials výhradně přes ENV (SEAL compliant), TLS 1.2+ enforced.
+
+**Stav:** production. Verze 1.0.0.
+
+---
+
+## Original English content
 
 ## Abstract
 

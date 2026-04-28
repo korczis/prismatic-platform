@@ -1,4 +1,19 @@
-# Prismatic OSINT EU Institutions
+# Prismatic OSINT EU Institutions — Zpravodajství institucí Evropské unie
+
+## Manažerské shrnutí
+
+`prismatic_osint_eu_institutions` je doménová agregační vrstva poskytující sjednocený přístup k institucionálním datům Evropské unie z 13 zdrojů. Pokrývá **Evropskou komisi** (politické návrhy, směrnice, nařízení), **Evropský parlament** (legislativní aktivita, hlasování poslanců EP), **Radu EU** (rozhodnutí, zápisy z jednání), **Soudní dvůr EU** (judikatura), **Účetní dvůr** (auditní zprávy), **ECB** (měnová politika), **Transparency Register** (lobbing), **TED — Tenders Electronic Daily** (veřejné zakázky), **Eurostat** (statistická data), **EEAS** (zahraniční politika), **EU agentury** (EMA, EFSA, EEA), **Evropského ombudsmana** a **EDPS** (ochrana osobních údajů).
+
+**Pro koho je to určeno:** korporátní compliance sledující dopad EU regulace, M&A týmy posuzující regulatorní rizika cílových firem, advokátní kanceláře pro EU právo, lobbisté a public affairs, investigativní novináři mapující legislativní procesy, vědecká pracoviště analyzující veřejné zakázky a politické trendy.
+
+**Klíčové funkce:** sledování legislativy přes celý lifecycle, analýza hlasovacích vzorců poslanců EP a politických koalic, propojování firem s EU tendry přes VAT, vícejazyčné vyhledávání ve všech 24 oficiálních jazycích EU, korelace přes CELEX čísla (`32025R1234`), identifikátory soudních případů (`C-123/25`), referenční čísla Úředního věstníku (`L 2025/123`) a TED notice ID (`2025/S 123-456789`). Risk assessment bere v potaz ECJ kauzy, auditní nálezy, Transparency Register prohřešky, OLAF vyšetřování (anti-fraud), pokuty za ochranu osobních údajů, státní podporu a antitrustová řízení.
+
+**Provozní model:** ETS cache s diferencovaným TTL (1h pro live data jako TED/Eurostat, 6h pro semi-statický obsah, 24h pro neměnné dokumenty jako rozsudky), circuit breakery, rate limiting per-API (Komise 1000 req/h, Parlament 100 req/min, TED 50 req/min, ECJ 500 req/h, Eurostat 200 req/min). 90% cache hit rate, 85–90% redukce volání externích API. Stav: **Pattern Propagation Complete — Ready for Development**.
+
+**Doktrína:** NO MERCY, NO DOUBTS — kompletní ověření zdrojů, vícejazyčná přesnost, nulová tolerance pro neúplné compliance kontroly.
+
+---
+
 ## Abstract
 
 [PROMPT: Describe this application.]

@@ -1,9 +1,44 @@
-# Prismatic Kernel (`prismatic_kernel`) - Autonomous Self-Healing & System Health Management
+# Prismatic Kernel (`prismatic_kernel`) — Autonomní samoléčení a správa zdraví systému
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-autonomic%20computing-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_kernel` je autonomní, samoléčící se jádro Prismatic Platformy — operuje podle principů **autonomic computing** (samokonfigurace, samoléčení, samooptimalizace, sebeobrana) a poskytuje nízkoúrovňové platformové primitivy: process management, supervizní stromy, registry procesů, bootstrap sekvenci a graceful shutdown.
+
+**Šest diagnostických os zdraví:**
+
+1. **Build** — kompilační warnings, errors, mix compile health.
+2. **Test** — coverage, failing testy, regrese.
+3. **Dependency** — outdated, security advisories, version drift.
+4. **Performance** — benchmarky, latence, paměťové leaky.
+5. **Code Quality** — Credo, Dialyzer, statická analýza přes `prismatic_credo`.
+6. **Security** — SEAL pillar (hardcoded secrets, SQL injection, code eval).
+
+**Tři operační režimy (human-in-the-loop kontrola):**
+
+- **AUTO** — autonomní detekce a aplikace fixů bez zásahu.
+- **ASSIST** (default) — detekce + návrh fixu, čeká na lidské schválení.
+- **DRIVE** — uživatelem řízené, nabízí varianty s plnou transparencí.
+
+**Klíčové komponenty:**
+
+- **Decision Engine** — analyzuje výsledky diagnostik a volí remediation strategii dle režimu.
+- **FixGenerator + CodeModifier** — automated program repair s pre-checks a post-verification.
+- **Verification Pipeline** — re-test, re-build, validace správnosti opravy.
+- **SafetyController** — rollback pointy pro bezpečné vrácení změn.
+- **ADR Manager** — automatické generování Architecture Decision Records pro každou samomodifikaci, transparentní auditovatelný záznam evoluce systému.
+
+**Integrace:** loguje do `prismatic_audit` (immutable trail), reportuje přes `prismatic_api` na dashboard, využívá `prismatic_credo` pro kvalitu a `prismatic_algorithms` pro analytiku. Boot timeout 30s, shutdown 10s, mix tasky `mix kernel.diagnose`, `mix kernel.heal`, `mix kernel.mode auto|assist|drive`, `mix kernel.rollback OPERATION_ID`.
+
+**Stav:** production.
+
+---
+
+## Original English content
 
 ## Abstract
 

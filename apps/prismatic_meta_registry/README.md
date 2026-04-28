@@ -1,4 +1,14 @@
-# Prismatic Meta Registry (`prismatic_meta_registry`)
+# Prismatic Meta Registry — Registr registrů (`prismatic_meta_registry`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je unified cross-system entity a pattern registry, která propojuje OSINT, Academy a Due Diligence subsystémy v Prismatic Platform. Poskytuje meta-vrstvu pro objevování entit, vzorů a vztahů napříč všemi platform registries, umožňuje federated queries a cross-domain pattern matching přes dedikované bridge moduly. Slouží jako platform's „registr registrů".
+
+V praxi: každý subsystém má svou vlastní entity registry (OSINT tool registry, Academy topic registry, DD source registry). Meta Registry nabízí jednotné rozhraní pro discovery napříč všemi — uživatel hledá „signal analysis" a dostane výsledky z OSINT tools, Academy topics i DD sources, all unified into common entity schema. Bridge moduly zajišťují source-specific schema translation; entity store (ETS-backed) udržuje normalizovaný cache; pattern engine objevuje cross-system relationships.
+
+Klíčové schopnosti: universal entity access (single search interface pro all platform entities), cross-system pattern discovery (workflow, complementary, alternative, hierarchical, temporal patterns), bridge module architecture (Academy/OSINT/DD bridges), real-time registry synchronization přes Phoenix PubSub, federated query engine s parallel bridge queries, semantic relationship engine (automatic discovery cross-domain entity connections). Performance: <500ms universal search, <50ms entity retrieval, <30s pattern discovery, 150+ concurrent queries. Cross-pillar s prismatic_osint_core, prismatic_academy, prismatic_dd, prismatic_api (auto-discovery).
+
+## Original English content
 
 ## Abstract
 

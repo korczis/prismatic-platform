@@ -1,4 +1,19 @@
-# Prismatic OSINT Czech Legal
+# Prismatic OSINT Czech Legal — České právní zpravodajství
+
+## Manažerské shrnutí
+
+`prismatic_osint_czech_legal` je production-ready doménová agregační vrstva sjednocující 4 klíčové české právní OSINT zdroje do uceleného profilu firmy nebo osoby s kvantitativním hodnocením rizika. Pokrývá **ISIR** (Insolvenční rejstřík — bankroty, restrukturalizace, oddlužení, věřitelské nároky), **Obchodní rejstřík** (justice.cz — registrace firem, statutární orgány, základní kapitál, právní stav), **InfoSoud** (civilní, trestní a správní soudní řízení s informacemi o stranách) a **Exekuce.cz** (aktivní exekuční řízení, dlužníci, vymáhané částky, příslušný exekutorský úřad).
+
+**Pro koho je to určeno:** firmy provádějící due diligence českých protistran, advokátní kanceláře a compliance, banky a leasing pro screening klientů, provozovatelé kritické infrastruktury podle CER/NIS2, investigativní novináři mapující majetkovou kriminalitu, M&A týmy a korporátní bezpečnost.
+
+**Klíčové funkce:** unified search napříč všemi zdroji, korelace přes IČO (firmy) a fuzzy normalizované jméno (osoby), entity resolution s deduplikací, kvantitativní rizikový skór 0.0–1.0 (Minimal → Critical) podle aktivní insolvence (+0.4), historických insolvencí (+0.2), počtu soudních sporů (+0.1/spor, max 0.2), aktivních exekucí (+0.3), past executions (+0.1), nečinného stavu (+0.2). Komplexní profil obsahuje základní informace, právní řízení, hodnocení rizika a chronologickou časovou osu událostí.
+
+**Provozní model:** ETS cache s TTL 6h (~85% hit rate po náhřevu), circuit breakery (3–5 selhání → 60s timeout) pro každý zdroj, telemetry události, graceful degradation, podpora 100+ souběžných dotazů. Production-Ready — Phase 2B kompletní.
+
+**Doktrína:** NO MERCY, NO DOUBTS — kompletní ověření zdrojů, nulová tolerance pro neúplné profily, výhradně evidence-based skórování.
+
+---
+
 ## Abstract
 
 [PROMPT: Describe this application.]

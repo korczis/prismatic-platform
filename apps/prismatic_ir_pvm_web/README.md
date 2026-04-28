@@ -1,9 +1,28 @@
-# Prismatic IR/PVM Web (`prismatic_ir_pvm_web`) - Workflow Visualization & Debugging UI
+# Prismatic IR/PVM Web (`prismatic_ir_pvm_web`) — Vizualizace a ladění workflow
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 [![Status](https://img.shields.io/badge/Status-beta-yellow.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-workflow%20visualization-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_ir_pvm_web` je dedikované webové rozhraní pro systémy Prismatic Intermediate Representation (IR) a Process Virtual Machine (PVM). Slouží jako vizuální velín pro AI workflow — překlenuje propast mezi abstraktní logikou procesů a transparentním provozním pochopením, takže člověk může AI-driven automatizaci verifikovat, ladit a řídit.
+
+**Co modul přináší:**
+
+- **Interaktivní vizualizace IR workflow** — grafické zobrazení uzlů, hran a logiky zkompilované Intermediate Representation, srozumitelné i pro neprogramátorské stakeholdery (analytiky, audit).
+- **Real-time monitoring PVM exekuce** — dashboardy s živými metrikami, traces a logy průběhu vykonávání bytecode na Process Virtual Machine.
+- **Pokročilý PVM debugger** — krokování (step-through) s úplnou inspekcí stavu (PVM stack, registry, paměť, MCP kontext), breakpointy a forenzním dohledáním chybové větve AI rozhodnutí.
+- **MCP context inspection** — náhled a správa Model-Context Protocol kontextů u běžících workflow, klíčové pro pochopení LLM interakcí.
+
+**Architektura:** postaveno na Phoenix LiveView pro real-time UI s okamžitou zpětnou vazbou, integrované přes `prismatic_api` na backend `prismatic_ir_pvm`. Dodržuje principy Human-Computer Interaction pro komplexní výpočetní systémy a Explainable AI (XAI) — průhlednost AI-generovaných nebo AI-prováděných workflow je předpokladem důvěry, human-in-the-loop validace a auditovatelnosti. Všechny uživatelské akce prochází `prismatic_audit`, kontrola přístupu přes `prismatic_auth` (RBAC).
+
+**Stav:** beta, mountované na `/ir-pvm` v hlavní webové aplikaci platformy.
+
+---
+
+## Original English content
 
 ## Abstract
 

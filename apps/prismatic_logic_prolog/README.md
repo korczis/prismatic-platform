@@ -1,36 +1,36 @@
-# Prismatic Logic Prolog (`prismatic_logic_prolog`) - Pure Elixir Prolog Inference Engine
+# Prismatic Logic Prolog (`prismatic_logic_prolog`) — Inferenční engine Prologu v čistém Elixiru
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-logic%20programming-blue.svg)]()
 
-## Abstract
+## Abstrakt
 
-`prismatic_logic_prolog` is a pure Elixir implementation of a Prolog inference engine, providing robust logical reasoning capabilities for the Prismatic Platform. It features stream-based backtracking, efficient ETS-backed in-memory knowledge base storage, and first-argument indexing for high-performance clause lookup. As a declarative reasoning system, it enables seamless integration for rule execution, complex pattern matching, and symbolic query processing. Positioned as a critical component for knowledge representation, expert systems, and formal verification within the Trinity Bridge framework, it empowers AI systems to perform transparent and verifiable logical deduction, serving as the L1 Logic Layer in the platform's 3NL cognitive architecture.
-
----
-
-## 1. Theoretical Foundation
-
-### 1.1 Problem Statement
-
-AI systems often require capabilities for symbolic reasoning—deducing new facts from existing knowledge and a set of rules—to provide explainable, verifiable, and consistent intelligence. Traditional imperative programming paradigms struggle with the declarative nature of such tasks. `prismatic_logic_prolog` addresses this by operationalizing logic programming principles, integrating advanced theories from artificial intelligence and formal methods:
-
--   **Logic Programming & Prolog:** This module is founded on the logic programming paradigm, where programs are expressed as collections of logical relations (facts and rules) rather than sequences of instructions. Prolog (Programming in Logic) is the quintessential logic programming language, renowned for its ability to perform automated inference, pattern matching (unification), and systematic exploration of solution spaces (backtracking).
--   **Inference Engines & Automated Reasoning:** As a pure Elixir implementation of a Prolog inference engine, it automatically performs deduction based on a dynamically asserted knowledge base. This enables various reasoning modes (deductive, abductive, inductive, as supported by the platform's [Prolog](#prolog) integrations) essential for complex problem-solving and expert systems.
--   **Knowledge Representation (First-Order Logic):** Facts and rules are represented in terms of first-order logic, providing a powerful and expressive framework for encoding declarative knowledge. The engine efficiently processes these symbolic structures, enabling agents to reason about objects, properties, and relations in their environment.
--   **Unification & Backtracking:** The core mechanisms of Prolog—unification (a pattern-matching algorithm for finding substitutions that make logical terms equal) and backtracking (a systematic search strategy for exploring alternative solutions to queries)—are implemented to provide deterministic, verifiable inference.
--   **Trinity Bridge Verification Framework:** `prismatic_logic_prolog` plays a crucial role in the [Trinity Bridge](#trinity-bridge) verification framework, serving as a primary component for logical inference. It complements the absolute guarantees of formal proofs from [Lean4](#lean4) ([prismatic_lean4](#prismatic_lean4)) by providing flexible, rule-based reasoning capabilities for a wide range of verification tasks.
--   **Neuro-Symbolic AI (as L1 Logic Layer):** Positioned as the L1 Logic Layer in the platform's [3NL (Three Nested Layers) cognitive architecture](#three-nested-layers-3nl-cognitive-architecture), it provides robust symbolic reasoning capabilities to a hybrid AI system, interacting with L2 (Neural Layer) and L3 (Language Layer) components for integrated intelligence.
+`prismatic_logic_prolog` je implementace inferenčního enginu Prologu v čistém Elixiru, která poskytuje robustní schopnosti logického usuzování pro Prismatic Platform. Nabízí stream-based backtracking, efektivní in-memory ukládání znalostní báze podporované ETS a indexování podle prvního argumentu pro vysoce výkonné vyhledávání klauzulí. Jako deklarativní systém usuzování umožňuje hladkou integraci pro vykonávání pravidel, komplexní pattern matching a symbolické zpracování dotazů. Pozičně se jedná o kritickou komponentu pro reprezentaci znalostí, expertní systémy a formální verifikaci v rámci Trinity Bridge frameworku — posiluje schopnost AI systémů provádět transparentní a ověřitelnou logickou dedukci a slouží jako vrstva L1 Logic Layer v 3NL kognitivní architektuře platformy.
 
 ---
 
-## 2. Architecture & Design
+## 1. Teoretické základy
 
-`prismatic_logic_prolog` functions as an embeddable, high-performance Prolog inference engine, managing knowledge bases and executing logical queries within the Prismatic Platform.
+### 1.1 Definice problému
 
-### 2.1 System Composition
+AI systémy často potřebují schopnosti symbolického usuzování — odvozování nových faktů z existujících znalostí a souboru pravidel — aby poskytovaly vysvětlitelnou, ověřitelnou a konzistentní inteligenci. Tradiční imperativní programovací paradigmata si s deklarativní povahou takových úloh nedokáží poradit. `prismatic_logic_prolog` to řeší operacionalizací principů logického programování a integrací pokročilých teorií z umělé inteligence a formálních metod:
+
+-   **Logické programování & Prolog:** Tento modul je založen na paradigmatu logického programování, kde jsou programy vyjádřeny jako kolekce logických relací (faktů a pravidel) místo posloupností instrukcí. Prolog (Programming in Logic) je kvintesenciální logický programovací jazyk, proslulý schopností provádět automatizovanou inferenci, pattern matching (unifikaci) a systematické prozkoumávání prostorů řešení (backtracking).
+-   **Inferenční engines & automatizované usuzování:** Coby implementace inferenčního enginu Prologu v čistém Elixiru automaticky provádí dedukci nad dynamicky uplatněnou znalostní bází. To umožňuje různé režimy usuzování (deduktivní, abduktivní, induktivní, jak je podporováno integracemi [Prolog](#prolog) v platformě) zásadní pro řešení komplexních problémů a expertní systémy.
+-   **Reprezentace znalostí (logika prvního řádu):** Fakta a pravidla jsou reprezentována termíny logiky prvního řádu, která poskytuje silný a expresivní rámec pro kódování deklarativních znalostí. Engine efektivně zpracovává tyto symbolické struktury a umožňuje agentům usuzovat o objektech, vlastnostech a relacích ve svém prostředí.
+-   **Unifikace & backtracking:** Klíčové mechanismy Prologu — unifikace (algoritmus pattern matchingu, který hledá substituce dělající logické termíny rovnými) a backtracking (systematická vyhledávací strategie pro prozkoumávání alternativních řešení dotazů) — jsou implementovány tak, aby poskytovaly deterministickou a ověřitelnou inferenci.
+-   **Trinity Bridge verifikační framework:** `prismatic_logic_prolog` hraje klíčovou roli ve verifikačním frameworku [Trinity Bridge](#trinity-bridge), kde slouží jako primární komponenta pro logickou inferenci. Doplňuje absolutní záruky formálních důkazů z [Lean4](#lean4) ([prismatic_lean4](#prismatic_lean4)) tím, že poskytuje flexibilní pravidlové usuzování pro širokou škálu verifikačních úloh.
+-   **Neuro-symbolická AI (jako vrstva L1 Logic Layer):** V rámci [3NL (Three Nested Layers) kognitivní architektury](#three-nested-layers-3nl-cognitive-architecture) platformy je umístěn jako vrstva L1 Logic Layer. Poskytuje robustní schopnosti symbolického usuzování hybridnímu AI systému a komunikuje s vrstvami L2 (Neural Layer) a L3 (Language Layer) pro integrovanou inteligenci.
+
+---
+
+## 2. Architektura & návrh
+
+`prismatic_logic_prolog` funguje jako embeddable inferenční engine Prologu s vysokým výkonem — spravuje znalostní báze a vykonává logické dotazy v rámci Prismatic Platform.
+
+### 2.1 Skladba systému
 
 ```mermaid
 graph TD
@@ -79,40 +79,40 @@ graph TD
     style S fill:#fff,stroke:#333,stroke:#333,stroke-width:2px
 ```
 
-### 2.2 Key Features
+### 2.2 Klíčové vlastnosti
 
--   **Pure Elixir Implementation**: Fully implemented in Elixir, leveraging OTP's concurrency and fault-tolerance, eliminating external Prolog dependencies and simplifying deployment.
--   **ETS-backed Knowledge Base**: Utilizes Erlang Term Storage (ETS) for a high-performance, in-memory knowledge base, supporting rapid assertion, retraction, and querying of facts and rules.
--   **Stream-based Backtracking**: Implements lazy evaluation for queries, returning solutions as a stream, which is highly efficient for potentially large solution spaces and resource optimization.
--   **First-Argument Indexing**: Optimizes clause lookup using first-argument indexing, significantly improving query performance for large knowledge bases.
--   **Comprehensive Term Construction**: Supports a full range of Prolog terms including atoms, variables, numbers, compounds, and lists, enabling rich knowledge representation.
--   **Telemetry Integration**: Emits detailed telemetry events for knowledge base operations and query execution, providing full observability for performance and debugging.
--   **Full Test Coverage**: Maintained with 100% test coverage, ensuring the correctness and reliability of the inference engine across all functionalities.
+-   **Implementace v čistém Elixiru**: Plně implementováno v Elixiru, využívá souběžnost a odolnost OTP, eliminuje externí závislosti na Prologu a zjednodušuje nasazení.
+-   **Znalostní báze podporovaná ETS**: Využívá Erlang Term Storage (ETS) pro vysoce výkonnou in-memory znalostní bázi s podporou rychlého uplatnění (assert), odvolání (retract) a dotazování faktů a pravidel.
+-   **Stream-based backtracking**: Implementuje líné vyhodnocování dotazů a vrací řešení jako stream, což je vysoce efektivní pro potenciálně velké prostory řešení a optimalizaci zdrojů.
+-   **Indexování podle prvního argumentu**: Optimalizuje vyhledávání klauzulí pomocí indexu prvního argumentu, čímž významně zrychluje dotazy nad velkými znalostními bázemi.
+-   **Komplexní konstrukce termů**: Podporuje plnou škálu termů Prologu včetně atomů, proměnných, čísel, složených termů a seznamů, což umožňuje bohatou reprezentaci znalostí.
+-   **Telemetry integrace**: Vysílá detailní telemetrické události pro operace nad znalostní bází a vykonávání dotazů, čímž poskytuje plnou observabilitu pro výkon a ladění.
+-   **Plné pokrytí testy**: Udržováno na 100% pokrytí testy, což zajišťuje korektnost a spolehlivost inferenčního enginu napříč všemi funkcionalitami.
 
 ---
 
-## 3. Platform Integration & Usage
+## 3. Integrace s platformou & použití
 
-`prismatic_logic_prolog` is a foundational component for symbolic reasoning, knowledge representation, and verifiable inference across the Prismatic Platform's AI ecosystem.
+`prismatic_logic_prolog` je základní komponentou pro symbolické usuzování, reprezentaci znalostí a ověřitelnou inferenci napříč AI ekosystémem Prismatic Platform.
 
--   **[Prismatic API (`/api`)]**: Prolog query services, knowledge base assertion/retraction, and inference results can be exposed via the `prismatic_api`, enabling programmatic access for various platform components and external reasoning tools.
--   **[Prismatic Academy (`/academy`)]**: The Academy offers advanced modules on logic programming, knowledge representation, automated reasoning, and expert systems, using `prismatic_logic_prolog` for practical exercises and symbolic AI applications.
--   **[Prismatic IDE (`/ide`)]**: Developers use the IDE to write Prolog rules, query knowledge bases, visualize inference traces, and integrate with formal verification tools for symbolic AI development.
--   **[Prismatic Labs (`/labs`)]**: The Labs environment is crucial for stress-testing inference performance, simulating complex logical scenarios, and benchmarking query execution against large knowledge bases under various conditions.
--   **[Prismatic Core (`prismatic_core`)]**: `prismatic_logic_prolog` relies on `prismatic_core` for foundational utilities, ensuring consistent logging, telemetry integration, and adherence to platform-wide standards.
--   **[Prismatic Agents (`prismatic_agents`)]**: AI agents utilize `prismatic_logic_prolog` for logical reasoning, planning, constraint satisfaction, and performing consistency checks on their beliefs and knowledge about the environment.
--   **[Prismatic Blackboard (`prismatic_blackboard`)]**: Used as a dynamic, shared knowledge space for asserting facts and rules, allowing multiple agents to contribute to and query a common Prolog knowledge base.
--   **[Prismatic Lean4 (`prismatic_lean4`)]**: Plays a complementary role in the [Trinity Bridge](#trinity-bridge) verification framework, where Prolog's logical inference can be used to validate properties or explore logical consequences alongside Lean4's formal proofs.
--   **[Prismatic IR/PVM (`prismatic_ir_pvm`)]**: Serves as a primary backend for executing logical components within IR/PVM workflows, enabling the PVM to perform declarative reasoning at designated decision points.
--   **[Prismatic 3NL (`prismatic_3nl`)]**: Functions as the L1 Logic Layer within the platform's 3NL cognitive architecture, providing core symbolic reasoning capabilities to natural language understanding and generation components.
--   **[Prismatic Deduction (`prismatic_deduction`)]**: `prismatic_deduction` can export its claim graphs as Prolog knowledge bases to `prismatic_logic_prolog` for deeper logical analysis, consistency checking, and inference.
--   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Ensures the logical consistency and alignment of AI reasoning processes with human values and ethical guidelines, preventing unintended logical implications.
--   **[App AI Safety (`app_ai_safety`)]**: Monitors for safety-critical logical deductions or inconsistencies that could lead to unsafe AI system states or actions.
--   **[App AI Transparency (`app_ai_transparency`)]**: Provides audit trails for logical reasoning processes, ensuring transparency and verifiability of AI's deductive conclusions.
+-   **[Prismatic API (`/api`)]**: Služby pro Prolog dotazy, uplatnění/odvolání faktů ve znalostní bázi a inferenční výsledky lze vystavit přes `prismatic_api`, což umožňuje programatický přístup pro různé komponenty platformy a externí nástroje pro usuzování.
+-   **[Prismatic Academy (`/academy`)]**: Akademie nabízí pokročilé moduly o logickém programování, reprezentaci znalostí, automatizovaném usuzování a expertních systémech a využívá `prismatic_logic_prolog` pro praktická cvičení a aplikace symbolické AI.
+-   **[Prismatic IDE (`/ide`)]**: Vývojáři používají IDE k psaní pravidel Prologu, dotazování znalostních bází, vizualizaci inferenčních stop a integraci s nástroji formální verifikace pro vývoj symbolické AI.
+-   **[Prismatic Labs (`/labs`)]**: Prostředí Labs je klíčové pro zátěžové testování výkonu inference, simulaci komplexních logických scénářů a benchmarking provádění dotazů nad rozsáhlými znalostními bázemi v různých podmínkách.
+-   **[Prismatic Core (`prismatic_core`)]**: `prismatic_logic_prolog` se opírá o `prismatic_core` ohledně základních utilit, což zajišťuje konzistentní logování, integraci telemetrie a dodržování platformních standardů.
+-   **[Prismatic Agents (`prismatic_agents`)]**: AI agenti využívají `prismatic_logic_prolog` pro logické usuzování, plánování, řešení omezení (constraint satisfaction) a kontrolu konzistence svých přesvědčení a znalostí o prostředí.
+-   **[Prismatic Blackboard (`prismatic_blackboard`)]**: Slouží jako dynamický sdílený znalostní prostor pro uplatňování faktů a pravidel, kde více agentů může přispívat a dotazovat se nad společnou znalostní bází Prologu.
+-   **[Prismatic Lean4 (`prismatic_lean4`)]**: Hraje doplňkovou roli v rámci verifikačního frameworku [Trinity Bridge](#trinity-bridge), kde lze logickou inferenci Prologu použít k validaci vlastností nebo prozkoumání logických důsledků vedle formálních důkazů Lean4.
+-   **[Prismatic IR/PVM (`prismatic_ir_pvm`)]**: Slouží jako primární backend pro vykonávání logických komponent v rámci IR/PVM workflow a umožňuje PVM provádět deklarativní usuzování v určených rozhodovacích bodech.
+-   **[Prismatic 3NL (`prismatic_3nl`)]**: Funguje jako vrstva L1 Logic Layer v rámci 3NL kognitivní architektury platformy a poskytuje základní schopnosti symbolického usuzování komponentám pro porozumění a generování přirozeného jazyka.
+-   **[Prismatic Deduction (`prismatic_deduction`)]**: `prismatic_deduction` může exportovat své grafy tvrzení (claim graphs) jako znalostní báze Prologu do `prismatic_logic_prolog` pro hlubší logickou analýzu, kontrolu konzistence a inferenci.
+-   **[Prismatic AI Alignment Core (`prismatic_ai_alignment_core`)]**: Zajišťuje logickou konzistenci a soulad procesů AI usuzování s lidskými hodnotami a etickými směrnicemi a předchází nezamýšleným logickým důsledkům.
+-   **[App AI Safety (`app_ai_safety`)]**: Monitoruje bezpečnostně kritické logické dedukce nebo nekonzistence, které by mohly vést k nebezpečným stavům či akcím AI systému.
+-   **[App AI Transparency (`app_ai_transparency`)]**: Poskytuje auditní stopy procesů logického usuzování a tím zajišťuje transparentnost a ověřitelnost deduktivních závěrů AI.
 
-### 3.1 Quick Start
+### 3.1 Rychlý start
 
-#### Knowledge Base Initialization and Fact Assertion
+#### Inicializace znalostní báze a uplatnění faktů
 
 ```elixir
 # Start a new Prolog knowledge base
@@ -124,7 +124,7 @@ PrismaticLogicProlog.assert(kb, {:compound, :parent, [:tom, :ann]})
 PrismaticLogicProlog.assert(kb, {:compound, :pat, [:bob, :pat]}) # This is a typo, should be parent: PrismaticLogicProlog.assert(kb, {:compound, :parent, [:bob, :pat]})
 ```
 
-#### Rule Definition and Querying
+#### Definice pravidel a dotazování
 
 ```elixir
 # Define a rule: Grandparent(X, Z) if Parent(X, Y) and Parent(Y, Z)
@@ -141,7 +141,7 @@ solutions = PrismaticLogicProlog.find_all(kb, goal)
 # => [%{"X" => {:atom, :tom}}] - Tom is the grandparent of Pat
 ```
 
-#### Term Construction (Example)
+#### Konstrukce termů (příklad)
 
 ```elixir
 alias PrismaticLogicProlog.Term
@@ -166,39 +166,39 @@ Term.list([Term.number(1), Term.number(2), Term.number(3)])
 
 ---
 
-## 4. Key Modules
+## 4. Klíčové moduly
 
--   `PrismaticLogicProlog.KBManager`: Manages the ETS-backed knowledge base for asserting, retracting, and storing facts and rules.
--   `PrismaticLogicProlog.InferenceEngine`: The core module implementing unification, backtracking, and query execution for logical deduction.
--   `PrismaticLogicProlog.Term`: Provides utilities for constructing and manipulating Prolog terms (atoms, variables, compounds, lists).
--   `PrismaticLogicProlog.QueryPlanner`: Optimizes query execution strategies, leveraging first-argument indexing.
--   `PrismaticLogicProlog.Telemetry`: Integrates with the platform's telemetry system for monitoring knowledge base operations and query performance.
--   `PrismaticLogicProlog.Translator`: Translates between internal Prolog terms and external knowledge representations (e.g., [Prismatic Deduction](#prismatic_deduction) claim graphs).
-
----
-
-## 5. Performance
-
-| Operation | Target Latency (p50) | Typical Latency (p50) |
-|-----------|----------------------|-----------------------|
-| Simple Query | <10ms | <5ms |
-| Complex Query | <50ms | 20-30ms |
-| Fact Assertion | <5ms | <1ms |
-| Unification | <1ms | <0.1ms |
-| Knowledge Base Size | >1M facts/rules | Scalable |
+-   `PrismaticLogicProlog.KBManager`: Spravuje znalostní bázi podporovanou ETS pro uplatňování, odvolávání a ukládání faktů a pravidel.
+-   `PrismaticLogicProlog.InferenceEngine`: Centrální modul implementující unifikaci, backtracking a vykonávání dotazů pro logickou dedukci.
+-   `PrismaticLogicProlog.Term`: Poskytuje utility pro konstrukci a manipulaci s Prolog termy (atomy, proměnné, složené termy, seznamy).
+-   `PrismaticLogicProlog.QueryPlanner`: Optimalizuje strategie vykonávání dotazů s využitím indexování podle prvního argumentu.
+-   `PrismaticLogicProlog.Telemetry`: Integruje se s telemetrickým systémem platformy pro monitoring operací nad znalostní bází a výkonu dotazů.
+-   `PrismaticLogicProlog.Translator`: Překládá mezi interními termy Prologu a externími reprezentacemi znalostí (např. claim graphy z [Prismatic Deduction](#prismatic_deduction)).
 
 ---
 
-## 6. Testing
+## 5. Výkon
 
-### Test Suite Overview
+| Operace | Cílová latence (p50) | Typická latence (p50) |
+|---------|----------------------|-----------------------|
+| Jednoduchý dotaz | <10ms | <5ms |
+| Komplexní dotaz | <50ms | 20-30ms |
+| Uplatnění faktu | <5ms | <1ms |
+| Unifikace | <1ms | <0.1ms |
+| Velikost znalostní báze | >1M faktů/pravidel | Škálovatelné |
 
--   **Unit Tests**: Comprehensive tests for unification, backtracking, and term manipulation.
--   **Property Tests**: Uses `StreamData` for property-based testing of inference engine correctness with diverse logical programs.
--   **Integration Tests**: Validates interactions with ETS storage and other platform components.
--   **Benchmark Tests**: Performance benchmarks for critical inference operations.
+---
 
-### Running Tests
+## 6. Testování
+
+### Přehled testovací sady
+
+-   **Unit testy**: Komplexní testy unifikace, backtrackingu a manipulace s termy.
+-   **Property testy**: Používá `StreamData` pro property-based testování korektnosti inferenčního enginu nad rozmanitými logickými programy.
+-   **Integrační testy**: Validuje interakce s ETS úložištěm a dalšími komponentami platformy.
+-   **Benchmarkové testy**: Výkonnostní benchmarky pro klíčové operace inference.
+
+### Spuštění testů
 
 ```bash
 # Run all tests
@@ -213,19 +213,19 @@ mix test --cover
 
 ---
 
-## 7. Resources
+## 7. Zdroje
 
--   **[Prolog - Wikipedia](https://en.wikipedia.org/wiki/Prolog)**
--   **[Logic Programming - Wikipedia](https://en.wikipedia.org/wiki/Logic_programming)**
--   **[Automated Reasoning - Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/reasoning-automated/)**
--   **[Knowledge Representation - Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/knowledge-representation-ai/)**
--   **[Back to Apps Overview](../README.md)**
+-   **[Prolog — Wikipedia](https://en.wikipedia.org/wiki/Prolog)**
+-   **[Logic Programming — Wikipedia](https://en.wikipedia.org/wiki/Logic_programming)**
+-   **[Automated Reasoning — Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/reasoning-automated/)**
+-   **[Knowledge Representation — Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/knowledge-representation-ai/)**
+-   **[Zpět na přehled aplikací](../README.md)**
 
 ---
 
-## Connect & Contribute
+## Spojte se a přispějte
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Vytvořil [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source pod licencí [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Kontakt](mailto:korczis@gmail.com)
+- [Vývojářský portál](/developers/) | [Architektura](/architecture/) | [Seznamte se s autorem](/about/author/)

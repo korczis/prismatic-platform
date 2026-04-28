@@ -1,4 +1,21 @@
-# Prismatic OSINT Social Media
+# Prismatic OSINT Social Media — Zpravodajství ze sociálních sítí (SOCMINT)
+
+## Manažerské shrnutí
+
+`prismatic_osint_social_media` je doménová agregační vrstva pro sociálně-mediální zpravodajství (SOCMINT — Social Media Intelligence) sjednocující data z 8 platforem do uceleného profilu osoby, analýzy sociálních sítí a hodnocení sentimentu. Pokrývá **Twitter/X** (oficiální API v2, 500K tweets/měsíc, confidence 0.95), **Reddit** (OAuth, 60 req/min, 0.95), **GitHub** (REST/GraphQL, 5000 req/h, 0.95) — primární zdroje s oficiálními API, dále **Telegram** (Bot API pro veřejné kanály, 0.80), **Facebook** (Graph API, omezená data, 0.85), **LinkedIn** (limited/scraping, vyžaduje obchodní dohodu, 0.70), **Instagram** (neoficiální, vysoké riziko banu, 0.70) a **TikTok** (pouze scraping, 0.65).
+
+**Pro koho je to určeno:** orgány činné v trestním řízení a korporátní bezpečnost provádějící autorizovaná vyšetřování, threat intelligence týmy, výzkum veřejného zájmu s etickou recenzí, fraud teams, HR background check (s explicitním souhlasem), reputační management a brand monitoring.
+
+**Klíčové funkce:** cross-platform background check osoby přes korelaci profilů, social graph analysis (centralita, komunity, šíření informací), sentiment analýza (positive/negative/neutral, detekce emocí, extrakce témat), influence skóring, agregace časové osy aktivity. Korelační síla: stejný email/telefon (0.95+), stejný username napříč platformami (0.80–0.90), facial recognition match (0.85–0.95), jméno + lokace + zaměstnavatel (0.70–0.80), pouze jméno (0.30–0.50 — vysoká falešná pozitivita). Risk assessment bere v potaz hate speech/extremismus (+0.8), šíření dezinformací (+0.5), obtěžování (+0.6), vydávání se za jiného (+0.7), bot-like chování (+0.4).
+
+**Kritická bezpečnostní upozornění:** GDPR a CCPA aplikovatelné, mnohé platformy zakazují automatizovaný přístup ve svých TOS, agresivní scraping vede k trvalým banům, zneužití může představovat porušení trestního zákona o počítačových podvodech. **Vyžaduje právní review před nasazením.** Doporučené použití: autorizovaná vyšetřování, výzkum veřejného zájmu s etickou recenzí, threat intelligence v kybernetické bezpečnosti.
+
+**Provozní model:** ETS cache (profily 1h, posty 6h, connections 12h, search 30min, ~80% hit rate), striktní circuit breakery (2 selhání → 15min timeout, exponential backoff, max 3 retries — sociální platformy banují agresivně), per-platform rate limiting, rotace user-agentů, respektování robots.txt. Stav: **Pattern Propagation Complete — Requires Legal Review**.
+
+**Doktrína:** NO MERCY, NO DOUBTS — kompletní ověření právní compliance, evidence-based korelace, nulová tolerance pro porušení soukromí.
+
+---
+
 ## Abstract
 
 [PROMPT: Describe this application.]

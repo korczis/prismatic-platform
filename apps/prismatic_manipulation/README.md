@@ -1,11 +1,11 @@
 # Prismatic Manipulation
-## Abstract
+## Abstrakt
 
-[PROMPT: Describe this application.]
+Komplexní framework pro detekci a prevenci manipulace v komunikaci a médiích. `prismatic_manipulation` identifikuje vzorce psychologické manipulace (gaslighting, koercitivní kontrola, emoční zneužívání), chrání uživatele před manipulačními pokusy a podporuje akademický výzkum manipulačních technik v sandboxovaném prostředí Prismatic Platform.
 
 
 
-> Comprehensive manipulation detection and prevention framework for communications and media analysis.
+> Komplexní framework pro detekci a prevenci manipulace v komunikační a mediální analýze.
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
@@ -14,77 +14,77 @@
 
 ---
 
-## Navigation
+## Navigace
 
-| Level | Document | Description |
-|-------|----------|-------------|
-| **Platform** | [CLAUDE.md](../../CLAUDE.md) | Complete platform documentation |
-| **Repository** | [README.md](../../README.md) | Development setup and quick start |
-| **Agents** | [AGENTS.md](../../AGENTS.md) | Platform agent ecosystem |
+| Úroveň | Dokument | Popis |
+|--------|----------|-------|
+| **Platforma** | [CLAUDE.md](../../CLAUDE.md) | Kompletní dokumentace platformy |
+| **Repozitář** | [README.md](../../README.md) | Vývojářský setup a rychlý start |
+| **Agenti** | [AGENTS.md](../../AGENTS.md) | Ekosystém platformních agentů |
 
-### App Documentation
+### Dokumentace aplikace
 
-| Document | Purpose |
-|----------|---------|
-| [README.md](./README.md) | User-facing overview (this file) |
-| [CLAUDE.md](./CLAUDE.md) | Development and architecture guide |
-| [AGENTS.md](./AGENTS.md) | Agent deployment patterns |
+| Dokument | Účel |
+|----------|------|
+| [README.md](./README.md) | Uživatelský přehled (tento soubor) |
+| [CLAUDE.md](./CLAUDE.md) | Vývojářský a architektonický průvodce |
+| [AGENTS.md](./AGENTS.md) | Vzory nasazení agentů |
 
-### Related Applications
+### Související aplikace
 
-| App | Relationship | Description |
-|-----|--------------|-------------|
-| [prismatic_storage_core](../prismatic_storage_core/) | Dependency | Storage traits |
-| [prismatic_bifurcation](../prismatic_bifurcation/) | Dependency | DIL integration |
-| [prismatic_safety](../prismatic_safety/) | Dependency | Safety infrastructure |
-| [prismatic_agents](../prismatic_agents/) | Dependency | Agent runtime |
-
----
-
-## Overview
-
-`prismatic_manipulation` is a manipulation detection and prevention framework designed for:
-
-- **Detection**: Identifying manipulation patterns in communications and media
-- **Prevention**: Protecting users from manipulation attempts
-- **Research**: Academic study of manipulation techniques
-
-### Key Features
-
-- **Pattern Detection** - Identify cognitive, emotional, social, informational, and technical manipulation
-- **Content Protection** - Shield users from manipulation attempts
-- **Alert Generation** - Real-time notification of detected manipulation
-- **Research Support** - Sandboxed analysis for academic study
+| Aplikace | Vztah | Popis |
+|----------|-------|-------|
+| [prismatic_storage_core](../prismatic_storage_core/) | Závislost | Storage traits |
+| [prismatic_bifurcation](../prismatic_bifurcation/) | Závislost | DIL integrace |
+| [prismatic_safety](../prismatic_safety/) | Závislost | Bezpečnostní infrastruktura |
+| [prismatic_agents](../prismatic_agents/) | Závislost | Runtime agentů |
 
 ---
 
-## Ethical Variants
+## Přehled
 
-| Variant | Purpose | Authorization |
-|---------|---------|---------------|
-| **WHITE** (Default) | Detection, alerting, protection | No special authorization |
-| **GRAY** (Research) | Sandboxed modeling, simulation | IRB approval required |
-| **BLACK** (Forensics) | Threat hunting, evidence collection | Security clearance + legal |
+`prismatic_manipulation` je framework pro detekci a prevenci manipulace navržený pro:
+
+- **Detekce**: Identifikace manipulativních vzorců v komunikaci a médiích
+- **Prevence**: Ochrana uživatelů před manipulačními pokusy
+- **Výzkum**: Akademické studium manipulačních technik
+
+### Klíčové vlastnosti
+
+- **Detekce vzorců** — Identifikace kognitivní, emoční, sociální, informační a technické manipulace
+- **Ochrana obsahu** — Štít pro uživatele před manipulačními pokusy
+- **Generování upozornění** — Notifikace o detekované manipulaci v reálném čase
+- **Podpora výzkumu** — Sandboxovaná analýza pro akademické studium
 
 ---
 
-## Quick Start
+## Etické varianty
 
-### Detect Manipulation (WHITE variant)
+| Varianta | Účel | Autorizace |
+|----------|------|------------|
+| **WHITE** (výchozí) | Detekce, upozornění, ochrana | Bez speciální autorizace |
+| **GRAY** (výzkum) | Sandboxované modelování, simulace | Vyžadováno schválení etické komise (IRB) |
+| **BLACK** (forenzní) | Lov hrozeb, sběr důkazů | Bezpečnostní prověrka + právní povolení |
+
+---
+
+## Rychlý start
+
+### Detekce manipulace (varianta WHITE)
 
 ```elixir
 {:ok, result} = PrismaticManipulation.detect(content)
 # => %{detected: true, techniques: [:emotional_appeal, :false_urgency], confidence: 0.85}
 ```elixir
 
-### Protect Content
+### Ochrana obsahu
 
 ```elixir
 {:ok, protected} = PrismaticManipulation.protect(content)
 # => %{original: content, warnings: [...], recommendations: [...]}
 ```text
 
-### Generate Alert
+### Generování upozornění
 
 ```elixir
 {:ok, alert} = PrismaticManipulation.alert(detection)
@@ -93,41 +93,41 @@
 
 ---
 
-## Safety Layers
+## Bezpečnostní vrstvy
 
-1. **Authorization** - Variant and role verification
-2. **Weaponization Check** - Pattern analysis for misuse
-3. **Trinity Gate** - Formal verification
-4. **Rate Limiting** - Abuse prevention
-5. **Audit Trail** - Complete logging
-6. **Circuit Breaker** - Emergency shutdown
-
----
-
-## Forbidden Operations
-
-These operations are **IMPOSSIBLE** regardless of authorization:
-
-- Creating manipulation content
-- Deploying against real targets
-- Amplifying manipulation effects
-- Bypassing safety gates
+1. **Autorizace** — Ověření varianty a role
+2. **Kontrola weaponizace** — Analýza vzorců pro zneužití
+3. **Trinity Gate** — Formální verifikace
+4. **Rate limiting** — Prevence zneužití
+5. **Auditní stopa** — Kompletní logování
+6. **Circuit breaker** — Nouzové vypnutí
 
 ---
 
+## Zakázané operace
+
+Tyto operace jsou **NEMOŽNÉ** bez ohledu na autorizaci:
+
+- Vytváření manipulativního obsahu
+- Nasazení proti reálným cílům
+- Zesilování manipulačních efektů
+- Obcházení bezpečnostních bran
 
 ---
 
-## 5. Platform Integration
 
-This application is deeply integrated into the Prismatic Platform ecosystem:
+---
 
-- **[Glossary (docs/PLATFORM_GLOSSARY.md)]**: Technical terminology used in this application is defined in the centralized platform glossary.
-- **[Prismatic Academy (/academy)]**: Interactive learning paths and tutorials for this component are available in the Academy.
-- **[Prismatic Labs (/labs)]**: Experimental configurations and stress-testing scenarios for this application can be launched in the Labs.
-- **[Prismatic IDE (/ide)]**: Open this application's source code in the integrated development environment for live modification.
+## 5. Integrace s platformou
 
-## Testing
+Tato aplikace je hluboce integrována do ekosystému Prismatic Platform:
+
+- **[Glosář (docs/PLATFORM_GLOSSARY.md)]**: Technická terminologie použitá v této aplikaci je definována v centrálním platformním glosáři.
+- **[Prismatic Academy (/academy)]**: Interaktivní vzdělávací cesty a tutoriály pro tuto komponentu jsou k dispozici v Akademii.
+- **[Prismatic Labs (/labs)]**: Experimentální konfigurace a zátěžové scénáře pro tuto aplikaci lze spustit v Labs.
+- **[Prismatic IDE (/ide)]**: Otevřete zdrojový kód této aplikace v integrovaném vývojovém prostředí pro živé úpravy.
+
+## Testování
 
 ```bash
 cd apps/prismatic_manipulation
@@ -136,36 +136,36 @@ mix test
 
 ---
 
-## Performance
+## Výkon
 
-| Operation | P50 | P95 | P99 |
-|-----------|-----|-----|-----|
-| Detection | 50ms | 200ms | 500ms |
-| Analysis | 500ms | 2000ms | 5000ms |
-
----
-
-## Dependencies
-
-- `prismatic_storage_core` - Storage traits
-- `prismatic_bifurcation` - DIL integration
-- `prismatic_safety` - Safety infrastructure
-- `prismatic_agents` - Agent runtime
+| Operace | P50 | P95 | P99 |
+|---------|-----|-----|-----|
+| Detekce | 50ms | 200ms | 500ms |
+| Analýza | 500ms | 2000ms | 5000ms |
 
 ---
 
-## Links
+## Závislosti
 
-- **[Development Guide](./CLAUDE.md)** - Architecture and development details
-- **[Agent Deployment](./AGENTS.md)** - Agent coordination patterns
-- **[Architecture Doc](../../docs/architecture/PRISMATIC_MANIPULATION_ARCHITECTURE.md)** - Full architecture
-- **[Platform Documentation](../../CLAUDE.md)** - Main platform docs
+- `prismatic_storage_core` — Storage traits
+- `prismatic_bifurcation` — DIL integrace
+- `prismatic_safety` — Bezpečnostní infrastruktura
+- `prismatic_agents` — Runtime agentů
+
+---
+
+## Odkazy
+
+- **[Vývojářský průvodce](./CLAUDE.md)** — Architektura a detaily vývoje
+- **[Nasazení agentů](./AGENTS.md)** — Vzory koordinace agentů
+- **[Architektonický dokument](../../docs/architecture/PRISMATIC_MANIPULATION_ARCHITECTURE.md)** — Plná architektura
+- **[Dokumentace platformy](../../CLAUDE.md)** — Hlavní platformní dokumentace
 
 ---
 
-**NO MERCY, NO DOUBTS** - This system detects and prevents manipulation. It does not create or deploy it.
+**NO MERCY, NO DOUBTS** — Tento systém manipulaci detekuje a brání jí. Nevytváří ji, ani ji nenasazuje.
 
-**Part of the [Prismatic Platform](../../README.md)** - Enterprise-grade unified intelligence operations platform.
+**Součást [Prismatic Platform](../../README.md)** — Sjednocená platforma zpravodajských operací podnikové úrovně.
 
 ---
 ---
@@ -173,9 +173,9 @@ mix test
 ---
 ---
 
-## Connect & Contribute
+## Spojte se a přispějte
 
-**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+**Vytvořil [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source pod licencí [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
-- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Kontakt](mailto:korczis@gmail.com)
+- [Vývojářský portál](/developers/) | [Architektura](/architecture/) | [Seznamte se s autorem](/about/author/)

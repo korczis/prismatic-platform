@@ -1,4 +1,19 @@
-# Prismatic OSINT Network
+# Prismatic OSINT Network — Síťové zpravodajství a mapování infrastruktury
+
+## Manažerské shrnutí
+
+`prismatic_osint_network` poskytuje komplexní síťové zpravodajské schopnosti pro OSINT vyšetřování — analýzu domén, IP adres, certifikátů, mapování infrastruktury a topologie sítí. Sjednocuje globální adaptéry (**Shodan**, **Censys**, **SecurityTrails**, **VirusTotal**, **AbuseIPDB**, **IPInfo**, **Team Cymru**, **ViewDNS**, **Certificate Transparency** přes crt.sh) s lokálními průzkumnými nástroji (**Nmap**, **Masscan**, **Subfinder**, **Amass**, **TheHarvester**, **HTTPx**) do jednotného API.
+
+**Pro koho je to určeno:** Red/Blue/Purple security týmy, EASM (External Attack Surface Management) operátoři, threat intelligence analytici, SOC týmy mapující protivníka, penetrační testeři, auditoři kybernetické bezpečnosti dle NIS2/CER, threat hunting a forenzní vyšetřování síťových incidentů.
+
+**Klíčové funkce:** komplexní DNS analýza (A/AAAA/MX/NS/TXT/CNAME/SOA záznamy, subdoménový discovery brute force + CT logy + API zdroje, DNSSEC validace, kontrola zranitelnosti zónového transferu, DNS historie), IP intelligence (geolokace, ASN lookup, reputace přes blacklisty, WHOIS, detekce proxy/VPN/TOR, hosting fingerprinting), TLS/SSL analýza (řetězec certifikátů, SAN extrakce pro subdomain discovery, CT log historie, monitoring expirace, SHA-256 fingerprinting), grafový builder vztahů (uzly: domain/IP/cert/ASN/org; hrany: resolves_to/subdomain_of/shares_certificate/belongs_to_asn; cluster detekce, centrality analýza), risk skóring 0.0–1.0 s actionable doporučeními a cross-source entity korelací s confidence skóringem.
+
+**Provozní model:** ETS cache (DNS 300s, IP geo 3600s, certifikáty 1800s), circuit breakery na adaptéry (3–5 selhání → 60–300s timeout), graceful degradation. Doby odezvy: DNS lookup 50–200ms, IP geolokace 100–500ms, cert analýza 200–1000ms, network graph hloubky 2 v 3–10s, komplexní assessment 5–15s. **Production-Ready** (verze leden 2026, ~2500 LOC, 7 core modulů).
+
+**Bezpečnost a etika:** výhradně autorizované cíle pro port scanning, etické DNS enumerace, právní compliance, žádné perzistentní ukládání citlivých dat, automatická expirace cache.
+
+---
+
 ## Abstract
 
 [PROMPT: Describe this application.]

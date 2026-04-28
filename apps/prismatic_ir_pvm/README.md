@@ -1,9 +1,35 @@
-# Prismatic IR/PVM (`prismatic_ir_pvm`) - Intermediate Representation & Process Virtual Machine
+# Prismatic IR/PVM (`prismatic_ir_pvm`) — Intermediate Representation a Process Virtual Machine
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-workflow%20automation-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_ir_pvm` je revoluční workflow engine Prismatic Platformy, který překlenuje propast mezi lidským záměrem (přirozený jazyk) a strojovou exekucí komplexních dynamických procesů. Tvoří jádro AI-driven automatizace — od popisu úkolu v češtině/angličtině po deterministicky verifikovatelný běh bytecode.
+
+**Pětistupňová kompilační pipeline:**
+
+1. **HIR (High-level IR)** — záměr workflow + strategie (cíl, vstupy, výstupy).
+2. **MIR (Mid-level IR)** — fáze + operace s cost odhady.
+3. **LIR (Low-level IR)** — DAG s uzly, hranami a graf závislostí.
+4. **PVM bytecode** — instrukce stack-based virtuálního stroje (`READ`, `WRITE`, `CALL`, `BRANCH`, `LOOP`, `PARALLEL`, `JOIN`, `CHECKPOINT`, `RETURN`).
+5. **Runtime execution** — robustní state management, checkpointing, fair scheduling, circuit breakers, audit trail.
+
+**Klíčové schopnosti:**
+
+- **Natural Language → IR** přes LLM providery (Anthropic Claude, OpenAI GPT-4, Ollama, LM Studio, vlastní endpoint) s rate limitingem a Model-Context Protocol (MCP) integrací.
+- **Validace + linting IR** v pěti vrstvách: strukturální, artifact konzistence, acyklicita, constraints, type safety.
+- **Darwinizace** — evoluční optimalizace workflow (populace 20, mutace 15 %, crossover 30 %, fitness funkce přes čas/přesnost/cenu).
+- **Mycelium koordinace** pro multi-agent propagaci výsledků napříč sítí.
+- **Formální verifikace** přes hooky do `prismatic_lean4`, logické vyhodnocení přes `prismatic_logic_prolog`.
+
+**Stav:** production. 170 modulů, ~78 147 LOC, 109 testovacích souborů. Public API přes `PrismaticIrPvm.Workflows.create_and_execute/2` umí celý cyklus generate→compile→execute jedním voláním.
+
+---
+
+## Original English content
 
 ## Abstract
 

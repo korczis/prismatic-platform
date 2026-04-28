@@ -1,4 +1,31 @@
-# Prismatic Labs (`prismatic_labs`)
+# Prismatic Labs (`prismatic_labs`) — Sandboxované experimentální prostředí
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_labs` je produkční sandboxované experimentální prostředí pro bezpečný vývoj kognitivních modelů, agentní experimentaci a live coding. Slouží jako kritický most mezi vývojem v `/ide` a produkčním nasazením — umožňuje analýzu chování, měření výkonu a stabilizační validaci v kontrolovaném, observovatelném prostředí. Implementuje plnou OTP supervizi s izolací procesů, monitoringem zdrojů a kompletním auditním záznamem.
+
+**Čtyři typy laboratoří:**
+
+1. **Playbook Labs** — workflow execution se state managementem (`template_render`, `code_check`, `evaluate`).
+2. **Blackboard Labs** — multi-agent koordinace přes sdílenou paměť (`read`, `write`, `subscribe`, `notify`).
+3. **Lean4 Labs** — theorem proving a formální verifikace (`type_check`, `prove_theorem`, `evaluate`, `import`).
+4. **Smalltalk Labs** — objektově orientované live coding prostředí (`evaluate`, `inspect`, `define_class`, `send_message`).
+
+**Bezpečnostní vrstva:**
+
+- **Process izolace** — každá session vlastní supervizní strom; pád testovaného agenta nezasáhne ostatní experimenty.
+- **Resource limity** — hard memory přes `:max_heap_size`, real-time CPU monitoring, automatické timeouty (`max_execution_time_ms`), omezení message queue.
+- **Klasifikační úrovně** — `:public` / `:internal` / `:confidential` / `:secret` / `:top_secret`.
+- **Role-based kvóty** — admin / power_user / regular_user / guest, řízené `max_concurrent_sessions`, `max_memory_mb`, `max_cpu_percent`, `max_daily_executions`.
+- **Audit trail** — IP, user agent, klasifikace, výsledky exekuce do tabulky `labs_audit`.
+
+**Architektura:** OTP aplikace s GenServery `SandboxManager` (spawn/cleanup), `ResourceMonitor` (tracking), `SessionManager` (lifecycle), `Telemetry`. 4 databázové tabulky (`labs_sessions`, `labs_executions`, `labs_quotas`, `labs_audit`), 4 lab-specific executory.
+
+**Stav:** ✅ COMPLETE, production-ready, verze 1.0.0, ~3 200 LOC, full unit + integration testy. Mountováno přes `/labs` LiveView routes, REST API auto-discovery na portu 4004.
+
+---
+
+## Original English content
 
 ## Abstract
 
