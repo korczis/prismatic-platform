@@ -2,9 +2,9 @@
 
 ## 🇨🇿 Manažerské shrnutí
 
-Tento modul je **referenční tabulkou** všech 18 doctrínových pilířů Prismatic Platform a slouží jako kanonický zdroj pravdy pro to, jak se každý pilíř validuje, jakou má závažnost a zda blokuje commit nebo je pouze advisory. Načítá se vždy, když agent potřebuje rychle ověřit konkrétní pilíř, nebo když se navrhuje nová úloha a je nutné zkontrolovat, kterým validačním bránám bude muset odpovídat.
+Tento modul je **referenční tabulkou** všech 19 doctrínových pilířů Prismatic Platform a slouží jako kanonický zdroj pravdy pro to, jak se každý pilíř validuje, jakou má závažnost a zda blokuje commit nebo je pouze advisory. Načítá se vždy, když agent potřebuje rychle ověřit konkrétní pilíř, nebo když se navrhuje nová úloha a je nutné zkontrolovat, kterým validačním bránám bude muset odpovídat.
 
-Doctrína je rozdělena do tří kategorií podle síly vynucování. **Striktně blokující** pilíře (9 z 18) zastaví commit při jakémkoliv porušení a vyžadují okamžitou opravu před pokračováním: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DOCS, DEPS, RDME. **Středně striktní** pilíře běží v CI a blokují merge, ale ne lokální commit. **Advisory** pilíře produkují varování, ale neblokují (KNOW, GITL, NLLB v některých kontextech).
+Doctrína je rozdělena do tří kategorií podle síly vynucování. **Striktně blokující** pilíře (8 z 19, dle `mix.exs:481`) zastaví commit při jakémkoliv porušení a vyžadují okamžitou opravu před pokračováním: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME. **Středně striktní** pilíře běží v CI přes `mix check.doctrines` (17 pilířů) a blokují merge, ale ne lokální commit — patří sem mj. DOCS, NWB, FLLM, OTEL, M5M, NCLB, GITL, KNOW, NLLB. **Advisory** pilíře produkují varování, ale neblokují. **Speciální vynucování**: CZE má vlastní bash hook (`.githooks/pre-commit.d/44-cze-language-check`, level 3 STRICT pro P0 cesty), 3NL nemá vůbec žádný enforcement modul a slouží jako architektonická filosofie.
 
 Modul také dokumentuje speciální protokoly pro mimořádné situace. **NMND (No Mercy, No Doubts)** zakazuje nedokončené implementace, vyžaduje 100% test coverage pro nový/změněný kód a kategoricky zakazuje použití `--no-verify` flagu při commitu. **NWB (No Way Back)** vyžaduje, aby všechna řešení byla permanentní, bez backwards compatibility shims a bez dočasných hacků. **ARCHER SUPREME** je anti-shortcut protokol, který nastavuje 15-minutový limit pro úlohy a vyžaduje 3-vrstvé hnízdění (Task > Subtasks > Micro-tasks).
 
@@ -14,9 +14,9 @@ Typické scénáře použití zahrnují: rychlou validaci konkrétního pilíře
 
 # Core Enforcement Protocols
 
-## 18-Pillar Doctrine (ALL SESSIONS)
+## 19-Pillar Doctrine (ALL SESSIONS)
 
-Every session must enforce all 18 pillars simultaneously (17 implemented, 3NL has no enforcement module):
+Every session must enforce all 19 pillars simultaneously (17 enforced via `mix check.doctrines`; 3NL has no module and serves as architectural philosophy; CZE enforced via bash hook):
 
 | Pillar | Enforcement | Validation Command |
 |--------|------------|-------------------|
@@ -37,6 +37,8 @@ Every session must enforce all 18 pillars simultaneously (17 implemented, 3NL ha
 | KNOW | Knowledge coverage | `just validate-know` |
 | RDME | README in every app | `just validate-rdme` |
 | NLLB | No Link Left Behind | `scripts/validate-nllb.sh` |
+| HYGIENE | Repository cleanliness (no .DS_Store, no Apple metadata) | `.githooks/pre-commit.d/50-apple-metadata-prevention` |
+| CZE | Czech-Language Excellence (cs-CZ for human-facing docs, EN for code identifiers) | `.githooks/pre-commit.d/44-cze-language-check` |
 
 ## NMND (No Mercy, No Doubts)
 - No incomplete implementations

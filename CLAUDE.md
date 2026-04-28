@@ -243,7 +243,7 @@ Pravidla pro práci s platformou jsou jednoduchá, ale striktní: nepřipouští
                 </ul>
             </div>
         </div>
-        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**18 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
+        <p class="text-center font-bold text-lg border-t border-red-500 pt-4">**19 PILLARS | NO EXCEPTIONS | NO BYPASSES | NO DELAYS**</p>
     </div>
 </div>
 
@@ -700,7 +700,7 @@ Evidence Status: ✅ Claims automatically synchronized across docs
 
 **Enforcement Commands**:
 ```bash
-just validate-doctrine          # Validate 18-pillar doctrine compliance
+just validate-doctrine          # Validate 19-pillar doctrine (17 enforced in CI, CZE separate)
 just validate-all-doctrines    # Run ALL doctrine validations (TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW)
 just validate-nclb             # Comprehensive NCLB evidence validation
 just validate-nclb-claims      # Validate all platform claims
@@ -857,7 +857,7 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-red-200 text-sm font-medium">Enforcement</p>
-                <p class="text-3xl font-bold text-red-100">9+17</p>
+                <p class="text-3xl font-bold text-red-100">8+17</p>
                 <p class="text-xs text-red-300">pre-commit blocking pillars + CI doctrine pillars</p>
             </div>
             <div class="p-3 bg-red-600 rounded-lg">
@@ -871,8 +871,8 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-indigo-200 text-sm font-medium">Doctrine</p>
-                <p class="text-3xl font-bold text-indigo-100">18 pillars</p>
-                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">6 strongly enforced, 3 moderate, 9 advisory</span>
+                <p class="text-3xl font-bold text-indigo-100">19 pillars</p>
+                <span class="bg-indigo-600 text-white text-xs font-medium px-2 py-1 rounded">17 CI-enforced + CZE bash hook + 3NL architectural</span>
             </div>
             <div class="p-3 bg-indigo-600 rounded-lg">
                 <span class="text-2xl">📈</span>
@@ -887,11 +887,11 @@ just deploy-dry-run production           # Preview deployment pipeline without e
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex items-center space-x-3">
                 <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">⚡ Pre-commit</span>
-                <span class="text-gray-300">Pre-commit: 9 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME). CI: 17 doctrine pillars via mix check.doctrines</span>
+                <span class="text-gray-300">Pre-commit: 8 blocking pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME). CI: 17 doctrine pillars via mix check.doctrines (DOCS is CI-only). CZE enforced via bash hook.</span>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">🔧 CI</span>
-                <span class="text-gray-300">18 pillars defined, 17 enforced in CI (3NL has no enforcement module)</span>
+                <span class="text-gray-300">19 pillars defined, 17 enforced in CI via mix check.doctrines (3NL has no module; CZE enforced separately)</span>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">🧪 Testing</span>
@@ -987,7 +987,7 @@ mix stats.update_docs --force       # Force regenerate documentation from live d
 - **Health Score**: Computed by `mix health.score` (no hand-maintained values)
 - **Compilation**: Some cross-app warnings remain; core app warnings eliminated
 - **552 Agents**: All discovered and validated by `mix prismatic.stats.validate`
-- **9/18 Pillars Blocking**: Pre-commit enforces ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME. CI enforces 17 pillars (3NL has no enforcement module).
+- **8/19 Pillars Blocking**: Pre-commit enforces ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME. CI enforces 17 pillars via mix check.doctrines (DOCS is CI-only; 3NL has no module; CZE enforced via bash hook).
 
 ---
 
@@ -1119,7 +1119,7 @@ try {
 - **Version 18**: Current platform version
 - **Health Score**: Computed by `mix health.score` (dynamic)
 - **Multi-layer validation**: Pre-commit + CI enforcement active
-- **18 pillars**: Pre-commit blocks 9 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DOCS/DEPS/RDME). CI enforces 17 pillars via mix check.doctrines. 3NL has no enforcement module.
+- **19 pillars**: Pre-commit blocks 8 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) per mix.exs:481. CI enforces 17 pillars via mix check.doctrines (DOCS is CI-only; 3NL has no module; CZE enforced via bash hook).
 
 ### Evolution Commands
 ```bash
