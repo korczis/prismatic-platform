@@ -529,10 +529,13 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
     end
 
     test "PERF:LENGTH_OK suppresses length_comparison" do
+      # The actual violation is `length(list) == 0` (O(n) anti-pattern);
+      # `list == []` is the doctrine-approved O(1) check, so using it here
+      # would make the test pass vacuously.
       source = """
       defmodule TestMod do
         # PERF:LENGTH_OK
-        def empty?(list), do: list == []
+        def empty?(list), do: length(list) == 0
       end
       """
 

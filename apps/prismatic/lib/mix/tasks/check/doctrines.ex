@@ -204,10 +204,21 @@ defmodule Mix.Tasks.Check.Doctrines do
     File.write!(snapshot_path, Jason.encode!(envelope, pretty: true))
     :ok
   rescue
-    File.Error -> :ok
+    e in File.Error ->
+      require Logger
+      Logger.warning("persist_audit_snapshot failed: #{Exception.message(e)}")
+      :ok
   end
 
-  @doc false
+  @doc """
+  Build an enriched audit envelope around the per-pillar `data` produced
+  by `output_json/1`. Used by `persist_audit_snapshot/1` for the
+  on-disk snapshot at `.claude/audit/doctrines/latest.json`.
+
+  The envelope adds a summary aggregate (totals + per-pillar violation
+  counts) and an ISO 8601 `generated_at` timestamp. Stdout output is
+  unchanged — the bare `data` list — so existing CI parsers keep working.
+  """
   @spec build_audit_envelope([map()]) :: map()
   def build_audit_envelope(data) do
     per_pillar_counts =
@@ -216,15 +227,20 @@ defmodule Mix.Tasks.Check.Doctrines do
       end)
 
     total_violations = per_pillar_counts |> Map.values() |> Enum.sum()
-    passed_count = Enum.count(data, &(&1.status == "pass"))
-    failed_count = Enum.count(data, &(&1.status == "fail"))
+
+    {passed, failed} =
+      Enum.reduce(data, {0, 0}, fn
+        %{status: "pass"}, {p, f} -> {p + 1, f}
+        %{status: "fail"}, {p, f} -> {p, f + 1}
+        _, acc -> acc
+      end)
 
     %{
       generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
       summary: %{
-        total_pillars: length(data),
-        passed: passed_count,
-        failed: failed_count,
+        total_pillars: passed + failed,
+        passed: passed,
+        failed: failed,
         total_violations: total_violations,
         per_pillar_violations: per_pillar_counts
       },
