@@ -78,14 +78,17 @@ Working memory holds about four chunks. Intrinsic load is task-inherent, extrane
             <line x1="40" y1="180" x2="580" y2="180" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6,3"/>
             <text x="510" y="174" fill="#f43f5e" font-size="11" font-family="ui-monospace,monospace" font-weight="700">CEILING</text>
 
-            <rect x="200" :y="180 - intrinsicH" width="200" :height="intrinsicH" fill="#6366f1" opacity="0.85"/>
-            <text x="300" :y="180 - intrinsicH/2 + 4" fill="#e0e7ff" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="intrinsicH > 18">Intrinsic <tspan x-text="intrinsic"></tspan></text>
+            <rect x="200" :y="180 - intrinsicSegH" width="200" :height="intrinsicSegH" fill="#6366f1" opacity="0.85"/>
+            <text x="300" :y="180 - intrinsicSegH/2 + 4" fill="#e0e7ff" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="intrinsicSegH > 18">Intrinsic <tspan x-text="intrinsic"></tspan></text>
 
-            <rect x="200" :y="180 - intrinsicH - extraneousH" width="200" :height="extraneousH" fill="#f43f5e" opacity="0.85"/>
-            <text x="300" :y="180 - intrinsicH - extraneousH/2 + 4" fill="#fee2e2" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="extraneousH > 18">Extraneous <tspan x-text="extraneous"></tspan></text>
+            <rect x="200" :y="180 - intrinsicSegH - extraneousSegH" width="200" :height="extraneousSegH" fill="#f43f5e" opacity="0.85"/>
+            <text x="300" :y="180 - intrinsicSegH - extraneousSegH/2 + 4" fill="#fee2e2" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="extraneousSegH > 18">Extraneous <tspan x-text="extraneous"></tspan></text>
 
-            <rect x="200" :y="180 - intrinsicH - extraneousH - germaneH" width="200" :height="germaneH" fill="#10b981" opacity="0.85"/>
-            <text x="300" :y="180 - intrinsicH - extraneousH - germaneH/2 + 4" fill="#d1fae5" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="germaneH > 18">Germane <tspan x-text="germane"></tspan></text>
+            <rect x="200" :y="180 - intrinsicSegH - extraneousSegH - germaneSegH" width="200" :height="germaneSegH" fill="#10b981" opacity="0.85"/>
+            <text x="300" :y="180 - intrinsicSegH - extraneousSegH - germaneSegH/2 + 4" fill="#d1fae5" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="germaneSegH > 18">Germane <tspan x-text="germane"></tspan></text>
+
+            <rect x="200" y="20" width="200" :height="overflowH" fill="#7f1d1d" opacity="0.6" x-show="overflowH > 0"/>
+            <text x="300" :y="20 + overflowH/2 + 4" fill="#fecaca" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="overflowH > 18">Overflow <tspan x-text="overflowAmount"></tspan></text>
 
             <text x="300" y="220" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">
                 Total: <tspan :fill="overload ? '#f43f5e' : '#10b981'" font-weight="700" x-text="totalLoad"></tspan> / 240
@@ -94,8 +97,8 @@ Working memory holds about four chunks. Intrinsic load is task-inherent, extrane
 
         <div class="grid grid-cols-2 gap-4 mt-3 px-2">
             <div>
-                <span class="text-xs text-gray-400 font-mono">Germane remaining (productive):</span>
-                <div class="text-base font-mono font-bold" :class="germaneRemaining > 0 ? 'text-emerald-400' : 'text-rose-400'" x-text="Math.max(0, germaneRemaining)"></div>
+                <span class="text-xs text-gray-400 font-mono">Productive capacity remaining:</span>
+                <div class="text-base font-mono font-bold" :class="productiveRemaining > 0 ? 'text-emerald-400' : 'text-rose-400'" x-text="productiveRemaining"></div>
             </div>
             <div x-show="overload" class="text-right">
                 <span class="text-xs text-rose-300 font-mono animate-pulse">⚠ OVERLOAD</span>
@@ -124,8 +127,14 @@ document.addEventListener('alpine:init', () => {
         get intrinsicH() { return this.intrinsic * this.scale; },
         get extraneousH() { return this.extraneous * this.scale; },
         get germaneH() { return this.germane * this.scale; },
-        get overload() { return (this.intrinsicH + this.extraneousH + this.germaneH) > this.ceiling; },
-        get germaneRemaining() { return Math.round(100 - this.intrinsic - this.extraneous); }
+        get rawTotalH() { return this.intrinsicH + this.extraneousH + this.germaneH; },
+        get overload() { return this.rawTotalH > this.ceiling; },
+        get intrinsicSegH() { return Math.min(this.intrinsicH, this.ceiling); },
+        get extraneousSegH() { return Math.max(0, Math.min(this.extraneousH, this.ceiling - this.intrinsicSegH)); },
+        get germaneSegH() { return Math.max(0, Math.min(this.germaneH, this.ceiling - this.intrinsicSegH - this.extraneousSegH)); },
+        get overflowH() { return Math.min(160, Math.max(0, this.rawTotalH - this.ceiling)); },
+        get overflowAmount() { return Math.round(Math.max(0, this.totalLoad - 100 / this.scale * (this.ceiling / 180))); },
+        get productiveRemaining() { return Math.max(0, Math.round(100 - this.intrinsic - this.extraneous - this.germane)); }
     }));
 });
 </script>

@@ -124,8 +124,8 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('windowOfTolerance', () => ({
         arousal: 50,
         get zone() {
-            if (this.arousal >= 65) return 'hyper';
-            if (this.arousal <= 35) return 'hypo';
+            if (this.arousal >= 70) return 'hyper';
+            if (this.arousal <= 31) return 'hypo';
             return 'window';
         },
         get zoneColor() {

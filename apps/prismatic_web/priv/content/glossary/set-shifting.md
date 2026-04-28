@@ -35,6 +35,118 @@ Many epistemic annihilation techniques operate by **deliberately blocking set sh
 
 The Decision Engine treats set-shifting load as a **specific epistemic resource** that platform design must protect. Decision interfaces actively prompt consideration of alternative frames — explicit "what if this is wrong" scaffolding — to reduce the resource cost of considering alternatives and thereby preserve flexibility under conditions where it would otherwise be exhausted.
 
+## Interactive: Wisconsin Card Sorting
+
+Cards have three independent features (color, shape, number). The current sorting rule is one of them. After a covert rule shift, healthy participants detect the change in 1-3 trials and pivot. Perseverative responders keep sorting by the old rule for many trials despite "wrong" feedback. Cycle the rule, then watch how many trials the simulated responder takes to catch up.
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 my-8 p-6" x-data="setShifting()">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+                Current Rule: <span class="text-indigo-300 font-mono uppercase" x-text="rule"></span>
+            </label>
+            <input type="range" min="0" max="2" x-model.number="ruleIdx" class="w-full accent-indigo-500" />
+            <p class="text-xs text-gray-400 mt-1">Slide to covertly shift the sorting rule (color → shape → number)</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">
+                Trials to Detect Shift: <span class="text-rose-300 font-mono" x-text="trialsToDetect"></span>
+            </label>
+            <input type="range" min="1" max="20" x-model.number="trialsToDetect" class="w-full accent-rose-500" />
+            <p class="text-xs text-gray-400 mt-1">Higher = more perseverative (clinical: ≥10 indicates frontal involvement)</p>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+        <button @click="ruleIdx = 1; trialsToDetect = 2" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Optimal Detection</button>
+        <button @click="ruleIdx = 1; trialsToDetect = 6" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Mild Perseveration</button>
+        <button @click="ruleIdx = 2; trialsToDetect = 14" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Frontal Lesion-like</button>
+        <button @click="ruleIdx = 0; trialsToDetect = 20" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Stable-Rule Lock</button>
+    </div>
+
+    <div class="bg-gray-900 rounded-lg p-4">
+        <svg viewBox="0 0 600 280" class="w-full h-72">
+            <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Sample cards (sort by active rule)</text>
+
+            <template x-for="(card, idx) in cards" :key="idx">
+                <g>
+                    <rect :x="40 + idx * 130" y="40" width="110" height="140" fill="#111827" stroke="#374151" stroke-width="1.5" rx="8"/>
+
+                    <template x-if="card.shape === 'circle'">
+                        <g>
+                            <template x-for="n in card.number" :key="n">
+                                <circle :cx="95 + idx * 130 + ((n - (card.number+1)/2) * 18)" cy="110" r="11" :fill="card.color"/>
+                            </template>
+                        </g>
+                    </template>
+                    <template x-if="card.shape === 'square'">
+                        <g>
+                            <template x-for="n in card.number" :key="n">
+                                <rect :x="84 + idx * 130 + ((n - (card.number+1)/2) * 18) - 11" y="99" width="22" height="22" :fill="card.color"/>
+                            </template>
+                        </g>
+                    </template>
+                    <template x-if="card.shape === 'triangle'">
+                        <g>
+                            <template x-for="n in card.number" :key="n">
+                                <polygon :points="trianglePoints(40 + idx * 130 + 55 + ((n - (card.number+1)/2) * 20), 110)" :fill="card.color"/>
+                            </template>
+                        </g>
+                    </template>
+
+                    <text :x="95 + idx * 130" y="170" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-text="cardLabel(card)"></text>
+                </g>
+            </template>
+
+            <text x="40" y="220" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace">Active rule: <tspan fill="#a5b4fc" font-weight="700" x-text="rule.toUpperCase()"></tspan></text>
+            <text x="40" y="244" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace">Perseverative errors after a covert shift: <tspan :fill="trialsToDetect <= 3 ? '#10b981' : trialsToDetect <= 8 ? '#f59e0b' : '#f43f5e'" font-weight="700" x-text="perseverativeErrors"></tspan></text>
+            <text x="40" y="265" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace" x-text="performanceLabel"></text>
+        </svg>
+    </div>
+
+    <div class="mt-4 text-sm text-gray-300" x-show="trialsToDetect <= 3">
+        <span class="text-emerald-400 font-semibold">Flexible shifter.</span> The covert rule change was detected almost immediately. Mental-model revision is operating at healthy cost.
+    </div>
+    <div class="mt-4 text-sm text-gray-300" x-show="trialsToDetect > 3 && trialsToDetect <= 8">
+        <span class="text-amber-400 font-semibold">Mild perseveration.</span> The previous set is dragging through several wrong-answer trials before the alternative is constructed and applied.
+    </div>
+    <div class="mt-4 text-sm text-gray-300" x-show="trialsToDetect > 8">
+        <span class="text-rose-400 font-semibold">Frame lock.</span> Repeated negative feedback fails to dislodge the active set. Disconfirmation is being absorbed by the existing schema rather than triggering reconfiguration — the canonical interpretive-capture failure mode.
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('setShifting', () => ({
+        ruleIdx: 0,
+        trialsToDetect: 3,
+        rules: ['color', 'shape', 'number'],
+        cards: [
+            { color: '#f43f5e', shape: 'circle', number: 1 },
+            { color: '#3b82f6', shape: 'square', number: 2 },
+            { color: '#10b981', shape: 'triangle', number: 3 },
+            { color: '#f59e0b', shape: 'circle', number: 2 }
+        ],
+        get rule() { return this.rules[this.ruleIdx]; },
+        get perseverativeErrors() { return Math.max(0, this.trialsToDetect - 1); },
+        get performanceLabel() {
+            if (this.trialsToDetect <= 3) return 'Within normal range — efficient set reconfiguration';
+            if (this.trialsToDetect <= 8) return 'Mild perseveration — set inhibition slow';
+            if (this.trialsToDetect <= 15) return 'Marked perseveration — clinical-significance threshold';
+            return 'Severe perseveration — frame lock active';
+        },
+        trianglePoints(cx, cy) {
+            const s = 12;
+            return `${cx},${cy - s} ${cx - s},${cy + s} ${cx + s},${cy + s}`;
+        },
+        cardLabel(card) {
+            const colorName = { '#f43f5e': 'red', '#3b82f6': 'blue', '#10b981': 'green', '#f59e0b': 'amber' }[card.color] || '?';
+            return `${colorName}/${card.shape}/${card.number}`;
+        }
+    }));
+});
+</script>
+
 ## See Also
 
 - [Cognitive Flexibility](/glossary/cognitive-flexibility/) — Set shifting is core component

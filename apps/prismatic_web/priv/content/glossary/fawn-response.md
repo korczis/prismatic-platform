@@ -5,7 +5,7 @@ weight = 60
 [extra]
 category = "clinical"
 description = "Pete Walker's named fourth defensive response — appease and merge — alongside the classical fight, flight, and freeze; the survival adaptation in which the target eliminates conflict by aligning with the perpetrator's frame."
-related_terms = ["trauma-bond", "complex-trauma", "structural-dissociation", "tonic-immobility", "polyvagal-theory", "co-regulation"]
+related_terms = ["trauma-bond", "complex-trauma", "structural-dissociation", "tonic-immobility", "polyvagal-theory", "amygdala"]
 author = "Tomáš Korcak (korczis)"
 reading_time = "3 min"
 word_count = 510
@@ -173,7 +173,7 @@ document.addEventListener('alpine:init', () => {
 - [Structural Dissociation](/glossary/structural-dissociation/) — Theoretical lens
 - [Tonic Immobility](/glossary/tonic-immobility/) — Sister survival response
 - [Polyvagal Theory](/glossary/polyvagal-theory/) — Autonomic framework
-- [Co-Regulation](/glossary/co-regulation/) — Fawn distorts this
+- [Amygdala](/glossary/amygdala/) — Threat-relief learning substrate
 - [Kompendium](/kompendium/) — EA technique taxonomy
 
 ---
