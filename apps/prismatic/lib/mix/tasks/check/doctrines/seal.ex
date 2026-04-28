@@ -38,11 +38,31 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
 
   ## Bypass Markers
 
-  Each check has a corresponding `# SEAL:<MARKER>` comment that suppresses the check
-  for that file. Use `# SEAL:EXEMPT` to exempt an entire file from all SEAL checks.
+  Markers are line-scoped: a `# SEAL:<MARKER>` comment within ±3 lines of a violation
+  suppresses just that violation. Use `# SEAL:EXEMPT` at the file head to skip the
+  entire SEAL pillar for the file (broad escape hatch for fixtures and SDK templates).
+
+  Marker aliases let the doctrine-language short forms developers tend to write
+  (`SEAL:HARDCODED_OK`, `SEAL:CODE_EVAL_OK`) work alongside the canonical check name.
   """
 
   alias Mix.Tasks.Check.Doctrines.Helpers
+
+  # Marker aliases — translate documented short-form tags to the canonical
+  # marker tied to each check. Why: developers naturally write `# SEAL:HARDCODED_OK`
+  # (the doctrine-language form) but several @checks markers use a different shape
+  # (e.g. `SEAL:RAW_SQL_OK` for SQL_INJECTION). Without this map the natural forms
+  # are silently ignored.
+  @marker_aliases %{
+    "SEAL:RAW_SQL_OK" => ["SEAL:SQL_INJECTION_OK"],
+    "SEAL:CODE_EVAL_OK" => ["SEAL:CODE_INJECTION_OK"],
+    "SEAL:SYSTEM_CMD_OK" => ["SEAL:COMMAND_INJECTION_OK"],
+    "SEAL:DESERIALIZE_OK" => ["SEAL:UNSAFE_DESERIALIZATION_OK", "SEAL:BINARY_TO_TERM_OK"],
+    "SEAL:MASS_ASSIGN_OK" => ["SEAL:MASS_ASSIGNMENT_OK"],
+    "SEAL:TIMING_OK" => ["SEAL:TIMING_ATTACK_OK"],
+    "SEAL:CORS_OK" => ["SEAL:PERMISSIVE_CORS_OK"],
+    "SEAL:HARDCODED_OK" => ["SEAL:HARDCODED_SECRET_OK"]
+  }
 
   # --- Core injection checks (OWASP A03) ---
   @checks [
@@ -133,52 +153,60 @@ defmodule Mix.Tasks.Check.Doctrines.Seal do
       # In --changed mode, only scan newly-added lines to avoid
       # false positives from pre-existing violations in unchanged code.
       scan_content = Helpers.scannable_content(file, opts)
+      lines_list = String.split(scan_content, "\n")
 
       pattern_violations =
         Enum.flat_map(@checks, fn {_id, pattern, check_name, message, marker} ->
-          if Helpers.has_marker?(full_content, "# #{marker}") do
-            []
-          else
-            Helpers.scan_lines(scan_content, pattern)
-            |> Enum.map(fn {line, _} ->
-              Helpers.violation(file, check_name, message, :seal, line)
-            end)
-          end
+          scan_content
+          |> Helpers.scan_lines(pattern)
+          |> reject_marked(lines_list, marker)
+          |> Enum.map(fn {line, _} ->
+            Helpers.violation(file, check_name, message, :seal, line)
+          end)
         end)
 
       secret_violations =
-        if Helpers.has_marker?(full_content, "# SEAL:HARDCODED_OK") do
-          []
-        else
-          Helpers.scan_lines(scan_content, @secret_pattern)
-          |> Enum.map(fn {line, _} ->
-            Helpers.violation(
-              file,
-              "HARDCODED_SECRET",
-              "Hardcoded secret detected. Use System.get_env/1.",
-              :seal,
-              line
-            )
-          end)
-        end
+        scan_content
+        |> Helpers.scan_lines(@secret_pattern)
+        |> reject_marked(lines_list, "SEAL:HARDCODED_OK")
+        |> Enum.map(fn {line, _} ->
+          Helpers.violation(
+            file,
+            "HARDCODED_SECRET",
+            "Hardcoded secret detected. Use System.get_env/1.",
+            :seal,
+            line
+          )
+        end)
 
       log_violations =
-        if Helpers.has_marker?(full_content, "# SEAL:LOG_SENSITIVE_OK") do
-          []
-        else
-          Helpers.scan_lines(scan_content, @log_sensitive)
-          |> Enum.map(fn {line, _} ->
-            Helpers.violation(
-              file,
-              "LOG_SENSITIVE",
-              "Sensitive data in log. Redact before logging.",
-              :seal,
-              line
-            )
-          end)
-        end
+        scan_content
+        |> Helpers.scan_lines(@log_sensitive)
+        |> reject_marked(lines_list, "SEAL:LOG_SENSITIVE_OK")
+        |> Enum.map(fn {line, _} ->
+          Helpers.violation(
+            file,
+            "LOG_SENSITIVE",
+            "Sensitive data in log. Redact before logging.",
+            :seal,
+            line
+          )
+        end)
 
       pattern_violations ++ secret_violations ++ log_violations
     end
+  end
+
+  # Filters scan-line matches against the canonical marker plus any short-form
+  # aliases. A marker comment within ±3 lines of the violation suppresses it.
+  @spec reject_marked([{non_neg_integer(), String.t()}], [String.t()], String.t()) ::
+          [{non_neg_integer(), String.t()}]
+  defp reject_marked(matches, lines_list, marker) do
+    aliases = Map.get(@marker_aliases, marker, [])
+    all_markers = Enum.map([marker | aliases], &"# #{&1}")
+
+    Enum.reject(matches, fn {line_num, _text} ->
+      Enum.any?(all_markers, &Helpers.line_scoped_skip?(lines_list, line_num, &1))
+    end)
   end
 end

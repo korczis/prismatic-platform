@@ -30,6 +30,71 @@ defmodule Mix.Tasks.Check.Doctrines.SealTest do
   # ============================================================
 
   describe "SQL_INJECTION" do
+    test "honors line-scoped # SEAL:RAW_SQL_OK marker" do
+      file =
+        write_lib_file(~S"""
+        defmodule Foo do
+          def bar(value) do
+            # SEAL:RAW_SQL_OK - whitelisted internal admin diagnostic query
+            fragment("column = '#{value}'")
+          end
+        end
+        """)
+
+      result = Seal.check([file], [])
+
+      sql =
+        case result do
+          :ok -> []
+          {:violations, vs} -> Enum.filter(vs, &(&1.check == "SQL_INJECTION"))
+        end
+
+      assert sql == []
+    end
+
+    test "honors short-form alias # SEAL:SQL_INJECTION_OK" do
+      file =
+        write_lib_file(~S"""
+        defmodule Foo do
+          def bar(value) do
+            # SEAL:SQL_INJECTION_OK - admin tool, raw SQL approved
+            fragment("column = '#{value}'")
+          end
+        end
+        """)
+
+      result = Seal.check([file], [])
+
+      sql =
+        case result do
+          :ok -> []
+          {:violations, vs} -> Enum.filter(vs, &(&1.check == "SQL_INJECTION"))
+        end
+
+      assert sql == []
+    end
+
+    test "marker is line-scoped: violation 5+ lines from marker is still flagged" do
+      file =
+        write_lib_file(~S"""
+        defmodule Foo do
+          # SEAL:RAW_SQL_OK
+          def bar(value) do
+            line1 = 1
+            line2 = 2
+            line3 = 3
+            line4 = 4
+            line5 = 5
+            line6 = 6
+            fragment("column = '#{value}'")
+          end
+        end
+        """)
+
+      assert {:violations, vs} = Seal.check([file], [])
+      assert Enum.any?(vs, &(&1.check == "SQL_INJECTION"))
+    end
+
     test "detects fragment with interpolation" do
       file =
         write_lib_file(~S"""
