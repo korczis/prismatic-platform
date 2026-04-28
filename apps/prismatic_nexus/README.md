@@ -1,4 +1,14 @@
-# Prismatic Nexus (`prismatic_nexus`)
+# Prismatic Nexus — Sjednocená resoluce entit (`prismatic_nexus`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je Unified Entity Resolution engine pro Prismatic Platform. Poskytuje kanonický entitní model s plným provenance trackingem, deterministickou identity generation, a evidence chain managementem. Slouží jako single source of truth pro všechny entity objevené napříč 127+ OSINT adaptéry.
+
+V praxi: každá entita (osoba, společnost, doména, IP adresa, email, telefon, dokument, asset, event) má kanonickou reprezentaci s SHA-256 deterministickou ID generací. Stejné inputs vždy produkují stejnou ID bez ohledu na pořadí klíčů. Evidence chain sleduje provenance — kdo kdy kde to data získal, s confidence tier (official_registry 0.95-1.0, commercial_database 0.80-0.94, web_scraping 0.60-0.79, derived 0.40-0.59, unverified 0.00-0.39).
+
+Klíčové komponenty: Entity.Canonical (10 entity types), Entity.Evidence (provenance chain), Entity.Identity (deterministic SHA-256 ID), Entity.Store (ETS-backed concurrent storage). Cross-pillar s prismatic_osint_core (zdroj entit), prismatic_dd (entity in cases), prismatic_meta_registry (cross-system patterns). Status: Phase 1 Foundation Ready, 113 tests / 0 failures.
+
+## Original English content
 
 ## Abstract
 

@@ -1,9 +1,10 @@
-# Prismatic Mycelial NX
-## Abstract
+# Prismatic Mycelial NX — Distribuovaná infrastruktura inspirovaná myceliem
 
-[PROMPT: Describe this application.]
+## Manažerské shrnutí
 
+`prismatic_mycelial_nx` je infrastrukturní aplikace nové generace, která spojuje výpočetní vzory inspirované Nx s biologickými principy myceliálních sítí pro inteligentní správu závislostí, cachování a distribuovanou synchronizaci. Poskytuje 8 jádrových komponent: DAG závislostí (topologické řazení Kahn algoritmem v O(V+E), detekce cyklů, analýza dotčených uzlů), víceúrovňový výpočetní cache (L1 ETS ~1us, L2 Redis ~100us, L3 disk ~1ms; obsahový hash SHA-256/BLAKE2b/XXHash; LZ4/Zstd komprese), streaming sync (vector clocks, CRDTs — GCounter, PNCounter, GSet, ORSet, LWWRegister, MVRegister; Raft konsensus), integrace s `Flow` (`map_cached`, `filter_affected`) a `Broadway` (graph-aware batching, circuit breaker), evoluční engine (5 strategií: výkon, vzory, architektura, závislosti, kvalita; Trinity Gate validace, checkpoint a rollback), pipeline infrastruktura na bázi GenStage a metaprogramming (`defstage` makro, pipeline DSL, runtime registry komponent). Cílem je inteligentní orchestrace cross-app práce — graf inkrementálně rozhoduje, co je nutné přepočítat na základě změn v Gitu, cache šetří CPU, CRDT a vector clocks zajišťují konzistenci napříč uzly bez centrálního koordinátora. Throughput: cache L1 get ~1us, topo_sort 1k uzlů ~1ms, Flow ~150k/s, Broadway ~80k/s. 33+ testů (unit, property, benchmark, integration). Aplikace je deeply integrovaná s `prismatic_core`, `prismatic_storage` a runtime agentů `prismatic_agents`.
 
+---
 
 > Next-generation platform infrastructure combining NX-inspired computational patterns with biological mycelial network principles for intelligent dependency management, caching, and distributed synchronization.
 

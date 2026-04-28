@@ -1,14 +1,17 @@
-# PrismaticStorageEcto
-## Abstract
-
-[PROMPT: Describe this application.]
-
-
+# PrismaticStorageEcto — PostgreSQL adaptér s ACID transakcemi
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
-Production-grade PostgreSQL storage adapter using Ecto for ACID transactions and relational data management.
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_storage_ecto` je **produkční PostgreSQL adaptér** pro Prismatic Storage, postavený nad Ecto ORM. Poskytuje plnou ACID konzistenci, schémové migrace verzované v gitu, foreign-key relace, transakce s automatickým rollbackem a typovou bezpečnost přes Ecto changesety. Toto je páteřní úložiště pro veškerá data, která musí přežít restart, vyžadují relační dotazy přes JOINy nebo potřebují garantovanou atomicitu napříč více tabulkami.
+
+**Použití na platformě:** uživatelské účty a session management, M&A deal pipeline (deal → entity → finding → evidence relace), DD investigation case storage, audit logy regulovaných operací (CER/NIS2 compliance), finanční záznamy a strukturovaný obsah s vazbami. Implementuje pět ze šesti storage traits — chybí pouze `Observable` (notifikace změn), pro které se používá ETS nebo Phoenix.PubSub.
+
+**Výkonové charakteristiky:** 2–10 ms pro jednoduché dotazy, 10–100 ms pro komplexní JOINy, propustnost přes 20 000 INSERT/s s prepared statements, plná souběžnost čtení i zápisu díky PostgreSQL MVCC, automatické query caching. Connection pooling řešen DBConnection s konfigurovatelnou velikostí poolu (default 10).
+
+**Operační kontext:** Tento adaptér je **strategicky preferován pro perzistenci** — když je třeba rozhodnout "kam to uložit", odpověď je obvykle Ecto, pokud nemáme specifický důvod pro graf (KuzuDB), fulltext (Meilisearch) nebo cache (ETS). Migrace se spouštějí přes `mix ecto.migrate`, hot-reload konfigurace přes `PrismaticStorage.Config.update_adapter_config/2`. Doctrine NMND vyžaduje, aby všechny migrace byly reverzibilní (down/2 implementováno).
 
 ## 📑 Navigation
 
@@ -16,6 +19,17 @@ Production-grade PostgreSQL storage adapter using Ecto for ACID transactions and
 - **[← Platform Root](../../README.md)** - Main documentation
 - **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
 - **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
+
+## Original English content
+
+# PrismaticStorageEcto
+## Abstract
+
+[PROMPT: Describe this application.]
+
+Production-grade PostgreSQL storage adapter using Ecto for ACID transactions and relational data management.
 
 ---
 

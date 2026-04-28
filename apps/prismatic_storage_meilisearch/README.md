@@ -1,14 +1,17 @@
-# PrismaticStorageMeilisearch
-## Abstract
-
-[PROMPT: Describe this application.]
-
-
+# PrismaticStorageMeilisearch — Fulltextové vyhledávání
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
-High-performance full-text search adapter using Meilisearch for instant search experiences.
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_storage_meilisearch` je **fulltextový vyhledávací adaptér** nad Meilisearch — bleskově rychlým search engine optimalizovaným pro instant-search uživatelské zážitky. Na rozdíl od PostgreSQL `LIKE` nebo Ecto-FTS nabízí **sub-50 ms odezvy** nad miliony dokumentů, **typo tolerance** (uživatel napíše „elixr" a najde se „elixir"), **faceted search** s dynamickými filtry, automatické zvýrazňování shod, synonyma a konfigurovatelné ranking pravidla pro relevanci výsledků.
+
+**Použití na platformě:** glossary search napříč 1500+ termíny, kompendium full-text vyhledávání nad články o EA (epistemické anihilaci), OSINT investigation findings discovery, dokumentační portály, search nad M&A deal artefakty (smlouvy, due diligence reports), katalogová vyhledávání. Adaptér implementuje traits `Storable` (indexace dokumentu), `Identifiable`, `Queryable` (search s filtry/facetami) a `Streamable` (bulk indexace přes 10 000 dokumentů/s).
+
+**Klíčové schopnosti:** real-time „search-as-you-type" experience, fuzzy matching s konfigurovatelnou edit-distance, vícejazyčný analyzér s podporou 30+ jazyků (česky-friendly s diakritikou), stop-words listy per language, synonyma (`"js" => ["javascript"]`), customizable ranking rules (`words → typo → proximity → attribute → sort → exactness`), faceted aggregations s počty pro filtry kategorií.
+
+**Operační kontext:** běží jako externí Meilisearch server (HTTP API, default `localhost:7700`), nasazení podporováno přes `/deploy-meilisearch` skill. V platform routingu funguje jako **search failover target** — primární je Meilisearch, fallback je ETS pro degradovaný režim. Konfigurace v `config :prismatic_storage_meilisearch` zahrnuje `host`, `api_key` ze System.get_env, `timeout` a `pool_size`. Doctrine NMND vyžaduje sub-50 ms odezvy a atomické index updates.
 
 ## 📑 Navigation
 
@@ -16,6 +19,17 @@ High-performance full-text search adapter using Meilisearch for instant search e
 - **[← Platform Root](../../README.md)** - Main documentation
 - **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
 - **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
+
+## Original English content
+
+# PrismaticStorageMeilisearch
+## Abstract
+
+[PROMPT: Describe this application.]
+
+High-performance full-text search adapter using Meilisearch for instant search experiences.
 
 ---
 

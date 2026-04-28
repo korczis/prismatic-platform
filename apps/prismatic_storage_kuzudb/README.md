@@ -1,16 +1,19 @@
-# PrismaticStorageKuzudb
-## Abstract
-
-[PROMPT: Describe this application.]
-
-
+# PrismaticStorageKuzudb — Grafová databáze pro analýzu vztahů
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 
-**Status**: PRODUCTION-READY | **Driver**: kuzu_nif v0.10.1 | **Integration**: 2025-12-03
+**Status**: PRODUCTION-READY (kód) / DISABLED v produkci (GLIBC inkompatibilita) | **Driver**: kuzu_nif v0.10.1 | **Integration**: 2025-12-03
 
-Graph database storage adapter for Prismatic Storage system using KuzuDB via the kuzu_nif NIF driver. Ideal for social networks, fraud detection, knowledge graphs, and OSINT intelligence operations.
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_storage_kuzudb` je **grafový databázový adaptér** nad KuzuDB — embedded high-performance graph engine s nativní podporou Cypher dotazovacího jazyka. Místo relačních tabulek pracuje s **uzly a hranami**: entity (osoby, firmy, transakce, IP adresy) jsou uzly, vztahy mezi nimi (`OWNS`, `CONTROLS`, `MANAGES`, `KNOWS`) jsou typované hrany. Tato struktura odpovídá tomu, jak lidé reálně přemýšlí o vztazích v OSINT investigacích, M&A due diligence a fraud detection.
+
+**Klíčové schopnosti:** Cypher dotazy přes `MATCH (a)-[:OWNS*1..3]->(b) RETURN b`, **shortest-path algoritmy** (Dijkstra, k-shortest paths), **detekce cyklů** (kruhové vlastnictví, shell company struktury), **centrality measures** (PageRank, betweenness, closeness, eigenvector pro identifikaci klíčových uzlů sítě), **community detection**, neighborhood expansion (vše do N skoků od daného uzlu), pattern matching pro multi-hop relations.
+
+**OSINT-specifické funkce** (`PrismaticStorageKuzudb.OsintGraph`): mapování entity-network do konfigurovatelné hloubky, detekce **podezřelých vzorů** (circular ownership, shell company patterns, beneficial-owner obscuration), influence scoring, společné konexe mezi dvěma podezřelými, **trasování ultimate beneficial owners (UBO)** v komplexních ownership strukturách. Implementuje 5 traits: `Storable`, `Identifiable`, `Queryable`, `Streamable`, `Transactional`.
+
+**⚠️ Produkční status:** kód je production-ready, ale **deaktivován v produkci od 2025-12-03** kvůli GLIBC nekompatibilitě (kuzu_nif vyžaduje GLIBC 2.38, Docker `bookworm-slim` poskytuje 2.36). V produkčním běhu adaptér detekuje selhání NIF a tiše přepíná na **JSON file fallback** (`fallback_data.json`) — funguje key-value, ale graf operace nikoli. Aktivace přes `KUZU_ENABLED=true` až po upgrade base-image na Debian trixie.
 
 ## 📑 Navigation
 
@@ -18,6 +21,17 @@ Graph database storage adapter for Prismatic Storage system using KuzuDB via the
 - **[← Platform Root](../../README.md)** - Main documentation
 - **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
 - **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
+
+## Original English content
+
+# PrismaticStorageKuzudb
+## Abstract
+
+[PROMPT: Describe this application.]
+
+Graph database storage adapter for Prismatic Storage system using KuzuDB via the kuzu_nif NIF driver. Ideal for social networks, fraud detection, knowledge graphs, and OSINT intelligence operations.
 
 ---
 

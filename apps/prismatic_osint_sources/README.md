@@ -1,4 +1,15 @@
-# Prismatic OSINT Sources
+# Prismatic OSINT Sources — Kolekce OSINT adaptérů
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace obsahuje source adapter implementace a registry pro Prismatic OSINT ekosystém. Cílová kapacita: 27 000+ intelligence source definitions a 50+ koncrétních adaptérů. Doplňuje prismatic_osint_core (framework + behaviour + registry), zatímco prismatic_osint_sources poskytuje konkrétní implementace.
+
+V praxi: aplikace organizuje adaptéry podle kategorie — Czech (ARES, Justice, ISIR, ČÚZK, sbírka zákonů), Global (Shodan, VirusTotal, Censys, Hunter.io), Sanctions (EU, OFAC SDN, UN), EU institucionální (Parliament, Commission, ECJ), UK (Companies House), US (SEC EDGAR), Universal (Email Intelligence, WHOIS). Každý adaptér implementuje `PrismaticOsintCore.Behaviours.Source` s povinným search/get_details/health_check/rate_limit_info.
+
+Source Registry udržuje 27K+ source definitions s metadata (name, category, query_template, rate_limit, adapter, reliability, cost, requires_auth). Loader inicializuje all sources při startup, dispatcher routuje requests k vhodnému adaptéru, telemetry monitoruje usage napříč adaptéry. Cross-pillar s prismatic_osint_core (framework), prismatic_meta_registry (cross-system queries), prismatic_dd (DD investigations).
+
+## Original English content
+
 ## Abstract
 
 [PROMPT: Describe this application.]

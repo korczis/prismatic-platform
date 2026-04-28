@@ -1,7 +1,17 @@
-# Prismatic Storage - Unified Storage API
+# Prismatic Storage — Sjednocené úložné API
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_storage` je **centrální koordinační vrstva pro perzistenci dat** napříč Prismatic Platform. Funguje jako jednotná fasáda nad pěti specializovanými backendy — ETS (in-memory cache), Ecto/PostgreSQL (relační databáze, ACID transakce), Meilisearch (fulltextové vyhledávání), KuzuDB (grafová databáze pro analýzu vztahů) a Redis (distribuovaná cache). Každý backend má svou silnou stránku; aplikační kód zná pouze jednotné API a router automaticky volí správný adaptér podle operace, zdraví backendu a nakonfigurovaných preferencí.
+
+**Co modul řeší:** Bez této vrstvy by každá aplikace platformy musela přímo integrovat 5+ různých klientů, řešit failover ručně, duplikovat zdravotní kontroly a riskovat nekonzistenci při migraci dat mezi systémy. Storage facade tuto složitost odstraňuje skrze **trait-based design** (`Storable`, `Queryable`, `Streamable`, `Transactional`, `Observable`, `Identifiable`) — každý adaptér deklaruje, jaké schopnosti podporuje, a router směruje pouze kompatibilní operace.
+
+**Klíčové funkce:** automatický failover s circuit-breakerem (knihovna `fuse`), zdravotní monitoring s konfigurovatelnými prahy (healthy/degraded/unhealthy), telemetrie pro 15+ typů událostí, **migrace dat za běhu** mezi adaptéry s callbacky pokroku, `put_all`/`get_from_any` pro multi-backend operace a streaming s backpressure pro velké datasety.
+
+**Použití:** OSINT investigations zapisují do KuzuDB (graf vztahů) i do Meilisearch (fulltext) najednou; čtení zkouší nejprve ETS cache, pak PostgreSQL fallback. M&A due diligence reporty využívají transakce přes Ecto, ale full-text vyhledávání nad findings běží přes Meilisearch — vše skrze jediné API.
 
 ## 📑 Navigation
 
@@ -10,7 +20,9 @@
 - **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
 - **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
 
+---
 
+## Original English content
 
 ## Abstract
 

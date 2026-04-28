@@ -1,3 +1,33 @@
+# Prismatic Resilience — Jednotná knihovna odolnosti vůči chybám
+
+## Manažerské shrnutí
+
+`prismatic_resilience` je sjednocená knihovna fault tolerance pro platformu Prismatic. Konsoliduje vzory circuit breaker, rate limiter a retry do jediné dobře otestované knihovny, která nahrazuje 50+ ad-hoc implementací roztroušených napříč platformou. Chrání služby před kaskádovými výpadky, prevenci vyčerpání zdrojů a umožňuje graceful degradation při zátěži.
+
+### Klíčové schopnosti
+
+- **Circuit Breaker** — třístavový automat (closed / open / half_open) s konfigurovatelným threshold a automatickým zotavením, GenServer per pojmenovaný breaker
+- **Rate Limiter** — algoritmy token bucket a sliding window, ETS tabulka per limiter pro O(1) lookup
+- **Retry** — exponential / linear / constant backoff s jitterem, čistě funkční (stateless) implementace
+
+### Datový tok
+
+Volající modul obalí externí volání resilience vzorem → Rate Limiter ověří kvótu → Circuit Breaker ověří uzavřený stav → volání je provedeno → na chybě Retry strategie určí backoff delay → Circuit Breaker aktualizuje stav podle výsledku → telemetrie pod `[:prismatic_resilience, ...]`.
+
+### Architektura
+
+Process Registry (`PrismaticResilience.Registry`, Elixir Registry s unique keys), Circuit Breakery a Rate Limitery registrované přes `{:via, Registry, ...}`, Retry jako stateless funkční modul. Vše supervizováno přes `PrismaticResilience.Application`.
+
+### Pokrytí testy
+
+39 testů (0 selhání): tranzice stavů, threshold behavior, timeout handling, refill token bucketu, expirace sliding window, exponential/linear/constant backoff, jitter, retryable filtry, fasáda delegace.
+
+### Typické použití
+
+Ochrana volání externí REST API (circuit breaker), per-uživatelský rate limit (token bucket), retry transientních chyb databáze (exponential backoff). Nahrazuje desítky ručních `try/rescue/retry` smyček napříč 92 umbrella aplikacemi.
+
+---
+
 # Prismatic Resilience (`prismatic_resilience`)
 
 ## Abstract

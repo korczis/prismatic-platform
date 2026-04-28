@@ -1,3 +1,30 @@
+# Prismatic Quality Intelligence — Samoevolující systém kvalitní inteligence
+
+## Manažerské shrnutí
+
+`prismatic_quality_intelligence` je autonomní systém řízení kvality kódu, který kombinuje 3NL (Three-Layer Neural Learning) inteligenci s genetickými algoritmy pro samostatnou optimalizaci kvalitních pravidel a self-healing mechanismy pro automatické opravy porušení. Cílem je systém, který nikdy neregresuje, kontinuálně se zlepšuje a sám se opravuje.
+
+### Klíčové schopnosti
+
+- **3NL Intelligence Core** — třívrstvá analýza: L1 Logic (Prolog inference), L2 Neural (rozpoznávání vzorů), L3 Linguistic (NLP analýza commit zpráv a PR)
+- **Evolution Engine** — genetické algoritmy pro optimalizaci kvalitních pravidel (populace 100, mutation rate 15 %, crossover 70 %, elitismus top 10)
+- **Healing Engine** — víceúrovňové self-healing: reactive (oprav teď), predictive (oprav před manifestací), preventive (zpevnění systému), autonomous (plná samosprávra s rollback)
+- **GitLab Sync** — real-time synchronizace: automatické vytváření issues, MR komentáře, pipeline integrace, quality dashboard
+
+### Fusion strategie
+
+Tři vrstvy 3NL se fúzují čtyřmi strategiemi: Weighted (default, váhy L1=0.30, L2=0.40, L3=0.30), Consensus (shoda všech vrstev), Attention (pozornost na anomálie), Cascade (sekvenční filtrace). Fitness evaluace v Evolution Engine používá tuto fúzovanou metriku jako selekční tlak.
+
+### Typický cyklus
+
+Detekce porušení → 3NL analýza → genetická evoluce pravidla → reactive healing fix → vytvoření GitLab issue/MR komentáře → telemetrické vyhodnocení. Healing podporuje rollback poslední opravy. Evoluce běží v hodinových intervalech, healing každých 15 minut, GitLab sync každých 5 minut.
+
+### Pozice v ekosystému
+
+Integrace s `Prismatic.AutoEvolution.mega_evolve()` a `PrismaticSafety.QualityFloorGuardian`. Závisí na `prismatic_3nl` (jazykový framework), `prismatic_safety` (guardrails), `prismatic_storage` (úložiště). MIT licence.
+
+---
+
 # Prismatic Quality Intelligence
 ## Abstract
 

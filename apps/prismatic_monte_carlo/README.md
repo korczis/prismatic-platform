@@ -1,9 +1,15 @@
-# Prismatic Monte Carlo (`prismatic_monte_carlo`) - Probabilistic Simulation & Uncertainty Quantification Engine
+# Prismatic Monte Carlo (`prismatic_monte_carlo`) — Engine pro pravděpodobnostní simulace a kvantifikaci nejistoty
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-probabilistic%20analysis-blue.svg)]()
+
+## Manažerské shrnutí
+
+`prismatic_monte_carlo` je vysoce výkonný, čistě funkcionální engine pravděpodobnostních simulací uvnitř Prismatic Platform. Poskytuje 13–25 standardních pravděpodobnostních distribucí (uniform, normal, beta, gamma, weibull, pareto, poisson…), paralelní sampling přes `Flow`/`GenStage`, adaptivní detekci konvergence a metriky rizika typu Value-at-Risk (VaR) a Conditional Value-at-Risk (CVaR). Tento centralizovaný statistický základ umožňuje platformě opustit deterministická rozhodnutí — investigace OSINT pracují s intervaly spolehlivosti (ne bodovými odhady), due diligence kvantifikuje riziko, entity resolution používá pravděpodobnostní matching. Engine rozlišuje aleatorickou nejistotu (vlastní variabilita systému) od epistemické nejistoty (nedostatek znalostí), což je klíčové pro kognitivní architekturu NABLA, formace přesvědčení a zacházení s paradoxy. Volitelné napojení na `Nx`/`EXLA`/`Axon` poskytuje GPU akceleraci (25–100× zrychlení pro velké dávky) a integrace s `prismatic_mendel` (genetická evoluce parametrů), `prismatic_societies` (pravděpodobnostní konsensus) a `prismatic_mycelial_network` (distribuované simulace) propojuje statistický základ s celou platformou. PRNG je deterministický a seedovatelný — výsledky simulací jsou reprodukovatelné pro audit a debugging.
+
+---
 
 ## Abstract
 

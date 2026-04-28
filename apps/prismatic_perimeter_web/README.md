@@ -1,3 +1,28 @@
+# Prismatic Perimeter Web — Webové rozhraní pro External Attack Surface Management
+
+## Manažerské shrnutí
+
+`prismatic_perimeter_web` je Phoenix LiveView frontend pro EASM (External Attack Surface Management) schopnosti platformy Prismatic. Umožňuje kontinuální objevování (discovery), monitorování a hodnocení rizik externě dostupných aktiv organizace — stejnou kategorii produktu jako BitSight, Black Kite či SecurityScorecard, s nativní integrací evropské a české regulace.
+
+### Klíčové schopnosti
+
+- **Asset discovery** — domény, IP adresy, TLS certifikáty, cloudové zdroje (implemented)
+- **Threat surface analysis** — exponované služby, zranitelnosti, misconfiguration (implemented)
+- **Threat intelligence** — IOCs, malware signatures, dark web monitoring přes 84+ OSINT adaptérů (implemented)
+- **Risk scoring** — evidence-based skórování s vysvětlitelnými řetězci důkazů (implemented)
+- **Compliance** — NIS2 Directive (EU 2022/2555), český ZKB 264/2025 Sb. (implemented)
+- **Security ratings** — známky A-F s benchmarkingem proti odvětví (implemented)
+
+### Architektura
+
+Hierarchická supervize s doménovou izolací: Core (`:rest_for_one`), Intelligence (`:one_for_one`), Risk (`:one_for_one`), Operations (`:one_for_one`). Hlavní supervisor toleruje 5 restartů za 60s, DynamicSupervisor pro monitory tolerantní 10 restartů za 60s. Každý monitorovaný cíl běží jako vlastní GenServer.
+
+### Konkurenční výhoda
+
+Jediný nástroj v segmentu s nativní integrací NIS2 + českého ZKB 264/2025 Sb., 120+ OSINT zdrojů (vs. uzavřené feedy konkurence), evidence-based explainable scoring (auditní obhajitelnost) a možnost on-premise nasazení. Milestone M46 (Competitive Baseline).
+
+---
+
 # Prismatic Perimeter Web - External Attack Surface Management
 ## Abstract
 

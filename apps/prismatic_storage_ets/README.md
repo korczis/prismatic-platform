@@ -1,12 +1,17 @@
-# Prismatic Storage ETS - High-Performance In-Memory Adapter
-## Abstract
-
-[PROMPT: Describe this application.]
-
-
+# Prismatic Storage ETS — Vysokovýkonný in-memory adaptér
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_storage_ets` je **ultra-rychlý in-memory adaptér** pro Prismatic Storage, postavený nad Erlang Term Storage (ETS) — bitvami prověřeným úložištěm v jádru BEAM VM. Operace probíhají v rámci paměti procesu Erlangu, což znamená **sub-mikrosekundové čtení** (~0,1–1 μs) a propustnost okolo milionu operací za sekundu na jediné jádro. Adaptér implementuje traits `Storable`, `Queryable` a `Streamable` — pro persistentní storage chybí (ETS data zmizí při restartu uzlu).
+
+**Kdy ho použít:** primárním účelem je **horká cache pro často čtená data** (uživatelské sessions, krátkodobé authenticační tokeny, výsledky drahých výpočtů, rate limiting čítače) a in-process výkonová akcelerace nad pomalejšími backendy. V cache-aside vzoru se nejprve dotáže ETS; při miss se data načtou z PostgreSQL a uloží do ETS s TTL. Typická konfigurace v platform routingu: `read_preferences: [:ets, :ecto]`, `write_targets: [:ets, :ecto]` — write-through cache.
+
+**Klíčové vlastnosti:** TTL podpora s automatickým úklidem expirovaných záznamů (background GenServer s konfigurovatelným intervalem), pattern matching přes ETS match specifications, sekundární indexy pro rychlé vyhledávání podle non-key atributů, eviction policy LRU při překročení paměťových limitů, plná souběžnost při zapnutém `read_concurrency` + `write_concurrency`.
+
+**Limity:** ETS je **lokální v rámci jednoho BEAM uzlu** — pro distribuované cachování přes cluster použijte `prismatic_storage_redis`. Velikost dat je omezena RAM uzlu; doporučené konfigurovat `max_size` a `memory_limit`. Pro perzistenci je nutné kombinovat s Ecto write-target.
 
 ## 📑 Navigation
 
@@ -15,7 +20,14 @@
 - **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
 - **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
 
+---
 
+## Original English content
+
+# Prismatic Storage ETS - High-Performance In-Memory Adapter
+## Abstract
+
+[PROMPT: Describe this application.]
 
 A high-performance in-memory storage adapter for Prismatic Storage, built on Erlang Term Storage (ETS). This adapter provides lightning-fast read/write operations with concurrent access capabilities, making it ideal for caching, session storage, and performance-critical applications.
 

@@ -1,3 +1,27 @@
+# Prismatic Perimeter Core — Jádro správy vnějšího útočného povrchu
+
+## Manažerské shrnutí
+
+`prismatic_perimeter_core` poskytuje základní stavební bloky pro External Attack Surface Management (EASM, správa vnějšího útočného povrchu) v rámci platformy Prismatic. Jde o knihovní aplikaci (library app), která implementuje multi-tenantní izolaci pracovních prostorů (workspace), kryptograficky podepsané evidenční řetězce (evidence chains), kompletní auditní stopu, základní mechanismy objevování aktiv (asset discovery) a algoritmy pro výpočet rizikového skóre.
+
+### Klíčové schopnosti
+
+- **Workspace management** — multi-tenantní izolace klientských prostředí s tenant_id a doménovou separací
+- **Evidence chains** — kryptografické sledování důkazního materiálu s ověřitelnou integritou řetězce
+- **Audit infrastructure** — kompletní auditní stopa všech operací nad aktivy
+- **Asset discovery core** — základní vrstva pro objevování domén, IP adres, certifikátů a cloudových zdrojů
+- **Risk calculation** — jádro skórovacích algoritmů (rizikové úrovně low/medium/high/critical)
+
+### Pozice v ekosystému
+
+Tato aplikace tvoří dependency-vrstvu pro `prismatic_perimeter` (hlavní EASM aplikace) a `prismatic_perimeter_web` (LiveView frontend). Sama závisí na `prismatic_core` (utility), `prismatic_storage` (úložná abstrakce), `prismatic_3nl` (jazyková analýza) a `prismatic_safety` (bezpečnostní guardrails). Streamingové zpracování dat probíhá přes Broadway/GenStage/Flow.
+
+### Typické použití
+
+Vytvoření workspace pro klienta, záznam zranitelnosti z OSINT zdroje (např. Shodan), výpočet aktuálního rizikového skóre — vše s plnou auditní stopou a kryptografickým ověřením evidence chain.
+
+---
+
 # Prismatic Perimeter Core
 ## Abstract
 

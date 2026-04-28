@@ -1,4 +1,12 @@
-# Prismatic Ollama (`prismatic_ollama`)
+# Prismatic Ollama — Lokální AI modely (`prismatic_ollama`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je sjednocená Elixir fasáda pro lokální Ollama AI modely. Wrapuje Ollama HTTP API za clean, fully typed rozhraním s telemetry, configurable HTTP clients a mock-based testing. Umožňuje on-prem AI inference pro privacy-sensitive use cases, kde nelze posílat data k cloud LLM providerům.
+
+V praxi: aplikace běží jako standalone OTP module bez vlastního state (no GenServers, no ETS — pure functional delegation k Ollama). Public API přes `PrismaticOllama` facade exponuje 10 funkcí: chat, generate, embed, list_models, model_info, pull_model, health, version, supported_operations, default_model. Auto-discovered přes PrismaticAPI Scanner — všechny endpoints automaticky exposed jako REST `/api/v1/prismatic_ollama/*`.
+
+Klíčové features: behaviour-based HTTP client (production Req-based + Mock pro tests), telemetry instrumentation (chat/generate/embed lifecycle events), PrismaticLabs sandbox integration (lab type `:ollama`). Default model qwen2.5-coder:7b, configurable přes ENV. Cross-pillar s prismatic_api (auto-discovery), prismatic_labs (sandbox executor), prismatic_telemetry (events).
 
 > Unified Elixir facade for local Ollama AI models with behaviour-based HTTP clients, telemetry instrumentation, and Labs sandbox integration.
 

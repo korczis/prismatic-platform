@@ -1,3 +1,43 @@
+# Prismatic Quantum Security — Postkvantová kryptografická základna
+
+## Manažerské shrnutí
+
+`prismatic_quantum_security` poskytuje postkvantové (post-quantum) kryptografické primitivy pro platformu Prismatic — algoritmy schválené NIST, které jsou odolné vůči útokům kvantových počítačů (Shorův algoritmus). Aplikace tvoří 14. vrstvu Trinity Gate validačního systému a podporuje jak kompilaci ze zdroje (Rust NIFs přes Rustler), tak režim s předkompilovanými binárkami pro rychlé nasazení.
+
+### Podporované algoritmy
+
+**Key Exchange (KEM):**
+- CRYSTALS-Kyber-512 (NIST Level I, 128-bit kvantová odolnost)
+- CRYSTALS-Kyber-768 (NIST Level III, 192-bit)
+- CRYSTALS-Kyber-1024 (NIST Level V, 256-bit)
+
+**Digitální podpisy:**
+- CRYSTALS-Dilithium-2/3/5 (standardní podpisy, NIST Level I/III/V)
+- FALCON-512 / FALCON-1024 (kompaktní podpisy)
+- SPHINCS+-SHA2-128s / SPHINCS+-SHA2-256s (hash-based, stateless)
+
+### Klíčové schopnosti
+
+- **Key lifecycle management** — generování, rotace, bezpečné mazání klíčů (`KeyManager`)
+- **Session vault** — bezpečné in-memory uložení session klíčů (`SessionVault`)
+- **Algorithm registry** — runtime registrace a discovery algoritmů
+- **Trinity Gate Layer 14** — kvantová kryptografická validace s multi-phase proof aggregator
+- **Algorithm health** — runtime monitoring zdraví algoritmů přes GenServer
+
+### Bezpečnostní záruky
+
+Quantum-safe (odolnost proti Shor's algorithm), NIST-approved (FIPS 203 ML-KEM Kyber, FIPS 204 ML-DSA Dilithium), forward secrecy (perfect forward secrecy v KEM), side-channel resistance (timing-constant implementace), memory safety (Rust s automatickou nulifikací klíčů).
+
+### Výkonové cíle (p95)
+
+Kyber-768 keygen < 100 ms, encaps/decaps < 50 ms, Dilithium-3 sign < 200 ms, verify < 100 ms. Memory overhead < 50 MB/proces, CPU overhead < 5 % průměr. Test coverage vynucen na 95 % přes ExCoveralls.
+
+### Režimy kompilace
+
+`PRISMATIC_QUANTUM_MODE=precompiled` (default, předkompilované NIF binárky) nebo `source` (kompilace Rust NIFs přes Rustler).
+
+---
+
 # Prismatic Quantum Security (`prismatic_quantum_security`) - Post-Quantum Cryptographic Foundation
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
