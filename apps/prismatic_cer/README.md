@@ -1,9 +1,19 @@
-# Prismatic CER (`prismatic_cer`) - Critical Entity Resilience (CER) Compliance Platform
+# Aplikace prismatic_cer — Odolnost kritických subjektů (Critical Entity Resilience Compliance Platform)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-compliance-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_cer` je produkčně připravená compliance platforma pro provozovatele české kritické infrastruktury (CIO), která operacionalizuje povinnosti vyplývající ze **zákona č. 266/2025 Sb. (ochrana kritické infrastruktury)** a **zákona č. 264/2025 Sb. (transpozice směrnice NIS2 do českého práva)**. Modul automatizuje screening zaměstnanců, kontinuální prověřování dodavatelů (včetně analýzy skutečných majitelů — beneficial owners), reálné posuzování rizik s konfigurovatelnými prahy a generování auditovatelných compliance reportů. Cílový trh tvoří 500–6 000 českých subjektů s mandatorní compliance povinností (konzervativní odhad ARR potenciálu ~123 mil. Kč).
+
+Architektura kombinuje OSINT z autoritativních českých registrů — **ARES** (administrativní registr ekonomických subjektů), **ISIR** (insolvenční rejstřík), **Obchodní rejstřík**, **InfoSoud**, **Exekuce** a **ČÚZK** (katastr nemovitostí) — s výpočetním rizikovým enginem využívajícím prioritně-založené skórování (kritické podmínky jako likvidace nebo aktivní insolvence vždy přebijí základní skóre přes `max()` logiku). Klíčové výkonové cíle: screening pod 5 sekund, vetting pod 30 sekund, detekce změn registrů do 24 hodin. ETS cache (5 specializovaných tabulek) zajišťuje sub-milisekundový přístup k opakovaně dotazovaným entitám.
+
+Modul je integrován s `prismatic_osint_core`, `prismatic_osint_sources`, `prismatic_storage`, `prismatic_audit` a `prismatic_compliance` — tvoří specializovanou compliance vrstvu nad obecnou OSINT infrastrukturou platformy. Výstupem jsou strojově čitelné reporty (JSON/HTML/PDF) s plnou traceabilitou ke zdrojovým datům, použitelné jak pro interní governance, tak pro audity NÚKIB a sektorových regulátorů.
+
+## Original English content
 
 ## Abstract
 

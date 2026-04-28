@@ -1,3 +1,15 @@
+# Aplikace Zarovnání AI Hodnot — Engine pro Operacionalizaci Etiky (AI Value Alignment)
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `app_ai_value_align` je centrálním engine Prismatic Platform pro operacionalizaci lidských hodnot a etických principů v AI systémech. Řeší jeden z nejtěžších problémů AI — value alignment, tedy zajištění, aby AI agenti skutečně sledovali zamýšlený hodnotový systém, nikoli jeho zkreslený substitut. Aplikace umožňuje definovat vícerozměrné hodnotové systémy s vážením dimenzí (např. bezpečnost 0.5, férovost 0.3, transparentnost 0.2), ideálními hodnotami a tolerancemi, a kontinuálně proti nim posuzuje subjekty (AI rozhodnutí, výstupy, agenty) — produkuje dimenzionální skóre, vážené celkové skóre a hladinu jistoty.
+
+Aplikace integruje deontologickou (pravidla a omezení) i konsekvencialistickou (důsledky a dopady) etiku skrze NABLA axiomy — vyžaduje pluralitu signálů, zachování protichůdných důkazů, povinnou provenanci. Detekuje porušení (dimenze překračující toleranční prahy), klasifikuje je podle závažnosti, a podporuje rekonciliaci dvou rozdílných hodnotových systémů (strategie weighted_average nebo priority) — kritické pro federované AI agenty pracující napříč organizačními hranicemi. Trinity Gate poskytuje formální verifikaci strukturální, logické a formální konzistence výsledků.
+
+V kontextu platformy je `app_ai_value_align` mostem mezi abstraktní etikou a runtime kontrolou — bez něj by NABLA axiomy zůstaly filozofickou deklarací bez vynutitelnosti. Mycelial Bridge zajišťuje propagaci výsledků hodnocení skrze CRDT-based síť napříč distribuovanými AI agenty, takže value alignment není centralizovaným úzkým hrdlem, ale emergentní vlastností celé platformy. Pro provozovatele to znamená měřitelnou kontrolu nad tím, jaké hodnoty AI agenti reálně reprodukují.
+
+## Original English content
+
 # AI Value Alignment (`app_ai_value_align`)
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()

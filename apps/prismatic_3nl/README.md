@@ -1,3 +1,15 @@
+# Aplikace prismatic_3nl — Třívrstvá kognitivní architektura (Prismatic 3NL - Three Nested Layers NLP System)
+
+## 🇨🇿 Manažerské shrnutí
+
+**prismatic_3nl** implementuje L3 jazykovou vrstvu inovativní architektury Three Nested Layers (3NL) — neuro-symbolického kognitivního modelu Prismatic Platform. Tento modul poskytuje pokročilé NLP a NLU schopnosti: tokenizaci, part-of-speech tagging, named entity recognition (e-maily, URL, telefony, data, finanční částky, osoby, organizace, lokace), klasifikaci intentů, fine-grained sentiment analysis, multi-jazyčnou podporu (EN, CS, DE, FR), context-aware management až 100K tokenů a streaming response generation. 3NL architektura kombinuje L1 logickou vrstvu (symbolické uvažování přes prismatic_logic_prolog), L2 neurální vrstvu (pattern recognition přes prismatic_nabla) a L3 jazykovou vrstvu (přirozený jazyk jako most mezi člověkem a strojem) — překonává tak omezení čistě symbolických nebo čistě konekcionistických systémů.
+
+Z manažerského pohledu představuje prismatic_3nl primární komunikační rozhraní mezi lidmi a AI v rámci platformy. Efektivní lidsko-AI spolupráce vyžaduje robustní porozumění kontextu, řešení nejednoznačností a dynamické sledování konverzace — schopnosti, které tradiční pravidlové NLP systémy nedokážou poskytnout. Modul integruje rule-based templates pro deterministické odpovědi i externí LLM (přes prismatic_claude) pro komplexní úlohy, čímž optimalizuje rovnováhu mezi rychlostí, předvídatelností a flexibilitou. Performance targets jsou agresivní: <200ms response time, <50ms tokenizace, <50ms intent classification, O(1) context retrieval.
+
+Strategická hodnota: prismatic_3nl je gateway pro veškerou natural language interakci napříč platformou — chat boty, kontextovou nápovědu, hlasové ovládání agentů, automatizovanou analýzu nestrukturovaných textových dat z OSINT zdrojů. Neuro-symbolická integrace s L1/L2 vrstvami umožňuje kombinovat formální uvažování (Prolog) s pattern recognition (neuronové sítě) skrze přirozený jazyk, což vytváří unikátní konkurenční výhodu pro decision support, due diligence reporting a real-time threat assessment. Soulad s AI Alignment principy zajišťuje, že NLP/NLG procesy respektují etické guidelines a lidské hodnoty.
+
+## Original English content
+
 # Prismatic 3NL (`prismatic_3nl`) - Three Nested Layers (3NL) NLP System
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

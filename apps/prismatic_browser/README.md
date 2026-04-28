@@ -1,9 +1,19 @@
-# Prismatic Browser (`prismatic_browser`) - Headless Browser Automation for OSINT
+# Aplikace prismatic_browser — Automatizace headless prohlížeče pro OSINT (Headless Browser Automation for OSINT)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-production-green.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-OSINT-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_browser` je vysoce výkonný engine pro automatizaci headless prohlížeče (Playwright/Puppeteer integrace), navržený pro extrakci OSINT dat z dynamických JavaScript-heavy webů — především českých vládních databází jako **Justice.cz** (Obchodní rejstřík), **InfoSoud.cz** (soudní řízení), **ČÚZK** (katastr nemovitostí) a **RŽP** (živnostenský rejstřík), které neposkytují programmatické API. Modul řeší fundamentální problém: většina autoritativních zdrojů pro due diligence v ČR je dostupná pouze přes prohlížeč s ručním vyplňováním formulářů, což je manuálně časově náročné a chybové.
+
+Architektura stojí na **fault-tolerant pool managementu** předinicializovaných prohlížečových instancí s connection poolingem, automatickou recovery a health monitoringem. Adapter pattern izoluje logiku každého zdroje (Justice.cz parser, InfoSoud parser, ČÚZK parser) za jednotnou behavior interface. Klíčovou hodnotou je **forenzní zachycení důkazů** — každý dotaz produkuje screenshot s časovým razítkem, plný HTML snapshot, network logy, kryptografický hash a chain-of-custody dokumentaci, což je kritické pro admisibilitu OSINT dat v právních a compliance kontextech.
+
+Výkonový profil: 14–18× rychlejší než ruční vyhledávání (úplné vyšetření 7–9 hodin → 30–40 minut). Pokročilé anti-detection strategie (rotace user-agent, lidsky imitované delays, session/cookie management) umožňují obcházení bot-detection systémů při zachování etických hranic. Důkazy jsou organizovány v adresářích `evidence/cases/[investigation_id]/{screenshots,documents,metadata,reports}` a integrovány s `prismatic_storage`, `prismatic_audit`, `prismatic_osint_core` a `app_social_driver` (který používá `prismatic_browser` jako svůj headless engine).
+
+## Original English content
 
 ## Abstract
 

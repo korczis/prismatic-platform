@@ -1,3 +1,15 @@
+# Aplikace prismatic_core — Jádro platformy (Prismatic Core - Foundational Platform Library)
+
+## 🇨🇿 Manažerské shrnutí
+
+**prismatic_core** je architektonická páteř celé Prismatic Platform — foundational knihovna, která definuje sdílené abstrakce, datové struktury, behaviorální kontrakty a operační sémantiku napříč 92+ aplikacemi v umbrella projektu. Zde se nenachází žádná byznysová logika; jádro poskytuje výhradně čisté abstrakce: typy, schémata, behaviours, deterministické utility (UUID generace, strukturované logování, telemetrie, konfigurace) a Monte Carlo engine pro pravděpodobnostní analýzu. Tato přísná separace zaručuje, že každá vyšší vrstva platformy mluví stejným jazykem — bez ohledu na to, zda jde o OSINT analýzu, AI agenty, simulace nebo real-time analytiku.
+
+Z manažerského pohledu představuje prismatic_core garanci konzistence, předvídatelnosti a auditovatelnosti. Implementuje principy **Design by Contract** (Meyer, 1988) — každý behaviour je formálním kontraktem se specifikovanými preconditions, postconditions a invarianty. Polymorfismus prostřednictvím behaviours umožňuje výměnu implementací (PostgreSQL, ETS, KuzuDB, Meilisearch) bez dopadu na vyšší vrstvy, což zjednodušuje horizontální škálování, technologickou migraci a testovatelnost. Compile-time dependency injection eliminuje celé třídy runtime chyb a poskytuje silné záruky o validitě datových struktur.
+
+Strategická hodnota: prismatic_core je předpokladem pro každou další aplikaci platformy. Bez něj by neexistovala jednotná správa schémat, sjednocené error handling strategie ani referenční transparentnost napříč aplikacemi. Investice do tohoto modulu se vrací exponenciálně — každá nová aplikace okamžitě dědí kompletní infrastrukturu pro autentizaci, autorizaci (RBAC), event-driven architekturu, observability a probabilistic reasoning. Pro mission-critical intelligence operace je tato foundational vrstva nezbytnou podmínkou regulatorní compliance, forenzní analýzy a důvěryhodnosti.
+
+## Original English content
+
 # Prismatic Core (`prismatic_core`) - Foundational Platform Library
 
 > The foundational shared library establishing architectural integrity, operational semantics, and developer ergonomics across the entire Prismatic Platform ecosystem.

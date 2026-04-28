@@ -1,4 +1,4 @@
-# Prismatic Bifurcation (`prismatic_bifurcation`) - Dynamic Systems Analysis & Bifurcation Detection Engine
+# Aplikace prismatic_bifurcation — Analýza dynamických systémů a detekce bifurkací (Dynamic Systems Analysis & Bifurcation Detection Engine)
 
 | **Property** | **Value** |
 |----------|-----------|
@@ -10,6 +10,16 @@
 | **Coverage** | 100% (unit + property + integration + doctest) |
 | **Quality Matrix** | 10/10 LEGENDARY |
 | **Performance** | Sub-100ms detection latency |
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_bifurcation` je produkčně připravený, čistě funkcionální engine pro real-time detekci a rigorózní analýzu **bifurkačních bodů** v komplexních dynamických systémech — tj. okamžiků, kdy systém kvalitativně mění chování (vznik/zánik fixních bodů, nástup oscilací, přechod do chaosu) i při pouhé spojité změně parametrů. V kontextu platformy slouží jako **strategický decision-branching engine**: generuje rozhodovací stromy, identifikuje scenarista větvení a poskytuje vizualizační podklady pro analytiky M&A, due diligence a evolving AI agenty. Detekuje 15+ typů bifurkací — saddle-node, Hopf, pitchfork, period-doubling, codimension-2 (Bogdanov-Takens, Cusp, Double Hopf), boundary/interior/merging crisis.
+
+Architektura je **čtyřvrstvá**: (L1) Detection Core — specializované detektory s numerickými moduly (DFA, Hurst, Lyapunov, RQA, FFT, SVD, Poincaré); (L2) Formal Verification — Lean4 theorem prover pro matematické důkazy + Prolog reasoning engine pro deklarativní klasifikaci; (L3) Epistemic Control — vynucení 7 NABLA axiomů + VETO authority + HALT optimality + Decision Integrity Layer (DIL) se 14 invarianty (I1-I14); (L4) Supreme Unified Engine — platformová integrace s AIAD, MCP, Stack Mode a Quality Gates. Každá kritická detekce produkuje sealed `DecisionEnvelope` s plnou kryptografickou traceabilitou.
+
+Výkonové cíle: detekční latence pod 100 ms na 1000-bodové časové řadě, propustnost 1000+ detekcí/s, paměťová stopa pod 50 MB na monitor proces. Test suite: 132 testů (45 unit + 42 property + 25 benchmark + 10 integration + 10 doctest), 100% pokrytí. Klíčový integrační use-case: kontinuální monitoring `prismatic_agents` chování — jakmile detektor identifikuje přiblížení bifurkačnímu bodu (early warning signal), `app_ai_safety` může spustit emergency halt nebo automatickou remediaci dříve, než dojde k nekontrolovanému přechodu agenta do nestabilního či nebezpečného režimu.
+
+## Original English content
 
 ## Abstract
 

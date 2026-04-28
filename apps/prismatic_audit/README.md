@@ -1,3 +1,15 @@
+# Aplikace prismatic_audit — Auditní stopa a versioning (Prismatic Audit - Comprehensive Change Tracking & Versioning System)
+
+## 🇨🇿 Manažerské shrnutí
+
+**prismatic_audit** je robustní, immutable audit trail a versioning systém pro Prismatic Platform — poskytuje komplexní schopnosti pro sledování a verifikaci všech modifikací monitorovaných entit. Transparentně zachycuje Ecto operace (insert, update, delete) a vytváří atomické version recordy s plnou attribucí (kdo změnil, odkud, proč) a bohatými metadaty. Každá změna je uložena jako neměnný záznam v `audit_versions` tabulce s `event` typem, item_type/item_id referencí, JSONB diff aktuálních a předchozích hodnot, originator_id a libovolnými custom metadaty (IP adresa, request ID, důvod změny). Atomicita je garantována — version record je vytvořen ve stejné databázové transakci jako původní změna.
+
+Z manažerského pohledu řeší prismatic_audit kritické požadavky governance, compliance a forenzní analýzy. V regulovaných odvětvích (GDPR, SOX, HIPAA, EU AI Act) je auditní stopa povinnou součástí — bez ní hrozí compliance failures, ztráta důvěry stakeholderů a nemožnost rekonstruovat historii dat při forenzním šetření. Modul poskytuje point-in-time restore, version comparison s diff outputem, query API pro filtrování podle event typu/originatoru/časového rozsahu, a vše integrované s prismatic_auth pro plnou attribuci akcí (uživatelé, systémové procesy, AI agenti). Vychází z absorption doctrine (ABSORB > ADAPT > WRAP) — patterns absorbed from paper_trail, adapted pro Prismatic, wrapped jako native Elixir interface.
+
+Strategická hodnota: prismatic_audit je foundational layer pro důvěryhodnost celé platformy. V kontextu AI Alignment poskytuje immutable record evoluce AI rozhodnutí, dat použitých pro trénink a manuálních zásahů — kritické pro auditování a kontrolu autonomních systémů. Pro app_ai_transparency a prismatic_compliance je raw audit data nezbytný vstup pro generování regulatorních reportů. Konceptuálně se modul opírá o Event Sourcing — každý změnový event je permanentní fakt, což inherentně garantuje data integrity, time-travel debugging a temporal queries (stav dat k libovolnému historickému okamžiku). Bez tohoto modulu by platforma nemohla aspirovat na enterprise-grade compliance ani na důvěryhodnost vyžadovanou v intelligence a security operacích.
+
+## Original English content
+
 # Prismatic Audit (`prismatic_audit`) - Comprehensive Change Tracking & Versioning System
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

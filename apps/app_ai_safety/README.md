@@ -1,3 +1,15 @@
+# Aplikace Bezpečnosti AI — Verifikace a Monitoring AI Systémů (AI Safety)
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `app_ai_safety` je strážní vrstvou Prismatic Platform pro provoz AI systémů — operacionalizuje koncept AI safety do reálných runtime kontrol. Poskytuje real-time vyhodnocování tvrdých (hard) i měkkých (soft) bezpečnostních omezení proti akcím a vnitřním stavům AI agentů, klasifikuje porušení podle závažnosti, a v krizových situacích spouští mechanismus emergency halt — nezvratné zastavení AI systému s nesmazatelným záznamem pro post-mortem analýzu. Mezi schopnosti patří automatická remediation (volba nápravných strategií dle typu porušení), sandbox execution rizikových operací, a detekce adversarial vstupů.
+
+Architektonicky se aplikace opírá o ETS-backed registr omezení, který umožňuje sub-milisekundové evaluace, a integruje se s Trinity Gate pro formální verifikaci kritických rozhodnutí. Skrze NABLA axiomy převádí abstraktní etické principy do konkrétních, vynutitelných safety constraints — podporuje plurality signálů, zachování protichůdných důkazů, a povinnou provenanci. Spolupracuje s `app_ai_drift` (drift jako safety signál), `app_ai_metacognitive` (uncertainty kvantifikace pro jemné ladění prahů), a `prismatic_audit` (nesmazatelný audit trail).
+
+V rámci platformy plní `app_ai_safety` roli „brzdového systému" pro autonomní AI komponenty — bez něj by nebylo možné AI agentům delegovat rozhodovací pravomoci v citlivých doménách. Zajišťuje, že prevence škodlivých výstupů, filtrování výstupů, a lidský dohled jsou systémově vynutitelné, nikoli volitelné. Pro provozovatele platformy znamená měřitelnou redukci rizika, pro koncové uživatele garanci, že AI nepřekročí hranice bezpečného provozu.
+
+## Original English content
+
 # AI Safety (`app_ai_safety`) - Safety Verification and Monitoring Engine
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()

@@ -1,3 +1,15 @@
+# Aplikace prismatic_algorithms — Knihovna čistých algoritmů (Prismatic Algorithms - Pure Functional Decision Algorithms Library)
+
+## 🇨🇿 Manažerské shrnutí
+
+**prismatic_algorithms** je komplexní knihovna čistých funkcionálních, deterministických algoritmů pro robustní matematické výpočty napříč Prismatic Platform. Striktně dodržuje principy lambda kalkulu — referenční transparentnost, explicitní vstupy a výstupy, absenci vedlejších efektů. Pokrývá deset algoritmických domén: preprocessing (normalizace, embeddingy), redukci dimenzionality (SVD, PCA), kalibraci pravděpodobností (Platt scaling, isotonic regression), kvantifikaci nejistoty (bootstrap, dekompozice epistemic/aleatoric), citlivostní analýzu (Sobolovy indexy), generování counterfactuals, integritu rozhodnutí, multi-kriteriální agregaci (Pareto, veto), detekci driftu (PSI, KL/JS divergence) a atribuci (LOO, additive). Postavena na Nx s volitelnou EXLA akcelerací pro hardwarový speedup 5–25× při zachování numerické přesnosti.
+
+Z manažerského pohledu poskytuje prismatic_algorithms matematickou páteř pro důvěryhodnou AI a auditovatelná rozhodnutí. Determinismus znamená, že stejné vstupy vždy produkují identické výstupy — kritická vlastnost pro reprodukovatelnost vědeckých výsledků, debugging a regulatorní compliance (GDPR, EU AI Act, SOX). Algoritmy jsou navrženy s ohledem na numerickou stabilitu (kontrola conditional number, Newton-Raphson s adaptivním learning rate, ochrana proti zero-variance), což zajišťuje spolehlivé výsledky i v citlivých aplikacích jako risk management, threat assessment či financial intelligence.
+
+Strategická hodnota knihovny spočívá v podpoře problematiky AI Alignment a Explainable AI (XAI). Domény jako kalibrace, kvantifikace nejistoty, sensitivity analysis a counterfactual generation poskytují matematický základ pro pochopení, kvantifikaci a vysvětlování AI rozhodnutí — nezbytné pro budování důvěry a transparentnosti. 100% pokrytí testy (unit + property + integration + benchmark) garantuje matematickou korektnost. Tato knihovna je sdílenou hodnotou pro app_ai_drift, app_ai_interpretability, app_ai_metacognitive a všechny komponenty vyžadující rigorózní statistické zpracování.
+
+## Original English content
+
 # Prismatic Algorithms (`prismatic_algorithms`) - Pure Functional Decision Algorithms Library
 
 | **Field** | **Value** |

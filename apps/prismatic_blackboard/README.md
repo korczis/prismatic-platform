@@ -1,3 +1,15 @@
+# Aplikace prismatic_blackboard — Sdílené znalostní úložiště (Prismatic Blackboard - Shared Knowledge Repository)
+
+## 🇨🇿 Manažerské shrnutí
+
+**prismatic_blackboard** implementuje klasický architektonický vzor Blackboard — centrální sdílené znalostní úložiště pro spolupráci multi-agentových systémů a koordinaci volně vázaných komponent v rámci Prismatic Platform. Tento vzor, původem z výzkumu řečového porozumění Hearsay-II, řeší komplexní, špatně strukturované problémy tím, že umožňuje různorodým, nezávislým "knowledge sources" (zdrojům znalostí) přispívat, číst a reagovat na dynamicky se vyvíjející informace. Modul kombinuje tři komponenty: blackboard (sdílená paměť backed by ETS), knowledge sources (nezávisle aktivované moduly — typicky Prismatic Agents) a control shell (orchestrace aktivace KS na základě stavu blackboardu). Podporuje publish/subscribe notifikace přes Phoenix.PubSub, TTL pro efemérní data a thread-safe paralelní přístup.
+
+Z manažerského pohledu řeší prismatic_blackboard fundamentální problém koordinace v distribuovaných AI systémech. Tradiční tightly-coupled architektury vedou ke křehkým systémům, zatímco prosté message-passing produkuje neúnosný komunikační overhead. Blackboard architecture poskytuje elegantní řešení: agenti komunikují **nepřímo** přes sdílená data, což snižuje závislosti, podporuje modularitu a umožňuje horizontální škálování bez refaktoringu existujících komponent. Toto je klíčové pro kognitivní architektury, kde různé moduly (vnímání, paměť, uvažování, akce) musí spolupracovat v rámci globálního workspace.
+
+Strategická hodnota spočívá v podpoře epistemic management — systematické správě znalostí, přesvědčení a justifikací napříč multi-agentovými systémy. prismatic_blackboard slouží jako persistence layer pro Model Context Protocol (MCP) konverzační kontext, koordinuje hypotézy mezi OSINT agenty, LLM agenty a lidskými operátory a poskytuje auditovatelný záznam evoluce sdílených znalostí prostřednictvím prismatic_audit. Pro komplexní investigace, kde různé typy expertizy musí být dynamicky kombinovány, je tento modul nezbytnou koordinační infrastrukturou.
+
+## Original English content
+
 # Prismatic Blackboard (`prismatic_blackboard`) - Shared Knowledge Repository (Blackboard Architecture)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)

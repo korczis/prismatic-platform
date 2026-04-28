@@ -1,4 +1,12 @@
-# AI Metacognitive (`app_ai_metacognitive`) - Second-Order Reasoning Analysis Engine
+# AI Metacognitive — Engine metakognitivní analýzy (`app_ai_metacognitive`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je metakognitivní analytický engine pro AI systémy — provádí druhořádové reasoning o reasoning procesech. Analyzuje reasoning traces na quality, coherence, completeness, structural issues. Detekuje 8 cognitive biases (confirmation, overconfidence, anchoring, availability, survivorship, framing, recency, hindsight) s confidence scores, severity weights a mitigation strategiemi.
+
+V praxi: aplikace přijímá reasoning trace (sequence of observation/inference/conclusion steps s confidence + evidence references), spustí pipeline kontrolu na cognitive biases, kvantifikuje uncertainty (epistemic vs aleatoric), buduje self-model z trace history (strengths/weaknesses/calibration), a validuje reasoning chain (circular reasoning detection, missing dependencies, evidence gaps). Cross-pillar s NABLA 7-axiom compliance, AI alignment core, AI safety, AI interpretability.
+
+## Original English content
 
 [![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()

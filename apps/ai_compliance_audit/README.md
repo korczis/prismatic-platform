@@ -1,3 +1,15 @@
+# Aplikace Auditu AI Souladu — Regulatorní Compliance Engine (AI Compliance Audit)
+
+## 🇨🇿 Manažerské shrnutí
+
+Aplikace `ai_compliance_audit` představuje automatizovaný regulatorní auditní systém pro AI nasazení v rámci Prismatic Platform. Její primární rolí je převést právní a etické požadavky regulatorních rámců (EU AI Act, NIST AI RMF, NIS2, GDPR, interní governance politiky) do strojově vyhodnotitelných pravidel a kontinuálně proti nim posuzovat všechny AI komponenty platformy. Manuální audit je drahý, pomalý, a v rychle se vyvíjejícím prostředí AI prakticky nemožný — tato aplikace celý proces orchestruje, paralelizuje napříč rámci, a generuje evidence-based zprávy s tamper-evident záznamy.
+
+Architektonicky je `ai_compliance_audit` koordinátorem napojeným na sesterské aplikace `app_ai_safety`, `app_ai_value_align`, `app_ai_evo_monitor` a `app_ai_transparency` — agreguje jejich výstupy, provádí gap analýzu (rozdíl mezi aktuálním stavem a regulatorním požadavkem), počítá vícerozměrné stability scores a generuje prioritizované remediation roadmapy. Každé hodnocení je podloženo kryptograficky podepsaným audit trailem ve smyslu doktríny NCLB (No Claim Left Behind), což umožňuje použití výstupů jako důkazního materiálu vůči regulátorům.
+
+V kontextu platformy je tato aplikace pojistkou důvěryhodnosti — bez automatizovaného compliance auditu nelze garantovat, že AI agenti nasazení v citlivých doménách (Czech DD, OSINT, finanční rozhodování, kritická infrastruktura dle CER/NIS2) splňují právní a etické standardy. Compliance Audit je tedy jak technickým nástrojem, tak právním štítem, který provozovatele platformy chrání před regulatorním rizikem.
+
+## Original English content
+
 # AI Compliance Audit (`ai_compliance_audit`)
 
 ## Abstract

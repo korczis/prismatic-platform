@@ -1,9 +1,19 @@
-# Prismatic Audio (`prismatic_audio`) - Real-time Speech-to-Text Processing Engine
+# Aplikace prismatic_audio — Zpracování zvuku v reálném čase (Real-time Speech-to-Text Processing Engine)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
 [![Status](https://img.shields.io/badge/Status-development-orange.svg)]()
 [![Domain](https://img.shields.io/badge/Domain-multi-modal%20AI-blue.svg)]()
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_audio` je vysoce výkonný engine pro real-time zpracování zvuku — především **speech-to-text (STT) transkripce** s podporou českého jazyka, dále voice analýza, hlasový fingerprinting a transkripce podcastů či nahraných rozhovorů. Modul implementuje **hybridní multi-provider routing strategii** napříč třemi STT poskytovateli: primárně Deepgram (cloudový, optimální latence), sekundárně AssemblyAI (zálohový cloud) a lokálně Whisper (offline fallback pro citlivá data nebo výpadky). Routing dynamicky vybírá poskytovatele dle aktuální latence, ceny, jazykové podpory a dostupnosti — s automatickým failoverem.
+
+Klíčovou inženýrskou inovací je **Rustler NIF integrace** — výpočetně náročné operace (audio ingest pipeline, sampling rate konverze, feature extraction, Voice Activity Detection) jsou implementovány v Rustu a volány přímo z Elixiru přes Native Implemented Functions. Tím se obchází overhead Erlang VM pro CPU-bound úlohy a dosahuje se near-bare-metal výkonu. VAD inteligentně segmentuje audio stream a propouští do STT pouze segmenty s aktivní řečí, což redukuje výpočetní zátěž i náklady cloudových API. SLO cíle: P50 latence ≤ 150 ms (cloud), P95 ≤ 600 ms, fatal error rate < 0,1 %, test coverage ≥ 85 %.
+
+Modul je positioned jako enabler **multi-modal AI** napříč platformou — transkribovaný text z `prismatic_audio` slouží jako vstup pro `prismatic_3nl` (NLP analýza), `prismatic_agents` (hlasové příkazy autonomním agentům) a webové UI pro vizualizaci v reálném čase. OSINT use-case zahrnuje transkripci veřejných slyšení, mediálních interview, podcastových archivů a hlasových záznamů z investigativních zdrojů. Integrace s `app_ai_safety` monitoruje transkribované hlasové příkazy na bezpečnostně-kritické instrukce a anomální vzorce.
+
+## Original English content
 
 ## Abstract
 

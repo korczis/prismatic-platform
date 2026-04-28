@@ -1,4 +1,12 @@
-# AI Evolution Monitor (`app_ai_evo_monitor`) - AI System Evolution Tracking Engine
+# AI Evolution Monitor — Engine sledování evoluce AI systémů (`app_ai_evo_monitor`)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tato aplikace je Evolution Monitoring Engine pro AI systémy v Prismatic Platform. Sleduje evoluci AI systémů v čase, detekuje bifurkační body (náhlé behavioral changes přes Hopf, saddle-node, pitchfork, transcritical bifurkace), detekuje concept drift (přes Page-Hinkley, ADWIN, KSWIN algoritmy), spravuje AI verze přes checkpointing systém, a poskytuje automated rollback při dangerous evolution patterns.
+
+V praxi: každý AI model platformy registruje svůj evolution monitor, ten v real-time sbírá metric observations (accuracy, loss, response patterns), detekuje statisticky významné odchylky, a pokud zjistí kritickou bifurkaci nebo significant drift, automaticky triggeruje rollback na poslední bezpečný checkpoint. Cross-pillar s NABLA (7 axiom enforcement), AI safety, AI alignment core. Mycelial network propagace přes CRDT-based LWW register s vector clock synchronization.
+
+## Original English content
 
 [![Status](https://img.shields.io/badge/status-Active-green.svg)]()
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()

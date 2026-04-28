@@ -1,7 +1,17 @@
-# Prismatic Claude (`prismatic_claude`)
+# Aplikace prismatic_claude — Integrace Claude AI (Claude Anthropic API Integration)
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+
+## 🇨🇿 Manažerské shrnutí
+
+`prismatic_claude` je dedikovaný modul integrující Claude AI od společnosti Anthropic do platformy Prismatic — slouží jako primární LLM provider a zároveň jako koordinační vrstva pro celý AIAD (AI-Assisted Development) ekosystém. Modul obaluje Anthropic SDK, řeší prompt caching, tool use, správu konverzací a poskytuje pokročilé řízení kontextu napříč sezeními. Cílem je umožnit vývojářům i autonomním agentům platformy efektivní, stavovou a auditovatelnou interakci s Claude modely (Opus, Sonnet, Haiku) bez nutnosti přepisovat boilerplate při každém volání.
+
+Klíčovou inovací je **ResourceRegistry** — dynamické bootovací skenování adresářů `.aiad/` a `.claude/` s ETS-backed úložištěm v 6 specializovaných tabulkách (agents, commands, policies, workflows, sessions, metadata). Registry zvládne načíst 1000+ zdrojů pod 500 ms, lookup je O(1), hot reload pod 100 ms — vše bez restartu aplikace. Druhým pilířem je **SessionSync daemon**, který každých 30 minut automaticky persistuje session kontext, eliminuje 2 190+ ručních zásahů a zajišťuje paralelně bezpečnou koordinaci více Claude instancí přes lock soubory. Sezení starší 7 dní jsou automaticky komprimována.
+
+Modul je páteří AIAD compliance napříč platformou — propojuje `prismatic_agents` (333+ agentů), 160+ slash commands, 101 workflows a multi-step pipelines. Plánovaným rozšířením je 3-way sémantický merge kódu, runtime adapter routing pro optimalizaci ceny/výkonu napříč LLM providery a LiveView UI panel pro Import/Validate/Diff/Dry-Run operace. Integrace s Model Context Protocol (MCP) zajišťuje konzistentní předávání kontextu mezi nástroji.
+
+## Original English content
 
 ## Abstract
 
