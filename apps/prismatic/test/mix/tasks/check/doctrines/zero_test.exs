@@ -56,6 +56,41 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
 
       assert Zero.check([file], []) == :ok
     end
+
+    test "does not flag typed rescue _e in Module.Name -> (no brackets)" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def call(conn, opts) do
+            try do
+              Plug.Parsers.call(conn, opts)
+            rescue
+              _e in Plug.Parsers.ParseError ->
+                conn |> halt()
+            end
+          end
+        end
+        """)
+
+      assert Zero.check([file], []) == :ok
+    end
+
+    test "does not flag typed rescue _e in SingleException ->" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def bar do
+            try do
+              risky()
+            rescue
+              _e in ArgumentError -> :ok
+            end
+          end
+        end
+        """)
+
+      assert Zero.check([file], []) == :ok
+    end
   end
 
   describe "line-scoped marker opt-out" do

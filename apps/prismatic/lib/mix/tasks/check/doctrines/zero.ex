@@ -111,7 +111,18 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
         matches
       end
 
-    # Filter BARE_RESCUE false positives (typed `rescue _e in [...]` and `rescue Module ->`)
+    # Filter BARE_RESCUE false positives. Three typed-rescue patterns are
+    # legitimate Elixir but produce a `rescue` token followed by a clause
+    # head on the next line — the AST checker recognises them, the regex
+    # path needs an explicit allowlist:
+    #
+    #   1. `_e in [Foo, Bar]` — typed var with bracketed exception list
+    #   2. `Foo ->`           — bare module name (no var, single exception)
+    #   3. `_e in Foo.Bar`    — typed var with single qualified module
+    #                            (e.g. `_e in Plug.Parsers.ParseError`)
+    #
+    # Pattern 3 was missing for >55 sites platform-wide before this filter
+    # was extended; canonical example is sparkline's safe_parsers.ex:21.
     lines_list = String.split(scan_content, "\n")
 
     matches =
@@ -121,7 +132,8 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
 
           next != nil and
             (Regex.match?(~r/^\s+\w+\s+in\s+\[/, next) or
-               Regex.match?(~r/^\s+[A-Z]\w+(\.\w+)*\s*->/, next))
+               Regex.match?(~r/^\s+[A-Z]\w+(\.\w+)*\s*->/, next) or
+               Regex.match?(~r/^\s+\w+\s+in\s+[A-Z]\w+(\.\w+)*/, next))
         end)
       else
         matches
