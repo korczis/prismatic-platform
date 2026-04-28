@@ -1,4 +1,10 @@
-# Flowbite Component Reference for Promo Site
+# Reference Flowbite komponent pro promo stránku (Flowbite Component Reference)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento dokument je reference Flowbite komponent používaných na promo stránce Prismatic Platform. Slouží jako lookup tabulka pro vývojáře — kdy použít kartu (card), kdy navbar, kdy hero sekci, kdy pricing tier, kdy testimonial blok. Každá komponenta má příklad použití v HEEx/Tera template, doporučené Tailwind utility třídy, accessibility considerations (ARIA labels, semantic HTML), responsive breakpoints a interaction patterns.
+
+V praxi: před tvorbou nové promo stránky vývojář prostuduje tento reference, vybere existující komponenty (přednost před custom kódem), ověří kompatibilitu s Flowbite 2.3 + TailwindCSS 3.4 stack. Cross-pillar s FLLM (Flowbite LLM CSS hygiena), navbar-routing-integrity (všechny linky resolovány), uidl-hero-section-enforcement (hero sections konzistentní). Reference je living document — přidává se nová komponenta podle potřeby.
 
 **Version**: Flowbite 2.3 + TailwindCSS 3.4
 **Last Updated**: 2026-02-20

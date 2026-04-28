@@ -1,4 +1,10 @@
-# Bulletproof Glossary System - Comprehensive Test Suite
+# Bulletproof Glossary System — Komplexní testovací sada (Comprehensive Test Suite)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento dokument popisuje komplexní testovací sadu pro bulletproof glossary hover systém na promo stránce Prismatic Platform. Glossary hover systém přidává inline definice odborných termínů — když uživatel najede myší na term, otevře se popup s definicí, etymology, related terms a hyperlink na dedicated glossary page. „Bulletproof" označuje robustnost vůči edge cases (network failures, JavaScript errors, accessibility tools, mobile viewports).
+
+Test suite poskytuje 100% pokrytí napříč doménami: unit tests pro hover logic, integration tests pro DOM manipulation, E2E tests pro user interactions (Playwright), accessibility tests (axe-core, WCAG 2.1 AA compliance), performance tests (hover response <50ms), browser compat tests (Chromium/Firefox/WebKit). Cross-pillar s prismatic_academy (glossary content source), TACH (test coverage requirements), KNOW (knowledge graph integration).
 
 ## Overview
 

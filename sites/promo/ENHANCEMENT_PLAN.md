@@ -1,4 +1,10 @@
-# Prismatic Promo Site - Academic Quality Enhancement Plan
+# Plán zlepšení akademické kvality — Prismatic Promo Site (Academic Quality Enhancement Plan)
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento dokument definuje plán pozvednutí kvality všech 1041 markdown článků na promo stránce Prismatic Platform na úroveň akademického papíru. Cíl: každý článek dostává kompletní meta tagy (description, keywords, schema.org structured data, OpenGraph, Twitter cards), formální akademickou strukturu (abstract, methodology, references, citations), peer-review-style formulace, a optimalizaci pro SEO i citation indexing (Google Scholar, Semantic Scholar).
+
+Plán předpokládá sekvenční zpracování s build/commit/push verifikací po každém článku — toto eliminuje riziko velkých batch failures a umožňuje granulární tracking pokroku. Cílová doba dokončení: rolling enhancement bez fixed deadline; priorita podle traffic analytics (high-traffic články nejdřív).
 
 **Total Articles**: 1,041 markdown files (excluding _index.md files)
 **Target**: Academic paper quality with comprehensive meta tags

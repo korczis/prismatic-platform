@@ -1,4 +1,10 @@
-# Cross-Platform Integration Test Report
+# Cross-Platform Integration Test Report — Report integračních testů napříč platformami
+
+## 🇨🇿 Manažerské shrnutí
+
+Tento dokument je report z integračních testů, které ověřují konzistenci a kompatibilitu napříč různými platformami a prohlížeči pro promo stránku Prismatic Platform. Testy pokrývají: rendering konzistenci (Chromium/Firefox/WebKit), JavaScript runtime kompatibilitu (ES2020+), CSS rendering (TailwindCSS + Flowbite), accessibility compliance (WCAG 2.1 AA), performance baselines (Core Web Vitals: LCP <2.5s, FID <100ms, CLS <0.1), a SEO meta tag validity (OpenGraph, Twitter cards, schema.org).
+
+V praxi: před production deployem se spustí integration test suite proti staging URL, výsledky se porovnají s baseline z předchozího release. Pokud se Core Web Vitals zhorší o >10%, deploy se blokuje. Cross-pillar s page-load-performance policy (250ms target), perf-performance-enforcement, accessibility audit framework. Report slouží jako audit trail pro každý release.
 
 **Date**: March 1, 2026
 **Platform**: https://prismatic-reality.com
