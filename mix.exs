@@ -727,7 +727,9 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_transcendence: :temporary,
           # ⚡ GENERATION 21+ QUANTUM SECURITY: Post-quantum cryptographic foundation
           # :permanent ensures quantum security foundation is always available
-          prismatic_quantum_security: :permanent
+          prismatic_quantum_security: :permanent,
+          # Flat Zone Studio integration for Nový Zeleneč AI sales agents
+          prismatic_flatzone: :permanent
           # (prismatic_disaster_recovery, prismatic_quantum_consciousness removed)
           # EXLA/XLA are removed from deps in Dockerfile before compilation.
           # This prevents protocol consolidation from referencing EXLA modules

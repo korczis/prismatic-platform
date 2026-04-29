@@ -230,7 +230,7 @@ Pravidla pro práci s platformou jsou jednoduchá, ale striktní: nepřipouští
                     <li>• README.md in every app</li>
                     <li>• Parent navigation links</li>
                     <li>• Standard structure enforced</li>
-                    <li>• 95/92 apps covered</li>
+                    <li>• 95/93 apps covered</li>
                 </ul>
             </div>
             <div class="p-4 bg-fuchsia-900/50 border border-fuchsia-500 rounded">
