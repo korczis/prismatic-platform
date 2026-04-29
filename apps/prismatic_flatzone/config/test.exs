@@ -8,4 +8,5 @@ config :prismatic_flatzone,
   timeout_ms: 5_000,
   cache_ttl_ms: 60_000,
   refresh_interval_ms: 60_000,
-  report_ids: ["test-report-001"]
+  report_ids: ["test-report-001"],
+  start_auth_manager: false

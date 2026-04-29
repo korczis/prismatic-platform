@@ -20,7 +20,7 @@ defmodule PrismaticFlatzone.Client.HttpDefault do
   @spec post_graphql(String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def post_graphql(query, variables \\ %{}, opts \\ []) do
     url = build_url(opts)
-    token = opts[:token] || Application.get_env(:prismatic_flatzone, :api_token)
+    token = resolve_token(opts)
     timeout = opts[:timeout_ms] || Application.get_env(:prismatic_flatzone, :timeout_ms, 15_000)
 
     metadata = %{operation: extract_operation_name(query), has_token: not is_nil(token)}
@@ -70,6 +70,22 @@ defmodule PrismaticFlatzone.Client.HttpDefault do
       opts[:graphql_path] || Application.get_env(:prismatic_flatzone, :graphql_path, "/graphql/")
 
     base <> path
+  end
+
+  defp resolve_token(opts) do
+    cond do
+      not is_nil(opts[:token]) ->
+        opts[:token]
+
+      Process.whereis(PrismaticFlatzone.AuthManager) ->
+        case PrismaticFlatzone.AuthManager.current_token() do
+          {:ok, token} -> token
+          {:error, _} -> Application.get_env(:prismatic_flatzone, :api_token)
+        end
+
+      true ->
+        Application.get_env(:prismatic_flatzone, :api_token)
+    end
   end
 
   defp build_headers(nil), do: [{"content-type", "application/json"}]
