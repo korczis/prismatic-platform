@@ -23,7 +23,9 @@ module.exports = {
   // Test file discovery
   testMatch: [
     '<rootDir>/unit/**/*.test.js',
+    '<rootDir>/unit/**/*.spec.js',
     '<rootDir>/integration/**/*.test.js',
+    '<rootDir>/integration/**/*.spec.js',
     '<rootDir>/error-conditions/**/*.test.js',
     '<rootDir>/compatibility/**/*.test.js',
     '<rootDir>/performance/**/*.test.js',

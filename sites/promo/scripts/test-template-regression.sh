@@ -232,12 +232,27 @@ for template in sorted(glob.glob(os.path.join(templates_dir, '**', '*.html'), re
     xdata_refs = re.findall(r'x-data=\"([a-zA-Z_]\w*)\(\)\"', content)
 
     for func_name in xdata_refs:
-        # Check function is defined
-        if f'function {func_name}()' not in content and f'function {func_name} ()' not in content:
+        # Alpine 3.x registers components via Alpine.data plus an alpine:init
+        # listener; legacy code uses plain function declarations. Accept either.
+        legacy_form = (
+            f'function {func_name}()' in content
+            or f'function {func_name} ()' in content
+        )
+        alpine_form = re.search(
+            rf'Alpine\.data\(\s*[\x27\"]' + re.escape(func_name) + r'[\x27\"]\s*,',
+            content,
+        )
+
+        if not legacy_form and not alpine_form:
             print(f'FAIL:{rel_path} - x-data references \"{func_name}()\" but function not defined in template')
             continue
 
-        # Check function has return statement
+        # Arrow form returns the object implicitly; no return keyword required.
+        # Skip deeper return + Tera-loop checks unless the legacy form is used.
+        if alpine_form and not legacy_form:
+            continue
+
+        # Legacy form: validate explicit return + Tera-loop comma hygiene.
         func_match = re.search(rf'function\s+{re.escape(func_name)}\s*\(\)\s*\{{', content)
         if func_match:
             after_func = content[func_match.start():]
