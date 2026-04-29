@@ -5,9 +5,27 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
 
   Detects: N+1 queries, unbounded Repo.all, string concat in loops,
   list ++ appends, sync GenServer.call in async handlers, Enum.count for emptiness.
+
+  ## Bypass Markers
+
+  Each check has a `# PERF:<MARKER>` form. Markers work at two scopes:
+
+  1. **Line-scoped** — comment within ±3 lines of the violation, suppresses
+     just that violation. Use for documented intentional patterns.
+  2. **File-scoped** — comment anywhere in the file, suppresses all matches
+     of that check. Use for benchmark/seed/fixture modules.
   """
 
   alias Mix.Tasks.Check.Doctrines.Helpers
+
+  # Aliases — short forms developers tend to write. Honored at both file and
+  # line scope. Keys are canonical markers; values are accepted alternatives.
+  @marker_aliases %{
+    "PERF:STRING_CONCAT_OK" => ["PERF:STRING_CONCAT_LOOP_OK"],
+    "PERF:N_PLUS_ONE_OK" => ["PERF:N_QUERY_OK"],
+    "PERF:UNBOUNDED_OK" => ["PERF:UNBOUNDED_QUERY_OK"],
+    "PERF:SYNC_IN_ASYNC_OK" => ["PERF:SYNC_OK"]
+  }
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
   def check(files, opts) do
@@ -38,9 +56,13 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
   end
 
   defp check_n_plus_one(file, content) do
-    if Helpers.has_marker?(content, "# PERF:N_PLUS_ONE_OK"),
-      do: [],
-      else: do_check_n_plus_one(file, content)
+    if file_marker?(content, "PERF:N_PLUS_ONE_OK") do
+      []
+    else
+      file
+      |> do_check_n_plus_one(content)
+      |> filter_marked(content, "PERF:N_PLUS_ONE_OK")
+    end
   end
 
   defp do_check_n_plus_one(file, content) do
@@ -85,10 +107,11 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
   end
 
   defp check_unbounded_query(file, content) do
-    if Helpers.has_marker?(content, "# PERF:UNBOUNDED_OK") do
+    if file_marker?(content, "PERF:UNBOUNDED_OK") do
       []
     else
-      Helpers.scan_lines(content, ~r/Repo\.all\(/)
+      content
+      |> Helpers.scan_lines(~r/Repo\.all\(/)
       |> Enum.flat_map(fn {line_num, _line} ->
         # Check surrounding lines for limit
         lines = String.split(content, "\n")
@@ -112,11 +135,12 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
           ]
         end
       end)
+      |> filter_marked(content, "PERF:UNBOUNDED_OK")
     end
   end
 
   defp check_string_concat_loop(file, content) do
-    if Helpers.has_marker?(content, "# PERF:STRING_CONCAT_OK") do
+    if file_marker?(content, "PERF:STRING_CONCAT_OK") do
       []
     else
       # Simplified: check for <> inside Enum blocks
@@ -149,12 +173,15 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
           end
         end)
 
-      Enum.reverse(violations)
+      violations
+      |> Enum.reverse()
+      |> filter_marked(content, "PERF:STRING_CONCAT_OK")
     end
   end
 
   defp check_enum_count_empty(file, content) do
-    Helpers.scan_lines(content, ~r/Enum\.count\(.*==\s*0|Enum\.count\(.*>\s*0/)
+    content
+    |> Helpers.scan_lines(~r/Enum\.count\(.*==\s*0|Enum\.count\(.*>\s*0/)
     |> Enum.map(fn {line_num, _} ->
       Helpers.violation(
         file,
@@ -164,10 +191,11 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
         line_num
       )
     end)
+    |> filter_marked(content, "PERF:ENUM_COUNT_OK")
   end
 
   defp check_sync_in_async(file, content) do
-    if Helpers.has_marker?(content, "# PERF:SYNC_IN_ASYNC_OK") do
+    if file_marker?(content, "PERF:SYNC_IN_ASYNC_OK") do
       []
     else
       lines = String.split(content, "\n")
@@ -199,7 +227,29 @@ defmodule Mix.Tasks.Check.Doctrines.Perf do
           end
         end)
 
-      Enum.reverse(violations)
+      violations
+      |> Enum.reverse()
+      |> filter_marked(content, "PERF:SYNC_IN_ASYNC_OK")
     end
+  end
+
+  # File-scope marker check honouring canonical name + aliases.
+  @spec file_marker?(String.t(), String.t()) :: boolean()
+  defp file_marker?(content, canonical) do
+    [canonical | Map.get(@marker_aliases, canonical, [])]
+    |> Enum.any?(&Helpers.has_marker?(content, "# #{&1}"))
+  end
+
+  # Line-scope filter on a list of violations. Suppresses any whose `:line`
+  # has the canonical marker or any alias within ±3 lines.
+  @spec filter_marked([Helpers.violation()], String.t(), String.t()) :: [Helpers.violation()]
+  defp filter_marked(violations, content, canonical) do
+    lines = String.split(content, "\n")
+    markers = Enum.map([canonical | Map.get(@marker_aliases, canonical, [])], &"# #{&1}")
+
+    Enum.reject(violations, fn v ->
+      v.line != nil and
+        Enum.any?(markers, &Helpers.line_scoped_skip?(lines, v.line, &1))
+    end)
   end
 end
