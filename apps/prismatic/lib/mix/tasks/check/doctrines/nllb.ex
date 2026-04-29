@@ -19,6 +19,19 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
 
   Files containing `# NLLB:EXEMPT` are skipped entirely.
 
+  ## Excluded directories (never scanned)
+
+  Frozen-archive and runtime-state locations are skipped wholesale at the
+  collector layer. Adding individual `# NLLB:EXEMPT` markers to thousands
+  of historical files isn't worth the churn — the directories themselves
+  are read-only by policy:
+
+  - `.aiad/agents/backups/` — agent registry snapshots
+  - `.claude/archives/` — frozen session, agent and report archives
+  - `.claude/session-context-archive/` — rotated session context
+  - `.claude/session-context/` — runtime session context
+  - `.claude/stack-conversation/` — runtime stack-conversation state
+
   ## Modes
 
   - `--changed` (pre-commit): only checks staged .md files
@@ -38,6 +51,7 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
 
   @excluded_dirs [
     ".aiad/agents/backups/",
+    ".claude/archives/",
     ".claude/session-context-archive/",
     ".claude/session-context/",
     ".claude/stack-conversation/"
@@ -155,11 +169,17 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
   end
 
   defp external_or_anchor?(target) do
+    # Zola content-root syntax — `@/path/to/file.md` resolves through
+    # Zola's content tree, not the filesystem. Validation belongs to
+    # `zola check`; treating these as filesystem paths produces 1,900+
+    # false positives concentrated in `docs/applications/*/_index.md`
+    # and similar Zola promo content.
     String.starts_with?(target, "http://") or
       String.starts_with?(target, "https://") or
       String.starts_with?(target, "mailto:") or
       String.starts_with?(target, "#") or
-      String.starts_with?(target, "/")
+      String.starts_with?(target, "/") or
+      String.starts_with?(target, "@/")
   end
 
   defp strip_anchor(target) do

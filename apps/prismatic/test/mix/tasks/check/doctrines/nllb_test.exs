@@ -113,6 +113,22 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
       assert violations == []
     end
 
+    test "ignores Zola content-root @/ syntax (delegates to zola check)" do
+      md_path = Path.join(@tmp_dir, "zola.md")
+
+      content = """
+      # Zola Promo Page
+
+      See [glossary](@/glossary/epistemic-framework.md) and
+      [arch](@/architecture/overview.md) for details.
+      """
+
+      File.write!(md_path, content)
+
+      violations = check_single_file(md_path)
+      assert violations == []
+    end
+
     test "strips anchor from link before resolving" do
       target_path = Path.join(@tmp_dir, "page.md")
       File.write!(target_path, "# Page\n\n## Section\n")
@@ -169,6 +185,12 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
       assert links == []
     end
 
+    test "skips Zola content-root paths (@/...)" do
+      content = "[glossary](@/glossary/foo.md) and [arch](@/architecture/x.md)"
+      links = Nllb.extract_internal_links(content)
+      assert links == []
+    end
+
     test "strips anchor from file path" do
       content = "[s](file.md#anchor)"
       links = Nllb.extract_internal_links(content)
@@ -185,6 +207,28 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
   end
 
   describe "collect_markdown_files/2" do
+    test "excludes frozen-archive and runtime-state directories in full mode" do
+      # Full-mode collection must not return any path under directories that
+      # are frozen by policy or runtime-only (live during sessions). Adding
+      # a path here is a deliberate choice; this guard prevents regressions.
+      result = Nllb.collect_markdown_files([], [])
+
+      excluded_prefixes = [
+        ".aiad/agents/backups/",
+        ".claude/archives/",
+        ".claude/session-context-archive/",
+        ".claude/session-context/",
+        ".claude/stack-conversation/"
+      ]
+
+      for prefix <- excluded_prefixes do
+        offenders = Enum.filter(result, &String.starts_with?(&1, prefix))
+
+        assert offenders == [],
+               "expected no files under #{prefix} in full-mode collection, got: #{inspect(offenders)}"
+      end
+    end
+
     test "filters .md files in scanned locations from staged files" do
       staged = [
         "README.md",
