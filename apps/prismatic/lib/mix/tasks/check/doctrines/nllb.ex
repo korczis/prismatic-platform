@@ -27,10 +27,22 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
   are read-only by policy:
 
   - `.aiad/agents/backups/` — agent registry snapshots
+  - `.claude/archive/` — single frozen version snapshot (CLAUDE-vN.N.N-*)
   - `.claude/archives/` — frozen session, agent and report archives
+  - `.claude/backups/` — rotation backups with timestamped subdirs
+  - `.claude/modernization-2025-10-30/` — phase-closure deliverable archive
   - `.claude/session-context-archive/` — rotated session context
   - `.claude/session-context/` — runtime session context
   - `.claude/stack-conversation/` — runtime stack-conversation state
+
+  ## Zola section resolution
+
+  Zola treats `_index.md` as the section index for a directory. A link like
+  `[medical-monitoring.md](medical-monitoring.md)` from a section page
+  resolves through the content tree to `medical-monitoring/_index.md`,
+  not the literal `medical-monitoring.md` file. NLLB mirrors this: when
+  `<target>` doesn't exist, also try `<target without .md>/_index.md`
+  before flagging the link as broken.
 
   ## Modes
 
@@ -51,7 +63,10 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
 
   @excluded_dirs [
     ".aiad/agents/backups/",
+    ".claude/archive/",
     ".claude/archives/",
+    ".claude/backups/",
+    ".claude/modernization-2025-10-30/",
     ".claude/session-context-archive/",
     ".claude/session-context/",
     ".claude/stack-conversation/"
@@ -139,7 +154,7 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
       |> Enum.flat_map(fn {line_number, _text, target} ->
         resolved = Path.expand(target, base_dir)
 
-        if File.exists?(resolved) do
+        if link_resolves?(resolved) do
           []
         else
           [
@@ -158,6 +173,21 @@ defmodule Mix.Tasks.Check.Doctrines.Nllb do
 
   defp in_excluded_dir?(path) do
     Enum.any?(@excluded_dirs, &String.starts_with?(path, &1))
+  end
+
+  # Zola-aware resolution: a link target `foo.md` may also point at the
+  # section index `foo/_index.md`. Examples (from `docs/applications/_index.md`):
+  #
+  #   [medical-monitoring.md] → docs/applications/medical-monitoring/_index.md
+  #
+  # Without this fallback NLLB produces ~1,300 false positives in section pages.
+  defp link_resolves?(resolved) do
+    File.exists?(resolved) or zola_section_index_exists?(resolved)
+  end
+
+  defp zola_section_index_exists?(resolved) do
+    String.ends_with?(resolved, ".md") and
+      File.exists?(Path.join(Path.rootname(resolved), "_index.md"))
   end
 
   defp in_scanned_location?(path) do

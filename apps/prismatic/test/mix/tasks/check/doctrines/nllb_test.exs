@@ -113,6 +113,41 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
       assert violations == []
     end
 
+    test "resolves Zola section index (foo.md → foo/_index.md)" do
+      # Set up: a section directory with _index.md, linked from sibling _index
+      section_dir = Path.join(@tmp_dir, "medical-monitoring")
+      File.mkdir_p!(section_dir)
+      File.write!(Path.join(section_dir, "_index.md"), "# Medical Monitoring\n")
+
+      md_path = Path.join(@tmp_dir, "_index.md")
+
+      content = """
+      # Applications
+
+      See [medical](medical-monitoring.md) for details.
+      """
+
+      File.write!(md_path, content)
+
+      violations = check_single_file(md_path)
+      assert violations == []
+    end
+
+    test "still flags genuine broken links (no .md, no section dir)" do
+      md_path = Path.join(@tmp_dir, "_index.md")
+
+      content = """
+      # Index
+
+      See [missing](nonexistent.md) for details.
+      """
+
+      File.write!(md_path, content)
+
+      violations = check_single_file(md_path)
+      assert length(violations) == 1
+    end
+
     test "ignores Zola content-root @/ syntax (delegates to zola check)" do
       md_path = Path.join(@tmp_dir, "zola.md")
 
@@ -215,7 +250,10 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
 
       excluded_prefixes = [
         ".aiad/agents/backups/",
+        ".claude/archive/",
         ".claude/archives/",
+        ".claude/backups/",
+        ".claude/modernization-2025-10-30/",
         ".claude/session-context-archive/",
         ".claude/session-context/",
         ".claude/stack-conversation/"
@@ -253,7 +291,9 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
   end
 
   # Helper: directly checks a single file by simulating what check/2 does
-  # but bypasses the glob/staged file collection.
+  # but bypasses the glob/staged file collection. Mirrors the Zola-section
+  # resolution behaviour of check_file/1: a target `foo.md` resolves if
+  # either the literal path OR `foo/_index.md` exists.
   defp check_single_file(path) do
     content = File.read!(path)
     base_dir = Path.dirname(path)
@@ -266,7 +306,7 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
       |> Enum.flat_map(fn {line_number, _text, target} ->
         resolved = Path.expand(target, base_dir)
 
-        if File.exists?(resolved) do
+        if link_resolves?(resolved) do
           []
         else
           [
@@ -281,5 +321,11 @@ defmodule Mix.Tasks.Check.Doctrines.NllbTest do
         end
       end)
     end
+  end
+
+  defp link_resolves?(resolved) do
+    File.exists?(resolved) or
+      (String.ends_with?(resolved, ".md") and
+         File.exists?(Path.join(Path.rootname(resolved), "_index.md")))
   end
 end
