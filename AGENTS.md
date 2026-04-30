@@ -530,6 +530,12 @@ Every Elixir agent MUST enforce:
 /presales "RFP or opportunity"           # Pre-sales coordination
 ```
 
+### Real-Estate Market Integrations
+
+| Integration | Module | Purpose |
+|-------------|--------|---------|
+| **Flat Zone Studio** | [`prismatic_flatzone`](apps/prismatic_flatzone/CLAUDE.md) | Czech residential market reports — comparable units, sold units, price changes. Authorized B2B GraphQL API for AI sales agents (Nový Zeleneč a.s.) |
+
 ### Emergency Response
 
 ```bash
