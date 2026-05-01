@@ -57,4 +57,14 @@ defmodule PrismaticWeb.PageController do
         redirect(conn, to: "/dashboard/visitors")
     end
   end
+
+  @doc """
+  Redirect bare paths like /dashboard, /osint, /perimeter, /mcp to their
+  /hub/* equivalents. Mitigates user muscle-memory typing of bare URLs
+  after the /hub scope reorganization.
+  """
+  @spec redirect_to_hub(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def redirect_to_hub(conn, _params) do
+    redirect(conn, to: "/hub" <> conn.request_path)
+  end
 end

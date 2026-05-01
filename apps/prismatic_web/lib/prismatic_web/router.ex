@@ -463,6 +463,12 @@ defmodule PrismaticWeb.Router do
 
     get "/visitors", PageController, :visitors_redirect
 
+    # Backward-compat redirects: bare paths -> /hub/* scope (user muscle memory)
+    get "/dashboard", PageController, :redirect_to_hub
+    get "/osint", PageController, :redirect_to_hub
+    get "/perimeter", PageController, :redirect_to_hub
+    get "/mcp", PageController, :redirect_to_hub
+
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
