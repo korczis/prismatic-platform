@@ -430,3 +430,65 @@ Auto-scaffolded navigation to source folders:
 ## Benchmarks
 
 See [bench/](bench/) for performance benchmarks and load tests.
+
+## Related Applications
+
+### Direct Dependencies
+
+Apps this one builds on:
+
+- [`prismatic_agents`](../prismatic_agents/README.md)
+- [`prismatic_bifurcation`](../prismatic_bifurcation/README.md)
+- [`prismatic_core`](../prismatic_core/README.md)
+- [`prismatic_dd`](../prismatic_dd/README.md)
+- [`prismatic_intelligence`](../prismatic_intelligence/README.md)
+- [`prismatic_ir_pvm`](../prismatic_ir_pvm/README.md)
+- [`prismatic_kernel`](../prismatic_kernel/README.md)
+- [`prismatic_mcp`](../prismatic_mcp/README.md)
+- [`prismatic_nabla`](../prismatic_nabla/README.md)
+- [`prismatic_osint_sources`](../prismatic_osint_sources/README.md)
+- [`prismatic_power_graph`](../prismatic_power_graph/README.md)
+- [`prismatic_quality_intelligence`](../prismatic_quality_intelligence/README.md)
+- [`prismatic_storage`](../prismatic_storage/README.md)
+- [`prismatic_storage_core`](../prismatic_storage_core/README.md)
+- [`prismatic_storage_duckdb`](../prismatic_storage_duckdb/README.md)
+- [`prismatic_storage_ecto`](../prismatic_storage_ecto/README.md)
+- [`prismatic_storage_ets`](../prismatic_storage_ets/README.md)
+- [`prismatic_storage_kuzudb`](../prismatic_storage_kuzudb/README.md)
+- [`prismatic_storage_meilisearch`](../prismatic_storage_meilisearch/README.md)
+- [`prismatic_storage_redis`](../prismatic_storage_redis/README.md)
+- [`sparkline`](../sparkline/README.md)
+
+### Used By
+
+Apps that depend on this one:
+
+- [`prismatic_academy`](../prismatic_academy/README.md)
+- [`prismatic_agents`](../prismatic_agents/README.md)
+- [`prismatic_api`](../prismatic_api/README.md)
+- [`prismatic_claude`](../prismatic_claude/README.md)
+- [`prismatic_compliance`](../prismatic_compliance/README.md)
+- [`prismatic_crawler_core`](../prismatic_crawler_core/README.md)
+- [`prismatic_czech_autocrawler`](../prismatic_czech_autocrawler/README.md)
+- [`prismatic_czech_courts`](../prismatic_czech_courts/README.md)
+- [`prismatic_hawkeye`](../prismatic_hawkeye/README.md)
+- [`prismatic_intelligence_fusion`](../prismatic_intelligence_fusion/README.md)
+- [`prismatic_ir_pvm_web`](../prismatic_ir_pvm_web/README.md)
+- [`prismatic_labs`](../prismatic_labs/README.md)
+- [`prismatic_perimeter_web`](../prismatic_perimeter_web/README.md)
+- [`prismatic_presales`](../prismatic_presales/README.md)
+- [`prismatic_system`](../prismatic_system/README.md)
+- [`prismatic_visitor_intelligence`](../prismatic_visitor_intelligence/README.md)
+- [`prismatic_web`](../prismatic_web/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+

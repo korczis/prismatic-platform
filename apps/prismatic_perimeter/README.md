@@ -267,3 +267,40 @@ Auto-scaffolded navigation to source folders:
 
 - [`bench/`](./bench/README.md)
 - [`config/`](./config/README.md)
+
+## Related Applications
+
+### Direct Dependencies
+
+Apps this one builds on:
+
+- [`prismatic_compliance`](../prismatic_compliance/README.md)
+- [`prismatic_core`](../prismatic_core/README.md)
+- [`prismatic_osint_network`](../prismatic_osint_network/README.md)
+- [`prismatic_osint_sources`](../prismatic_osint_sources/README.md)
+- [`prismatic_perimeter_core`](../prismatic_perimeter_core/README.md)
+- [`prismatic_storage_core`](../prismatic_storage_core/README.md)
+
+### Used By
+
+Apps that depend on this one:
+
+- [`prismatic_web`](../prismatic_web/README.md)
+
+### Sibling Apps — Perimeter / EASM
+
+- [`prismatic_perimeter_core`](../prismatic_perimeter_core/README.md)
+- `prismatic_perimeter` _(this app)_
+- [`prismatic_perimeter_web`](../prismatic_perimeter_web/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+

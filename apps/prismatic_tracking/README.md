@@ -770,3 +770,31 @@ Auto-scaffolded navigation to source folders:
 ## Supplementary Trees
 
 - [`bench/`](./bench/README.md)
+
+## Related Applications
+
+### Direct Dependencies
+
+Apps this one builds on:
+
+- [`prismatic_storage_core`](../prismatic_storage_core/README.md)
+- [`prismatic_storage_ecto`](../prismatic_storage_ecto/README.md)
+- [`prismatic_storage_ets`](../prismatic_storage_ets/README.md)
+
+### Used By
+
+Apps that depend on this one:
+
+- [`prismatic_web`](../prismatic_web/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+

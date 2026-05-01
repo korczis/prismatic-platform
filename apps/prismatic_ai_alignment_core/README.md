@@ -274,3 +274,40 @@ Auto-scaffolded navigation to source folders:
 
 - [`lib/`](./lib/README.md) — see for module/test layout
 - [`test/`](./test/README.md) — see for module/test layout
+
+## Related Applications
+
+### Used By
+
+Apps that depend on this one:
+
+- [`app_ai_evo_monitor`](../app_ai_evo_monitor/README.md)
+- [`app_ai_interpretability`](../app_ai_interpretability/README.md)
+- [`app_ai_metacognitive`](../app_ai_metacognitive/README.md)
+- [`app_ai_safety`](../app_ai_safety/README.md)
+- [`app_ai_transparency`](../app_ai_transparency/README.md)
+- [`app_ai_value_align`](../app_ai_value_align/README.md)
+
+### Sibling Apps — AI Safety & Alignment
+
+- `prismatic_ai_alignment_core` _(this app)_
+- [`ai_compliance_audit`](../ai_compliance_audit/README.md)
+- [`ai_drift`](../ai_drift/README.md)
+- [`app_ai_evo_monitor`](../app_ai_evo_monitor/README.md)
+- [`app_ai_interpretability`](../app_ai_interpretability/README.md)
+- [`app_ai_metacognitive`](../app_ai_metacognitive/README.md)
+- [`app_ai_safety`](../app_ai_safety/README.md)
+- [`app_ai_transparency`](../app_ai_transparency/README.md)
+- [`app_ai_value_align`](../app_ai_value_align/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+

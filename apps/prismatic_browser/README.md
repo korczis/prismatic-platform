@@ -327,3 +327,28 @@ Auto-scaffolded navigation to source folders:
 
 - [`lib/`](./lib/README.md) — see for module/test layout
 - [`test/`](./test/README.md) — see for module/test layout
+
+## Related Applications
+
+### Used By
+
+Apps that depend on this one:
+
+- [`prismatic_browser_orchestrator`](../prismatic_browser_orchestrator/README.md)
+
+### Sibling Apps — Browser Automation
+
+- `prismatic_browser` _(this app)_
+- [`prismatic_browser_orchestrator`](../prismatic_browser_orchestrator/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+

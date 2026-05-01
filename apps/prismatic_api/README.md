@@ -279,3 +279,28 @@ See [bench/](bench/) for performance benchmarks and load tests.
 ## Supplementary Trees
 
 - [`config/`](./config/README.md)
+
+## Related Applications
+
+### Direct Dependencies
+
+Apps this one builds on:
+
+- [`prismatic`](../prismatic/README.md)
+- [`prismatic_academy`](../prismatic_academy/README.md)
+- [`prismatic_core`](../prismatic_core/README.md)
+- [`prismatic_dd`](../prismatic_dd/README.md)
+- [`prismatic_labs`](../prismatic_labs/README.md)
+- [`prismatic_web`](../prismatic_web/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+

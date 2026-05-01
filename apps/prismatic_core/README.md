@@ -1427,3 +1427,57 @@ Auto-scaffolded navigation to source folders:
 ## Supplementary Trees
 
 - [`bench/`](./bench/README.md)
+
+## Related Applications
+
+### Used By
+
+Apps that depend on this one:
+
+- [`ai_compliance_audit`](../ai_compliance_audit/README.md)
+- [`app_ide`](../app_ide/README.md)
+- [`prismatic`](../prismatic/README.md)
+- [`prismatic_3nl`](../prismatic_3nl/README.md)
+- [`prismatic_agents`](../prismatic_agents/README.md)
+- [`prismatic_api`](../prismatic_api/README.md)
+- [`prismatic_audio`](../prismatic_audio/README.md)
+- [`prismatic_audit`](../prismatic_audit/README.md)
+- [`prismatic_auth`](../prismatic_auth/README.md)
+- [`prismatic_bifurcation`](../prismatic_bifurcation/README.md)
+- [`prismatic_browser_orchestrator`](../prismatic_browser_orchestrator/README.md)
+- [`prismatic_claude`](../prismatic_claude/README.md)
+- [`prismatic_crawler`](../prismatic_crawler/README.md)
+- [`prismatic_health`](../prismatic_health/README.md)
+- [`prismatic_intelligence_fusion`](../prismatic_intelligence_fusion/README.md)
+- [`prismatic_ir_pvm`](../prismatic_ir_pvm/README.md)
+- [`prismatic_kernel`](../prismatic_kernel/README.md)
+- [`prismatic_mcp`](../prismatic_mcp/README.md)
+- [`prismatic_mycelial_nx`](../prismatic_mycelial_nx/README.md)
+- [`prismatic_osint_core`](../prismatic_osint_core/README.md)
+- [`prismatic_patterns`](../prismatic_patterns/README.md)
+- [`prismatic_perimeter`](../prismatic_perimeter/README.md)
+- [`prismatic_perimeter_core`](../prismatic_perimeter_core/README.md)
+- [`prismatic_prisc`](../prismatic_prisc/README.md)
+- [`prismatic_property_intelligence`](../prismatic_property_intelligence/README.md)
+- [`prismatic_quality_intelligence`](../prismatic_quality_intelligence/README.md)
+- [`prismatic_quantum_security`](../prismatic_quantum_security/README.md)
+- [`prismatic_resilience`](../prismatic_resilience/README.md)
+- [`prismatic_safety`](../prismatic_safety/README.md)
+- [`prismatic_storage`](../prismatic_storage/README.md)
+- [`prismatic_supervisor`](../prismatic_supervisor/README.md)
+- [`prismatic_tooling`](../prismatic_tooling/README.md)
+- [`prismatic_visitor_intelligence`](../prismatic_visitor_intelligence/README.md)
+- [`prismatic_web`](../prismatic_web/README.md)
+- [`sparkline`](../sparkline/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+

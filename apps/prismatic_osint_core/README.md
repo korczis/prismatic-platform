@@ -194,3 +194,56 @@ Auto-scaffolded navigation to source folders:
 ## Supplementary Trees
 
 - [`bench/`](./bench/README.md)
+
+## Related Applications
+
+### Direct Dependencies
+
+Apps this one builds on:
+
+- [`prismatic_core`](../prismatic_core/README.md)
+- [`prismatic_storage_redis`](../prismatic_storage_redis/README.md)
+
+### Used By
+
+Apps that depend on this one:
+
+- [`prismatic_cer`](../prismatic_cer/README.md)
+- [`prismatic_crawler_core`](../prismatic_crawler_core/README.md)
+- [`prismatic_dd`](../prismatic_dd/README.md)
+- [`prismatic_detection_engine`](../prismatic_detection_engine/README.md)
+- [`prismatic_intelligence_fusion`](../prismatic_intelligence_fusion/README.md)
+- [`prismatic_meta_registry`](../prismatic_meta_registry/README.md)
+- [`prismatic_osint_business_financial`](../prismatic_osint_business_financial/README.md)
+- [`prismatic_osint_czech_legal`](../prismatic_osint_czech_legal/README.md)
+- [`prismatic_osint_eu_institutions`](../prismatic_osint_eu_institutions/README.md)
+- [`prismatic_osint_network`](../prismatic_osint_network/README.md)
+- [`prismatic_osint_social_media`](../prismatic_osint_social_media/README.md)
+- [`prismatic_osint_sources`](../prismatic_osint_sources/README.md)
+- [`prismatic_power_graph`](../prismatic_power_graph/README.md)
+- [`prismatic_web`](../prismatic_web/README.md)
+
+### Sibling Apps — OSINT Ecosystem
+
+- `prismatic_osint_core` _(this app)_
+- [`prismatic_cer`](../prismatic_cer/README.md)
+- [`prismatic_czech_autocrawler`](../prismatic_czech_autocrawler/README.md)
+- [`prismatic_czech_courts`](../prismatic_czech_courts/README.md)
+- [`prismatic_osint_business_financial`](../prismatic_osint_business_financial/README.md)
+- [`prismatic_osint_czech_legal`](../prismatic_osint_czech_legal/README.md)
+- [`prismatic_osint_eu_institutions`](../prismatic_osint_eu_institutions/README.md)
+- [`prismatic_osint_network`](../prismatic_osint_network/README.md)
+- [`prismatic_osint_social_media`](../prismatic_osint_social_media/README.md)
+- [`prismatic_osint_sources`](../prismatic_osint_sources/README.md)
+
+
+## Platform Documentation
+
+Cross-cutting platform documentation and registries:
+
+- [`CLAUDE.md`](../../CLAUDE.md) — Platform navigation hub (19-pillar doctrine, intelligent task routing)
+- [`AGENTS.md`](../../AGENTS.md) — Agent ecosystem hub (552 agents, command patterns)
+- [`.claude/AGENT_REGISTRY.md`](../../.claude/AGENT_REGISTRY.md) — Searchable agent catalog
+- [`.claude/COMMAND_REGISTRY.md`](../../.claude/COMMAND_REGISTRY.md) — 228 AIAD commands + mix tasks
+- [`.aiad/policies/`](../../.aiad/policies/) — Doctrine policies (RDME, NLLB, ZERO, SEAL, etc.)
+
