@@ -32,7 +32,7 @@ defmodule PrismaticCer.Monitoring.Health do
   alias PrismaticCer.Cache
   alias PrismaticCer.Monitoring.Supervisor, as: MonitoringSupervisor
   alias PrismaticCer.Monitoring.WebhookDelivery
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
 
   @type health_status :: :healthy | :degraded | :unhealthy | :recovering
   @type component :: :ares | :isir | :commercial_register | :workers | :oban | :cache | :webhooks
@@ -282,7 +282,7 @@ defmodule PrismaticCer.Monitoring.Health do
     if circuit_breaker_open?(state, :isir) do
       build_health_status(:degraded, :circuit_breaker_open, get_failures(state, :isir))
     else
-      case ISIR.health_check() do
+      case Isir.health_check() do
         :ok ->
           build_health_status(:ok, nil, 0)
 

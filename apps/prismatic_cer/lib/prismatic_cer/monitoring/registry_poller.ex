@@ -28,7 +28,7 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
   require Logger
 
   alias PrismaticCer.{Cache, Telemetry}
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
 
   @type entity_id :: String.t()
   @type registry_source :: :ares | :isir | :commercial_register
@@ -217,7 +217,7 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
   end
 
   defp do_poll(entity_id, :isir, _opts) do
-    case ISIR.search_by_ico(entity_id) do
+    case Isir.search_by_ico(entity_id) do
       {:ok, proceedings} ->
         {:ok,
          %{
