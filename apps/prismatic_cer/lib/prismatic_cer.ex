@@ -94,11 +94,11 @@ defmodule PrismaticCer do
   | Annual compliance report | 266/2025 Sb. s.22 | Reporting |
   """
 
-  alias PrismaticCer.Screening
-  alias PrismaticCer.Vetting
-  alias PrismaticCer.Risk
   alias PrismaticCer.Monitoring
   alias PrismaticCer.Reporting
+  alias PrismaticCer.Risk
+  alias PrismaticCer.Screening
+  alias PrismaticCer.Vetting
 
   @type entity_id :: String.t()
   @type screening_result :: Screening.result()
