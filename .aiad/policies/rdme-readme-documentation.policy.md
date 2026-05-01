@@ -4,7 +4,7 @@
 **Acronym**: RDME
 **Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY - Pre-commit hook blocking
-**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Verze**: 1.2.0 (Nested source folder enforcement 2026-05-01)
 **Created**: 2026-03-16
 **Author**: Tomas Korcak (korczis)
 
@@ -21,6 +21,26 @@ Pilíř RDME (README Documentation Mandatory Everywhere) prosazuje pravidlo, že
 **Co je vyňato.** Generované adresáře (`_build/`, `deps/`, `node_modules/`, `.elixir_ls/`, `.cache/`, `.venv/`), IDE konfigurace (`.vscode/`, `.idea/`), git interní (`.git/`), dočasné (`tmp/`, `cover/`) a snapshot packs (`.pack/`) jsou automaticky přeskočeny. Konkrétní adresář lze označit markerem `# RDME:EXEMPT` v README nebo souborem `.rdme-exempt`. Pro listové adresáře existuje `# RDME:NO_CHILDREN`, pro datové adresáře `# RDME:DATA` (minimální README stačí).
 
 **Praktický dopad.** Když přidáš nový umbrella app, agent skript nebo modulový adresář, vždy začni vytvořením README s nadpisem, jednou až třemi větami účelu a navigačními odkazy. Šablona je v doktríně — copy-paste a uprav. Validace `just validate-rdme` ti ukáže pokrytí celé platformy a `just rdme-generate-missing` ti vygeneruje šablony pro chybějící adresáře.
+
+### v1.2 rozšíření — vynucování pro vnořené source složky (2026-05-01)
+
+Doposud RDME pilíř vynucoval pouze README na úrovni umbrella aplikace (`apps/<app>/README.md`, L0). Verze 1.2 zavádí level-based vynucování pro celý strom `apps/<app>/lib/**` a `apps/<app>/test/**`:
+
+| Level | Vzor cesty | Pre-commit | CI (`mix check.doctrines`) | Důvod |
+|-------|-----------|------------|---------------------------|-------|
+| L0 | `apps/<app>/` | BLOCKING | BLOCKING | Stávající chování — žádný app bez README |
+| L1 | `apps/<app>/lib/`, `apps/<app>/test/` | WARNING | STRICT (selže) | Library/test root musí být zdokumentovaný |
+| L2 | `apps/<app>/lib/<app>/`, `apps/<app>/test/<app>/` | WARNING | STRICT (selže) | Hlavní namespace dir |
+| L3+ | `apps/<app>/lib/<app>/<sub>/<...>/` | WARNING | ADVISORY (info) | Hluboké subadresáře — postupné doplňování |
+
+**Multi-pass enforcement flow** (4 vrstvy):
+
+1. **Pre-commit hook** `38-rdme-enforcement` — rychlá kontrola staged dirs, blokuje pouze L0
+2. **CI doctrine pillar** `mix check.doctrines --pillar rdme` — full nested scan, selže na L1/L2 missing
+3. **Audit task** `mix readme.audit` — coverage report po úrovních (read-only, vždy exit 0)
+4. **Scaffold task** `mix readme.scaffold` — auto-generuje šablony (default DRY-RUN, `--apply` zapíše)
+
+**Empirický stav před zavedením v1.2** (audit z 2026-05-01): L0=100%, L1=2%, L2=2.5%, L3=5.3%. Cílem v1.2 není okamžité 100% pokrytí na všech úrovních — to by znamenalo masivní commit s 1000+ TODO šablonami. Místo toho: nová doktrína buduje **infrastrukturu pro inkrementální doplnění** (per-app via `mix readme.scaffold --app <name> --apply`) a **zajišťuje, že nový kód nezhoršuje pokrytí** (pre-commit warning + CI gate).
 
 ## Original English specification
 
@@ -135,10 +155,39 @@ The following directories are automatically excluded from RDME enforcement:
 ## Integration
 
 ```bash
+# Whole-repo (legacy, bash-based)
 just validate-rdme           # Run RDME validation
 just validate-rdme-links     # Validate bidirectional link integrity
 just rdme-coverage           # Show README coverage report
 just rdme-generate-missing   # Generate template READMEs for missing directories
+
+# Source-hierarchy (v1.2, Elixir-native, apps/ scoped)
+just rdme-audit-apps         # Coverage report by level (apps/* only)
+just rdme-audit-apps-json    # Same, JSON output, persists to .claude/audit/readme/
+just rdme-scaffold-apps      # Dry-run of template generation for missing READMEs
+just rdme-scaffold-apps-apply  # Actually write template files (idempotent)
+just rdme-scaffold-app NAME  # Single-app scaffold (e.g. just rdme-scaffold-app prismatic_core)
+```
+
+### Underlying mix tasks
+
+```bash
+# Doctrine enforcement (pillar)
+mix check.doctrines --pillar rdme              # Full check (includes nested L1/L2)
+mix check.doctrines --pillar rdme --changed    # Pre-commit mode (skips nested by default)
+mix check.doctrines --pillar rdme --strict     # Force advisory L3+ to be reported
+
+# Coverage / audit
+mix readme.audit                               # Text table by level + worst apps
+mix readme.audit --json                        # Machine-readable
+mix readme.audit --persist                     # Write .claude/audit/readme/latest.json
+mix readme.audit --strict --threshold 80       # Fail if coverage < 80%
+
+# Scaffold
+mix readme.scaffold                            # DRY-RUN (preview, default)
+mix readme.scaffold --apply                    # Actually write files
+mix readme.scaffold --app prismatic_core --apply
+mix readme.scaffold --strict-only --apply      # Only L1/L2 (strict-tier)
 ```
 
 ---
@@ -176,3 +225,5 @@ Set RDME_BLOCKING=true for strict enforcement
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0.0 | 2026-03-16 | Initial RDME doctrine creation |
+| 1.1.0 | 2026-04-28 | CZE bilingual upgrade (Czech management summary) |
+| 1.2.0 | 2026-05-01 | Source-hierarchy enforcement (L0..L3+), `mix readme.audit`, `mix readme.scaffold`, multi-pass flow |

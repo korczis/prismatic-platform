@@ -6,11 +6,29 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
   RDME (README Documentation Mandatory Everywhere) doctrine enforcement.
 
   Validates:
-  1. README.md exists for every app directory
-  2. README references all public modules (freshness detection)
-  3. README has required sections (title, purpose, usage)
-  4. Bidirectional links (parent/child) intact
-  5. Minimum content quality
+  1. README.md exists for every app directory (L0)
+  2. README.md exists for every source folder under `apps/<app>/lib/**` (L1+)
+  3. README references all public modules (freshness detection)
+  4. README has required sections (title, purpose, usage)
+  5. Bidirectional links (parent/child) intact
+  6. Minimum content quality
+
+  ## Source Hierarchy Enforcement (v1.2 — 2026-05-01)
+
+  RDME enforces README.md presence not just at the umbrella-app level (L0),
+  but recursively under each app's `lib/` and `test/` trees:
+
+      L0  apps/<app>/                                BLOCKING (this module — `check_presence/1`)
+      L1  apps/<app>/lib/                            STRICT  (`check_source_hierarchy/2`)
+      L2  apps/<app>/lib/<app>/                      STRICT
+      L3+ apps/<app>/lib/<app>/<subdir>/<...>/       ADVISORY
+
+  The nested check is only invoked in full-scan mode (when `opts[:changed]`
+  is not set) so pre-commit runs stay fast and don't flood developers with
+  pre-existing debt. CI runs the full check via `mix check.doctrines --pillar rdme`.
+
+  See `Prismatic.Readme.SourceHierarchy` for the underlying scanner and the
+  companion `mix readme.audit` / `mix readme.scaffold` tooling.
 
   ## Freshness Detection
 
@@ -20,10 +38,13 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
 
   ## Auto-fix
 
-  With `--fix`, generates missing READMEs and appends missing module references.
+  With `--fix`, generates missing app-level READMEs and appends missing module
+  references. For nested READMEs, use `mix readme.scaffold` (idempotent and
+  scope-controllable).
   """
 
   alias Mix.Tasks.Check.Doctrines.Helpers
+  alias Prismatic.Readme.SourceHierarchy
 
   @required_heading ~r/^#\s+.+/m
   @parent_link ~r/\.\.\/(README\.md|\.\.\/)/
@@ -60,12 +81,22 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
         check_freshness(target_dirs)
       end
 
+    # Nested-source-folder enforcement (L1+). Skip in pre-commit (--changed)
+    # mode to keep developer feedback fast; CI / `just rdme-audit-apps` will
+    # report the full set. Opt-in via --strict to force inclusion.
+    hierarchy_checks =
+      cond do
+        opts[:changed] == true and opts[:strict] != true -> []
+        true -> check_source_hierarchy(target_dirs, opts)
+      end
+
     violations =
       List.flatten([
         check_presence(target_dirs),
         check_content_quality(target_dirs),
         freshness_checks,
-        check_bidirectional_links(target_dirs)
+        check_bidirectional_links(target_dirs),
+        hierarchy_checks
       ])
 
     if opts[:fix] == true and violations != [] do
@@ -281,6 +312,61 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
           end
 
         _ ->
+          []
+      end
+    end)
+  end
+
+  @doc """
+  Scans `apps/<app>/lib/**` (and `test/**`) for source folders missing README.md.
+
+  Each missing README is reported as a violation. Severity is encoded in the
+  check tag so downstream renderers can group:
+
+  - `MISSING_NESTED_README_STRICT` — L1 / L2 (lib root, app namespace dir)
+  - `MISSING_NESTED_README_ADVISORY` — L3+ (deeper subdirs)
+
+  Both check kinds count as violations (so the pillar fails CI), but the
+  separation is preserved for future advisory-only mode and dashboards.
+
+  Honors `opts[:strict]` to keep advisory L3+ findings present even in
+  pre-commit mode (default behavior excludes them — see `check/2`).
+  """
+  @spec check_source_hierarchy([String.t()], keyword()) :: [Helpers.violation()]
+  def check_source_hierarchy(app_dirs, opts \\ []) do
+    apps = Enum.map(app_dirs, &Path.basename/1)
+    {strict_max, _advisory_max} = SourceHierarchy.enforcement_thresholds()
+    include_advisory = opts[:strict] == true or opts[:advisory] == true
+
+    SourceHierarchy.missing_readmes(
+      apps: apps,
+      trees: [:lib],
+      max_depth: opts[:max_depth] || 6
+    )
+    |> Enum.flat_map(fn entry ->
+      cond do
+        entry.level <= strict_max ->
+          [
+            Helpers.violation(
+              entry.path,
+              "MISSING_NESTED_README_STRICT",
+              "L#{entry.level} source dir missing README.md (#{entry.source_files} source files). " <>
+                "Run `mix readme.scaffold --app #{entry.app}` to auto-generate.",
+              :rdme
+            )
+          ]
+
+        include_advisory ->
+          [
+            Helpers.violation(
+              entry.path,
+              "MISSING_NESTED_README_ADVISORY",
+              "L#{entry.level} subdir missing README.md (#{entry.source_files} files). Advisory.",
+              :rdme
+            )
+          ]
+
+        true ->
           []
       end
     end)

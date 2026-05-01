@@ -1234,6 +1234,38 @@ rdme-generate-missing:
     #!/usr/bin/env bash
     bash scripts/validate-rdme.sh --generate
 
+# === RDME v1.2 source-hierarchy (Elixir-native, apps/ scoped) ===
+
+# Audit nested README coverage under apps/*/lib and test trees
+[group('doctrine')]
+rdme-audit-apps:
+    #!/usr/bin/env bash
+    mix readme.audit
+
+# Audit with JSON output, persisted to .claude/audit/readme/latest.json
+[group('doctrine')]
+rdme-audit-apps-json:
+    #!/usr/bin/env bash
+    mix readme.audit --json --persist
+
+# Dry-run scaffold of missing READMEs across all apps
+[group('doctrine')]
+rdme-scaffold-apps:
+    #!/usr/bin/env bash
+    mix readme.scaffold
+
+# Apply scaffolding (writes files, idempotent — won't overwrite existing READMEs)
+[group('doctrine')]
+rdme-scaffold-apps-apply:
+    #!/usr/bin/env bash
+    mix readme.scaffold --apply
+
+# Scaffold a single app's missing READMEs (e.g. just rdme-scaffold-app prismatic_core)
+[group('doctrine')]
+rdme-scaffold-app NAME:
+    #!/usr/bin/env bash
+    mix readme.scaffold --app {{NAME}} --apply
+
 # === REAL (Reality Enforcement Absolute Lock) ===
 [group('doctrine')]
 validate-real:

@@ -2,15 +2,28 @@
 
 # RDME (README Documentation Mandatory Everywhere) Pre-Commit Hook
 # Authority: ARCHER SUPREME (COSMIC CLEARANCE)
-# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME
-# Version: 1.0.0
+# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE
+# Version: 1.2.0 (2026-05-01 — nested source folder enforcement)
 #
 # RDME enforces README.md presence and bidirectional linking:
 #   - Every directory with tracked files must have README.md
 #   - Every README.md must link to parent directory
 #   - Every README.md must reference child directories
 #
-# Default mode: BLOCKING (mandatory) - set RDME_BLOCKING=false to warn only
+# Severity levels (v1.2):
+#   - L0 (apps/<app>/)                    → BLOCKING (missing README fails commit)
+#   - L1 (apps/<app>/lib/)                → STRICT  (warning, will block in CI strict mode)
+#   - L2 (apps/<app>/lib/<app>/)          → STRICT  (warning, will block in CI strict mode)
+#   - L3+ (apps/<app>/lib/<app>/.../)     → ADVISORY (warning only)
+#   - non-apps/ directories               → ADVISORY (warning only)
+#
+# Multi-pass enforcement:
+#   - Pre-commit (this hook)              → block staged-dir L0 + warn on nested
+#   - CI pillar (`mix check.doctrines --pillar rdme`) → full nested check, fails on L1/L2
+#   - Audit task (`mix readme.audit`)     → coverage report (always exit 0)
+#   - Scaffold task (`mix readme.scaffold --apply`) → auto-fix templates
+#
+# Default mode: BLOCKING for L0 only - set RDME_BLOCKING=false for full advisory
 
 set -o pipefail
 
@@ -75,6 +88,43 @@ is_excluded() {
         fi
     done
     return 1
+}
+
+# ============================================================
+# Helper: Classify directory severity for missing-README
+# Returns: "L0" (app-level, blocking) | "L1" | "L2" | "L3+" | "non-apps"
+# ============================================================
+classify_severity() {
+    local dir="$1"
+    # Strip trailing slash
+    dir="${dir%/}"
+
+    # App-level: apps/<name> (depth 2 from root, exactly 2 segments)
+    if [[ "$dir" =~ ^apps/[^/]+$ ]]; then
+        echo "L0"
+        return
+    fi
+
+    # apps/<name>/lib (L1)
+    if [[ "$dir" =~ ^apps/[^/]+/lib$ ]] || [[ "$dir" =~ ^apps/[^/]+/test$ ]]; then
+        echo "L1"
+        return
+    fi
+
+    # apps/<name>/lib/<name> (L2 — app namespace dir)
+    if [[ "$dir" =~ ^apps/[^/]+/lib/[^/]+$ ]] || [[ "$dir" =~ ^apps/[^/]+/test/[^/]+$ ]]; then
+        echo "L2"
+        return
+    fi
+
+    # apps/<name>/lib/...deeper (L3+)
+    if [[ "$dir" =~ ^apps/[^/]+/lib/ ]] || [[ "$dir" =~ ^apps/[^/]+/test/ ]]; then
+        echo "L3+"
+        return
+    fi
+
+    # Anything else (root docs/, .claude/, etc.)
+    echo "non-apps"
 }
 
 # ============================================================
@@ -158,7 +208,23 @@ check_readme_presence() {
         fi
 
         if ! $has_readme; then
-            add_error "$dir/" "MISSING_README" "Directory has staged files but no README.md. Run: mix check.doctrines --pillar rdme --fix"
+            local severity
+            severity=$(classify_severity "$dir")
+
+            case "$severity" in
+                L0)
+                    # App-level missing README — blocks commit (existing behavior)
+                    add_error "$dir/" "MISSING_README" "App directory has staged files but no README.md. Run: mix check.doctrines --pillar rdme --fix"
+                    ;;
+                L1|L2)
+                    # Strict-tier nested dir — warn now, CI will fail (mix check.doctrines)
+                    add_warning "$dir/" "MISSING_NESTED_README_STRICT" "L${severity#L} source dir has staged files but no README.md. Run: mix readme.scaffold --app $(echo "$dir" | cut -d/ -f2) --apply"
+                    ;;
+                L3+|non-apps)
+                    # Advisory — informational only
+                    add_warning "$dir/" "MISSING_NESTED_README" "Directory has staged files but no README.md. Run: mix readme.scaffold --apply"
+                    ;;
+            esac
         fi
     done <<< "$STAGED_FILES"
 }
