@@ -271,13 +271,22 @@ defmodule PrismaticOsintCore.Tools.Resolver do
     env = Keyword.get(opts, :env, [])
     stdin = Keyword.get(opts, :stdin)
 
+    # Erlang Port.open env tuples require charlists for both name and value;
+    # passing binaries triggers "invalid option in list" at erts_internal:open_port.
+    # Mirrors the fix in apps/prismatic_mcp/lib/prismatic/mcp/server_manager.ex.
+    charlist_env =
+      Enum.map(env, fn
+        {k, v} when is_binary(k) or is_binary(v) -> {to_charlist(k), to_charlist(v)}
+        {k, v} -> {k, v}
+      end)
+
     port_opts = [
       :binary,
       :exit_status,
       :use_stdio,
       :stderr_to_stdout,
       args: args,
-      env: env
+      env: charlist_env
     ]
 
     try do
