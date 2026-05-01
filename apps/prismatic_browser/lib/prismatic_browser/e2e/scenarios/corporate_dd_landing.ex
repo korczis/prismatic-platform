@@ -30,13 +30,29 @@ defmodule PrismaticBrowser.E2E.Scenarios.CorporateDdLanding do
   def description, do: "Public LiveView landing page renders, CTAs present, no console errors"
 
   @impl true
-  def run(%{base_url: base_url, artifact_dir: artifact_dir, driver: driver}, _opts)
+  def run(%{base_url: base_url, artifact_dir: artifact_dir, driver: driver} = ctx, _opts)
       when driver == PWAdapter do
     url = base_url <> "/corporate-dd"
+    tracing? = Map.get(ctx, :tracing?, false)
+    cdp_url = Map.get(ctx, :cdp_url)
 
-    with {:ok, session_id} <- driver.new_session(headless: true) do
+    session_opts =
+      [headless: true]
+      |> then(fn o -> if cdp_url, do: Keyword.put(o, :cdp_url, cdp_url), else: o end)
+
+    with {:ok, session_id} <- driver.new_session(session_opts) do
+      if tracing?, do: PWAdapter.tracing_start(session_id, title: name())
+
       try do
-        do_run(session_id, url, artifact_dir)
+        result = do_run(session_id, url, artifact_dir)
+
+        if tracing? do
+          trace_path = Path.join([artifact_dir, "traces", "#{name()}.zip"])
+          File.mkdir_p!(Path.dirname(trace_path))
+          _ = PWAdapter.tracing_stop(session_id, trace_path)
+        end
+
+        result
       after
         _ = driver.close_session(session_id)
       end

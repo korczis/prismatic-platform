@@ -175,10 +175,24 @@ function resolveLocator(page, target) {
 const handlers = {
   async startSession(params) {
     if (!browser) {
-      browser = await chromium.launch({
-        headless: params.headless !== false,
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
-      });
+      // Mode resolution:
+      // - explicit params.mode wins
+      // - else if cdp_url provided -> cdp
+      // - else launch
+      const cdpUrl = params.cdp_url || process.env.PRISMATIC_BROWSER_CDP_URL;
+      const mode = params.mode || (cdpUrl ? 'cdp' : 'launch');
+
+      if (mode === 'cdp') {
+        if (!cdpUrl) throw new Error('cdp mode requires cdp_url or PRISMATIC_BROWSER_CDP_URL');
+        // connectOverCDP attaches to an existing Chromium / Atlas / remote browser.
+        // The remote endpoint controls headless-ness; params.headless is ignored.
+        browser = await chromium.connectOverCDP(cdpUrl);
+      } else {
+        browser = await chromium.launch({
+          headless: params.headless !== false,
+          args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        });
+      }
     }
 
     const sessionId = `session_${++sessionCounter}`;
@@ -188,13 +202,42 @@ const handlers = {
     });
     const page = await context.newPage();
 
-    const session = { context, page, events: emptyEvents() };
+    const session = { context, page, events: emptyEvents(), tracing: false };
     if (params.capture_events !== false) {
       attachEventCapture(session);
     }
 
     contexts.set(sessionId, session);
     return { session_id: sessionId };
+  },
+
+  async tracingStart(params) {
+    const session = contexts.get(params.session_id);
+    if (!session) throw new Error(`Session not found: ${params.session_id}`);
+
+    if (session.tracing) return { ok: true, already_started: true };
+
+    await session.context.tracing.start({
+      title: params.title || 'prismatic-e2e',
+      screenshots: params.screenshots !== false,
+      snapshots: params.snapshots !== false,
+      sources: params.sources === true,
+    });
+    session.tracing = true;
+    return { ok: true };
+  },
+
+  async tracingStop(params) {
+    const session = contexts.get(params.session_id);
+    if (!session) throw new Error(`Session not found: ${params.session_id}`);
+
+    if (!session.tracing) return { ok: true, was_started: false };
+
+    if (!params.path) throw new Error('tracingStop requires :path');
+
+    await session.context.tracing.stop({ path: params.path });
+    session.tracing = false;
+    return { ok: true, path: params.path };
   },
 
   async drainEvents(params) {

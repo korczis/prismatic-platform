@@ -173,6 +173,36 @@ defmodule PrismaticBrowser.Adapters.Playwright do
     end
   end
 
+  @doc """
+  Start Playwright tracing for the session. Trace is collected on the
+  BrowserContext and dumped to disk via `tracing_stop/2`.
+
+  Options:
+    * `:title` - human-readable trace title
+    * `:screenshots` - capture screenshots inside the trace (default: true)
+    * `:snapshots` - capture DOM snapshots (default: true)
+    * `:sources` - record JS source on demand (default: false)
+  """
+  @spec tracing_start(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def tracing_start(session_id, opts \\ []) do
+    call(:tracingStart, %{
+      session_id: session_id,
+      title: Keyword.get(opts, :title),
+      screenshots: Keyword.get(opts, :screenshots, true),
+      snapshots: Keyword.get(opts, :snapshots, true),
+      sources: Keyword.get(opts, :sources, false)
+    })
+  end
+
+  @doc """
+  Stop tracing and write the trace zip to the given path. The path must be
+  reachable by the Node.js process (typically an absolute path).
+  """
+  @spec tracing_stop(String.t(), Path.t()) :: {:ok, map()} | {:error, term()}
+  def tracing_stop(session_id, path) when is_binary(path) do
+    call(:tracingStop, %{session_id: session_id, path: path})
+  end
+
   # GenServer implementation
 
   @impl GenServer
