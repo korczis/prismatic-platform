@@ -187,3 +187,10 @@ mix test apps/prismatic_resilience/test
 ---
 
 [Back to Apps Overview](../README.md)
+
+## Source Layout
+
+Auto-scaffolded navigation to source folders:
+
+- [`lib/`](./lib/README.md) — see for module/test layout
+- [`test/`](./test/README.md) — see for module/test layout

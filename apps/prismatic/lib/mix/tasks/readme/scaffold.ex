@@ -72,6 +72,8 @@ defmodule Mix.Tasks.Readme.Scaffold do
       else
         missing
       end
+      # Sort deepest-first so parent READMEs see existing children when linking
+      |> Enum.sort_by(fn e -> -length(Path.split(e.path)) end)
 
     apply_mode = opts[:apply] == true
     mode_label = if apply_mode, do: "APPLY", else: "DRY-RUN"

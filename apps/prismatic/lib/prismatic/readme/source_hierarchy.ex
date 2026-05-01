@@ -76,7 +76,7 @@ defmodule Prismatic.Readme.SourceHierarchy do
     _build deps node_modules .elixir_ls .git .cache .venv
     .idea .vscode .zed .kilocode tmp cover .pack
     .wave2_pending .deploy-checkpoints .DS_Store assets/node_modules
-    priv/static
+    priv/static priv/repo/migrations priv/data priv/keys
   )
 
   @max_default_depth 6
@@ -558,22 +558,30 @@ defmodule Prismatic.Readme.SourceHierarchy do
   end
 
   defp derive_breadcrumb(path, app, _level, _tree) do
-    rel =
-      path
-      |> Path.relative_to_cwd()
-      |> String.replace_leading("apps/#{app}/", "")
-
+    rel = relative_path_under_app(path, app)
     "_Path: `apps/#{app}/#{rel}`_"
   end
 
-  defp relative_to_app_readme(path, _app) do
-    rel = Path.relative_to_cwd(path)
-    depth = rel |> Path.split() |> length()
-
-    # Climb back up to the app root: apps/<app>/.../README.md
-    # depth here is the number of segments — minus 2 (apps/<app>) gives "../"s needed
-    levels_up = max(depth - 2, 1)
+  defp relative_to_app_readme(path, app) do
+    rel = relative_path_under_app(path, app)
+    depth = rel |> Path.split() |> Enum.reject(&(&1 == ".")) |> length()
+    levels_up = max(depth, 1)
     "#{String.duplicate("../", levels_up)}README.md"
+  end
+
+  # Returns path relative to apps/<app>/ root. Robust to absolute paths,
+  # relative paths, and any cwd.
+  defp relative_path_under_app(path, app) do
+    parts = Path.split(path)
+    apps_idx = Enum.find_index(parts, &(&1 == "apps"))
+    next = if is_integer(apps_idx), do: Enum.at(parts, apps_idx + 1), else: nil
+
+    if is_integer(apps_idx) and next == app do
+      parts |> Enum.drop(apps_idx + 2) |> Enum.join("/")
+    else
+      # Fallback: last 2 segments
+      parts |> Enum.take(-2) |> Enum.join("/")
+    end
   end
 
   defp pct(_num, 0), do: 0.0

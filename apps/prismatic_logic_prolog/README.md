@@ -229,3 +229,10 @@ mix test --cover
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Kontakt](mailto:korczis@gmail.com)
 - [Vývojářský portál](/developers/) | [Architektura](/architecture/) | [Seznamte se s autorem](/about/author/)
+
+## Source Layout
+
+Auto-scaffolded navigation to source folders:
+
+- [`lib/`](./lib/README.md) — see for module/test layout
+- [`test/`](./test/README.md) — see for module/test layout

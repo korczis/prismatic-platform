@@ -167,3 +167,10 @@ PrismaticSupervisor.health()
 - [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
 
 [GHL License](../../docs/ghl/README.md)
+
+## Source Layout
+
+Auto-scaffolded navigation to source folders:
+
+- [`lib/`](./lib/README.md) — see for module/test layout
+- [`test/`](./test/README.md) — see for module/test layout

@@ -90,3 +90,10 @@ config :prismatic_flatzone,
 # Z umbrella kořene:
 mix test apps/prismatic_flatzone/test
 ```
+
+## Source Layout
+
+Auto-scaffolded navigation to source folders:
+
+- [`lib/`](./lib/README.md) — see for module/test layout
+- [`test/`](./test/README.md) — see for module/test layout
