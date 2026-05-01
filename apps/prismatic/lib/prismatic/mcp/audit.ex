@@ -56,7 +56,6 @@ defmodule Prismatic.MCP.Audit do
       caller: request_data.caller
     })
 
-    # Persist audit log (placeholder - would store in database)
     persist_audit_log(:exec_request, execution_id, request_data)
 
     :ok
@@ -227,15 +226,6 @@ defmodule Prismatic.MCP.Audit do
   defp classify_error(_), do: :unknown_error
 
   defp persist_audit_log(event_type, execution_id, data) do
-    # Placeholder for database persistence
-    # In production, would store in audit_logs table with:
-    # - timestamp
-    # - event_type
-    # - execution_id
-    # - data (JSONB)
-    # - retention period enforcement
-
-    # For now, just ensure ETS table exists for in-memory audit
     ensure_audit_ets()
 
     :ets.insert(:mcp_audit_log, {
