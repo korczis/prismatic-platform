@@ -6,7 +6,7 @@ _Path: `apps/prismatic_perimeter/test/property/prismatic_perimeter/attack_surfac
 
 ## Navigation
 
-- **Parent**: [prismatic_perimeter](../../README.md)
+- **Parent**: [prismatic_perimeter/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

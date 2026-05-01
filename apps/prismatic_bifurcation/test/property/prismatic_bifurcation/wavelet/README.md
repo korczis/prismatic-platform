@@ -6,7 +6,7 @@ _Path: `apps/prismatic_bifurcation/test/property/prismatic_bifurcation/wavelet`_
 
 ## Navigation
 
-- **Parent**: [prismatic_bifurcation](../../README.md)
+- **Parent**: [prismatic_bifurcation/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

@@ -6,7 +6,7 @@ _Path: `apps/prismatic_czech_courts/test/property/prismatic_czech_courts/extract
 
 ## Navigation
 
-- **Parent**: [prismatic_czech_courts](../../README.md)
+- **Parent**: [prismatic_czech_courts/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

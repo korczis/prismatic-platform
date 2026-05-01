@@ -275,3 +275,7 @@ Auto-scaffolded navigation to source folders:
 ## Benchmarks
 
 See [bench/](bench/) for performance benchmarks and load tests.
+
+## Supplementary Trees
+
+- [`config/`](./config/README.md)

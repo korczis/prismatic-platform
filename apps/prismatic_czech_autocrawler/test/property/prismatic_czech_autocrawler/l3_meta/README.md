@@ -6,7 +6,7 @@ _Path: `apps/prismatic_czech_autocrawler/test/property/prismatic_czech_autocrawl
 
 ## Navigation
 
-- **Parent**: [prismatic_czech_autocrawler](../../README.md)
+- **Parent**: [prismatic_czech_autocrawler/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

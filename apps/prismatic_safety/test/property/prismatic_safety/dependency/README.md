@@ -6,7 +6,7 @@ _Path: `apps/prismatic_safety/test/property/prismatic_safety/dependency`_
 
 ## Navigation
 
-- **Parent**: [prismatic_safety](../../README.md)
+- **Parent**: [prismatic_safety/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

@@ -6,7 +6,7 @@ _Path: `apps/prismatic_claude/test/property/prismatic_claude/auto_healing`_
 
 ## Navigation
 
-- **Parent**: [prismatic_claude](../../README.md)
+- **Parent**: [prismatic_claude/](../README.md)
 - **Children**:
   - [schema/](./schema/README.md)
 

@@ -6,7 +6,7 @@ _Path: `apps/prismatic_monte_carlo/test/property/prismatic_monte_carlo/distribut
 
 ## Navigation
 
-- **Parent**: [prismatic_monte_carlo](../../README.md)
+- **Parent**: [prismatic_monte_carlo/](../README.md)
 - **Children**:
   - [behaviours/](./behaviours/README.md)
 

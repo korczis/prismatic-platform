@@ -6,7 +6,7 @@ _Path: `apps/prismatic_property_intelligence/test/property/prismatic_property_in
 
 ## Navigation
 
-- **Parent**: [prismatic_property_intelligence](../../README.md)
+- **Parent**: [prismatic_property_intelligence/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

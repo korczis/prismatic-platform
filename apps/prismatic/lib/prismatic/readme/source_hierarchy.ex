@@ -93,7 +93,7 @@ defmodule Prismatic.Readme.SourceHierarchy do
   - `level > advisory_max` → reported as INFO only
   """
   @spec enforcement_thresholds() :: {non_neg_integer(), non_neg_integer()}
-  def enforcement_thresholds, do: {2, 3}
+  def enforcement_thresholds, do: {3, 4}
 
   @doc """
   Returns the list of umbrella app directories (apps/*/mix.exs).

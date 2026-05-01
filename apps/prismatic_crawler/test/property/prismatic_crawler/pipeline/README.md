@@ -6,7 +6,7 @@ _Path: `apps/prismatic_crawler/test/property/prismatic_crawler/pipeline`_
 
 ## Navigation
 
-- **Parent**: [prismatic_crawler](../../README.md)
+- **Parent**: [prismatic_crawler/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

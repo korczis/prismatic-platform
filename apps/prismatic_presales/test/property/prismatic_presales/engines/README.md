@@ -6,7 +6,7 @@ _Path: `apps/prismatic_presales/test/property/prismatic_presales/engines`_
 
 ## Navigation
 
-- **Parent**: [prismatic_presales](../../README.md)
+- **Parent**: [prismatic_presales/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

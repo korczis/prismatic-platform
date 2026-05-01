@@ -779,3 +779,8 @@ Auto-scaffolded navigation to source folders:
 
 - [`lib/`](./lib/README.md) — see for module/test layout
 - [`test/`](./test/README.md) — see for module/test layout
+
+## Supplementary Trees
+
+- [`bench/`](./bench/README.md)
+- [`scripts/`](./scripts/README.md)

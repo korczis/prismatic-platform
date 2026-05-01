@@ -6,7 +6,7 @@ _Path: `apps/prismatic_tracking/test/property/prismatic_tracking/storage`_
 
 ## Navigation
 
-- **Parent**: [prismatic_tracking](../../README.md)
+- **Parent**: [prismatic_tracking/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

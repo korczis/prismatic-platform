@@ -216,11 +216,11 @@ check_readme_presence() {
                     # App-level missing README — blocks commit (existing behavior)
                     add_error "$dir/" "MISSING_README" "App directory has staged files but no README.md. Run: mix check.doctrines --pillar rdme --fix"
                     ;;
-                L1|L2)
-                    # Strict-tier nested dir — warn now, CI will fail (mix check.doctrines)
-                    add_warning "$dir/" "MISSING_NESTED_README_STRICT" "L${severity#L} source dir has staged files but no README.md. Run: mix readme.scaffold --app $(echo "$dir" | cut -d/ -f2) --apply"
+                L1|L2|L3+)
+                    # Strict-tier nested dir (v1.3 expanded L3 to STRICT) — warn locally, CI fails
+                    add_warning "$dir/" "MISSING_NESTED_README_STRICT" "Source dir has staged files but no README.md. Run: mix readme.scaffold --app $(echo "$dir" | cut -d/ -f2) --apply"
                     ;;
-                L3+|non-apps)
+                non-apps)
                     # Advisory — informational only
                     add_warning "$dir/" "MISSING_NESTED_README" "Directory has staged files but no README.md. Run: mix readme.scaffold --apply"
                     ;;

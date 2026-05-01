@@ -6,7 +6,7 @@ _Path: `apps/prismatic_blackboard/test/property/prismatic_blackboard/query`_
 
 ## Navigation
 
-- **Parent**: [prismatic_blackboard](../../README.md)
+- **Parent**: [prismatic_blackboard/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

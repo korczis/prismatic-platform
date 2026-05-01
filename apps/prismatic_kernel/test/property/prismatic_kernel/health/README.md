@@ -6,7 +6,7 @@ _Path: `apps/prismatic_kernel/test/property/prismatic_kernel/health`_
 
 ## Navigation
 
-- **Parent**: [prismatic_kernel](../../README.md)
+- **Parent**: [prismatic_kernel/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

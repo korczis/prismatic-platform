@@ -6,7 +6,7 @@ _Path: `apps/prismatic_ir_pvm/test/property/prismatic_ir_pvm/stores`_
 
 ## Navigation
 
-- **Parent**: [prismatic_ir_pvm](../../README.md)
+- **Parent**: [prismatic_ir_pvm/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

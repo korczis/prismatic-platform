@@ -6,7 +6,7 @@ _Path: `apps/prismatic_hawkeye_web/test/property/prismatic_hawkeye_web/controlle
 
 ## Navigation
 
-- **Parent**: [prismatic_hawkeye_web](../../README.md)
+- **Parent**: [prismatic_hawkeye_web/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

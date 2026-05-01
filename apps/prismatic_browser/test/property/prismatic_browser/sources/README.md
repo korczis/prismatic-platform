@@ -6,7 +6,7 @@ _Path: `apps/prismatic_browser/test/property/prismatic_browser/sources`_
 
 ## Navigation
 
-- **Parent**: [prismatic_browser](../../README.md)
+- **Parent**: [prismatic_browser/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

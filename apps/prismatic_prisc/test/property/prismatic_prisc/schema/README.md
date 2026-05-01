@@ -6,7 +6,7 @@ _Path: `apps/prismatic_prisc/test/property/prismatic_prisc/schema`_
 
 ## Navigation
 
-- **Parent**: [prismatic_prisc](../../README.md)
+- **Parent**: [prismatic_prisc/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

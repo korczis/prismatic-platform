@@ -6,7 +6,7 @@ _Path: `apps/prismatic_perimeter/test/unit/prismatic_perimeter/breach`_
 
 ## Navigation
 
-- **Parent**: [prismatic_perimeter](../../README.md)
+- **Parent**: [prismatic_perimeter/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

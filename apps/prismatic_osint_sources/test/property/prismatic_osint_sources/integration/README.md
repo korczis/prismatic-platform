@@ -6,7 +6,7 @@ _Path: `apps/prismatic_osint_sources/test/property/prismatic_osint_sources/integ
 
 ## Navigation
 
-- **Parent**: [prismatic_osint_sources](../../README.md)
+- **Parent**: [prismatic_osint_sources/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

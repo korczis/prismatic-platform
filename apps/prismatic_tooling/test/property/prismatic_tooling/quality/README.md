@@ -6,7 +6,7 @@ _Path: `apps/prismatic_tooling/test/property/prismatic_tooling/quality`_
 
 ## Navigation
 
-- **Parent**: [prismatic_tooling](../../README.md)
+- **Parent**: [prismatic_tooling/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

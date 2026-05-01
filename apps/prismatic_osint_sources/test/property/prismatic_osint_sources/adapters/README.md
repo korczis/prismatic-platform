@@ -6,7 +6,7 @@ _Path: `apps/prismatic_osint_sources/test/property/prismatic_osint_sources/adapt
 
 ## Navigation
 
-- **Parent**: [prismatic_osint_sources](../../README.md)
+- **Parent**: [prismatic_osint_sources/](../README.md)
 - **Children**:
   - [czech/](./czech/README.md)
   - [eu/](./eu/README.md)

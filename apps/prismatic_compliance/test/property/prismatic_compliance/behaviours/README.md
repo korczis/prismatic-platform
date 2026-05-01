@@ -6,7 +6,7 @@ _Path: `apps/prismatic_compliance/test/property/prismatic_compliance/behaviours`
 
 ## Navigation
 
-- **Parent**: [prismatic_compliance](../../README.md)
+- **Parent**: [prismatic_compliance/](../README.md)
 - **Children**:
   - [ir_context/](./ir_context/README.md)
 

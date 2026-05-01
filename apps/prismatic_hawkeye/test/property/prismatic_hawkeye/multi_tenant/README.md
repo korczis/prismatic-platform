@@ -6,7 +6,7 @@ _Path: `apps/prismatic_hawkeye/test/property/prismatic_hawkeye/multi_tenant`_
 
 ## Navigation
 
-- **Parent**: [prismatic_hawkeye](../../README.md)
+- **Parent**: [prismatic_hawkeye/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

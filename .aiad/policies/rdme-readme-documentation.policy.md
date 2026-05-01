@@ -4,7 +4,7 @@
 **Acronym**: RDME
 **Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY - Pre-commit hook blocking
-**Verze**: 1.2.0 (Nested source folder enforcement 2026-05-01)
+**Verze**: 1.3.0 (L3 promoted to STRICT + supplementary trees 2026-05-01)
 **Created**: 2026-03-16
 **Author**: Tomas Korcak (korczis)
 
@@ -31,7 +31,10 @@ Doposud RDME pilíř vynucoval pouze README na úrovni umbrella aplikace (`apps/
 | L0 | `apps/<app>/` | BLOCKING | BLOCKING | Stávající chování — žádný app bez README |
 | L1 | `apps/<app>/lib/`, `apps/<app>/test/` | WARNING | STRICT (selže) | Library/test root musí být zdokumentovaný |
 | L2 | `apps/<app>/lib/<app>/`, `apps/<app>/test/<app>/` | WARNING | STRICT (selže) | Hlavní namespace dir |
-| L3+ | `apps/<app>/lib/<app>/<sub>/<...>/` | WARNING | ADVISORY (info) | Hluboké subadresáře — postupné doplňování |
+| L3 | `apps/<app>/{lib,test}/<app>/<sub>/` | WARNING | STRICT (selže — v1.3 promotion) | Po Phase 3 fill je L3 plně pokryté → ratchet proti regresi |
+| L4 | `apps/<app>/{lib,test}/<app>/<sub>/<deeper>/` | WARNING | ADVISORY (info) | Velmi hluboké — info-only |
+| L5+ | `apps/<app>/{lib,test}/<...> | WARNING | INFO (silent) | Nepravděpodobně relevantní, neblokuje |
+| L1+ supplementary | `apps/<app>/{bench,config,scripts,native}/...` | WARNING | ADVISORY | Pomocné stromy — doplněno v Phase 4 |
 
 **Multi-pass enforcement flow** (4 vrstvy):
 
@@ -227,3 +230,4 @@ Set RDME_BLOCKING=true for strict enforcement
 | 1.0.0 | 2026-03-16 | Initial RDME doctrine creation |
 | 1.1.0 | 2026-04-28 | CZE bilingual upgrade (Czech management summary) |
 | 1.2.0 | 2026-05-01 | Source-hierarchy enforcement (L0..L3+), `mix readme.audit`, `mix readme.scaffold`, multi-pass flow |
+| 1.3.0 | 2026-05-01 | L3 promoted from ADVISORY to STRICT (post Phase 3 fill: ~100% L3 coverage); supplementary trees (bench/config/scripts/native) advisory; nested umbrella support |

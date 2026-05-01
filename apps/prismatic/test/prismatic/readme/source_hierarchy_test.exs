@@ -11,8 +11,8 @@ defmodule Prismatic.Readme.SourceHierarchyTest do
       assert strict <= advisory
     end
 
-    test "current values are L2 strict, L3 advisory" do
-      assert {2, 3} = SourceHierarchy.enforcement_thresholds()
+    test "current values are L3 strict, L4 advisory (post v1.3 promotion)" do
+      assert {3, 4} = SourceHierarchy.enforcement_thresholds()
     end
   end
 

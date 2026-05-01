@@ -6,7 +6,7 @@ _Path: `apps/prismatic_core/test/property/prismatic_core/schema`_
 
 ## Navigation
 
-- **Parent**: [prismatic_core](../../README.md)
+- **Parent**: [prismatic_core/](../README.md)
 - **Children**:
   - [agent/](./agent/README.md)
   - [llm/](./llm/README.md)

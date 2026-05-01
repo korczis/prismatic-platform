@@ -6,7 +6,7 @@ _Path: `apps/prismatic_core/test/property/prismatic_core/mcp`_
 
 ## Navigation
 
-- **Parent**: [prismatic_core](../../README.md)
+- **Parent**: [prismatic_core/](../README.md)
 - **Children**:
   - [tools/](./tools/README.md)
 

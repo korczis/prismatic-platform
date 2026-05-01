@@ -6,7 +6,7 @@ _Path: `apps/prismatic_auth/test/property/prismatic_auth/policy`_
 
 ## Navigation
 
-- **Parent**: [prismatic_auth](../../README.md)
+- **Parent**: [prismatic_auth/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

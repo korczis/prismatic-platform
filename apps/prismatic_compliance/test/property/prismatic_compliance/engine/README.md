@@ -6,7 +6,7 @@ _Path: `apps/prismatic_compliance/test/property/prismatic_compliance/engine`_
 
 ## Navigation
 
-- **Parent**: [prismatic_compliance](../../README.md)
+- **Parent**: [prismatic_compliance/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

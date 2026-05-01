@@ -6,7 +6,7 @@ _Path: `apps/prismatic_audio/test/property/prismatic_audio/stt`_
 
 ## Navigation
 
-- **Parent**: [prismatic_audio](../../README.md)
+- **Parent**: [prismatic_audio/](../README.md)
 - **Children**:
   - [providers/](./providers/README.md)
 

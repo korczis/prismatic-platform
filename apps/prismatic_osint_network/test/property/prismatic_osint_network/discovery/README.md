@@ -6,7 +6,7 @@ _Path: `apps/prismatic_osint_network/test/property/prismatic_osint_network/disco
 
 ## Navigation
 
-- **Parent**: [prismatic_osint_network](../../README.md)
+- **Parent**: [prismatic_osint_network/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

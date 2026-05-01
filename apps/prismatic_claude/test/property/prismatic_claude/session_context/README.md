@@ -6,7 +6,7 @@ _Path: `apps/prismatic_claude/test/property/prismatic_claude/session_context`_
 
 ## Navigation
 
-- **Parent**: [prismatic_claude](../../README.md)
+- **Parent**: [prismatic_claude/](../README.md)
 - **Children**:
   - [compressor/](./compressor/README.md)
   - [ir_generator/](./ir_generator/README.md)

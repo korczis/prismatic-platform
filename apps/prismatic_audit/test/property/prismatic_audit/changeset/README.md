@@ -6,7 +6,7 @@ _Path: `apps/prismatic_audit/test/property/prismatic_audit/changeset`_
 
 ## Navigation
 
-- **Parent**: [prismatic_audit](../../README.md)
+- **Parent**: [prismatic_audit/](../README.md)
 - **Children**: (leaf directory) # RDME:NO_CHILDREN
 
 ## Test Categories

@@ -6,7 +6,7 @@ _Path: `apps/prismatic_bifurcation/test/property/prismatic_bifurcation/core`_
 
 ## Navigation
 
-- **Parent**: [prismatic_bifurcation](../../README.md)
+- **Parent**: [prismatic_bifurcation/](../README.md)
 - **Children**:
   - [behaviours/](./behaviours/README.md)
 
