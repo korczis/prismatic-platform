@@ -96,6 +96,9 @@ mix prismatic.e2e.browser --base-url=https://staging.example.com
 |---|---|---|
 | `PRISMATIC_BROWSER_BASE_URL` | `http://localhost:4000` | Phoenix endpoint to test |
 | `PRISMATIC_BROWSER_HEADLESS` | `true` | `false` / `0` opens a visible window |
+| `PRISMATIC_BROWSER_MODE` | `playwright` | `playwright` (launch fresh Chromium), `cdp` (attach to existing CDP endpoint at `PRISMATIC_BROWSER_CDP_URL`), or `mcp` (delegate to a Browser-MCP-compatible driver configured separately) |
+| `PRISMATIC_BROWSER_CDP_URL` | (none) | Chrome DevTools Protocol endpoint when `PRISMATIC_BROWSER_MODE=cdp`, e.g. `http://localhost:9222` |
+| `PRISMATIC_BROWSER_TRACING` | `false` | `true` / `1` enables Playwright tracing (artifacts → `tmp/e2e/browser/<run_id>/traces/`) |
 | `PRISMATIC_E2E_ARTIFACT_DIR` | `tmp/e2e/browser` | Artifact root |
 
 ## Built-in scenarios

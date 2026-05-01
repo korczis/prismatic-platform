@@ -65,23 +65,29 @@ defmodule PrismaticBrowser.E2E.Runner do
     artifact_root = Keyword.get(opts, :artifact_dir, default_artifact_root())
     driver = Keyword.get(opts, :driver, PWAdapter)
     run_id = Keyword.get(opts, :run_id, generate_run_id())
+    mode = Keyword.get(opts, :mode, default_mode())
+    cdp_url = Keyword.get(opts, :cdp_url, default_cdp_url())
+    tracing? = Keyword.get(opts, :tracing, default_tracing?())
 
     artifact_dir = Path.join(artifact_root, run_id)
     File.mkdir_p!(Path.join(artifact_dir, "screenshots"))
+    if tracing?, do: File.mkdir_p!(Path.join(artifact_dir, "traces"))
 
     Logger.info(
-      "[E2E] Run #{run_id} starting, base_url=#{base_url}, artifact_dir=#{artifact_dir}"
+      "[E2E] Run #{run_id} starting, mode=#{mode}, base_url=#{base_url}, artifact_dir=#{artifact_dir}"
     )
 
     started_at = System.monotonic_time(:millisecond)
 
     with :ok <- preflight(base_url),
-         :ok <- ensure_driver_started(driver, headless?: headless?) do
+         :ok <- ensure_driver_started(driver, headless?: headless?, mode: mode, cdp_url: cdp_url) do
       ctx = %{
         base_url: base_url,
         artifact_dir: artifact_dir,
         driver: driver,
-        run_id: run_id
+        run_id: run_id,
+        mode: mode,
+        tracing?: tracing?
       }
 
       results = Enum.map(scenarios, &run_scenario(&1, ctx))
@@ -284,6 +290,29 @@ defmodule PrismaticBrowser.E2E.Runner do
 
   defp default_artifact_root do
     System.get_env("PRISMATIC_E2E_ARTIFACT_DIR") || Path.join(File.cwd!(), "tmp/e2e/browser")
+  end
+
+  # PRISMATIC_BROWSER_MODE selects the engine attach strategy:
+  #   "playwright" - launch a fresh Chromium via the Playwright bridge (default)
+  #   "cdp"        - attach to an existing Chrome DevTools endpoint at PRISMATIC_BROWSER_CDP_URL
+  #   "mcp"        - delegate to a Browser-MCP-compatible driver (configured separately)
+  defp default_mode do
+    case System.get_env("PRISMATIC_BROWSER_MODE") do
+      mode when mode in ["cdp", "mcp", "playwright"] -> mode
+      _ -> "playwright"
+    end
+  end
+
+  defp default_cdp_url do
+    System.get_env("PRISMATIC_BROWSER_CDP_URL")
+  end
+
+  defp default_tracing? do
+    case System.get_env("PRISMATIC_BROWSER_TRACING") do
+      "true" -> true
+      "1" -> true
+      _ -> false
+    end
   end
 
   @doc """

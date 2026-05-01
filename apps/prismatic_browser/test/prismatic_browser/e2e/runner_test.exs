@@ -20,6 +20,11 @@ defmodule PrismaticBrowser.E2E.RunnerTest do
   setup do
     File.rm_rf!(@tmp_root)
     File.mkdir_p!(@tmp_root)
+    # Reset the Test adapter Agent before each test. Without this, queued
+    # responses and call history persist across tests, causing scenarios
+    # past the first to receive stale or unexpected responses, which the
+    # Runner observes as `EXIT killed` from the scenario task.
+    PrismaticBrowser.Adapters.Test.reset()
     on_exit(fn -> File.rm_rf!(@tmp_root) end)
     {:ok, artifact_root: @tmp_root}
   end
