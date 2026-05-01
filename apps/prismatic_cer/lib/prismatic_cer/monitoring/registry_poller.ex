@@ -423,7 +423,9 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
     new_cases = MapSet.difference(curr_cases, prev_cases)
 
     changes =
-      if not Enum.empty?(new_cases) do
+      if Enum.empty?(new_cases) do
+        changes
+      else
         [
           %{
             source: :isir,
@@ -437,15 +439,15 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
           }
           | changes
         ]
-      else
-        changes
       end
 
     # Check for resolved proceedings
     resolved_cases = MapSet.difference(prev_cases, curr_cases)
 
     changes =
-      if not Enum.empty?(resolved_cases) do
+      if Enum.empty?(resolved_cases) do
+        changes
+      else
         [
           %{
             source: :isir,
@@ -459,8 +461,6 @@ defmodule PrismaticCer.Monitoring.RegistryPoller do
           }
           | changes
         ]
-      else
-        changes
       end
 
     # Check active proceedings count change
