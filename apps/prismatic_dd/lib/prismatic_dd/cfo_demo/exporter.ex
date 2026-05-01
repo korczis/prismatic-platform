@@ -360,10 +360,6 @@ defmodule PrismaticDd.CfoDemo.Exporter do
   defp format_dt(%DateTime{} = dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M UTC")
   defp format_dt(other), do: to_string(other)
 
-  defp html_domain(nil), do: ""
-  defp html_domain(""), do: ""
-  defp html_domain(domain), do: " (<code>#{html_escape(domain)}</code>)"
-
   defp html_escape(nil), do: ""
 
   defp html_escape(value) when is_binary(value) do
