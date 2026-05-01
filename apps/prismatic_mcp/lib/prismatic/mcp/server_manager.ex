@@ -285,27 +285,55 @@ defmodule Prismatic.MCP.ServerManager do
     args = Map.get(config, "args", [])
     env = Map.get(config, "env", %{})
 
-    try do
-      port =
-        Port.open(
-          {:spawn_executable, System.find_executable(command)},
-          [
-            :binary,
-            :exit_status,
-            args: args,
-            env: Enum.to_list(env),
-            cd: System.get_env("PWD", ".")
-          ]
-        )
+    case System.find_executable(command) do
+      nil ->
+        Logger.error("Executable not found for stdio server #{server_name}: #{command}")
+        {:error, {:executable_not_found, command}}
 
-      Logger.info("Started stdio MCP server: #{server_name}")
-      {:ok, port}
-    rescue
-      e ->
-        Logger.error("Failed to start stdio server #{server_name}: #{inspect(e)}")
-        {:error, {:startup_failed, e}}
+      executable ->
+        try do
+          port =
+            Port.open(
+              {:spawn_executable, executable},
+              [
+                :binary,
+                :exit_status,
+                args: Enum.map(args, &to_charlist(expand_env_placeholders(&1))),
+                env:
+                  Enum.map(env, fn {k, v} ->
+                    {to_charlist(expand_env_placeholders(k)),
+                     to_charlist(expand_env_placeholders(v))}
+                  end),
+                cd: to_charlist(System.get_env("PWD", "."))
+              ]
+            )
+
+          Logger.info("Started stdio MCP server: #{server_name}")
+          {:ok, port}
+        rescue
+          e in [ArgumentError, ErlangError, RuntimeError] ->
+            Logger.error("Failed to start stdio server #{server_name}: #{inspect(e)}")
+            {:error, {:startup_failed, e}}
+        end
     end
   end
+
+  @doc """
+  Expand `${VAR}` placeholders by reading `System.get_env/1` at runtime.
+
+  `mcp-servers.json` carries values like `"${CONTEXT7_API_KEY}"` that must
+  resolve to the actual env value before being passed to `Port.open/2`.
+  Missing env vars expand to empty string. Non-binary inputs are returned
+  unchanged. Public to enable regression tests for charlist-conversion bug.
+  """
+  @spec expand_env_placeholders(any()) :: any()
+  def expand_env_placeholders(value) when is_binary(value) do
+    Regex.replace(~r/\$\{([A-Z_][A-Z0-9_]*)\}/, value, fn _, var ->
+      System.get_env(var) || ""
+    end)
+  end
+
+  def expand_env_placeholders(value), do: value
 
   defp start_http_server(_server_name, _config) do
     # HTTP servers are typically external services that we connect to

@@ -90,4 +90,35 @@ defmodule Prismatic.MCP.ServerManagerTest do
       GenServer.stop(pid)
     end
   end
+
+  describe "expand_env_placeholders/1 (regression: charlist Port.open fix)" do
+    test "passes through non-binary values unchanged" do
+      assert ServerManager.expand_env_placeholders(nil) == nil
+      assert ServerManager.expand_env_placeholders(42) == 42
+      assert ServerManager.expand_env_placeholders([:a, :b]) == [:a, :b]
+    end
+
+    test "passes through binaries without placeholders unchanged" do
+      assert ServerManager.expand_env_placeholders("hello") == "hello"
+      assert ServerManager.expand_env_placeholders("--flag=value") == "--flag=value"
+    end
+
+    test "expands ${VAR} placeholders from System.get_env at call time" do
+      var = "PRISMATIC_MCP_TEST_EXPAND_#{System.unique_integer([:positive])}"
+
+      try do
+        System.put_env(var, "expanded-value")
+
+        assert ServerManager.expand_env_placeholders("prefix-${#{var}}-suffix") ==
+                 "prefix-expanded-value-suffix"
+      after
+        System.delete_env(var)
+      end
+    end
+
+    test "expands missing env vars to empty string (Port.open binary safety)" do
+      missing = "PRISMATIC_MCP_NEVER_SET_#{System.unique_integer([:positive])}"
+      assert ServerManager.expand_env_placeholders("a-${#{missing}}-b") == "a--b"
+    end
+  end
 end
