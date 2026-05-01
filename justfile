@@ -3667,6 +3667,34 @@ chatgpt-status:
     @./scripts/chatgpt-status-pack.sh --status-only
 
 # ==============================================================================
+# SALES PDF GENERATION
+# ==============================================================================
+# Generate prospect-ready PDFs from docs/sales/ markdown.
+# Substitutes Unicode glyphs that don't render in Helvetica (arrows, flag emojis)
+# at PDF generation time, preserving the source markdown unchanged.
+
+# Generate PDF from a single sales markdown file.
+# Usage: just sales-pdf docs/sales/czech-ma-dd-onepager.md
+# Output: docs/sales/generated/<basename>.pdf (gitignored)
+[group('sales')]
+sales-pdf file:
+    @mkdir -p docs/sales/generated
+    @sed -e 's/→/->/g' -e 's/🇨🇿/[CZ]/g' -e 's/🇬🇧/[EN]/g' -e 's/🇪🇺/[EU]/g' -e 's/🇺🇸/[US]/g' {{file}} | \
+      pandoc --pdf-engine=xelatex \
+        -V mainfont="Helvetica" \
+        -V geometry:margin=2cm \
+        -o docs/sales/generated/$(basename {{file}} .md).pdf
+    @echo "[sales-pdf] Generated: docs/sales/generated/$(basename {{file}} .md).pdf"
+
+# Regenerate all current sales PDFs (skips stale/internal docs).
+[group('sales')]
+sales-pdfs-all:
+    @just sales-pdf docs/sales/czech-ma-dd-onepager.md
+    @just sales-pdf docs/sales/czech-pe-email-sequence.md
+    @just sales-pdf docs/sales/7-minute-demo-script.md
+    @echo "[sales-pdfs-all] All current sales PDFs regenerated in docs/sales/generated/"
+
+# ==============================================================================
 # BULK COMPLIANCE TOOLS
 # ==============================================================================
 

@@ -633,3 +633,6 @@ test_meta_registry.exs
 .claude/network-diagnostics/
 apps/prismatic_storage_kuzudb/priv/test_kuzu/.lock
 .env.docker
+
+# Generated sales PDFs (regenerate via `just sales-pdfs-all`)
+docs/sales/generated/
