@@ -66,8 +66,12 @@ const GlossaryHover = {
    * Uses delegation to handle dynamically added links
    */
   initializeEventDelegation() {
-    // Use document-level delegation to catch all glossary links
+    // Use document-level delegation to catch all glossary links.
+    // Capture phase on `document` receives events whose target may be a
+    // non-Element (Text node, Document) which has no .closest() — guard
+    // every closest() call with `instanceof Element`.
     document.addEventListener('mouseenter', (e) => {
+      if (!(e.target instanceof Element)) return;
       const link = e.target.closest('[data-glossary-hover]');
       if (link) {
         this.handleMouseEnter(e, link);
@@ -75,6 +79,7 @@ const GlossaryHover = {
     }, true); // Use capture phase for better performance
 
     document.addEventListener('mouseleave', (e) => {
+      if (!(e.target instanceof Element)) return;
       const link = e.target.closest('[data-glossary-hover]');
       if (link) {
         this.handleMouseLeave(e, link);
@@ -83,12 +88,14 @@ const GlossaryHover = {
 
     // Handle hover card mouse events (prevent hiding when moving to card)
     document.addEventListener('mouseenter', (e) => {
+      if (!(e.target instanceof Element)) return;
       if (e.target.closest('#glossary-hover-card')) {
         this.clearHideTimeout();
       }
     }, true);
 
     document.addEventListener('mouseleave', (e) => {
+      if (!(e.target instanceof Element)) return;
       if (e.target.closest('#glossary-hover-card')) {
         this.scheduleHide();
       }
