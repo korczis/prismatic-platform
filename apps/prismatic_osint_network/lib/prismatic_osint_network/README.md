@@ -9,8 +9,8 @@ _Path: `apps/prismatic_osint_network/lib/prismatic_osint_network`_
 - **Parent**: [lib/](../README.md)
 - **Children**:
   - [discovery/](./discovery/README.md)
-  - `mycelial/` _(README pending)_
-  - `tools/` _(README pending)_
+  - [mycelial/](./mycelial/README.md)
+  - [tools/](./tools/README.md)
 
 ## Modules
 

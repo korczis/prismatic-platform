@@ -8,7 +8,7 @@ _Path: `apps/prismatic_property_intelligence/lib/prismatic_property_intelligence
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `ml/` _(README pending)_
+  - [ml/](./ml/README.md)
 
 ## Modules
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_auth/test/prismatic_auth`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `policy/` _(README pending)_
+  - [policy/](./policy/README.md)
 
 ## Test Categories
 

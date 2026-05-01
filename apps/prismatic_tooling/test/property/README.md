@@ -8,9 +8,9 @@ _Path: `apps/prismatic_tooling/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `archer/` _(README pending)_
-  - `mix/` _(README pending)_
-  - `prismatic_tooling/` _(README pending)_
+  - [archer/](./archer/README.md)
+  - [mix/](./mix/README.md)
+  - [prismatic_tooling/](./prismatic_tooling/README.md)
 
 ## Test Categories
 

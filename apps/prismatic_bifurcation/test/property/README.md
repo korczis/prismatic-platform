@@ -8,7 +8,7 @@ _Path: `apps/prismatic_bifurcation/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_bifurcation/` _(README pending)_
+  - [prismatic_bifurcation/](./prismatic_bifurcation/README.md)
 
 ## Test Categories
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_tooling/lib/archer`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `patterns/` _(README pending)_
+  - [patterns/](./patterns/README.md)
 
 ## Modules
 

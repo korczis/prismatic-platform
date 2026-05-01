@@ -8,7 +8,7 @@ _Path: `apps/prismatic_flatzone/lib/prismatic_flatzone`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `client/` _(README pending)_
+  - [client/](./client/README.md)
 
 ## Modules
 

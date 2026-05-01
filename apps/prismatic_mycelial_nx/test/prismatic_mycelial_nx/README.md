@@ -8,16 +8,16 @@ _Path: `apps/prismatic_mycelial_nx/test/prismatic_mycelial_nx`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `affected/` _(README pending)_
-  - `broadway/` _(README pending)_
-  - `cache/` _(README pending)_
-  - `dependency_graph/` _(README pending)_
-  - `evolution/` _(README pending)_
-  - `flow/` _(README pending)_
-  - `graph/` _(README pending)_
-  - `meta/` _(README pending)_
-  - `pipeline/` _(README pending)_
-  - `sync/` _(README pending)_
+  - [affected/](./affected/README.md)
+  - [broadway/](./broadway/README.md)
+  - [cache/](./cache/README.md)
+  - [dependency_graph/](./dependency_graph/README.md)
+  - [evolution/](./evolution/README.md)
+  - [flow/](./flow/README.md)
+  - [graph/](./graph/README.md)
+  - [meta/](./meta/README.md)
+  - [pipeline/](./pipeline/README.md)
+  - [sync/](./sync/README.md)
 
 ## Test Categories
 

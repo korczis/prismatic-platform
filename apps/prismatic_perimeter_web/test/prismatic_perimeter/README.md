@@ -8,12 +8,12 @@ _Path: `apps/prismatic_perimeter_web/test/prismatic_perimeter`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `attack_surface/` _(README pending)_
-  - `monitoring/` _(README pending)_
-  - `reporting/` _(README pending)_
-  - `risk/` _(README pending)_
-  - `sandbox/` _(README pending)_
-  - `threat_intelligence/` _(README pending)_
+  - [attack_surface/](./attack_surface/README.md)
+  - [monitoring/](./monitoring/README.md)
+  - [reporting/](./reporting/README.md)
+  - [risk/](./risk/README.md)
+  - [sandbox/](./sandbox/README.md)
+  - [threat_intelligence/](./threat_intelligence/README.md)
 
 ## Test Categories
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_kernel/lib/prismatic`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `kernel/` _(README pending)_
+  - [kernel/](./kernel/README.md)
 
 ## Modules
 

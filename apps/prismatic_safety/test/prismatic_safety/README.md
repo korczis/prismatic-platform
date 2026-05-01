@@ -8,9 +8,9 @@ _Path: `apps/prismatic_safety/test/prismatic_safety`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prediction/` _(README pending)_
-  - `self_healing/` _(README pending)_
-  - `test_generation/` _(README pending)_
+  - [prediction/](./prediction/README.md)
+  - [self_healing/](./self_healing/README.md)
+  - [test_generation/](./test_generation/README.md)
 
 ## Test Categories
 

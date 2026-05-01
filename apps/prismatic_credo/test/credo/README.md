@@ -8,7 +8,7 @@ _Path: `apps/prismatic_credo/test/credo`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `check/` _(README pending)_
+  - [check/](./check/README.md)
 
 ## Test Categories
 

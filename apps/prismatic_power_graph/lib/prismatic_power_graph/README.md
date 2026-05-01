@@ -8,7 +8,7 @@ _Path: `apps/prismatic_power_graph/lib/prismatic_power_graph`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `versioned_store/` _(README pending)_
+  - [versioned_store/](./versioned_store/README.md)
 
 ## Modules
 

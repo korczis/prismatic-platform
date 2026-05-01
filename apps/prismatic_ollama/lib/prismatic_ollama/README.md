@@ -8,7 +8,7 @@ _Path: `apps/prismatic_ollama/lib/prismatic_ollama`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `http_client/` _(README pending)_
+  - [http_client/](./http_client/README.md)
 
 ## Modules
 

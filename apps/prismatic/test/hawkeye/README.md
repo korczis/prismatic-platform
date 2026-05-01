@@ -8,7 +8,7 @@ _Path: `apps/prismatic/test/hawkeye`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `billing/` _(README pending)_
+  - [billing/](./billing/README.md)
 
 ## Test Categories
 

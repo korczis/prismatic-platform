@@ -8,11 +8,11 @@ _Path: `apps/prismatic_deduction/lib/prismatic_deduction`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `bridges/` _(README pending)_
-  - `dil/` _(README pending)_
-  - `lean4/` _(README pending)_
-  - `logic/` _(README pending)_
-  - `prolog/` _(README pending)_
+  - [bridges/](./bridges/README.md)
+  - [dil/](./dil/README.md)
+  - [lean4/](./lean4/README.md)
+  - [logic/](./logic/README.md)
+  - [prolog/](./prolog/README.md)
 
 ## Modules
 

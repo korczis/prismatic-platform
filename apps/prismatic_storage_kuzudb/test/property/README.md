@@ -8,7 +8,7 @@ _Path: `apps/prismatic_storage_kuzudb/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_storage_kuzudb/` _(README pending)_
+  - [prismatic_storage_kuzudb/](./prismatic_storage_kuzudb/README.md)
 
 ## Test Categories
 

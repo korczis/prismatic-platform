@@ -8,7 +8,7 @@ _Path: `apps/prismatic_osint_network/test/prismatic_osint_network`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `mycelial/` _(README pending)_
+  - [mycelial/](./mycelial/README.md)
 
 ## Test Categories
 

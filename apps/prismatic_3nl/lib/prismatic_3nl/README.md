@@ -8,15 +8,15 @@ _Path: `apps/prismatic_3nl/lib/prismatic_3nl`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `coordinator/` _(README pending)_
-  - `fusion/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `l1_logic/` _(README pending)_
-  - `l2_learning/` _(README pending)_
-  - `l3_language/` _(README pending)_
-  - `layers/` _(README pending)_
-  - `performance/` _(README pending)_
-  - `pipeline/` _(README pending)_
+  - [coordinator/](./coordinator/README.md)
+  - [fusion/](./fusion/README.md)
+  - [integration/](./integration/README.md)
+  - [l1_logic/](./l1_logic/README.md)
+  - [l2_learning/](./l2_learning/README.md)
+  - [l3_language/](./l3_language/README.md)
+  - [layers/](./layers/README.md)
+  - [performance/](./performance/README.md)
+  - [pipeline/](./pipeline/README.md)
 
 ## Modules
 

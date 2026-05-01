@@ -8,7 +8,7 @@ _Path: `apps/prismatic_mcp/lib/prismatic`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `mcp/` _(README pending)_
+  - [mcp/](./mcp/README.md)
 
 ## Modules
 

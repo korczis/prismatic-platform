@@ -8,7 +8,7 @@ _Path: `apps/prismatic_browser_orchestrator/lib/prismatic_browser_orchestrator`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `planners/` _(README pending)_
+  - [planners/](./planners/README.md)
 
 ## Modules
 

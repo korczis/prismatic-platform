@@ -8,14 +8,14 @@ _Path: `apps/prismatic_kernel/lib/prismatic_kernel`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `adr/` _(README pending)_
-  - `ai_platform/` _(README pending)_
-  - `core/` _(README pending)_
-  - `health/` _(README pending)_
-  - `implementation/` _(README pending)_
-  - `operations/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `verification/` _(README pending)_
+  - [adr/](./adr/README.md)
+  - [ai_platform/](./ai_platform/README.md)
+  - [core/](./core/README.md)
+  - [health/](./health/README.md)
+  - [implementation/](./implementation/README.md)
+  - [operations/](./operations/README.md)
+  - [schemas/](./schemas/README.md)
+  - [verification/](./verification/README.md)
 
 ## Modules
 

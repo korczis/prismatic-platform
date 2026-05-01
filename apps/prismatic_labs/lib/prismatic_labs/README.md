@@ -8,8 +8,8 @@ _Path: `apps/prismatic_labs/lib/prismatic_labs`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `executors/` _(README pending)_
-  - `schemas/` _(README pending)_
+  - [executors/](./executors/README.md)
+  - [schemas/](./schemas/README.md)
 
 ## Modules
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic/test/prismatic_patterns`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `archer_supreme/` _(README pending)_
+  - [archer_supreme/](./archer_supreme/README.md)
 
 ## Test Categories
 

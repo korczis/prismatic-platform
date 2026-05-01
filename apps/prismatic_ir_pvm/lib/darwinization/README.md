@@ -8,12 +8,12 @@ _Path: `apps/prismatic_ir_pvm/lib/darwinization`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `evolution/` _(README pending)_
-  - `ir/` _(README pending)_
-  - `mendel/` _(README pending)_
-  - `mycelial/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `storage/` _(README pending)_
+  - [evolution/](./evolution/README.md)
+  - [ir/](./ir/README.md)
+  - [mendel/](./mendel/README.md)
+  - [mycelial/](./mycelial/README.md)
+  - [schemas/](./schemas/README.md)
+  - [storage/](./storage/README.md)
 
 ## Modules
 

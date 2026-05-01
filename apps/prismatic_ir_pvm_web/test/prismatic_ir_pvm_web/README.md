@@ -8,8 +8,8 @@ _Path: `apps/prismatic_ir_pvm_web/test/prismatic_ir_pvm_web`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `integration/` _(README pending)_
-  - `live/` _(README pending)_
+  - [integration/](./integration/README.md)
+  - [live/](./live/README.md)
 
 ## Test Categories
 

@@ -8,8 +8,8 @@ _Path: `apps/prismatic_tooling/lib/prismatic_tooling`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `docs/` _(README pending)_
-  - `quality/` _(README pending)_
+  - [docs/](./docs/README.md)
+  - [quality/](./quality/README.md)
 
 ## Modules
 

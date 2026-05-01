@@ -8,7 +8,7 @@ _Path: `apps/prismatic_safety/lib/prismatic`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `safety/` _(README pending)_
+  - [safety/](./safety/README.md)
 
 ## Modules
 

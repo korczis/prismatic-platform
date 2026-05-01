@@ -8,17 +8,17 @@ _Path: `apps/prismatic_core/test/prismatic_core`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `agent/` _(README pending)_
-  - `archer_supreme/` _(README pending)_
-  - `auth/` _(README pending)_
-  - `behaviour/` _(README pending)_
-  - `ingest/` _(README pending)_
+  - [agent/](./agent/README.md)
+  - [archer_supreme/](./archer_supreme/README.md)
+  - [auth/](./auth/README.md)
+  - [behaviour/](./behaviour/README.md)
+  - [ingest/](./ingest/README.md)
   - [monte_carlo/](./monte_carlo/README.md)
-  - `mycelial/` _(README pending)_
-  - `quantum_optimizer/` _(README pending)_
-  - `schema/` _(README pending)_
-  - `telemetry/` _(README pending)_
-  - `utils/` _(README pending)_
+  - [mycelial/](./mycelial/README.md)
+  - [quantum_optimizer/](./quantum_optimizer/README.md)
+  - [schema/](./schema/README.md)
+  - [telemetry/](./telemetry/README.md)
+  - [utils/](./utils/README.md)
 
 ## Test Categories
 

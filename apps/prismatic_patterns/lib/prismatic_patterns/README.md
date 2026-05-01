@@ -8,8 +8,8 @@ _Path: `apps/prismatic_patterns/lib/prismatic_patterns`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `circuit_breakers/` _(README pending)_
-  - `content_diff/` _(README pending)_
+  - [circuit_breakers/](./circuit_breakers/README.md)
+  - [content_diff/](./content_diff/README.md)
 
 ## Modules
 

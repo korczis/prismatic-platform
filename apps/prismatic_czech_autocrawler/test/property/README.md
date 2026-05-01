@@ -8,7 +8,7 @@ _Path: `apps/prismatic_czech_autocrawler/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_czech_autocrawler/` _(README pending)_
+  - [prismatic_czech_autocrawler/](./prismatic_czech_autocrawler/README.md)
 
 ## Test Categories
 

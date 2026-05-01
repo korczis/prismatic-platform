@@ -8,7 +8,7 @@ _Path: `apps/prismatic_storage_kuzudb/lib/prismatic_storage_kuzudb`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `seeds/` _(README pending)_
+  - [seeds/](./seeds/README.md)
 
 ## Modules
 

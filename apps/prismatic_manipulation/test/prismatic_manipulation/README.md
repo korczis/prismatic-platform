@@ -8,9 +8,9 @@ _Path: `apps/prismatic_manipulation/test/prismatic_manipulation`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `detection/` _(README pending)_
-  - `safety/` _(README pending)_
-  - `variants/` _(README pending)_
+  - [detection/](./detection/README.md)
+  - [safety/](./safety/README.md)
+  - [variants/](./variants/README.md)
 
 ## Test Categories
 

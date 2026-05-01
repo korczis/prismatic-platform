@@ -8,26 +8,26 @@ _Path: `apps/prismatic_visitor_intelligence/lib/prismatic_visitor_intelligence`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `analytics/` _(README pending)_
-  - `broadway_ingest/` _(README pending)_
-  - `cache/` _(README pending)_
-  - `compliance/` _(README pending)_
-  - `controllers/` _(README pending)_
-  - `enrichment/` _(README pending)_
-  - `features/` _(README pending)_
-  - `fingerprinting/` _(README pending)_
-  - `gdpr/` _(README pending)_
-  - `guards/` _(README pending)_
-  - `heuristics/` _(README pending)_
-  - `ingestion/` _(README pending)_
-  - `mycelial/` _(README pending)_
-  - `nmnd/` _(README pending)_
-  - `notifications/` _(README pending)_
-  - `osint/` _(README pending)_
-  - `pipeline/` _(README pending)_
-  - `replay/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `scoring/` _(README pending)_
+  - [analytics/](./analytics/README.md)
+  - [broadway_ingest/](./broadway_ingest/README.md)
+  - [cache/](./cache/README.md)
+  - [compliance/](./compliance/README.md)
+  - [controllers/](./controllers/README.md)
+  - [enrichment/](./enrichment/README.md)
+  - [features/](./features/README.md)
+  - [fingerprinting/](./fingerprinting/README.md)
+  - [gdpr/](./gdpr/README.md)
+  - [guards/](./guards/README.md)
+  - [heuristics/](./heuristics/README.md)
+  - [ingestion/](./ingestion/README.md)
+  - [mycelial/](./mycelial/README.md)
+  - [nmnd/](./nmnd/README.md)
+  - [notifications/](./notifications/README.md)
+  - [osint/](./osint/README.md)
+  - [pipeline/](./pipeline/README.md)
+  - [replay/](./replay/README.md)
+  - [schemas/](./schemas/README.md)
+  - [scoring/](./scoring/README.md)
 
 ## Modules
 

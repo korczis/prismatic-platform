@@ -8,8 +8,8 @@ _Path: `apps/prismatic_presales/lib/prismatic_presales`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `engines/` _(README pending)_
-  - `ma/` _(README pending)_
+  - [engines/](./engines/README.md)
+  - [ma/](./ma/README.md)
 
 ## Modules
 

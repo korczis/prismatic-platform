@@ -8,8 +8,8 @@ _Path: `apps/app_ide/test/app_ide_web`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `controllers/` _(README pending)_
-  - `live/` _(README pending)_
+  - [controllers/](./controllers/README.md)
+  - [live/](./live/README.md)
 
 ## Test Categories
 

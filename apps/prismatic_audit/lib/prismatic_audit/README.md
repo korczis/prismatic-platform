@@ -8,7 +8,7 @@ _Path: `apps/prismatic_audit/lib/prismatic_audit`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `changeset/` _(README pending)_
+  - [changeset/](./changeset/README.md)
 
 ## Modules
 

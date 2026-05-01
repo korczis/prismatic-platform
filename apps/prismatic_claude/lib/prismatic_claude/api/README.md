@@ -1,0 +1,23 @@
+# Api
+
+Source folder under the umbrella app's lib tree. Documents the modules grouped here.
+
+_Path: `apps/prismatic_claude/lib/prismatic_claude/api`_
+
+## Navigation
+
+- **Parent**: [prismatic_claude/](../README.md)
+- **Children**:
+  - [request_orchestrator/](./request_orchestrator/README.md)
+
+## Modules
+
+_None at this level (subdirectories may contain modules)._
+
+---
+
+> Auto-scaffolded by `mix readme.scaffold`. Replace this paragraph with a
+> short description of what lives in this directory: which problem it solves,
+> how it fits into the parent module, and any invariants worth knowing.
+
+[Up to prismatic_claude](../../../README.md)

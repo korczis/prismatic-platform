@@ -8,14 +8,14 @@ _Path: `apps/prismatic_compliance/lib/prismatic_compliance`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `behaviours/` _(README pending)_
-  - `controls/` _(README pending)_
-  - `engine/` _(README pending)_
-  - `frameworks/` _(README pending)_
-  - `ir_context/` _(README pending)_
-  - `mapping/` _(README pending)_
-  - `reporting/` _(README pending)_
-  - `schema/` _(README pending)_
+  - [behaviours/](./behaviours/README.md)
+  - [controls/](./controls/README.md)
+  - [engine/](./engine/README.md)
+  - [frameworks/](./frameworks/README.md)
+  - [ir_context/](./ir_context/README.md)
+  - [mapping/](./mapping/README.md)
+  - [reporting/](./reporting/README.md)
+  - [schema/](./schema/README.md)
 
 ## Modules
 

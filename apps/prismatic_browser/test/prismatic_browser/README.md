@@ -8,9 +8,9 @@ _Path: `apps/prismatic_browser/test/prismatic_browser`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `e2e/` _(README pending)_
-  - `sources/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [e2e/](./e2e/README.md)
+  - [sources/](./sources/README.md)
 
 ## Test Categories
 

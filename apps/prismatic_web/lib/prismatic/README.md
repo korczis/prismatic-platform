@@ -8,7 +8,7 @@ _Path: `apps/prismatic_web/lib/prismatic`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `link_analysis/` _(README pending)_
+  - [link_analysis/](./link_analysis/README.md)
 
 ## Modules
 

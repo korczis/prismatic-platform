@@ -8,11 +8,11 @@ _Path: `apps/prismatic_perimeter_web/lib/perimeter_web`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `controllers/` _(README pending)_
-  - `discovery/` _(README pending)_
-  - `plugs/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `security_rating/` _(README pending)_
+  - [controllers/](./controllers/README.md)
+  - [discovery/](./discovery/README.md)
+  - [plugs/](./plugs/README.md)
+  - [schemas/](./schemas/README.md)
+  - [security_rating/](./security_rating/README.md)
 
 ## Modules
 

@@ -8,18 +8,18 @@ _Path: `apps/prismatic_perimeter/test/unit`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `attack_surface/` _(README pending)_
-  - `compliance/` _(README pending)_
-  - `cve/` _(README pending)_
-  - `discovery/` _(README pending)_
-  - `evidence/` _(README pending)_
-  - `exposure/` _(README pending)_
-  - `perimeter_web/` _(README pending)_
-  - `prismatic_perimeter/` _(README pending)_
-  - `reporting/` _(README pending)_
-  - `risk/` _(README pending)_
-  - `security/` _(README pending)_
-  - `threat_intelligence/` _(README pending)_
+  - [attack_surface/](./attack_surface/README.md)
+  - [compliance/](./compliance/README.md)
+  - [cve/](./cve/README.md)
+  - [discovery/](./discovery/README.md)
+  - [evidence/](./evidence/README.md)
+  - [exposure/](./exposure/README.md)
+  - [perimeter_web/](./perimeter_web/README.md)
+  - [prismatic_perimeter/](./prismatic_perimeter/README.md)
+  - [reporting/](./reporting/README.md)
+  - [risk/](./risk/README.md)
+  - [security/](./security/README.md)
+  - [threat_intelligence/](./threat_intelligence/README.md)
 
 ## Test Categories
 

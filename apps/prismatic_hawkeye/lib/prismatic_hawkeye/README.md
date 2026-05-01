@@ -8,9 +8,9 @@ _Path: `apps/prismatic_hawkeye/lib/prismatic_hawkeye`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `accounts/` _(README pending)_
-  - `enrichment/` _(README pending)_
-  - `multi_tenant/` _(README pending)_
+  - [accounts/](./accounts/README.md)
+  - [enrichment/](./enrichment/README.md)
+  - [multi_tenant/](./multi_tenant/README.md)
 
 ## Modules
 

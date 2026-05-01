@@ -8,8 +8,8 @@ _Path: `apps/prismatic_storage/test/prismatic_storage`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `distributed/` _(README pending)_
-  - `telemetry/` _(README pending)_
+  - [distributed/](./distributed/README.md)
+  - [telemetry/](./telemetry/README.md)
 
 ## Test Categories
 

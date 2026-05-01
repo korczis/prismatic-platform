@@ -8,7 +8,7 @@ _Path: `apps/prismatic_web/test/unit`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `route_testing_supreme/` _(README pending)_
+  - [route_testing_supreme/](./route_testing_supreme/README.md)
 
 ## Test Categories
 

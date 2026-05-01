@@ -8,9 +8,9 @@ _Path: `apps/prismatic/test/support`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `blackboard/` _(README pending)_
-  - `fixtures/` _(README pending)_
-  - `mendel_case/` _(README pending)_
+  - [blackboard/](./blackboard/README.md)
+  - [fixtures/](./fixtures/README.md)
+  - [mendel_case/](./mendel_case/README.md)
 
 ## Test Categories
 

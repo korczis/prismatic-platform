@@ -8,7 +8,7 @@ _Path: `apps/prismatic_health/lib/prismatic_health`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `checkers/` _(README pending)_
+  - [checkers/](./checkers/README.md)
 
 ## Modules
 

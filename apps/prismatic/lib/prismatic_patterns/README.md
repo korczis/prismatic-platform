@@ -8,8 +8,8 @@ _Path: `apps/prismatic/lib/prismatic_patterns`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `archer_supreme/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [archer_supreme/](./archer_supreme/README.md)
 
 ## Modules
 

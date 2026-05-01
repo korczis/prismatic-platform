@@ -8,21 +8,21 @@ _Path: `apps/prismatic_bifurcation/test/prismatic_bifurcation`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `decision_envelope/` _(README pending)_
-  - `decision/` _(README pending)_
-  - `detectors/` _(README pending)_
-  - `dil/` _(README pending)_
-  - `epistemic/` _(README pending)_
-  - `infrastructure/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `lean4/` _(README pending)_
-  - `mathematical/` _(README pending)_
-  - `mycelial/` _(README pending)_
-  - `nabla/` _(README pending)_
-  - `numerical/` _(README pending)_
-  - `prolog/` _(README pending)_
-  - `supreme/` _(README pending)_
-  - `wavelet/` _(README pending)_
+  - [decision_envelope/](./decision_envelope/README.md)
+  - [decision/](./decision/README.md)
+  - [detectors/](./detectors/README.md)
+  - [dil/](./dil/README.md)
+  - [epistemic/](./epistemic/README.md)
+  - [infrastructure/](./infrastructure/README.md)
+  - [integration/](./integration/README.md)
+  - [lean4/](./lean4/README.md)
+  - [mathematical/](./mathematical/README.md)
+  - [mycelial/](./mycelial/README.md)
+  - [nabla/](./nabla/README.md)
+  - [numerical/](./numerical/README.md)
+  - [prolog/](./prolog/README.md)
+  - [supreme/](./supreme/README.md)
+  - [wavelet/](./wavelet/README.md)
 
 ## Test Categories
 

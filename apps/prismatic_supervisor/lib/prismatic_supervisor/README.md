@@ -8,7 +8,7 @@ _Path: `apps/prismatic_supervisor/lib/prismatic_supervisor`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `registry/` _(README pending)_
+  - [registry/](./registry/README.md)
 
 ## Modules
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_web/test/prismatic_web_web`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `live/` _(README pending)_
+  - [live/](./live/README.md)
 
 ## Test Categories
 

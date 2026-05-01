@@ -8,7 +8,7 @@ _Path: `apps/prismatic_labs/test/unit`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `schemas/` _(README pending)_
+  - [schemas/](./schemas/README.md)
 
 ## Test Categories
 

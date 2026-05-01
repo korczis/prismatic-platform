@@ -8,9 +8,9 @@ _Path: `apps/prismatic_kernel/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `mix/` _(README pending)_
-  - `prismatic_kernel/` _(README pending)_
-  - `prismatic/` _(README pending)_
+  - [mix/](./mix/README.md)
+  - [prismatic_kernel/](./prismatic_kernel/README.md)
+  - [prismatic/](./prismatic/README.md)
 
 ## Test Categories
 

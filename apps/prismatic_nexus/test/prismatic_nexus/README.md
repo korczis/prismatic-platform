@@ -8,8 +8,8 @@ _Path: `apps/prismatic_nexus/test/prismatic_nexus`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `entity/` _(README pending)_
-  - `resolution/` _(README pending)_
+  - [entity/](./entity/README.md)
+  - [resolution/](./resolution/README.md)
 
 ## Test Categories
 

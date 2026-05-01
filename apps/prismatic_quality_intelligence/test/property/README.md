@@ -8,7 +8,7 @@ _Path: `apps/prismatic_quality_intelligence/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_quality_intelligence/` _(README pending)_
+  - [prismatic_quality_intelligence/](./prismatic_quality_intelligence/README.md)
 
 ## Test Categories
 

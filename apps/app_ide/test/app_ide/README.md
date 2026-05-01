@@ -8,12 +8,12 @@ _Path: `apps/app_ide/test/app_ide`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `aiad/` _(README pending)_
-  - `claude/` _(README pending)_
-  - `jobs/` _(README pending)_
-  - `security/` _(README pending)_
-  - `session/` _(README pending)_
-  - `tunnel/` _(README pending)_
+  - [aiad/](./aiad/README.md)
+  - [claude/](./claude/README.md)
+  - [jobs/](./jobs/README.md)
+  - [security/](./security/README.md)
+  - [session/](./session/README.md)
+  - [tunnel/](./tunnel/README.md)
 
 ## Test Categories
 

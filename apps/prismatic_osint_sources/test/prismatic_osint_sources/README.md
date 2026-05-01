@@ -8,9 +8,9 @@ _Path: `apps/prismatic_osint_sources/test/prismatic_osint_sources`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `mycelial/` _(README pending)_
-  - `pipelines/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [mycelial/](./mycelial/README.md)
+  - [pipelines/](./pipelines/README.md)
 
 ## Test Categories
 

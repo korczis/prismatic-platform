@@ -8,10 +8,10 @@ _Path: `apps/prismatic_academy/lib/prismatic_academy`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `ai_content_generator/` _(README pending)_
-  - `exercises/` _(README pending)_
-  - `templates/` _(README pending)_
-  - `topics/` _(README pending)_
+  - [ai_content_generator/](./ai_content_generator/README.md)
+  - [exercises/](./exercises/README.md)
+  - [templates/](./templates/README.md)
+  - [topics/](./topics/README.md)
 
 ## Modules
 

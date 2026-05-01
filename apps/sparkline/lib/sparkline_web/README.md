@@ -8,14 +8,14 @@ _Path: `apps/sparkline/lib/sparkline_web`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `components/` _(README pending)_
-  - `controllers/` _(README pending)_
-  - `guards/` _(README pending)_
-  - `live/` _(README pending)_
-  - `plugs/` _(README pending)_
-  - `presenters/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `views/` _(README pending)_
+  - [components/](./components/README.md)
+  - [controllers/](./controllers/README.md)
+  - [guards/](./guards/README.md)
+  - [live/](./live/README.md)
+  - [plugs/](./plugs/README.md)
+  - [presenters/](./presenters/README.md)
+  - [schemas/](./schemas/README.md)
+  - [views/](./views/README.md)
 
 ## Modules
 

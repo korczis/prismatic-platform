@@ -8,12 +8,12 @@ _Path: `apps/prismatic_intelligence/test/prismatic_intelligence`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `agent_profile/` _(README pending)_
-  - `decision/` _(README pending)_
-  - `evaluation/` _(README pending)_
-  - `feedback/` _(README pending)_
-  - `types/` _(README pending)_
-  - `wmd/` _(README pending)_
+  - [agent_profile/](./agent_profile/README.md)
+  - [decision/](./decision/README.md)
+  - [evaluation/](./evaluation/README.md)
+  - [feedback/](./feedback/README.md)
+  - [types/](./types/README.md)
+  - [wmd/](./wmd/README.md)
 
 ## Test Categories
 

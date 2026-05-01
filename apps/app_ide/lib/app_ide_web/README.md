@@ -8,9 +8,9 @@ _Path: `apps/app_ide/lib/app_ide_web`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `components/` _(README pending)_
-  - `controllers/` _(README pending)_
-  - `live/` _(README pending)_
+  - [components/](./components/README.md)
+  - [controllers/](./controllers/README.md)
+  - [live/](./live/README.md)
 
 ## Modules
 

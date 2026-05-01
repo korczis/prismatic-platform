@@ -8,9 +8,9 @@ _Path: `apps/prismatic_ai_alignment_core/lib/ai_alignment_core`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `behaviors/` _(README pending)_
-  - `protocols/` _(README pending)_
-  - `traits/` _(README pending)_
+  - [behaviors/](./behaviors/README.md)
+  - [protocols/](./protocols/README.md)
+  - [traits/](./traits/README.md)
 
 ## Modules
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_browser_orchestrator/test/prismatic_browser_orchestrator`
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `planners/` _(README pending)_
+  - [planners/](./planners/README.md)
 
 ## Test Categories
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_logic_prolog/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_logic_prolog/` _(README pending)_
+  - [prismatic_logic_prolog/](./prismatic_logic_prolog/README.md)
 
 ## Test Categories
 

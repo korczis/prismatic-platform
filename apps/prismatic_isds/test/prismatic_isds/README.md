@@ -8,8 +8,8 @@ _Path: `apps/prismatic_isds/test/prismatic_isds`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `operations/` _(README pending)_
-  - `soap/` _(README pending)_
+  - [operations/](./operations/README.md)
+  - [soap/](./soap/README.md)
 
 ## Test Categories
 

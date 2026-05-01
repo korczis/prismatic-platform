@@ -8,8 +8,8 @@ _Path: `apps/prismatic_quantum_security/lib/prismatic_quantum_security`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `evolution/` _(README pending)_
-  - `trinity_gate/` _(README pending)_
+  - [evolution/](./evolution/README.md)
+  - [trinity_gate/](./trinity_gate/README.md)
 
 ## Modules
 

@@ -8,10 +8,10 @@ _Path: `apps/prismatic_blackboard/lib/prismatic_blackboard`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `health_check/` _(README pending)_
-  - `query/` _(README pending)_
-  - `storage/` _(README pending)_
-  - `telemetry/` _(README pending)_
+  - [health_check/](./health_check/README.md)
+  - [query/](./query/README.md)
+  - [storage/](./storage/README.md)
+  - [telemetry/](./telemetry/README.md)
 
 ## Modules
 

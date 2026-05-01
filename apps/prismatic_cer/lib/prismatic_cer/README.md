@@ -8,14 +8,14 @@ _Path: `apps/prismatic_cer/lib/prismatic_cer`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `benchmark/` _(README pending)_
-  - `demo/` _(README pending)_
-  - `intelligence/` _(README pending)_
-  - `monitoring/` _(README pending)_
-  - `osint/` _(README pending)_
-  - `risk/` _(README pending)_
-  - `schema/` _(README pending)_
-  - `storage/` _(README pending)_
+  - [benchmark/](./benchmark/README.md)
+  - [demo/](./demo/README.md)
+  - [intelligence/](./intelligence/README.md)
+  - [monitoring/](./monitoring/README.md)
+  - [osint/](./osint/README.md)
+  - [risk/](./risk/README.md)
+  - [schema/](./schema/README.md)
+  - [storage/](./storage/README.md)
 
 ## Modules
 

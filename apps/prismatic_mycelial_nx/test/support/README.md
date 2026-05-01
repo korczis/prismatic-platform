@@ -8,7 +8,7 @@ _Path: `apps/prismatic_mycelial_nx/test/support`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `testing/` _(README pending)_
+  - [testing/](./testing/README.md)
 
 ## Test Categories
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_blackboard/test/prismatic_blackboard`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `query/` _(README pending)_
+  - [query/](./query/README.md)
 
 ## Test Categories
 

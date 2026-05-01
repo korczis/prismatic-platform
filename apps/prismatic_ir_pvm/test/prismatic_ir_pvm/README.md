@@ -8,14 +8,14 @@ _Path: `apps/prismatic_ir_pvm/test/prismatic_ir_pvm`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `acceptance/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `migrations/` _(README pending)_
-  - `performance/` _(README pending)_
-  - `property/` _(README pending)_
-  - `realtime/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `stores/` _(README pending)_
+  - [acceptance/](./acceptance/README.md)
+  - [integration/](./integration/README.md)
+  - [migrations/](./migrations/README.md)
+  - [performance/](./performance/README.md)
+  - [property/](./property/README.md)
+  - [realtime/](./realtime/README.md)
+  - [schemas/](./schemas/README.md)
+  - [stores/](./stores/README.md)
 
 ## Test Categories
 

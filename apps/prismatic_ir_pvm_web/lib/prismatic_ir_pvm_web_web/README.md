@@ -8,9 +8,9 @@ _Path: `apps/prismatic_ir_pvm_web/lib/prismatic_ir_pvm_web_web`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `components/` _(README pending)_
-  - `controllers/` _(README pending)_
-  - `live/` _(README pending)_
+  - [components/](./components/README.md)
+  - [controllers/](./controllers/README.md)
+  - [live/](./live/README.md)
 
 ## Modules
 

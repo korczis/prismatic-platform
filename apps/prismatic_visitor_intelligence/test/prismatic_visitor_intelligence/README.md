@@ -8,16 +8,16 @@ _Path: `apps/prismatic_visitor_intelligence/test/prismatic_visitor_intelligence`
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `compliance/` _(README pending)_
-  - `controllers/` _(README pending)_
-  - `enrichment/` _(README pending)_
-  - `fingerprinting/` _(README pending)_
-  - `gdpr/` _(README pending)_
-  - `heuristics/` _(README pending)_
-  - `mycelial/` _(README pending)_
-  - `nmnd/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `security/` _(README pending)_
+  - [compliance/](./compliance/README.md)
+  - [controllers/](./controllers/README.md)
+  - [enrichment/](./enrichment/README.md)
+  - [fingerprinting/](./fingerprinting/README.md)
+  - [gdpr/](./gdpr/README.md)
+  - [heuristics/](./heuristics/README.md)
+  - [mycelial/](./mycelial/README.md)
+  - [nmnd/](./nmnd/README.md)
+  - [schemas/](./schemas/README.md)
+  - [security/](./security/README.md)
 
 ## Test Categories
 

@@ -8,7 +8,7 @@ _Path: `apps/prismatic_osint_business_financial/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_osint_business_financial/` _(README pending)_
+  - [prismatic_osint_business_financial/](./prismatic_osint_business_financial/README.md)
 
 ## Test Categories
 

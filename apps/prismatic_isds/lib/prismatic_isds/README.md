@@ -8,9 +8,9 @@ _Path: `apps/prismatic_isds/lib/prismatic_isds`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `operations/` _(README pending)_
-  - `soap/` _(README pending)_
-  - `types/` _(README pending)_
+  - [operations/](./operations/README.md)
+  - [soap/](./soap/README.md)
+  - [types/](./types/README.md)
 
 ## Modules
 

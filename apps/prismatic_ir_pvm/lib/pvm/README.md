@@ -8,16 +8,16 @@ _Path: `apps/prismatic_ir_pvm/lib/pvm`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `checkpoint/` _(README pending)_
-  - `cost_model/` _(README pending)_
-  - `dashboard/` _(README pending)_
-  - `learning/` _(README pending)_
-  - `mycelium/` _(README pending)_
-  - `optimizer/` _(README pending)_
-  - `process_pool/` _(README pending)_
-  - `scheduler/` _(README pending)_
-  - `state_manager/` _(README pending)_
-  - `visualization/` _(README pending)_
+  - [checkpoint/](./checkpoint/README.md)
+  - [cost_model/](./cost_model/README.md)
+  - [dashboard/](./dashboard/README.md)
+  - [learning/](./learning/README.md)
+  - [mycelium/](./mycelium/README.md)
+  - [optimizer/](./optimizer/README.md)
+  - [process_pool/](./process_pool/README.md)
+  - [scheduler/](./scheduler/README.md)
+  - [state_manager/](./state_manager/README.md)
+  - [visualization/](./visualization/README.md)
 
 ## Modules
 

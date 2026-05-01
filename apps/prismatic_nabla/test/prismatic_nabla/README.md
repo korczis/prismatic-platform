@@ -8,11 +8,11 @@ _Path: `apps/prismatic_nabla/test/prismatic_nabla`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `connectors/` _(README pending)_
-  - `core/` _(README pending)_
-  - `l3_linguistic/` _(README pending)_
-  - `levels/` _(README pending)_
-  - `types/` _(README pending)_
+  - [connectors/](./connectors/README.md)
+  - [core/](./core/README.md)
+  - [l3_linguistic/](./l3_linguistic/README.md)
+  - [levels/](./levels/README.md)
+  - [types/](./types/README.md)
 
 ## Test Categories
 

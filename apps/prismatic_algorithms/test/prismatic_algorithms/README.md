@@ -8,7 +8,7 @@ _Path: `apps/prismatic_algorithms/test/prismatic_algorithms`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
+  - [adapters/](./adapters/README.md)
 
 ## Test Categories
 

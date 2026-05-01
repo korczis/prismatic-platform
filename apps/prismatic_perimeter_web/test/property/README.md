@@ -8,7 +8,7 @@ _Path: `apps/prismatic_perimeter_web/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_perimeter/` _(README pending)_
+  - [prismatic_perimeter/](./prismatic_perimeter/README.md)
 
 ## Test Categories
 

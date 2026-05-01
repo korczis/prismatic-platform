@@ -8,19 +8,19 @@ _Path: `apps/prismatic_osint_core/lib/prismatic_osint_core`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `behaviours/` _(README pending)_
-  - `benchmark/` _(README pending)_
-  - `bootstrap/` _(README pending)_
-  - `hypothesis/` _(README pending)_
-  - `infrastructure/` _(README pending)_
-  - `intelligence/` _(README pending)_
-  - `investigation/` _(README pending)_
-  - `lifecycle/` _(README pending)_
-  - `mycelial/` _(README pending)_
-  - `rate_limiter/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `tools/` _(README pending)_
-  - `trinity/` _(README pending)_
+  - [behaviours/](./behaviours/README.md)
+  - [benchmark/](./benchmark/README.md)
+  - [bootstrap/](./bootstrap/README.md)
+  - [hypothesis/](./hypothesis/README.md)
+  - [infrastructure/](./infrastructure/README.md)
+  - [intelligence/](./intelligence/README.md)
+  - [investigation/](./investigation/README.md)
+  - [lifecycle/](./lifecycle/README.md)
+  - [mycelial/](./mycelial/README.md)
+  - [rate_limiter/](./rate_limiter/README.md)
+  - [schemas/](./schemas/README.md)
+  - [tools/](./tools/README.md)
+  - [trinity/](./trinity/README.md)
 
 ## Modules
 

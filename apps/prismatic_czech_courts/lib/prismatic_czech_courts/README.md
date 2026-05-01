@@ -8,9 +8,9 @@ _Path: `apps/prismatic_czech_courts/lib/prismatic_czech_courts`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `clients/` _(README pending)_
-  - `extraction/` _(README pending)_
-  - `jobs/` _(README pending)_
+  - [clients/](./clients/README.md)
+  - [extraction/](./extraction/README.md)
+  - [jobs/](./jobs/README.md)
 
 ## Modules
 

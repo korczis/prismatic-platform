@@ -8,7 +8,7 @@ _Path: `apps/prismatic_telemetry/lib/prismatic_telemetry`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `measurement/` _(README pending)_
+  - [measurement/](./measurement/README.md)
 
 ## Modules
 

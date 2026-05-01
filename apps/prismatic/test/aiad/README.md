@@ -8,8 +8,8 @@ _Path: `apps/prismatic/test/aiad`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `bridge/` _(README pending)_
-  - `mcp_horde_blackboard/` _(README pending)_
+  - [bridge/](./bridge/README.md)
+  - [mcp_horde_blackboard/](./mcp_horde_blackboard/README.md)
 
 ## Test Categories
 

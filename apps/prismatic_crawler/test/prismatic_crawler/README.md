@@ -8,7 +8,7 @@ _Path: `apps/prismatic_crawler/test/prismatic_crawler`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `pipeline/` _(README pending)_
+  - [pipeline/](./pipeline/README.md)
 
 ## Test Categories
 

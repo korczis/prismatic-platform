@@ -8,7 +8,7 @@ _Path: `apps/prismatic_cer/test/mix`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `tasks/` _(README pending)_
+  - [tasks/](./tasks/README.md)
 
 ## Test Categories
 

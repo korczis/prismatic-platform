@@ -8,7 +8,7 @@ _Path: `apps/prismatic_czech_courts/test/prismatic_czech_courts`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `clients/` _(README pending)_
+  - [clients/](./clients/README.md)
 
 ## Test Categories
 

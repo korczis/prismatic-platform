@@ -8,30 +8,30 @@ _Path: `apps/prismatic_api/test/prismatic_api`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `ai/` _(README pending)_
-  - `analytics/` _(README pending)_
-  - `asset_discovery/` _(README pending)_
-  - `cache/` _(README pending)_
-  - `controllers/` _(README pending)_
-  - `deployment/` _(README pending)_
-  - `devtools/` _(README pending)_
-  - `discovery/` _(README pending)_
-  - `enterprise/` _(README pending)_
-  - `errors/` _(README pending)_
-  - `graphql/` _(README pending)_
-  - `guides/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `monitoring/` _(README pending)_
-  - `plugins/` _(README pending)_
-  - `plugs/` _(README pending)_
-  - `pools/` _(README pending)_
-  - `realtime/` _(README pending)_
-  - `routes/` _(README pending)_
-  - `sdk/` _(README pending)_
-  - `security/` _(README pending)_
-  - `spec/` _(README pending)_
-  - `types/` _(README pending)_
-  - `versioning/` _(README pending)_
+  - [ai/](./ai/README.md)
+  - [analytics/](./analytics/README.md)
+  - [asset_discovery/](./asset_discovery/README.md)
+  - [cache/](./cache/README.md)
+  - [controllers/](./controllers/README.md)
+  - [deployment/](./deployment/README.md)
+  - [devtools/](./devtools/README.md)
+  - [discovery/](./discovery/README.md)
+  - [enterprise/](./enterprise/README.md)
+  - [errors/](./errors/README.md)
+  - [graphql/](./graphql/README.md)
+  - [guides/](./guides/README.md)
+  - [integration/](./integration/README.md)
+  - [monitoring/](./monitoring/README.md)
+  - [plugins/](./plugins/README.md)
+  - [plugs/](./plugs/README.md)
+  - [pools/](./pools/README.md)
+  - [realtime/](./realtime/README.md)
+  - [routes/](./routes/README.md)
+  - [sdk/](./sdk/README.md)
+  - [security/](./security/README.md)
+  - [spec/](./spec/README.md)
+  - [types/](./types/README.md)
+  - [versioning/](./versioning/README.md)
 
 ## Test Categories
 

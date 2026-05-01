@@ -8,8 +8,8 @@ _Path: `apps/prismatic_ir_pvm/test/darwinization`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `mendel/` _(README pending)_
-  - `mycelial/` _(README pending)_
+  - [mendel/](./mendel/README.md)
+  - [mycelial/](./mycelial/README.md)
 
 ## Test Categories
 

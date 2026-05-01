@@ -8,9 +8,9 @@ _Path: `apps/prismatic_nexus/lib/prismatic_nexus`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `entity/` _(README pending)_
-  - `resolution/` _(README pending)_
-  - `supervision/` _(README pending)_
+  - [entity/](./entity/README.md)
+  - [resolution/](./resolution/README.md)
+  - [supervision/](./supervision/README.md)
 
 ## Modules
 

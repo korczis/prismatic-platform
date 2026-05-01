@@ -8,10 +8,10 @@ _Path: `apps/prismatic_core/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `ep_run/` _(README pending)_
-  - `mix/` _(README pending)_
-  - `prismatic_core/` _(README pending)_
-  - `prismatic/` _(README pending)_
+  - [ep_run/](./ep_run/README.md)
+  - [mix/](./mix/README.md)
+  - [prismatic_core/](./prismatic_core/README.md)
+  - [prismatic/](./prismatic/README.md)
 
 ## Test Categories
 

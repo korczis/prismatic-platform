@@ -8,12 +8,12 @@ _Path: `apps/prismatic_cer/test/prismatic_cer`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `api/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `intelligence/` _(README pending)_
-  - `monitoring/` _(README pending)_
-  - `osint/` _(README pending)_
-  - `schema/` _(README pending)_
+  - [api/](./api/README.md)
+  - [integration/](./integration/README.md)
+  - [intelligence/](./intelligence/README.md)
+  - [monitoring/](./monitoring/README.md)
+  - [osint/](./osint/README.md)
+  - [schema/](./schema/README.md)
 
 ## Test Categories
 

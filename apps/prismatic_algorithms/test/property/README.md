@@ -8,8 +8,8 @@ _Path: `apps/prismatic_algorithms/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `core/` _(README pending)_
-  - `preprocessing/` _(README pending)_
+  - [core/](./core/README.md)
+  - [preprocessing/](./preprocessing/README.md)
 
 ## Test Categories
 

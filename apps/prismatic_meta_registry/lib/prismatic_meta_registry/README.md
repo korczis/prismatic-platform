@@ -8,7 +8,7 @@ _Path: `apps/prismatic_meta_registry/lib/prismatic_meta_registry`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `bridges/` _(README pending)_
+  - [bridges/](./bridges/README.md)
 
 ## Modules
 

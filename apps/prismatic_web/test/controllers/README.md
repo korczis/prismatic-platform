@@ -8,8 +8,8 @@ _Path: `apps/prismatic_web/test/controllers`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `api/` _(README pending)_
-  - `mcp/` _(README pending)_
+  - [api/](./api/README.md)
+  - [mcp/](./mcp/README.md)
 
 ## Test Categories
 

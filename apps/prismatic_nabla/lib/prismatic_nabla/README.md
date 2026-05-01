@@ -8,12 +8,12 @@ _Path: `apps/prismatic_nabla/lib/prismatic_nabla`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `bridges/` _(README pending)_
-  - `connectors/` _(README pending)_
-  - `core/` _(README pending)_
-  - `l3_linguistic/` _(README pending)_
-  - `levels/` _(README pending)_
-  - `types/` _(README pending)_
+  - [bridges/](./bridges/README.md)
+  - [connectors/](./connectors/README.md)
+  - [core/](./core/README.md)
+  - [l3_linguistic/](./l3_linguistic/README.md)
+  - [levels/](./levels/README.md)
+  - [types/](./types/README.md)
 
 ## Modules
 

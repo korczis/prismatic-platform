@@ -8,8 +8,8 @@ _Path: `apps/prismatic_osint_eu_institutions/lib/prismatic_osint_eu_institutions
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `domain/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [domain/](./domain/README.md)
 
 ## Modules
 

@@ -8,120 +8,120 @@ _Path: `apps/prismatic/test/prismatic`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `accounts/` _(README pending)_
-  - `agent_coordination/` _(README pending)_
-  - `agents/` _(README pending)_
-  - `aiad/` _(README pending)_
-  - `audio/` _(README pending)_
-  - `audit/` _(README pending)_
-  - `auto/` _(README pending)_
-  - `autocrawler/` _(README pending)_
-  - `autoevolve/` _(README pending)_
-  - `autonomous/` _(README pending)_
-  - `blackboard/` _(README pending)_
-  - `cache/` _(README pending)_
-  - `cascade/` _(README pending)_
-  - `catch/` _(README pending)_
-  - `chaos/` _(README pending)_
-  - `coherence/` _(README pending)_
-  - `commands/` _(README pending)_
-  - `config/` _(README pending)_
-  - `consciousness/` _(README pending)_
-  - `contestability/` _(README pending)_
-  - `core/` _(README pending)_
-  - `cortex/` _(README pending)_
-  - `crawler/` _(README pending)_
-  - `crawlers/` _(README pending)_
-  - `credo/` _(README pending)_
-  - `cross_domain/` _(README pending)_
-  - `crypto/` _(README pending)_
-  - `data_sources/` _(README pending)_
-  - `database/` _(README pending)_
-  - `demo/` _(README pending)_
-  - `detection/` _(README pending)_
-  - `devcode/` _(README pending)_
-  - `embeddings/` _(README pending)_
-  - `epistemic/` _(README pending)_
-  - `error_intelligence/` _(README pending)_
-  - `error_ledger/` _(README pending)_
-  - `events/` _(README pending)_
-  - `evidence/` _(README pending)_
-  - `evo_stats/` _(README pending)_
-  - `evolution/` _(README pending)_
-  - `formal_verification/` _(README pending)_
-  - `formal/` _(README pending)_
-  - `geo_names/` _(README pending)_
-  - `gitlab/` _(README pending)_
-  - `glossary/` _(README pending)_
-  - `graph/` _(README pending)_
-  - `healing/` _(README pending)_
-  - `html_extract/` _(README pending)_
-  - `ingest/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `intelligence/` _(README pending)_
-  - `investigations/` _(README pending)_
-  - `ir_pvm/` _(README pending)_
-  - `ir/` _(README pending)_
-  - `issues/` _(README pending)_
-  - `link_analysis/` _(README pending)_
-  - `llm_pvm/` _(README pending)_
-  - `llm/` _(README pending)_
-  - `ma/` _(README pending)_
-  - `mcp/` _(README pending)_
-  - `memory/` _(README pending)_
-  - `mendel/` _(README pending)_
-  - `ml/` _(README pending)_
-  - `modalities/` _(README pending)_
-  - `mycelial_hub/` _(README pending)_
-  - `mycelium/` _(README pending)_
-  - `nclb/` _(README pending)_
-  - `neural/` _(README pending)_
-  - `orchestration/` _(README pending)_
+  - [accounts/](./accounts/README.md)
+  - [agent_coordination/](./agent_coordination/README.md)
+  - [agents/](./agents/README.md)
+  - [aiad/](./aiad/README.md)
+  - [audio/](./audio/README.md)
+  - [audit/](./audit/README.md)
+  - [auto/](./auto/README.md)
+  - [autocrawler/](./autocrawler/README.md)
+  - [autoevolve/](./autoevolve/README.md)
+  - [autonomous/](./autonomous/README.md)
+  - [blackboard/](./blackboard/README.md)
+  - [cache/](./cache/README.md)
+  - [cascade/](./cascade/README.md)
+  - [catch/](./catch/README.md)
+  - [chaos/](./chaos/README.md)
+  - [coherence/](./coherence/README.md)
+  - [commands/](./commands/README.md)
+  - [config/](./config/README.md)
+  - [consciousness/](./consciousness/README.md)
+  - [contestability/](./contestability/README.md)
+  - [core/](./core/README.md)
+  - [cortex/](./cortex/README.md)
+  - [crawler/](./crawler/README.md)
+  - [crawlers/](./crawlers/README.md)
+  - [credo/](./credo/README.md)
+  - [cross_domain/](./cross_domain/README.md)
+  - [crypto/](./crypto/README.md)
+  - [data_sources/](./data_sources/README.md)
+  - [database/](./database/README.md)
+  - [demo/](./demo/README.md)
+  - [detection/](./detection/README.md)
+  - [devcode/](./devcode/README.md)
+  - [embeddings/](./embeddings/README.md)
+  - [epistemic/](./epistemic/README.md)
+  - [error_intelligence/](./error_intelligence/README.md)
+  - [error_ledger/](./error_ledger/README.md)
+  - [events/](./events/README.md)
+  - [evidence/](./evidence/README.md)
+  - [evo_stats/](./evo_stats/README.md)
+  - [evolution/](./evolution/README.md)
+  - [formal_verification/](./formal_verification/README.md)
+  - [formal/](./formal/README.md)
+  - [geo_names/](./geo_names/README.md)
+  - [gitlab/](./gitlab/README.md)
+  - [glossary/](./glossary/README.md)
+  - [graph/](./graph/README.md)
+  - [healing/](./healing/README.md)
+  - [html_extract/](./html_extract/README.md)
+  - [ingest/](./ingest/README.md)
+  - [integration/](./integration/README.md)
+  - [intelligence/](./intelligence/README.md)
+  - [investigations/](./investigations/README.md)
+  - [ir_pvm/](./ir_pvm/README.md)
+  - [ir/](./ir/README.md)
+  - [issues/](./issues/README.md)
+  - [link_analysis/](./link_analysis/README.md)
+  - [llm_pvm/](./llm_pvm/README.md)
+  - [llm/](./llm/README.md)
+  - [ma/](./ma/README.md)
+  - [mcp/](./mcp/README.md)
+  - [memory/](./memory/README.md)
+  - [mendel/](./mendel/README.md)
+  - [ml/](./ml/README.md)
+  - [modalities/](./modalities/README.md)
+  - [mycelial_hub/](./mycelial_hub/README.md)
+  - [mycelium/](./mycelium/README.md)
+  - [nclb/](./nclb/README.md)
+  - [neural/](./neural/README.md)
+  - [orchestration/](./orchestration/README.md)
   - [orchestrator/](./orchestrator/README.md)
-  - `osint_mvp/` _(README pending)_
-  - `osint/` _(README pending)_
-  - `performance/` _(README pending)_
-  - `perimeter/` _(README pending)_
-  - `pipeline/` _(README pending)_
-  - `production/` _(README pending)_
-  - `promo/` _(README pending)_
-  - `prompt_engine/` _(README pending)_
-  - `prompt_library/` _(README pending)_
-  - `prompts/` _(README pending)_
-  - `pvm/` _(README pending)_
-  - `quantum/` _(README pending)_
-  - `readme/` _(README pending)_
-  - `reasoning/` _(README pending)_
-  - `reference_data/` _(README pending)_
-  - `registries/` _(README pending)_
-  - `repo/` _(README pending)_
-  - `reports/` _(README pending)_
-  - `runtime/` _(README pending)_
-  - `safety_theorems/` _(README pending)_
-  - `seadf/` _(README pending)_
-  - `search/` _(README pending)_
-  - `session_context/` _(README pending)_
-  - `singularity/` _(README pending)_
-  - `social/` _(README pending)_
-  - `societies/` _(README pending)_
-  - `stack_mode/` _(README pending)_
-  - `storage/` _(README pending)_
-  - `stream_processing/` _(README pending)_
-  - `tactical_ops/` _(README pending)_
-  - `telemetry/` _(README pending)_
-  - `test_support/` _(README pending)_
-  - `todo/` _(README pending)_
-  - `transcendence/` _(README pending)_
-  - `trust/` _(README pending)_
-  - `turbo/` _(README pending)_
-  - `upgrades/` _(README pending)_
-  - `util/` _(README pending)_
-  - `utils/` _(README pending)_
-  - `validation/` _(README pending)_
-  - `visitor_intelligence/` _(README pending)_
-  - `web_crawl/` _(README pending)_
-  - `web_fetch/` _(README pending)_
-  - `workflows/` _(README pending)_
+  - [osint_mvp/](./osint_mvp/README.md)
+  - [osint/](./osint/README.md)
+  - [performance/](./performance/README.md)
+  - [perimeter/](./perimeter/README.md)
+  - [pipeline/](./pipeline/README.md)
+  - [production/](./production/README.md)
+  - [promo/](./promo/README.md)
+  - [prompt_engine/](./prompt_engine/README.md)
+  - [prompt_library/](./prompt_library/README.md)
+  - [prompts/](./prompts/README.md)
+  - [pvm/](./pvm/README.md)
+  - [quantum/](./quantum/README.md)
+  - [readme/](./readme/README.md)
+  - [reasoning/](./reasoning/README.md)
+  - [reference_data/](./reference_data/README.md)
+  - [registries/](./registries/README.md)
+  - [repo/](./repo/README.md)
+  - [reports/](./reports/README.md)
+  - [runtime/](./runtime/README.md)
+  - [safety_theorems/](./safety_theorems/README.md)
+  - [seadf/](./seadf/README.md)
+  - [search/](./search/README.md)
+  - [session_context/](./session_context/README.md)
+  - [singularity/](./singularity/README.md)
+  - [social/](./social/README.md)
+  - [societies/](./societies/README.md)
+  - [stack_mode/](./stack_mode/README.md)
+  - [storage/](./storage/README.md)
+  - [stream_processing/](./stream_processing/README.md)
+  - [tactical_ops/](./tactical_ops/README.md)
+  - [telemetry/](./telemetry/README.md)
+  - [test_support/](./test_support/README.md)
+  - [todo/](./todo/README.md)
+  - [transcendence/](./transcendence/README.md)
+  - [trust/](./trust/README.md)
+  - [turbo/](./turbo/README.md)
+  - [upgrades/](./upgrades/README.md)
+  - [util/](./util/README.md)
+  - [utils/](./utils/README.md)
+  - [validation/](./validation/README.md)
+  - [visitor_intelligence/](./visitor_intelligence/README.md)
+  - [web_crawl/](./web_crawl/README.md)
+  - [web_fetch/](./web_fetch/README.md)
+  - [workflows/](./workflows/README.md)
 
 ## Test Categories
 

@@ -8,9 +8,9 @@ _Path: `apps/prismatic_compliance/test/prismatic_compliance`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `controls/` _(README pending)_
-  - `mapping/` _(README pending)_
-  - `schema/` _(README pending)_
+  - [controls/](./controls/README.md)
+  - [mapping/](./mapping/README.md)
+  - [schema/](./schema/README.md)
 
 ## Test Categories
 

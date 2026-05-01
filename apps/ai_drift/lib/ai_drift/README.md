@@ -8,12 +8,12 @@ _Path: `apps/ai_drift/lib/ai_drift`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `calibrator/` _(README pending)_
-  - `ensemble/` _(README pending)_
-  - `enterprise/` _(README pending)_
-  - `hr_decision_monitor/` _(README pending)_
-  - `production/` _(README pending)_
-  - `schemas/` _(README pending)_
+  - [calibrator/](./calibrator/README.md)
+  - [ensemble/](./ensemble/README.md)
+  - [enterprise/](./enterprise/README.md)
+  - [hr_decision_monitor/](./hr_decision_monitor/README.md)
+  - [production/](./production/README.md)
+  - [schemas/](./schemas/README.md)
 
 ## Modules
 

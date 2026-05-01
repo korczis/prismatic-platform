@@ -8,11 +8,11 @@ _Path: `apps/prismatic_prisc/lib/prismatic_prisc`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `audit/` _(README pending)_
-  - `grand_finale/` _(README pending)_
-  - `guardian/` _(README pending)_
-  - `schema/` _(README pending)_
-  - `vault/` _(README pending)_
+  - [audit/](./audit/README.md)
+  - [grand_finale/](./grand_finale/README.md)
+  - [guardian/](./guardian/README.md)
+  - [schema/](./schema/README.md)
+  - [vault/](./vault/README.md)
 
 ## Modules
 

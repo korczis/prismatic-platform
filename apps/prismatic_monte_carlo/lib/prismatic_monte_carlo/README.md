@@ -8,9 +8,9 @@ _Path: `apps/prismatic_monte_carlo/lib/prismatic_monte_carlo`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `core/` _(README pending)_
-  - `distributions/` _(README pending)_
-  - `pipeline/` _(README pending)_
+  - [core/](./core/README.md)
+  - [distributions/](./distributions/README.md)
+  - [pipeline/](./pipeline/README.md)
 
 ## Modules
 

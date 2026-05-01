@@ -8,7 +8,7 @@ _Path: `apps/prismatic_storage_duckdb/test/prismatic_storage`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `duckdb/` _(README pending)_
+  - [duckdb/](./duckdb/README.md)
 
 ## Test Categories
 

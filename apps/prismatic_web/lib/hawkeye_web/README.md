@@ -8,7 +8,7 @@ _Path: `apps/prismatic_web/lib/hawkeye_web`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `live/` _(README pending)_
+  - [live/](./live/README.md)
 
 ## Modules
 

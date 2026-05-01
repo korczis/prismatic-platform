@@ -8,7 +8,7 @@ _Path: `apps/prismatic_storage_duckdb/lib/prismatic_storage`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `duckdb/` _(README pending)_
+  - [duckdb/](./duckdb/README.md)
 
 ## Modules
 

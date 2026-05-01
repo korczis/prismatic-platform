@@ -8,7 +8,7 @@ _Path: `apps/prismatic/test/visitor_intelligence`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `hawkeye/` _(README pending)_
+  - [hawkeye/](./hawkeye/README.md)
 
 ## Test Categories
 

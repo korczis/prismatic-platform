@@ -8,7 +8,7 @@ _Path: `apps/prismatic_monte_carlo/test/trinity_bridge`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `monte_carlo/` _(README pending)_
+  - [monte_carlo/](./monte_carlo/README.md)
 
 ## Test Categories
 

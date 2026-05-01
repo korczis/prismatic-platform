@@ -8,12 +8,12 @@ _Path: `apps/prismatic_deduction/test/prismatic_deduction`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `bridges/` _(README pending)_
-  - `coverage/` _(README pending)_
-  - `dil/` _(README pending)_
-  - `lean4/` _(README pending)_
-  - `logic/` _(README pending)_
-  - `prolog/` _(README pending)_
+  - [bridges/](./bridges/README.md)
+  - [coverage/](./coverage/README.md)
+  - [dil/](./dil/README.md)
+  - [lean4/](./lean4/README.md)
+  - [logic/](./logic/README.md)
+  - [prolog/](./prolog/README.md)
 
 ## Test Categories
 

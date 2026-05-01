@@ -8,14 +8,14 @@ _Path: `apps/app_ide/lib/app_ide`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `aiad/` _(README pending)_
-  - `claude/` _(README pending)_
-  - `git/` _(README pending)_
-  - `jobs/` _(README pending)_
-  - `security/` _(README pending)_
-  - `session/` _(README pending)_
-  - `telemetry/` _(README pending)_
-  - `tunnel/` _(README pending)_
+  - [aiad/](./aiad/README.md)
+  - [claude/](./claude/README.md)
+  - [git/](./git/README.md)
+  - [jobs/](./jobs/README.md)
+  - [security/](./security/README.md)
+  - [session/](./session/README.md)
+  - [telemetry/](./telemetry/README.md)
+  - [tunnel/](./tunnel/README.md)
 
 ## Modules
 

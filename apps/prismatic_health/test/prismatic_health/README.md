@@ -8,7 +8,7 @@ _Path: `apps/prismatic_health/test/prismatic_health`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `checkers/` _(README pending)_
+  - [checkers/](./checkers/README.md)
 
 ## Test Categories
 

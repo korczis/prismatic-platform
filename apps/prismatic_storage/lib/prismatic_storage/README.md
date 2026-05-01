@@ -8,9 +8,9 @@ _Path: `apps/prismatic_storage/lib/prismatic_storage`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `distributed/` _(README pending)_
-  - `telemetry/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [distributed/](./distributed/README.md)
+  - [telemetry/](./telemetry/README.md)
 
 ## Modules
 

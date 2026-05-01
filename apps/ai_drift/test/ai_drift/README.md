@@ -8,8 +8,8 @@ _Path: `apps/ai_drift/test/ai_drift`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `enterprise/` _(README pending)_
-  - `hr_decision_monitor/` _(README pending)_
+  - [enterprise/](./enterprise/README.md)
+  - [hr_decision_monitor/](./hr_decision_monitor/README.md)
 
 ## Test Categories
 

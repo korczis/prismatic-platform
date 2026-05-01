@@ -8,30 +8,30 @@ _Path: `apps/sparkline/lib/sparkline`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `accounts/` _(README pending)_
-  - `aiad/` _(README pending)_
-  - `analysis/` _(README pending)_
-  - `api/` _(README pending)_
-  - `auth/` _(README pending)_
-  - `benchmarks/` _(README pending)_
-  - `billing/` _(README pending)_
-  - `contracts/` _(README pending)_
-  - `core/` _(README pending)_
-  - `decision/` _(README pending)_
-  - `email/` _(README pending)_
-  - `examples/` _(README pending)_
-  - `image/` _(README pending)_
-  - `intelligence/` _(README pending)_
-  - `jobs/` _(README pending)_
-  - `perimeter/` _(README pending)_
-  - `platform_intelligence/` _(README pending)_
-  - `quality/` _(README pending)_
-  - `services/` _(README pending)_
-  - `telemetry/` _(README pending)_
-  - `util/` _(README pending)_
-  - `utils/` _(README pending)_
-  - `vision/` _(README pending)_
-  - `workspace/` _(README pending)_
+  - [accounts/](./accounts/README.md)
+  - [aiad/](./aiad/README.md)
+  - [analysis/](./analysis/README.md)
+  - [api/](./api/README.md)
+  - [auth/](./auth/README.md)
+  - [benchmarks/](./benchmarks/README.md)
+  - [billing/](./billing/README.md)
+  - [contracts/](./contracts/README.md)
+  - [core/](./core/README.md)
+  - [decision/](./decision/README.md)
+  - [email/](./email/README.md)
+  - [examples/](./examples/README.md)
+  - [image/](./image/README.md)
+  - [intelligence/](./intelligence/README.md)
+  - [jobs/](./jobs/README.md)
+  - [perimeter/](./perimeter/README.md)
+  - [platform_intelligence/](./platform_intelligence/README.md)
+  - [quality/](./quality/README.md)
+  - [services/](./services/README.md)
+  - [telemetry/](./telemetry/README.md)
+  - [util/](./util/README.md)
+  - [utils/](./utils/README.md)
+  - [vision/](./vision/README.md)
+  - [workspace/](./workspace/README.md)
 
 ## Modules
 

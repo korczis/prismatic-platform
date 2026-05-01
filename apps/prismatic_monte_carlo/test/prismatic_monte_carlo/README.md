@@ -8,7 +8,7 @@ _Path: `apps/prismatic_monte_carlo/test/prismatic_monte_carlo`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `distributions/` _(README pending)_
+  - [distributions/](./distributions/README.md)
 
 ## Test Categories
 

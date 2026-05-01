@@ -8,8 +8,8 @@ _Path: `apps/prismatic_kernel/test/prismatic_kernel`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `core/` _(README pending)_
-  - `health/` _(README pending)_
+  - [core/](./core/README.md)
+  - [health/](./health/README.md)
 
 ## Test Categories
 

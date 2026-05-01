@@ -8,12 +8,12 @@ _Path: `apps/prismatic_hydra/test/prismatic_hydra`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `bridge/` _(README pending)_
-  - `change/` _(README pending)_
-  - `emit/` _(README pending)_
-  - `flow/` _(README pending)_
-  - `pipeline/` _(README pending)_
-  - `schedule/` _(README pending)_
+  - [bridge/](./bridge/README.md)
+  - [change/](./change/README.md)
+  - [emit/](./emit/README.md)
+  - [flow/](./flow/README.md)
+  - [pipeline/](./pipeline/README.md)
+  - [schedule/](./schedule/README.md)
 
 ## Test Categories
 

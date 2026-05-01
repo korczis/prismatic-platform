@@ -8,7 +8,7 @@ _Path: `apps/prismatic_lean/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_lean/` _(README pending)_
+  - [prismatic_lean/](./prismatic_lean/README.md)
 
 ## Test Categories
 

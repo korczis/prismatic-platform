@@ -8,9 +8,9 @@ _Path: `apps/prismatic_prisc/test/prismatic_prisc`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `audit/` _(README pending)_
-  - `guardian/` _(README pending)_
-  - `vault/` _(README pending)_
+  - [audit/](./audit/README.md)
+  - [guardian/](./guardian/README.md)
+  - [vault/](./vault/README.md)
 
 ## Test Categories
 

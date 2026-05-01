@@ -8,7 +8,7 @@ _Path: `apps/prismatic_tooling/test/prismatic_tooling`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `quality/` _(README pending)_
+  - [quality/](./quality/README.md)
 
 ## Test Categories
 

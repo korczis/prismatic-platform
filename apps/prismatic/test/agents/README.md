@@ -8,8 +8,8 @@ _Path: `apps/prismatic/test/agents`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `examples/` _(README pending)_
-  - `validation/` _(README pending)_
+  - [examples/](./examples/README.md)
+  - [validation/](./validation/README.md)
 
 ## Test Categories
 

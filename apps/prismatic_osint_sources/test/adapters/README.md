@@ -8,13 +8,13 @@ _Path: `apps/prismatic_osint_sources/test/adapters`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `czech/` _(README pending)_
-  - `eu/` _(README pending)_
-  - `global/` _(README pending)_
-  - `sanctions/` _(README pending)_
-  - `uk/` _(README pending)_
-  - `universal/` _(README pending)_
-  - `us/` _(README pending)_
+  - [czech/](./czech/README.md)
+  - [eu/](./eu/README.md)
+  - [global/](./global/README.md)
+  - [sanctions/](./sanctions/README.md)
+  - [uk/](./uk/README.md)
+  - [universal/](./universal/README.md)
+  - [us/](./us/README.md)
 
 ## Test Categories
 

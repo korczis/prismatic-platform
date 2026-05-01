@@ -8,28 +8,28 @@ _Path: `apps/prismatic_perimeter_web/lib/prismatic_perimeter`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `attack_surface/` _(README pending)_
-  - `audit/` _(README pending)_
-  - `breach/` _(README pending)_
-  - `compliance/` _(README pending)_
-  - `core/` _(README pending)_
-  - `cve/` _(README pending)_
-  - `dashboard/` _(README pending)_
-  - `discovery/` _(README pending)_
-  - `evidence/` _(README pending)_
-  - `exposure/` _(README pending)_
-  - `integrations/` _(README pending)_
-  - `intelligence/` _(README pending)_
-  - `monitoring/` _(README pending)_
-  - `mvp/` _(README pending)_
-  - `operations/` _(README pending)_
-  - `performance/` _(README pending)_
-  - `remediation/` _(README pending)_
-  - `reporting/` _(README pending)_
-  - `risk/` _(README pending)_
-  - `sandbox/` _(README pending)_
-  - `security/` _(README pending)_
-  - `threat_intelligence/` _(README pending)_
+  - [attack_surface/](./attack_surface/README.md)
+  - [audit/](./audit/README.md)
+  - [breach/](./breach/README.md)
+  - [compliance/](./compliance/README.md)
+  - [core/](./core/README.md)
+  - [cve/](./cve/README.md)
+  - [dashboard/](./dashboard/README.md)
+  - [discovery/](./discovery/README.md)
+  - [evidence/](./evidence/README.md)
+  - [exposure/](./exposure/README.md)
+  - [integrations/](./integrations/README.md)
+  - [intelligence/](./intelligence/README.md)
+  - [monitoring/](./monitoring/README.md)
+  - [mvp/](./mvp/README.md)
+  - [operations/](./operations/README.md)
+  - [performance/](./performance/README.md)
+  - [remediation/](./remediation/README.md)
+  - [reporting/](./reporting/README.md)
+  - [risk/](./risk/README.md)
+  - [sandbox/](./sandbox/README.md)
+  - [security/](./security/README.md)
+  - [threat_intelligence/](./threat_intelligence/README.md)
 
 ## Modules
 

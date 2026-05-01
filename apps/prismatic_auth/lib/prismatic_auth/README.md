@@ -8,9 +8,9 @@ _Path: `apps/prismatic_auth/lib/prismatic_auth`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `enforcer/` _(README pending)_
-  - `policy/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [enforcer/](./enforcer/README.md)
+  - [policy/](./policy/README.md)
 
 ## Modules
 

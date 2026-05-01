@@ -8,7 +8,7 @@ _Path: `apps/prismatic_ollama/test/prismatic_ollama`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `http_client/` _(README pending)_
+  - [http_client/](./http_client/README.md)
 
 ## Test Categories
 

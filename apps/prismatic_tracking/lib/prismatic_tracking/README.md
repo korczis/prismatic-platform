@@ -8,12 +8,12 @@ _Path: `apps/prismatic_tracking/lib/prismatic_tracking`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `analytics/` _(README pending)_
-  - `fingerprint/` _(README pending)_
-  - `osint_risk/` _(README pending)_
-  - `privacy/` _(README pending)_
-  - `storage/` _(README pending)_
-  - `tracking/` _(README pending)_
+  - [analytics/](./analytics/README.md)
+  - [fingerprint/](./fingerprint/README.md)
+  - [osint_risk/](./osint_risk/README.md)
+  - [privacy/](./privacy/README.md)
+  - [storage/](./storage/README.md)
+  - [tracking/](./tracking/README.md)
 
 ## Modules
 

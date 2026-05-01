@@ -8,11 +8,11 @@ _Path: `apps/prismatic_tracking/test/prismatic_tracking`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `analytics/` _(README pending)_
-  - `osint_risk/` _(README pending)_
-  - `privacy/` _(README pending)_
-  - `storage/` _(README pending)_
-  - `tracking/` _(README pending)_
+  - [analytics/](./analytics/README.md)
+  - [osint_risk/](./osint_risk/README.md)
+  - [privacy/](./privacy/README.md)
+  - [storage/](./storage/README.md)
+  - [tracking/](./tracking/README.md)
 
 ## Test Categories
 

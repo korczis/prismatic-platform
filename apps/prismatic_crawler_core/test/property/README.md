@@ -8,7 +8,7 @@ _Path: `apps/prismatic_crawler_core/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_crawler_core/` _(README pending)_
+  - [prismatic_crawler_core/](./prismatic_crawler_core/README.md)
 
 ## Test Categories
 

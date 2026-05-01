@@ -8,7 +8,7 @@ _Path: `apps/prismatic_telemetry/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_telemetry/` _(README pending)_
+  - [prismatic_telemetry/](./prismatic_telemetry/README.md)
 
 ## Test Categories
 

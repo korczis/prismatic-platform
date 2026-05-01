@@ -8,8 +8,8 @@ _Path: `apps/prismatic_crawler/lib/prismatic_crawler`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `examples/` _(README pending)_
-  - `pipeline/` _(README pending)_
+  - [examples/](./examples/README.md)
+  - [pipeline/](./pipeline/README.md)
 
 ## Modules
 

@@ -8,22 +8,22 @@ _Path: `apps/prismatic_dd/test/prismatic_dd`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `bulk/` _(README pending)_
-  - `capital/` _(README pending)_
-  - `case/` _(README pending)_
-  - `cfo_demo/` _(README pending)_
-  - `core/` _(README pending)_
-  - `dataroom/` _(README pending)_
-  - `dd_level/` _(README pending)_
-  - `decision_engine/` _(README pending)_
-  - `decision/` _(README pending)_
-  - `entity/` _(README pending)_
-  - `graph/` _(README pending)_
-  - `persistence/` _(README pending)_
-  - `report/` _(README pending)_
-  - `schemas/` _(README pending)_
-  - `sources/` _(README pending)_
-  - `validators/` _(README pending)_
+  - [bulk/](./bulk/README.md)
+  - [capital/](./capital/README.md)
+  - [case/](./case/README.md)
+  - [cfo_demo/](./cfo_demo/README.md)
+  - [core/](./core/README.md)
+  - [dataroom/](./dataroom/README.md)
+  - [dd_level/](./dd_level/README.md)
+  - [decision_engine/](./decision_engine/README.md)
+  - [decision/](./decision/README.md)
+  - [entity/](./entity/README.md)
+  - [graph/](./graph/README.md)
+  - [persistence/](./persistence/README.md)
+  - [report/](./report/README.md)
+  - [schemas/](./schemas/README.md)
+  - [sources/](./sources/README.md)
+  - [validators/](./validators/README.md)
 
 ## Test Categories
 

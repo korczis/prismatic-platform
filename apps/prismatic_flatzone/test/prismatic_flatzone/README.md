@@ -8,7 +8,7 @@ _Path: `apps/prismatic_flatzone/test/prismatic_flatzone`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `client/` _(README pending)_
+  - [client/](./client/README.md)
 
 ## Test Categories
 

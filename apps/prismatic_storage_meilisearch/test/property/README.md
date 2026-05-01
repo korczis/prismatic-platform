@@ -8,7 +8,7 @@ _Path: `apps/prismatic_storage_meilisearch/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_storage_meilisearch/` _(README pending)_
+  - [prismatic_storage_meilisearch/](./prismatic_storage_meilisearch/README.md)
 
 ## Test Categories
 

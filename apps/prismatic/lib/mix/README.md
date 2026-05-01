@@ -8,7 +8,7 @@ _Path: `apps/prismatic/lib/mix`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `tasks/` _(README pending)_
+  - [tasks/](./tasks/README.md)
 
 ## Modules
 

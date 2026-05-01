@@ -8,13 +8,13 @@ _Path: `apps/prismatic_manipulation/lib/prismatic_manipulation`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `analysis/` _(README pending)_
-  - `core/` _(README pending)_
-  - `detection/` _(README pending)_
-  - `dil/` _(README pending)_
-  - `safety/` _(README pending)_
-  - `telemetry/` _(README pending)_
-  - `variants/` _(README pending)_
+  - [analysis/](./analysis/README.md)
+  - [core/](./core/README.md)
+  - [detection/](./detection/README.md)
+  - [dil/](./dil/README.md)
+  - [safety/](./safety/README.md)
+  - [telemetry/](./telemetry/README.md)
+  - [variants/](./variants/README.md)
 
 ## Modules
 

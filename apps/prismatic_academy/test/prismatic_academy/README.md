@@ -8,9 +8,9 @@ _Path: `apps/prismatic_academy/test/prismatic_academy`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `ai_content_generator/` _(README pending)_
-  - `exercises/` _(README pending)_
-  - `topics/` _(README pending)_
+  - [ai_content_generator/](./ai_content_generator/README.md)
+  - [exercises/](./exercises/README.md)
+  - [topics/](./topics/README.md)
 
 ## Test Categories
 

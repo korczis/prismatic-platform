@@ -8,7 +8,7 @@ _Path: `apps/prismatic_ir_pvm/lib/ir_pipeline`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `examples/` _(README pending)_
+  - [examples/](./examples/README.md)
 
 ## Modules
 

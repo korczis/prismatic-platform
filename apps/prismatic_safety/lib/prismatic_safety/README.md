@@ -8,11 +8,11 @@ _Path: `apps/prismatic_safety/lib/prismatic_safety`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `dependency/` _(README pending)_
-  - `gen20/` _(README pending)_
-  - `prediction/` _(README pending)_
-  - `self_healing/` _(README pending)_
-  - `test_generation/` _(README pending)_
+  - [dependency/](./dependency/README.md)
+  - [gen20/](./gen20/README.md)
+  - [prediction/](./prediction/README.md)
+  - [self_healing/](./self_healing/README.md)
+  - [test_generation/](./test_generation/README.md)
 
 ## Modules
 

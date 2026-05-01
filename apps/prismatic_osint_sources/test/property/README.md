@@ -8,8 +8,8 @@ _Path: `apps/prismatic_osint_sources/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `mix/` _(README pending)_
-  - `prismatic_osint_sources/` _(README pending)_
+  - [mix/](./mix/README.md)
+  - [prismatic_osint_sources/](./prismatic_osint_sources/README.md)
 
 ## Test Categories
 

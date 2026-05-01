@@ -8,9 +8,9 @@ _Path: `apps/prismatic_czech_autocrawler/test/prismatic_czech_autocrawler`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `l1_pattern/` _(README pending)_
-  - `l2_synthesis/` _(README pending)_
-  - `l3_meta/` _(README pending)_
+  - [l1_pattern/](./l1_pattern/README.md)
+  - [l2_synthesis/](./l2_synthesis/README.md)
+  - [l3_meta/](./l3_meta/README.md)
 
 ## Test Categories
 

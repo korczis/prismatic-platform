@@ -8,8 +8,8 @@ _Path: `apps/prismatic_ir_pvm/lib/prismatic_ir_pvm`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `schemas/` _(README pending)_
-  - `stores/` _(README pending)_
+  - [schemas/](./schemas/README.md)
+  - [stores/](./stores/README.md)
 
 ## Modules
 

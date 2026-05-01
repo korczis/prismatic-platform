@@ -8,7 +8,7 @@ _Path: `apps/prismatic_osint_network/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_osint_network/` _(README pending)_
+  - [prismatic_osint_network/](./prismatic_osint_network/README.md)
 
 ## Test Categories
 

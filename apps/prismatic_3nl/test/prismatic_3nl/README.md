@@ -8,10 +8,10 @@ _Path: `apps/prismatic_3nl/test/prismatic_3nl`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `l1_logic/` _(README pending)_
-  - `l2_learning/` _(README pending)_
-  - `l3_language/` _(README pending)_
-  - `property/` _(README pending)_
+  - [l1_logic/](./l1_logic/README.md)
+  - [l2_learning/](./l2_learning/README.md)
+  - [l3_language/](./l3_language/README.md)
+  - [property/](./property/README.md)
 
 ## Test Categories
 

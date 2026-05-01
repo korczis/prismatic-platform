@@ -8,7 +8,7 @@ _Path: `apps/prismatic/lib/prismatic_crisis`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `schemas/` _(README pending)_
+  - [schemas/](./schemas/README.md)
 
 ## Modules
 

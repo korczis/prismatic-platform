@@ -8,10 +8,10 @@ _Path: `apps/prismatic_storage_core/test/prismatic_storage_core`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `canonical/` _(README pending)_
-  - `contracts/` _(README pending)_
-  - `traits/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [canonical/](./canonical/README.md)
+  - [contracts/](./contracts/README.md)
+  - [traits/](./traits/README.md)
 
 ## Test Categories
 

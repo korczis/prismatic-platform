@@ -8,7 +8,7 @@ _Path: `apps/prismatic/lib/dev`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `credo/` _(README pending)_
+  - [credo/](./credo/README.md)
 
 ## Modules
 

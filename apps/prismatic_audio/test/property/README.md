@@ -8,7 +8,7 @@ _Path: `apps/prismatic_audio/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `prismatic_audio/` _(README pending)_
+  - [prismatic_audio/](./prismatic_audio/README.md)
 
 ## Test Categories
 

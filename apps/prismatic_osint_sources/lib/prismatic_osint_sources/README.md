@@ -8,15 +8,15 @@ _Path: `apps/prismatic_osint_sources/lib/prismatic_osint_sources`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `benchmark/` _(README pending)_
-  - `domains/` _(README pending)_
-  - `features/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `mycelial/` _(README pending)_
-  - `pipeline/` _(README pending)_
-  - `pipelines/` _(README pending)_
-  - `telemetry/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [benchmark/](./benchmark/README.md)
+  - [domains/](./domains/README.md)
+  - [features/](./features/README.md)
+  - [integration/](./integration/README.md)
+  - [mycelial/](./mycelial/README.md)
+  - [pipeline/](./pipeline/README.md)
+  - [pipelines/](./pipelines/README.md)
+  - [telemetry/](./telemetry/README.md)
 
 ## Modules
 

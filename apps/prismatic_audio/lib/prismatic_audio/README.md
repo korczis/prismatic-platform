@@ -8,7 +8,7 @@ _Path: `apps/prismatic_audio/lib/prismatic_audio`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `stt/` _(README pending)_
+  - [stt/](./stt/README.md)
 
 ## Modules
 

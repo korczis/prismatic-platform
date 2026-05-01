@@ -8,24 +8,24 @@ _Path: `apps/prismatic_agents/lib/prismatic_agents`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `benchmarks/` _(README pending)_
-  - `capability/` _(README pending)_
-  - `coordination/` _(README pending)_
-  - `dsl/` _(README pending)_
-  - `ecosystem/` _(README pending)_
-  - `evolution/` _(README pending)_
-  - `health/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `investigation/` _(README pending)_
-  - `pool/` _(README pending)_
-  - `prolog/` _(README pending)_
-  - `protocol/` _(README pending)_
-  - `runtime/` _(README pending)_
-  - `schema/` _(README pending)_
-  - `supreme_coordination/` _(README pending)_
-  - `telemetry/` _(README pending)_
-  - `tooling/` _(README pending)_
-  - `versioning/` _(README pending)_
+  - [benchmarks/](./benchmarks/README.md)
+  - [capability/](./capability/README.md)
+  - [coordination/](./coordination/README.md)
+  - [dsl/](./dsl/README.md)
+  - [ecosystem/](./ecosystem/README.md)
+  - [evolution/](./evolution/README.md)
+  - [health/](./health/README.md)
+  - [integration/](./integration/README.md)
+  - [investigation/](./investigation/README.md)
+  - [pool/](./pool/README.md)
+  - [prolog/](./prolog/README.md)
+  - [protocol/](./protocol/README.md)
+  - [runtime/](./runtime/README.md)
+  - [schema/](./schema/README.md)
+  - [supreme_coordination/](./supreme_coordination/README.md)
+  - [telemetry/](./telemetry/README.md)
+  - [tooling/](./tooling/README.md)
+  - [versioning/](./versioning/README.md)
 
 ## Modules
 

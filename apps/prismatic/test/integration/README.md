@@ -8,7 +8,7 @@ _Path: `apps/prismatic/test/integration`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `mycelium/` _(README pending)_
+  - [mycelium/](./mycelium/README.md)
 
 ## Test Categories
 

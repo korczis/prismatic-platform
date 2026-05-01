@@ -8,7 +8,7 @@ _Path: `apps/sparkline/test/integration`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `api/` _(README pending)_
+  - [api/](./api/README.md)
 
 ## Test Categories
 

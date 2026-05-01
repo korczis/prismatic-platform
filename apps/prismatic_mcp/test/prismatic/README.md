@@ -8,7 +8,7 @@ _Path: `apps/prismatic_mcp/test/prismatic`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `mcp/` _(README pending)_
+  - [mcp/](./mcp/README.md)
 
 ## Test Categories
 

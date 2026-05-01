@@ -8,24 +8,24 @@ _Path: `apps/prismatic_claude/test/prismatic_claude`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `agents/` _(README pending)_
-  - `api/` _(README pending)_
-  - `auto_healing/` _(README pending)_
-  - `blackboard/` _(README pending)_
-  - `bridges/` _(README pending)_
-  - `canon/` _(README pending)_
-  - `diff/` _(README pending)_
-  - `integration/` _(README pending)_
-  - `mendel/` _(README pending)_
-  - `replay/` _(README pending)_
-  - `resource_registry/` _(README pending)_
-  - `runtime/` _(README pending)_
-  - `session_context/` _(README pending)_
-  - `session_hooks/` _(README pending)_
-  - `societies/` _(README pending)_
-  - `stubs/` _(README pending)_
-  - `telemetry/` _(README pending)_
-  - `tickets/` _(README pending)_
+  - [agents/](./agents/README.md)
+  - [api/](./api/README.md)
+  - [auto_healing/](./auto_healing/README.md)
+  - [blackboard/](./blackboard/README.md)
+  - [bridges/](./bridges/README.md)
+  - [canon/](./canon/README.md)
+  - [diff/](./diff/README.md)
+  - [integration/](./integration/README.md)
+  - [mendel/](./mendel/README.md)
+  - [replay/](./replay/README.md)
+  - [resource_registry/](./resource_registry/README.md)
+  - [runtime/](./runtime/README.md)
+  - [session_context/](./session_context/README.md)
+  - [session_hooks/](./session_hooks/README.md)
+  - [societies/](./societies/README.md)
+  - [stubs/](./stubs/README.md)
+  - [telemetry/](./telemetry/README.md)
+  - [tickets/](./tickets/README.md)
 
 ## Test Categories
 

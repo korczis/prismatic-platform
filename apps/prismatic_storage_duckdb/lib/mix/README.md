@@ -8,7 +8,7 @@ _Path: `apps/prismatic_storage_duckdb/lib/mix`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `tasks/` _(README pending)_
+  - [tasks/](./tasks/README.md)
 
 ## Modules
 

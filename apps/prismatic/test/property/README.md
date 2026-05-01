@@ -8,8 +8,8 @@ _Path: `apps/prismatic/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `error_intelligence/` _(README pending)_
-  - `mycelium/` _(README pending)_
+  - [error_intelligence/](./error_intelligence/README.md)
+  - [mycelium/](./mycelium/README.md)
 
 ## Test Categories
 

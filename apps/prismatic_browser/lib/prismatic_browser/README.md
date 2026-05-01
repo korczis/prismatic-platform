@@ -8,9 +8,9 @@ _Path: `apps/prismatic_browser/lib/prismatic_browser`_
 
 - **Parent**: [lib/](../README.md)
 - **Children**:
-  - `adapters/` _(README pending)_
-  - `e2e/` _(README pending)_
-  - `sources/` _(README pending)_
+  - [adapters/](./adapters/README.md)
+  - [e2e/](./e2e/README.md)
+  - [sources/](./sources/README.md)
 
 ## Modules
 

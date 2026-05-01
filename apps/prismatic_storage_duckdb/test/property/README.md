@@ -8,8 +8,8 @@ _Path: `apps/prismatic_storage_duckdb/test/property`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `mix/` _(README pending)_
-  - `prismatic_storage/` _(README pending)_
+  - [mix/](./mix/README.md)
+  - [prismatic_storage/](./prismatic_storage/README.md)
 
 ## Test Categories
 

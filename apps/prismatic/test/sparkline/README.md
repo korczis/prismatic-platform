@@ -8,7 +8,7 @@ _Path: `apps/prismatic/test/sparkline`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `core/` _(README pending)_
+  - [core/](./core/README.md)
 
 ## Test Categories
 

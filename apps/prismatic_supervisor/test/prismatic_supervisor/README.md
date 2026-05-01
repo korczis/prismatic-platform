@@ -8,7 +8,7 @@ _Path: `apps/prismatic_supervisor/test/prismatic_supervisor`_
 
 - **Parent**: [test/](../README.md)
 - **Children**:
-  - `registry/` _(README pending)_
+  - [registry/](./registry/README.md)
 
 ## Test Categories
 
