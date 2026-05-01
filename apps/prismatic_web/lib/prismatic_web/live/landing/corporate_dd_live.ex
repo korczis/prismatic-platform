@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                 </button>
 
                 <.link
-                  navigate={~p"/hub/dd/investigate?query=Navigara+s.r.o.&type=company"}
+                  navigate={~p"/cfo-demo/cyber-risk/new"}
                   class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-emerald-500/50 rounded-lg hover:bg-emerald-900/50 focus:ring-4 focus:ring-emerald-500/50 transition-all duration-200"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <.link
-              navigate={~p"/hub/dd/investigate?query=Navigara+s.r.o.&type=company"}
+              navigate={~p"/cfo-demo/cyber-risk/new"}
               class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-emerald-700 bg-white rounded-lg hover:bg-emerald-50 transition-colors shadow-lg"
             >
               Vyzkouset Investigaci Zdarma
