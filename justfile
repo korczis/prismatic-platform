@@ -883,6 +883,29 @@ test-tach-e2e:
     @echo -e "{{BLUE}}🧪 TACH Layer 4: E2E tests{{NC}}"
     mix test --only e2e
 
+# Install Node.js bridge dependencies for browser E2E (one-time setup)
+[group('e2e-browser')]
+e2e-browser-setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}Installing Playwright bridge dependencies...{{NC}}"
+    cd apps/prismatic_browser/priv/playwright_bridge
+    npm install
+    npx playwright install chromium
+    echo -e "{{GREEN}}OK: bridge installed.{{NC}}"
+
+# Run end-to-end browser scenarios against running Phoenix server (default :4000)
+[group('e2e-browser')]
+e2e-browser *ARGS:
+    @echo -e "{{BLUE}}Running E2E browser scenarios...{{NC}}"
+    mix prismatic.e2e.browser {{ARGS}}
+
+# Run E2E in headed mode (visible browser window) — for local debugging
+[group('e2e-browser')]
+e2e-browser-headed *ARGS:
+    @echo -e "{{BLUE}}Running E2E browser scenarios (headed)...{{NC}}"
+    mix prismatic.e2e.browser --headed {{ARGS}}
+
 # Run only benchmark tests
 [group('doctrine')]
 test-tach-benchmark:

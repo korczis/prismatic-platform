@@ -15,8 +15,56 @@
 const { chromium } = require('playwright');
 
 let browser = null;
-let contexts = new Map(); // sessionId -> { context, page }
+let contexts = new Map(); // sessionId -> { context, page, events }
 let sessionCounter = 0;
+
+// Wire diagnostic event listeners into a Playwright page.
+// Events accumulate into session.events until drainEvents is called.
+function attachEventCapture(session) {
+  const events = session.events;
+  const page = session.page;
+
+  page.on('console', (msg) => {
+    events.console.push({
+      type: msg.type(),
+      text: msg.text(),
+      location: msg.location(),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  page.on('pageerror', (err) => {
+    events.page_errors.push({
+      message: err.message,
+      stack: err.stack || null,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  page.on('response', (resp) => {
+    const status = resp.status();
+    if (status >= 400) {
+      events.failed_responses.push({
+        url: resp.url(),
+        status,
+        status_text: resp.statusText(),
+        timestamp: new Date().toISOString(),
+      });
+    }
+  });
+
+  page.on('requestfailed', (req) => {
+    events.request_failures.push({
+      url: req.url(),
+      failure: req.failure() && req.failure().errorText,
+      timestamp: new Date().toISOString(),
+    });
+  });
+}
+
+function emptyEvents() {
+  return { console: [], page_errors: [], failed_responses: [], request_failures: [] };
+}
 
 // Read a length-prefixed message from stdin
 function readMessage() {
@@ -140,8 +188,30 @@ const handlers = {
     });
     const page = await context.newPage();
 
-    contexts.set(sessionId, { context, page });
+    const session = { context, page, events: emptyEvents() };
+    if (params.capture_events !== false) {
+      attachEventCapture(session);
+    }
+
+    contexts.set(sessionId, session);
     return { session_id: sessionId };
+  },
+
+  async drainEvents(params) {
+    const session = contexts.get(params.session_id);
+    if (!session) throw new Error(`Session not found: ${params.session_id}`);
+
+    const drained = session.events;
+    session.events = emptyEvents();
+    return drained;
+  },
+
+  async getDom(params) {
+    const session = contexts.get(params.session_id);
+    if (!session) throw new Error(`Session not found: ${params.session_id}`);
+
+    const html = await session.page.content();
+    return { html };
   },
 
   async stopSession(params) {
@@ -256,7 +326,7 @@ const handlers = {
     const session = contexts.get(params.session_id);
     if (!session) throw new Error(`Session not found: ${params.session_id}`);
 
-    const buffer = await session.page.screenshot({ fullPage: false });
+    const buffer = await session.page.screenshot({ fullPage: params.full_page === true });
     return { png_base64: buffer.toString('base64') };
   },
 

@@ -135,6 +135,44 @@ defmodule PrismaticBrowser.Adapters.Playwright do
     end
   end
 
+  @doc """
+  Drain captured page events: console messages, page errors, failed responses,
+  request failures. Events are collected automatically since session start;
+  this returns and clears them.
+
+  Returns a map with string-keyed lists matching the JS bridge schema:
+  `%{"console" => [...], "page_errors" => [...], "failed_responses" => [...],
+    "request_failures" => [...]}`
+  """
+  @spec drain_events(String.t()) :: {:ok, map()} | {:error, term()}
+  def drain_events(session_id) do
+    call(:drainEvents, %{session_id: session_id})
+  end
+
+  @doc """
+  Capture the current full HTML DOM of the page.
+  """
+  @spec dom(String.t()) :: {:ok, String.t()} | {:error, term()}
+  def dom(session_id) do
+    case call(:getDom, %{session_id: session_id}) do
+      {:ok, %{"html" => html}} -> {:ok, html}
+      error -> error
+    end
+  end
+
+  @doc """
+  Take a screenshot. `full_page: true` captures the entire scrollable page.
+  """
+  @spec screenshot(String.t(), keyword()) :: {:ok, binary()} | {:error, term()}
+  def screenshot(session_id, opts) when is_list(opts) do
+    full_page = Keyword.get(opts, :full_page, false)
+
+    case call(:screenshot, %{session_id: session_id, full_page: full_page}) do
+      {:ok, %{"png_base64" => b64}} -> {:ok, Base.decode64!(b64)}
+      error -> error
+    end
+  end
+
   # GenServer implementation
 
   @impl GenServer
