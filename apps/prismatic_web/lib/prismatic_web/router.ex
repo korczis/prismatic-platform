@@ -421,6 +421,23 @@ defmodule PrismaticWeb.Router do
     end
   end
 
+  # ============================================================================
+  # CFO CYBER-RISK DEMO SCOPE - CFO-grade DD wedge for paying-customer demos
+  # ============================================================================
+  # Real backend (PrismaticDd.QuickInvestigate + Decision.RuntimePipeline).
+  # Public access; rate limited via :secure_browser pipeline.
+  scope "/cfo-demo", PrismaticWeb do
+    pipe_through :secure_browser
+
+    live_session :cfo_demo,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app},
+      on_mount: [PrismaticWeb.LocaleHook] do
+      live "/cyber-risk/new", CfoDemo.CyberRiskLive, :new
+      live "/cyber-risk/:id", CfoDemo.CyberRiskLive, :show
+    end
+  end
+
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
