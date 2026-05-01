@@ -386,7 +386,7 @@ metrics.risk_distribution   # => %{low: 120, medium: 25, ...}
 | Source | Module | Purpose |
 |--------|--------|---------|
 | ARES | `PrismaticOsintSources.Adapters.Czech.Ares` | Business registry |
-| ISIR | `PrismaticOsintSources.Adapters.Czech.ISIR` | Insolvency register |
+| ISIR | `PrismaticOsintSources.Adapters.Czech.Isir` | Insolvency register |
 | Commercial Register | `PrismaticOsintSources.Adapters.Czech.CommercialRegister` | Company details |
 | Court Cases | `PrismaticOsintSources.Adapters.Czech.CourtCases` | Court proceedings |
 | Executors | `PrismaticOsintSources.Adapters.Czech.Executors` | Enforcement |

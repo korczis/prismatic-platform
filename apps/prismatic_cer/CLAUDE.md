@@ -167,7 +167,7 @@ The platform integrates with existing Prismatic OSINT infrastructure:
 | Source | Purpose | Module |
 |--------|---------|--------|
 | **ARES** | Business registry, company info | `PrismaticOsintSources.Adapters.Czech.Ares` |
-| **ISIR** | Insolvency register | `PrismaticOsintSources.Adapters.Czech.ISIR` |
+| **ISIR** | Insolvency register | `PrismaticOsintSources.Adapters.Czech.Isir` |
 | **OR** | Commercial register | `PrismaticOsintSources.Adapters.Czech.CommercialRegister` |
 | **InfoSoud** | Court cases | `PrismaticOsintSources.Adapters.Czech.CourtCases` |
 | **Exekuce** | Enforcement proceedings | `PrismaticOsintSources.Adapters.Czech.Executors` |

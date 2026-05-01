@@ -764,7 +764,7 @@ end
 | `PrismaticCer.Sanctions` | Sanctions screening |
 | `PrismaticCer.Risk.Calculator` | Risk scoring patterns |
 | `PrismaticCer.Reporting` | PDF generation |
-| `PrismaticOsintSources.Adapters.Czech.ISIR` | Insolvency registry |
+| `PrismaticOsintSources.Adapters.Czech.Isir` | Insolvency registry |
 | `PrismaticOsintSources.Adapters.Czech.Executors` | Execution registry |
 | `PrismaticOsintSources.Adapters.Czech.CourtCases` | Court case search |
 | `PrismaticStorage` | Result persistence |

@@ -157,7 +157,7 @@ Input (Candidate + Position + Employer)
 | Module | Location | Purpose |
 |--------|----------|---------|
 | `Ares` | `PrismaticOsintSources.Adapters.Czech.Ares` | Company registration |
-| `ISIR` | `PrismaticOsintSources.Adapters.Czech.ISIR` | Insolvency registry |
+| `ISIR` | `PrismaticOsintSources.Adapters.Czech.Isir` | Insolvency registry |
 | `CommercialRegister` | `PrismaticOsintSources.Adapters.Czech.CommercialRegister` | OR extract |
 | `Justice` | `PrismaticOsintSources.Adapters.Czech.Justice` | Ownership structure |
 | `CourtCases` | `PrismaticOsintSources.Adapters.Czech.CourtCases` | Civil/criminal cases |

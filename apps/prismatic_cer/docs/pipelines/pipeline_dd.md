@@ -168,7 +168,7 @@ defmodule Pipeline.DD.RegistryMiner do
   @sources [
     {:ares, PrismaticOsintSources.Adapters.Czech.Ares},
     {:commercial_register, PrismaticOsintSources.Adapters.Czech.CommercialRegister},
-    {:isir, PrismaticOsintSources.Adapters.Czech.ISIR},
+    {:isir, PrismaticOsintSources.Adapters.Czech.Isir},
     {:tax_authority, PrismaticCer.TaxAuthority},
     {:court_cases, PrismaticOsintSources.Adapters.Czech.CourtCases},
     {:executors, PrismaticOsintSources.Adapters.Czech.Executors},

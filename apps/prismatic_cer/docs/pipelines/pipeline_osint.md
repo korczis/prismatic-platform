@@ -160,7 +160,7 @@ end
 | Source | Module | Timeout | Data Type |
 |--------|--------|---------|-----------|
 | **ARES** | `PrismaticOsintSources.Adapters.Czech.Ares` | 10s | Company registration |
-| **ISIR** | `PrismaticOsintSources.Adapters.Czech.ISIR` | 15s | Insolvency records |
+| **ISIR** | `PrismaticOsintSources.Adapters.Czech.Isir` | 15s | Insolvency records |
 | **Commercial Register** | `PrismaticOsintSources.Adapters.Czech.CommercialRegister` | 30s | Beneficial owners |
 | **Justice.cz** | `PrismaticOsintSources.Adapters.Czech.Justice` | 30s | Ownership structure |
 | **Court Cases** | `PrismaticOsintSources.Adapters.Czech.CourtCases` | 15s | Civil/criminal cases |
