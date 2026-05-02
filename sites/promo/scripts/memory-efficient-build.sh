@@ -7,7 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMO_DIR="$(dirname "$SCRIPT_DIR")"
 OUTPUT_DIR="${1:-public}"
-BASE_URL="${2:-https://prismatic-reality.com}"
+BASE_URL="${2:-https://prismatic-reality-com.github.io/prismatic-promo}"
 
 echo "🚀 SUPREME COORDINATOR - Memory-Efficient Build Strategy"
 echo "================================================================"

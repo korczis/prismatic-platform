@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMO_DIR="$(dirname "$SCRIPT_DIR")"
 DEPLOY_DIR="${DEPLOY_DIR:-/private/tmp/prismatic-promo-fresh}"
 GITHUB_REPO="${GITHUB_REPO:-git@github.com:prismatic-reality-com/prismatic-promo.git}"
-BASE_URL="${BASE_URL:-https://prismatic-reality.com}"
+BASE_URL="${BASE_URL:-https://prismatic-reality-com.github.io/prismatic-promo}"
 
 echo "🚀 SUPREME COORDINATOR - GitHub Pages Deployment"
 echo "================================================================"
@@ -201,7 +201,7 @@ case "${1:-}" in
         echo "Environment variables:"
         echo "  DEPLOY_DIR        Deployment directory (default: /private/tmp/prismatic-promo-fresh)"
         echo "  GITHUB_REPO       GitHub repository (default: git@github.com:korczis/prismatic-promo.git)"
-        echo "  BASE_URL          Site base URL (default: https://prismatic-reality.com)"
+        echo "  BASE_URL          Site base URL (default: https://prismatic-reality-com.github.io/prismatic-promo)"
         exit 0
         ;;
     "build-only")
