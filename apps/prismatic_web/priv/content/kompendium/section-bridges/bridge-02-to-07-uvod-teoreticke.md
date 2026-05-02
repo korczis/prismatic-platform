@@ -51,14 +51,14 @@ Klíčové koncepty: **genealogie pojmu**, **epistemologický status**, **metodo
 
 ## 6. Související
 
-- [02 — Úvod](/kompendium/02-uvod/)
-- [07 — Teoretické reflexe](/kompendium/07-teoreticke-reflexe/)
+- [02 — Úvod](@/kompendium/02-uvod/_index.md)
+- [07 — Teoretické reflexe](@/kompendium/07-teoreticke-reflexe/_index.md)
 - [Nabla framework](/kompendium/glossary-bridges/bridge-nabla/)
 - [Doctrine NCLB](/kompendium/glossary-bridges/bridge-nclb/)
-- [Quick Reference: Teorie](/kompendium/quick-reference/)
-- [Visualizations: Genealogie](/kompendium/visualizations/)
-- [Glossary platform](/glossary/)
-- [Case studies: filozofické](/kompendium/case-studies/)
+- [Quick Reference: Teorie](@/kompendium/quick-reference/_index.md)
+- [Visualizations: Genealogie](@/kompendium/visualizations/_index.md)
+- [Glossary platform](@/glossary/_index.md)
+- [Case studies: filozofické](@/kompendium/case-studies/_index.md)
 
 ---
 
@@ -67,4 +67,4 @@ Klíčové koncepty: **genealogie pojmu**, **epistemologický status**, **metodo
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Glossary](/glossary/) | [Kompendium](/kompendium/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Glossary](@/glossary/_index.md) | [Kompendium](@/kompendium/_index.md)

@@ -133,22 +133,22 @@ Prismatic Platform implementuje detekci a neutralizaci AI Immigration Decision p
 
 **Související EA techniky:**
 
-- [EA-9.1.1 LLM Hallucination Laundering](/kompendium/techniques/ea-9-1-1-llm-hallucination-laundering/)
+- [EA-9.1.1 LLM Hallucination Laundering](@/kompendium/techniques/ea-9-1-1-llm-hallucination-laundering.md)
 - [EA-9.1.2 Prompt Injection EA](/kompendium/techniques/ea-9-1-2-prompt-injection-EA/)
-- [EA-9.2.1 Deepfake Personality](/kompendium/techniques/ea-9-2-1-deepfake-personality/)
+- [EA-9.2.1 Deepfake Personality](@/kompendium/techniques/ea-9-2-1-deepfake-personality.md)
 - [EA-9.2.2 Voice Cloning EA](/kompendium/techniques/ea-9-2-2-voice-cloning-EA/)
-- [EA-9.3.1 Algoritmická amplifikace](/kompendium/techniques/ea-9-3-1-algorithmic-amplification/)
+- [EA-9.3.1 Algoritmická amplifikace](@/kompendium/techniques/ea-9-3-1-algorithmic-amplification.md)
 - [EA-9.3.2 Engagement Optimization EA](/kompendium/techniques/ea-9-3-2-engagement-optimization-EA/)
-- [EA-9.4.1 Bot Amplification Coordinated](/kompendium/techniques/ea-9-4-1-bot-amplification-coordinated/)
-- [EA-9.4.2 Coordinated Inauthentic Behavior](/kompendium/techniques/ea-9-4-2-coordinated-inauthentic-behavior/)
-- [EA-9.6.1 Algorithmic Decision Bias](/kompendium/techniques/ea-9-6-1-algorithmic-decision-bias/)
+- [EA-9.4.1 Bot Amplification Coordinated](@/kompendium/techniques/ea-9-4-1-bot-amplification-coordinated.md)
+- [EA-9.4.2 Coordinated Inauthentic Behavior](@/kompendium/techniques/ea-9-4-2-coordinated-inauthentic-behavior.md)
+- [EA-9.6.1 Algorithmic Decision Bias](@/kompendium/techniques/ea-9-6-1-algorithmic-decision-bias.md)
 - [EA-9.6.2 AI Judgment Laundering](/kompendium/techniques/ea-9-6-2-AI-judgment-laundering/)
-- [EA-9.6.3 Automated Content Takedown](/kompendium/techniques/ea-9-6-3-automated-content-takedown/)
+- [EA-9.6.3 Automated Content Takedown](@/kompendium/techniques/ea-9-6-3-automated-content-takedown.md)
 - [EA-9.6.4 AI Deplatforming Cascade](/kompendium/techniques/ea-9-6-4-AI-deplatforming-cascade/)
 
 **Doktrinální a infrastructure odkazy:**
 
-- [Kompendium — Digitální věk](/kompendium/07-teoreticke-reflexe/digitalni-vek/)
+- [Kompendium — Digitální věk](@/kompendium/07-teoreticke-reflexe/digitalni-vek.md)
 - [Nabla Infinity Engine](/nabla/)
 - [OSINT Toolbox](/osint/toolbox/)
 - [Decision Engine](/hub/dd/decisions/)
@@ -160,7 +160,7 @@ Prismatic Platform implementuje detekci a neutralizaci AI Immigration Decision p
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](/license/)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Kompendium](/kompendium/) | [Techniques Index](/kompendium/techniques/) | [Developer Portal](/developers/)
+- [Kompendium](@/kompendium/_index.md) | [Techniques Index](@/kompendium/techniques/_index.md) | [Developer Portal](@/developers/_index.md)
 
 ---
 

@@ -53,4 +53,4 @@ Nasaďte **Stabilizační protokol** (grounding techniques, 5-4-3-2-1). Trauma-s
 
 ---
 
-*Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [Contact](mailto:korczis@gmail.com) | [Developer Portal](/developers/) | [Glossary](/glossary/) | [Kompendium](/kompendium/)*
+*Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [Contact](mailto:korczis@gmail.com) | [Developer Portal](@/developers/_index.md) | [Glossary](@/glossary/_index.md) | [Kompendium](@/kompendium/_index.md)*

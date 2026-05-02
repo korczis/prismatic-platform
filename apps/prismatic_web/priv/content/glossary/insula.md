@@ -37,13 +37,13 @@ The Decision Engine treats reported felt-sense judgments as **input to confidenc
 
 ## See Also
 
-- [Interoception](/glossary/interoception/) — Insula's principal function
-- [Ventromedial PFC](/glossary/ventromedial-pfc/) — Integrates insular input
-- [Amygdala](/glossary/amygdala/) — Affective partner
-- [Polyvagal Theory](/glossary/polyvagal-theory/) — Autonomic context
-- [System 1 / System 2](/glossary/system-1-system-2/) — Insula carries System 1 signal
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Insular dysfunction
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Interoception](@/glossary/interoception.md) — Insula's principal function
+- [Ventromedial PFC](@/glossary/ventromedial-pfc.md) — Integrates insular input
+- [Amygdala](@/glossary/amygdala.md) — Affective partner
+- [Polyvagal Theory](@/glossary/polyvagal-theory.md) — Autonomic context
+- [System 1 / System 2](@/glossary/system-1-system-2.md) — Insula carries System 1 signal
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Insular dysfunction
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -52,4 +52,4 @@ The Decision Engine treats reported felt-sense judgments as **input to confidenc
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

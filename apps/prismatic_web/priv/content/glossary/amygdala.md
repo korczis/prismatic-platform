@@ -35,13 +35,13 @@ The Decision Engine treats indicators of amygdala-dominant processing — report
 
 ## See Also
 
-- [Prefrontal Cortex](/glossary/prefrontal-cortex/) — The top-down regulator of amygdala output
-- [HPA Axis](/glossary/hpa-axis/) — The endocrine cascade triggered by amygdala activation
-- [Hyperarousal](/glossary/hyperarousal/) — The clinical state of sustained amygdala dominance
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Conditions involving amygdala dysregulation
-- [Polyvagal Theory](/glossary/polyvagal-theory/) — Autonomic framework involving amygdala
-- [Kompendium](/kompendium/) — Full taxonomy of EA techniques
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Threat model context
+- [Prefrontal Cortex](@/glossary/prefrontal-cortex.md) — The top-down regulator of amygdala output
+- [HPA Axis](@/glossary/hpa-axis.md) — The endocrine cascade triggered by amygdala activation
+- [Hyperarousal](@/glossary/hyperarousal.md) — The clinical state of sustained amygdala dominance
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Conditions involving amygdala dysregulation
+- [Polyvagal Theory](@/glossary/polyvagal-theory.md) — Autonomic framework involving amygdala
+- [Kompendium](@/kompendium/_index.md) — Full taxonomy of EA techniques
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Threat model context
 
 ---
 
@@ -50,4 +50,4 @@ The Decision Engine treats indicators of amygdala-dominant processing — report
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

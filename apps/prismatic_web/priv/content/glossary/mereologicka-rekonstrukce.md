@@ -36,26 +36,26 @@ The approach explicitly contrasts with **narrative-first** approaches that begin
 
 ## Context
 
-Mereologická rekonstrukce is a central practical contribution of the Kompendium, addressed in detail at [/kompendium/06-klinicke-aplikace/](/kompendium/06-klinicke-aplikace/). It synthesizes elements from existing clinical traditions — phase-oriented trauma therapy (Herman, van der Hart), Internal Family Systems (Schwartz), structured cognitive remediation, and philosophical work on personal identity — into a protocol specifically calibrated to EA-induced damage.
+Mereologická rekonstrukce is a central practical contribution of the Kompendium, addressed in detail at [/kompendium/06-klinicke-aplikace/](@/kompendium/06-klinicke-aplikace/_index.md). It synthesizes elements from existing clinical traditions — phase-oriented trauma therapy (Herman, van der Hart), Internal Family Systems (Schwartz), structured cognitive remediation, and philosophical work on personal identity — into a protocol specifically calibrated to EA-induced damage.
 
-- The approach minimizes [Iatrogenic Harm](/glossary/iatrogenic-harm/) by deferring interpretive work until evaluative capacity is restored.
-- It distinguishes carefully between [Disociace](/glossary/disociace/) (which has different sequencing needs) and EA-induced fragmentation.
-- It targets [Narrative Identity](/glossary/narrative-identity/) only after the parts that constitute narrative-evaluation are rebuilt.
-- It addresses [Metakognitivní destrukce](/glossary/metakognitivni-destrukce/) directly in stage 2 by rebuilding metacognitive monitoring as a discrete functional capacity.
+- The approach minimizes [Iatrogenic Harm](@/glossary/iatrogenic-harm.md) by deferring interpretive work until evaluative capacity is restored.
+- It distinguishes carefully between [Disociace](@/glossary/disociace.md) (which has different sequencing needs) and EA-induced fragmentation.
+- It targets [Narrative Identity](@/glossary/narrative-identity.md) only after the parts that constitute narrative-evaluation are rebuilt.
+- It addresses [Metakognitivní destrukce](@/glossary/metakognitivni-destrukce.md) directly in stage 2 by rebuilding metacognitive monitoring as a discrete functional capacity.
 - The [Decision Engine](/hub/dd/decisions/) parallels this clinical logic at the platform level: source-evaluation, falsifiability tracking, and provenance-checking are implemented as independent parts before integration into composite confidence scores. The architectural pattern reflects the same insight that compromised parts cannot produce reliable wholes.
-- [NABLA Infinity](/glossary/nabla-infinity/) similarly enforces part-integrity (per-source provenance, per-claim falsifiability) before whole-integration (aggregate confidence).
+- [NABLA Infinity](@/glossary/nabla-infinity.md) similarly enforces part-integrity (per-source provenance, per-claim falsifiability) before whole-integration (aggregate confidence).
 
 Mereologická rekonstrukce is the kompendium's signature **constructive contribution**: not merely a description of damage but a structured pathway toward restoration that respects the specific architecture of EA-induced harm.
 
 ## See Also
 
-- [Disociace](/glossary/disociace/) — Differential diagnosis
-- [Iatrogenic Harm](/glossary/iatrogenic-harm/) — Risk minimized by sequencing
-- [Narrative Identity](/glossary/narrative-identity/) — Final-stage reconstruction target
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Underlying condition
-- [Metakognitivní destrukce](/glossary/metakognitivni-destrukce/) — Stage-2 specific target
-- [Kognitivní anihilace](/glossary/kognitivni-anihilace/) — Adjacent damage category
-- [Kompendium](/kompendium/) — Full Czech-language taxonomy
+- [Disociace](@/glossary/disociace.md) — Differential diagnosis
+- [Iatrogenic Harm](@/glossary/iatrogenic-harm.md) — Risk minimized by sequencing
+- [Narrative Identity](@/glossary/narrative-identity.md) — Final-stage reconstruction target
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Underlying condition
+- [Metakognitivní destrukce](@/glossary/metakognitivni-destrukce.md) — Stage-2 specific target
+- [Kognitivní anihilace](@/glossary/kognitivni-anihilace.md) — Adjacent damage category
+- [Kompendium](@/kompendium/_index.md) — Full Czech-language taxonomy
 
 ---
 
@@ -64,4 +64,4 @@ Mereologická rekonstrukce is the kompendium's signature **constructive contribu
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

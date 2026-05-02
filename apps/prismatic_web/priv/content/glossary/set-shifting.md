@@ -149,13 +149,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Cognitive Flexibility](/glossary/cognitive-flexibility/) — Set shifting is core component
-- [Inhibitory Control](/glossary/inhibitory-control/) — Shifts require inhibition
-- [Dorsolateral PFC](/glossary/dorsolateral-pfc/) — Set representation
-- [Schema Theory](/glossary/schema-theory/) — Schemas as sets to shift between
-- [Mental Models](/glossary/mental-models/) — Models require shifting to revise
-- [Anterior Cingulate](/glossary/anterior-cingulate/) — Detects need for shift
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Cognitive Flexibility](@/glossary/cognitive-flexibility.md) — Set shifting is core component
+- [Inhibitory Control](@/glossary/inhibitory-control.md) — Shifts require inhibition
+- [Dorsolateral PFC](@/glossary/dorsolateral-pfc.md) — Set representation
+- [Schema Theory](@/glossary/schema-theory.md) — Schemas as sets to shift between
+- [Mental Models](@/glossary/mental-models.md) — Models require shifting to revise
+- [Anterior Cingulate](@/glossary/anterior-cingulate.md) — Detects need for shift
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -164,4 +164,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

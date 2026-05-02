@@ -135,13 +135,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Cognitive Load](/glossary/cognitive-load/) — Demand against capacity
-- [Dorsolateral PFC](/glossary/dorsolateral-pfc/) — Neural substrate
-- [System 1 / System 2](/glossary/system-1-system-2/) — System 2 bounded by working memory
-- [Mental Models](/glossary/mental-models/) — Schemas reduce effective load
-- [Schema Theory](/glossary/schema-theory/) — Chunking mechanism
-- [Attentional Control](/glossary/attentional-control/) — Selects what enters working memory
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Cognitive Load](@/glossary/cognitive-load.md) — Demand against capacity
+- [Dorsolateral PFC](@/glossary/dorsolateral-pfc.md) — Neural substrate
+- [System 1 / System 2](@/glossary/system-1-system-2.md) — System 2 bounded by working memory
+- [Mental Models](@/glossary/mental-models.md) — Schemas reduce effective load
+- [Schema Theory](@/glossary/schema-theory.md) — Chunking mechanism
+- [Attentional Control](@/glossary/attentional-control.md) — Selects what enters working memory
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -150,4 +150,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

@@ -37,13 +37,13 @@ The M5M doctrine's break enforcement is partly justified on allostatic grounds: 
 
 ## See Also
 
-- [HPA Axis](/glossary/hpa-axis/) — Principal allostatic system
-- [Interoception](/glossary/interoception/) — Felt allostatic state
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Allostatic-overload conditions
-- [Complex Trauma](/glossary/complex-trauma/) — Chronic load source
-- [Polyvagal Theory](/glossary/polyvagal-theory/) — Autonomic complement
-- [Amygdala](/glossary/amygdala/) — Initiates allostatic responses
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [HPA Axis](@/glossary/hpa-axis.md) — Principal allostatic system
+- [Interoception](@/glossary/interoception.md) — Felt allostatic state
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Allostatic-overload conditions
+- [Complex Trauma](@/glossary/complex-trauma.md) — Chronic load source
+- [Polyvagal Theory](@/glossary/polyvagal-theory.md) — Autonomic complement
+- [Amygdala](@/glossary/amygdala.md) — Initiates allostatic responses
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -52,4 +52,4 @@ The M5M doctrine's break enforcement is partly justified on allostatic grounds: 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

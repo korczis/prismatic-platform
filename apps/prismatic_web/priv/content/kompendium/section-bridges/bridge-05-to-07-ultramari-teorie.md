@@ -51,14 +51,14 @@ Klíčové koncepty: **reflexe intenzity**, **autonomie ve změněném stavu**, 
 
 ## 6. Související
 
-- [05 — Ultramari](/kompendium/05-ultramari-techniky/)
-- [07 — Teoretické reflexe](/kompendium/07-teoreticke-reflexe/)
+- [05 — Ultramari](@/kompendium/05-ultramari-techniky/_index.md)
+- [07 — Teoretické reflexe](@/kompendium/07-teoreticke-reflexe/_index.md)
 - [Doctrine NMND](/kompendium/glossary-bridges/bridge-nmnd/)
 - [Nabla framework](/kompendium/glossary-bridges/bridge-nabla/)
-- [Glossary bridges](/kompendium/glossary-bridges/)
-- [Quick Reference: Teorie](/kompendium/quick-reference/)
-- [Case studies: ultramari filosofie](/kompendium/case-studies/)
-- [Visualizations](/kompendium/visualizations/)
+- [Glossary bridges](@/kompendium/glossary-bridges/_index.md)
+- [Quick Reference: Teorie](@/kompendium/quick-reference/_index.md)
+- [Case studies: ultramari filosofie](@/kompendium/case-studies/_index.md)
+- [Visualizations](@/kompendium/visualizations/_index.md)
 
 ## 8. Filozofická pasti ultramari
 
@@ -71,4 +71,4 @@ Bridge varuje před třemi filozofickými pastmi ultramari: (1) **mystifikace** 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Glossary](/glossary/) | [Kompendium](/kompendium/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Glossary](@/glossary/_index.md) | [Kompendium](@/kompendium/_index.md)

@@ -746,14 +746,14 @@ Planned features include query plan analysis and automatic index suggestions bas
 
 ## Related Concepts
 
-- [GenServer](/glossary/genserver/) - Processes that own and manage ETS tables, providing serialized write access
-- [Adapter Pattern](/glossary/adapter-pattern/) - Storage abstraction including the `prismatic_storage_ets` adapter
-- [OTP](/glossary/otp/) - Framework providing ETS as a built-in capability of the BEAM runtime
-- [Meilisearch](/glossary/meilisearch/) - Full-text search engine complementing ETS caching for content discovery
-- [KuzuDB](/glossary/kuzudb/) - Graph database complementing ETS for relationship-heavy queries
-- [Mnesia](/glossary/mnesia/) - Distributed database built on top of ETS with persistence and replication
-- [Redis](/glossary/redis/) - External in-memory store used when data must be shared across VM instances
-- [BEAM](/glossary/beam/) - Virtual machine providing the ETS subsystem as a core runtime feature
+- [GenServer](@/glossary/genserver.md) - Processes that own and manage ETS tables, providing serialized write access
+- [Adapter Pattern](@/glossary/adapter-pattern.md) - Storage abstraction including the `prismatic_storage_ets` adapter
+- [OTP](@/glossary/otp.md) - Framework providing ETS as a built-in capability of the BEAM runtime
+- [Meilisearch](@/glossary/meilisearch.md) - Full-text search engine complementing ETS caching for content discovery
+- [KuzuDB](@/glossary/kuzudb.md) - Graph database complementing ETS for relationship-heavy queries
+- [Mnesia](@/glossary/mnesia.md) - Distributed database built on top of ETS with persistence and replication
+- [Redis](@/glossary/redis.md) - External in-memory store used when data must be shared across VM instances
+- [BEAM](@/glossary/beam.md) - Virtual machine providing the ETS subsystem as a core runtime feature
 
 ## See Also
 
@@ -762,8 +762,8 @@ Planned features include query plan analysis and automatic index suggestions bas
 - [prismatic_agents](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_agents/README.md) -- Agent registry backed by ETS
 - [prismatic_api](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_api/README.md) -- API endpoint registry stored in ETS
 - [prismatic_claude](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_claude/README.md) -- Stack conversation frames stored in ETS
-- [Architecture](/architecture/) -- Platform architecture overview
-- [Apps](/apps/) -- Umbrella applications using ETS across the platform
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview
+- [Apps](@/apps/_index.md) -- Umbrella applications using ETS across the platform
 
 ---
 
@@ -772,4 +772,4 @@ Planned features include query plan analysis and automatic index suggestions bas
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

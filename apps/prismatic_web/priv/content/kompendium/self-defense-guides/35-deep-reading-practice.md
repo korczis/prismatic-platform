@@ -52,19 +52,19 @@ Hluboké čtení je proti módě. V profesi vyžadující rychlost je nutné kom
 
 ## Cross-linky
 
-- [Kurátorství zdrojů](/kompendium/self-defense-guides/31-source-curation/) — sebe-obrana (informační hygiena)
-- [Detoxikace feedu](/kompendium/self-defense-guides/32-feed-detoxification/) — sebe-obrana (informační hygiena)
-- [Informační dieta](/kompendium/self-defense-guides/33-information-diet/) — sebe-obrana (informační hygiena)
-- [Rozpočet pozornosti](/kompendium/self-defense-guides/34-attention-budget/) — sebe-obrana (informační hygiena)
-- [Metakognitivní monitoring](/kompendium/self-defense-guides/1-metacognitive-monitoring/) — sebe-obrana (kognitivní)
-- [Emoční regulace](/kompendium/self-defense-guides/11-emotional-regulation/) — sebe-obrana (emocionální)
-- [Nastavování hranic](/kompendium/self-defense-guides/21-boundary-setting/) — sebe-obrana (sociální)
-- [Správa narativu](/kompendium/self-defense-guides/41-narrative-stewardship/) — sebe-obrana (identitní)
+- [Kurátorství zdrojů](@/kompendium/self-defense-guides/31-source-curation.md) — sebe-obrana (informační hygiena)
+- [Detoxikace feedu](@/kompendium/self-defense-guides/32-feed-detoxification.md) — sebe-obrana (informační hygiena)
+- [Informační dieta](@/kompendium/self-defense-guides/33-information-diet.md) — sebe-obrana (informační hygiena)
+- [Rozpočet pozornosti](@/kompendium/self-defense-guides/34-attention-budget.md) — sebe-obrana (informační hygiena)
+- [Metakognitivní monitoring](@/kompendium/self-defense-guides/1-metacognitive-monitoring.md) — sebe-obrana (kognitivní)
+- [Emoční regulace](@/kompendium/self-defense-guides/11-emotional-regulation.md) — sebe-obrana (emocionální)
+- [Nastavování hranic](@/kompendium/self-defense-guides/21-boundary-setting.md) — sebe-obrana (sociální)
+- [Správa narativu](@/kompendium/self-defense-guides/41-narrative-stewardship.md) — sebe-obrana (identitní)
 
 ## Connect
 
-- [Hlavní index sebe-obrany](/kompendium/self-defense-guides/_index/)
-- [Kompendium epistemické anihilace](/kompendium/_index/)
+- [Hlavní index sebe-obrany](@/kompendium/self-defense-guides/_index.md)
+- [Kompendium epistemické anihilace](@/kompendium/_index.md)
 - [Akademie Prismatic](https://prismatic-reality.com/academy)
 - [GitHub: prismatic-platform](https://github.com/korczis/prismatic-platform)
 - [Kontakt](mailto:tomas.korcak@REDACTED)

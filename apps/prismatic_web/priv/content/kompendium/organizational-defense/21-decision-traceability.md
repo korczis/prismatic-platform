@@ -79,15 +79,15 @@ Centrální DR registry, čtvrtletní review skutečných vs. expected outcomes,
 ## 6. Cross-linky
 
 - [Řízení dodavatelů s EA fokusem](/kompendium/organizational-defense/25-vendor-management-EA/)
-- [Prověřování kontraktorů](/kompendium/organizational-defense/26-contractor-vetting/)
-- [Klasifikace informací](/kompendium/organizational-defense/27-information-classification/)
+- [Prověřování kontraktorů](@/kompendium/organizational-defense/26-contractor-vetting.md)
+- [Klasifikace informací](@/kompendium/organizational-defense/27-information-classification.md)
 - [Reakce na incident s EA fokusem](/kompendium/organizational-defense/31-incident-response-EA/)
-- [Interní vyšetřování](/kompendium/organizational-defense/32-internal-investigation/)
-- [Právní podpora v krizi](/kompendium/organizational-defense/33-legal-counsel-engagement/)
+- [Interní vyšetřování](@/kompendium/organizational-defense/32-internal-investigation.md)
+- [Právní podpora v krizi](@/kompendium/organizational-defense/33-legal-counsel-engagement.md)
 - [PR obrana narativu](/kompendium/organizational-defense/34-PR-narrative-defense/)
-- [Kompendium — Hlavní index](/kompendium/_index/)
-- [Detection Signatures](/kompendium/detection-signatures/_index/)
-- [Recovery Protocols](/kompendium/recovery-protocols/_index/)
+- [Kompendium — Hlavní index](@/kompendium/_index.md)
+- [Detection Signatures](@/kompendium/detection-signatures/_index.md)
+- [Recovery Protocols](@/kompendium/recovery-protocols/_index.md)
 
 ## 7. Connect
 
@@ -96,5 +96,5 @@ Centrální DR registry, čtvrtletní review skutečných vs. expected outcomes,
 - **Otázky / konzultace**: [korczis@gmail.com](mailto:korczis@gmail.com)
 - **GitHub**: [github.com/korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
 - **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
-- **Kompendium**: [Hlavní index](/kompendium/_index/)
+- **Kompendium**: [Hlavní index](@/kompendium/_index.md)
 

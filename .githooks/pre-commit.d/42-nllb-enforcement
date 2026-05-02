@@ -205,6 +205,63 @@ for file in $STAGED_FILES; do
 done
 
 # ═══════════════════════════════════════════════════
+# CHECK 7: Zola absolute-style markdown links (subpath portability)
+# ═══════════════════════════════════════════════════
+# Detect ](/section/slug/) patterns that break under GitHub Pages subpath
+# deploy. Zola does NOT prefix base_url for host-absolute paths — must use
+# @/section/slug.md form. Skips fenced code blocks (``` and ~~~).
+#
+# Markers: <!-- NLLB:ABS_OK --> per file or # NLLB:ABS_OK in line.
+# Autofix: mix promo.fix_links --staged
+#
+# Known sections inferred dynamically from $CONTENT_BASE top-level dirs.
+KNOWN_SECTIONS=$(ls -1 "$CONTENT_BASE" 2>/dev/null | grep -vE '^\.' | tr '\n' '|' | sed 's/|$//')
+
+if [[ -n "$KNOWN_SECTIONS" ]]; then
+    for file in $STAGED_FILES; do
+        [[ ! -f "$file" ]] && continue
+        [[ "$file" != *.md ]] && continue
+        is_nllb_exempt "$file" && continue
+        if [[ "$file" != apps/prismatic_web/priv/content/* ]] && [[ "$file" != sites/promo/content/* ]]; then
+            continue
+        fi
+        # Per-file exemption marker
+        if grep -q "NLLB:ABS_OK" "$file" 2>/dev/null; then
+            continue
+        fi
+        staged_content=$(git show :"$file" 2>/dev/null || true)
+        [[ -z "$staged_content" ]] && continue
+
+        # Strip fenced code blocks before scanning
+        non_code=$(echo "$staged_content" | awk '
+            BEGIN { in_fence = 0; fence = "" }
+            /^[[:space:]]*```/ {
+                if (in_fence == 0) { in_fence = 1; fence = "```"; next }
+                if (fence == "```") { in_fence = 0; fence = ""; next }
+            }
+            /^[[:space:]]*~~~/ {
+                if (in_fence == 0) { in_fence = 1; fence = "~~~"; next }
+                if (fence == "~~~") { in_fence = 0; fence = ""; next }
+            }
+            { if (in_fence == 0) print }
+        ')
+
+        # Find absolute-style links to known sections
+        while IFS= read -r abs_link; do
+            [[ -z "$abs_link" ]] && continue
+            # extract first segment
+            first_seg=$(echo "$abs_link" | sed -E 's|^/([a-z][a-z0-9_-]*).*|\1|')
+            if echo "|$KNOWN_SECTIONS|" | grep -q "|${first_seg}|"; then
+                add_violation "$file" "ZOLA_ABSOLUTE_LINK_STYLE" \
+                    "Host-absolute markdown link breaks subpath deploy: $abs_link → use @/${first_seg}/...md (autofix: mix promo.fix_links --staged)"
+                # Cap one violation per file to avoid wall-of-noise
+                break
+            fi
+        done < <(echo "$non_code" | grep -oE '\]\(/[a-z][a-z0-9_/-]*/?\)' 2>/dev/null | sed -E 's|^\]\(([^)]+)\)$|\1|' | sort -u)
+    done
+fi
+
+# ═══════════════════════════════════════════════════
 # RESULTS
 # ═══════════════════════════════════════════════════
 if [[ $VIOLATIONS -gt 0 ]]; then

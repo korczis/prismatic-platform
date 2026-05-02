@@ -216,13 +216,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Dissociative Spectrum](/glossary/dissociative-spectrum/) — TI is severe acute dissociation
-- [Polyvagal Theory](/glossary/polyvagal-theory/) — Autonomic substrate
-- [Structural Dissociation](/glossary/structural-dissociation/) — Long-term consequences
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Clinical context
-- [Hypoarousal](/glossary/hypoarousal/) — TI is extreme hypoarousal
-- [Amygdala](/glossary/amygdala/) — Initiates the response
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Dissociative Spectrum](@/glossary/dissociative-spectrum.md) — TI is severe acute dissociation
+- [Polyvagal Theory](@/glossary/polyvagal-theory.md) — Autonomic substrate
+- [Structural Dissociation](@/glossary/structural-dissociation.md) — Long-term consequences
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Clinical context
+- [Hypoarousal](@/glossary/hypoarousal.md) — TI is extreme hypoarousal
+- [Amygdala](@/glossary/amygdala.md) — Initiates the response
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -231,4 +231,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

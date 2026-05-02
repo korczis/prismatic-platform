@@ -150,13 +150,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Attentional Control](/glossary/attentional-control/) — Underlying mechanism
-- [Cognitive Load](/glossary/cognitive-load/) — Accelerates decrement
-- [Dorsolateral PFC](/glossary/dorsolateral-pfc/) — Substrate
-- [Anterior Cingulate](/glossary/anterior-cingulate/) — Effort signal
-- [Inhibitory Control](/glossary/inhibitory-control/) — Co-fatiguing function
-- [System 1 / System 2](/glossary/system-1-system-2/) — Decrement forces System 1
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Attentional Control](@/glossary/attentional-control.md) — Underlying mechanism
+- [Cognitive Load](@/glossary/cognitive-load.md) — Accelerates decrement
+- [Dorsolateral PFC](@/glossary/dorsolateral-pfc.md) — Substrate
+- [Anterior Cingulate](@/glossary/anterior-cingulate.md) — Effort signal
+- [Inhibitory Control](@/glossary/inhibitory-control.md) — Co-fatiguing function
+- [System 1 / System 2](@/glossary/system-1-system-2.md) — Decrement forces System 1
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -165,4 +165,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

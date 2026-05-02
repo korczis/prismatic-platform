@@ -37,13 +37,13 @@ The Decision Engine treats indicators of dysregulated autonomic state in operato
 
 ## See Also
 
-- [Amygdala](/glossary/amygdala/) — Triggers autonomic switching
-- [HPA Axis](/glossary/hpa-axis/) — Endocrine complement
+- [Amygdala](@/glossary/amygdala.md) — Triggers autonomic switching
+- [HPA Axis](@/glossary/hpa-axis.md) — Endocrine complement
 - [Co-Regulation](/glossary/co-regulation/) — Ventral-vagal entrainment
-- [Window of Tolerance](/glossary/window-of-tolerance/) — Polyvagal-derived concept
-- [Tonic Immobility](/glossary/tonic-immobility/) — Dorsal-vagal extreme
-- [Interoception](/glossary/interoception/) — Felt autonomic state
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Window of Tolerance](@/glossary/window-of-tolerance.md) — Polyvagal-derived concept
+- [Tonic Immobility](@/glossary/tonic-immobility.md) — Dorsal-vagal extreme
+- [Interoception](@/glossary/interoception.md) — Felt autonomic state
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -52,4 +52,4 @@ The Decision Engine treats indicators of dysregulated autonomic state in operato
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

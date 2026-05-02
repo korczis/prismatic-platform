@@ -396,7 +396,7 @@ curl -X POST http://localhost:4004/api/v1/osint/execute_tool \
 
 ## Vytvoreni vlastniho adapteru
 
-Platforma je rozsiritelna. Prectete si [Tvorba OSINT adapteru s Elixirem](/blog/building-osint-adapters-with-elixir/) pro podrobny navod, nebo vygenerujte adapter okamzite:
+Platforma je rozsiritelna. Prectete si [Tvorba OSINT adapteru s Elixirem](@/blog/building-osint-adapters-with-elixir.md) pro podrobny navod, nebo vygenerujte adapter okamzite:
 
 ```bash
 mix prismatic.gen.adapter --name muj_vlastni_zdroj --category global
@@ -417,7 +417,7 @@ mix prismatic.gen.adapter --name muj_vlastni_zdroj --category global
 | Regionalni | 2 | UK Companies House + Evropsky obchodni rejstrik |
 | Univerzalni | 2 | Agregovana emailova inteligence pres vice zdroju |
 
-Kazdy adapter je open source, samoregistrujici a produkcne otuzeny s rate limitingem, circuit breakery a telemetrii. Prozkoumejte je na `/hub/osint/tools` nebo si prohlednejte [API dokumentaci](/api/swagger-ui).
+Kazdy adapter je open source, samoregistrujici a produkcne otuzeny s rate limitingem, circuit breakery a telemetrii. Prozkoumejte je na `/hub/osint/tools` nebo si prohlednejte [API dokumentaci](@/api/swagger-ui.md).
 
 ---
 

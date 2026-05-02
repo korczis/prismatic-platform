@@ -41,7 +41,7 @@ A canary release is a deployment strategy where a new software version is gradua
 
 The term derives from the historical practice of coal miners carrying caged canaries into mine shafts. Canaries are more sensitive to toxic gases than humans, so a distressed canary served as an early warning system for dangerous conditions. In software deployment, the canary population serves the same purpose: a small group of users or requests that encounter the new version first, providing early warning of defects before the broader population is affected.
 
-Canary releases represent a middle ground between the all-or-nothing approach of [blue-green deployment](/glossary/blue-green-deployment/) and the full commitment of a direct deployment. By exposing only a fraction of traffic to the new version, the blast radius of any defect is mathematically bounded. A canary serving 5% of traffic means that even a catastrophic bug affects at most 5% of users, and rollback is immediate.
+Canary releases represent a middle ground between the all-or-nothing approach of [blue-green deployment](@/glossary/blue-green-deployment.md) and the full commitment of a direct deployment. By exposing only a fraction of traffic to the new version, the blast radius of any defect is mathematically bounded. A canary serving 5% of traffic means that even a catastrophic bug affects at most 5% of users, and rollback is immediate.
 
 ## Technical Deep Dive
 

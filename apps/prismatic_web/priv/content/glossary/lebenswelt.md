@@ -27,11 +27,11 @@ Husserl developed the concept against what he diagnosed as the "crisis" of moder
 
 Four structural features of the lifeworld matter for epistemic security: (1) **givenness** — it is *already there*, not produced by an act of attention; (2) **horizonal structure** — it is not a totality of objects but a structured background of possibilities; (3) **intersubjectivity** — it is shared, not private (a "lifeworld of one" is incoherent); (4) **historicity** — every lifeworld is sedimented from prior generations' active life, embedded in language, institutions, practices.
 
-The lifeworld is the **deepest stratum of cognition**. It is also therefore the deepest target of [Epistemická anihilace](/glossary/epistemicka-anihilace/): damage to specific beliefs is recoverable; damage to the lifeworld threatens the *condition of possibility* for any belief at all.
+The lifeworld is the **deepest stratum of cognition**. It is also therefore the deepest target of [Epistemická anihilace](@/glossary/epistemicka-anihilace.md): damage to specific beliefs is recoverable; damage to the lifeworld threatens the *condition of possibility* for any belief at all.
 
 ## Context
 
-Within the Prismatic Platform threat model, lifeworld-damage is treated as the **highest severity stratum** in the [Kompendium taxonomy](/glossary/taxonomie-ea/). The EA-6.x family — the most severe — operates explicitly at this level: techniques that disrupt the subject's basic sense of *what is real, what is shared, what is taken for granted*. Documentation: [Kompendium → 03-mechanismy → lebenswelt](/kompendium/03-mechanismy/lebenswelt/) and [/kompendium/06-zotaveni/lifeworld/](/kompendium/06-zotaveni/lifeworld/).
+Within the Prismatic Platform threat model, lifeworld-damage is treated as the **highest severity stratum** in the [Kompendium taxonomy](@/glossary/taxonomie-ea.md). The EA-6.x family — the most severe — operates explicitly at this level: techniques that disrupt the subject's basic sense of *what is real, what is shared, what is taken for granted*. Documentation: [Kompendium → 03-mechanismy → lebenswelt](/kompendium/03-mechanismy/lebenswelt/) and [/kompendium/06-zotaveni/lifeworld/](/kompendium/06-zotaveni/lifeworld/).
 
 Three diagnostic markers of lifeworld-damage drive the platform's [Decision Engine](/hub/dd/decisions/) severity calibration: (1) **derealization** — the subject reports that *the world itself* has become unreal or thin; (2) **intersubjective collapse** — the subject can no longer assume shared reality with others, including non-adversarial others; (3) **horizon collapse** — the structured background of possibilities flattens into either claustrophobia or vertiginous undifferentiation.
 
@@ -39,13 +39,13 @@ These markers are *not* symptoms in the standard psychiatric sense — they are 
 
 ## See Also
 
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Parent threat framework
-- [Intencionalita](/glossary/intentionalita/) — Husserlian intentional structure
-- [Embodied Cognition](/glossary/embodied-cognition/) — Enactivist parallel grounding
-- [Kognitivní anihilace](/glossary/kognitivni-anihilace/) — Cognitive-process damage
-- [Narrative Trauma](/glossary/narrative-trauma/) — Narrative damage at lifeworld level
-- [Metakognice](/glossary/metakognice/) — Reflection presupposes lifeworld
-- [Kompendium](/kompendium/) — Full Czech-language taxonomy
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Parent threat framework
+- [Intencionalita](@/glossary/intentionalita.md) — Husserlian intentional structure
+- [Embodied Cognition](@/glossary/embodied-cognition.md) — Enactivist parallel grounding
+- [Kognitivní anihilace](@/glossary/kognitivni-anihilace.md) — Cognitive-process damage
+- [Narrative Trauma](@/glossary/narrative-trauma.md) — Narrative damage at lifeworld level
+- [Metakognice](@/glossary/metakognice.md) — Reflection presupposes lifeworld
+- [Kompendium](@/kompendium/_index.md) — Full Czech-language taxonomy
 
 ---
 
@@ -54,4 +54,4 @@ These markers are *not* symptoms in the standard psychiatric sense — they are 
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

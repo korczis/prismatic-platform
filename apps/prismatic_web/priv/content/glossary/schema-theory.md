@@ -176,13 +176,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Mental Models](/glossary/mental-models/) — Schemas instantiated as situations
-- [Default Mode Network](/glossary/default-mode-network/) — Stores self-relevant schemas
-- [System 1 / System 2](/glossary/system-1-system-2/) — Schemas drive System 1
-- [Neuroplasticity](/glossary/neuroplasticity/) — Mechanism of schema installation
-- [Cognitive Flexibility](/glossary/cognitive-flexibility/) — Capacity for schema revision
-- [Complex Trauma](/glossary/complex-trauma/) — Schema-level damage
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Mental Models](@/glossary/mental-models.md) — Schemas instantiated as situations
+- [Default Mode Network](@/glossary/default-mode-network.md) — Stores self-relevant schemas
+- [System 1 / System 2](@/glossary/system-1-system-2.md) — Schemas drive System 1
+- [Neuroplasticity](@/glossary/neuroplasticity.md) — Mechanism of schema installation
+- [Cognitive Flexibility](@/glossary/cognitive-flexibility.md) — Capacity for schema revision
+- [Complex Trauma](@/glossary/complex-trauma.md) — Schema-level damage
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -191,4 +191,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

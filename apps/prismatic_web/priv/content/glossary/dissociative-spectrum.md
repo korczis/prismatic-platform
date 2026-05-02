@@ -191,13 +191,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Structural Dissociation](/glossary/structural-dissociation/) — Theoretical framework
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Closely linked
-- [Complex Trauma](/glossary/complex-trauma/) — Frequent etiology
-- [Tonic Immobility](/glossary/tonic-immobility/) — Acute dissociative response
-- [Default Mode Network](/glossary/default-mode-network/) — Disrupted in dissociation
-- [Interoception](/glossary/interoception/) — Disrupted in depersonalization
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Structural Dissociation](@/glossary/structural-dissociation.md) — Theoretical framework
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Closely linked
+- [Complex Trauma](@/glossary/complex-trauma.md) — Frequent etiology
+- [Tonic Immobility](@/glossary/tonic-immobility.md) — Acute dissociative response
+- [Default Mode Network](@/glossary/default-mode-network.md) — Disrupted in dissociation
+- [Interoception](@/glossary/interoception.md) — Disrupted in depersonalization
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -206,4 +206,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

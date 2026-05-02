@@ -225,13 +225,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Complex Trauma](/glossary/complex-trauma/) — Chronic-exposure variant
-- [Hippocampus and Trauma](/glossary/hippocampus-trauma/) — Neural substrate of memory damage
-- [HPA Axis](/glossary/hpa-axis/) — Endocrine substrate
-- [Structural Dissociation](/glossary/structural-dissociation/) — Severe-trauma response
-- [Window of Tolerance](/glossary/window-of-tolerance/) — Functional concept
-- [Trauma Bond](/glossary/trauma-bond/) — Specific trauma dynamic
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Complex Trauma](@/glossary/complex-trauma.md) — Chronic-exposure variant
+- [Hippocampus and Trauma](@/glossary/hippocampus-trauma.md) — Neural substrate of memory damage
+- [HPA Axis](@/glossary/hpa-axis.md) — Endocrine substrate
+- [Structural Dissociation](@/glossary/structural-dissociation.md) — Severe-trauma response
+- [Window of Tolerance](@/glossary/window-of-tolerance.md) — Functional concept
+- [Trauma Bond](@/glossary/trauma-bond.md) — Specific trauma dynamic
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -240,4 +240,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

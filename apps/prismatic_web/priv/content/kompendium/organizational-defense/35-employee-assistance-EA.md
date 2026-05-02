@@ -78,16 +78,16 @@ Internal-first communication, dedicated HR liaison, mental health resources, tow
 
 ## 6. Cross-linky
 
-- [Učení po incidentu](/kompendium/organizational-defense/40-post-incident-learning/)
+- [Učení po incidentu](@/kompendium/organizational-defense/40-post-incident-learning.md)
 - [Reakce na incident s EA fokusem](/kompendium/organizational-defense/31-incident-response-EA/)
-- [Interní vyšetřování](/kompendium/organizational-defense/32-internal-investigation/)
-- [Oddělení povinností](/kompendium/organizational-defense/***REMOVED***/)
-- [Rotace rolí](/kompendium/organizational-defense/30-rotation-of-roles/)
-- [Odolnost představenstva](/kompendium/organizational-defense/1-board-resilience/)
-- [Ochrana zakládací listiny](/kompendium/organizational-defense/2-charter-protection/)
-- [Kompendium — Hlavní index](/kompendium/_index/)
-- [Detection Signatures](/kompendium/detection-signatures/_index/)
-- [Recovery Protocols](/kompendium/recovery-protocols/_index/)
+- [Interní vyšetřování](@/kompendium/organizational-defense/32-internal-investigation.md)
+- [Oddělení povinností](@/kompendium/organizational-defense/***REMOVED***.md)
+- [Rotace rolí](@/kompendium/organizational-defense/30-rotation-of-roles.md)
+- [Odolnost představenstva](@/kompendium/organizational-defense/1-board-resilience.md)
+- [Ochrana zakládací listiny](@/kompendium/organizational-defense/2-charter-protection.md)
+- [Kompendium — Hlavní index](@/kompendium/_index.md)
+- [Detection Signatures](@/kompendium/detection-signatures/_index.md)
+- [Recovery Protocols](@/kompendium/recovery-protocols/_index.md)
 
 ## 7. Connect
 
@@ -96,5 +96,5 @@ Internal-first communication, dedicated HR liaison, mental health resources, tow
 - **Otázky / konzultace**: [korczis@gmail.com](mailto:korczis@gmail.com)
 - **GitHub**: [github.com/korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
 - **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
-- **Kompendium**: [Hlavní index](/kompendium/_index/)
+- **Kompendium**: [Hlavní index](@/kompendium/_index.md)
 

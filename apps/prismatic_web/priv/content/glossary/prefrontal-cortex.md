@@ -35,13 +35,13 @@ The Decision Engine encodes this insight by tracking **PFC-load proxies** — se
 
 ## See Also
 
-- [Amygdala](/glossary/amygdala/) — The subcortical structure regulated by PFC
-- [Dorsolateral PFC](/glossary/dorsolateral-pfc/) — Working memory and rule application
-- [Ventromedial PFC](/glossary/ventromedial-pfc/) — Value integration substrate
-- [Anterior Cingulate](/glossary/anterior-cingulate/) — Conflict monitoring
-- [Working Memory Limit](/glossary/working-memory-limit/) — PFC capacity bottleneck
-- [System 1 / System 2](/glossary/system-1-system-2/) — Dual-process framework
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Amygdala](@/glossary/amygdala.md) — The subcortical structure regulated by PFC
+- [Dorsolateral PFC](@/glossary/dorsolateral-pfc.md) — Working memory and rule application
+- [Ventromedial PFC](@/glossary/ventromedial-pfc.md) — Value integration substrate
+- [Anterior Cingulate](@/glossary/anterior-cingulate.md) — Conflict monitoring
+- [Working Memory Limit](@/glossary/working-memory-limit.md) — PFC capacity bottleneck
+- [System 1 / System 2](@/glossary/system-1-system-2.md) — Dual-process framework
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -50,4 +50,4 @@ The Decision Engine encodes this insight by tracking **PFC-load proxies** — se
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

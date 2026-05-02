@@ -195,12 +195,17 @@
                             if (typeof Chart !== 'undefined') {
                                 var ctx = document.getElementById('agentChart');
                                 if (ctx) {
+                                    // NMND: total derives from config.extra.agent_count, not magic number.
+                                    // Source-of-truth: sites/promo/config.toml [extra] agent_count.
+                                    var totalAgents = {{ config.extra.agent_count | default(value = 0) }};
+                                    var thisDomain = {{ page.extra.agent_count | default(value = 0) }};
+                                    var otherDomains = Math.max(0, totalAgents - thisDomain);
                                     new Chart(ctx, {
                                         type: 'doughnut',
                                         data: {
-                                            labels: ['This Domain', 'Other Domains'],
+                                            labels: ['This Domain (' + thisDomain + ')', 'Other Domains (' + otherDomains + ')'],
                                             datasets: [{
-                                                data: [{{ page.extra.agent_count | default(value = 0) }}, {{ 404 - page.extra.agent_count | default(value = 0) }}],
+                                                data: [thisDomain, otherDomains],
                                         backgroundColor: ['#f59e0b', '#374151'],
                                         borderWidth: 0
                                     }]

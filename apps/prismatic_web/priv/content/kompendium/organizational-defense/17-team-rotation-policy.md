@@ -80,14 +80,14 @@ Strukturované rotace s 6měsíčním plánováním, mentor-replacement protokol
 
 - [Plánování nástupnictví s EA fokusem](/kompendium/organizational-defense/20-succession-planning-EA/)
 - [Onboarding s EA awareness](/kompendium/organizational-defense/11-onboarding-EA-awareness/)
-- [Tréninky odolnosti](/kompendium/organizational-defense/12-training-resilience/)
-- [Právní podpora v krizi](/kompendium/organizational-defense/33-legal-counsel-engagement/)
+- [Tréninky odolnosti](@/kompendium/organizational-defense/12-training-resilience.md)
+- [Právní podpora v krizi](@/kompendium/organizational-defense/33-legal-counsel-engagement.md)
 - [PR obrana narativu](/kompendium/organizational-defense/34-PR-narrative-defense/)
 - [Asistence zaměstnancům v krizi](/kompendium/organizational-defense/35-employee-assistance-EA/)
-- [Trauma-aware management](/kompendium/organizational-defense/36-trauma-aware-management/)
-- [Kompendium — Hlavní index](/kompendium/_index/)
-- [Detection Signatures](/kompendium/detection-signatures/_index/)
-- [Recovery Protocols](/kompendium/recovery-protocols/_index/)
+- [Trauma-aware management](@/kompendium/organizational-defense/36-trauma-aware-management.md)
+- [Kompendium — Hlavní index](@/kompendium/_index.md)
+- [Detection Signatures](@/kompendium/detection-signatures/_index.md)
+- [Recovery Protocols](@/kompendium/recovery-protocols/_index.md)
 
 ## 7. Connect
 
@@ -96,5 +96,5 @@ Strukturované rotace s 6měsíčním plánováním, mentor-replacement protokol
 - **Otázky / konzultace**: [korczis@gmail.com](mailto:korczis@gmail.com)
 - **GitHub**: [github.com/korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
 - **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
-- **Kompendium**: [Hlavní index](/kompendium/_index/)
+- **Kompendium**: [Hlavní index](@/kompendium/_index.md)
 

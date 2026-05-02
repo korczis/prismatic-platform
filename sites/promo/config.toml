@@ -52,10 +52,17 @@ feed = false
 paginate_by = 24
 render = true
 
-# Tolerate broken internal links during build — many cross-references in
-# the Kompendium tree point to anchors / sibling articles that exist
-# as authored prose but were not yet realized as <h2 id="..."> headings.
-# Treat them as warnings, not build-blocking errors.
+# NLLB pillar (No Link Left Behind) — primary internal-link enforcement
+# is done at commit time via the pre-commit hook .githooks/pre-commit.d/
+# 42-nllb-enforcement (Check 7) and `mix promo.fix_links --check`. Both
+# block commits that introduce host-absolute /section/slug/ markdown
+# links instead of portable Zola @/section/slug.md form.
+#
+# Zola's link_checker is left at "warn" because the kompendium tree
+# carries 28 pre-existing broken anchor refs (e.g. #9-scenare, #q-seadf)
+# that point at headings not yet authored. Promoting to "error" here
+# would block every CI build until those anchors are written. Track
+# their cleanup separately (TODO: mix task promo.fix_anchors).
 [link_checker]
 internal_level = "warn"
 external_level = "warn"

@@ -37,13 +37,13 @@ The platform's broader epistemic philosophy treats abstract reasoning and integr
 
 ## See Also
 
-- [Prefrontal Cortex](/glossary/prefrontal-cortex/) — Parent region
-- [Amygdala](/glossary/amygdala/) — Affective input to vmPFC
-- [Insula](/glossary/insula/) — Interoceptive partner
-- [Interoception](/glossary/interoception/) — vmPFC integrates body state
-- [System 1 / System 2](/glossary/system-1-system-2/) — vmPFC supports intuitive valuation
-- [Mental Models](/glossary/mental-models/) — vmPFC stores affect-tagged schemas
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Prefrontal Cortex](@/glossary/prefrontal-cortex.md) — Parent region
+- [Amygdala](@/glossary/amygdala.md) — Affective input to vmPFC
+- [Insula](@/glossary/insula.md) — Interoceptive partner
+- [Interoception](@/glossary/interoception.md) — vmPFC integrates body state
+- [System 1 / System 2](@/glossary/system-1-system-2.md) — vmPFC supports intuitive valuation
+- [Mental Models](@/glossary/mental-models.md) — vmPFC stores affect-tagged schemas
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -52,4 +52,4 @@ The platform's broader epistemic philosophy treats abstract reasoning and integr
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

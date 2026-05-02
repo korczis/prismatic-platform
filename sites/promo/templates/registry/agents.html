@@ -398,10 +398,64 @@
     }
     document.addEventListener('DOMContentLoaded', function () {
         if (typeof Chart === 'undefined') return;
+        // NMND: charts derive counts from the actual generateAgentData() registry,
+        // not hardcoded numbers. Source-of-truth: static/js/agent-registry-data.js.
+        var allAgents = generateAgentData("{{ config.base_url | safe }}");
+
+        // Domain distribution — compute counts from registry, sort descending
+        var domainCounts = {};
+        allAgents.forEach(function (a) { domainCounts[a.domain] = (domainCounts[a.domain] || 0) + 1; });
+        var domainEntries = Object.keys(domainCounts).map(function (d) {
+            return { name: d, count: domainCounts[d] };
+        }).sort(function (a, b) { return b.count - a.count; });
+        var domainLabels = domainEntries.map(function (e) { return e.name; });
+        var domainData = domainEntries.map(function (e) { return e.count; });
+        // Color palette cycles through if more domains than colors
+        var domainPalette = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4', '#22c55e', '#a855f7', '#f97316', '#0ea5e9', '#84cc16', '#dc2626', '#fb7185', '#a78bfa', '#34d399'];
+        var domainColors = domainData.map(function (_, i) { return domainPalette[i % domainPalette.length]; });
+
         var p = document.getElementById('agentDomainPie');
-        if (p) { new Chart(p, { type: 'doughnut', data: { labels: ['Quality', 'OSINT', 'Security', 'Development', 'Strategic', 'M&A', 'Integration', 'Evolution', 'Mycelial', 'Infrastructure', 'Performance', 'Documentation', 'Crisis'], datasets: [{ data: [45, 62, 48, 55, 35, 42, 38, 28, 24, 22, 30, 15, 10], backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4', '#22c55e', '#a855f7', '#f97316', '#0ea5e9', '#84cc16', '#dc2626'], borderWidth: 0 }] }, options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#9ca3af', font: { size: 10 }, boxWidth: 12, padding: 8 } }, title: { display: true, text: 'By Domain', color: '#9ca3af' } } } }); }
+        if (p) {
+            new Chart(p, {
+                type: 'doughnut',
+                data: { labels: domainLabels, datasets: [{ data: domainData, backgroundColor: domainColors, borderWidth: 0 }] },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#9ca3af', font: { size: 10 }, boxWidth: 12, padding: 8 } },
+                        title: { display: true, text: 'By Domain (' + allAgents.length + ' agents)', color: '#9ca3af' }
+                    }
+                }
+            });
+        }
+
+        // Authority level distribution — compute counts, preserve canonical order
+        var levelCounts = {};
+        allAgents.forEach(function (a) { levelCounts[a.level] = (levelCounts[a.level] || 0) + 1; });
+        var levelOrder = ['L1', 'L2', 'L3', 'L4', 'SUPREME', 'COSMIC'];
+        var levelLabels = ['L1 Workers', 'L2 Specialists', 'L3 Tactical', 'L4 Operational', 'SUPREME', 'COSMIC'];
+        var levelData = levelOrder.map(function (l) { return levelCounts[l] || 0; });
+        var levelColors = ['rgba(156,163,175,0.7)', 'rgba(16,185,129,0.7)', 'rgba(59,130,246,0.7)', 'rgba(245,158,11,0.7)', 'rgba(239,68,68,0.7)', 'rgba(139,92,246,0.7)'];
+
         var b = document.getElementById('agentLevelBar');
-        if (b) { new Chart(b, { type: 'bar', data: { labels: ['L1 Workers', 'L2 Specialists', 'L3 Tactical', 'L4 Operational', 'SUPREME', 'COSMIC'], datasets: [{ label: 'Agents', data: [280, 85, 78, 32, 3, 1], backgroundColor: ['rgba(156,163,175,0.7)', 'rgba(16,185,129,0.7)', 'rgba(59,130,246,0.7)', 'rgba(245,158,11,0.7)', 'rgba(239,68,68,0.7)', 'rgba(139,92,246,0.7)'], borderRadius: 6 }] }, options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false }, title: { display: true, text: 'By Authority Level', color: '#9ca3af' } }, scales: { x: { beginAtZero: true, grid: { color: 'rgba(107,114,128,0.1)' }, ticks: { color: '#9ca3af' } }, y: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 11 } } } } } }); }
+        if (b) {
+            new Chart(b, {
+                type: 'bar',
+                data: { labels: levelLabels, datasets: [{ label: 'Agents', data: levelData, backgroundColor: levelColors, borderRadius: 6 }] },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'By Authority Level (' + allAgents.length + ' agents)', color: '#9ca3af' }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: 'rgba(107,114,128,0.1)' }, ticks: { color: '#9ca3af' } },
+                        y: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
     });
 </script>
 {% endblock content %}

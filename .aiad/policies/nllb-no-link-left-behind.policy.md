@@ -4,7 +4,7 @@
 **Acronym**: NLLB
 **Authority Level**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Enforcement**: MANDATORY - Pre-commit hook `.githooks/pre-commit.d/42-nllb-enforcement`
-**Verze**: 1.1.0 (CZE bilingual upgrade 2026-04-28)
+**Verze**: 1.2.0 (ZOLA_ABSOLUTE_LINK_STYLE check + mass rewrite 2026-05-03)
 **Created**: 2026-03-19
 **Author**: Tomas Korcak (korczis)
 

@@ -35,13 +35,13 @@ On the other side, plasticity is the mechanism by which **recovery** is possible
 
 ## See Also
 
-- [Hippocampus and Trauma](/glossary/hippocampus-trauma/) — Plasticity hub vulnerable to stress
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Plasticity-consolidated damage
-- [Complex Trauma](/glossary/complex-trauma/) — Long-term plastic reorganization
-- [Schema Theory](/glossary/schema-theory/) — Plastic substrate of mental models
-- [Cognitive Flexibility](/glossary/cognitive-flexibility/) — Behavioral expression of plasticity
-- [Kompendium](/kompendium/) — EA technique taxonomy
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Threat model
+- [Hippocampus and Trauma](@/glossary/hippocampus-trauma.md) — Plasticity hub vulnerable to stress
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Plasticity-consolidated damage
+- [Complex Trauma](@/glossary/complex-trauma.md) — Long-term plastic reorganization
+- [Schema Theory](@/glossary/schema-theory.md) — Plastic substrate of mental models
+- [Cognitive Flexibility](@/glossary/cognitive-flexibility.md) — Behavioral expression of plasticity
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Threat model
 
 ---
 
@@ -50,4 +50,4 @@ On the other side, plasticity is the mechanism by which **recovery** is possible
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

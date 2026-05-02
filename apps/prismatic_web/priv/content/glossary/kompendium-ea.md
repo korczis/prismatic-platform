@@ -21,38 +21,38 @@ image_alt = "Kompendium EA - glossary"
 
 ## Definition
 
-**Kompendium epistemické a kognitivní anihilace** (in this glossary referred to as **Kompendium EA**) is a Czech-language systematic taxonomic and clinical reference framework documenting the phenomenon of [epistemická anihilace](/glossary/epistemicka-anihilace/) — the systematic destruction of epistemic structures of individuals and groups — together with its cognitive correlate ([kognitivní anihilace](/glossary/kognitivni-anihilace/)), the techniques by which it operates, the structural mechanisms it exploits, and the recovery trajectories available to affected subjects.
+**Kompendium epistemické a kognitivní anihilace** (in this glossary referred to as **Kompendium EA**) is a Czech-language systematic taxonomic and clinical reference framework documenting the phenomenon of [epistemická anihilace](@/glossary/epistemicka-anihilace.md) — the systematic destruction of epistemic structures of individuals and groups — together with its cognitive correlate ([kognitivní anihilace](@/glossary/kognitivni-anihilace.md)), the techniques by which it operates, the structural mechanisms it exploits, and the recovery trajectories available to affected subjects.
 
 The kompendium is **what it is not**, as much as what it is:
 
-- It is **not** a popularization. The intended audience is qualified psychiatrists, psychologists, philosophers, epistemic-security researchers, and trained clinicians; the recognition-level material is published openly (as is this glossary) but technique-level material follows the [dual-use poznání](/glossary/dual-use-poznani/) framework with restricted access.
+- It is **not** a popularization. The intended audience is qualified psychiatrists, psychologists, philosophers, epistemic-security researchers, and trained clinicians; the recognition-level material is published openly (as is this glossary) but technique-level material follows the [dual-use poznání](@/glossary/dual-use-poznani.md) framework with restricted access.
 - It is **not** a political document. The taxonomy applies symmetrically across content domains; the structural patterns of EA are identifiable independently of which content the patterns are deployed for. The kompendium explicitly resists ideological framing.
 - It is **not** a self-help framework. Recovery from EA exposure typically requires qualified clinical support; the kompendium informs clinicians, it does not replace them.
 - It is **not** a replacement for established psychiatric or psychological diagnostics (PTSD, cPTSD, dissociation, personality disorders); it captures a structural dimension that those diagnostics underspecify and is intended to be **complementary** to them.
 
-Structurally the kompendium consists of: a **definitional section** (the foundational concepts: EA, KA, [taxonomie EA](/glossary/taxonomie-ea/)); a **taxonomy** in `EA-X.Y.Z-α` notation covering technique families and individual techniques at [/kompendium/03-taxonomie/](/kompendium/03-taxonomie/); a **mechanism section** mapping techniques to underlying biases, philosophical structures, and clinical phenomena ([/kompendium/04-mechanismy/](/kompendium/04-mechanismy/)); a **recovery section** ([/kompendium/05-recovery/](/kompendium/05-recovery/)); and an **ethics section** including the dual-use framework ([/kompendium/06-etika/](/kompendium/06-etika/)).
+Structurally the kompendium consists of: a **definitional section** (the foundational concepts: EA, KA, [taxonomie EA](@/glossary/taxonomie-ea.md)); a **taxonomy** in `EA-X.Y.Z-α` notation covering technique families and individual techniques at [/kompendium/03-taxonomie/](/kompendium/03-taxonomie/); a **mechanism section** mapping techniques to underlying biases, philosophical structures, and clinical phenomena ([/kompendium/04-mechanismy/](/kompendium/04-mechanismy/)); a **recovery section** ([/kompendium/05-recovery/](/kompendium/05-recovery/)); and an **ethics section** including the dual-use framework ([/kompendium/06-etika/](/kompendium/06-etika/)).
 
 ## Context
 
 Within the Prismatic Platform, the kompendium serves three operational roles:
 
-1. **Threat model source** — the [Decision Engine](/hub/dd/decisions/), [NABLA Infinity](/glossary/nabla-infinity/), and [Color Teams](/glossary/color-teams/) all draw their adversarial-scenario libraries directly from the kompendium taxonomy. The platform's structural defenses (source diversity, falsification clauses, immutable observation logs, calibration loops) correspond systematically to specific kompendium technique-families.
+1. **Threat model source** — the [Decision Engine](/hub/dd/decisions/), [NABLA Infinity](@/glossary/nabla-infinity.md), and [Color Teams](@/glossary/color-teams.md) all draw their adversarial-scenario libraries directly from the kompendium taxonomy. The platform's structural defenses (source diversity, falsification clauses, immutable observation logs, calibration loops) correspond systematically to specific kompendium technique-families.
 2. **Vocabulary source** — this glossary, including all twelve recently-added entries, derives its conceptual vocabulary from the kompendium. Users encountering ambiguous epistemic-quality issues can move from a glossary term to the kompendium's deeper treatment via the consistent cross-reference pattern (`/kompendium/...`).
 3. **Operational reference** — clinicians, researchers, and platform operators with appropriate access use the kompendium for case-specific reference: identifying which technique-cluster is operating in a given case, what the typical progression is, and what structural defenses are indicated.
 
 The kompendium is a living document: new techniques are added as they are documented, the taxonomy is revised as new mechanisms are understood, and recovery sections are updated as clinical experience accumulates. Stability of the `EA-X.Y.Z-α` codes — preserved across URL and content revisions — provides the cross-temporal reference anchor that allows older clinical and research literature to remain navigable.
 
-The kompendium is published under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE) with the access tiering described under [dual-use poznání](/glossary/dual-use-poznani/). Full Czech-language reference: [/kompendium/](/kompendium/).
+The kompendium is published under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE) with the access tiering described under [dual-use poznání](@/glossary/dual-use-poznani.md). Full Czech-language reference: [/kompendium/](@/kompendium/_index.md).
 
 ## See Also
 
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Central concept of the kompendium
-- [Kognitivní anihilace](/glossary/kognitivni-anihilace/) — Cognitive correlate
-- [Taxonomie EA](/glossary/taxonomie-ea/) — Classification system in `EA-X.Y.Z-α` notation
-- [Dual-use poznání](/glossary/dual-use-poznani/) — Publication and access framework
-- [Delegitimizace](/glossary/delegitimizace/) — Representative kompendium concept
-- [Metakognitivní destrukce](/glossary/metakognitivni-destrukce/) — Representative kompendium concept
-- [Kompendium](/kompendium/) — Full Czech-language reference
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Central concept of the kompendium
+- [Kognitivní anihilace](@/glossary/kognitivni-anihilace.md) — Cognitive correlate
+- [Taxonomie EA](@/glossary/taxonomie-ea.md) — Classification system in `EA-X.Y.Z-α` notation
+- [Dual-use poznání](@/glossary/dual-use-poznani.md) — Publication and access framework
+- [Delegitimizace](@/glossary/delegitimizace.md) — Representative kompendium concept
+- [Metakognitivní destrukce](@/glossary/metakognitivni-destrukce.md) — Representative kompendium concept
+- [Kompendium](@/kompendium/_index.md) — Full Czech-language reference
 
 ---
 
@@ -61,4 +61,4 @@ The kompendium is published under [GHL](https://github.com/korczis/prismatic-pla
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

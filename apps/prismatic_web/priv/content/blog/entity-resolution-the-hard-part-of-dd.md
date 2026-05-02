@@ -22,7 +22,7 @@ image_alt = "Entity Resolution in Due Diligence"
 tags = ["entity-resolution", "due-diligence", "dd", "kyc", "graph"]
 categories = ["intelligence"]
 +++
-Every [due diligence](/glossary/due-diligence) team eventually hits the same wall: the data is there, but it refuses to *line up*. One source calls the company "Navigara s.r.o." Another calls it "NAVIGARA SRO - v likvidaci". A third has the right ICO but the wrong address. Collapsing those three rows into one entity — and knowing when *not* to collapse — is [entity resolution](/glossary/entity-resolution), and it is where most DD stacks quietly lose.
+Every [due diligence](@/glossary/due-diligence.md) team eventually hits the same wall: the data is there, but it refuses to *line up*. One source calls the company "Navigara s.r.o." Another calls it "NAVIGARA SRO - v likvidaci". A third has the right ICO but the wrong address. Collapsing those three rows into one entity — and knowing when *not* to collapse — is [entity resolution](@/glossary/entity-resolution.md), and it is where most DD stacks quietly lose.
 
 ## The three failure modes
 
@@ -57,7 +57,7 @@ def score(a, b) do
 end
 ```
 
-**3. Graph.** Promote high-confidence pairs into a [knowledge graph](/glossary/knowledge-graph) edge, then use community detection to find over-merges (one "entity" that is actually five) and missing merges (two communities sharing a directing mind).
+**3. Graph.** Promote high-confidence pairs into a [knowledge graph](@/glossary/knowledge-graph.md) edge, then use community detection to find over-merges (one "entity" that is actually five) and missing merges (two communities sharing a directing mind).
 
 ## The golden record is a lie
 
@@ -77,12 +77,12 @@ Most stacks flatten resolved entities into a single "golden record." That is con
 
 ## KYC and the regulator test
 
-Under [KYC](/glossary/kyc) obligations, "we merged because the names looked similar" is not a defensible answer. "We merged because ICO matched exactly and beneficial ownership overlapped 100%, here is the audit trail" is. Entity resolution without an audit trail is a liability.
+Under [KYC](@/glossary/kyc.md) obligations, "we merged because the names looked similar" is not a defensible answer. "We merged because ICO matched exactly and beneficial ownership overlapped 100%, here is the audit trail" is. Entity resolution without an audit trail is a liability.
 
 ## Where to go next
 
-- **Academy**: [DD Investigation](/academy/dd-investigation) — full case walkthrough
+- **Academy**: [DD Investigation](@/academy/dd-investigation.md) — full case walkthrough
 - **Academy**: [Decision Core Fundamentals](/academy/learn/decision-core-fundamentals) — how resolved entities feed the decision engine
-- **Glossary**: [Entity Resolution](/glossary/entity-resolution), [Entity Graph](/glossary/entity-graph), [Due Diligence](/glossary/due-diligence), [KYC](/glossary/kyc), [Knowledge Graph](/glossary/knowledge-graph)
+- **Glossary**: [Entity Resolution](@/glossary/entity-resolution.md), [Entity Graph](@/glossary/entity-graph.md), [Due Diligence](@/glossary/due-diligence.md), [KYC](@/glossary/kyc.md), [Knowledge Graph](@/glossary/knowledge-graph.md)
 
 Get the merges right and the rest of DD is plumbing. Get them wrong and everything downstream is noise.

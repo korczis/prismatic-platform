@@ -21,7 +21,7 @@ image_alt = "Red, Blue, Purple Color Teams"
 tags = ["red-team", "blue-team", "security", "color-team", "operations"]
 categories = ["security"]
 +++
-Color teams are the oldest trick in [security operations](/glossary/security-operations) and still the most misunderstood. [Red](/glossary/red-team) is not "people who hack." Blue is not "people who respond." Purple is not "red + blue in a meeting." Each has a distinct job, and the gap between them is where real incidents live.
+Color teams are the oldest trick in [security operations](@/glossary/security-operations.md) and still the most misunderstood. [Red](@/glossary/red-team.md) is not "people who hack." Blue is not "people who respond." Purple is not "red + blue in a meeting." Each has a distinct job, and the gap between them is where real incidents live.
 
 ## Red: adversarial, goal-oriented, scoped
 
@@ -31,7 +31,7 @@ Red succeeds when it delivers an artifact: a screenshot, a captured credential, 
 
 ## Blue: boring, continuous, evidence-driven
 
-Blue's job is the opposite: make the artifacts red would produce impossible or detectable. The boring parts — patch management, log retention, alert tuning, [remediation](/glossary/remediation) tracking — are 80% of blue work and 0% of security marketing. Blue is also the team that owns [threat assessment](/glossary/threat-assessment): the model of what is at risk, who would want it, and how they would get it.
+Blue's job is the opposite: make the artifacts red would produce impossible or detectable. The boring parts — patch management, log retention, alert tuning, [remediation](@/glossary/remediation.md) tracking — are 80% of blue work and 0% of security marketing. Blue is also the team that owns [threat assessment](@/glossary/threat-assessment.md): the model of what is at risk, who would want it, and how they would get it.
 
 Blue succeeds when it can produce detection telemetry for every stage of a red chain — or, better, when it prevents the stage entirely.
 
@@ -48,13 +48,13 @@ Without purple, red's findings land in a report. With purple, they land in the d
 - **Red + blue, no purple** — findings exist but never become detections. The same chain works twice.
 - **All three** — the loop closes. Each red iteration makes the next one harder.
 
-## [Penetration testing](/glossary/penetration-testing) is not red teaming
+## [Penetration testing](@/glossary/penetration-testing.md) is not red teaming
 
 Pen tests are scoped to a system. Red teams are scoped to an outcome. A pen test of the DD API asks "are the endpoints correctly authenticated?" A red team asks "can I get to the DD data?" The second question finds chains the first one does not see because chains cross system boundaries.
 
 ## Where to go next
 
 - **Academy**: [Color Team Security](/academy/learn/color-team-security) — the full workflow
-- **Glossary**: [Red Team](/glossary/red-team), [Security Operations](/glossary/security-operations), [Penetration Testing](/glossary/penetration-testing), [Threat Assessment](/glossary/threat-assessment), [Remediation](/glossary/remediation)
+- **Glossary**: [Red Team](@/glossary/red-team.md), [Security Operations](@/glossary/security-operations.md), [Penetration Testing](@/glossary/penetration-testing.md), [Threat Assessment](@/glossary/threat-assessment.md), [Remediation](@/glossary/remediation.md)
 
 Three colors. One loop. Drop any color and the loop breaks.

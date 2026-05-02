@@ -78,16 +78,16 @@ Diverzifikované zastoupení (klienti, dodavatelé, komunita), strukturovaná de
 
 ## 6. Cross-linky
 
-- [Ochrana zakládací listiny](/kompendium/organizational-defense/2-charter-protection/)
-- [Politika střetu zájmů](/kompendium/organizational-defense/3-conflict-of-interest-policy/)
-- [Mechanismus oznamovatelů](/kompendium/organizational-defense/4-whistleblower-mechanism/)
-- [Anonymní zpětná vazba](/kompendium/organizational-defense/14-anonymous-feedback/)
+- [Ochrana zakládací listiny](@/kompendium/organizational-defense/2-charter-protection.md)
+- [Politika střetu zájmů](@/kompendium/organizational-defense/3-conflict-of-interest-policy.md)
+- [Mechanismus oznamovatelů](@/kompendium/organizational-defense/4-whistleblower-mechanism.md)
+- [Anonymní zpětná vazba](@/kompendium/organizational-defense/14-anonymous-feedback.md)
 - [Kulturní průzkum s EA detekcí](/kompendium/organizational-defense/15-culture-survey-EA/)
-- [Psychologická bezpečnost](/kompendium/organizational-defense/16-psychological-safety/)
-- [Politika rotace týmů](/kompendium/organizational-defense/17-team-rotation-policy/)
-- [Kompendium — Hlavní index](/kompendium/_index/)
-- [Detection Signatures](/kompendium/detection-signatures/_index/)
-- [Recovery Protocols](/kompendium/recovery-protocols/_index/)
+- [Psychologická bezpečnost](@/kompendium/organizational-defense/16-psychological-safety.md)
+- [Politika rotace týmů](@/kompendium/organizational-defense/17-team-rotation-policy.md)
+- [Kompendium — Hlavní index](@/kompendium/_index.md)
+- [Detection Signatures](@/kompendium/detection-signatures/_index.md)
+- [Recovery Protocols](@/kompendium/recovery-protocols/_index.md)
 
 ## 7. Connect
 
@@ -96,5 +96,5 @@ Diverzifikované zastoupení (klienti, dodavatelé, komunita), strukturovaná de
 - **Otázky / konzultace**: [korczis@gmail.com](mailto:korczis@gmail.com)
 - **GitHub**: [github.com/korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
 - **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
-- **Kompendium**: [Hlavní index](/kompendium/_index/)
+- **Kompendium**: [Hlavní index](@/kompendium/_index.md)
 

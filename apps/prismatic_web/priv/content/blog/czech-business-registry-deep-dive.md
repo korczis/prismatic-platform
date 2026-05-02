@@ -213,4 +213,4 @@ Option 1 wins. Always name the file `isir.ex`, make the module `Isir`, and drop 
 
 ---
 
-*Browse all 128 OSINT adapters at [OSINT Sources](/osint/) or learn adapter development in the [Interactive Academy](/academy/).*
+*Browse all 128 OSINT adapters at [OSINT Sources](@/osint/_index.md) or learn adapter development in the [Interactive Academy](@/academy/_index.md).*

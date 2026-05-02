@@ -43,26 +43,26 @@ Phenomenologically, metacognitive destruction presents as:
 
 Metacognitive destruction is the **most strategically valuable target** for sustained manipulation operations because it disables the subject's primary defense. Most epistemic security strategies — detection of manipulation, calibration of confidence, self-correction over time — depend on functioning metacognition. Damage it, and you damage everything downstream.
 
-Several techniques in the [Kompendium](/kompendium/) are documented inducers:
+Several techniques in the [Kompendium](@/kompendium/_index.md) are documented inducers:
 
 - **EA-1.4.2 Latent Emotional Modulation** when emotional discomfort is specifically associated with metacognitive activity
 - **EA-1.3.3 Thematic Diversion** applied to self-reflective topics
 - **EA-1.1.1 Selective Exposure** combined with diminishing exposure to metacognitive frameworks
 - The "Guru and Adept" pattern when the mentor frames any independent self-reflection as "ego defense" or "spiritual immaturity"
 
-The condition is closely related to but distinct from [Kognitivní anti-rekurzivita](/glossary/kognitivni-anti-rekurzivita/) — anti-recursivity is specifically about the **recursive structure** of metacognition (thinking about thinking), while metacognitive destruction is about the **functional capacity** as a whole (including non-recursive monitoring, evaluation, and regulation).
+The condition is closely related to but distinct from [Kognitivní anti-rekurzivita](@/glossary/kognitivni-anti-rekurzivita.md) — anti-recursivity is specifically about the **recursive structure** of metacognition (thinking about thinking), while metacognitive destruction is about the **functional capacity** as a whole (including non-recursive monitoring, evaluation, and regulation).
 
-In Prismatic-relevant defensive applications, metacognitive destruction is treated as a **first-tier alarm** in epistemic security monitoring. The [NABLA Infinity](/glossary/nabla-infinity/) pipeline's metacognitive verification levels (L10–L13 + Meta) function in part as **detection scaffolding** — the platform can detect metacognitive damage in monitored subjects by observing systematic failures across these verification levels.
+In Prismatic-relevant defensive applications, metacognitive destruction is treated as a **first-tier alarm** in epistemic security monitoring. The [NABLA Infinity](@/glossary/nabla-infinity.md) pipeline's metacognitive verification levels (L10–L13 + Meta) function in part as **detection scaffolding** — the platform can detect metacognitive damage in monitored subjects by observing systematic failures across these verification levels.
 
 Recovery requires **scaffolded metacognitive rehabilitation** — re-introduction of monitoring, evaluation, and regulation capacities through structured exercises in safe domains, gradually expanding scope as competence returns.
 
 ## See Also
 
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Often co-induced
-- [Kognitivní anihilace](/glossary/kognitivni-anihilace/) — Parent concept
-- [Kognitivní anti-rekurzivita](/glossary/kognitivni-anti-rekurzivita/) — Closely related, more specific
-- [Epistemická alienace](/glossary/epistemicka-alienace/) — Frequent companion state
-- [Kompendium](/kompendium/) — Full Czech-language taxonomy
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Often co-induced
+- [Kognitivní anihilace](@/glossary/kognitivni-anihilace.md) — Parent concept
+- [Kognitivní anti-rekurzivita](@/glossary/kognitivni-anti-rekurzivita.md) — Closely related, more specific
+- [Epistemická alienace](@/glossary/epistemicka-alienace.md) — Frequent companion state
+- [Kompendium](@/kompendium/_index.md) — Full Czech-language taxonomy
 
 ---
 
@@ -71,4 +71,4 @@ Recovery requires **scaffolded metacognitive rehabilitation** — re-introductio
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

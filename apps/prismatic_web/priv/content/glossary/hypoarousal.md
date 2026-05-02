@@ -112,13 +112,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Window of Tolerance](/glossary/window-of-tolerance/) — Hypoarousal is below-window
-- [Hyperarousal](/glossary/hyperarousal/) — Above-window dysregulation
-- [Tonic Immobility](/glossary/tonic-immobility/) — Severe hypoarousal
-- [Dissociative Spectrum](/glossary/dissociative-spectrum/) — Phenomenology
-- [Polyvagal Theory](/glossary/polyvagal-theory/) — Autonomic framework
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Clinical context
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Window of Tolerance](@/glossary/window-of-tolerance.md) — Hypoarousal is below-window
+- [Hyperarousal](@/glossary/hyperarousal.md) — Above-window dysregulation
+- [Tonic Immobility](@/glossary/tonic-immobility.md) — Severe hypoarousal
+- [Dissociative Spectrum](@/glossary/dissociative-spectrum.md) — Phenomenology
+- [Polyvagal Theory](@/glossary/polyvagal-theory.md) — Autonomic framework
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Clinical context
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -127,4 +127,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

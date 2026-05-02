@@ -37,23 +37,23 @@ Epistemic security overlaps with but is distinct from cybersecurity (which prote
 
 Within the Prismatic Platform, epistemic security is the **organizing frame** that unifies otherwise disparate subsystems:
 
-- The Kompendium ([/kompendium/](/kompendium/)) is itself an epistemic-security artifact: a taxonomy of attack techniques against individual and collective cognition, designed for use by qualified clinicians, researchers, and security professionals.
-- [NABLA Infinity](/glossary/nabla-infinity/) is a platform-level epistemic-security pipeline: source-diversity invariants, falsifiability tracking, provenance audits, and multi-modal cross-checks together implement a defense-in-depth posture against the EA technique catalog.
+- The Kompendium ([/kompendium/](@/kompendium/_index.md)) is itself an epistemic-security artifact: a taxonomy of attack techniques against individual and collective cognition, designed for use by qualified clinicians, researchers, and security professionals.
+- [NABLA Infinity](@/glossary/nabla-infinity.md) is a platform-level epistemic-security pipeline: source-diversity invariants, falsifiability tracking, provenance audits, and multi-modal cross-checks together implement a defense-in-depth posture against the EA technique catalog.
 - The [Decision Engine](/hub/dd/decisions/) treats epistemic-process integrity as a **first-class confidence signal**: a decision is only as credible as the epistemic process producing its inputs.
-- [Color Teams](/glossary/color-teams/) operationalize the field's recommendations: Red Team simulates attackers, Blue Team hardens defenses, Purple Team integrates findings.
-- The [Info-Ops](/glossary/info-ops/), [Deepfake](/glossary/deepfake/), [Firehose of Falsehood](/glossary/firehose-of-falsehood/), and [Deplatforming](/glossary/deplatforming/) entries each address specific subdomains of the broader epistemic-security field.
+- [Color Teams](@/glossary/color-teams.md) operationalize the field's recommendations: Red Team simulates attackers, Blue Team hardens defenses, Purple Team integrates findings.
+- The [Info-Ops](@/glossary/info-ops.md), [Deepfake](@/glossary/deepfake.md), [Firehose of Falsehood](@/glossary/firehose-of-falsehood.md), and [Deplatforming](@/glossary/deplatforming.md) entries each address specific subdomains of the broader epistemic-security field.
 
 Epistemic security is the **macro-frame** within which the Kompendium's micro-level technique catalog operates. Defending individuals against EA techniques is necessary but not sufficient; the surrounding ecosystem must also be defended.
 
 ## See Also
 
-- [Info-Ops](/glossary/info-ops/) — Military-grade information operations
-- [Deepfake](/glossary/deepfake/) — Synthetic-media threat surface
-- [Deplatforming](/glossary/deplatforming/) — Platform-level defensive intervention
-- [Firehose of Falsehood](/glossary/firehose-of-falsehood/) — Volume-attack technique
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Microepistemic harm category
-- [NABLA Infinity](/glossary/nabla-infinity/) — Platform epistemic pipeline
-- [Kompendium](/kompendium/) — Full Czech-language taxonomy
+- [Info-Ops](@/glossary/info-ops.md) — Military-grade information operations
+- [Deepfake](@/glossary/deepfake.md) — Synthetic-media threat surface
+- [Deplatforming](@/glossary/deplatforming.md) — Platform-level defensive intervention
+- [Firehose of Falsehood](@/glossary/firehose-of-falsehood.md) — Volume-attack technique
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Microepistemic harm category
+- [NABLA Infinity](@/glossary/nabla-infinity.md) — Platform epistemic pipeline
+- [Kompendium](@/kompendium/_index.md) — Full Czech-language taxonomy
 
 ---
 
@@ -62,4 +62,4 @@ Epistemic security is the **macro-frame** within which the Kompendium's micro-le
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

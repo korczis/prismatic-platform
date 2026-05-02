@@ -137,13 +137,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Schema Theory](/glossary/schema-theory/) — Templates from which models are built
-- [Default Mode Network](/glossary/default-mode-network/) — Self-model substrate
-- [System 1 / System 2](/glossary/system-1-system-2/) — System 1 retrieves models
-- [Cognitive Flexibility](/glossary/cognitive-flexibility/) — Capacity to revise models
-- [Neuroplasticity](/glossary/neuroplasticity/) — Mechanism of model installation
-- [Kompendium](/kompendium/) — EA technique taxonomy
-- [Epistemická anihilace](/glossary/epistemicka-anihilace/) — Threat model
+- [Schema Theory](@/glossary/schema-theory.md) — Templates from which models are built
+- [Default Mode Network](@/glossary/default-mode-network.md) — Self-model substrate
+- [System 1 / System 2](@/glossary/system-1-system-2.md) — System 1 retrieves models
+- [Cognitive Flexibility](@/glossary/cognitive-flexibility.md) — Capacity to revise models
+- [Neuroplasticity](@/glossary/neuroplasticity.md) — Mechanism of model installation
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
+- [Epistemická anihilace](@/glossary/epistemicka-anihilace.md) — Threat model
 
 ---
 
@@ -152,4 +152,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

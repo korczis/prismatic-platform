@@ -78,16 +78,16 @@ Mandatory vacation policy, cross-training, documented runbooks, rotation calenda
 
 ## 6. Cross-linky
 
-- [Dokumentační standardy](/kompendium/organizational-defense/24-documentation-standards/)
+- [Dokumentační standardy](@/kompendium/organizational-defense/24-documentation-standards.md)
 - [Řízení dodavatelů s EA fokusem](/kompendium/organizational-defense/25-vendor-management-EA/)
-- [Prověřování kontraktorů](/kompendium/organizational-defense/26-contractor-vetting/)
+- [Prověřování kontraktorů](@/kompendium/organizational-defense/26-contractor-vetting.md)
 - [PR obrana narativu](/kompendium/organizational-defense/34-PR-narrative-defense/)
 - [Asistence zaměstnancům v krizi](/kompendium/organizational-defense/35-employee-assistance-EA/)
-- [Trauma-aware management](/kompendium/organizational-defense/36-trauma-aware-management/)
+- [Trauma-aware management](@/kompendium/organizational-defense/36-trauma-aware-management.md)
 - [Kontinuita podnikání s EA fokusem](/kompendium/organizational-defense/37-business-continuity-EA/)
-- [Kompendium — Hlavní index](/kompendium/_index/)
-- [Detection Signatures](/kompendium/detection-signatures/_index/)
-- [Recovery Protocols](/kompendium/recovery-protocols/_index/)
+- [Kompendium — Hlavní index](@/kompendium/_index.md)
+- [Detection Signatures](@/kompendium/detection-signatures/_index.md)
+- [Recovery Protocols](@/kompendium/recovery-protocols/_index.md)
 
 ## 7. Connect
 
@@ -96,5 +96,5 @@ Mandatory vacation policy, cross-training, documented runbooks, rotation calenda
 - **Otázky / konzultace**: [korczis@gmail.com](mailto:korczis@gmail.com)
 - **GitHub**: [github.com/korczis/prismatic-platform](https://github.com/korczis/prismatic-platform)
 - **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
-- **Kompendium**: [Hlavní index](/kompendium/_index/)
+- **Kompendium**: [Hlavní index](@/kompendium/_index.md)
 

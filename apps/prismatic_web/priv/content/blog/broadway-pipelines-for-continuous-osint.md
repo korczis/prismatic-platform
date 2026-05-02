@@ -21,7 +21,7 @@ image_alt = "Broadway Pipelines for Continuous OSINT"
 tags = ["broadway", "genstage", "backpressure", "osint", "pipeline"]
 categories = ["engineering"]
 +++
-Continuous OSINT is a pipeline, not a cron job. And pipelines without [backpressure](/glossary/backpressure) explode the first time one stage slows down. [Broadway](/glossary/broadway) — built on [GenStage](/glossary/genstage) — is how Prismatic's monitoring apps absorb spiky rate-limited upstreams without dropping messages or melting the database.
+Continuous OSINT is a pipeline, not a cron job. And pipelines without [backpressure](@/glossary/backpressure.md) explode the first time one stage slows down. [Broadway](@/glossary/broadway.md) — built on [GenStage](@/glossary/genstage.md) — is how Prismatic's monitoring apps absorb spiky rate-limited upstreams without dropping messages or melting the database.
 
 ## The spiky reality
 
@@ -75,7 +75,7 @@ Get those four right and the pipeline *pulls* work at a rate the slowest stage c
 
 ## Rate-limited adapters get their own pipeline
 
-Shodan and ARES do not belong in the CT firehose pipeline. They get their own Broadway with its own producer-level [rate limiting](/glossary/rate-limiting). Mixing them into a high-throughput pipeline means the high-throughput stages starve while the slow stages crawl.
+Shodan and ARES do not belong in the CT firehose pipeline. They get their own Broadway with its own producer-level [rate limiting](@/glossary/rate-limiting.md). Mixing them into a high-throughput pipeline means the high-throughput stages starve while the slow stages crawl.
 
 ## Dead letters are evidence
 
@@ -83,8 +83,8 @@ Every message that fails after retries ends up in a dead-letter Postgres table �
 
 ## Where to go next
 
-- **Academy**: [Storage Patterns](/academy/storage-patterns) — the write side of the pipeline
-- **Academy**: [OTP Fundamentals](/academy/otp-fundamentals) — GenStage / Broadway foundations
-- **Glossary**: [Broadway](/glossary/broadway), [GenStage](/glossary/genstage), [Backpressure](/glossary/backpressure), [Pipeline](/glossary/pipeline), [Rate Limiting](/glossary/rate-limiting)
+- **Academy**: [Storage Patterns](@/academy/storage-patterns.md) — the write side of the pipeline
+- **Academy**: [OTP Fundamentals](@/academy/otp-fundamentals.md) — GenStage / Broadway foundations
+- **Glossary**: [Broadway](@/glossary/broadway.md), [GenStage](@/glossary/genstage.md), [Backpressure](@/glossary/backpressure.md), [Pipeline](@/glossary/pipeline.md), [Rate Limiting](@/glossary/rate-limiting.md)
 
 The slowest stage sets the tempo. Plan for it. The pipeline will thank you at 3am.

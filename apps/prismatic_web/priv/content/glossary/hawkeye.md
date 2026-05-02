@@ -237,15 +237,15 @@ HAWKEYE's primary differentiator is its integration with the Prismatic Platform'
 
 ## Related Concepts
 
-- [EASM](/glossary/easm/) - External attack surface management complementing HAWKEYE's visitor-facing intelligence
-- [OSINT](/glossary/osint/) - Intelligence methodology providing visitor data enrichment sources
-- [Threat Intelligence](/glossary/threat-intelligence/) - Structured threat data providing visitor classification context
-- [Blue Team](/glossary/blue-team/) - Defensive team consuming HAWKEYE's visitor signal feed
-- [Security Rating](/glossary/security-rating/) - Overall security posture score incorporating visitor intelligence
-- [NABLA Infinity](/glossary/nabla-infinity/) - Epistemic framework governing classification confidence requirements
-- [Signal Plurality](/glossary/signal-plurality/) - NABLA axiom requiring multiple signals for visitor classification
-- [Color Teams](/glossary/color-teams/) - Security operations framework integrating HAWKEYE intelligence
-- [GDPR](/glossary/gdpr/) - Privacy regulation governing HAWKEYE's data handling practices
+- [EASM](@/glossary/easm.md) - External attack surface management complementing HAWKEYE's visitor-facing intelligence
+- [OSINT](@/glossary/osint.md) - Intelligence methodology providing visitor data enrichment sources
+- [Threat Intelligence](@/glossary/threat-intelligence.md) - Structured threat data providing visitor classification context
+- [Blue Team](@/glossary/blue-team.md) - Defensive team consuming HAWKEYE's visitor signal feed
+- [Security Rating](@/glossary/security-rating.md) - Overall security posture score incorporating visitor intelligence
+- [NABLA Infinity](@/glossary/nabla-infinity.md) - Epistemic framework governing classification confidence requirements
+- [Signal Plurality](@/glossary/signal-plurality.md) - NABLA axiom requiring multiple signals for visitor classification
+- [Color Teams](@/glossary/color-teams.md) - Security operations framework integrating HAWKEYE intelligence
+- [GDPR](@/glossary/gdpr.md) - Privacy regulation governing HAWKEYE's data handling practices
 
 ## See Also
 
@@ -255,8 +255,8 @@ HAWKEYE's primary differentiator is its integration with the Prismatic Platform'
 - [prismatic_perimeter](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_perimeter/README.md) -- Complementary EASM for external posture
 - [prismatic_osint_core](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_osint_core/README.md) -- OSINT enrichment for visitor profiles
 - [prismatic_tracking](https://github.com/korczis/prismatic-platform/blob/main/apps/prismatic_tracking/README.md) -- Behavioral tracking infrastructure
-- [Architecture](/architecture/) -- Platform security architecture
-- [Capabilities](/capabilities/) -- Security and intelligence capabilities overview
+- [Architecture](@/architecture/_index.md) -- Platform security architecture
+- [Capabilities](@/capabilities/_index.md) -- Security and intelligence capabilities overview
 
 ---
 
@@ -582,4 +582,4 @@ Future versions will support federated learning across multiple Prismatic Platfo
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

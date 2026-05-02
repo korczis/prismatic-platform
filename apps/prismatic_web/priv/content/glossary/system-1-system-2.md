@@ -158,13 +158,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Cognitive Load](/glossary/cognitive-load/) — Suppresses System 2
-- [Working Memory Limit](/glossary/working-memory-limit/) — Bounds System 2
-- [Dorsolateral PFC](/glossary/dorsolateral-pfc/) — System 2 substrate
-- [Ventromedial PFC](/glossary/ventromedial-pfc/) — System 1 substrate
-- [Mental Models](/glossary/mental-models/) — System 1 retrieves these
-- [Inhibitory Control](/glossary/inhibitory-control/) — System 2 overrides System 1
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Cognitive Load](@/glossary/cognitive-load.md) — Suppresses System 2
+- [Working Memory Limit](@/glossary/working-memory-limit.md) — Bounds System 2
+- [Dorsolateral PFC](@/glossary/dorsolateral-pfc.md) — System 2 substrate
+- [Ventromedial PFC](@/glossary/ventromedial-pfc.md) — System 1 substrate
+- [Mental Models](@/glossary/mental-models.md) — System 1 retrieves these
+- [Inhibitory Control](@/glossary/inhibitory-control.md) — System 2 overrides System 1
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -173,4 +173,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)

@@ -178,13 +178,13 @@ document.addEventListener('alpine:init', () => {
 
 ## See Also
 
-- [Interoception](/glossary/interoception/) — Complementary body-sense
-- [Insula](/glossary/insula/) — Body-state integration partner
-- [Default Mode Network](/glossary/default-mode-network/) — Embodied self
-- [Structural Dissociation](/glossary/structural-dissociation/) — Body-schema disruption
-- [Trauma Spectrum](/glossary/trauma-spectrum/) — Clinical context
-- [Tonic Immobility](/glossary/tonic-immobility/) — Severe disruption state
-- [Kompendium](/kompendium/) — EA technique taxonomy
+- [Interoception](@/glossary/interoception.md) — Complementary body-sense
+- [Insula](@/glossary/insula.md) — Body-state integration partner
+- [Default Mode Network](@/glossary/default-mode-network.md) — Embodied self
+- [Structural Dissociation](@/glossary/structural-dissociation.md) — Body-schema disruption
+- [Trauma Spectrum](@/glossary/trauma-spectrum.md) — Clinical context
+- [Tonic Immobility](@/glossary/tonic-immobility.md) — Severe disruption state
+- [Kompendium](@/kompendium/_index.md) — EA technique taxonomy
 
 ---
 
@@ -193,4 +193,4 @@ document.addEventListener('alpine:init', () => {
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis/prismatic-platform)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)
