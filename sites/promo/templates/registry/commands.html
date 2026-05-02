@@ -21,7 +21,7 @@
             <nav class="flex justify-center mb-6" aria-label="Breadcrumb">
                 <ol class="inline-flex items-center space-x-1 md:space-x-3">
                     <li><a href="{{ config.base_url }}" class="text-sm text-gray-400 hover:text-white">Home</a></li>
-                    <li><span class="mx-2 text-gray-600">/</span><a href="/promo/registry/"
+                    <li><span class="mx-2 text-gray-600">/</span><a href="{{ config.base_url }}/registry/"
                             class="text-sm text-gray-400 hover:text-white">Registry</a></li>
                     <li><span class="mx-2 text-gray-600">/</span><span class="text-sm text-blue-300">Commands</span>
                     </li>
@@ -306,49 +306,49 @@
                             </svg>
                         </button>
                         <div x-show="quickNavOpen" x-transition class="space-y-2">
-                            <a href="/promo/registry/agents/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
+                            <a href="{{ config.base_url }}/registry/agents/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-purple-400"></span>
                                     Agents
                                 </span>
                                 <span class="text-xs text-gray-500 group-hover:text-gray-400">535</span>
                             </a>
-                            <a href="/promo/apps/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
+                            <a href="{{ config.base_url }}/apps/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-green-400"></span>
                                     Applications
                                 </span>
                                 <span class="text-xs text-gray-500 group-hover:text-gray-400">90</span>
                             </a>
-                            <a href="/promo/architecture/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
+                            <a href="{{ config.base_url }}/architecture/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-blue-400"></span>
                                     Architecture
                                 </span>
                                 <span class="text-xs text-gray-500 group-hover:text-gray-400"></span>
                             </a>
-                            <a href="/promo/teams/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
+                            <a href="{{ config.base_url }}/teams/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-orange-400"></span>
                                     Color Teams
                                 </span>
                                 <span class="text-xs text-gray-500 group-hover:text-gray-400">6</span>
                             </a>
-                            <a href="/promo/technologies/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
+                            <a href="{{ config.base_url }}/technologies/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
                                     Technologies
                                 </span>
                                 <span class="text-xs text-gray-500 group-hover:text-gray-400"></span>
                             </a>
-                            <a href="/promo/glossary/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
+                            <a href="{{ config.base_url }}/glossary/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-pink-400"></span>
                                     Glossary
                                 </span>
                                 <span class="text-xs text-gray-500 group-hover:text-gray-400">225+</span>
                             </a>
-                            <a href="/promo/osint/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
+                            <a href="{{ config.base_url }}/osint/" class="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-red-400"></span>
                                     OSINT Sources
@@ -411,14 +411,14 @@
         <!-- Navigation -->
         <div
             class="mt-12 pt-8 border-t border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
-            <a href="/promo/registry/"
+            <a href="{{ config.base_url }}/registry/"
                 class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl transition-all shadow-lg hover:shadow-xl hover:bg-gray-100">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
                 Back to Registry
             </a>
-            <a href="/promo/registry/agents/"
+            <a href="{{ config.base_url }}/registry/agents/"
                 class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-300 bg-white/10 rounded-xl hover:bg-white/20 transition-all">
                 Browse Agents
                 <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

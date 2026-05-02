@@ -46,7 +46,7 @@
                                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <a href="/promo/commands/"
+                        <a href="{{ config.base_url }}/commands/"
                             class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 md:ml-2 transition-colors">Commands</a>
                     </div>
                 </li>
@@ -86,7 +86,7 @@
                         <h1 class="text-3xl md:text-4xl font-black text-white mb-3">{{ page.title }}</h1>
                         <div class="flex flex-wrap gap-2 mb-4">
                             {% if page.extra.category %}
-                            <a href="/promo/commands/?domain={{ page.extra.category | lower }}"
+                            <a href="{{ config.base_url }}/commands/?domain={{ page.extra.category | lower }}"
                                 title="View all {{ page.extra.category }} commands"
                                 class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full bg-blue-900/60 text-blue-300 border border-white/10 uppercase tracking-wider hover:opacity-80 transition-opacity">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -183,7 +183,7 @@
                     <div class="flex justify-between items-center">
                         <dt class="text-sm text-gray-400">Category</dt>
                         <dd class="text-sm font-semibold text-gray-400 capitalize"><a
-                                href="/promo/commands/?domain={{ page.extra.category | lower }}"
+                                href="{{ config.base_url }}/commands/?domain={{ page.extra.category | lower }}"
                                 title="View all {{ page.extra.category }} commands" class="hover:underline">{{
                                 page.extra.category }}</a></dd>
                     </div>
@@ -370,7 +370,7 @@
                     {% set_global shown_count = shown_count + 1 %}
                     {% endif %}
                     {% endfor %}
-                    {% if shown_count < 3 %} <a href="/promo/agents/"
+                    {% if shown_count < 3 %} <a href="{{ config.base_url }}/agents/"
                         class="group p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-lg hover:border-white/20 transition-all duration-300">
                         <div class="flex items-start gap-3">
                             <div
@@ -388,7 +388,7 @@
                         </div>
                         </a>
                         {% endif %}
-                        {% if shown_count < 2 %} <a href="/promo/capabilities/"
+                        {% if shown_count < 2 %} <a href="{{ config.base_url }}/capabilities/"
                             class="group p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-lg hover:border-white/20 transition-all duration-300">
                             <div class="flex items-start gap-3">
                                 <div
@@ -451,7 +451,7 @@
                 </div>
 
                 <div class="flex justify-center">
-                    <a href="/promo/commands/"
+                    <a href="{{ config.base_url }}/commands/"
                         class="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-white/20 transition-all shadow-lg hover:shadow-xl">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

@@ -46,7 +46,7 @@
                                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <a href="/promo/teams/"
+                        <a href="{{ config.base_url }}/teams/"
                             class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">Color Teams</a>
                     </div>
                 </li>
@@ -179,7 +179,7 @@
                                 </div>
                                 <div class="flex justify-between items-center">
                                     <dt class="text-sm text-gray-400">Commander</dt>
-                                    <dd class="text-sm font-semibold text-amber-400"><a href="/promo/agents/"
+                                    <dd class="text-sm font-semibold text-amber-400"><a href="{{ config.base_url }}/agents/"
                                             class="hover:underline">{{ page.extra.commander }}</a></dd>
                                 </div>
                                 <div class="flex justify-between items-center">
@@ -341,19 +341,19 @@
         <div class="mt-16 pt-8 border-t border-gray-700">
             <h2 class="text-2xl font-bold text-white mb-6">Related Content</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <a href="/promo/agents/"
+                <a href="{{ config.base_url }}/agents/"
                     class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
                     <h3 class="font-bold text-white mb-1">Agent Ecosystem</h3>
                     <p class="text-sm text-gray-400">{{ config.extra.agent_count }} autonomous agents across 14
                         specialized domains.</p>
                 </a>
-                <a href="/promo/capabilities/"
+                <a href="{{ config.base_url }}/capabilities/"
                     class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
                     <h3 class="font-bold text-white mb-1">Doctrine</h3>
                     <p class="text-sm text-gray-400">NO MERCY, NO DOUBTS - the universal doctrine governing all
                         operations.</p>
                 </a>
-                <a href="/promo/architecture/"
+                <a href="{{ config.base_url }}/architecture/"
                     class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
                     <h3 class="font-bold text-white mb-1">Architecture</h3>
                     <p class="text-sm text-gray-400">Deterministic event-sourced architecture built on Elixir/OTP and
@@ -364,7 +364,7 @@
 
         <!-- Back Button -->
         <div class="mt-8 pt-8 border-t border-gray-700">
-            <a href="/promo/teams/"
+            <a href="{{ config.base_url }}/teams/"
                 class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-white/20 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />

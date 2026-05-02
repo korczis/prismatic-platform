@@ -169,7 +169,7 @@
                     </button>
                     <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
                         <div class="space-y-1">
-                            <a href="/promo/dd/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/dd/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg aria-hidden="true" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -179,7 +179,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">122 OSINT sources, graph analysis, triple-check validation</p>
                             </a>
-                            <a href="/promo/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg aria-hidden="true" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -189,7 +189,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">Structured learning paths that build on lab results</p>
                             </a>
-                            <a href="/promo/api/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/api/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg aria-hidden="true" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -199,7 +199,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">Graduated experiments exposed as REST API endpoints</p>
                             </a>
-                            <a href="/promo/osint/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/osint/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg aria-hidden="true" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -209,7 +209,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">122 intelligence sources for pipeline experiments</p>
                             </a>
-                            <a href="/promo/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg aria-hidden="true" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -234,17 +234,17 @@
     <div class="max-w-screen-xl px-4 mx-auto">
         <h3 class="text-lg font-semibold text-white mb-6">See Also</h3>
         <div class="grid md:grid-cols-3 gap-4">
-            <a href="/promo/academy/"
+            <a href="{{ config.base_url }}/academy/"
                 class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-blue-700/50 transition-all">
                 <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Lab &rarr; Academy</p>
                 <p class="text-sm text-gray-400">Validated experiments become Academy learning materials</p>
             </a>
-            <a href="/promo/dd/"
+            <a href="{{ config.base_url }}/dd/"
                 class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-emerald-700/50 transition-all">
                 <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Lab &rarr; Due Diligence</p>
                 <p class="text-sm text-gray-400">OSINT pipeline and graph analysis experiments for DD</p>
             </a>
-            <a href="/promo/api/"
+            <a href="{{ config.base_url }}/api/"
                 class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-cyan-700/50 transition-all">
                 <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Lab &rarr; API</p>
                 <p class="text-sm text-gray-400">Graduated experiments are exposed as API endpoints</p>

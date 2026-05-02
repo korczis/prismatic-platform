@@ -106,7 +106,7 @@
                                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <a href="/promo/glossary/"
+                        <a href="{{ config.base_url }}/glossary/"
                             class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 md:ml-2 transition-colors">Glossary</a>
                     </div>
                 </li>
@@ -169,7 +169,7 @@
                             </span>
                             {% endif %}
                             {% if page.extra.category %}
-                            <a href="/promo/glossary/?category={{ page.extra.category }}"
+                            <a href="{{ config.base_url }}/glossary/?category={{ page.extra.category }}"
                                 title="View all {{ page.extra.category | replace(from='-', to=' ') }} terms" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full hover:opacity-80 transition-opacity
                                 {% if page.extra.category == 'doctrine' %}bg-orange-900/50 text-orange-400 border border-orange-700/50
                                 {% elif page.extra.category == 'ai-ml' %}bg-white/5 text-gray-400 border border-white/10
@@ -308,7 +308,7 @@
 
         <!-- Back to Glossary Button -->
         <div class="mt-8 pt-8 border-t border-gray-700">
-            <a href="/promo/glossary/"
+            <a href="{{ config.base_url }}/glossary/"
                 class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-amber-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />

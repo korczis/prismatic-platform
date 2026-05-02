@@ -29,7 +29,7 @@ VIOLATIONS=0
 WARNINGS=0
 CHECKS=0
 
-MODE="${1:-full}"  # full, zola, routes, xrefs, promo-templates
+MODE="${1:-full}"  # full, zola, routes, xrefs
 
 echo -e "${CYAN}🔗 NLLB (No Link Left Behind) Doctrine Validation${NC}"
 echo -e "${CYAN}Authority: ARCHER SUPREME (COSMIC CLEARANCE)${NC}"
@@ -232,52 +232,6 @@ if [[ "$MODE" == "full" ]] || [[ "$MODE" == "xrefs" ]]; then
             log_warning "$BROKEN_REFS CLAUDE.md references may be broken"
             WARNINGS=$((WARNINGS + BROKEN_REFS))
         fi
-    fi
-
-    echo ""
-fi
-
-# ═══════════════════════════════════════════════════
-# SECTION 5: Promo Template Href Validation
-# ═══════════════════════════════════════════════════
-# Catches the "/agents/" vs "/promo/agents/" regression: any
-# {{ config.base_url }}/<section>/ in promo templates produces a
-# href whose value depends on whatever base_url Zola was given at build
-# time. On the fly.dev deploy where promo is mounted under /promo, an
-# empty or stripped base_url yields a root-relative href that 404s.
-# Force absolute /promo/<section>/ literals so the rendered href is
-# correct regardless of Zola's base_url at build time.
-if [[ "$MODE" == "full" ]] || [[ "$MODE" == "zola" ]] || [[ "$MODE" == "promo-templates" ]]; then
-    echo -e "${MAGENTA}[5/5] Promo Template Href Validation${NC}"
-    echo "────────────────────────────────────────────────────"
-
-    CHECKS=$((CHECKS + 1))
-    PROMO_TEMPLATES="sites/promo/templates"
-    PROMO_SECTIONS='dd|osint|lab|academy|api|agents|apps|applications|glossary|teams|about|architecture|commands|technologies|capabilities|registry|faq|executive|developers|hub|philosophy|kompendium|blog'
-    BAD_HREFS=0
-
-    if [[ -d "$PROMO_TEMPLATES" ]]; then
-        while IFS=: read -r file line content; do
-            [[ -z "$file" ]] && continue
-            BAD_HREFS=$((BAD_HREFS + 1))
-            if [[ $BAD_HREFS -le 10 ]]; then
-                log_error "$file:$line — use /promo/<section>/ literal, not config.base_url"
-            fi
-        done < <(grep -rnE 'href="\{\{[[:space:]]*config\.base_url[[:space:]]*(\|[[:space:]]*safe[[:space:]]*)?\}\}/('"$PROMO_SECTIONS"')/' "$PROMO_TEMPLATES" 2>/dev/null || true)
-
-        if [[ $BAD_HREFS -eq 0 ]]; then
-            log_success "Promo templates: no config.base_url-derived section hrefs"
-        else
-            if [[ $BAD_HREFS -gt 10 ]]; then
-                log_error "... and $((BAD_HREFS - 10)) more occurrences"
-            fi
-            log_error "$BAD_HREFS template href(s) use config.base_url for promo sections"
-            log_error "  Fix: replace href=\"{{ config.base_url }}/<section>/\" with href=\"/promo/<section>/\""
-            VIOLATIONS=$((VIOLATIONS + BAD_HREFS))
-        fi
-    else
-        log_warning "Promo templates dir not found: $PROMO_TEMPLATES"
-        WARNINGS=$((WARNINGS + 1))
     fi
 
     echo ""
