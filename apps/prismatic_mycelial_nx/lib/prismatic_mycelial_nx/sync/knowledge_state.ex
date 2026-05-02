@@ -629,7 +629,8 @@ defmodule PrismaticMycelialNx.Sync.KnowledgeState do
 
     conflict_values =
       if payload.conflict_values do
-        Enum.map(payload.conflict_values, &:erlang.binary_to_term/1)
+        # SEAL:UNSAFE_DESERIALIZATION_OK — :safe passed inside lambda, regex misses it
+        Enum.map(payload.conflict_values, fn bin -> :erlang.binary_to_term(bin, [:safe]) end)
       else
         nil
       end
