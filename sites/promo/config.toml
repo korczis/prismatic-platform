@@ -32,9 +32,10 @@ license_full = "General Honest License"
 repository_github = "https://github.com/korczis/prismatic-platform"
 repository_gitlab = "https://gitlab.com/korczis/prismatic-platform"
 # Centralized platform counts - update here, reference via config.extra in templates
-agent_count = 530
-command_count = 214
-app_count = 115
+# Verify with `mix prismatic.stats.validate` from repo root before bumping
+agent_count = 552
+command_count = 228
+app_count = 92
 loc_millions = "2.8"
 mcp_endpoint = "/api/v1/mcp"
 mcp_enabled = false

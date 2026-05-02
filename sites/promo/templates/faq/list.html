@@ -43,7 +43,7 @@
             </h1>
 
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
-                Frequently asked questions about the Prismatic Platform, covering {{ section.pages | length }}+ topics.
+                Frequently asked questions about the Prismatic Platform — fully interlinked reference covering architecture, capabilities, doctrine, color-team security, due diligence, deployment, and the AIAD development workflow. <span x-text="allItems.length"></span>+ interactive questions plus a 57-question deep-dive reference below.
             </p>
 
             <!-- Search Bar -->
@@ -140,7 +140,8 @@
             <!-- Accordion Items -->
             <div class="space-y-3" x-show="filteredItems.length > 0">
                 <template x-for="item in filteredItems" :key="item.id">
-                    <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
+                    <div :id="'q-' + item.id"
+                         class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200 scroll-mt-24">
                         <!-- Question Header -->
                         <button type="button"
                             @click="toggleItem(item.id)"
@@ -153,7 +154,11 @@
                                         :class="getCategoryStyle(item.category)"
                                         x-text="getCategoryLabel(item.category)"
                                     ></span>
-                                    <span class="text-xs text-gray-500" x-text="'#' + item.id"></span>
+                                    <a :href="'#q-' + item.id"
+                                       @click.stop="copyAnchor(item.id)"
+                                       class="text-xs text-gray-500 hover:text-amber-400 transition-colors"
+                                       :title="'Direct link to question #' + item.id"
+                                       x-text="'#' + item.id"></a>
                                 </div>
                                 <h3 class="text-base md:text-lg font-semibold text-white" x-text="item.question"></h3>
                             </div>
@@ -475,6 +480,37 @@ function faqApp() {
         activeCategory: 'all',
         openItem: null,
         helpfulness: {},
+        anchorCopied: null,
+
+        init() {
+            // Deep-link support: auto-open and scroll to question if URL contains #q-N
+            const openFromHash = () => {
+                const hash = window.location.hash;
+                if (hash && hash.startsWith('#q-')) {
+                    const id = parseInt(hash.slice(3), 10);
+                    if (Number.isInteger(id)) {
+                        this.openItem = id;
+                        // Defer scroll until accordion has rendered
+                        this.$nextTick(() => {
+                            const el = document.getElementById('q-' + id);
+                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        });
+                    }
+                }
+            };
+            openFromHash();
+            window.addEventListener('hashchange', openFromHash);
+        },
+
+        copyAnchor(id) {
+            const url = `${window.location.origin}${window.location.pathname}#q-${id}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    this.anchorCopied = id;
+                    setTimeout(() => { this.anchorCopied = null; }, 1500);
+                }).catch(() => { /* clipboard denied — anchor still updates via href default */ });
+            }
+        },
 
         categories: [
             { id: 'general', label: 'General', activeClass: 'bg-rose-600 text-white border-rose-600', badgeActiveClass: 'bg-rose-700 text-rose-100' },
