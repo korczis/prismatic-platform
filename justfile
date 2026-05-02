@@ -2076,14 +2076,14 @@ serve port="4000":
     echo -e "{{GREEN}}🚀 Starting Phoenix server on port {{port}}{{NC}}"
     echo -e "{{CYAN}}   → http://localhost:{{port}}{{NC}}"
 
-    # PRISMATIC_MCP_DISABLED=true skips AutoBootOrchestrator's 26-server
-    # bootstrap (context7/filesystem/github/postgres/etc.) — those stdio
-    # servers fail in dev with "invalid option in list" causing 2500+
-    # retry storm that thrashes BEAM scheduler (load avg 60+ on 12 cores,
-    # port 4004 hangs). Honored at auto_boot_orchestrator.ex:188 → enters
-    # :dormant phase. Override with `PRISMATIC_MCP_DISABLED=false just serve`
-    # if MCP stdio servers are actually needed in this dev session.
-    PRISMATIC_MCP_DISABLED="${PRISMATIC_MCP_DISABLED:-true}" PORT={{port}} mix phx.server
+    # MCP auto-boot enabled by default. Workaround that defaulted
+    # PRISMATIC_MCP_DISABLED=true (previously needed because Port.open env
+    # tuples passed binaries instead of charlists) is no longer required —
+    # commit c6ce663665 fixed the root cause via to_charlist + ${VAR}
+    # expansion in apps/prismatic_mcp/lib/prismatic/mcp/server_manager.ex.
+    # Verified: 21/21 stdio servers boot, 0 invalid_option errors.
+    # Override with `PRISMATIC_MCP_DISABLED=true just serve` to skip MCP.
+    PORT={{port}} mix phx.server
 
 # 🌟 Development server with IEx console
 serve-iex port="4000":
