@@ -3757,6 +3757,59 @@ sales-pdfs-all:
     @echo "[sales-pdfs-all] All current sales PDFs regenerated in docs/sales/generated/"
 
 # ==============================================================================
+# PROMO SITE — TARGET-AWARE BUILD AND DEPLOY
+# ==============================================================================
+# Single source of truth for deploy targets is sites/promo/scripts/targets.sh.
+# Targets: github (live), canonical (DNS broken), fly, gitlab, local.
+
+# List available promo deploy targets and their resolved URLs.
+[group('promo')]
+promo-targets:
+    @bash sites/promo/scripts/targets.sh && \
+      bash -c 'source sites/promo/scripts/targets.sh && list_targets'
+
+# Build the promo site for a given deploy target.
+# Usage: just promo-build [target]   (default: github)
+# Examples:
+#   just promo-build              # github.io subpath (live)
+#   just promo-build canonical    # canonical domain (build only, DNS dead)
+#   just promo-build local        # local preview (no base_url)
+[group('promo')]
+promo-build target="github":
+    @bash -c 'source sites/promo/scripts/targets.sh && \
+      BASE_URL=$(resolve_base_url {{target}}) && \
+      echo "[promo-build] target={{target}} base_url=$BASE_URL" && \
+      cd sites/promo && \
+      zola build --base-url "$BASE_URL" --output-dir public'
+
+# Local preview server (zola serve, picks up live edits).
+[group('promo')]
+promo-preview:
+    @cd sites/promo && zola serve
+
+# Deploy the promo site to a given target (currently only github is wired).
+# Usage: just promo-deploy [target]   (default: github)
+# WARNING: github target force-pushes to prismatic-reality-com/prismatic-promo:main.
+[group('promo')]
+promo-deploy target="github":
+    @TARGET={{target}} bash sites/promo/scripts/deploy-to-github-pages.sh
+
+# Smoke check — assert built hrefs include the configured base_url.
+# Run after `just promo-build <target>` to verify the built artifact.
+[group('promo')]
+promo-verify-links target="github":
+    @bash -c 'source sites/promo/scripts/targets.sh && \
+      BASE_URL=$(resolve_base_url {{target}}) && \
+      ROOT=sites/promo/public && \
+      [ -d "$ROOT" ] || { echo "[promo-verify-links] $ROOT not built; run just promo-build {{target}}"; exit 1; } && \
+      INDEX=$ROOT/dd/ma-due-diligence/index.html && \
+      [ -f "$INDEX" ] || { echo "[promo-verify-links] $INDEX missing"; exit 1; } && \
+      EXPECTED_PREFIX=$(echo "$BASE_URL" | sed -E "s,https?://[^/]+,,") && \
+      COUNT=$(grep -oE "href=\"[^\"]*\"" "$INDEX" | grep -cE "href=\"($BASE_URL|$EXPECTED_PREFIX)/" || true) && \
+      echo "[promo-verify-links] target={{target}} base_url=$BASE_URL prefix=$EXPECTED_PREFIX hrefs_with_base=$COUNT" && \
+      [ "$COUNT" -gt 0 ] || { echo "[promo-verify-links] FAIL: no hrefs carry the expected prefix"; exit 1; }'
+
+# ==============================================================================
 # BULK COMPLIANCE TOOLS
 # ==============================================================================
 

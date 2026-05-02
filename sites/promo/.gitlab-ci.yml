@@ -13,9 +13,12 @@ pages:
   image: ghcr.io/getzola/zola:v0.19.2
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
+    # Override via CI/CD variable to retarget the build (e.g. canonical domain).
+    PROMO_BASE_URL: "https://korczis.gitlab.io/prismatic-platform"
   script:
     - cd sites/promo
-    - zola build --output-dir public
+    - 'echo "Building promo with BASE_URL=$PROMO_BASE_URL"'
+    - zola build --base-url "$PROMO_BASE_URL" --output-dir public
     - mv public ../../public
   artifacts:
     paths:

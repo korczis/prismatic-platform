@@ -1,21 +1,32 @@
 #!/bin/bash
 # GitHub Pages Deployment Script
-# Handles the complete build and deploy cycle for the promo site
+# Handles the complete build and deploy cycle for the promo site.
+#
+# Target resolution: TARGET env var picks the deploy preset (github|canonical|
+# fly|gitlab|local). BASE_URL env var still overrides for ad-hoc builds.
+# See targets.sh for the canonical URL per target.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMO_DIR="$(dirname "$SCRIPT_DIR")"
+
+# shellcheck source=targets.sh
+source "$SCRIPT_DIR/targets.sh"
+
+TARGET="${TARGET:-github}"
 DEPLOY_DIR="${DEPLOY_DIR:-/private/tmp/prismatic-promo-fresh}"
+GITHUB_REPO="${GITHUB_REPO:-$(resolve_deploy_repo "$TARGET")}"
 GITHUB_REPO="${GITHUB_REPO:-git@github.com:prismatic-reality-com/prismatic-promo.git}"
-BASE_URL="${BASE_URL:-https://prismatic-reality-com.github.io/prismatic-promo}"
+BASE_URL="${BASE_URL:-$(resolve_base_url "$TARGET")}"
 
 echo "🚀 SUPREME COORDINATOR - GitHub Pages Deployment"
 echo "================================================================"
 echo "Source: $PROMO_DIR"
+echo "Target: $TARGET"
 echo "Deploy: $DEPLOY_DIR"
-echo "Repo: $GITHUB_REPO"
-echo "URL: $BASE_URL"
+echo "Repo:   $GITHUB_REPO"
+echo "URL:    $BASE_URL"
 echo ""
 
 # Function to ensure deploy directory exists (pre-build step: just mkdir).

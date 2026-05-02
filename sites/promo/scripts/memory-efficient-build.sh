@@ -1,13 +1,34 @@
 #!/bin/bash
 # Memory-Efficient Zola Build Script
-# Addresses exit code 137/143 memory failures during promo site builds
+# Addresses exit code 137/143 memory failures during promo site builds.
+#
+# Usage:
+#   ./memory-efficient-build.sh [output_dir] [base_url]
+#   TARGET=github ./memory-efficient-build.sh                 # via targets.sh
+#   ./memory-efficient-build.sh public canonical              # second arg as preset
+#   ./memory-efficient-build.sh public https://my-host/path/  # second arg as raw URL
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMO_DIR="$(dirname "$SCRIPT_DIR")"
+
+# shellcheck source=targets.sh
+source "$SCRIPT_DIR/targets.sh"
+
 OUTPUT_DIR="${1:-public}"
-BASE_URL="${2:-https://prismatic-reality-com.github.io/prismatic-promo}"
+
+# Resolve $2: if it's a known target preset, use targets.sh; if it looks like a
+# URL, take it as-is; otherwise fall through to TARGET env var (default github).
+if [[ -n "${2:-}" ]]; then
+    if [[ "$2" =~ ^https?:// ]]; then
+        BASE_URL="$2"
+    else
+        BASE_URL="$(resolve_base_url "$2")"
+    fi
+else
+    BASE_URL="${BASE_URL:-$(resolve_base_url "${TARGET:-github}")}"
+fi
 
 echo "🚀 SUPREME COORDINATOR - Memory-Efficient Build Strategy"
 echo "================================================================"
