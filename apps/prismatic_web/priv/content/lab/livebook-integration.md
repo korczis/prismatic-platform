@@ -453,10 +453,10 @@ just livebook-templates
 
 ### Documentation
 
-- [Complete Integration Guide](../../docs/livebook/README.md)
-- [Interactive Components Guide](../../docs/livebook/interactive-components.md)
-- [Template Development](../../docs/livebook/template-development.md)
-- [Performance Optimization](../../docs/livebook/performance.md)
+- [Livebook Project Site](https://livebook.dev/)
+- [Livebook Learn Tutorials](https://livebook.dev/learn/)
+- [Kino Interactive Components](https://hexdocs.pm/kino/Kino.html)
+- [Livebook GitHub Repository](https://github.com/livebook-dev/livebook)
 
 ---
 
@@ -465,4 +465,4 @@ just livebook-templates
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)
+- [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)
