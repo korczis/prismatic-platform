@@ -76,12 +76,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: sites/promo/package-lock.json
+          # Cache disabled: sites/promo/package-lock.json is gitignored
+          # (intentional — treated as build artifact). setup-node fails
+          # cache lookup when the file is absent in the checkout. Use
+          # `npm install` instead of `npm ci` so the build does not
+          # require a committed lockfile.
 
       - name: Install npm dependencies
         working-directory: sites/promo
-        run: npm ci
+        run: npm install --no-audit --no-fund --prefer-offline
 
       - name: Build TailwindCSS
         working-directory: sites/promo
@@ -121,15 +124,69 @@ jobs:
           grep -q "Prismatic Platform" live.html
           echo "Live deploy verified at $BASE_URL/"
 
-      - name: Verify subpath links present
+      - name: Verify subpath links present (multi-page)
+        env:
+          # Pages required to carry subpath-prefixed hrefs. Each must serve 200
+          # AND contain >5 occurrences of href="/prismatic-promo/...".
+          PAGES_TO_VERIFY: "/lab/ /glossary/aiad/ /architecture/umbrella-apps/ /agents/ /about/"
+          MIN_HREF_COUNT: "5"
         run: |
           set -euo pipefail
-          echo "Checking that internal links use subpath..."
-          curl --fail --max-time 30 -sSL "$BASE_URL/lab/" -o lab.html
-          if grep -q 'href="/prismatic-promo/' lab.html; then
-            echo "OK: subpath-prefixed hrefs found in /lab/"
-          else
-            echo "FAIL: no /prismatic-promo/-prefixed hrefs in /lab/"
-            grep -oE 'href="[^"]+"' lab.html | head -10
+          echo "Checking subpath-prefixed hrefs across canonical pages..."
+          fail_count=0
+          for page in $PAGES_TO_VERIFY; do
+            url="${BASE_URL}${page}"
+            echo ""
+            echo "--- $page ---"
+            if ! curl --fail --max-time 30 -sSL "$url" -o page.html; then
+              echo "FAIL: HTTP error for $url"
+              fail_count=$((fail_count + 1))
+              continue
+            fi
+            count=$(grep -oE 'href="/prismatic-promo/[^"]*"' page.html | wc -l | tr -d ' ')
+            if [[ "$count" -gt "$MIN_HREF_COUNT" ]]; then
+              echo "OK: $count subpath-prefixed hrefs found in $page (threshold >$MIN_HREF_COUNT)"
+            else
+              echo "FAIL: only $count subpath-prefixed hrefs in $page (need >$MIN_HREF_COUNT)"
+              grep -oE 'href="[^"]+"' page.html | head -10 || true
+              fail_count=$((fail_count + 1))
+            fi
+          done
+          if [[ "$fail_count" -gt 0 ]]; then
+            echo ""
+            echo "FAIL: $fail_count page(s) failed subpath link verification"
             exit 1
           fi
+          echo ""
+          echo "OK: all canonical pages carry subpath-prefixed hrefs"
+
+      - name: Smoke-test top broken-ref targets (advisory)
+        # Curls top targets historically referenced as broken absolute /section/slug/
+        # paths. If a stub page exists (Track B work), curl returns 200 — smoke pass.
+        # If 404, the stub is missing — workflow WARNS (does not fail). This is an
+        # observability gate, not a blocker: missing stubs are tracked by the NLLB
+        # ratchet baseline ratchet, not by this live-site probe.
+        env:
+          # Top 5 most-referenced broken targets per `validate-promo-broken-refs.sh --report`.
+          # Update this list when baseline changes materially.
+          TARGETS: "/glossary/chain-of-custody/ /glossary/trauma-bonding/ /glossary/operational-security/ /glossary/source-protection/ /glossary/threat-modeling/"
+        run: |
+          set -uo pipefail
+          echo "Probing top historically-broken targets for stub presence..."
+          missing=0
+          present=0
+          for path in $TARGETS; do
+            url="${BASE_URL}${path}"
+            code=$(curl --max-time 15 -s -o /dev/null -w "%{http_code}" "$url" || echo "000")
+            if [[ "$code" == "200" ]]; then
+              echo "OK 200  $path  (stub exists)"
+              present=$((present + 1))
+            else
+              echo "WARN $code  $path  (stub missing — Track B work pending)"
+              missing=$((missing + 1))
+            fi
+          done
+          echo ""
+          echo "Smoke summary: $present present / $missing missing"
+          # Advisory only — exit 0 always. Ratchet enforces no NEW breakage.
+          exit 0
