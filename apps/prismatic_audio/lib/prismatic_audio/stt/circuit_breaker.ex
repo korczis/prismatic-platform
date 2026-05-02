@@ -132,6 +132,7 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
 
       handle_success(result, state)
     rescue
+      # ZERO:RESCUE_OK - Circuit breaker failure boundary for arbitrary STT provider calls; must catch all to track failure rate.
       error ->
         latency = System.monotonic_time(:millisecond) - start_time
 

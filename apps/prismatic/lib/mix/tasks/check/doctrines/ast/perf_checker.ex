@@ -1,3 +1,4 @@
+# PERF:EXEMPT - AST pattern detector intentionally references banned patterns as detector reference.
 defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
   @moduledoc """
   PERF doctrine AST pattern detection.

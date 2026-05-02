@@ -1,3 +1,6 @@
+# ZERO:EXEMPT - Detection engine intentionally references banned patterns as detector reference.
+# SEAL:EXEMPT - Detection engine intentionally references banned patterns as detector reference.
+# PERF:EXEMPT - Detection engine intentionally references banned patterns as detector reference.
 defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcer do
   @moduledoc """
   AST-based doctrine enforcement engine.

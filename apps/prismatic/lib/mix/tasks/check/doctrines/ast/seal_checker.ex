@@ -1,3 +1,4 @@
+# SEAL:EXEMPT - AST pattern detector intentionally references banned patterns as detector reference.
 defmodule Mix.Tasks.Check.Doctrines.Ast.SealChecker do
   @moduledoc """
   SEAL doctrine AST pattern detection (v3.0 — STEROIDS).

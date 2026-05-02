@@ -170,6 +170,7 @@ defmodule PrismaticHydra.Emit.EventBus do
   defp broadcast(topic, event) do
     Phoenix.PubSub.broadcast(@pubsub_name, topic, {:hydra_event, event})
   rescue
+    # ZERO:RESCUE_OK - Fire-and-forget pubsub: failure must not propagate up the pipeline.
     _ -> :ok
   end
 

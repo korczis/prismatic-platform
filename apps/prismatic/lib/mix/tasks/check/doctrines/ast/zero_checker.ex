@@ -1,3 +1,4 @@
+# ZERO:EXEMPT - AST pattern detector intentionally references banned patterns as detector reference (doctest examples).
 defmodule Mix.Tasks.Check.Doctrines.Ast.ZeroChecker do
   @moduledoc """
   ZERO doctrine AST pattern detection.

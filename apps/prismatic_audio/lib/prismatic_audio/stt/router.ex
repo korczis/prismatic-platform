@@ -233,6 +233,7 @@ defmodule PrismaticAudio.STT.Router do
         {:ok, status} -> status
       end
     rescue
+      # ZERO:RESCUE_OK - Health-check fallback: any provider failure maps to :unhealthy.
       _ -> :unhealthy
     end
   end
