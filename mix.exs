@@ -479,6 +479,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "format --check-formatted",
         "compile --warnings-as-errors --force",
         "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
+        "promo.fix_links --check",
         "truth.validate"
       ],
 
@@ -494,6 +495,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "prismatic.stats.validate",
         "check.consistency",
         "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme,nwb,fllm,otel,m5m,nclb,gitl,know,nllb",
+        "promo.fix_links --check",
         "credo --mute-exit-status",
         "health.score --min 60",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"

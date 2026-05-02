@@ -262,6 +262,34 @@ if [[ -n "$KNOWN_SECTIONS" ]]; then
 fi
 
 # ═══════════════════════════════════════════════════
+# CHECK 8: Promo template hrefs use /promo/<section>/ literal
+# ═══════════════════════════════════════════════════
+# Catches the regression where {{ config.base_url }}/<section>/ in Tera
+# templates resolves to root-relative /<section>/ when Zola gets
+# --base-url "" or empty config. On the fly.dev /promo subpath deploy
+# these hrefs 404. Force literal /promo/<section>/ instead.
+#
+# Only scans staged sites/promo/templates/**/*.html files, so other
+# template work isn't slowed down.
+PROMO_TEMPLATE_SECTIONS='dd|osint|lab|academy|api|agents|apps|applications|glossary|teams|about|architecture|commands|technologies|capabilities|registry|faq|executive|developers|hub|philosophy|kompendium|blog'
+
+for file in $STAGED_FILES; do
+    [[ ! -f "$file" ]] && continue
+    [[ "$file" != sites/promo/templates/*.html ]] && continue
+    is_nllb_exempt "$file" && continue
+
+    bad_hrefs=$(git show :"$file" 2>/dev/null \
+        | grep -nE 'href="\{\{[[:space:]]*config\.base_url[[:space:]]*(\|[[:space:]]*safe[[:space:]]*)?\}\}/('"$PROMO_TEMPLATE_SECTIONS"')/' \
+        || true)
+
+    if [[ -n "$bad_hrefs" ]]; then
+        first_line=$(echo "$bad_hrefs" | head -1 | cut -d: -f1)
+        add_violation "$file" "PROMO_TEMPLATE_BASE_URL_HREF" \
+            "Line $first_line: href=\"{{ config.base_url }}/<section>/\" yields root-relative URL on /promo deploy → use href=\"/promo/<section>/\" literal"
+    fi
+done
+
+# ═══════════════════════════════════════════════════
 # RESULTS
 # ═══════════════════════════════════════════════════
 if [[ $VIOLATIONS -gt 0 ]]; then

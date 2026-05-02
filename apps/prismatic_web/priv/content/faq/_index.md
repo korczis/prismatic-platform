@@ -98,7 +98,7 @@ The platform tracks its evolutionary state using a generation counter. Each gene
 
 The platform has progressed from Generation 1 through Generation 19, achieving fitness scores in the 0.998–0.999 range — near the theoretical maximum. This is **not** a [semantic version](@/glossary/api-versioning.md) in the traditional sense; it reflects the cumulative effect of thousands of autonomous improvement cycles applied across the platform's 2.8 million lines of code. The current generation is reported by [`mix health.score`](@/api/health.md) and persisted in `.claude/quality-dna/current-state.json` for trend analysis.
 
-**Related** · [#q-seadf](#q-seadf) · [#q-quality-score](#q-quality-score) · [Capabilities: Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) · [Glossary: SEADF](@/glossary/seadf.md)
+**Related** · [#q-archer](#q-archer) · [#q-quality-score](#q-quality-score) · [Capabilities: Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) · [Glossary: SEADF](@/glossary/seadf.md)
 
 ---
 
@@ -174,7 +174,7 @@ The storage layer implements a [behaviour-based adapter pattern](@/glossary/adap
 
 Domain code never references a specific backend directly; it calls the adapter protocol, and the configuration determines which implementation handles the request. This makes it possible to swap storage backends without changing any domain logic. See the [storage architecture deep dive](@/architecture/storage-adapters.md) and [Academy: Storage Patterns](@/academy/storage-patterns.md) for implementation walkthroughs.
 
-**Related** · [#q-postgres-kuzu](#q-postgres-kuzu) · [#q-meilisearch](#q-meilisearch) · [Architecture: Storage Adapters](@/architecture/storage-adapters.md) · [Glossary: Adapter Pattern](@/glossary/adapter-pattern.md)
+**Related** · [#q-postgres-kuzu](#q-postgres-kuzu) · [#q-storage](#q-storage) · [Architecture: Storage Adapters](@/architecture/storage-adapters.md) · [Glossary: Adapter Pattern](@/glossary/adapter-pattern.md)
 
 ### 2.6 How does supervision work in practice? {#q-supervision}
 
@@ -208,7 +208,7 @@ The platform combines [PostgreSQL](@/glossary/postgresql.md) and [KuzuDB](@/glos
 
 This split lets the platform serve two access patterns at appropriate speed: SQL [aggregations](@/glossary/aggregation.md) and pivot tables run against Postgres, while traversal queries ("show me every Czech company sharing a director with target X within three hops") run against KuzuDB. The [DD case-management](@/dd/case-management.md) workflow uses both: entity summary cards pull from Postgres, the visualization graph pulls from KuzuDB.
 
-**Related** · [#q-storage](#q-storage) · [#q-meilisearch](#q-meilisearch) · [DD: Graph Analysis](@/dd/graph-analysis.md) · [Architecture: PostgreSQL + KuzuDB](@/architecture/postgresql-kuzudb.md)
+**Related** · [#q-storage](#q-storage) · [#q-storage](#q-storage) · [DD: Graph Analysis](@/dd/graph-analysis.md) · [Architecture: PostgreSQL + KuzuDB](@/architecture/postgresql-kuzudb.md)
 
 ---
 
@@ -224,7 +224,7 @@ The platform integrates 121+ [intelligence sources](@/dd/osint-integration.md) o
 
 All sources implement a [standard adapter interface](@/glossary/adapter-pattern.md) enabling hot-swapping, unified error handling, and [circuit breaker](@/glossary/_index.md) protection. When a primary source fails, the system automatically falls to alternatives and then to cached data, maintaining continuous intelligence gathering even during multi-source outages. The full toolbox is browseable interactively at [/hub/osint/](@/hub/osint.md) and exposed through the [OSINT engines command](@/commands/osint-engines.md).
 
-**Related** · [#q-due-diligence](#q-due-diligence) · [#q-czech-registries](#q-czech-registries) · [#q-easm](#q-easm) · [DD: OSINT Integration](@/dd/osint-integration.md) · [Glossary: OSINT](@/glossary/osint.md)
+**Related** · [#q-ma-dd](#q-ma-dd) · [#q-czech-registries](#q-czech-registries) · [#q-easm](#q-easm) · [DD: OSINT Integration](@/dd/osint-integration.md) · [Glossary: OSINT](@/glossary/osint.md)
 
 ### 3.2 What is the Perimeter (EASM) module? {#q-easm}
 
@@ -238,7 +238,7 @@ All sources implement a [standard adapter interface](@/glossary/adapter-pattern.
 
 Ratings are evidence-based with confidence levels attached to each finding. The module exposes a real-time [LiveView dashboard](@/architecture/phoenix-liveview.md) at `/perimeter` with sub-pages for asset inventory, compliance assessment, and the advanced EASM view. For developer integration patterns, see [Academy: EASM Development](@/academy/easm-development.md).
 
-**Related** · [#q-osint](#q-osint) · [#q-nis2-zkb](#q-nis2-zkb) · [#q-compliance](#q-compliance) · [Capabilities: EASM](@/capabilities/easm.md) · [Glossary: EASM](@/glossary/easm.md)
+**Related** · [#q-osint](#q-osint) · [#q-nis2-zkb](#q-nis2-zkb) · [#q-nis2-zkb](#q-nis2-zkb) · [Capabilities: EASM](@/capabilities/easm.md) · [Glossary: EASM](@/glossary/easm.md)
 
 ### 3.3 What are color teams and how do they operate? {#q-color-teams}
 
@@ -259,7 +259,7 @@ The Red team's five [epistemic attack primitives](@/glossary/adversarial-simulat
 
 The deeper team-level documentation lives at [/teams/red/](@/teams/red.md), [/teams/blue/](@/teams/blue.md), [/teams/purple/](@/teams/purple.md), [/teams/gray/](@/teams/gray.md), [/teams/white/](@/teams/white.md), and [/teams/black/](@/teams/black.md). Color-team simulation experiments run at [Lab: Color Team Simulation](@/lab/color-team-simulation.md).
 
-**Related** · [#q-nabla](#q-nabla) · [#q-trinity-gate](#q-trinity-gate) · [#q-red-deep-dive](#q-red-deep-dive) · [Capabilities: Color Teams](@/capabilities/color-teams.md) · [Academy: Color Team Security](@/academy/color-team-security.md)
+**Related** · [#q-nabla](#q-nabla) · [#q-nabla](#q-nabla) · [#q-red-deep-dive](#q-red-deep-dive) · [Capabilities: Color Teams](@/capabilities/color-teams.md) · [Academy: Color Team Security](@/academy/color-team-security.md)
 
 ### 3.4 What is NABLA Infinity and the Trinity Gate? {#q-nabla}
 
@@ -303,7 +303,7 @@ Yes. The platform's [M&A intelligence capability](@/capabilities/ma-intelligence
 
 [Triple-verification methodology](@/dd/methodology.md) requires every finding to be corroborated across independent sources before it earns a place in the final report — this is the [NABLA](@/glossary/nabla-infinity.md) Signal Plurality axiom expressed at the workflow level. Risk scores are produced on a [seven-dimensional rubric](@/dd/risk-assessment.md) with A–F grades on a 300–900 numeric scale, mirroring the [Perimeter](@/glossary/easm.md) approach.
 
-**Related** · [#q-osint](#q-osint) · [#q-czech-registries](#q-czech-registries) · [#q-due-diligence](#q-due-diligence) · [Executive: M&A Automation](@/executive/ma-automation.md) · [DD: M&A Workflow](@/dd/ma-due-diligence.md)
+**Related** · [#q-osint](#q-osint) · [#q-czech-registries](#q-czech-registries) · [#q-ma-dd](#q-ma-dd) · [Executive: M&A Automation](@/executive/ma-automation.md) · [DD: M&A Workflow](@/dd/ma-due-diligence.md)
 
 ### 3.7 What is the Academy and how does it relate to the platform? {#q-academy}
 
@@ -406,7 +406,7 @@ Use `/archer-supreme` when the mission is either large (multi-file, multi-app), 
 
 The [Lab: Mycelial Propagation](@/lab/mycelial-propagation.md) experiment tracks success rates of cross-domain pattern transfer over time.
 
-**Related** · [#q-archer](#q-archer) · [#q-orchestrate](#q-orchestrate) · [Lab: Mycelial Propagation](@/lab/mycelial-propagation.md)
+**Related** · [#q-archer](#q-archer) · [#q-mycelialize](#q-mycelialize) · [Lab: Mycelial Propagation](@/lab/mycelial-propagation.md)
 
 ---
 

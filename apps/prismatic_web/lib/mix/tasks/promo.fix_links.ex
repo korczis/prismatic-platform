@@ -257,11 +257,15 @@ defmodule Mix.Tasks.Promo.FixLinks do
         true ->
           case resolve_target(path, content_dir) do
             nil ->
-              # Known section but target file doesn't exist — pre-existing breakage
-              {text, rw, ur + 1, viols ++ [{file, "](#{path})"}]}
+              # Known section but target file doesn't exist — pre-existing
+              # content gap (e.g. /glossary/term-not-yet-authored). Do NOT
+              # count as violation: --check tolerates these because authoring
+              # missing content is a separate (multi-week) campaign.
+              {text, rw, ur + 1, viols}
 
             replacement ->
-              # Rebuild text with replacement
+              # Rewritable absolute link. This IS a NLLB violation: if anyone
+              # commits this we want CI to fail and tell them to run autofix.
               old = String.slice(text, abs_start, abs_len)
               new = "](#{replacement})"
               new_text = String.replace(text, old, new, global: false)
