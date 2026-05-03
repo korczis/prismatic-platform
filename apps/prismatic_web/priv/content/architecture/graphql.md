@@ -34,36 +34,34 @@ The [Prismatic API application](@/apps/prismatic-api.md) also provides a REST ga
 
 The GraphQL schema follows a modular, type-first design where each domain concept maps to a dedicated type module. This architecture prevents the monolithic schema problem that plagues many GraphQL deployments, where a single schema file grows to thousands of lines and becomes unmaintainable.
 
-```
-Client Request
-      |
-      v
-  Phoenix Router (/api/graphql)
-      |
-      v
-  Absinthe.Plug (parse + validate)
-      |
-      v
-  Context Plug (authentication, metadata)
-      |
-      v
-  Schema (root types: query, mutation, subscription)
-      |
-      +---> Type Modules (Asset, Agent, Security, Compliance)
-      |         |
-      |         v
-      |     Resolvers (business logic delegation)
-      |         |
-      |         v
-      |     DataLoader (batched data access)
-      |         |
-      |         +---> Storage Protocol (ETS, Ecto, Redis, KuzuDB)
-      |
-      v
-  Middleware Pipeline (auth, logging, error handling)
-      |
-      v
-  Response Serialization (JSON)
+```mermaid
+flowchart TD
+    Client["Client Request"]
+    Router["Phoenix Router<br/><i>/api/graphql</i>"]
+    Plug["Absinthe.Plug<br/><i>parse + validate</i>"]
+    Ctx["Context Plug<br/><i>authentication, metadata</i>"]
+    Schema["Schema<br/><i>query · mutation · subscription</i>"]
+    Types["Type Modules<br/><i>Asset · Agent · Security · Compliance</i>"]
+    Resolvers["Resolvers<br/><i>business logic delegation</i>"]
+    Loader["DataLoader<br/><i>batched data access</i>"]
+    Storage["Storage Protocol<br/><i>ETS · Ecto · Redis · KuzuDB</i>"]
+    MW["Middleware Pipeline<br/><i>auth · logging · error handling</i>"]
+    Resp["Response Serialization<br/><i>JSON</i>"]
+
+    Client --> Router --> Plug --> Ctx --> Schema
+    Schema --> Types --> Resolvers --> Loader --> Storage
+    Schema --> MW --> Resp
+
+    classDef client fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef plug fill:#0f172a,stroke:#a855f7,color:#fff
+    classDef schema fill:#1e293b,stroke:#10b981,color:#fff
+    classDef resolver fill:#0f172a,stroke:#f59e0b,color:#fff
+    classDef store fill:#0f172a,stroke:#475569,color:#e2e8f0
+    class Client client
+    class Router,Plug,Ctx,MW plug
+    class Schema,Types schema
+    class Resolvers,Loader resolver
+    class Storage,Resp store
 ```
 
 The key design decision is that resolvers never contain business logic directly. They delegate to domain modules (such as `PrismaticPerimeter` or `PrismaticAgents`), which keeps the GraphQL layer thin and testable independently of the API transport. This also means the same business logic is reachable from LiveView dashboards, background jobs, and the [REST API](@/glossary/rest-api.md) without duplication.
