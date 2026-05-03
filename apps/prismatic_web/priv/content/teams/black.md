@@ -76,20 +76,24 @@ Black Team operations follow a structured analytical methodology designed to max
 
 ### Analysis Pipeline
 
-```
-Session Initialization (synthetic scenarios only)
-        ↓
-Threat Category Identification
-        ↓
-Adversarial Optimization Modeling
-        ↓
-Impact Assessment (abstract)
-        ↓
-Defense Priority Derivation
-        ↓
-4-Level Abstraction Filtering
-        ↓
-Filtered Output → Purple Team
+```mermaid
+flowchart TD
+    Init["Session Initialization<br/>(synthetic scenarios only)"]
+    Cat["Threat Category Identification"]
+    Adv["Adversarial Optimization Modeling"]
+    Impact["Impact Assessment (abstract)"]
+    Pri["Defense Priority Derivation"]
+    Filt["4-Level Abstraction Filtering"]
+    Out["Filtered Output → Purple Team"]
+
+    Init --> Cat --> Adv --> Impact --> Pri --> Filt --> Out
+
+    classDef stage fill:#0f172a,stroke:#475569,color:#e2e8f0
+    classDef gate fill:#1e293b,stroke:#dc2626,color:#fff
+    classDef hand fill:#1e293b,stroke:#a855f7,color:#fff
+    class Init gate
+    class Cat,Adv,Impact,Pri stage
+    class Filt,Out hand
 ```
 
 ### Abstraction Levels
@@ -240,17 +244,20 @@ The Black Team's isolation is the most stringent in the entire color-team archit
 
 ### Multi-Layer Isolation
 
-```
-Layer 1: Process Isolation (BEAM VM)
-  └── Separate OTP application, no shared state
-Layer 2: Network Isolation
-  └── Zero network access, no DNS resolution
-Layer 3: Filesystem Isolation
-  └── Read-only access to synthetic scenarios only
-Layer 4: State Isolation
-  └── Ephemeral — all state destroyed at session end
-Layer 5: Output Isolation
-  └── 4-level abstraction filter on all output
+```mermaid
+block-beta
+    columns 1
+    L1["Layer 1 — Process Isolation (BEAM VM)<br/>Separate OTP application, no shared state"]
+    L2["Layer 2 — Network Isolation<br/>Zero network access, no DNS resolution"]
+    L3["Layer 3 — Filesystem Isolation<br/>Read-only access to synthetic scenarios only"]
+    L4["Layer 4 — State Isolation<br/>Ephemeral — all state destroyed at session end"]
+    L5["Layer 5 — Output Isolation<br/>4-level abstraction filter on all output"]
+
+    style L1 fill:#0f172a,stroke:#dc2626,color:#fff
+    style L2 fill:#0f172a,stroke:#ea580c,color:#fff
+    style L3 fill:#0f172a,stroke:#d97706,color:#fff
+    style L4 fill:#0f172a,stroke:#ca8a04,color:#fff
+    style L5 fill:#0f172a,stroke:#16a34a,color:#fff
 ```
 
 ### Safety Verification
