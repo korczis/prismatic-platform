@@ -1,0 +1,45 @@
+{#-
+  Tera macro: cross_link
+
+  CZ — Účel:
+  HTML-šablonová varianta `cross_link` shortcode pro použití v Tera
+  šablonách (sidebar.html, navigation.html, base.html, vlastní layouty).
+  Sdílí stejnou logiku jako shortcode v `templates/shortcodes/cross_link.md`,
+  ale volá se z `{% import %}` direktivy, ne z markdown contentu.
+
+  EN — Purpose:
+  Tera-template counterpart to the Zola shortcode of the same name.
+  Use in HTML templates where shortcodes are not available.
+
+  Usage:
+    {% import "macros/cross_link.html" as cl %}
+    {{ cl::cross_link(path="/hub/dd/decisions/", text="DD Decisions") }}
+    {{ cl::cross_link(path="/osint/toolbox/", text="Toolbox", title="Run live OSINT tools", class="text-emerald-400") }}
+
+  Parameters:
+    path  (required) — Phoenix route path, must start with "/"
+    text  (required) — visible link text
+    title (optional) — title= attribute (default "")
+    class (optional) — extra CSS classes (default "")
+
+  Behavior identical to `templates/shortcodes/cross_link.md`. See that
+  file for output examples and deploy_target semantics.
+-#}
+{% macro cross_link(path, text, title="", class="") -%}
+{%- set deploy_target = config.extra.deploy_target | default(value="ghpages") -%}
+{%- set phoenix_base = config.extra.phoenix_base_url | default(value="https://prismatic-prod.fly.dev") -%}
+{%- set safe_path = path | trim -%}
+{%- if deploy_target == "fly" -%}
+{%- set href = safe_path -%}
+{%- set extra_attrs = "" -%}
+{%- else -%}
+{%- set href = phoenix_base ~ safe_path -%}
+{%- set extra_attrs = ' rel="external"' -%}
+{%- endif -%}
+{%- set title_attr = "" -%}
+{%- if title -%}{%- set title_attr = ' title="' ~ title ~ '"' -%}{%- endif -%}
+{%- set class_attr = ' class="cross-product-link' -%}
+{%- if class -%}{%- set class_attr = class_attr ~ " " ~ class -%}{%- endif -%}
+{%- set class_attr = class_attr ~ '"' -%}
+<a href="{{ href }}"{{ extra_attrs | safe }}{{ title_attr | safe }}{{ class_attr | safe }} data-cross-link="{{ safe_path }}">{{ text }}</a>
+{%- endmacro cross_link %}
