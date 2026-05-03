@@ -87,7 +87,8 @@ defmodule Mix.Tasks.Promo.Passes.BrokenImageAssetLink do
     repo_root = derive_repo_root!(content_root)
 
     violations =
-      Enum.flat_map(files, fn file ->
+      files
+      |> Enum.flat_map(fn file ->
         text = File.read!(file)
 
         if Helpers.exempt?(text, @exempt_marker) do
@@ -96,6 +97,7 @@ defmodule Mix.Tasks.Promo.Passes.BrokenImageAssetLink do
           process_file(text, file, content_root, repo_root)
         end
       end)
+      |> Enum.sort_by(&{&1.file, &1.message})
 
     if check? and violations != [] do
       {:violations, violations}

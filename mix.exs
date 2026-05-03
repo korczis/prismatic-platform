@@ -479,6 +479,9 @@ defmodule Prismatic.Umbrella.MixProject do
         "promo.fix_links --check",
         "promo.check_anchors --check --quiet",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
         "truth.validate"
       ],
 
@@ -497,6 +500,9 @@ defmodule Prismatic.Umbrella.MixProject do
         "promo.fix_links --check",
         "promo.check_anchors --check --quiet",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
         "credo --mute-exit-status",
         "health.score --min 60",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"

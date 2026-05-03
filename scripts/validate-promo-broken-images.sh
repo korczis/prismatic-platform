@@ -79,6 +79,16 @@ case "$MODE" in
     CURRENT=$(count_violations)
     echo "$CURRENT" > "$BASELINE_FILE"
     echo -e "${GREEN}[OK]${NC} Baseline updated: $CURRENT broken image refs"
+
+    # Sidecar enriched baseline — sorted violation list + grouped summary.
+    # Keeps .count and .json in sync. Failure here is advisory: .count is
+    # the load-bearing ratchet; .json is a human-review aid.
+    JSON_FILE="${BASELINE_FILE%.count}.json"
+    if mix promo.baseline_images_json --output "$JSON_FILE" 2>/dev/null; then
+      echo -e "${GREEN}[OK]${NC} JSON sidecar regenerated: $JSON_FILE"
+    else
+      echo -e "${YELLOW}[WARN]${NC} JSON sidecar NOT regenerated (run \`mix promo.baseline_images_json\` manually)"
+    fi
     exit 0
     ;;
   check|"")

@@ -3787,6 +3787,16 @@ promo-build target="github":
 promo-preview:
     @cd sites/promo && zola serve
 
+# Run all promo content/site validation gates locally with per-stage timing.
+# Same gate set CI runs (link-normalize → anchor-check → broken-refs →
+# broken-image-assets → zola-build), in CI's order. Fail-fast by default.
+# Usage:
+#   just promo-validate            # fail-fast (default)
+#   just promo-validate --no-fail-fast
+[group('promo')]
+promo-validate *args:
+    @cd apps/prismatic_web && mix promo.validate {{args}}
+
 # Deploy the promo site to a given target (currently only github is wired).
 # Usage: just promo-deploy [target]   (default: github)
 # WARNING: github target force-pushes to prismatic-reality-com/prismatic-promo:main.
@@ -3825,3 +3835,62 @@ tach-exempt-staged:
 # Add REAL:SIMULATION_OK to all staged .ex files
 real-exempt-staged:
     @git diff --cached --name-only | grep '\.ex$' | xargs ./scripts/bulk-add-markers.sh REAL:SIMULATION_OK
+
+# ==============================================================================
+# LOCAL CI / GITLAB RUNNER
+# ==============================================================================
+# 🇨🇿 Lokální spouštění CI bez konzumace gitlab.com compute minutes.
+# Two layers:
+#   1. gitlab-ci-local  — žádný push, žádná registrace, sub-sec iterace
+#   2. self-hosted runner registered to gitlab.com — push triggers, 0 minutes
+# Docs: docs/ci-cd/LOCAL_RUNNER_SETUP.md
+
+# Show local runner / gitlab-ci-local / glab status
+[group('local-ci')]
+runner-status:
+    @./scripts/setup-local-gitlab-runner.sh --status
+
+# Register a new self-hosted runner (interactive prompt for glrt-* token)
+# Get token at: https://gitlab.com/korczis/prismatic-platform/-/settings/ci_cd
+[group('local-ci')]
+runner-setup:
+    @./scripts/setup-local-gitlab-runner.sh
+
+# Restart the brew-managed gitlab-runner LaunchAgent
+[group('local-ci')]
+runner-restart:
+    @brew services restart gitlab-runner
+    @echo "[runner-restart] gitlab-runner LaunchAgent restarted"
+
+# Tear down: unregister all local runners + stop service
+[group('local-ci')]
+runner-unregister:
+    @./scripts/setup-local-gitlab-runner.sh --unregister
+
+# Edit ~/.gitlab-runner/config.toml + restart (preserve token!)
+[group('local-ci')]
+runner-tune:
+    @./scripts/setup-local-gitlab-runner.sh --tune
+
+# List all jobs available in .gitlab-ci.yml (parsed locally)
+[group('local-ci')]
+ci-list:
+    @gitlab-ci-local --list
+
+# Run a SINGLE CI job locally without push (uses gitlab-ci-local + Docker)
+# Usage: just ci-local <job-name>
+# Example: just ci-local credo
+[group('local-ci')]
+ci-local job:
+    @echo "[ci-local] Running job '{{job}}' locally via gitlab-ci-local"
+    @gitlab-ci-local {{job}}
+
+# Validate .gitlab-ci.yml syntax against gitlab.com (server-side lint)
+[group('local-ci')]
+ci-lint:
+    @glab ci lint
+
+# Tail logs of latest pipeline (after push) without opening WebUI
+[group('local-ci')]
+ci-trace:
+    @glab ci trace

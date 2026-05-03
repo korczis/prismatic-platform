@@ -96,6 +96,70 @@ jobs:
           chmod +x test/scripts/test-validate-promo-broken-refs.sh
           bash test/scripts/test-validate-promo-broken-refs.sh
 
+  # ===========================================================================
+  # FLLM FOUC Ratchet (cheap bash-only job, ~5s)
+  # Blocks introduction of new FOUC-vulnerable Alpine.js x-show templates
+  # missing x-cloak. Baseline: .aiad/baselines/fllm-fouc.count.
+  # ===========================================================================
+  fllm-ratchet:
+    name: FLLM FOUC Ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run FLLM-FOUC ratchet
+        run: bash scripts/validate-fllm-fouc.sh check
+      - name: On failure, dump report
+        if: failure()
+        run: bash scripts/validate-fllm-fouc.sh --report
+
+  # ===========================================================================
+  # ZERO Bare-Rescue Ratchet (cheap bash-only job, ~5s)
+  # Blocks introduction of new bare rescue clauses without typed exception
+  # modules. Baseline: .aiad/baselines/zero-bare-rescue.count.
+  # ===========================================================================
+  zero-ratchet:
+    name: ZERO Bare-Rescue Ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ZERO bare-rescue ratchet
+        run: bash scripts/validate-zero-bare-rescue.sh check
+      - name: On failure, dump report
+        if: failure()
+        run: bash scripts/validate-zero-bare-rescue.sh --report
+
+  # ===========================================================================
+  # TACH Missing-Tests Ratchet (cheap bash-only job, ~5s)
+  # Blocks introduction of new lib modules without corresponding test files.
+  # Baseline: .aiad/baselines/tach-missing-tests.count.
+  # ===========================================================================
+  tach-ratchet:
+    name: TACH Missing-Tests Ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run TACH missing-tests ratchet
+        run: bash scripts/validate-tach-missing-tests.sh check
+      - name: On failure, dump report
+        if: failure()
+        run: bash scripts/validate-tach-missing-tests.sh --report
+
+  # ===========================================================================
+  # NLLB Broken-Image-Asset Ratchet (cheap bash-only job, ~5s)
+  # Blocks introduction of new broken image refs in promo content.
+  # Baseline: .aiad/baselines/promo-broken-images.count.
+  # ===========================================================================
+  nllb-broken-images-ratchet:
+    name: NLLB Broken-Image-Asset Ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run NLLB broken-image-asset ratchet
+        run: bash scripts/validate-promo-broken-images.sh check
+      - name: On failure, dump report
+        if: failure()
+        run: bash scripts/validate-promo-broken-images.sh --report
+
   quality:
     name: Quality Checks
     runs-on: ubuntu-latest

@@ -40,4 +40,56 @@ if [[ -x scripts/validate-promo-broken-refs.sh ]] && [[ "${NLLB_RATCHET_SKIP:-0}
     fi
 fi
 
+# FLLM FOUC Ratchet
+# Blocks pushes that introduce NEW FOUC-vulnerable Alpine.js x-show templates
+# missing x-cloak. Ratchet semantics: count can only go down vs baseline at
+# .aiad/baselines/fllm-fouc.count. Skip with FLLM_RATCHET_SKIP=1 (use sparingly).
+if [[ -x scripts/validate-fllm-fouc.sh ]] && [[ "${FLLM_RATCHET_SKIP:-0}" != "1" ]]; then
+    echo ""
+    echo "🎨 FLLM FOUC Ratchet"
+    echo "──────────────────"
+    if ! bash scripts/validate-fllm-fouc.sh check; then
+        echo ""
+        echo "🚨 Push blocked: new FOUC-vulnerable templates detected."
+        echo "   Fix: add x-cloak to <div x-show=...> elements OR set FLLM_RATCHET_SKIP=1 (rare)."
+        exit 1
+    fi
+fi
+
+# ZERO Bare-Rescue Ratchet
+# Blocks pushes that introduce NEW bare rescue clauses (rescue _ -> / rescue e ->)
+# without typed exception modules. Ratchet semantics: count can only go down vs
+# baseline at .aiad/baselines/zero-bare-rescue.count.
+# Skip with ZERO_RATCHET_SKIP=1 (use sparingly).
+if [[ -x scripts/validate-zero-bare-rescue.sh ]] && [[ "${ZERO_RATCHET_SKIP:-0}" != "1" ]]; then
+    echo ""
+    echo "⚡ ZERO Bare-Rescue Ratchet"
+    echo "─────────────────────────"
+    if ! bash scripts/validate-zero-bare-rescue.sh check; then
+        echo ""
+        echo "🚨 Push blocked: new bare-rescue clauses introduced."
+        echo "   Fix: type the rescue (rescue e in [Module.Error] -> ...) OR add # ZERO:RESCUE_OK marker."
+        echo "   OR set ZERO_RATCHET_SKIP=1 (rare, requires justification)."
+        exit 1
+    fi
+fi
+
+# TACH Missing-Tests Ratchet
+# Blocks pushes that introduce NEW lib modules without corresponding test files.
+# Ratchet semantics: count can only go down vs baseline at
+# .aiad/baselines/tach-missing-tests.count.
+# Skip with TACH_RATCHET_SKIP=1 (use sparingly).
+if [[ -x scripts/validate-tach-missing-tests.sh ]] && [[ "${TACH_RATCHET_SKIP:-0}" != "1" ]]; then
+    echo ""
+    echo "🧪 TACH Missing-Tests Ratchet"
+    echo "──────────────────────────"
+    if ! bash scripts/validate-tach-missing-tests.sh check; then
+        echo ""
+        echo "🚨 Push blocked: new lib modules without corresponding tests."
+        echo "   Fix: create test/X/Y/Z_test.exs OR add # TACH:EXEMPT to lib/X/Y/Z.ex header."
+        echo "   OR set TACH_RATCHET_SKIP=1 (rare, requires justification)."
+        exit 1
+    fi
+fi
+
 echo "✅ Pre-push validation complete"

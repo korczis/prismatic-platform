@@ -1,0 +1,826 @@
+{
+  "command": "mix promo.baseline_images_json",
+  "total": 161,
+  "violations": [
+    {
+      "file": "about/author.md",
+      "path": "/images/author-hero.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/18-pillar-doctrine-self-enforcing-quality.md",
+      "path": "/images/blog/18-pillar-doctrine.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/552-autonomous-agents.md",
+      "path": "/images/blog/552-agents.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/_index.md",
+      "path": "/images/blog-og.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/announcing-kompendium-epistemicke-anihilace.md",
+      "path": "/images/blog/kompendium.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/api-security-rate-limiting.md",
+      "path": "/images/blog/api-security-rate-limiting.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/audit-trail-implementation.md",
+      "path": "/images/blog/audit-trail-implementation.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/authentication-authorization-design.md",
+      "path": "/images/blog/authentication-authorization-design.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/automating-ma-due-diligence.md",
+      "path": "/images/blog/ma-due-diligence.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/beneficial-ownership-analysis.md",
+      "path": "/images/blog/beneficial-ownership-analysis.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/broadway-pipeline-processing.md",
+      "path": "/images/blog/broadway-pipeline-processing.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/broadway-pipelines-for-continuous-osint.md",
+      "path": "/images/blog/broadway-osint.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/building-intelligence-platform-with-elixir.md",
+      "path": "/images/blog/intelligence-platform-elixir.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/building-osint-adapters-with-elixir.md",
+      "path": "/images/blog/osint-adapter-guide.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/cer-nis2-automating-czech-compliance.md",
+      "path": "/images/blog/cer-nis2-compliance.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/certificate-transparency-monitoring.md",
+      "path": "/images/blog/certificate-transparency-monitoring.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/ci-cd-pipeline-architecture.md",
+      "path": "/images/blog/ci-cd-pipeline-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/circuit-breakers-for-flaky-osint.md",
+      "path": "/images/blog/circuit-breakers.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/command-palette-228-commands.md",
+      "path": "/images/blog/command-palette.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/complete-guide-to-prismatic-osint-adapters.md",
+      "path": "/images/blog/osint-adapters-complete-guide.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/concurrent-data-processing.md",
+      "path": "/images/blog/concurrent-data-processing.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/configuration-management-umbrella.md",
+      "path": "/images/blog/configuration-management-umbrella.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/cqrs-for-dd-case-state.md",
+      "path": "/images/blog/cqrs-dd.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/cross-border-dd-challenges.md",
+      "path": "/images/blog/cross-border-dd-challenges.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/czech-business-registry-deep-dive.md",
+      "path": "/images/blog/czech-registries.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/dd-pipeline-two-phase-architecture.md",
+      "path": "/images/blog/dd-pipeline-two-phase-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/dd-report-generation.md",
+      "path": "/images/blog/dd-report-generation.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/decision-core-closed-loop-intelligence.md",
+      "path": "/images/blog/decision-core.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/decision-core-closed-loop.md",
+      "path": "/images/blog/decision-core.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/decision-engine-data-to-intelligence.md",
+      "path": "/images/blog/decision-engine.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/decision-envelopes-sealed-intelligence.md",
+      "path": "/images/blog/decision-envelope.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/demo-mode-safe-showcasing.md",
+      "path": "/images/blog/demo-mode-safe-showcasing.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/dialyzer-specs-and-success-typing.md",
+      "path": "/images/blog/dialyzer-specs.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/dns-intelligence-enumeration.md",
+      "path": "/images/blog/dns-intelligence-enumeration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/easm-automating-attack-surface-discovery.md",
+      "path": "/images/blog/easm-discovery.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/easm-continuous-attack-surface.md",
+      "path": "/images/blog/easm-loop.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/ecto-changesets-validation-boundary.md",
+      "path": "/images/blog/ecto-changesets.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/ecto-multi-for-audit-safe-writes.md",
+      "path": "/images/blog/ecto-multi.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/entity-resolution-connecting-intelligence-dots.md",
+      "path": "/images/blog/entity-resolution.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/entity-resolution-the-hard-part-of-dd.md",
+      "path": "/images/blog/entity-resolution.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/error-handling-strategies-elixir.md",
+      "path": "/images/blog/error-handling-strategies-elixir.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/error-intelligence-pipeline.md",
+      "path": "/images/blog/error-intelligence-pipeline.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/ets-backed-registries-sub-millisecond-access.md",
+      "path": "/images/blog/ets-registries.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/ets-backed-registries-the-performance-trick.md",
+      "path": "/images/blog/ets-registry.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/feature-flags-for-gradual-rollout.md",
+      "path": "/images/blog/feature-flags.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/financial-analysis-automation.md",
+      "path": "/images/blog/financial-analysis-automation.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/from-monolith-to-94-apps.md",
+      "path": "/images/blog/monolith-to-94.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/from-rescue-to-typed-errors.md",
+      "path": "/images/blog/typed-errors.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/generation-19-ecosystem-expansion.md",
+      "path": "/images/blog/gen-19-evolution.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/genserver-patterns-production.md",
+      "path": "/images/blog/genserver-patterns-production.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/hawkeye-visitor-intelligence.md",
+      "path": "/images/blog/hawkeye-visitor-intelligence.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/hypothesis-driven-investigation.md",
+      "path": "/images/blog/hypothesis-driven-investigation.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/interactive-academy-learning-intelligence.md",
+      "path": "/images/blog/interactive-academy.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/introducing-prismatic-sdk.md",
+      "path": "/images/blog/prismatic-sdk-launch.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/investigation-report-system.md",
+      "path": "/images/blog/investigation-report-system.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/knowledge-graph-for-dd.md",
+      "path": "/images/blog/knowledge-graph.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/kompletni-pruvodce-osint-adaptery-prismatic.md",
+      "path": "/images/blog/osint-adapters-complete-guide.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/kuzudb-graph-database-patterns.md",
+      "path": "/images/blog/kuzudb-graph-database-patterns.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/litigation-monitoring-czech.md",
+      "path": "/images/blog/litigation-monitoring-czech.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/livebook-for-intelligence-experiments.md",
+      "path": "/images/blog/livebook.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/liveview-hub-patterns-intelligence-ui.md",
+      "path": "/images/blog/liveview-hub.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/liveview-performance-patterns.md",
+      "path": "/images/blog/liveview-performance.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/liveview-streams-for-large-datasets.md",
+      "path": "/images/blog/liveview-streams.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/mcp-integration-connecting-ai-to-tools.md",
+      "path": "/images/blog/mcp-integration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/meilisearch-for-intelligence-search.md",
+      "path": "/images/blog/meilisearch.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/meilisearch-full-text-search.md",
+      "path": "/images/blog/meilisearch-full-text-search.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/mendel-genetic-algorithm-system.md",
+      "path": "/images/blog/mendel-genetic-algorithm-system.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/meta-evolution-when-ai-evolves-ai.md",
+      "path": "/images/blog/meta-evolution.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/mix-releases-zero-surprise-deploys.md",
+      "path": "/images/blog/mix-releases.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/mycelial-network-architecture.md",
+      "path": "/images/blog/mycelial-network-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/nabla-infinity-epistemic-confidence.md",
+      "path": "/images/blog/nabla-epistemic.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/nabla-infinity-epistemic-engine.md",
+      "path": "/images/blog/nabla-infinity.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/nis2-compliance-as-code.md",
+      "path": "/images/blog/nis2-code.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/notification-system-design.md",
+      "path": "/images/blog/notification-system-design.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/observer-in-production.md",
+      "path": "/images/blog/observer-prod.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/open-corporates-integration.md",
+      "path": "/images/blog/open-corporates-integration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/openapi-swagger-integration.md",
+      "path": "/images/blog/openapi-swagger-integration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/osint-mesh-multi-source-correlation.md",
+      "path": "/images/blog/osint-mesh.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/osint-signal-synthesis-grace-framework.md",
+      "path": "/images/blog/grace-framework.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/phoenix-pubsub-fan-out-patterns.md",
+      "path": "/images/blog/pubsub-fanout.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/phoenix-pubsub-real-time-events.md",
+      "path": "/images/blog/phoenix-pubsub-real-time-events.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/platform-truth-dynamic-statistics.md",
+      "path": "/images/blog/platform-truth-dynamic-statistics.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/polyglot-persistence-four-adapters-one-api.md",
+      "path": "/images/blog/polyglot-persistence.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/postgresql-timescaledb-patterns.md",
+      "path": "/images/blog/postgresql-timescaledb-patterns.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/pre-commit-security-gates.md",
+      "path": "/images/blog/pre-commit-security-gates.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/prismatic-sdk-python-guide.md",
+      "path": "/images/blog/prismatic-sdk-python-guide.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/prismatic-sdk-typescript-guide.md",
+      "path": "/images/blog/prismatic-sdk-typescript-guide.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/property-based-testing-elixir.md",
+      "path": "/images/blog/property-based-testing-elixir.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/property-based-testing-for-osint-parsers.md",
+      "path": "/images/blog/property-testing.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/rag-for-internal-knowledge.md",
+      "path": "/images/blog/rag.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/real-time-dashboards-chartjs.md",
+      "path": "/images/blog/real-time-dashboards-chartjs.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/red-team-color-operations.md",
+      "path": "/images/blog/color-teams.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/release-management-elixir.md",
+      "path": "/images/blog/release-management-elixir.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/rest-api-auto-discovery.md",
+      "path": "/images/blog/rest-api-auto-discovery.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/risk-scoring-methodology.md",
+      "path": "/images/blog/risk-scoring-methodology.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/sanctions-screening-automation.md",
+      "path": "/images/blog/sanctions-screening-automation.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/seadf-autonomous-development.md",
+      "path": "/images/blog/seadf-autonomous-development.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/security-ratings-easm-explained.md",
+      "path": "/images/blog/easm-security-ratings.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/self-evolving-architecture.md",
+      "path": "/images/blog/self-evolving-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/self-healing-otp-supervision-trees.md",
+      "path": "/images/blog/otp-supervision.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/seller-side-dataroom-streamlining-ma.md",
+      "path": "/images/blog/seller-dataroom.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/shipping-zola-github-pages-postmortem.md",
+      "path": "/images/blog/devops.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/shodan-integration-guide.md",
+      "path": "/images/blog/shodan-integration-guide.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/sparkline-content-analysis.md",
+      "path": "/images/blog/sparkline-content-analysis.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/supervision-trees-for-osint-pipelines.md",
+      "path": "/images/blog/supervision-trees.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/task-async-stream-patterns.md",
+      "path": "/images/blog/task-async-stream.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/telemetry-driven-development.md",
+      "path": "/images/blog/telemetry-driven-development.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/telemetry-first-observability.md",
+      "path": "/images/blog/telemetry-first.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/telemetry-to-prometheus-pipeline.md",
+      "path": "/images/blog/telemetry-prom.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/threat-intelligence-feeds.md",
+      "path": "/images/blog/threat-intelligence-feeds.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/timescaledb-for-intelligence-telemetry.md",
+      "path": "/images/blog/timescaledb.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/type-safe-apis-elixir.md",
+      "path": "/images/blog/type-safe-apis-elixir.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/umbrella-apps-when-and-why.md",
+      "path": "/images/blog/umbrella-apps.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/umbrella-architecture-at-scale.md",
+      "path": "/images/blog/umbrella-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/virustotal-intelligence-integration.md",
+      "path": "/images/blog/virustotal-intelligence-integration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/whois-domain-intelligence.md",
+      "path": "/images/blog/whois-domain-intelligence.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "blog/zero-trust-elixir-seal-doctrine.md",
+      "path": "/images/blog/zero-trust-elixir-seal-doctrine.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/_index.md",
+      "path": "/images/sections/dd.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/case-management.md",
+      "path": "/images/dd/case-management.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/cases/2026-02-12-tomas-korcak.md",
+      "path": "/images/sections/dd.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/cases/_index.md",
+      "path": "/images/sections/dd.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/compliance.md",
+      "path": "/images/dd/compliance.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/czech-registries.md",
+      "path": "/images/dd/czech-registries.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/entity-management.md",
+      "path": "/images/dd/entity-management.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/graph-analysis.md",
+      "path": "/images/dd/graph-analysis.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/ma-due-diligence.md",
+      "path": "/images/dd/ma-due-diligence.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/methodology.md",
+      "path": "/images/dd/methodology.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/osint-integration.md",
+      "path": "/images/dd/osint-integration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/pipeline-architecture.md",
+      "path": "/images/dd/pipeline-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/platform-architecture.md",
+      "path": "/images/dd/platform-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "dd/risk-assessment.md",
+      "path": "/images/dd/risk-assessment.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "developers/_index.md",
+      "path": "/images/developers-hero.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "developers/community/_index.md",
+      "path": "/images/community-collaboration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "developers/plugins/_index.md",
+      "path": "/images/plugin-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "developers/sdk/_index.md",
+      "path": "/images/sdk-architecture.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "developers/ui-components/_index.md",
+      "path": "/images/ui-components-showcase.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/_index.md",
+      "path": "/images/sections/executive-value-proposition.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/board-governance.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/case-studies.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/competitive-analysis.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/compliance-automation.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/investment-optimization.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/landing-page-copy.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/ma-automation.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/roi-calculator.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/security-dashboard.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "executive/strategic-risk-assessment.md",
+      "path": "/images/sections/executive.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "hub/_index.md",
+      "path": "/images/sections/hub.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "hub/agents.md",
+      "path": "/images/sections/hub.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "hub/analytics.md",
+      "path": "/images/sections/hub.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "hub/dashboard.md",
+      "path": "/images/sections/hub.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "hub/osint.md",
+      "path": "/images/sections/hub.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "kompendium/_index.md",
+      "path": "/images/sections/kompendium.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "lab/livebook-integration.md",
+      "path": "/images/lab/livebook-integration.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "philosophy/_index.md",
+      "path": "/images/sections/philosophy.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "philosophy/boundary-ethics.md",
+      "path": "/images/philosophy/boundary-ethics.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "philosophy/ceremonial-computing.md",
+      "path": "/images/philosophy/ceremonial-computing.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "philosophy/epistemic-integrity.md",
+      "path": "/images/philosophy/epistemic-integrity.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "philosophy/ghl-framework.md",
+      "path": "/images/philosophy/ghl-framework.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "philosophy/intellectual-sovereignty.md",
+      "path": "/images/philosophy/intellectual-sovereignty.png",
+      "kind": "frontmatter image field"
+    },
+    {
+      "file": "philosophy/invocation-oath.md",
+      "path": "/images/philosophy/invocation-oath.png",
+      "kind": "frontmatter image field"
+    }
+  ],
+  "summary_by_prefix": {
+    "/images/author-hero.png/": 1,
+    "/images/blog-og.png/": 1,
+    "/images/blog/": 115,
+    "/images/community-collaboration.png/": 1,
+    "/images/dd/": 11,
+    "/images/developers-hero.png/": 1,
+    "/images/lab/": 1,
+    "/images/philosophy/": 6,
+    "/images/plugin-architecture.png/": 1,
+    "/images/sdk-architecture.png/": 1,
+    "/images/sections/": 21,
+    "/images/ui-components-showcase.png/": 1
+  },
+  "generated_at": "2026-05-03T05:36:35Z"
+}
