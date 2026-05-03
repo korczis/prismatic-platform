@@ -58,24 +58,41 @@ Telemetry inverts the model. The application code emits lightweight events (a li
 
 The platform's telemetry system operates in three layers: emission (instrumentation points in application code), routing (the `:telemetry` dispatch mechanism), and consumption (handlers that transform events into metrics, traces, and alerts).
 
-```
-Layer 1: Emission (Application Code)
-  |
-  | :telemetry.execute/3 or :telemetry.span/3
-  |
-  v
-Layer 2: Routing (:telemetry library)
-  |
-  | Pattern-matched dispatch to all attached handlers
-  |
-  +------+--------+---------+----------+
-  |      |        |         |          |
-  v      v        v         v          v
-Metrics  Traces   Alerts   Dashboard  Audit Log
-Handler  Handler  Handler  Handler    Handler
-  |      |        |         |          |
-  v      v        v         v          v
-Prometheus  OTLP  PagerDuty LiveView  Event Store
+```mermaid
+flowchart TD
+    Layer1["Layer 1 — Emission<br/><i>Application Code</i><br/>:telemetry.execute/3 or :telemetry.span/3"]
+    Layer2["Layer 2 — Routing<br/><i>:telemetry library</i><br/>Pattern-matched dispatch to all attached handlers"]
+    Metrics["Metrics Handler"]
+    Traces["Traces Handler"]
+    Alerts["Alerts Handler"]
+    Dash["Dashboard Handler"]
+    Audit["Audit Log Handler"]
+    Prom["Prometheus"]
+    OTLP["OTLP"]
+    PD["PagerDuty"]
+    LV["LiveView"]
+    ES["Event Store"]
+
+    Layer1 --> Layer2
+    Layer2 --> Metrics
+    Layer2 --> Traces
+    Layer2 --> Alerts
+    Layer2 --> Dash
+    Layer2 --> Audit
+    Metrics --> Prom
+    Traces --> OTLP
+    Alerts --> PD
+    Dash --> LV
+    Audit --> ES
+
+    classDef emit fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef route fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef handler fill:#0f172a,stroke:#10b981,color:#fff
+    classDef sink fill:#0f172a,stroke:#475569,color:#e2e8f0
+    class Layer1 emit
+    class Layer2 route
+    class Metrics,Traces,Alerts,Dash,Audit handler
+    class Prom,OTLP,PD,LV,ES sink
 ```
 
 ### Event Naming Convention
