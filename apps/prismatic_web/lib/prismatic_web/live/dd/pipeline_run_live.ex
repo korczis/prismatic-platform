@@ -3,8 +3,8 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   End-to-end Due Diligence pipeline runner.
 
   This LiveView is intentionally thin: it collects input, hands it to
-  the canonical DD entrypoint `Prismatic.DueDiligence.run/1`, and
-  renders the structured result. It performs no signal collection,
+  the canonical decision pipeline via `Prismatic.DecisionPipeline.run/1`,
+  and renders the structured result. It performs no signal collection,
   scoring, or domain logic locally.
 
   Route: `/hub/dd/pipeline-run`
@@ -14,7 +14,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.AsyncResult
-  alias Prismatic.DueDiligence
+  alias Prismatic.DecisionPipeline
 
   @initial_form %{
     "subject" => "",
@@ -47,7 +47,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
           |> assign(:dd_loading, true)
           |> assign(:dd_error, nil)
           |> assign(:dd_async, AsyncResult.loading())
-          |> start_async(:run_due_diligence, fn -> DueDiligence.run(input) end)
+          |> start_async(:run_due_diligence, fn -> DecisionPipeline.run(input) end)
 
         {:noreply, socket}
 

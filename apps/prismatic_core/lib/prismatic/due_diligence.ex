@@ -45,7 +45,7 @@ defmodule Prismatic.DueDiligence do
   `:stage`, `:status`, and `:subject_type`.
   """
 
-  alias Prismatic.DueDiligence.Pipeline
+  alias Prismatic.DecisionPipeline
 
   @typedoc """
   DD-shaped report returned to the UI. Stable contract.
@@ -145,7 +145,22 @@ defmodule Prismatic.DueDiligence do
 
   """
   @spec run(input()) :: {:ok, report()} | {:error, error()}
-  def run(input) when is_map(input), do: Pipeline.run(input)
+  def run(input) when is_map(input) do
+    # Pre-validate: the DD facade requires a `:subject` key so that the
+    # canonical pipeline's dispatch (`dd_shape?`) routes the call to
+    # the DD pipeline rather than to the universal pipeline (which
+    # accepts empty inputs as an :insufficient_input verdict).
+    if Map.has_key?(input, :subject) or Map.has_key?(input, "subject") do
+      DecisionPipeline.run(input)
+    else
+      {:error,
+       %{
+         code: :invalid_input,
+         message: "subject is required",
+         details: %{field: :subject}
+       }}
+    end
+  end
 
   def run(_other) do
     {:error,
