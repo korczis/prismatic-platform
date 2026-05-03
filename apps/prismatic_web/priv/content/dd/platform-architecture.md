@@ -50,30 +50,39 @@ Due diligence platforms impose specific technical requirements that align well w
 
 ### Architecture Overview
 
-```
-                                    Phoenix LiveView (Port 4000)
-                                           |
-                            +--------------+--------------+
-                            |              |              |
-                     Case Manager    Entity Manager   Report Generator
-                            |              |              |
-                     +------+------+   +---+---+     +---+---+
-                     |             |   |       |     |       |
-                  Workflow      Access |    Graph     Template
-                  Engine       Control|    Engine     Engine
-                                      |       |
-                            +---------+-+   +-+--------+
-                            |           |   |          |
-                      PostgreSQL   Meilisearch   KuzuDB
-                            |
-              +-------------+-------------+
-              |             |             |
-        OSINT Engine   Validation    Risk Scoring
-              |          Engine         Engine
-              |
-    +---------+---------+
-    |    |    |    |    |
-  Src1 Src2 Src3 ... Src122
+```mermaid
+flowchart TD
+    LV["Phoenix LiveView<br/>(Port 4000)"]
+    LV --> Case["Case Manager"]
+    LV --> Entity["Entity Manager"]
+    LV --> Report["Report Generator"]
+
+    Case --> WF["Workflow Engine"]
+    Case --> Access["Access Control"]
+    Entity --> Graph["Graph Engine"]
+    Report --> Tmpl["Template Engine"]
+
+    WF --> PG["PostgreSQL"]
+    Access --> PG
+    Graph --> Kuzu["KuzuDB"]
+    Tmpl --> Meili["Meilisearch"]
+
+    PG --> Osint["OSINT Engine"]
+    PG --> Val["Validation Engine"]
+    PG --> Risk["Risk Scoring Engine"]
+
+    Osint --> Sources["122 OSINT Sources<br/>(Czech · Infrastructure · Threat · Financial · Compliance)"]
+
+    classDef ui fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef mgr fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef engine fill:#1e293b,stroke:#10b981,color:#fff
+    classDef store fill:#0f172a,stroke:#f59e0b,color:#fff
+    classDef sources fill:#0f172a,stroke:#475569,color:#e2e8f0
+    class LV ui
+    class Case,Entity,Report mgr
+    class WF,Access,Graph,Tmpl,Osint,Val,Risk engine
+    class PG,Kuzu,Meili store
+    class Sources sources
 ```
 
 ## Application Modules
@@ -297,32 +306,38 @@ This architecture ensures that PostgreSQL remains the single source of truth whi
 
 The DD subsystem's supervision tree follows OTP best practices with isolated failure domains:
 
-```
-DD.Application
-  |
-  +-- DD.Supervisor (one_for_one)
-       |
-       +-- DD.CaseRegistry (permanent)
-       |
-       +-- DD.WorkflowSupervisor (one_for_one)
-       |    |
-       |    +-- DD.WorkflowEngine (permanent)
-       |    +-- DD.TaskWorkerPool (simple_one_for_one, dynamic workers)
-       |
-       +-- DD.OsintSupervisor (rest_for_one)
-       |    |
-       |    +-- OsintCore.SourceRegistry (permanent)
-       |    +-- OsintCore.CollectionPipeline (permanent)
-       |    +-- OsintCore.HealthMonitor (permanent)
-       |
-       +-- DD.StorageSupervisor (one_for_one)
-       |    |
-       |    +-- StorageKuzudb.Client (permanent)
-       |    +-- StorageMeilisearch.Client (permanent)
-       |
-       +-- DD.MonitoringSupervisor (simple_one_for_one)
-            |
-            +-- DD.Monitor (per-entity, dynamic)
+```mermaid
+flowchart TD
+    App["DD.Application"]
+    Sup["DD.Supervisor<br/><i>one_for_one</i>"]
+    App --> Sup
+
+    Sup --> Reg["DD.CaseRegistry<br/><i>permanent</i>"]
+    Sup --> WfSup["DD.WorkflowSupervisor<br/><i>one_for_one</i>"]
+    Sup --> OsSup["DD.OsintSupervisor<br/><i>rest_for_one</i>"]
+    Sup --> StSup["DD.StorageSupervisor<br/><i>one_for_one</i>"]
+    Sup --> MnSup["DD.MonitoringSupervisor<br/><i>simple_one_for_one</i>"]
+
+    WfSup --> Wf1["DD.WorkflowEngine<br/><i>permanent</i>"]
+    WfSup --> Wf2["DD.TaskWorkerPool<br/><i>simple_one_for_one, dynamic</i>"]
+
+    OsSup --> Os1["OsintCore.SourceRegistry"]
+    OsSup --> Os2["OsintCore.CollectionPipeline"]
+    OsSup --> Os3["OsintCore.HealthMonitor"]
+
+    StSup --> St1["StorageKuzudb.Client"]
+    StSup --> St2["StorageMeilisearch.Client"]
+
+    MnSup --> Mn1["DD.Monitor<br/><i>per-entity, dynamic</i>"]
+
+    classDef root fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef sup fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef worker fill:#0f172a,stroke:#64748b,color:#e2e8f0
+    classDef dyn fill:#0f172a,stroke:#10b981,color:#e2e8f0
+    class App,Sup root
+    class WfSup,OsSup,StSup,MnSup sup
+    class Reg,Wf1,Os1,Os2,Os3,St1,St2 worker
+    class Wf2,Mn1 dyn
 ```
 
 **Failure Isolation**: If the KuzuDB client crashes, only the storage supervisor restarts it. Active OSINT collection continues, and PostgreSQL writes are unaffected. If an individual source adapter crashes during a query, only that query fails; other concurrent source queries continue.

@@ -18,7 +18,7 @@ status = "stub"
 
 **Security posture** is a holistic assessment of an organization's security maturity, encompassing controls, configurations, vulnerabilities, and risk exposure. Security posture assessment combines technical scanning (vulnerability enumeration), policy review, and threat intelligence.
 
-Prismatic's [Perimeter](@/glossary/perimeter.md) EASM system continuously monitors external security posture: exposed credentials, misconfigurations, unpatched systems, and threat intelligence hits. Posture reports aggregate findings into risk scores and prioritize remediation. Organizations use security posture baselines to track improvement and demonstrate regulatory compliance.
+Prismatic's [Perimeter](@/glossary/prismatic-perimeter.md) EASM system continuously monitors external security posture: exposed credentials, misconfigurations, unpatched systems, and threat intelligence hits. Posture reports aggregate findings into risk scores and prioritize remediation. Organizations use security posture baselines to track improvement and demonstrate regulatory compliance.
 
 ## See Also
 
