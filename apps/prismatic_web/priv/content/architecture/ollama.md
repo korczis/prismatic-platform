@@ -64,24 +64,25 @@ The quantization level (Q4_K_M) represents a carefully chosen tradeoff. Q4 quant
 
 The Ollama integration follows Prismatic's OTP-first design philosophy. Every stateful component runs in its own supervised process, with explicit restart strategies and health monitoring.
 
-```
-OllamaSupervisor (rest_for_one)
-    |
-    +--- OllamaHealthMonitor (permanent)
-    |       Pings Ollama server every 5s
-    |       Emits telemetry events on state changes
-    |
-    +--- OllamaModelRouter (permanent)
-    |       Routes inference requests to appropriate models
-    |       Maintains model capability registry in ETS
-    |
-    +--- OllamaConnectionPool (permanent)
-    |       Finch-based HTTP connection pool
-    |       10 connections per pool, 2 pools
-    |
-    +--- OllamaInferenceWorker (temporary, dynamic)
-            Spawned per-request for long-running inferences
-            Timeout: 30s default, configurable per model
+```mermaid
+flowchart TD
+    Sup["OllamaSupervisor<br/><i>rest_for_one</i>"]
+    Health["OllamaHealthMonitor<br/><i>permanent</i><br/>Pings Ollama every 5s · telemetry on state change"]
+    Router["OllamaModelRouter<br/><i>permanent</i><br/>Routes inference requests · ETS model registry"]
+    Pool["OllamaConnectionPool<br/><i>permanent</i><br/>Finch HTTP pool · 10 conns × 2 pools"]
+    Worker["OllamaInferenceWorker<br/><i>temporary, dynamic</i><br/>Per-request · 30s default timeout"]
+
+    Sup --> Health
+    Sup --> Router
+    Sup --> Pool
+    Sup --> Worker
+
+    classDef sup fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef perm fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef dyn fill:#0f172a,stroke:#10b981,color:#e2e8f0
+    class Sup sup
+    class Health,Router,Pool perm
+    class Worker dyn
 ```
 
 The `rest_for_one` supervision strategy ensures that if the health monitor crashes, the model router and connection pool are also restarted (since they depend on health state). Individual inference workers are temporary processes -- if one crashes during inference, only that request fails, without affecting the overall system.
