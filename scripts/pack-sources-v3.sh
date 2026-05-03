@@ -12,7 +12,7 @@ set -euo pipefail
 #   - Audit-grade manifest: file/ext/app breakdown, top files, checksums
 #   - Verify mode: validate archive integrity post-creation
 #   - Incremental: --since COMMIT, --changed, --recent-days N, --app APP
-#   - Profiles: --profile claude|chatgpt|infra|bugfix|analyst
+#   - Profiles: --profile claude|chatgpt|infra|bugfix|analyst|product|dd|promo|core|full|forensic
 #   - Clean git separation: bundle as separate file, not tar-appended
 #   - JSON dry-run: machine-readable summary with size/token estimates
 #
@@ -350,8 +350,52 @@ apply_profile() {
       INCLUDE_GIT=false
       COMPRESSION_LEVEL=6
       ;;
+    core)
+      # Core development snapshot: source + tests + docs + configs only.
+      # No vendored / generated / static-asset bulk, no AIAD, no claude
+      # context, no session history. Smallest archive that still lets a
+      # reviewer compile + test the umbrella from scratch.
+      FORMAT="tar.gz"
+      INCLUDE_TESTS=true
+      INCLUDE_DOCS=true
+      INCLUDE_AIAD=false
+      INCLUDE_CLAUDE_CONTEXT=false
+      INCLUDE_SESSION=false
+      INCLUDE_INFRA=false
+      INCLUDE_GIT=false
+      COMPRESSION_LEVEL=6
+      ;;
+    full)
+      # Full archive: everything except git history. Equivalent to
+      # current default behavior — explicit profile keeps the manifest
+      # auditable when "I packed everything" is the intent.
+      FORMAT="tar.gz"
+      INCLUDE_TESTS=true
+      INCLUDE_DOCS=true
+      INCLUDE_AIAD=true
+      INCLUDE_CLAUDE_CONTEXT=true
+      INCLUDE_SESSION=true
+      INCLUDE_INFRA=true
+      INCLUDE_GIT=false
+      COMPRESSION_LEVEL=6
+      ;;
+    forensic)
+      # Forensic: everything for offline audit, including deep git
+      # history. Used for incident review, compliance audit, hand-off
+      # to external auditor. Largest archive — expect 2-3x of `full`.
+      FORMAT="tar.gz"
+      INCLUDE_TESTS=true
+      INCLUDE_DOCS=true
+      INCLUDE_AIAD=true
+      INCLUDE_CLAUDE_CONTEXT=true
+      INCLUDE_SESSION=true
+      INCLUDE_INFRA=true
+      INCLUDE_GIT=true
+      GIT_DEPTH=1000
+      COMPRESSION_LEVEL=6
+      ;;
     *)
-      die "Unknown profile: $profile. Available: claude, chatgpt, infra, bugfix, analyst, product, dd, promo"
+      die "Unknown profile: $profile. Available: claude, chatgpt, infra, bugfix, analyst, product, dd, promo, core, full, forensic"
       ;;
   esac
 
@@ -1242,6 +1286,13 @@ PROFILES:
   --profile promo     Static-site focus: sites/promo + priv/content +
                       Phoenix templates + deploy scripts. Use for
                       Zola/NLLB/deploy debugging.
+  --profile core      Smallest reviewable snapshot: source + tests +
+                      docs + configs. No AIAD, no infra, no static
+                      assets, no git history.
+  --profile full      Everything except git history (equivalent to
+                      default behavior, explicit for auditable manifest).
+  --profile forensic  Everything including deep git history (1000
+                      commits) for incident review / external audit.
 
 INCREMENTAL MODES:
   --since REF         Only files changed since REF (commit/branch/tag)

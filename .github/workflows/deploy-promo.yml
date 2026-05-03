@@ -306,3 +306,12 @@ jobs:
               echo "   - Live verify timeout → GitHub Pages CDN propagation slow (re-run after 5 min)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build timing report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promo-build-timing-${{ github.run_number }}
+          path: sites/promo/scripts/last_build_timing.json
+          retention-days: 90
+          if-no-files-found: warn

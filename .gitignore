@@ -499,6 +499,10 @@ apps/*/.claude/session-context/
 # Promo site build artifacts
 sites/promo/test-build/
 sites/promo/package-lock.json
+# Per-stage timing report — written by deploy-to-github-pages.sh + uploaded
+# as GitHub Actions artifact. Each run's report is ephemeral; canonical
+# storage is the artifact, not the repo.
+sites/promo/scripts/last_build_timing.json
 
 # ==============================================================================
 # END OF .GITIGNORE
@@ -652,3 +656,13 @@ test-artifacts/
 # Audit framework ephemeral output (per-app and root-level)
 .claude/audit/
 apps/*/.claude/audit/
+
+# Local GitLab Runner state (config.toml may contain glrt-* tokens — NEVER commit)
+.gitlab-runner/config.toml
+.gitlab-runner/builds/
+.gitlab-runner/cache/
+.gitlab-runner-cache/
+.gitlab-runner-builds/
+
+# gitlab-ci-local rapid-iteration tool cache (npm package state)
+.gitlab-ci-local/

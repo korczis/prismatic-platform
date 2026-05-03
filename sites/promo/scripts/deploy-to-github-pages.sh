@@ -20,6 +20,55 @@ GITHUB_REPO="${GITHUB_REPO:-$(resolve_deploy_repo "$TARGET")}"
 GITHUB_REPO="${GITHUB_REPO:-git@github.com:prismatic-reality-com/prismatic-promo.git}"
 BASE_URL="${BASE_URL:-$(resolve_base_url "$TARGET")}"
 
+# Per-stage timing report. In CI ($GITHUB_RUN_ID set), write canonical path
+# under sites/promo/scripts/ for actions/upload-artifact. Locally, write to
+# the same path but it's gitignored — developer-readable, not committed.
+TIMING_OUTPUT_PATH="${TIMING_OUTPUT_PATH:-$SCRIPT_DIR/last_build_timing.json}"
+TIMING_STAGES_JSON=""
+
+record_stage_timing() {
+    local stage_name="$1"
+    local start_seconds="$2"
+    local end_seconds="$3"
+    local duration=$((end_seconds - start_seconds))
+    local entry
+    entry=$(printf '"%s": {"duration_seconds": %d}' "$stage_name" "$duration")
+    if [[ -z "$TIMING_STAGES_JSON" ]]; then
+        TIMING_STAGES_JSON="$entry"
+    else
+        TIMING_STAGES_JSON="$TIMING_STAGES_JSON, $entry"
+    fi
+    echo "⏱  ${stage_name}: ${duration}s"
+}
+
+emit_timing_json() {
+    local total_start="$1"
+    local total_end="$2"
+    local total=$((total_end - total_start))
+    local timestamp
+    timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    local commit
+    commit="$(git -C "$PROMO_DIR/../.." rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    local run_id="${GITHUB_RUN_ID:-local}"
+
+    cat > "$TIMING_OUTPUT_PATH" <<JSON
+{
+  "workflow": {
+    "run_id": "$run_id",
+    "timestamp": "$timestamp",
+    "target": "$TARGET",
+    "commit": "$commit"
+  },
+  "stages": { $TIMING_STAGES_JSON },
+  "summary": {
+    "total_duration_seconds": $total,
+    "outcome": "success"
+  }
+}
+JSON
+    echo "📊 Timing report written to: $TIMING_OUTPUT_PATH"
+}
+
 echo "🚀 SUPREME COORDINATOR - GitHub Pages Deployment"
 echo "================================================================"
 echo "Source: $PROMO_DIR"
@@ -72,11 +121,15 @@ build_site() {
 
     # Ensure TailwindCSS is built
     echo "   Building TailwindCSS..."
+    local tw_start=$SECONDS
     npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
+    record_stage_timing "asset-build" "$tw_start" "$SECONDS"
 
     # Use memory-efficient build strategy
     echo "   Running memory-efficient Zola build..."
+    local zola_start=$SECONDS
     STRATEGY=fast ./scripts/memory-efficient-build.sh "$DEPLOY_DIR" "$BASE_URL"
+    record_stage_timing "static-site-build" "$zola_start" "$SECONDS"
 
     echo "✅ Site built successfully"
 }
@@ -117,7 +170,9 @@ deploy_to_github() {
 
     # Push to GitHub
     echo "   Pushing to GitHub..."
+    local push_start=$SECONDS
     git push origin main --force-with-lease
+    record_stage_timing "deploy-publish" "$push_start" "$SECONDS"
 
     echo "✅ Deployed successfully to GitHub Pages"
     echo "🌐 Site will be available at: $BASE_URL"
@@ -153,6 +208,8 @@ main() {
     echo "🎯 Starting deployment process..."
     echo ""
 
+    local total_start=$SECONDS
+
     # Check prerequisites
     if ! command -v zola >/dev/null 2>&1; then
         echo "❌ Error: Zola not installed"
@@ -182,6 +239,9 @@ main() {
     echo ""
 
     verify_deployment
+    echo ""
+
+    emit_timing_json "$total_start" "$SECONDS"
     echo ""
 
     echo "🎉 SUPREME COORDINATOR - Deployment Mission Complete"
