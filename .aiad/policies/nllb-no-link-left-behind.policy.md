@@ -143,3 +143,69 @@ If NLLB detects violations:
 2. **Missing _index.md**: Create section index with proper Zola frontmatter
 3. **Broken @/ link**: Update link target or create missing content file
 4. **Dead route**: Update navigation or restore route handler
+
+---
+
+## Triple-Defense Architecture (v1.2.0 — 2026-05-03)
+
+NLLB enforcement for the promo site is layered into three independent gates so that no
+single bypass produces a regression. All three layers MUST agree before broken refs can
+land in `main`.
+
+### Layer 1 — Pre-Commit Ratchet (Check 7)
+**Hook**: `.githooks/pre-commit.d/42-nllb-enforcement` Check 7
+**Script**: `scripts/validate-promo-broken-refs.sh check`
+**Baseline**: `.nllb-promo-broken-refs.baseline` (currently 0)
+**Behavior**: Counts broken `@/` references across promo content; fails commit if count
+exceeds baseline. Update baseline (downward-only) via `validate-promo-broken-refs.sh update`.
+**Bypass**: `# NLLB:PLANNED_OK` marker for explicitly approved future-content links.
+
+### Layer 2 — Pre-Push Ratchet
+**Hook**: `.githooks/pre-push` (NLLB section)
+**Script**: same `scripts/validate-promo-broken-refs.sh check`
+**Behavior**: Re-runs the same ratchet at push time so commits made with `--no-verify`
+elsewhere in the chain (still BANNED) cannot reach the remote.
+
+### Layer 3 — Zola Build Gate
+**Config**: `sites/promo/config.toml` → `[link_checker] internal_level = "error"`
+**Trigger**: `cd sites/promo && zola build` — every CI deploy job
+**Behavior**: Zola itself refuses to produce a site with broken internal links. This is
+the last line of defense and runs in GitHub Actions / promo-deploy workflow.
+
+### Mix Tasks Supporting NLLB
+| Task | Purpose | Modes |
+|------|---------|-------|
+| `mix promo.fix_links` | Multi-pass repair of broken refs / style violations | `--check` (audit) / apply |
+| `mix promo.check_anchors` | Validate every `#anchor` resolves to a real heading | `--check` / summary |
+| `mix promo.passes.raw_html_blank_line` | CommonMark blank-line normalization | `--check` / apply |
+
+Pass modules under `apps/prismatic_web/lib/mix/tasks/promo/passes/`:
+`absolute_style.ex`, `anchor_mismatch.ex`, `broken_at_ref.ex`, `phoenix_route.ex`,
+`raw_html_blank_line.ex`, `section_typo.ex`, `helpers.ex`.
+
+### Test Coverage
+8 test files under `apps/prismatic_web/test/mix/tasks/promo/passes/` — one per pass
+plus `helpers_test.exs`. Each pass is unit-tested with positive + negative fixtures.
+Full ratchet end-to-end coverage via `apps/prismatic_web/test/mix/tasks/promo.fix_links_test.exs`.
+
+### Compliance Marker `# NLLB:PLANNED_OK`
+New marker for links to content that has been planned but not yet authored. Prevents
+the ratchet from firing during multi-PR feature work while still requiring explicit
+opt-in (cannot be silently ignored).
+
+```markdown
+<!-- NLLB:PLANNED_OK — glossary entry pending in PR #NNN -->
+[Future Term](@/glossary/future-term.md)
+```
+
+```elixir
+# NLLB:PLANNED_OK — controller forthcoming in milestone Q3-2026
+get "/perimeter/v2", PerimeterV2Controller, :index
+```
+
+### Verification After Layer Updates
+```bash
+bash scripts/validate-promo-broken-refs.sh check  # Layer 1 + 2 ratchet
+mix promo.check_anchors --check --quiet           # Anchor integrity
+cd sites/promo && zola build                      # Layer 3 build gate
+```
