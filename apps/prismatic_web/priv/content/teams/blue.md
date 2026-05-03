@@ -127,28 +127,21 @@ end
 
 ### Signal Aggregation Pipeline
 
-```
-Signal Sources
-├── Application Logs (structured, JSON)
-├── Metrics (Telemetry events)
-├── Security Events (auth, access, privilege)
-├── External Feeds (threat intelligence)
-├── Agent Reports (Red findings, Gray boundaries)
-└── Drift Detections (4 domains)
-          ↓
-   Correlation Engine
-   ├── Temporal correlation (co-occurring events)
-   ├── Spatial correlation (same component/module)
-   ├── Causal correlation (event chains)
-   └── NABLA plurality enforcement (min 2 sources)
-          ↓
-   Defensive Posture Assessment
-   ├── Overall health score
-   ├── Per-domain risk levels
-   ├── Confidence scores (with provenance)
-   └── Contradiction register
-          ↓
-   Purple Team Handoff
+```mermaid
+flowchart TD
+    Sources["Signal Sources<br/>App logs · Metrics · Security events · External feeds · Agent reports · Drift detections"]
+    Corr["Correlation Engine<br/>Temporal · Spatial · Causal · NABLA plurality (≥2 sources)"]
+    Posture["Defensive Posture Assessment<br/>Health score · Per-domain risk · Confidence (provenance) · Contradiction register"]
+    Hand["Purple Team Handoff"]
+
+    Sources --> Corr --> Posture --> Hand
+
+    classDef source fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef engine fill:#1e293b,stroke:#10b981,color:#fff
+    classDef hand fill:#1e293b,stroke:#a855f7,color:#fff
+    class Sources source
+    class Corr,Posture engine
+    class Hand hand
 ```
 
 ## Technical Architecture
@@ -157,31 +150,45 @@ Blue Team operations are implemented as an OTP application within the PrismaticD
 
 ### System Architecture
 
-```
-Blue Commander (L3)
-├── Posture Synthesizer
-│   ├── Evidence Aggregator
-│   ├── Confidence Calculator
-│   └── Contradiction Register
-├── Detection Pipeline
-│   ├── Auth Sentinel
-│   │   ├── Login Pattern Analyzer
-│   │   ├── Privilege Monitor
-│   │   └── Session Tracker
-│   ├── Drift Detector
-│   │   ├── Behavioral Baseline Manager
-│   │   ├── Config Snapshot Comparator
-│   │   ├── Dependency Version Tracker
-│   │   └── Performance Baseline Monitor
-│   └── Signal Aggregator
-│       ├── Temporal Correlator
-│       ├── Spatial Correlator
-│       ├── Causal Chain Builder
-│       └── Plurality Enforcer
-└── Response Coordinator
-    ├── Alert Router
-    ├── Auto-Remediation Engine
-    └── Purple Team Emitter
+```mermaid
+flowchart TD
+    Cmd["Blue Commander (L3)"]
+    Cmd --> PSyn["Posture Synthesizer"]
+    Cmd --> Det["Detection Pipeline"]
+    Cmd --> Resp["Response Coordinator"]
+
+    PSyn --> P1["Evidence Aggregator"]
+    PSyn --> P2["Confidence Calculator"]
+    PSyn --> P3["Contradiction Register"]
+
+    Det --> Auth["Auth Sentinel"]
+    Det --> Drift["Drift Detector"]
+    Det --> Sig["Signal Aggregator"]
+
+    Auth --> A1["Login Pattern Analyzer"]
+    Auth --> A2["Privilege Monitor"]
+    Auth --> A3["Session Tracker"]
+
+    Drift --> D1["Behavioral Baseline Mgr"]
+    Drift --> D2["Config Snapshot Compar."]
+    Drift --> D3["Dependency Ver. Tracker"]
+    Drift --> D4["Performance Baseline Mon."]
+
+    Sig --> S1["Temporal Correlator"]
+    Sig --> S2["Spatial Correlator"]
+    Sig --> S3["Causal Chain Builder"]
+    Sig --> S4["Plurality Enforcer"]
+
+    Resp --> R1["Alert Router"]
+    Resp --> R2["Auto-Remediation Engine"]
+    Resp --> R3["Purple Team Emitter"]
+
+    classDef tier fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef sub fill:#1e293b,stroke:#0ea5e9,color:#fff
+    classDef leaf fill:#0f172a,stroke:#64748b,color:#e2e8f0
+    class Cmd,PSyn,Det,Resp tier
+    class Auth,Drift,Sig sub
+    class P1,P2,P3,A1,A2,A3,D1,D2,D3,D4,S1,S2,S3,S4,R1,R2,R3 leaf
 ```
 
 ### Authentication Boundary Monitoring
@@ -296,20 +303,29 @@ end
 
 ### Signal Flow
 
-```
-              ┌─── Gray Team Findings (boundary seeds)
-              │
-              ├─── Red Team Attack Results (vulnerability data)
-              │
-Blue Team ◄───┼─── Platform Telemetry (runtime events)
-              │
-              ├─── External Threat Feeds (intelligence data)
-              │
-              └─── Agent Reports (cross-team signals)
+```mermaid
+flowchart LR
+    Gray["Gray Team Findings<br/>(boundary seeds)"]
+    Red["Red Team Attack Results<br/>(vulnerability data)"]
+    Tel["Platform Telemetry<br/>(runtime events)"]
+    Feed["External Threat Feeds<br/>(intelligence data)"]
+    Agent["Agent Reports<br/>(cross-team signals)"]
+    Blue["Blue Team"]
+    Purple["Purple Team<br/>(Synthesis &amp; Closure)"]
 
-         ↓
+    Gray --> Blue
+    Red --> Blue
+    Tel --> Blue
+    Feed --> Blue
+    Agent --> Blue
+    Blue --> Purple
 
-Purple Team (Synthesis & Closure)
+    classDef input fill:#0f172a,stroke:#475569,color:#e2e8f0
+    classDef blue fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef purple fill:#1e293b,stroke:#a855f7,color:#fff
+    class Gray,Red,Tel,Feed,Agent input
+    class Blue blue
+    class Purple purple
 ```
 
 ## Outputs
