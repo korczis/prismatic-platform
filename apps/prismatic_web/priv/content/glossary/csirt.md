@@ -169,6 +169,10 @@ The platform's Color Team architecture maps directly to CSIRT operational roles.
 - **Livebooks**: `security_compliance/` domain notebooks for incident response workflows
 - **Academy**: AdvancedThreatHunting topic covers CSIRT detection techniques
 
+## See Also
+
+- [Containment](@/glossary/containment.md)
+
 ---
 
 ## Connect & Contribute

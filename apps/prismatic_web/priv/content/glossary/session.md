@@ -222,3 +222,8 @@ end
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [Cookie](@/glossary/cookie.md)
+

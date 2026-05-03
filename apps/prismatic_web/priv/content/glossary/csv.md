@@ -180,6 +180,10 @@ The platform's DD pipeline uses CSV processing for bulk entity imports from Czec
 - **Livebooks**: `data_analysis/` notebooks demonstrate CSV loading and visualization
 - **Academy**: AdvancedDataAnalysis topic covers CSV processing techniques
 
+## See Also
+
+- [KML](@/glossary/kml.md)
+
 ---
 
 ## Connect & Contribute

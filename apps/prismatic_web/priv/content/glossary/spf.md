@@ -224,3 +224,8 @@ SPF analysis is used in email OSINT operations, Perimeter security assessments, 
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [MX Record](@/glossary/mx-record.md)
+

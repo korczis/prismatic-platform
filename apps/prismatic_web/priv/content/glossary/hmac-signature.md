@@ -186,6 +186,10 @@ end
 - **Livebooks**: `security_compliance/` notebooks demonstrate HMAC operations
 - **Academy**: APISecurityAnalysis topic covers HMAC-based API authentication
 
+## See Also
+
+- [HMAC (Hash-Based Message Authentication Code)](@/glossary/hmac.md)
+
 ---
 
 ## Connect & Contribute

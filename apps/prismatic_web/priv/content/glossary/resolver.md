@@ -455,6 +455,7 @@ end
 - [Process](@/glossary/process.md) -- BEAM processes that execute resolver functions
 - [Server](@/glossary/server.md) -- HTTP server hosting the resolver infrastructure
 - [Token](@/glossary/token.md) -- JWT tokens providing resolver authorization context
+- [Complexity](@/glossary/complexity.md)
 
 ## See Also
 

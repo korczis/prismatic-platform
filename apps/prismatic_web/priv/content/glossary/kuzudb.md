@@ -400,6 +400,7 @@ Beyond simple traversal queries, KuzuDB supports graph analytics operations that
 - [PostgreSQL](@/glossary/postgresql.md) - Relational storage complementing KuzuDB for structured data
 - [Embedding](@/glossary/embedding.md) - Node embeddings enriching KuzuDB graph structures
 - [Data Pipeline](@/glossary/data-pipeline.md) - Pipeline infrastructure feeding data into KuzuDB
+- [Cypher](@/glossary/cypher.md)
 
 ## See Also
 

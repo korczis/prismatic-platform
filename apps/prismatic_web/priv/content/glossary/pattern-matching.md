@@ -241,6 +241,7 @@ Pattern matching is pervasive throughout the Prismatic Platform's 6,652 source f
 - [GenStage](@/glossary/genstage.md) - Pipeline stages dispatching on message patterns
 - [Property-Based Testing](@/glossary/property-based-testing.md) - Testing that generates inputs for pattern-matched functions
 - [Formal Verification](@/glossary/formal-verification.md) - Verification of pattern match completeness and correctness
+- [Match Specification](@/glossary/match-specification.md)
 
 ## See Also
 

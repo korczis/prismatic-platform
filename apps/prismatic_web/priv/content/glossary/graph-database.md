@@ -448,6 +448,7 @@ Graph databases connect to numerous aspects of the Prismatic Platform:
 - [Entity Graph](@/glossary/entity-graph.md) describes the specific graph schema used for OSINT entity modeling
 - [OSINT](@/glossary/osint.md) is the primary intelligence domain that graph database capabilities serve
 - [Belief Graph](@/glossary/belief-graph.md) uses directed acyclic graph structures verified by the Trinity Gate
+- [Edge](@/glossary/edge.md)
 
 ## See Also
 

@@ -379,6 +379,7 @@ Adversarial testing exercises train response teams, validate detection capabilit
 - [Security Modeling](@/glossary/security-modeling.md) - Formal representation of security properties verified through adversarial testing
 - [Defensive Security](@/glossary/defensive-security.md) - The protective measures validated by adversarial testing results
 - [Adversarial Thinking](@/glossary/adversarial-thinking.md) - The cognitive framework underlying effective adversarial testing
+- [Exploitation](@/glossary/exploitation.md)
 
 ## See Also
 

@@ -497,6 +497,7 @@ The regression selection strategy identifies scenarios that previously bypassed 
 - [Adversarial Drift](@/glossary/adversarial-drift.md) -- Specific threat type tested through drift induction scenarios
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework validated through axiom stress testing
 - [Trinity Gate](@/glossary/trinity-gate.md) -- Verification gate tested through bypass attempt scenarios
+- [Capture The Flag (CTF)](@/glossary/ctf.md)
 
 ## See Also
 

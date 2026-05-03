@@ -541,6 +541,7 @@ NIS2 and ZKB compliance assessments require coordinating asset discovery, vulner
 - [GenServer](@/glossary/genserver.md) - The Elixir/OTP abstraction implementing orchestrator and agent processes
 - [Agent](@/glossary/agent.md) - The autonomous software entity being orchestrated
 - [Agent Pool](@/glossary/agent-pool.md) - Dynamic pool of agent processes managed by the orchestration supervisor
+- [AI Orchestration](@/glossary/ai-orchestration.md)
 
 ## See Also
 

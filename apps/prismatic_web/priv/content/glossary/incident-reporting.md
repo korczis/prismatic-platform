@@ -208,6 +208,10 @@ The Perimeter dashboard at `/perimeter/compliance` provides a real-time view of 
 - **Livebooks**: `security_compliance/` notebooks include incident reporting workflows
 - **Academy**: ComplianceAutomationFramework topic covers reporting automation
 
+## See Also
+
+- [Directive](@/glossary/directive.md)
+
 ---
 
 ## Connect & Contribute

@@ -491,6 +491,7 @@ This architecture has maintained the platform at 100/100 quality score across al
 - [Process Isolation](@/glossary/process-isolation.md) -- process-level fault containment
 - [GenServer](@/glossary/genserver.md) -- the OTP behaviour used for health check servers
 - [Performance](@/glossary/performance.md) -- performance dimension of system health
+- [Boot Time](@/glossary/boot-time.md)
 
 ## Further Reading
 

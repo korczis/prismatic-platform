@@ -649,6 +649,7 @@ The command is now discoverable, documented, and executable through the slash co
 - [Autoheal](@/glossary/autoheal.md) -- Autonomous healing commands
 - [Doctrine](@/glossary/doctrine.md) -- Governance framework enforced by commands
 - [Agent Registry](@/glossary/agent-registry.md) -- Registry of agents backing commands
+- [Command Registry](@/glossary/command-registry.md)
 
 ## See Also
 

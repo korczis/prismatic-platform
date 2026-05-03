@@ -186,3 +186,8 @@ Deployment to Fly.io uses a two-stage approach: staging deployment happens on ev
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [Continuous Integration (CI)](@/glossary/ci.md)
+

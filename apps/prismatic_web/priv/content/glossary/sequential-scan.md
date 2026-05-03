@@ -199,3 +199,8 @@ Query analysis is available through Mix tasks and the monitoring dashboard. Deve
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [MVCC (Multi-Version Concurrency Control)](@/glossary/mvcc.md)
+

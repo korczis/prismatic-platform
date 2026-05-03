@@ -21,6 +21,7 @@ ref_count_at_creation = 1
 ## See Also
 
 - [Glossary index](@/glossary/_index.md)
+- [Dimension](@/glossary/dimension.md)
 
 ---
 

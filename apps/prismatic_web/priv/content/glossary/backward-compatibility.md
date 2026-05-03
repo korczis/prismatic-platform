@@ -485,6 +485,7 @@ end
 - [Releases (Elixir)](@/glossary/releases-elixir.md) -- self-contained deployable artifacts
 - [Schema](@/glossary/schema.md) -- data structure definitions requiring compatibility management
 - [Semver](@/glossary/semver.md) -- versioning standard signaling compatibility status
+- [Deprecation](@/glossary/deprecation.md)
 
 ## See Also
 

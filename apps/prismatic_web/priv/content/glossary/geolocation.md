@@ -167,6 +167,10 @@ The Perimeter module's asset discovery uses IP geolocation to map an organizatio
 - **Livebooks**: `osint_intelligence/` notebooks demonstrate geolocation workflows
 - **Academy**: SocialMediaOSINT topic covers geolocation in investigations
 
+## See Also
+
+- [IP Geolocation](@/glossary/ip-geolocation.md)
+
 ---
 
 ## Connect & Contribute

@@ -578,6 +578,7 @@ end
 - [Session Discipline](@/glossary/session-discipline.md) -- Session protocol ensuring DNA persistence
 - [Dialyzer](@/glossary/dialyzer.md) -- Static analysis domain tracked by DNA
 - [Credo](@/glossary/credo.md) -- Code style domain tracked by DNA
+- [Cross-Session Continuity](@/glossary/cross-session-continuity.md)
 
 ## See Also
 

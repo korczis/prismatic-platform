@@ -287,6 +287,7 @@ LiveView's primary advantage is eliminating the client-server state synchronizat
 - [Telemetry](@/glossary/telemetry.md) - Instrumentation for LiveView performance monitoring
 - [Elixir](@/glossary/elixir.md) - The language powering server-side LiveView logic
 - [Umbrella Application](@/glossary/umbrella-application.md) - Project structure housing the web application
+- [Data Binding](@/glossary/data-binding.md)
 
 ## See Also
 

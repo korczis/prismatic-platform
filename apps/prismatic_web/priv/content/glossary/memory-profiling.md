@@ -433,6 +433,7 @@ end
 - [Recon](@/glossary/recon.md) -- production-safe profiling library for BEAM systems
 - [Heap](@/glossary/heap.md) -- per-process memory region managed by generational GC
 - [Allocator](@/glossary/allocator.md) -- BEAM's multi-tier memory allocation system
+- [Diagnostics](@/glossary/diagnostics.md)
 
 ## See Also
 

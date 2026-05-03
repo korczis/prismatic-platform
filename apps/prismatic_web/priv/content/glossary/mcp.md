@@ -526,6 +526,7 @@ Understanding MCP connects to several fundamental concepts in the Prismatic Plat
 - [Agent Orchestration](@/glossary/agent-orchestration.md) -- the coordination of multiple agents using MCP tools
 - [API Integration](@/glossary/api-integration.md) -- the broader practice of integrating external APIs that MCP simplifies
 - [Plug](@/glossary/plug.md) -- the composable middleware pattern that influences MCP server design
+- [Model Context Protocol (MCP)](@/glossary/model-context-protocol.md)
 
 ## See Also
 
