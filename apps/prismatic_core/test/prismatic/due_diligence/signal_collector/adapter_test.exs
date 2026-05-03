@@ -18,6 +18,7 @@ defmodule Prismatic.DueDiligence.SignalCollector.AdapterTest do
     end
 
     test "default SignalCollector implements the behaviour" do
+      Code.ensure_loaded!(SignalCollector)
       assert function_exported?(SignalCollector, :collect, 1)
 
       behaviours =
