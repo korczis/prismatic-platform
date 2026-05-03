@@ -15,7 +15,7 @@
 
 GITL pilíř (GitLab Integration & Traceability Linkage) je 14. doktrinální pilíř a říká: **každý řádek kódu v platformě musí být dohledatelný zpět k požadavku a odpovědnému člověku**. Bez traceability je codebase historický artefakt — víte, *co* tam je, ale ne *proč* to tam je, *kdo* to chtěl, a *jaký problém* to řešilo. GITL tuto díru zavírá tím, že mechanicky propojuje commits, branches a merge requests s GitLab issues, milestones a labels.
 
-V praxi to znamená několik konkrétních pravidel. **Conventional commit format** je povinný: každá zpráva musí začínat prefixem typu (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `perf:`, `security:`) a obsahovat scope. Pre-commit hook tento formát ověřuje a odmítne commit s vágními zprávami typu „update stuff“. **Commit-issue linkage** je doporučená praxe: pokud commit řeší konkrétní GitLab issue, message by měla obsahovat odkaz (`Refs: #123`, `Closes #456`, `Fixes #789`). Hook od verze 2.0.0 (2026-05-03) tento požadavek **NEblokuje** — empirie 372 [skip-gitl] commitů ze 372 ukázala, že strict režim byl nepoužitelný a každý commit ho obcházel. Současný stav: hook varuje při chybějícím odkazu, ale nechá commit projít. Strict režim lze obnovit per-commit pomocí `GITL_STRICT=1 git commit ...` (typicky pro PR-merge commity nebo release tagy).
+V praxi to znamená několik konkrétních pravidel. **Conventional commit format** je povinný: každá zpráva musí začínat prefixem typu (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `perf:`, `security:`) a obsahovat scope. Pre-commit hook tento formát ověřuje a odmítne commit s vágními zprávami typu „update stuff“. **Commit-issue linkage** je od verze 3.0.0 (2026-05-03) **STRIKTNĚ POVINNÁ pod NMND doktrínou**: každý commit MUSÍ obsahovat odkaz na GitLab issue (`Refs: #123`, `Closes #456`, `Fixes #789`, `Resolves #NNN`, `Related: #NNN`, `Part of #NNN`, `See: #NNN`). Bypass markery `[skip-gitl]`, `GITL:EXEMPT`, `GITL:CONTEXT_UPDATE` byly **odstraněny** — historicky 372/372 commitů (100%) je obcházelo, prokazujíc že každá human-typed bypass cesta degraduje na default. Stejně tak byly odstraněny convention-prefix exemptions (style/refactor/test/perf/build/ci/revert/feat(doctrine)). Friction-removal: pokud issue ještě neexistuje, vytvořte ho jedním příkazem `scripts/gitl-create-issue.sh "<title>"` — vrátí `#NNN` na stdout a zkopíruje `Refs: #NNN` do clipboardu. Zbývající úzké výjimky pokrývají pouze machine-verifiable případy: merge commits, revert merge commitů, initial commit (no parent), a autorizovanou automaci (bot autor + strukturovaný `GITL-Automation: <tool>/<run-id>` trailer kde tool ∈ {chronic, gitlab-ci, dependabot, quality-dna-sync}).
 
 **Issue structure** definuje povinný tvar issue: titul pod 100 znaků, alespoň jeden type label (`type/feat`, `type/fix`, atd.), alespoň jeden scope label (`scope/quantum`, `scope/web`, atd.), priority label (`priority/P0` až `priority/P3`), milestone a assignee. Description musí obsahovat sekci Summary a Acceptance Criteria. Tato struktura vznikla z empirického pozorování: issues bez akceptačních kritérií se neuzavírají, protože nikdo neví, kdy jsou hotové. **Branch naming** sleduje vzor `{type}/{issue-number}-{description}`, což umožňuje automatické párování branch ↔ issue v CI/CD.
 
@@ -29,7 +29,7 @@ GITL je 14. pilíř doktrinálního rámce **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZER
 
 ## Doctrine Statement
 
-**Every commit, branch, and code change in the Prismatic Platform SHOULD be linked to a GitLab issue. Every long-lived issue SHOULD belong to a milestone, carry appropriate labels, and maintain traceability from requirement to implementation to verification. The commit-message hook is ADVISORY (since v2.0.0, 2026-05-03) — it warns on missing references but does not block; the historical SHALL was empirically rejected by 372 of 372 commits (100% bypass via [skip-gitl]). Per-commit strict enforcement available via `GITL_STRICT=1 git commit ...`.**
+**Every commit, branch, and code change in the Prismatic Platform MUST be linked to a GitLab issue. Every issue MUST belong to a milestone, carry appropriate labels, and maintain full traceability from requirement to implementation to verification. No unlinked work reaches the codebase. The commit-message hook is STRICTLY BLOCKING (v3.0.0+, 2026-05-03) under NMND — all human-typed bypass markers ([skip-gitl], GITL:EXEMPT, GITL:CONTEXT_UPDATE) and convention-prefix exemptions have been REMOVED. Use `scripts/gitl-create-issue.sh "<title>"` to create an issue in 5 seconds (prints #NNN, copies "Refs: #NNN" to clipboard).**
 
 GITL is the 14th doctrine pillar: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL**
 
@@ -37,12 +37,20 @@ GITL is the 14th doctrine pillar: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SE
 
 ## Core Principles
 
-### 1. COMMIT-ISSUE LINKAGE (ADVISORY since v2.0.0)
+### 1. COMMIT-ISSUE LINKAGE (STRICTLY BLOCKING — NMND, v3.0.0)
 
-Every commit message SHOULD reference at least one GitLab issue when the
-work maps to a tracked requirement. The commit-msg hook warns on missing
-references but does not block. To restore strict (blocking) behavior for
-a single commit, set `GITL_STRICT=1 git commit ...`.
+Every commit message MUST reference at least one GitLab issue. The
+commit-msg hook (`.githooks/commit-msg.d/10-gitl-issue-linkage` v3.0.0)
+blocks every commit without a `#NNN` reference. There is no human-typed
+bypass; the previously-honored markers `[skip-gitl]`, `GITL:EXEMPT`,
+`GITL:CONTEXT_UPDATE` and the convention-prefix exemptions
+(style/refactor/test/perf/build/ci/revert/feat(doctrine)) have been
+removed because they degraded to default — 372 of 372 lifetime commits
+under v1.0.0 used them.
+
+**No issue yet?** `scripts/gitl-create-issue.sh "<title>"` creates one
+in 5 seconds with auto-detected scope from staged files; prints `#NNN`
+to stdout and copies `Refs: #NNN` to your clipboard.
 
 **Accepted Formats**:
 ```
@@ -195,29 +203,33 @@ Every merge request MUST:
 
 ---
 
-## Exemptions
+## Exemptions (v3.0.0 — strict, machine-verifiable only)
 
-Since v2.0.0 (2026-05-03) the hook is advisory by default — explicit
-exemptions only matter under `GITL_STRICT=1`. They remain effective for
-suppressing the warning line in normal mode.
+Under NMND, **no human-typed bypass marker** is honored. The exemptions
+below are narrow, machine-verifiable, and cover cases where a developer
+literally cannot insert an issue reference (auto-generated merge subject,
+empty repo, authenticated automation).
 
-| Exempt Pattern | Reason |
-|----------------|--------|
-| `chore: update platform context` | Automated context updates |
-| `chore: update quality state` | Automated quality DNA updates |
-| `feat\|chore(doctrine):` prefix | Doctrine creation/refinement |
-| `style\|refactor\|test\|perf\|build\|ci\|revert` prefixes | Routine engineering not 1:1 with issues |
-| `Merge branch \| Merge remote` | Merge commits |
-| Commits with `[skip-gitl]` marker | Suppresses warning, no other effect in advisory mode |
-| Commits with `GITL:EXEMPT` marker | Justified silent exemption |
-| Commits with `GITL:CONTEXT_UPDATE` marker | Automated context update silent exemption |
+| # | Exempt Pattern | Verification |
+|---|----------------|--------------|
+| E1 | `Merge (branch\|remote-tracking\|tag\|commit\|pull request)` first-line | Pattern match on subject |
+| E2 | `Revert "Merge ...` first-line | A revert-of-merge inherits the merge's exemption |
+| E3 | Initial commit (no parent) | `git rev-parse HEAD` fails |
+| E4 | Authorized bot + structured trailer | Two-factor: `git config user.email` matches `*bot@*`/`*ci@*`/`*automation@prismatic*`/`noreply@*` AND message contains exact line `GITL-Automation: <tool>/<run-id>` where tool ∈ `{chronic, gitlab-ci, dependabot, quality-dna-sync}` |
 
-**GITL Compliance Markers** (add to commit message for exemptions):
-```
-# GITL:EXEMPT - File/commit exempt from GITL checks (justified)
-# GITL:CONTEXT_UPDATE - Automated context update (no issue needed)
-# GITL:EMERGENCY - Emergency commit with post-hoc issue creation required
-```
+**Removed in v3.0.0** (do not use — hook will block):
+- `[skip-gitl]` marker
+- `GITL:EXEMPT` marker
+- `GITL:CONTEXT_UPDATE` marker
+- `GITL:EMERGENCY` marker
+- `chore: update platform context` / `chore: update quality state` prefixes
+- `feat|chore(doctrine):` prefix exemption
+- `style|refactor|test|perf|build|ci|revert` prefix exemptions
+- `GITL_STRICT` environment variable (strict is now the only mode)
+
+If you find yourself wanting to use any of the removed markers,
+**create a real issue** instead — `scripts/gitl-create-issue.sh
+"<title>"` does this in 5 seconds.
 
 ---
 

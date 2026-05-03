@@ -280,58 +280,78 @@ case "$HOOK_NAME" in
         fi
 
         # ================================================================
-        # GITL ISSUE LINKAGE ENFORCEMENT (commit-msg phase)
+        # GITL ISSUE LINKAGE ENFORCEMENT v3.0.0 — STRICT NMND
         # ================================================================
-        # Every commit MUST reference a GitLab issue (#NNN).
-        # Exemptions: merge commits, doctrine commits, context updates,
-        # [skip-gitl] marker, GITL:EXEMPT marker.
+        # Every commit MUST reference a GitLab issue (#NNN). NMND removes
+        # all human-typed bypass markers: [skip-gitl], GITL:EXEMPT,
+        # GITL:CONTEXT_UPDATE, and convention-prefix exemptions
+        # (chore: update platform, feat|chore(doctrine):, style|refactor|
+        # test|perf|build|ci|revert).
+        #
+        # Remaining narrow exemptions (machine-verifiable only):
+        #   E1: git-generated merge subjects (Merge/fixup!/squash!/amend!)
+        #   E2: revert of merge commits (Revert "Merge ...)
+        #   E3: initial commit (no parent — bootstrap)
+        #   E4: authorized bot author + GITL-Automation: <tool>/<run-id>
+        #       trailer (tool ∈ {chronic, gitlab-ci, dependabot,
+        #       quality-dna-sync})
+        #
+        # Friction-removal: scripts/gitl-create-issue.sh creates an issue
+        # in 5 seconds and copies "Refs: #NNN" to your clipboard.
         # ================================================================
         if [[ -n "${1:-}" && -f "${1:-}" ]]; then
             FULL_MSG=$(cat "$COMMIT_MSG_FILE")
             FIRST_LINE_GITL=$(head -1 "$COMMIT_MSG_FILE" | sed 's/^[[:space:]]*//')
 
-            # Skip merge commits
             GITL_SKIP=false
-            if echo "$FIRST_LINE_GITL" | grep -qE "^(Merge |fixup! |squash! |amend! |Revert )"; then
-                GITL_SKIP=true
-            fi
-            # Skip [skip-gitl] marker
-            if echo "$FULL_MSG" | grep -q "\[skip-gitl\]"; then
-                trinity_log "GITL: Issue linkage bypassed with [skip-gitl]"
-                GITL_SKIP=true
-            fi
-            # Skip GITL:EXEMPT / GITL:CONTEXT_UPDATE
-            if echo "$FULL_MSG" | grep -qE "GITL:(EXEMPT|CONTEXT_UPDATE)"; then
-                GITL_SKIP=true
-            fi
-            # Skip automated context updates
-            if echo "$FIRST_LINE_GITL" | grep -qE "^chore(\(.+\))?: update (platform |quality |context)"; then
-                GITL_SKIP=true
-            fi
-            # Skip doctrine creation commits
-            if echo "$FIRST_LINE_GITL" | grep -qE "^(feat|chore)\(doctrine\):"; then
+
+            # E1: git-generated merge / fixup / squash / amend subjects
+            if echo "$FIRST_LINE_GITL" | grep -qE "^(Merge |fixup! |squash! |amend! )"; then
                 GITL_SKIP=true
             fi
 
+            # E2: revert of a merge commit
+            if echo "$FIRST_LINE_GITL" | grep -qE '^Revert "Merge '; then
+                GITL_SKIP=true
+            fi
+
+            # E3: initial commit (no parent)
+            if ! git rev-parse HEAD >/dev/null 2>&1; then
+                GITL_SKIP=true
+            fi
+
+            # E4: authorized bot author + structured trailer
+            GITL_AUTHOR_EMAIL=$(git config user.email 2>/dev/null || echo "")
+            if echo "$FULL_MSG" | grep -qE '^GITL-Automation: (chronic|gitlab-ci|dependabot|quality-dna-sync)/[a-zA-Z0-9._-]+$'; then
+                case "$GITL_AUTHOR_EMAIL" in
+                    *bot@*|*ci@*|*automation@prismatic*|noreply@*)
+                        GITL_SKIP=true
+                        ;;
+                esac
+            fi
+
             if [[ "$GITL_SKIP" == "false" ]]; then
-                # Check for issue references
-                GITL_PATTERN='(#[0-9]+|Refs:.*#[0-9]+|Closes.*#[0-9]+|Fixes.*#[0-9]+|Resolves.*#[0-9]+|Related:.*#[0-9]+|Part of.*#[0-9]+|See.*#[0-9]+)'
+                GITL_PATTERN='(^|[^a-zA-Z0-9])#[0-9]+|^(Refs|Closes|Fixes|Resolves|Related|Part of|See):? +#[0-9]+'
                 if ! echo "$FULL_MSG" | grep -qE "$GITL_PATTERN"; then
                     echo ""
-                    echo "❌ GITL: NO GITLAB ISSUE REFERENCE FOUND"
+                    echo "🚨 GITL v3.0.0 BLOCK — no GitLab issue reference"
                     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-                    echo "  Every commit MUST reference a GitLab issue."
+                    echo "  Every commit MUST reference a GitLab issue (NMND)."
+                    echo "  Removed: [skip-gitl], GITL:EXEMPT, GITL:CONTEXT_UPDATE,"
+                    echo "  convention-prefix exemptions (style/refactor/test/etc),"
+                    echo "  chore: update platform context, feat|chore(doctrine):."
                     echo ""
-                    echo "  Add to your commit message body:"
-                    echo "    Refs: #NNN       - Reference issue"
-                    echo "    Closes #NNN      - Close issue on merge"
-                    echo "    Fixes #NNN       - Fix issue on merge"
-                    echo "    Part of #NNN     - Partial work"
+                    echo "  Add ONE trailer to your commit message body:"
+                    echo "    Refs: #NNN     Closes #NNN     Fixes #NNN"
+                    echo "    Resolves #NNN  Related: #NNN   Part of #NNN"
                     echo ""
-                    echo "  Bypass: Add [skip-gitl] to commit message"
-                    echo "  Create issue: glab issue create --title \"...\""
+                    echo "  No issue yet? Create one in 5 seconds:"
+                    echo "    \$ scripts/gitl-create-issue.sh \"<title>\""
+                    echo "    → prints #NNN, copies 'Refs: #NNN' to clipboard"
+                    echo ""
+                    echo "  Doctrine: .aiad/policies/gitl-traceability-doctrine.policy.md"
                     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-                    trinity_log "BLOCKED: GITL - No issue reference in commit"
+                    trinity_log "BLOCKED: GITL v3.0.0 - no issue reference"
                     exit 1
                 else
                     GITL_ISSUES=$(echo "$FULL_MSG" | grep -oE '#[0-9]+' | sort -u | tr '\n' ' ')

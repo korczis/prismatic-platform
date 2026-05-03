@@ -1,117 +1,102 @@
 #!/bin/bash
 
 # GITL (GitLab Integration & Traceability Linkage) Commit-Msg Hook
-# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
-# Version: 2.0.0 (2026-05-03 — soft-deprecated)
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE) · NMND-grade STRICT
+# Version: 3.0.0 (2026-05-03 — strict, no human bypass)
 #
-# Validates that commit messages contain GitLab issue references.
+# Every commit MUST reference at least one GitLab issue (#NNN, Refs:,
+# Closes:, Fixes:, Resolves:, Related:, Part of:, See:). NMND mandates
+# traceability without exemption.
 #
-# v2.0.0 change rationale:
-#   - v1.0.0 was a BLOCKING gate (exit 1 on missing issue ref).
-#   - In practice, 372 lifetime commits used the [skip-gitl] bypass
-#     (essentially 100% of activity — see `git log --grep=skip-gitl`).
-#   - The gate's signal-to-noise was inverted: it blocked every routine
-#     commit and forced authors to copy-paste a marker, while real
-#     traceability happened via PR descriptions and chronic doc updates.
-#   - Soft-deprecated: still WARNS when an issue ref is missing AND no
-#     exemption marker is present, but does NOT block the commit. The
-#     [skip-gitl], GITL:EXEMPT, GITL:CONTEXT_UPDATE markers remain
-#     working (silent on warning) so existing automation that depends
-#     on them is undisturbed.
-#   - To restore strict mode for a single commit, set
-#     GITL_STRICT=1 git commit ...
+# v3.0.0 changes (vs v2.0.0 advisory):
+#   - REMOVED: [skip-gitl], GITL:EXEMPT, GITL:CONTEXT_UPDATE markers.
+#     These were 100% bypass paths (372/372 commits). NMND says no.
+#   - REMOVED: convention-prefix exemptions (style/refactor/test/perf/
+#     build/ci/revert + chore: update platform context + feat|chore(doctrine)).
+#     Every commit needs an issue, including doctrine + style work.
+#   - REMOVED: GITL_STRICT=1 env var. Strict is the only mode.
+#
+# Remaining narrow, machine-verifiable exemptions:
+#   E1: Merge commits (git auto-generated)
+#   E2: Revert of a merge commit
+#   E3: Initial commit (no parent — bootstrap before issue tracker exists)
+#   E4: Authorized bot author + structured GITL-Automation: trailer
+#       (two-factor: user.email matches bot/ci/automation pattern AND
+#        message contains exact `GITL-Automation: <tool>/<run-id>` line
+#        where tool ∈ {chronic, gitlab-ci, dependabot, quality-dna-sync})
+#
+# Friction-removal: scripts/gitl-create-issue.sh creates an issue in
+# 5 seconds and copies "Refs: #NNN" to your clipboard.
 
 set -o pipefail
 
 COMMIT_MSG_FILE="$1"
 COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
+FIRST_LINE=$(echo "$COMMIT_MSG" | head -1)
 
-# Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-# ============================================================
-# Exemption patterns
-# ============================================================
-
-# Skip GITL for merge commits
-if echo "$COMMIT_MSG" | head -1 | grep -qE "^Merge (branch|remote)"; then
+# ---------- E1: Merge commits ----------
+if echo "$FIRST_LINE" | grep -qE "^Merge (branch|remote-tracking|tag|commit|pull request)"; then
     exit 0
 fi
 
-# Skip for [skip-gitl] marker
-if echo "$COMMIT_MSG" | grep -q "\[skip-gitl\]"; then
-    echo -e "${YELLOW}⚠️  GITL: Issue linkage bypassed with [skip-gitl]${NC}"
-    echo -e "${YELLOW}   Remember: Create a GitLab issue post-hoc!${NC}"
+# ---------- E2: Revert of a merge commit ----------
+if echo "$FIRST_LINE" | grep -qE '^Revert "Merge '; then
     exit 0
 fi
 
-# Skip for GITL:EXEMPT marker
-if echo "$COMMIT_MSG" | grep -q "GITL:EXEMPT"; then
+# ---------- E3: Initial commit (no parent) ----------
+if ! git rev-parse HEAD >/dev/null 2>&1; then
     exit 0
 fi
 
-# Skip for GITL:CONTEXT_UPDATE marker
-if echo "$COMMIT_MSG" | grep -q "GITL:CONTEXT_UPDATE"; then
-    exit 0
+# ---------- E4: Authorized bot + structured trailer ----------
+AUTHOR_EMAIL=$(git config user.email 2>/dev/null || echo "")
+if echo "$COMMIT_MSG" | grep -qE '^GITL-Automation: (chronic|gitlab-ci|dependabot|quality-dna-sync)/[a-zA-Z0-9._-]+$'; then
+    case "$AUTHOR_EMAIL" in
+        *bot@*|*ci@*|*automation@prismatic*|noreply@*)
+            exit 0
+            ;;
+    esac
 fi
 
-# Skip for automated context updates (chore: update platform context)
-if echo "$COMMIT_MSG" | head -1 | grep -qE "^chore(\(.+\))?: update (platform |quality |context)"; then
-    exit 0
-fi
-
-# Skip for doctrine creation commits
-if echo "$COMMIT_MSG" | head -1 | grep -qE "^(feat|chore)\(doctrine\):"; then
-    exit 0
-fi
-
-# Skip for style/refactor/test/perf/build/ci/revert convention prefixes
-# (these are routine engineering changes that don't typically map 1:1
-# to issues — most large-batch styling/refactor work is captured in PR
-# descriptions, not per-commit issue refs).
-if echo "$COMMIT_MSG" | head -1 | grep -qE "^(style|refactor|test|perf|build|ci|revert)(\(.+\))?:"; then
-    exit 0
-fi
-
-# ============================================================
-# Issue reference validation
-# ============================================================
-
-# Check for issue references: #NNN, Refs: #NNN, Closes #NNN, etc.
-ISSUE_PATTERN='(#[0-9]+|Refs:.*#[0-9]+|Closes.*#[0-9]+|Fixes.*#[0-9]+|Resolves.*#[0-9]+|Related:.*#[0-9]+|Part of.*#[0-9]+|See.*#[0-9]+)'
+# ---------- Issue reference validation ----------
+ISSUE_PATTERN='(^|[^a-zA-Z0-9])#[0-9]+|^(Refs|Closes|Fixes|Resolves|Related|Part of|See):? +#[0-9]+'
 
 if echo "$COMMIT_MSG" | grep -qE "$ISSUE_PATTERN"; then
-    # Extract issue numbers for display
     ISSUES=$(echo "$COMMIT_MSG" | grep -oE '#[0-9]+' | sort -u | tr '\n' ' ')
-    echo -e "${GREEN}✅ GITL: Issue reference found: ${ISSUES}${NC}"
+    echo -e "${GREEN}✓ GITL: issue reference(s) found: ${ISSUES}${NC}"
     exit 0
 fi
 
-# ============================================================
-# Soft-deprecated: warn but DO NOT BLOCK (v2.0.0 — 2026-05-03).
-# Restore strict mode for a single commit with: GITL_STRICT=1 git commit ...
-# ============================================================
-if [[ "${GITL_STRICT:-0}" == "1" ]]; then
-    echo ""
-    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-    echo -e "${RED}🚨 GITL STRICT MODE: No GitLab issue reference found${NC}"
-    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-    echo ""
-    echo -e "${YELLOW}You set GITL_STRICT=1; this commit must reference an issue.${NC}"
-    echo ""
-    echo -e "${CYAN}Add one of these to your commit message:${NC}"
-    echo -e "  ${GREEN}Refs: #NNN${NC}      ${GREEN}Closes #NNN${NC}      ${GREEN}Fixes #NNN${NC}      ${GREEN}Part of #NNN${NC}"
-    echo ""
-    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-    exit 1
-fi
+# ---------- BLOCK ----------
+echo "" >&2
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}" >&2
+echo -e "${RED}🚨 GITL v3.0.0 BLOCK: no GitLab issue reference in commit${NC}" >&2
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}" >&2
+echo "" >&2
+echo "Every commit MUST reference at least one GitLab issue." >&2
+echo "NMND: no [skip-gitl], no GITL:EXEMPT, no convention-prefix shortcuts." >&2
+echo "" >&2
+echo -e "${CYAN}Add ONE of these trailers to your commit message:${NC}" >&2
+echo "  Refs: #NNN          Closes #NNN          Fixes #NNN" >&2
+echo "  Resolves #NNN       Related: #NNN        Part of #NNN" >&2
+echo "" >&2
+echo -e "${CYAN}No issue yet? Create one in 5 seconds:${NC}" >&2
+echo -e "  ${GREEN}\$ scripts/gitl-create-issue.sh \"<title>\"${NC}" >&2
+echo "  → prints: #1234 (then re-run your commit with 'Refs: #1234')" >&2
+echo "" >&2
+echo -e "${YELLOW}Authorized automation:${NC}" >&2
+echo "  Bot identity (user.email matches *bot@*/*ci@*/*automation@*) AND" >&2
+echo "  trailer 'GITL-Automation: <tool>/<run-id>' where tool ∈" >&2
+echo "  {chronic, gitlab-ci, dependabot, quality-dna-sync}." >&2
+echo "" >&2
+echo "Doctrine: .aiad/policies/gitl-traceability-doctrine.policy.md (v3.0.0)" >&2
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}" >&2
 
-# Default: advisory warning only.
-echo -e "${YELLOW}⚠️  GITL: no issue ref (#NNN, Refs:, Closes:, Fixes:, Part of:)${NC}"
-echo -e "${YELLOW}   Soft-deprecated since v2.0.0 — capture context in PR/chronic instead.${NC}"
-echo -e "${YELLOW}   Strict mode: GITL_STRICT=1 git commit ...${NC}"
-exit 0
+exit 1
