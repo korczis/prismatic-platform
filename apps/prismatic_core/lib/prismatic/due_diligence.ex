@@ -88,6 +88,30 @@ defmodule Prismatic.DueDiligence do
           optional(:stage) => atom()
         }
 
+  @typedoc """
+  Caller input. The minimum is `%{subject: "Acme s.r.o."}`; everything
+  else has documented defaults applied by the pipeline's `validate_input`
+  and `ingest_context` stages.
+  """
+  @type input :: %{
+          required(:subject) => String.t(),
+          optional(:subject_type) => :company | :person | :unknown,
+          optional(:context) => %{
+            optional(:jurisdiction) => String.t() | nil,
+            optional(:language) => String.t(),
+            optional(:notes) => String.t() | nil
+          },
+          optional(:options) => %{
+            optional(:depth) => :basic | :standard | :deep,
+            optional(:sources) => [:internal | :osint | atom()],
+            optional(:timeout_ms) => pos_integer()
+          },
+          optional(:actor) => %{
+            optional(:user_id) => term(),
+            optional(:session_id) => term()
+          }
+        }
+
   @doc """
   Execute a Due Diligence run.
 
@@ -100,8 +124,27 @@ defmodule Prismatic.DueDiligence do
   `report.status` and `report.flags` to render appropriate messaging.
   Only true failures (invalid input, unrecoverable pipeline error)
   return `{:error, _}`.
+
+  ## Examples
+
+      iex> {:ok, report} = Prismatic.DueDiligence.run(%{subject: "Acme s.r.o."})
+      iex> report.subject
+      "Acme s.r.o."
+      iex> report.subject_type
+      :company
+      iex> report.status in [:completed, :degraded]
+      true
+
+      iex> {:error, error} = Prismatic.DueDiligence.run(%{subject: ""})
+      iex> error.code
+      :invalid_input
+
+      iex> {:error, error} = Prismatic.DueDiligence.run("not a map")
+      iex> error.code
+      :invalid_input
+
   """
-  @spec run(map()) :: {:ok, report()} | {:error, error()}
+  @spec run(input()) :: {:ok, report()} | {:error, error()}
   def run(input) when is_map(input), do: Pipeline.run(input)
 
   def run(_other) do

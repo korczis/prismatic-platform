@@ -3,6 +3,8 @@ defmodule Prismatic.DueDiligenceTest do
 
   alias Prismatic.DueDiligence
 
+  doctest Prismatic.DueDiligence
+
   describe "run/1 with valid input" do
     test "returns {:ok, report} for minimal input" do
       assert {:ok, report} = DueDiligence.run(%{subject: "Acme s.r.o."})
