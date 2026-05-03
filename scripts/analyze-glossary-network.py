@@ -49,6 +49,11 @@ def scan_glossary_files():
             references = re.findall(CROSS_REF_PATTERN, content)
 
             for ref_term in references:
+                # Navigation references to _index.md are valid section links,
+                # not term-to-term cross-references — skip from validation.
+                if ref_term == "_index":
+                    continue
+
                 results['total_references'] += 1
                 results['referenced_terms'][ref_term] += 1
                 results['outbound_map'][source_term].append(ref_term)
