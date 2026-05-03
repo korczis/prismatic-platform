@@ -4,7 +4,6 @@ description = "Breakthrough capability leveraging quantum computing principles t
 date = "2026-02-23"
 sort_by = "weight"
 weight = 35
-template = "page.html"
 
 [extra]
 category = "Core Capabilities"

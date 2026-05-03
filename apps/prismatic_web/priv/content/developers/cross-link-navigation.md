@@ -1,7 +1,6 @@
 +++
 title = "Cross-Link Navigation System"
 description = "Intelligent cross-link navigation with MCP context awareness, smart prefetching, and analytics following L2-Learning Layer 3NL architecture."
-template = "page.html"
 date = 2025-03-08
 weight = 32
 

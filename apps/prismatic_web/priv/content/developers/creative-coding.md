@@ -1,7 +1,6 @@
 +++
 title = "Creative Coding Platform"
 description = "Advanced p5.js creative coding with real-time MCP data integration and Flowbite LLM table components following L2-Learning Layer 3NL architecture."
-template = "page.html"
 date = 2025-03-08
 weight = 31
 

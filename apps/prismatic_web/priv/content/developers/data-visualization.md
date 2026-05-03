@@ -1,7 +1,6 @@
 +++
 title = "Data Visualization Platform"
 description = "Interactive Chart.js visualization with real-time MCP data integration, following Flowbite LLM best practices in the L2-Learning Layer architecture."
-template = "page.html"
 date = 2025-03-08
 weight = 30
 

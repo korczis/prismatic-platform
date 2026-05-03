@@ -4,7 +4,6 @@ description = "Breakthrough quantum algorithms adapted for classical computing t
 date = "2026-02-23"
 sort_by = "weight"
 weight = 30
-template = "page.html"
 
 [extra]
 category = "Core Technologies"

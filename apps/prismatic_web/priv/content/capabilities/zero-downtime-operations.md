@@ -4,7 +4,6 @@ description = "Revolutionary capability to perform complex system operations, ar
 date = "2026-02-23"
 sort_by = "weight"
 weight = 30
-template = "page.html"
 
 [extra]
 category = "Core Capabilities"

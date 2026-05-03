@@ -4,7 +4,6 @@ description = "Supreme-level agent that designs, implements, and manages self-mo
 date = "2026-02-23"
 sort_by = "weight"
 weight = 10
-template = "page.html"
 
 [extra]
 agent_id = "adaptive-systems-architect"

@@ -4,7 +4,6 @@ description = "Revolutionary capability for systems to automatically adapt their
 date = "2026-02-23"
 sort_by = "weight"
 weight = 25
-template = "page.html"
 
 [extra]
 category = "Core Capabilities"
