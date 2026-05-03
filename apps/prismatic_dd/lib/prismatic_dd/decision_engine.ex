@@ -363,6 +363,137 @@ defmodule PrismaticDd.DecisionEngine do
   end
 
   # ==========================================================================
+  # Pipeline-routed scoring (Task 1 migration target)
+  # ==========================================================================
+
+  @doc """
+  Score via the canonical `Prismatic.DecisionPipeline`.
+
+  Loads evidence + hypotheses + active weight profile from the database,
+  hands them to `Prismatic.DecisionPipeline.Adapters.DueDiligence.score_via_pipeline/1`,
+  and returns the adapter's normalized `%{decision, scorecard, recommendation}`
+  map without touching the database.
+
+  This function is **read-only** — it does NOT persist a `ScoreCard` row,
+  update hypotheses, or change case status. It exists so callers can
+  preview a pipeline-derived scorecard alongside the legacy `score/1`
+  for parity validation. Persistence + side effects remain the
+  responsibility of `score/1` until a future migration moves them
+  inside this path.
+
+  ## Example
+
+      iex> PrismaticDd.DecisionEngine.score_via_pipeline(case_id)
+      {:ok, %{
+        decision: %Prismatic.Decision{...},
+        scorecard: %{overall_score: 35, confidence: 0.65, ...},
+        recommendation: %{verdict: "proceed_with_conditions", ...}
+      }}
+
+  Returns `{:error, reason}` when no case data is available.
+  """
+  @spec score_via_pipeline(Ecto.UUID.t()) :: {:ok, map()} | {:error, term()}
+  def score_via_pipeline(decision_case_id) when is_binary(decision_case_id) do
+    evidence = list_evidence(decision_case_id)
+    hypotheses = list_hypotheses(decision_case_id)
+    weights = current_weights("default")
+
+    dd_input = %{
+      decision_case_id: decision_case_id,
+      evidence: Enum.map(evidence, &evidence_to_adapter_input/1),
+      hypotheses: Enum.map(hypotheses, &hypothesis_to_adapter_input/1),
+      weights: weights_to_adapter_input(weights)
+    }
+
+    case Prismatic.DecisionPipeline.Adapters.DueDiligence.score_via_pipeline(dd_input,
+           source: :dd_decision_engine
+         ) do
+      {:ok, result} -> {:ok, result}
+      {:error, decision} -> {:error, {:pipeline_failed, decision}}
+    end
+  end
+
+  defp evidence_to_adapter_input(%EvidenceItem{} = item) do
+    %{
+      # ZERO: category and direction are bounded enum strings persisted by
+      # changeset validation (Ecto.Enum); to_existing_atom safe — atoms are
+      # always loaded by EvidenceItem schema compilation before this runs.
+      category: item.category && safe_to_existing_atom(item.category),
+      direction: item.direction && safe_to_existing_atom(item.direction),
+      reliability: item.reliability,
+      summary: item.title || item.content
+    }
+  end
+
+  defp evidence_to_adapter_input(item) when is_map(item), do: item
+
+  defp safe_to_existing_atom(s) when is_binary(s) do
+    String.to_existing_atom(s)
+  rescue
+    ArgumentError -> nil
+  end
+
+  defp safe_to_existing_atom(_), do: nil
+
+  defp hypothesis_to_adapter_input(%HypothesisRecord{} = h) do
+    %{
+      id: h.id,
+      label: h.label,
+      prior_confidence: h.prior_confidence
+    }
+  end
+
+  defp hypothesis_to_adapter_input(h) when is_map(h), do: h
+
+  # `current_weights/1` returns a keyword list of scoring opts. Translate
+  # to the adapter's expected map.
+  defp weights_to_adapter_input(opts) when is_list(opts) do
+    %{
+      legal: Keyword.get(opts, :legal_weight, Keyword.get(opts, :legal, 0.3)),
+      financial: Keyword.get(opts, :financial_weight, Keyword.get(opts, :financial, 0.25)),
+      integrity: Keyword.get(opts, :integrity_weight, Keyword.get(opts, :integrity, 0.25)),
+      evidence: Keyword.get(opts, :evidence_weight, Keyword.get(opts, :evidence, 0.2))
+    }
+  end
+
+  defp weights_to_adapter_input(_),
+    do: %{legal: 0.3, financial: 0.25, integrity: 0.25, evidence: 0.2}
+
+  @doc """
+  Generate a recommendation via the canonical `Prismatic.DecisionPipeline`.
+
+  Mirrors `score_via_pipeline/1` — read-only, returns the adapter's
+  normalized `%{decision, scorecard, recommendation}` map without
+  inserting a `Recommendation` row or transitioning case status.
+
+  Used to preview what the pipeline would recommend alongside the legacy
+  `recommend/1` for parity validation. When `decision_case_id` has no
+  evidence/hypotheses, returns the `:insufficient_input` verdict the
+  synthesizer would emit.
+
+  ## Example
+
+      iex> PrismaticDd.DecisionEngine.recommend_via_pipeline(case_id)
+      {:ok, %{
+        decision: %Prismatic.Decision{decision: :proceed_with_conditions, ...},
+        scorecard: %{overall_score: 35, ...},
+        recommendation: %{
+          verdict: "proceed_with_conditions",
+          confidence: 0.62,
+          risk_level: "medium",
+          summary: "Proceed with conditions — confidence 62%.",
+          ...
+        }
+      }}
+
+  Returns `{:error, {:pipeline_failed, decision}}` on stage failure.
+  """
+  @spec recommend_via_pipeline(Ecto.UUID.t()) :: {:ok, map()} | {:error, term()}
+  def recommend_via_pipeline(decision_case_id) when is_binary(decision_case_id) do
+    score_via_pipeline(decision_case_id)
+  end
+
+  # ==========================================================================
   # Recommendation
   # ==========================================================================
 
