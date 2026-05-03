@@ -93,13 +93,13 @@
                             </svg>
                         </div>
                         <input type="text" name="search" id="search-input" x-model="searchTerm" @input="currentPage=1"
-                            class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            class="block w-full pl-10 pr-4 py-2.5 text-base text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             placeholder="Search commands by name, description, category, agent...">
                     </div>
                 </div>
                 <div class="w-full lg:w-56">
                     <select x-model="selectedCategory" @change="currentPage=1"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-base text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="">All Categories</option>
                         <template x-for="c in categoryList" :key="c">
                             <option :value="c" x-text="c + ' (' + categoryCounts[c] + ')'"></option>
@@ -108,7 +108,7 @@
                 </div>
                 <div class="w-full lg:w-44">
                     <select x-model="selectedStatus" @change="currentPage=1"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-base text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="">All Statuses</option>
                         <option value="Production">Production</option>
                         <option value="Experimental">Experimental</option>
@@ -116,7 +116,7 @@
                 </div>
                 <div class="w-full lg:w-44">
                     <select x-model="sortField"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-base text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="name">Sort: Name</option>
                         <option value="category">Sort: Category</option>
                         <option value="usage">Sort: Usage</option>

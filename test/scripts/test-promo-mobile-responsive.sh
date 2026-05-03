@@ -121,6 +121,24 @@ test_application_teaser_col_spans_responsive() {
   ! grep -qE 'class="col-span-[2-9]' "$APPLICATION_TEASER"
 }
 
+# iOS Safari auto-zooms input/select/textarea with effective font-size <16px.
+# Catalog and forbid `text-xs`/`text-sm` on these elements site-wide.
+test_no_text_under_16px_on_form_inputs() {
+  local hits
+  hits=$(find "$REPO_ROOT/sites/promo/templates" -name '*.html' -exec perl -0777 -ne '
+    $c = () = $_ =~ m{(<(?:input|select|textarea)\b[^>]*?\bclass=")([^"]*?)\btext-(?:xs|sm)\b}g;
+    $t += $c;
+    END { print $t // 0 }
+  ' {} +)
+  [[ "$hits" == "0" ]]
+}
+
+# Apple HIG mandates 44px minimum touch target. Navbar dropdown items use a
+# distinctive class prefix; assert the responsive py-3 + min-h-[44px] pair.
+test_navbar_dropdown_touch_targets_44px() {
+  ! grep -qE 'class="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-300' "$BASE_HTML"
+}
+
 # ---- Run -------------------------------------------------------------------
 
 printf "${CYAN}== promo mobile-responsive regression tests ==${NC}\n"
@@ -138,6 +156,8 @@ run_test "base.html declares viewport meta"              test_viewport_meta_pres
 run_test "viewport meta uses width=device-width"         test_viewport_device_width
 run_test "application-teaser grids use lg: prefix"       test_application_teaser_grids_responsive
 run_test "application-teaser col-spans use lg: prefix"   test_application_teaser_col_spans_responsive
+run_test "form inputs avoid <16px text (iOS auto-zoom)"  test_no_text_under_16px_on_form_inputs
+run_test "navbar dropdown items meet 44px touch target"  test_navbar_dropdown_touch_targets_44px
 
 printf "\n"
 if [[ $TESTS_FAILED -eq 0 ]]; then

@@ -166,7 +166,7 @@
                                     </svg>
                                 </div>
                                 <input type="text" id="search" x-model="searchQuery" @input="filterTech()"
-                                    class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500"
+                                    class="block w-full pl-10 pr-4 py-2.5 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500"
                                     placeholder="Search technologies... (fuzzy search enabled)">
                             </div>
                         </div>
@@ -174,7 +174,7 @@
                         <!-- Category Filter -->
                         <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="categoryFilter" @change="filterTech()"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500">
                                 <option value="">All Categories</option>
                                 <option value="language">Language</option>
                                 <option value="web-framework">Web Framework</option>
@@ -365,7 +365,7 @@
                     <div class="flex items-center gap-2">
                         <span class="text-sm text-gray-400">Per page:</span>
                         <select x-model.number="perPage" @change="currentPage = 1; filterTech()"
-                            class="py-1 px-2 text-sm border border-gray-600 rounded-lg bg-gray-800 text-gray-300">
+                            class="py-1 px-2 text-base border border-gray-600 rounded-lg bg-gray-800 text-gray-300">
                             <option value="20">20</option>
                             <option value="44">44</option>
                         </select>

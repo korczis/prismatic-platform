@@ -66,7 +66,7 @@
                                     </svg>
                                 </div>
                                 <input type="text" x-model="searchTerm" @input="currentPage = 1"
-                                    class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50"
+                                    class="block w-full pl-10 pr-4 py-2.5 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50"
                                     placeholder="Search apps by name, description, category...">
                             </div>
                         </div>
@@ -74,7 +74,7 @@
                         <!-- Category Filter -->
                         <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="selectedCategory" @change="currentPage = 1"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
                                 <option value="">All Categories</option>
                                 <template x-for="cat in categories" :key="cat">
                                     <option :value="cat" x-text="cat"></option>
@@ -85,7 +85,7 @@
                         <!-- Sort -->
                         <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
                                 <option value="title">Sort: Name</option>
                                 <option value="files">Sort: File Count</option>
                                 <option value="category">Sort: Category</option>

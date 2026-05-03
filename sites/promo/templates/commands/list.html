@@ -115,7 +115,7 @@
                                     </svg>
                                 </div>
                                 <input type="text" x-model="searchTerm" @input="currentPage = 1"
-                                    class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50"
+                                    class="block w-full pl-10 pr-4 py-2.5 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50"
                                     placeholder="Search commands by name, domain, description...">
                             </div>
                         </div>
@@ -123,7 +123,7 @@
                         <!-- Domain Filter -->
                         <div class="w-full sm:w-auto lg:w-52">
                             <select x-model="domainFilter" @change="currentPage = 1"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
                                 <option value="">All Domains</option>
                                 <option value="analysis">Analysis</option>
                                 <option value="api-infrastructure">Api Infrastructure</option>
@@ -182,7 +182,7 @@
                         <!-- Sort -->
                         <div class="w-full sm:w-auto lg:w-44">
                             <select x-model="sortField"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
                                 <option value="name">Sort: Name</option>
                                 <option value="domain">Sort: Domain</option>
                             </select>

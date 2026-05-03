@@ -128,4 +128,41 @@ defmodule PromoMobileResponsiveRegressionTest do
                "so they collapse to single-column under lg breakpoint"
     end
   end
+
+  describe "form inputs: iOS auto-zoom prevention (≥16px font)" do
+    test "no <input>/<select>/<textarea> uses text-xs or text-sm in templates" do
+      templates_dir = Path.join(@repo_root, "sites/promo/templates")
+
+      offenders =
+        templates_dir
+        |> Path.join("**/*.html")
+        |> Path.wildcard()
+        |> Enum.flat_map(fn file ->
+          file
+          |> File.read!()
+          |> then(fn body ->
+            Regex.scan(
+              ~r/<(?:input|select|textarea)\b[^>]*?\bclass="[^"]*?\btext-(?:xs|sm)\b[^"]*"/s,
+              body
+            )
+            |> Enum.map(fn _ -> file end)
+          end)
+        end)
+
+      assert offenders == [],
+             "Found <input>/<select>/<textarea> with text-xs/text-sm — would " <>
+               "trigger iOS Safari auto-zoom on focus. Files: " <>
+               (offenders |> Enum.uniq() |> Enum.join(", "))
+    end
+  end
+
+  describe "navbar dropdown items: 44px touch target (Apple HIG)" do
+    test "no dropdown item uses py-2 with text-sm text-gray-300" do
+      content = File.read!(@base_html)
+
+      refute content =~ ~r/class="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-300/,
+             "navbar dropdown items must use py-3 + min-h-[44px] to meet " <>
+               "Apple HIG 44pt minimum touch target"
+    end
+  end
 end

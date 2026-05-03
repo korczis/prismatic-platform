@@ -102,7 +102,7 @@
                                     </svg>
                                 </div>
                                 <input type="text" x-model="searchTerm" @input="currentPage = 1"
-                                    class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50"
+                                    class="block w-full pl-10 pr-4 py-2.5 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50"
                                     placeholder="Search philosophy, sovereignty, licensing...">
                             </div>
                         </div>
@@ -110,7 +110,7 @@
                         <!-- Color/Category Filter -->
                         <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="selectedColor" @change="currentPage = 1"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
                                 <option value="">All Categories</option>
                                 <template x-for="c in uniqueColorList" :key="c">
                                     <option :value="c" x-text="c.charAt(0).toUpperCase() + c.slice(1)"></option>
@@ -121,7 +121,7 @@
                         <!-- Sort -->
                         <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
                                 <option value="title">Sort: Alphabetical</option>
                                 <option value="color">Sort: Category</option>
                             </select>

@@ -82,7 +82,7 @@
                                     </svg>
                                 </div>
                                 <input type="text" x-model="searchTerm" @input="currentPage = 1"
-                                    class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50"
+                                    class="block w-full pl-10 pr-4 py-2.5 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50"
                                     placeholder="Search architecture components...">
                             </div>
                         </div>
@@ -90,7 +90,7 @@
                         <!-- Icon/Category Filter -->
                         <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="selectedIcon" @change="currentPage = 1"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50">
                                 <option value="">All Types</option>
                                 <option value="lightning">Performance</option>
                                 <option value="database">Storage</option>
@@ -101,7 +101,7 @@
                         <!-- Sort -->
                         <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField"
-                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50">
+                                class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50">
                                 <option value="title">Sort: Alphabetical</option>
                                 <option value="icon">Sort: Type</option>
                             </select>
