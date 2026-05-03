@@ -38,6 +38,40 @@ defmodule Prismatic.DueDiligence.Pipeline do
     :assemble_report
   ]
 
+  # ── Risk score → level thresholds (deterministic, business-meaningful) ──
+  @risk_critical_threshold 0.80
+  @risk_high_threshold 0.55
+  @risk_medium_threshold 0.25
+
+  # ── Confidence base + penalties (calibrate_confidence/1) ──
+  @confidence_base_with_evidence 0.7
+  @confidence_base_no_evidence 0.2
+  @confidence_penalty_no_external 0.3
+  @confidence_penalty_unavailable 0.15
+  @confidence_penalty_thin_evidence 0.2
+  @confidence_penalty_conflicting 0.1
+  @confidence_high_threshold 0.74
+  @confidence_medium_threshold 0.34
+  @thin_evidence_count 3
+
+  # ── Per-signal contributions for compute_risk/2 ──
+  @signal_negative_risk 0.8
+  @signal_positive_risk 0.2
+  @signal_neutral_risk 0.5
+  @fallback_risk_with_negatives 0.6
+  @fallback_risk_clean 0.25
+  @insufficient_evidence_score 0.5
+
+  # ── Reasoning confidence defaults ──
+  @reasoning_confidence_with_evidence 0.6
+  @reasoning_confidence_without_evidence 0.25
+  @reasoning_confidence_inferred 0.5
+  @reasoning_confidence_no_external 0.2
+  @reasoning_confidence_unavailable 0.4
+
+  # ── Internal-source identifier (used by fallback signals + filter) ──
+  @internal_source "decision_pipeline"
+
   @company_suffixes [
     "s.r.o.",
     "a.s.",
@@ -201,7 +235,7 @@ defmodule Prismatic.DueDiligence.Pipeline do
       |> maybe_add_reasoning(inferred?, %{
         stage: :normalize_subject,
         conclusion: "Inferred subject_type=#{subject_type} from subject string",
-        confidence: 0.5,
+        confidence: @reasoning_confidence_inferred,
         evidence_refs: []
       })
       |> Context.put_stage_output(:normalize_subject, %{
@@ -296,11 +330,13 @@ defmodule Prismatic.DueDiligence.Pipeline do
       source_count: length(sources),
       negative_signal_count: Enum.count(signals, &(:negative in Map.get(&1, :flags, []))),
       positive_signal_count: Enum.count(signals, &(:positive in Map.get(&1, :flags, []))),
-      unavailable_source_count: Enum.count(sources, &(Map.get(&1, :status) in [:unavailable, :error])),
-      evidence_count: Enum.reduce(signals, 0, fn s, acc -> acc + length(Map.get(s, :evidence, [])) end),
+      unavailable_source_count:
+        Enum.count(sources, &(Map.get(&1, :status) in [:unavailable, :error])),
+      evidence_count:
+        Enum.reduce(signals, 0, fn s, acc -> acc + length(Map.get(s, :evidence, [])) end),
       has_external_evidence:
         Enum.any?(signals, fn s ->
-          Map.get(s, :source) not in [nil, "", "decision_pipeline"]
+          Map.get(s, :source) not in [nil, "", @internal_source]
         end)
     }
 
@@ -332,7 +368,7 @@ defmodule Prismatic.DueDiligence.Pipeline do
             %{
               stage: :reason_about_risk,
               conclusion: "No external evidence collected; conclusions are heuristic only",
-              confidence: 0.2,
+              confidence: @reasoning_confidence_no_external,
               evidence_refs: []
             }
           ]
@@ -341,8 +377,9 @@ defmodule Prismatic.DueDiligence.Pipeline do
           [
             %{
               stage: :reason_about_risk,
-              conclusion: "#{f.unavailable_source_count} source(s) unavailable; coverage incomplete",
-              confidence: 0.4,
+              conclusion:
+                "#{f.unavailable_source_count} source(s) unavailable; coverage incomplete",
+              confidence: @reasoning_confidence_unavailable,
               evidence_refs: []
             }
           ]
@@ -368,7 +405,7 @@ defmodule Prismatic.DueDiligence.Pipeline do
 
     {score, level, drivers} =
       if f.evidence_count == 0 and not f.has_external_evidence do
-        {0.5, :unknown,
+        {@insufficient_evidence_score, :unknown,
          [
            %{
              code: :insufficient_evidence,
@@ -394,14 +431,21 @@ defmodule Prismatic.DueDiligence.Pipeline do
   # Stage 8
   defp calibrate_confidence(ctx) do
     f = ctx.features
-    base = if f.has_external_evidence, do: 0.7, else: 0.2
+
+    base =
+      if f.has_external_evidence,
+        do: @confidence_base_with_evidence,
+        else: @confidence_base_no_evidence
 
     penalties = [
-      {:no_external_data, not f.has_external_evidence, 0.3, "No external data collected"},
-      {:unavailable_sources, f.unavailable_source_count > 0, 0.15,
+      {:no_external_data, not f.has_external_evidence, @confidence_penalty_no_external,
+       "No external data collected"},
+      {:unavailable_sources, f.unavailable_source_count > 0, @confidence_penalty_unavailable,
        "#{f.unavailable_source_count} source(s) unavailable"},
-      {:thin_evidence, f.evidence_count < 3, 0.2, "Evidence count below threshold (#{f.evidence_count})"},
-      {:conflicting_signals, conflicting?(ctx.signals), 0.1, "Conflicting signals detected"}
+      {:thin_evidence, f.evidence_count < @thin_evidence_count, @confidence_penalty_thin_evidence,
+       "Evidence count below threshold (#{f.evidence_count})"},
+      {:conflicting_signals, conflicting?(ctx.signals), @confidence_penalty_conflicting,
+       "Conflicting signals detected"}
     ]
 
     {score, reasons} =
@@ -413,8 +457,8 @@ defmodule Prismatic.DueDiligence.Pipeline do
 
     level =
       cond do
-        score > 0.74 -> :high
-        score > 0.34 -> :medium
+        score > @confidence_high_threshold -> :high
+        score > @confidence_medium_threshold -> :medium
         true -> :low
       end
 
@@ -538,7 +582,7 @@ defmodule Prismatic.DueDiligence.Pipeline do
       value: nil,
       weight: 0.0,
       confidence: 0.1,
-      source: "decision_pipeline",
+      source: @internal_source,
       evidence: [],
       flags: [:no_external_data]
     }
@@ -552,8 +596,10 @@ defmodule Prismatic.DueDiligence.Pipeline do
     }
   end
 
-  defp confidence_from_features(%{has_external_evidence: true}), do: 0.6
-  defp confidence_from_features(_), do: 0.25
+  defp confidence_from_features(%{has_external_evidence: true}),
+    do: @reasoning_confidence_with_evidence
+
+  defp confidence_from_features(_), do: @reasoning_confidence_without_evidence
 
   defp signal_ids(signals) do
     signals
@@ -572,8 +618,8 @@ defmodule Prismatic.DueDiligence.Pipeline do
     score =
       cond do
         total_weight > 0.0 -> weighted / total_weight
-        f.negative_signal_count > 0 -> 0.6
-        true -> 0.25
+        f.negative_signal_count > 0 -> @fallback_risk_with_negatives
+        true -> @fallback_risk_clean
       end
 
     level = level_from_score(score)
@@ -585,15 +631,15 @@ defmodule Prismatic.DueDiligence.Pipeline do
     flags = Map.get(signal, :flags, [])
 
     cond do
-      :negative in flags -> 0.8
-      :positive in flags -> 0.2
-      true -> 0.5
+      :negative in flags -> @signal_negative_risk
+      :positive in flags -> @signal_positive_risk
+      true -> @signal_neutral_risk
     end
   end
 
-  defp level_from_score(score) when score > 0.80, do: :critical
-  defp level_from_score(score) when score > 0.55, do: :high
-  defp level_from_score(score) when score > 0.25, do: :medium
+  defp level_from_score(score) when score > @risk_critical_threshold, do: :critical
+  defp level_from_score(score) when score > @risk_high_threshold, do: :high
+  defp level_from_score(score) when score > @risk_medium_threshold, do: :medium
   defp level_from_score(_score), do: :low
 
   defp drivers_from_signals(signals) do
