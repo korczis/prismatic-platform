@@ -34,6 +34,32 @@ const ROUTES = [
   '/kompendium/recovery-protocols/',
   // Leaf page deep in the section — exercises kompendium/page.html.
   '/kompendium/recovery-protocols/acute-safety-establishment/',
+  // Cycle-4 fixes: 14 leaf pages explicitly declared `template = "page.html"`
+  // (root-relative) which Zola couldn't find → 1.5KB fallback. Removing that
+  // line from frontmatter let Zola inherit parent _index.md's correct
+  // page_template. Sample one route per affected section to lock the fix.
+  '/technologies/zero-downtime-evolution/',
+  '/architecture/adaptive-architecture/',
+  '/developers/data-visualization/',
+  '/kompendium/08-prilohy/diagnosticke-nastroje/',
+  // Cycle-5 fixes: 4 additional leaf pages with the same broken
+  // `template = "page.html"` frontmatter that were missed in cycle 4
+  // (capabilities/* and agents/*).
+  '/capabilities/self-adaptive-systems/',
+  '/agents/adaptive-systems-architect/',
+  // DD page hardening (this cycle): /dd/ section index uses dd/list.html
+  // (md:-breakpoint hero + stats grid eliminated, progressive scale added).
+  // Topic pages use dd/page.html (breadcrumb flex-wrap, hero progressive
+  // scale, glossary chip flex-wrap). Sample 5 topics covering different
+  // content shapes: methodology (long prose), czech-registries (registry
+  // tables), risk-assessment (A-F grade tables), compliance (NIS2/ZKB
+  // mapping), platform-architecture (deepest depth-2 architecture page).
+  '/dd/',
+  '/dd/methodology/',
+  '/dd/czech-registries/',
+  '/dd/risk-assessment/',
+  '/dd/compliance/',
+  '/dd/platform-architecture/',
 ];
 
 const VIEWPORT_WIDTHS = [320, 375, 390, 414, 768, 1024, 1280];

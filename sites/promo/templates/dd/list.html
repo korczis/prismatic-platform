@@ -32,14 +32,14 @@
                 </svg>
                 Due Diligence Platform
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6 tracking-tight break-words min-w-0">
                 {{ section.title }}
             </h1>
-            <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">Comprehensive due diligence intelligence platform transforming raw OSINT into actionable investigative insights through {{ section.pages | length }} specialized topics.</p>
+            <p class="text-base sm:text-lg text-gray-400 max-w-3xl leading-relaxed break-words min-w-0">Comprehensive due diligence intelligence platform transforming raw OSINT into actionable investigative insights through {{ section.pages | length }} specialized topics.</p>
         </div>
 
         <!-- Key Stats -->
-        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-10 max-w-4xl mx-auto">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mt-10 max-w-4xl mx-auto">
             <div class="px-4 py-3 bg-gray-800/50 rounded-lg border border-gray-700 text-center">
                 <div class="text-2xl font-bold text-emerald-400">122</div>
                 <div class="text-xs text-gray-400 mt-1">OSINT Sources</div>
@@ -69,8 +69,8 @@
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid gap-8 lg:grid-cols-4">
             <!-- Main Content (3/4) -->
-            <div class="lg:col-span-3">
-                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div class="lg:col-span-3 min-w-0">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {% for page in section.pages %}
                     <a href="{{ page.permalink }}"
                        class="group p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-emerald-700/50 hover:bg-gray-800/80 transition-all duration-200"
@@ -229,7 +229,7 @@
                                 <svg aria-hidden="true" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 <span class="text-sm font-medium text-gray-300 group-hover:text-white">Agents</span>
                             </div>
-                            <p class="text-xs text-gray-500 mt-0.5 ml-6">434 autonomous agents driving investigations</p>
+                            <p class="text-xs text-gray-500 mt-0.5 ml-6">552 autonomous agents driving investigations</p>
                         </a>
                     </div>
                 </div>
