@@ -45,7 +45,7 @@ jobs:
   deploy:
     name: Build and deploy promo site
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     env:
       STRATEGY: fast
       BASE_URL: ${{ github.event.inputs.base_url || 'https://prismatic-reality-com.github.io/prismatic-promo' }}
