@@ -4,11 +4,11 @@
 {% block title %}Agent Registry - {{ config.title }}{% endblock %}
 
 {% block meta %}
-<meta name="description" content="Complete searchable registry of all 535 autonomous agents across 16 domains">
+<meta name="description" content="Complete searchable registry of all {{ config.extra.agent_count | default(value=552) }} autonomous agents across 16 domains">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ config.base_url }}/registry/agents/">
 <meta property="og:title" content="Agent Registry - {{ config.title }}">
-<meta property="og:description" content="Browse and search 535 autonomous AIAD agents across 16 specialized domains">
+<meta property="og:description" content="Browse and search {{ config.extra.agent_count | default(value=552) }} autonomous AIAD agents across 16 specialized domains">
 {% endblock meta %}
 
 {% block content %}
@@ -326,9 +326,9 @@
                         <span class="font-semibold text-white text-sm">Registry Overview</span>
                     </div>
                     <div class="space-y-2 text-sm">
-                        <div class="flex justify-between"><span class="text-gray-400">Total Agents</span><span class="font-semibold text-white">535</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400">Total Agents</span><span class="font-semibold text-white">{{ config.extra.agent_count | default(value=552) }}</span></div>
                         <div class="flex justify-between"><span class="text-gray-400">Domains</span><span class="font-semibold text-white">16</span></div>
-                        <div class="flex justify-between"><span class="text-gray-400">Commands</span><span class="font-semibold text-white">219</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400">Commands</span><span class="font-semibold text-white">{{ config.extra.command_count | default(value=228) }}</span></div>
                         <div class="flex justify-between"><span class="text-gray-400">Authority Levels</span><span class="font-semibold text-white">6</span></div>
                         <div class="flex justify-between"><span class="text-gray-400">Platform Gen</span><span class="font-semibold text-purple-400">Gen 19</span></div>
                     </div>

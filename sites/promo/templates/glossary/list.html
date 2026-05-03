@@ -81,10 +81,10 @@
                 </svg>
                 Reference
             </div>
-            <h1 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-black text-white mb-4 break-words">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-4 break-words min-w-0">
                 Platform <span class="text-teal-400">Glossary</span>
             </h1>
-            <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
+            <p class="text-base sm:text-lg text-gray-400 max-w-3xl leading-relaxed break-words min-w-0">
                 Comprehensive terminology reference for the Prismatic Platform. {{ section.pages | length }}+ defined terms spanning architecture, doctrine, agents, intelligence, security, epistemic frameworks, and core technologies.
             </p>
         </div>
@@ -98,7 +98,7 @@
             <!-- Main Content (3/4) -->
             <div class="lg:col-span-3 min-w-0">
                 <!-- Stats Summary -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mb-8 min-w-0">
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
                         <div class="text-3xl font-black text-teal-400" x-text="items.length">0</div>
                         <div class="text-sm text-gray-400 mt-1">Total Terms</div>
@@ -108,7 +108,7 @@
                         <div class="text-sm text-gray-400 mt-1">Categories</div>
                     </div>
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
-                        <div class="text-3xl font-black text-teal-400">90</div>
+                        <div class="text-3xl font-black text-teal-400">{{ config.extra.app_count | default(value=92) }}</div>
                         <div class="text-sm text-gray-400 mt-1">Apps Referenced</div>
                     </div>
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
@@ -209,8 +209,8 @@
                         <a :href="item.url"
                             class="glossary-card group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-teal-500/30 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500/50"
                             :aria-label="'View definition for ' + item.title">
-                            <div class="flex items-start justify-between mb-2">
-                                <h3 class="text-lg font-bold text-white group-hover:text-teal-400 transition-colors truncate"
+                            <div class="flex items-start justify-between mb-2 gap-2 min-w-0">
+                                <h3 class="text-lg font-bold text-white group-hover:text-teal-400 transition-colors break-words min-w-0 line-clamp-2"
                                     x-text="item.title"></h3>
                                 <span x-show="item.abbreviation"
                                     class="px-2 py-0.5 text-xs font-mono font-bold text-teal-400 bg-teal-900/30 rounded category-badge"
@@ -231,7 +231,7 @@
                 </div>
 
                 <!-- Loading Skeleton for Better UX -->
-                <div x-show="loading" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div x-show="loading" class="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 min-w-0">
                     <template x-for="i in perPage" :key="'skeleton-' + i">
                         <div class="block p-5 bg-gray-800 rounded-2xl border border-gray-700">
                             <div class="flex items-start justify-between mb-2">
@@ -259,7 +259,7 @@
                 </div>
 
                 <!-- Pagination -->
-                <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+                <div x-show="totalPages > 1" class="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-8 gap-4">
                     <div class="text-sm text-gray-400">
                         Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold"
                             x-text="totalPages"></span>

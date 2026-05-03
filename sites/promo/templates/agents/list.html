@@ -437,7 +437,7 @@
                                     <span
                                         class="text-sm font-medium text-gray-300 group-hover:text-white">Commands</span>
                                 </div>
-                                <p class="text-xs text-gray-500 mt-0.5 ml-6">217 commands exposed by the agent ecosystem
+                                <p class="text-xs text-gray-500 mt-0.5 ml-6">{{ config.extra.command_count | default(value=228) }} commands exposed by the agent ecosystem
                                 </p>
                             </a>
                             <a href="{{ config.base_url }}/apps/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">

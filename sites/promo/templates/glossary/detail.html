@@ -99,26 +99,22 @@
                         Home
                     </a>
                 </li>
-                <li>
-                    <div class="flex items-center">
-                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd"
-                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <a href="{{ config.base_url }}/glossary/"
-                            class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 md:ml-2 transition-colors">Glossary</a>
-                    </div>
+                <li class="inline-flex items-center min-w-0">
+                    <svg class="w-6 h-6 text-gray-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <a href="{{ config.base_url }}/glossary/"
+                        class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 transition-colors">Glossary</a>
                 </li>
-                <li aria-current="page" class="min-w-0">
-                    <div class="flex items-center min-w-0">
-                        <svg class="w-6 h-6 text-gray-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd"
-                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <span class="ml-1 md:ml-2 text-sm font-medium text-amber-300 break-words min-w-0">{{ page.title }}</span>
-                    </div>
+                <li aria-current="page" class="inline-flex items-center min-w-0">
+                    <svg class="w-6 h-6 text-gray-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <span class="ml-1 text-sm font-medium text-amber-300 break-words min-w-0">{{ page.title }}</span>
                 </li>
             </ol>
         </nav>
@@ -126,7 +122,7 @@
         <!-- Header Card -->
         <div class="bg-gray-800/60 backdrop-blur-sm rounded-2xl shadow-2xl border border-amber-700/30 overflow-hidden"
             x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
-            <div class="p-8">
+            <div class="p-4 sm:p-6 lg:p-8">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-6" x-show="shown"
                     x-transition:enter="transition ease-out duration-500"
                     x-transition:enter-start="opacity-0 transform -translate-y-4"
@@ -160,8 +156,8 @@
 
                     <!-- Title & Description -->
                     <div class="flex-grow min-w-0">
-                        <div class="flex flex-wrap items-center gap-3 mb-3">
-                            <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white break-words min-w-0">{{ page.title }}</h1>
+                        <div class="flex flex-wrap items-center gap-3 mb-3 min-w-0">
+                            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white break-words min-w-0">{{ page.title }}</h1>
                             {% if page.extra.acronym %}
                             <span
                                 class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-white/5 text-gray-400 border border-white/10">
@@ -188,7 +184,7 @@
                             {% endif %}
                         </div>
                         {% if page.extra.description %}
-                        <p class="text-lg text-gray-300 leading-relaxed max-w-3xl">{{ page.extra.description }}</p>
+                        <p class="text-lg text-gray-300 leading-relaxed max-w-3xl">{{ page.description | default(value=page.title) }}</p>
                         {% endif %}
                     </div>
                 </div>
