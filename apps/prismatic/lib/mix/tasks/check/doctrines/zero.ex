@@ -45,7 +45,8 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
     "ZERO:TO_ATOM_OK" => ["ZERO:STRING_TO_ATOM_OK"],
     "ZERO:SILENCE_OK" => ["ZERO:SILENCED_ERROR_OK", "ZERO:SILENCED_OK"],
     "ZERO:BINARY_TERM_OK" => ["ZERO:BINARY_TO_TERM_OK"],
-    "ZERO:BARE_RAISE_OK" => ["ZERO:RAISE_OK"]
+    "ZERO:BARE_RAISE_OK" => ["ZERO:RAISE_OK"],
+    "ZERO:PORT_ENV_OK" => ["ZERO:PORT_OPEN_ENV_OK"]
   }
 
   @checks [
@@ -67,7 +68,12 @@ defmodule Mix.Tasks.Check.Doctrines.Zero do
      "ZERO:BARE_RAISE_OK"},
     {:unsafe_binary, ~r/:erlang\.binary_to_term\(/, "UNSAFE_DESERIALIZE",
      ":erlang.binary_to_term without [:safe]. Use :erlang.binary_to_term(data, [:safe]).",
-     "ZERO:BINARY_TERM_OK"}
+     "ZERO:BINARY_TERM_OK"},
+    {:port_env_binary, ~r/env:\s*\[?\s*\{\s*"[^"]+"\s*,/, "PORT_ENV_BINARY",
+     "Port.open env tuples must be charlists, not binaries. " <>
+       "Use {to_charlist(k), to_charlist(v)} per Erlang spec — passing binaries " <>
+       "triggers 'invalid option in list' from erts_internal:open_port (see commit c6ce663665).",
+     "ZERO:PORT_ENV_OK"}
   ]
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
