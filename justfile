@@ -3856,9 +3856,10 @@ runner-status:
 runner-setup:
     @./scripts/setup-local-gitlab-runner.sh
 
-# Restart the brew-managed gitlab-runner LaunchAgent
+# Restart the brew-managed gitlab-runner LaunchAgent (macOS only)
 [group('local-ci')]
 runner-restart:
+    @command -v brew >/dev/null || { echo "[runner-restart] brew not found — macOS only; restart manually"; exit 1; }
     @brew services restart gitlab-runner
     @echo "[runner-restart] gitlab-runner LaunchAgent restarted"
 
@@ -3877,13 +3878,15 @@ runner-tune:
 ci-list:
     @gitlab-ci-local --list
 
-# Run a SINGLE CI job locally without push (uses gitlab-ci-local + Docker)
+# WARNING: Heavy monorepos hit gitlab-ci-local docker-cp tar limit (3+ GB stage).
+# Tip: see available jobs first with `just ci-list` (use exact name from output).
+# Example: just ci-local warmup:ultra
 # Usage: just ci-local <job-name>
-# Example: just ci-local credo
+# Run a SINGLE CI job locally without push (gitlab-ci-local + Docker)
 [group('local-ci')]
 ci-local job:
-    @echo "[ci-local] Running job '{{job}}' locally via gitlab-ci-local"
-    @gitlab-ci-local {{job}}
+    @echo "[ci-local] Running job \"{{job}}\" locally via gitlab-ci-local"
+    @gitlab-ci-local "{{job}}"
 
 # Validate .gitlab-ci.yml syntax against gitlab.com (server-side lint)
 [group('local-ci')]
@@ -3894,3 +3897,11 @@ ci-lint:
 [group('local-ci')]
 ci-trace:
     @glab ci trace
+
+# Upgrade gitlab-runner binary to latest brew version (then restart service, macOS only)
+[group('local-ci')]
+runner-upgrade:
+    @command -v brew >/dev/null || { echo "[runner-upgrade] brew not found — macOS only"; exit 1; }
+    @brew upgrade gitlab-runner
+    @brew services restart gitlab-runner
+    @gitlab-runner --version | head -1

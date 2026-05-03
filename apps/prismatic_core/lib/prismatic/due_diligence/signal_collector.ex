@@ -41,6 +41,8 @@ defmodule Prismatic.DueDiligence.SignalCollector do
   Adapters that return malformed signals are treated as `:error`.
   """
 
+  alias PrismaticCore.Utils.Telemetry, as: Telem
+
   require Logger
 
   @type collection :: %{
@@ -90,7 +92,7 @@ defmodule Prismatic.DueDiligence.SignalCollector do
   defp do_collect(ctx, source_kinds) do
     {sources, flags} =
       Enum.reduce(source_kinds, {[], []}, fn kind, {srcs, fs} ->
-        {source, flag} = describe_source(kind, ctx)
+        {source, flag} = collect_source(kind, ctx)
         {[source | srcs], if(flag, do: [flag | fs], else: fs)}
       end)
 
@@ -98,6 +100,35 @@ defmodule Prismatic.DueDiligence.SignalCollector do
     flags = Enum.reverse(flags)
 
     {:ok, %{signals: [], sources: sources, flags: flags}}
+  end
+
+  defp collect_source(kind, ctx) do
+    start_ns = System.monotonic_time()
+    {source, flag} = describe_source(kind, ctx)
+    duration_ms = duration_ms(start_ns)
+    emit_source_stop(ctx, kind, source, duration_ms)
+    {source, flag}
+  end
+
+  defp emit_source_stop(ctx, kind, source, duration_ms) do
+    Telem.emit(
+      [:prismatic, :decision_pipeline, :signal_collector, :source, :stop],
+      %{
+        duration_ms: duration_ms,
+        evidence_count: Map.get(source, :evidence_count, 0)
+      },
+      %{
+        run_id: Map.get(ctx, :run_id),
+        kind: kind,
+        source_name: Map.get(source, :name),
+        source_type: Map.get(source, :type),
+        status: Map.get(source, :status, :unknown)
+      }
+    )
+  end
+
+  defp duration_ms(start_ns) do
+    System.convert_time_unit(System.monotonic_time() - start_ns, :native, :millisecond)
   end
 
   defp describe_source(:internal, _ctx) do

@@ -56,6 +56,18 @@ cd "$PLATFORM_ROOT" || {
   exit 1
 }
 
+# --- Optional .env sourcing --------------------------------------------------
+# MIX_ENV=prod requires SECRET_KEY_BASE + LIVE_VIEW_SIGNING_SALT (config/runtime.exs).
+# Source .env (gitignored) if present so user can keep secrets out of plist.
+# Format: KEY=value per line, # comments ignored. No quoting required for simple values.
+if [[ -f "$PLATFORM_ROOT/.env" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$PLATFORM_ROOT/.env"
+  set +a
+  echo "[platform-service] sourced .env from $PLATFORM_ROOT"
+fi
+
 # --- Log rotation (pre-exec) -------------------------------------------------
 # launchd doesn't rotate; logs grow unbounded. Rotate before starting BEAM.
 # Keeps current log + 1 archive (.old). Combined cap = 200 MB per stream.

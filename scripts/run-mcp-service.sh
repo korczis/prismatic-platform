@@ -59,6 +59,17 @@ if [[ ! -f mix.exs ]]; then
   exit 1
 fi
 
+# --- Optional .env sourcing ---------------------------------------------------
+# If MIX_ENV=prod, runtime.exs requires SECRET_KEY_BASE + LIVE_VIEW_SIGNING_SALT.
+# Source .env (gitignored) so user can keep secrets out of the plist.
+if [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+  echo "[run-mcp-service] sourced .env"
+fi
+
 # --- Boot ---------------------------------------------------------------------
 # `exec` replaces this shell with mix, so launchd tracks the BEAM PID directly
 # (no orphaned wrapper process).

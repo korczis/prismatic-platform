@@ -37,6 +37,43 @@ defmodule Prismatic.DueDiligence.SignalCollectorTest do
     test "returns error tuple for invalid context shape" do
       assert {:error, :invalid_context} = SignalCollector.collect(%{})
     end
+
+    test "emits per-source telemetry stop events" do
+      handler_id = "sc-test-#{System.unique_integer()}"
+      test_pid = self()
+
+      :telemetry.attach(
+        handler_id,
+        [:prismatic, :decision_pipeline, :signal_collector, :source, :stop],
+        fn _event, measurements, metadata, _config ->
+          send(test_pid, {:source_stop, measurements, metadata})
+        end,
+        nil
+      )
+
+      ctx = %{
+        run_id: "test-run-123",
+        subject: "Acme s.r.o.",
+        options: %{sources: [:internal, :osint]}
+      }
+
+      assert {:ok, _} = SignalCollector.collect(ctx)
+
+      assert_receive {:source_stop, m1, meta1}, 200
+      assert_receive {:source_stop, m2, meta2}, 200
+
+      kinds = Enum.sort([meta1.kind, meta2.kind])
+      assert kinds == [:internal, :osint]
+
+      for {m, meta} <- [{m1, meta1}, {m2, meta2}] do
+        assert is_integer(m.duration_ms) and m.duration_ms >= 0
+        assert meta.run_id == "test-run-123"
+        assert meta.status in [:ok, :skipped, :unavailable, :error, :unknown]
+        assert is_binary(meta.source_name)
+      end
+
+      :telemetry.detach(handler_id)
+    end
   end
 
   describe "collect/1 with custom adapter" do

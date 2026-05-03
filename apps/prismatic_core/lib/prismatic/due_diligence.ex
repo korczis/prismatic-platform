@@ -38,6 +38,7 @@ defmodule Prismatic.DueDiligence do
     * `[:prismatic, :decision_pipeline, :run, :stop]`
     * `[:prismatic, :decision_pipeline, :run, :exception]`
     * `[:prismatic, :decision_pipeline, :stage, :stop]` (per stage)
+    * `[:prismatic, :decision_pipeline, :signal_collector, :source, :stop]` (per source)
 
   Measurement maps include `:duration_ms`, `:signal_count`, and
   `:confidence` where applicable. Metadata includes `:run_id`,
