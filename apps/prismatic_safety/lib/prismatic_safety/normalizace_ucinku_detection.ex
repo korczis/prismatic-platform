@@ -1151,11 +1151,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     czech_chars = ["ě", "š", "č", "ř", "ž", "ý", "á", "í", "é", "ů", "ú"]
     has_czech = Enum.any?(czech_chars, &String.contains?(text, &1))
 
-    cond do
-      has_czech -> :czech
-      text != "" -> :english
-      true -> :unknown
-    end
+    if has_czech, do: :czech, else: :english
   end
 
   # Layer 4: Erosion Pattern Detection
