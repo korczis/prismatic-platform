@@ -134,24 +134,21 @@ defmodule Prismatic.DueDiligence.Pipeline do
   defp run_stage(stage, ctx) do
     ctx = Context.put_stage(ctx, stage)
     start_ns = System.monotonic_time()
-
-    result =
-      case stage do
-        :validate_input -> validate_input(ctx)
-        :normalize_subject -> normalize_subject(ctx)
-        :ingest_context -> ingest_context(ctx)
-        :collect_signals -> collect_signals(ctx)
-        :extract_features -> extract_features(ctx)
-        :reason_about_risk -> reason_about_risk(ctx)
-        :score_risk -> score_risk(ctx)
-        :calibrate_confidence -> calibrate_confidence(ctx)
-        :assemble_report -> assemble_report(ctx)
-      end
-
+    result = dispatch_stage(stage, ctx)
     duration_ms = duration_ms(start_ns)
     emit_stage_stop(stage, ctx, result, duration_ms)
     result
   end
+
+  defp dispatch_stage(:validate_input, ctx), do: validate_input(ctx)
+  defp dispatch_stage(:normalize_subject, ctx), do: normalize_subject(ctx)
+  defp dispatch_stage(:ingest_context, ctx), do: ingest_context(ctx)
+  defp dispatch_stage(:collect_signals, ctx), do: collect_signals(ctx)
+  defp dispatch_stage(:extract_features, ctx), do: extract_features(ctx)
+  defp dispatch_stage(:reason_about_risk, ctx), do: reason_about_risk(ctx)
+  defp dispatch_stage(:score_risk, ctx), do: score_risk(ctx)
+  defp dispatch_stage(:calibrate_confidence, ctx), do: calibrate_confidence(ctx)
+  defp dispatch_stage(:assemble_report, ctx), do: assemble_report(ctx)
 
   # Stage 1
   defp validate_input(ctx) do
