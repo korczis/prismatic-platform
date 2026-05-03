@@ -76,7 +76,7 @@ The platform integrates intelligence from global and Czech sources, applies trip
 - **[Academy](@/academy/_index.md)** - Learn DD investigation techniques step by step
 - **[Lab](@/lab/_index.md)** - Experiment with OSINT pipelines and graph analysis
 - **[API Reference](@/api/_index.md)** - Programmatic access to DD and OSINT endpoints
-- **[Agents](@/agents/_index.md)** - 434 autonomous agents driving investigations
+- **[Agents](@/agents/_index.md)** - 552 autonomous agents driving investigations
 
 ### Explore Platform
 
@@ -86,16 +86,16 @@ The platform integrates intelligence from global and Czech sources, applies trip
 | **Interactive Labs** | 15+ | Hands-on experiments with OSINT pipelines and graph analysis |
 | **Academy Courses** | 15+ | Structured learning paths for DD platform mastery |
 | **API Endpoints** | 200+ | Programmatic access to all DD and OSINT capabilities |
-| **Agents** | 434 | Autonomous agents driving investigations and analysis |
-| **Applications** | 106 | Specialized apps for different DD workflows |
+| **Agents** | 552 | Autonomous agents driving investigations and analysis |
+| **Applications** | 92 | Specialized apps for different DD workflows |
 | **Glossary Terms** | 225+ | Comprehensive terminology and cross-references |
 | **Color Teams** | 6 | Red/Blue/Purple/White/Gray/Black security operation teams |
 
 ### Platform at a Glance
 
-- **Agents**: 434 autonomous intelligence agents
-- **Commands**: 217 operational commands and workflows
-- **Applications**: 106 specialized DD and OSINT apps
+- **Agents**: 552 autonomous intelligence agents
+- **Commands**: 228 operational commands and workflows
+- **Applications**: 92 specialized DD and OSINT apps
 - **OSINT Sources**: 122+ intelligence sources across 7 categories
 - **Quality Score**: 100/100 (Perfect compliance with NO MERCY standards)
 
@@ -103,7 +103,7 @@ The platform integrates intelligence from global and Czech sources, applies trip
 
 Dive deeper into the Prismatic Platform -- explore our [architecture](@/architecture/_index.md), [agent ecosystem](@/agents/_index.md), and [epistemic framework](@/capabilities/_index.md) that powers intelligent due diligence at scale.
 
-**About Prismatic**: [Agent Ecosystem (434)](@/agents/_index.md) • [Architecture Overview](@/architecture/_index.md) • [Platform Capabilities](@/capabilities/_index.md)
+**About Prismatic**: [Agent Ecosystem (552)](@/agents/_index.md) • [Architecture Overview](@/architecture/_index.md) • [Platform Capabilities](@/capabilities/_index.md)
 
 ---
 

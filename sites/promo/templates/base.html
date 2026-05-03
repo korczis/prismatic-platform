@@ -31,8 +31,8 @@
 
     {# Dynamic Description Logic #}
     {% if page.extra.description %}
-    <meta property="og:description" content="{{ page.extra.description }}">
-    <meta name="description" content="{{ page.extra.description }}">
+    <meta property="og:description" content="{{ page.description | default(value=page.title) }}">
+    <meta name="description" content="{{ page.description | default(value=page.title) }}">
     {% elif page.description %}
     <meta property="og:description" content="{{ page.description }}">
     <meta name="description" content="{{ page.description }}">
@@ -135,7 +135,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ current_url | default(value=config.base_url ~ '/') }}">
     {% if page.extra.description %}
-    <meta name="twitter:description" content="{{ page.extra.description }}">
+    <meta name="twitter:description" content="{{ page.description | default(value=page.title) }}">
     {% elif page.description %}
     <meta name="twitter:description" content="{{ page.description }}">
     {% elif section.extra.description %}
@@ -378,7 +378,7 @@
                     GitHub
                 </a>
                 <!-- Version Badge -->
-                <span class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 rounded-full border border-emerald-500/20">v8.0.0</span>
+                <span class="hidden lg:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 rounded-full border border-emerald-500/20">v8.0.0</span>
 
                 <!-- Mobile menu button -->
                 <button data-collapse-toggle="navbar-menu" type="button"
@@ -735,8 +735,8 @@
             </div>
 
             <div class="mt-12 pt-8 border-t border-white/5">
-                <div class="flex flex-col md:flex-row justify-between items-center mb-4">
-                    <div class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-6">
+                <div class="flex flex-col lg:flex-row justify-between items-center mb-4 gap-4 lg:gap-0">
+                    <div class="flex flex-col lg:flex-row items-center space-y-2 lg:space-y-0 lg:space-x-6 min-w-0">
                         <p class="text-sm text-gray-500">
                             &copy; 2026 <a href="{{ config.extra.author_github }}" class="text-gray-400 hover:text-white">{{ config.extra.author }}</a>.
                             Licensed under <a href="{{ config.extra.repository_github }}/blob/main/LICENSE" class="text-gray-400 hover:text-white">GHL</a>.
@@ -746,20 +746,20 @@
                             <a href="{{ config.base_url | safe }}/capabilities/no-doubts/" class="text-gray-400 hover:text-white">NO DOUBTS</a>.
                         </p>
                     </div>
-                    <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 lg:mt-0">
                         <span class="text-sm text-gray-500">v8.0.0</span>
                         <span class="text-sm text-gray-400 font-semibold">Quality: 100/100</span>
                         <span class="text-sm text-gray-400">Gen 19</span>
                     </div>
                 </div>
-                <div class="flex flex-col md:flex-row justify-between items-center text-xs text-gray-600">
-                    <div class="flex items-center space-x-4">
+                <div class="flex flex-col lg:flex-row justify-between items-center text-xs text-gray-600 gap-2 lg:gap-0">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                         <a href="{{ config.extra.repository_github }}" class="hover:text-gray-400">GitHub</a>
                         <a href="{{ config.extra.repository_gitlab }}" class="hover:text-gray-400">GitLab</a>
                         <a href="{{ config.base_url | safe }}/blog/" class="hover:text-gray-400">Blog</a>
                         <a href="{{ config.base_url | safe }}/faq/" class="hover:text-gray-400">FAQ</a>
                     </div>
-                    <div class="flex items-center space-x-2 mt-2 md:mt-0">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 lg:mt-0">
                         <span>{{ config.extra.agent_count }} agents</span>
                         <span>•</span>
                         <span>{{ config.extra.app_count }} apps</span>
@@ -1055,7 +1055,7 @@
     <!-- Flowbite JS -->
     <script src="{{ config.base_url | safe }}/js/vendor/flowbite.min.js" defer></script>
 
-    <!-- On-demand: p5.js, Chart.js, Mermaid - only loaded when page needs them -->
+    <!-- On-demand: p5.js, Chart.js, Three.js, Mermaid - only loaded when page needs them -->
     <script>
         (function() {
             // p5.js Creative Manager
@@ -1069,8 +1069,10 @@
                 };
                 document.body.appendChild(p5Script);
             }
-            // Chart.js
-            if (document.querySelector('canvas, [data-chart], [data-chart-type], .chart-container')) {
+            // Chart.js — explicit data-attribute opt-in only. Bare <canvas> intentionally
+            // excluded to prevent false-positive 70KB downloads on pages with decorative
+            // canvases (e.g. hero animations) that have nothing to do with Chart.js.
+            if (document.querySelector('[data-chart], [data-chart-type], .chart-container')) {
                 var cs = document.createElement('script');
                 cs.src = '{{ config.base_url | safe }}/js/vendor/chart.umd.min.js';
                 cs.onload = function() {
@@ -1083,8 +1085,26 @@
                 };
                 document.body.appendChild(cs);
             }
-            // Mermaid.js
-            if (document.querySelector('.mermaid, [data-mermaid], pre > code.language-mermaid')) {
+            // Three.js — opt-in via [data-three-scene] from fb::three_scene macro.
+            if (document.querySelector('[data-three-scene]')) {
+                var ts = document.createElement('script');
+                ts.src = '{{ config.base_url | safe }}/js/vendor/three-0.160.min.js';
+                ts.onload = function() {
+                    var oc = document.createElement('script');
+                    oc.src = '{{ config.base_url | safe }}/js/vendor/OrbitControls.min.js';
+                    oc.onload = function() {
+                        var sm = document.createElement('script');
+                        sm.src = '{{ config.base_url | safe }}/js/three-scene-manager.js';
+                        document.body.appendChild(sm);
+                    };
+                    document.body.appendChild(oc);
+                };
+                document.body.appendChild(ts);
+            }
+            // Mermaid.js — Zola with [markdown.highlighting] style="class" emits
+            // <code data-lang="mermaid">, NOT class="language-mermaid". Match both forms
+            // (and let mermaid-init.js do the heavy lifting via the same selector pair).
+            if (document.querySelector('.mermaid, [data-mermaid], pre code.language-mermaid, pre code[data-lang="mermaid"]')) {
                 var ms = document.createElement('script');
                 ms.src = '{{ config.base_url | safe }}/js/mermaid-init.js';
                 document.body.appendChild(ms);
