@@ -58,31 +58,17 @@ Prismatic Platform's Strategic Risk Assessment Framework transforms enterprise r
 ### 1.1 Enterprise Risk Architecture
 
 **Comprehensive Risk Domain Integration:**
-```
-STRATEGIC RISK ASSESSMENT ARCHITECTURE
 
-Strategic Risk Layer:
-├─ Market Risk: Competitive positioning, market dynamics, customer behavior
-├─ Technology Risk: Digital transformation, cybersecurity, innovation risks
-├─ Operational Risk: Business process, supply chain, human capital risks
-├─ Financial Risk: Liquidity, credit, market, currency risks
-├─ Regulatory Risk: Compliance, legal, policy change risks
-└─ Reputation Risk: Brand, stakeholder, ESG risks
+```mermaid
+block-beta
+    columns 1
+    Strat["Strategic Risk Layer<br/>Market · Technology · Operational · Financial · Regulatory · Reputation"]
+    Engine["Risk Intelligence Engine<br/>Data integration · Predictive modeling · Scenario planning · Optimization · Early warning · Decision support"]
+    Gov["Governance Integration<br/>Risk appetite · Reporting · Strategic planning · Performance · Stakeholder comms"]
 
-Risk Intelligence Engine:
-├─ Data Integration: Multi-source risk data aggregation and normalization
-├─ Predictive Modeling: Advanced analytics and machine learning risk models
-├─ Scenario Planning: Strategic scenario analysis and stress testing
-├─ Risk Optimization: Risk-return optimization and portfolio analysis
-├─ Early Warning: Predictive risk indicators and alert systems
-└─ Decision Support: Risk-informed strategic decision frameworks
-
-Governance Integration:
-├─ Risk Appetite: Board-approved strategic risk tolerance frameworks
-├─ Risk Reporting: Executive and board-level risk intelligence dashboards
-├─ Strategic Planning: Risk-integrated strategic planning and resource allocation
-├─ Performance Management: Risk-adjusted performance metrics and incentives
-└─ Stakeholder Communication: Risk transparency and stakeholder engagement
+    style Strat fill:#1e293b,stroke:#ef4444,color:#fff
+    style Engine fill:#0f172a,stroke:#3b82f6,color:#fff
+    style Gov fill:#1e293b,stroke:#10b981,color:#fff
 ```
 
 ### 1.2 Strategic Risk Taxonomy
