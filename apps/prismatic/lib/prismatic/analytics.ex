@@ -255,7 +255,8 @@ defmodule Prismatic.Analytics do
       telemetry_handlers: count_telemetry_handlers()
     }
   rescue
-    _ -> %{societies: 0, coordinators: 0, blackboard_frames: 0, telemetry_handlers: 0}
+    _ in [Ecto.QueryError, Postgrex.Error, DBConnection.ConnectionError, ArgumentError, KeyError] ->
+      %{societies: 0, coordinators: 0, blackboard_frames: 0, telemetry_handlers: 0}
   end
 
   defp get_event_distribution(timeframe) do
@@ -333,7 +334,7 @@ defmodule Prismatic.Analytics do
           end
       end
     rescue
-      _ ->
+      _ in [ArithmeticError, ArgumentError, KeyError] ->
         0.0
     end
   end
@@ -398,7 +399,7 @@ defmodule Prismatic.Analytics do
 
       Map.put(volatility_map, :overall, overall)
     rescue
-      _ ->
+      _ in [ArithmeticError, ArgumentError, KeyError] ->
         # Fallback to default volatility estimates
         %{
           focus: 0.3,
@@ -458,7 +459,7 @@ defmodule Prismatic.Analytics do
           0.95
       end
     rescue
-      _ -> 0.95
+      _ in [ArgumentError, KeyError] -> 0.95
     end
   end
 
@@ -506,7 +507,14 @@ defmodule Prismatic.Analytics do
           }
       end
     rescue
-      _ ->
+      _ in [
+        Ecto.QueryError,
+        Ecto.StaleEntryError,
+        Postgrex.Error,
+        DBConnection.ConnectionError,
+        ArithmeticError,
+        ArgumentError
+      ] ->
         %{
           tasks_completed: 0,
           success_rate: 0.0,
@@ -556,7 +564,15 @@ defmodule Prismatic.Analytics do
           base_score
       end
     rescue
-      _ -> 0.85
+      _ in [
+        Ecto.QueryError,
+        Postgrex.Error,
+        DBConnection.ConnectionError,
+        ArithmeticError,
+        ArgumentError,
+        KeyError
+      ] ->
+        0.85
     end
   end
 
@@ -579,7 +595,7 @@ defmodule Prismatic.Analytics do
       # Cap between 0.0 and 1.0
       max(0.0, min(1.0, load))
     rescue
-      _ -> 0.65
+      _ in [ArithmeticError, ArgumentError, KeyError] -> 0.65
     end
   end
 
@@ -627,7 +643,14 @@ defmodule Prismatic.Analytics do
         pattern_consistency: pattern_consistency
       }
     rescue
-      _ ->
+      _ in [
+        Ecto.QueryError,
+        Postgrex.Error,
+        DBConnection.ConnectionError,
+        ArithmeticError,
+        ArgumentError,
+        KeyError
+      ] ->
         %{
           primary_pattern: :analytical,
           secondary_pattern: :collaborative,
@@ -680,7 +703,7 @@ defmodule Prismatic.Analytics do
       efficiency = completion_score * 0.4 + distribution_score * 0.3 + failure_penalty * 0.3
       max(0.0, min(1.0, efficiency))
     rescue
-      _ -> 0.78
+      _ in [ArithmeticError, ArgumentError, KeyError] -> 0.78
     end
   end
 
@@ -714,7 +737,7 @@ defmodule Prismatic.Analytics do
         0.0
       end
     rescue
-      _ -> 0.72
+      _ in [ArithmeticError, ArgumentError, KeyError] -> 0.72
     end
   end
 
@@ -782,7 +805,7 @@ defmodule Prismatic.Analytics do
           }
       end
     rescue
-      _ ->
+      _ in [ArithmeticError, ArgumentError, KeyError] ->
         %{
           messages_per_hour: 45,
           response_time: 120,
@@ -823,7 +846,7 @@ defmodule Prismatic.Analytics do
 
       max(0.0, min(1.0, intelligence))
     rescue
-      _ -> 0.82
+      _ in [ArithmeticError, ArgumentError, KeyError] -> 0.82
     end
   end
 
@@ -868,7 +891,15 @@ defmodule Prismatic.Analytics do
           end
       end
     rescue
-      _ -> 0.75
+      _ in [
+        Ecto.QueryError,
+        Postgrex.Error,
+        DBConnection.ConnectionError,
+        ArgumentError,
+        ArithmeticError,
+        ErlangError
+      ] ->
+        0.75
     end
   end
 
@@ -902,7 +933,7 @@ defmodule Prismatic.Analytics do
       resilience = failure_resilience * 0.5 + completion_resilience * 0.5
       max(0.0, min(1.0, resilience))
     rescue
-      _ -> 0.88
+      _ in [ArithmeticError, ArgumentError, KeyError] -> 0.88
     end
   end
 
@@ -916,13 +947,13 @@ defmodule Prismatic.Analytics do
       uptime: :erlang.statistics(:wall_clock) |> elem(0)
     }
   rescue
-    _ -> %{overall_status: :unknown}
+    _ in [ArgumentError, ErlangError] -> %{overall_status: :unknown}
   end
 
   defp count_active_societies do
     Enum.count(Societies.list_active_societies())
   rescue
-    _ -> 0
+    _ in [Ecto.QueryError, Postgrex.Error, DBConnection.ConnectionError, ArgumentError] -> 0
   end
 
   defp count_running_investigations do
@@ -935,7 +966,7 @@ defmodule Prismatic.Analytics do
       )
       |> Repo.one()
     rescue
-      _ -> 0
+      _ in [Ecto.QueryError, Postgrex.Error, DBConnection.ConnectionError, ArgumentError] -> 0
     end
   end
 
@@ -980,7 +1011,7 @@ defmodule Prismatic.Analytics do
       )
       |> Repo.all()
     rescue
-      _ -> []
+      _ in [Ecto.QueryError, Postgrex.Error, DBConnection.ConnectionError, ArgumentError] -> []
     end
   end
 
@@ -1069,7 +1100,15 @@ defmodule Prismatic.Analytics do
         average_volatility: Float.round(average_volatility, 2)
       }
     rescue
-      _ ->
+      # NOTE: ArithmeticError catches negative-variance edge case from :math.sqrt/1
+      # absorbed by current behavior; DB exceptions cover Repo.all/0 failure path.
+      _ in [
+        Ecto.QueryError,
+        Postgrex.Error,
+        DBConnection.ConnectionError,
+        ArithmeticError,
+        ArgumentError
+      ] ->
         %{
           high_volatility: ["stress", "energy"],
           stable_modalities: ["focus", "confidence"],
@@ -1146,7 +1185,7 @@ defmodule Prismatic.Analytics do
           _ -> 25.0
         end
       rescue
-        _ -> 25.0
+        _ in [ArithmeticError, ArgumentError, ErlangError] -> 25.0
       end
     else
       # Default if os_mon not available
@@ -1165,7 +1204,7 @@ defmodule Prismatic.Analytics do
       45.0
     end
   rescue
-    _ -> 45.0
+    _ in [ArithmeticError, ArgumentError, ErlangError] -> 45.0
   end
 
   defp get_storage_usage do
@@ -1196,7 +1235,7 @@ defmodule Prismatic.Analytics do
           65.0
       end
     rescue
-      _ -> 65.0
+      _ in [File.Error, ArgumentError, ErlangError] -> 65.0
     end
   end
 
@@ -1227,7 +1266,7 @@ defmodule Prismatic.Analytics do
           15.0
       end
     rescue
-      _ -> 15.0
+      _ in [ArithmeticError, ArgumentError, ErlangError] -> 15.0
     end
   end
 
@@ -1242,6 +1281,8 @@ defmodule Prismatic.Analytics do
       else
         0
       end
+
+      # ZERO:RESCUE_OK - dashboard count over optional Blackboard module; default to 0 on any failure
     rescue
       _ -> 0
     end
@@ -1250,7 +1291,7 @@ defmodule Prismatic.Analytics do
   defp count_telemetry_handlers do
     :telemetry.list_handlers([]) |> Enum.count()
   rescue
-    _ -> 0
+    _ in [ArgumentError, ErlangError] -> 0
   end
 
   defp process_task_event(event_type, event_data) do
@@ -1290,6 +1331,7 @@ defmodule Prismatic.Analytics do
       end
 
       :ok
+      # ZERO:RESCUE_OK - telemetry fire-and-forget; analytics aggregation must never crash caller
     rescue
       _ -> :ok
     end
@@ -1310,6 +1352,7 @@ defmodule Prismatic.Analytics do
       )
 
       :ok
+      # ZERO:RESCUE_OK - telemetry fire-and-forget; analytics aggregation must never crash caller
     rescue
       _ -> :ok
     end
@@ -1330,6 +1373,7 @@ defmodule Prismatic.Analytics do
       )
 
       :ok
+      # ZERO:RESCUE_OK - telemetry fire-and-forget; analytics aggregation must never crash caller
     rescue
       _ -> :ok
     end
@@ -1349,6 +1393,7 @@ defmodule Prismatic.Analytics do
       )
 
       :ok
+      # ZERO:RESCUE_OK - telemetry fire-and-forget; analytics aggregation must never crash caller
     rescue
       _ -> :ok
     end
@@ -1368,6 +1413,7 @@ defmodule Prismatic.Analytics do
       )
 
       :ok
+      # ZERO:RESCUE_OK - telemetry fire-and-forget; analytics aggregation must never crash caller
     rescue
       _ -> :ok
     end
