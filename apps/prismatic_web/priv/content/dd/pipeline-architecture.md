@@ -46,30 +46,42 @@ Due diligence platforms must ingest entities from dozens of heterogeneous data s
 
 ### Architecture Overview
 
-```
-Source Modules (self-registering via @after_compile)
-        |
-        v
-  SourceRegistry (ETS GenServer)
-        |
-   +----+----+
-   |         |
-   v         v
- Client    Scheduler
- (fetch)   (periodic)
-   |         |
-   v         |
-dd_fetch_records (PostgreSQL staging)
-   |         |
-   v         v
- Loader ----+
- (normalize + persist)
-   |
-   +--------+--------+
-   |        |        |
-   v        v        v
-dd_entities  dd_relationships  dd_entity_attributes
-   (PostgreSQL fortress tables)
+```mermaid
+flowchart TD
+    Sources["Source Modules<br/><i>self-registering via @after_compile</i>"]
+    Reg["SourceRegistry<br/><i>ETS GenServer</i>"]
+    Client["Client<br/><i>fetch</i>"]
+    Sched["Scheduler<br/><i>periodic</i>"]
+    Stage["dd_fetch_records<br/><i>PostgreSQL staging</i>"]
+    Loader["Loader<br/><i>normalize + persist</i>"]
+    Entities["dd_entities"]
+    Rels["dd_relationships"]
+    Attrs["dd_entity_attributes"]
+    Fortress["PostgreSQL fortress tables"]
+
+    Sources --> Reg
+    Reg --> Client
+    Reg --> Sched
+    Client --> Stage
+    Sched --> Loader
+    Stage --> Loader
+    Loader --> Entities
+    Loader --> Rels
+    Loader --> Attrs
+    Entities --- Fortress
+    Rels --- Fortress
+    Attrs --- Fortress
+
+    classDef source fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef reg fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef worker fill:#1e293b,stroke:#10b981,color:#fff
+    classDef stage fill:#0f172a,stroke:#f59e0b,color:#fff
+    classDef store fill:#0f172a,stroke:#475569,color:#e2e8f0
+    class Sources source
+    class Reg reg
+    class Client,Sched,Loader worker
+    class Stage stage
+    class Entities,Rels,Attrs,Fortress store
 ```
 
 ## Self-Registering Source Pattern
