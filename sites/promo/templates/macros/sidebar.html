@@ -16,7 +16,7 @@
 {# Nav Item #}
 {% macro nav_item(label, url, icon, count="") %}
 <a href="{{ url }}"
-    class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors group">
+    class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors group">
     {% if icon | start_with(pat="<") %} {{ icon | safe }} {% else %} <span
         class="w-1.5 h-1.5 rounded-full bg-{{ icon }}-400 flex-shrink-0"></span>
         {% endif %}
@@ -229,38 +229,38 @@
     </button>
     <div x-show="open" x-transition class="px-4 pb-4 space-y-1">
         {% if s != "dd" %}<a href="{{ config.base_url }}/dd/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Due Diligence<span
                 class="ml-auto text-xs text-gray-600">122 src</span></a>{% endif %}
         {% if s != "osint" %}<a href="{{ config.base_url }}/osint/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>OSINT Sources<span
                 class="ml-auto text-xs text-gray-600">121+</span></a>{% endif %}
         {% if s != "lab" %}<a href="{{ config.base_url }}/lab/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>Interactive Labs<span
                 class="ml-auto text-xs text-gray-600">15 exp</span></a>{% endif %}
         {% if s != "academy" %}<a href="{{ config.base_url }}/academy/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Academy<span
                 class="ml-auto text-xs text-gray-600">15 courses</span></a>{% endif %}
         {% if s != "api" %}<a href="{{ config.base_url }}/api/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>API Reference</a>{% endif %}
         {% if s != "agents" %}<a href="{{ config.base_url }}/agents/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Agents<span
                 class="ml-auto text-xs text-gray-600">{{ config.extra.agent_count | default(value=552) }}</span></a>{% endif %}
         {% if s != "apps" and s != "applications" %}<a href="{{ config.base_url }}/apps/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Applications<span
                 class="ml-auto text-xs text-gray-600">{{ config.extra.app_count | default(value=92) }}</span></a>{% endif %}
         {% if s != "glossary" %}<a href="{{ config.base_url }}/glossary/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>Glossary<span
                 class="ml-auto text-xs text-gray-600">225+</span></a>{% endif %}
         {% if s != "teams" %}<a href="{{ config.base_url }}/teams/"
-            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Color Teams<span
                 class="ml-auto text-xs text-gray-600">6</span></a>{% endif %}
     </div>

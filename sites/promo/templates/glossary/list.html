@@ -193,11 +193,11 @@
                 <!-- Alphabet Navigation -->
                 <div class="flex flex-wrap gap-1 mb-6 justify-center">
                     <button @click="jumpToLetter('')"
-                        :class="activeLetter === '' ? 'bg-teal-600 text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'"
+                        :class="activeLetter === '' ? 'bg-teal-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'"
                         class="w-8 h-8 text-xs font-bold rounded-lg transition-colors">All</button>
                     <template x-for="letter in alphabet" :key="letter">
                         <button @click="jumpToLetter(letter)"
-                            :class="activeLetter === letter ? 'bg-teal-600 text-white' : (letterCounts[letter] > 0 ? 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white' : 'bg-gray-800/50 text-gray-600 cursor-not-allowed')"
+                            :class="activeLetter === letter ? 'bg-teal-600 text-white' : (letterCounts[letter] > 0 ? 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white' : 'bg-gray-800/50 text-gray-600 cursor-not-allowed')"
                             :disabled="letterCounts[letter] === 0"
                             class="w-8 h-8 text-xs font-bold rounded-lg transition-colors" x-text="letter"></button>
                     </template>
@@ -309,14 +309,14 @@
                     </h3>
                     <div class="max-h-[400px] overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
                         <button @click="selectedCategory = ''; currentPage = 1"
-                            :class="selectedCategory === '' ? 'text-amber-400 font-semibold bg-amber-900/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                            :class="selectedCategory === '' ? 'text-amber-400 font-semibold bg-amber-900/30' : 'text-gray-300 hover:text-white hover:bg-gray-700/50'"
                             class="w-full text-left text-sm px-3 py-1.5 rounded-lg transition-all flex items-center justify-between">
                             <span>All Terms</span>
                             <span class="text-xs text-gray-500" x-text="items.length"></span>
                         </button>
                         <template x-for="cat in categories" :key="cat">
                             <button @click="selectedCategory = cat; currentPage = 1"
-                                :class="selectedCategory === cat ? 'text-amber-400 font-semibold bg-amber-900/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                                :class="selectedCategory === cat ? 'text-amber-400 font-semibold bg-amber-900/30' : 'text-gray-300 hover:text-white hover:bg-gray-700/50'"
                                 class="w-full text-left text-sm px-3 py-1.5 rounded-lg transition-all flex items-center justify-between">
                                 <span x-text="cat" class="capitalize"></span>
                                 <span class="text-xs text-gray-500"

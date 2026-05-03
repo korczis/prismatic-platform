@@ -117,7 +117,7 @@
                     prose-p:text-gray-300
                      prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300
                     prose-strong:text-white
-                    prose-code:text-gray-400
+                    prose-code:text-gray-300
                     prose-pre:bg-gray-800
                     prose-table:text-gray-300
                     prose-th:text-white
@@ -247,7 +247,7 @@
                     <ul class="space-y-1.5">
                         <template x-for="item in paginatedItems" :key="item.url">
                             <li><a :href="item.url"
-                                    :class="item.isCurrent ? 'text-amber-400 font-semibold bg-amber-900/20' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                                    :class="item.isCurrent ? 'text-amber-400 font-semibold bg-amber-900/20' : 'text-gray-300 hover:text-white hover:bg-gray-700/50'"
                                     class="block text-sm px-3 py-1.5 rounded-lg transition-all" x-text="item.title"></a>
                             </li>
                         </template>
@@ -305,7 +305,7 @@
                             {% endfor %}
                             {% if not found %}
                             <span
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-300 rounded-lg border border-gray-700">
                                 {{ term | replace(from="-", to=" ") | title }}
                             </span>
                             {% endif %}

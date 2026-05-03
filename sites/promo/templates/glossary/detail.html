@@ -168,15 +168,15 @@
                             <a href="{{ config.base_url }}/glossary/?category={{ page.extra.category }}"
                                 title="View all {{ page.extra.category | replace(from='-', to=' ') }} terms" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full hover:opacity-80 transition-opacity
                                 {% if page.extra.category == 'doctrine' %}bg-orange-900/50 text-orange-400 border border-orange-700/50
-                                {% elif page.extra.category == 'ai-ml' %}bg-white/5 text-gray-400 border border-white/10
-                                {% elif page.extra.category == 'architecture' %}bg-white/5 text-gray-400 border border-white/10
-                                {% elif page.extra.category == 'security' %}bg-white/5 text-gray-400 border border-white/10
-                                {% elif page.extra.category == 'quality' %}bg-white/5 text-gray-400 border border-white/10
-                                {% elif page.extra.category == 'osint' %}bg-white/5 text-gray-400 border border-white/10
-                                {% elif page.extra.category == 'otp' %}bg-indigo-900/50 text-gray-400 border border-indigo-700/50
+                                {% elif page.extra.category == 'ai-ml' %}bg-white/5 text-gray-300 border border-white/10
+                                {% elif page.extra.category == 'architecture' %}bg-white/5 text-gray-300 border border-white/10
+                                {% elif page.extra.category == 'security' %}bg-white/5 text-gray-300 border border-white/10
+                                {% elif page.extra.category == 'quality' %}bg-white/5 text-gray-300 border border-white/10
+                                {% elif page.extra.category == 'osint' %}bg-white/5 text-gray-300 border border-white/10
+                                {% elif page.extra.category == 'otp' %}bg-indigo-900/50 text-gray-300 border border-indigo-700/50
                                 {% elif page.extra.category == 'infrastructure' %}bg-gray-700/50 text-gray-300 border border-gray-600/50
-                                {% elif page.extra.category == 'data' %}bg-white/5 text-gray-400 border border-white/10
-                                {% elif page.extra.category == 'framework' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'data' %}bg-white/5 text-gray-300 border border-white/10
+                                {% elif page.extra.category == 'framework' %}bg-white/5 text-gray-300 border border-white/10
                                 {% else %}bg-gray-700/50 text-gray-300 border border-gray-600/50
                                 {% endif %}">
                                 {{ page.extra.category | replace(from="-", to=" ") }}
@@ -204,7 +204,7 @@
                     prose-p:text-gray-300
                      prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300
                     prose-strong:text-white
-                    prose-code:text-gray-400
+                    prose-code:text-gray-300
                     prose-pre:bg-gray-800
                     prose-li:text-gray-300
                     prose-table:text-gray-300
@@ -237,7 +237,7 @@
                                 <li>
                                     <a :href="item.url" :class="item.isCurrent
                                            ? 'text-amber-400 font-semibold bg-amber-900/30'
-                                           : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                                           : 'text-gray-300 hover:text-white hover:bg-gray-700/50'"
                                         class="block text-sm px-3 py-1.5 rounded-lg transition-all" x-text="item.title">
                                     </a>
                                 </li>
@@ -289,7 +289,7 @@
                         {% endif %}
                         {% endfor %}
                         {% if not found %}
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-300 rounded-lg border border-gray-700">
                             {{ related | replace(from="-", to=" ") | title }}
                         </span>
                         {% endif %}

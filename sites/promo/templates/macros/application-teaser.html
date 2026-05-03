@@ -286,7 +286,7 @@
     </div>
     <div class="flex gap-2 mb-3">
         <template x-for="m in ['complementary','triadic','analogous','tetradic']" :key="m">
-            <button @click="mode = m" class="px-3 py-1.5 text-xs font-bold rounded-xl capitalize transition-all" :class="mode === m ? 'bg-pink-600 text-white shadow-lg shadow-pink-900/30' : 'bg-gray-700/50 text-gray-400 hover:text-white border border-white/5'" x-text="m"></button>
+            <button @click="mode = m" class="px-3 py-1.5 text-xs font-bold rounded-xl capitalize transition-all" :class="mode === m ? 'bg-pink-600 text-white shadow-lg shadow-pink-900/30' : 'bg-gray-700/50 text-gray-300 hover:text-white border border-white/5'" x-text="m"></button>
         </template>
     </div>
     <div class="flex gap-2">

@@ -201,7 +201,7 @@
                 <div x-show="viewMode === 'table'" x-transition
                     class="overflow-x-auto -mx-3 sm:mx-0 rounded-xl border border-gray-700 shadow-lg">
                     <table class="w-full text-sm text-left text-gray-400">
-                        <thead class="text-xs text-gray-400 uppercase bg-gray-800">
+                        <thead class="text-xs text-gray-300 uppercase bg-gray-800">
                             <tr>
                                 <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="sortBy('name')">
@@ -429,7 +429,7 @@
                 <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
                     {% for page in section.pages %}
                     <a href="{{ page.permalink }}"
-                        class="flex items-center gap-2 px-3 py-1.5 text-xs text-gray-400 hover:text-emerald-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
+                        class="flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:text-emerald-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500/50 flex-shrink-0"></span>
                         {{ page.title }}
                     </a>

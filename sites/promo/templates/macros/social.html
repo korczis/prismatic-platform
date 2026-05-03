@@ -233,7 +233,7 @@
 <div class="flex items-center gap-2" x-data="{ copied: false }" data-share-url="{{ url | safe }}" data-share-title="{{ title | safe }}">
     <span class="text-xs font-medium text-gray-500 mr-1">Share:</span>
     <button type="button" title="Share on X (Twitter)"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 hover:border-gray-600 transition-colors"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-300 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 hover:border-gray-600 transition-colors"
         @click="window.__SocialShare && window.__SocialShare.share('twitter', $el.closest('[data-share-url]').dataset.shareUrl, $el.closest('[data-share-url]').dataset.shareTitle)"
         aria-label="Share on X (Twitter)">
         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -242,7 +242,7 @@
         X
     </button>
     <button type="button" title="Share on LinkedIn"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 hover:border-gray-600 transition-colors"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-300 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 hover:border-gray-600 transition-colors"
         @click="window.__SocialShare && window.__SocialShare.share('linkedin', $el.closest('[data-share-url]').dataset.shareUrl, $el.closest('[data-share-url]').dataset.shareTitle)"
         aria-label="Share on LinkedIn">
         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -252,7 +252,7 @@
     </button>
     <button type="button" title="Copy link to clipboard"
         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors"
-        :class="copied ? 'text-emerald-400 bg-emerald-900/20 border-emerald-500/30' : 'text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 border-gray-700 hover:border-gray-600'"
+        :class="copied ? 'text-emerald-400 bg-emerald-900/20 border-emerald-500/30' : 'text-gray-300 hover:text-white bg-gray-800/50 hover:bg-gray-800 border-gray-700 hover:border-gray-600'"
         @click="window.__SocialShare && window.__SocialShare.copy($el.closest('[data-share-url]').dataset.shareUrl).then(() => { copied = true; setTimeout(() => copied = false, 2000) })"
         aria-label="Copy link">
         <svg x-show="!copied" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

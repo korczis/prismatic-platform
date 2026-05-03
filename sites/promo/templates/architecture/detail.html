@@ -127,7 +127,7 @@
                     prose-p:text-gray-300
                      prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300
                     prose-strong:text-white
-                    prose-code:text-gray-400
+                    prose-code:text-gray-300
                     prose-pre:bg-gray-800
                     prose-table:text-gray-300
                     prose-th:text-white
@@ -237,7 +237,7 @@
                             {% for sibling in arch_section.pages %}
                             <li>
                                 <a href="{{ sibling.permalink }}"
-                                    class="block text-xs px-2 py-1.5 rounded-lg transition-all {% if sibling.permalink == page.permalink %}text-emerald-400 font-semibold bg-emerald-900/20{% else %}text-gray-400 hover:text-white hover:bg-gray-700/50{% endif %}">
+                                    class="block text-xs px-2 py-1.5 rounded-lg transition-all {% if sibling.permalink == page.permalink %}text-emerald-400 font-semibold bg-emerald-900/20{% else %}text-gray-300 hover:text-white hover:bg-gray-700/50{% endif %}">
                                     {{ sibling.title }}
                                 </a>
                             </li>
@@ -260,11 +260,11 @@
                     </button>
                     <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
                         <nav class="space-y-1">
-                            <a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span><span>Agents</span></a>
-                            <a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span><span>Capabilities</span></a>
-                            <a href="{{ config.base_url }}/apps/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></span><span>Apps</span></a>
-                            <a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span><span>Technologies</span></a>
-                            <a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0"></span><span>Glossary</span></a>
+                            <a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span><span>Agents</span></a>
+                            <a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span><span>Capabilities</span></a>
+                            <a href="{{ config.base_url }}/apps/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></span><span>Apps</span></a>
+                            <a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span><span>Technologies</span></a>
+                            <a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0"></span><span>Glossary</span></a>
                         </nav>
                     </div>
                 </div>
@@ -297,7 +297,7 @@
                             {% endif %}
                             {% endfor %}
                             {% if not found %}
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-300 rounded-lg border border-gray-700">
                                 {{ term | replace(from="-", to=" ") | title }}
                             </span>
                             {% endif %}

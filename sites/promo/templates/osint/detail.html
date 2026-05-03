@@ -128,7 +128,7 @@
                             <div class="text-sm text-gray-500">
                                 <span class="font-semibold text-gray-300">Module:</span>
                                 <code
-                                    class="ml-1 px-2 py-0.5 bg-gray-700 rounded font-mono text-gray-400">{{ page.extra.module }}</code>
+                                    class="ml-1 px-2 py-0.5 bg-gray-700 rounded font-mono text-gray-300">{{ page.extra.module }}</code>
                             </div>
                             {% endif %}
                             {% if page.extra.url %}
@@ -378,7 +378,7 @@ function osintExecutor() {
                     prose-p:text-gray-300
                      prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300
                     prose-strong:text-white
-                    prose-code:text-gray-400
+                    prose-code:text-gray-300
                     prose-pre:bg-gray-800
                     prose-table:text-gray-300
                     prose-th:text-white
@@ -471,7 +471,7 @@ function osintExecutor() {
                             </a>
                             <a href="https://prismatic-prod.fly.dev/api/swaggerui"
                                 target="_blank" rel="noopener noreferrer"
-                                class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
+                                class="flex items-center gap-2 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
                                 <svg aria-hidden="true" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
@@ -480,7 +480,7 @@ function osintExecutor() {
                             </a>
                             <a href="https://prismatic-prod.fly.dev/api/v1/endpoints"
                                 target="_blank" rel="noopener noreferrer"
-                                class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
+                                class="flex items-center gap-2 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors">
                                 <svg aria-hidden="true" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 6h16M4 12h16M4 18h7" />
@@ -489,7 +489,7 @@ function osintExecutor() {
                             </a>
                             <div class="pt-2 border-t border-gray-700">
                                 <div class="text-xs text-gray-500 mb-2">REST Endpoint:</div>
-                                <code class="block text-xs text-gray-400 font-mono bg-gray-900/50 p-2 rounded break-all">POST /api/v1/osint/execute_tool</code>
+                                <code class="block text-xs text-gray-300 font-mono bg-gray-900/50 p-2 rounded break-all">POST /api/v1/osint/execute_tool</code>
                             </div>
                             <div>
                                 <div class="text-xs text-gray-500 mb-2">Slug:</div>
@@ -566,7 +566,7 @@ function osintExecutor() {
                     <ul class="space-y-1.5">
                         <template x-for="item in paginatedItems" :key="item.url">
                             <li><a :href="item.url"
-                                    :class="item.isCurrent ? 'text-amber-400 font-semibold bg-amber-900/20' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                                    :class="item.isCurrent ? 'text-amber-400 font-semibold bg-amber-900/20' : 'text-gray-300 hover:text-white hover:bg-gray-700/50'"
                                     class="block text-sm px-3 py-1.5 rounded-lg transition-all" x-text="item.title"></a>
                             </li>
                         </template>
@@ -623,7 +623,7 @@ function osintExecutor() {
                     {% endfor %}
                     {% if not found %}
                     <span
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-300 rounded-lg border border-gray-700">
                         {{ term | replace(from="-", to=" ") | title }}
                     </span>
                     {% endif %}

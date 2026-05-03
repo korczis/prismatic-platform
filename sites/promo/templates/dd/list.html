@@ -90,7 +90,7 @@
                                     {% endif %}">{{ page.extra.difficulty }}</span>
                                 {% endif %}
                                 {% if page.extra.reading_time %}
-                                <span class="px-2 py-0.5 text-xs text-gray-500 bg-gray-900/50 rounded text-center">{{ page.extra.reading_time }}</span>
+                                <span class="px-2 py-0.5 text-xs text-gray-300 bg-gray-900/50 rounded text-center">{{ page.extra.reading_time }}</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -129,7 +129,7 @@
                         </div>
                         <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
                             {% for page in section.pages %}
-                            <a href="{{ page.permalink }}" class="block px-3 py-1.5 text-xs text-gray-400 hover:text-emerald-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
+                            <a href="{{ page.permalink }}" class="block px-3 py-1.5 text-xs text-gray-300 hover:text-emerald-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
                                 {{ page.title }}
                             </a>
                             {% endfor %}

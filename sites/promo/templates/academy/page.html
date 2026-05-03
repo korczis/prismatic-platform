@@ -200,7 +200,7 @@
                                     <a :href="item.url"
                                        :class="item.isCurrent
                                            ? 'text-blue-400 font-semibold bg-blue-900/30'
-                                           : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                                           : 'text-gray-300 hover:text-white hover:bg-gray-700/50'"
                                        class="block text-sm px-3 py-1.5 rounded-lg transition-all"
                                        x-text="item.title">
                                     </a>
@@ -251,7 +251,7 @@
                         {% endif %}
                         {% endfor %}
                         {% if not found %}
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-300 rounded-lg border border-gray-700">
                             {{ term | replace(from="-", to=" ") | title }}
                         </span>
                         {% endif %}

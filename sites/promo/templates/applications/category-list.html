@@ -192,7 +192,7 @@
                             <div class="max-h-[350px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
                                 {% for subsection_path in apps_section.subsections %}
                                 {% set subsec = get_section(path=subsection_path) %}
-                                <a href="{{ subsec.permalink }}" class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs rounded-lg transition-colors {% if subsec.title == section.title %}text-amber-400 font-semibold bg-amber-900/20{% else %}text-gray-400 hover:text-white hover:bg-gray-700/50{% endif %}">
+                                <a href="{{ subsec.permalink }}" class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs rounded-lg transition-colors {% if subsec.title == section.title %}text-amber-400 font-semibold bg-amber-900/20{% else %}text-gray-300 hover:text-white hover:bg-gray-700/50{% endif %}">
                                     <span class="truncate flex items-center gap-2">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500/50 flex-shrink-0"></span>
                                         {{ subsec.title }}
