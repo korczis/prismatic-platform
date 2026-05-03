@@ -32,6 +32,7 @@ defmodule PrismaticWeb.CerDashboardLive do
   """
 
   use PrismaticWeb, :live_view
+  use Gettext, backend: PrismaticWeb.Gettext
 
   alias PrismaticCer.Reports
 
