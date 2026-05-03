@@ -482,6 +482,12 @@ defmodule Prismatic.Umbrella.MixProject do
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
+        # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
+        # See docs/architecture/decision_pipeline_enforcement_policy.md.
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
+        # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).
+        # See docs/architecture/i18n_enforcement_policy.md.
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-i18n-audit.sh check || true\"",
         "truth.validate"
       ],
 
@@ -503,6 +509,10 @@ defmodule Prismatic.Umbrella.MixProject do
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
+        # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
+        # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).
+        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-i18n-audit.sh check || true\"",
         "credo --mute-exit-status",
         "health.score --min 60",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"

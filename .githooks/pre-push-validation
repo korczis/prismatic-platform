@@ -92,4 +92,17 @@ if [[ -x scripts/validate-tach-missing-tests.sh ]] && [[ "${TACH_RATCHET_SKIP:-0
     fi
 fi
 
+# HYGIENE Root-Artifact Check
+# ADVISORY ONLY — warns when stale gitignored *.tar.gz, *.log, *.tmp accumulate
+# at repo root (build/test/deploy loops drop these repeatedly, ~167MB observed).
+# Does NOT block push (artifacts are gitignored, never reach remote). Cleanup:
+#   bash scripts/hygiene-root-artifacts.sh --force
+# Skip with HYGIENE_RATCHET_SKIP=1.
+if [[ -x scripts/hygiene-root-artifacts.sh ]] && [[ "${HYGIENE_RATCHET_SKIP:-0}" != "1" ]]; then
+    echo ""
+    echo "🧹 HYGIENE Root-Artifact Check"
+    echo "──────────────────────────"
+    bash scripts/hygiene-root-artifacts.sh --check || true
+fi
+
 echo "✅ Pre-push validation complete"
