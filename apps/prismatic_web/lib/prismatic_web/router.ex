@@ -1204,6 +1204,10 @@ defmodule PrismaticWeb.Router do
       # DD Quick Investigate - Generic investigation entry point (any target)
       live "/dd/investigate", DD.QuickInvestigateLive, :index
 
+      # DD Pipeline Run - End-to-end DD execution via Prismatic.DueDiligence.run/1
+      # Single-entrypoint UI: collects subject input, renders structured DD report
+      live "/dd/pipeline-run", DD.PipelineRunLive, :index
+
       # Unified Cases - Merged DD + OSINT cases view
       live "/cases", Cases.UnifiedCasesLive, :index
 
