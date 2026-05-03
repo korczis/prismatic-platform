@@ -40,6 +40,7 @@ defmodule Mix.Tasks.Promo.FixLinks do
   alias Mix.Tasks.Promo.Passes.AbsoluteStyle
   alias Mix.Tasks.Promo.Passes.AnchorMismatch
   alias Mix.Tasks.Promo.Passes.BrokenAtRef
+  alias Mix.Tasks.Promo.Passes.BrokenImageAssetLink
   alias Mix.Tasks.Promo.Passes.PhoenixRoute
   alias Mix.Tasks.Promo.Passes.RawHtmlBlankLine
   alias Mix.Tasks.Promo.Passes.SectionTypo
@@ -52,9 +53,14 @@ defmodule Mix.Tasks.Promo.FixLinks do
     phoenix_route: PhoenixRoute,
     anchor_mismatch: AnchorMismatch,
     broken_at_ref: BrokenAtRef,
-    raw_html_blank_line: RawHtmlBlankLine
+    raw_html_blank_line: RawHtmlBlankLine,
+    broken_image_asset_link: BrokenImageAssetLink
   }
 
+  # broken_image_asset_link is registered but NOT in @default_passes — it
+  # surfaces 161 pre-existing broken image refs that need a baseline ratchet
+  # before it can run as a blocking gate. Use opt-in via
+  # `mix promo.fix_links --check --passes=broken_image_asset_link`.
   @default_passes [
     :absolute_style,
     :section_typo,
