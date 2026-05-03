@@ -486,6 +486,10 @@ defmodule PrismaticPerimeterWeb.Compliance.AutomatedReporter do
   defp generate_schedule_id, do: "SCH-#{:crypto.strong_rand_bytes(4) |> Base.encode16()}"
   defp generate_signature(report), do: :crypto.hash(:sha256, :erlang.term_to_binary(report)) |> Base.encode16()
 
+  # I18N:LEGACY_DISPATCH_OK ticket #i18n-perimeter-gettext — sunset 2026-06-30 — @korczis
+  # Migration to PrismaticWeb.Gettext requires adding cross-app dependency or per-app
+  # Gettext backend. Deferred to dedicated PR per
+  # docs/architecture/i18n_enforcement_policy.md Phase 2 plan.
   defp translate(text, :en), do: text
   defp translate("Executive Summary", :cs), do: "Shrnutí"
   defp translate("Incident Details", :cs), do: "Detaily incidentu"
