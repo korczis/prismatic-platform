@@ -46,34 +46,45 @@ The alternative -- defensive programming in languages without process isolation 
 
 The Prismatic Platform organizes its supervision trees in a layered hierarchy that mirrors the domain structure of the umbrella architecture. At the top level, each OTP application has its own `Application.start/2` callback that launches a root supervisor. These root supervisors then create domain-specific subtrees.
 
-```
-PrismaticPlatform.Application
-    |
-    +-- MainSupervisor (one_for_one)
-    |       |
-    |       +-- AgentSupervisor (one_for_one)
-    |       |       +-- AgentRegistry (Registry)
-    |       |       +-- AgentTaskSupervisor (Task.Supervisor)
-    |       |       +-- AgentCoordinator (GenServer)
-    |       |       +-- AgentDynamicSupervisor (DynamicSupervisor)
-    |       |           +-- Agent:archer_001 (GenServer)
-    |       |           +-- Agent:delta_force_002 (GenServer)
-    |       |           +-- Agent:navy_seal_003 (GenServer)
-    |       |
-    |       +-- StorageSupervisor (rest_for_one)
-    |       |       +-- ConnectionPool (DBConnection)
-    |       |       +-- CacheWarmer (GenServer)
-    |       |       +-- QueryProcessor (GenServer)
-    |       |
-    |       +-- PerimeterSupervisor (one_for_one)
-    |       |       +-- DiscoveryEngine (GenServer)
-    |       |       +-- ScanScheduler (GenServer)
-    |       |       +-- RatingCalculator (GenServer)
-    |       |
-    |       +-- WebSupervisor (one_for_one)
-    |               +-- Endpoint (Phoenix.Endpoint)
-    |               +-- PubSub (Phoenix.PubSub)
-    |               +-- Presence (Phoenix.Presence)
+```mermaid
+flowchart TD
+    App["PrismaticPlatform.Application"]
+    Main["MainSupervisor<br/><i>one_for_one</i>"]
+    App --> Main
+
+    Main --> AgSup["AgentSupervisor<br/><i>one_for_one</i>"]
+    Main --> StSup["StorageSupervisor<br/><i>rest_for_one</i>"]
+    Main --> PerSup["PerimeterSupervisor<br/><i>one_for_one</i>"]
+    Main --> WebSup["WebSupervisor<br/><i>one_for_one</i>"]
+
+    AgSup --> AgReg["AgentRegistry<br/><i>Registry</i>"]
+    AgSup --> AgTask["AgentTaskSupervisor<br/><i>Task.Supervisor</i>"]
+    AgSup --> AgCoord["AgentCoordinator<br/><i>GenServer</i>"]
+    AgSup --> AgDyn["AgentDynamicSupervisor<br/><i>DynamicSupervisor</i>"]
+    AgDyn --> A1["Agent:archer_001"]
+    AgDyn --> A2["Agent:delta_force_002"]
+    AgDyn --> A3["Agent:navy_seal_003"]
+
+    StSup --> ST1["ConnectionPool<br/><i>DBConnection</i>"]
+    StSup --> ST2["CacheWarmer<br/><i>GenServer</i>"]
+    StSup --> ST3["QueryProcessor<br/><i>GenServer</i>"]
+
+    PerSup --> P1["DiscoveryEngine<br/><i>GenServer</i>"]
+    PerSup --> P2["ScanScheduler<br/><i>GenServer</i>"]
+    PerSup --> P3["RatingCalculator<br/><i>GenServer</i>"]
+
+    WebSup --> W1["Endpoint<br/><i>Phoenix.Endpoint</i>"]
+    WebSup --> W2["PubSub<br/><i>Phoenix.PubSub</i>"]
+    WebSup --> W3["Presence<br/><i>Phoenix.Presence</i>"]
+
+    classDef root fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef sup fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef worker fill:#0f172a,stroke:#64748b,color:#e2e8f0
+    classDef agent fill:#0f172a,stroke:#10b981,color:#e2e8f0
+    class App,Main root
+    class AgSup,StSup,PerSup,WebSup,AgDyn sup
+    class AgReg,AgTask,AgCoord,ST1,ST2,ST3,P1,P2,P3,W1,W2,W3 worker
+    class A1,A2,A3 agent
 ```
 
 The choice of supervision hierarchy depth is deliberate. Deep trees provide fine-grained isolation: a crash in `Agent:archer_001` only triggers a restart of that specific agent, not the entire `AgentDynamicSupervisor`. Shallow trees are simpler but provide coarser isolation. The Prismatic Platform typically uses 3-4 levels of supervision depth, balancing isolation granularity against cognitive complexity.
