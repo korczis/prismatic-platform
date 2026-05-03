@@ -116,40 +116,62 @@ Dynamic Allocation Ranges:
 ### 2.1 Investment Performance Dashboard
 
 **Portfolio Performance Tracking:**
-```
-╔══════════════════════════════════════════════════════════════════════════╗
-║                    INVESTMENT PORTFOLIO DASHBOARD                       ║
-║                           CURRENT PERFORMANCE                           ║
-╠══════════════════════════════════════════════════════════════════════════╣
-║                                                                          ║
-║  PORTFOLIO VALUE: $128.5M (↑18.2% YTD) Target: $135M                   ║
-║                                                                          ║
-║  PERFORMANCE METRICS:                                                   ║
-║  ├─ Total Return: +23.4% (vs +12.1% benchmark) ✅                       ║
-║  ├─ Risk-Adjusted Return: +19.8% (Sharpe: 1.52) ✅                      ║
-║  ├─ Alpha Generation: +11.3% (Significant outperformance) ✅            ║
-║  └─ Volatility: 14.2% (vs 16.8% benchmark - Lower risk) ✅             ║
-║                                                                          ║
-║  ASSET ALLOCATION STATUS:                                               ║
-║  ├─ Technology (42%): $53.9M ↗️ (+2% overweight - Strong performance)   ║
-║  ├─ Market Expansion (28%): $36.0M ↘️ (-2% underweight - Rebalancing)   ║
-║  ├─ Innovation (18%): $23.1M ↔️ (Target weight - Balanced)              ║
-║  └─ Strategic Assets (12%): $15.4M ↗️ (+2% overweight - Opportunities)  ║
-║                                                                          ║
-║  RISK MANAGEMENT:                                                       ║
-║  ├─ Value-at-Risk (95%): $8.2M (Target: <$10M) ✅                      ║
-║  ├─ Maximum Drawdown: -4.1% (Target: <-10%) ✅                         ║
-║  ├─ Portfolio Beta: 0.85 (Lower systematic risk) ✅                     ║
-║  └─ Correlation to Market: 0.67 (Good diversification) ✅              ║
-║                                                                          ║
-╚══════════════════════════════════════════════════════════════════════════╝
 
-REBALANCING RECOMMENDATIONS:
-├─ Reduce Technology Overweight: Sell $2.5M (Take profits from strong performance)
-├─ Increase Market Expansion: Buy $2.5M (Capitalize on market opportunities)
-├─ Maintain Innovation Weight: Hold current position (Balanced exposure)
-└─ Monitor Strategic Assets: Hold for opportunistic investments
-```
+<div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+    <div>
+      <h3 class="text-xl font-bold text-white">Investment Portfolio Dashboard</h3>
+      <p class="text-sm text-gray-400 mt-1">Current performance · refreshed continuously</p>
+    </div>
+    <div class="text-right">
+      <div class="text-3xl font-bold text-emerald-300 font-mono leading-none">$128.5M</div>
+      <div class="text-xs text-emerald-400 mt-1">↑18.2% YTD · target $135M</div>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+
+    <div>
+      <h4 class="text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-3">Performance</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-center justify-between"><span class="text-gray-200">Total return</span><span class="font-mono text-emerald-300">+23.4% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Risk-adjusted (Sharpe 1.52)</span><span class="font-mono text-emerald-300">+19.8% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Alpha generation</span><span class="font-mono text-emerald-300">+11.3% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Volatility (vs 16.8%)</span><span class="font-mono text-emerald-300">14.2% ✓</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-3">Asset Allocation</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-center justify-between"><span class="text-gray-200">Technology (42%)</span><span class="font-mono text-amber-300">$53.9M ↗ +2%</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Market expansion (28%)</span><span class="font-mono text-amber-300">$36.0M ↘ -2%</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Innovation (18%)</span><span class="font-mono text-emerald-300">$23.1M ↔ target</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Strategic assets (12%)</span><span class="font-mono text-amber-300">$15.4M ↗ +2%</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-xs font-semibold text-purple-300 uppercase tracking-wider mb-3">Risk Management</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-center justify-between"><span class="text-gray-200">VaR 95%</span><span class="font-mono text-emerald-300">$8.2M ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Max drawdown</span><span class="font-mono text-emerald-300">-4.1% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Portfolio beta</span><span class="font-mono text-emerald-300">0.85 ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Market correlation</span><span class="font-mono text-emerald-300">0.67 ✓</span></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+**Rebalancing Recommendations:**
+
+| Action | Asset | Amount | Rationale |
+|--------|-------|-------:|-----------|
+| **Sell** | Technology overweight | $2.5M | Take profits from strong performance |
+| **Buy** | Market expansion underweight | $2.5M | Capitalize on market opportunities |
+| **Hold** | Innovation | — | Balanced exposure at target weight |
+| **Monitor** | Strategic assets | — | Opportunistic investment posture |
 
 ### 2.2 Attribution Analysis
 
