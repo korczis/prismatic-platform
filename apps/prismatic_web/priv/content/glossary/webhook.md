@@ -10,7 +10,7 @@ platform_integration = "supporting"
 author = "Tomas Korcak (korczis)"
 reading_time = "5 min"
 date_created = "2026-02-23"
-date_modified = "2026-02-23"
+date_modified = "2026-05-03"
 keywords = ["webhook", "HTTP callback", "event notification", "push notification", "API integration", "glossary", "Prismatic Platform"]
 tags = ["glossary", "infrastructure"]
 quality_score = 75
@@ -248,5 +248,3 @@ External services like GitLab CI send webhooks to the platform when pipeline eve
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
-
-<!-- NLLB:PLANNED_OK -->

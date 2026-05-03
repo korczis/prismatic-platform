@@ -10,7 +10,7 @@ platform_integration = "core"
 author = "Tomas Korcak (korczis)"
 reading_time = "5 min"
 date_created = "2026-02-23"
-date_modified = "2026-02-23"
+date_modified = "2026-05-03"
 keywords = ["stage", "CI/CD", "pipeline", "GitLab", "build", "deploy", "glossary", "Prismatic Platform"]
 tags = ["glossary", "devops", "ci-cd"]
 quality_score = 75
@@ -243,5 +243,3 @@ Stages govern every path from code change to production deployment:
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
-
-<!-- NLLB:PLANNED_OK -->

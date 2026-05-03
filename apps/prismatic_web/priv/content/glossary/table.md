@@ -10,7 +10,7 @@ platform_integration = "core"
 author = "Tomas Korcak (korczis)"
 reading_time = "5 min"
 date_created = "2026-02-23"
-date_modified = "2026-02-23"
+date_modified = "2026-05-03"
 keywords = ["table", "ETS", "database", "PostgreSQL", "storage", "glossary", "Prismatic Platform"]
 tags = ["glossary", "storage", "database"]
 quality_score = 75
@@ -203,5 +203,3 @@ PrismaticDd.Repo.all(from e in EntityRecord, where: e.source_slug == "forbes-cz"
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
-
-<!-- NLLB:PLANNED_OK -->

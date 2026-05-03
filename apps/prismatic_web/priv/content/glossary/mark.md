@@ -19,7 +19,7 @@ quality_score = 95
 platforms = ["Prismatic Platform", "BEAM/OTP"]
 key_takeaway = "Marks identify the precise syntactic locations in source code where mutation operators will introduce changes, forming the basis for systematic mutation testing that measures test suite effectiveness beyond simple line coverage by verifying that tests actually detect behavioral changes."
 date_created = "2026-02-24"
-date_modified = "2026-04-02"
+date_modified = "2026-05-03"
 keywords = ["mark", "mutation mark", "mutation target", "syntactic location", "code mutation point", "mutation candidate", "test target", "AST", "mutation testing", "code quality", "test effectiveness"]
 image = "/images/sections/glossary.png"
 image_alt = "Mark - Prismatic Platform"
@@ -511,5 +511,3 @@ end
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)
-
-<!-- NLLB:PLANNED_OK -->

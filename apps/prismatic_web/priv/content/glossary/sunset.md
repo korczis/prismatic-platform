@@ -10,7 +10,7 @@ platform_integration = "supporting"
 author = "Tomas Korcak (korczis)"
 reading_time = "5 min"
 date_created = "2026-02-23"
-date_modified = "2026-02-23"
+date_modified = "2026-05-03"
 keywords = ["sunset", "API deprecation", "versioning", "lifecycle", "glossary", "Prismatic Platform"]
 tags = ["glossary", "api", "lifecycle"]
 quality_score = 75
@@ -221,5 +221,3 @@ PrismaticApi.MigrationGuide.generate("/api/v1/osint/search", "/api/v2/osint/sear
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
-
-<!-- NLLB:PLANNED_OK -->

@@ -10,7 +10,7 @@ platform_integration = "supporting"
 author = "Tomas Korcak (korczis)"
 reading_time = "5 min"
 date_created = "2026-02-23"
-date_modified = "2026-02-23"
+date_modified = "2026-05-03"
 keywords = ["completion", "learning progress", "progress tracking", "education metrics", "topic completion", "glossary", "Prismatic Platform"]
 tags = ["glossary", "education", "metrics"]
 quality_score = 75
@@ -171,5 +171,3 @@ Completion analytics feed into the Academy's curriculum improvement process. Top
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
-
-<!-- NLLB:PLANNED_OK -->

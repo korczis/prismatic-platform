@@ -1,0 +1,385 @@
+#!/bin/bash
+
+# PVL + ECT + JSE Stack Best-Practices Pre-Commit Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Pillars: #20 PVL (Phoenix+LiveView), #21 ECT (Ecto), #22 JSE (Alpine/p5/three/Chart)
+# Version: 1.0.0
+# Enforcement: Level 2 MODERATE — advisory pre-commit (warns, does not block)
+#
+# Detects banned patterns from the 3 stack-best-practices doctrines.
+# Reports violations with file:line:rule, exits 0 (advisory) by default.
+# To escalate: PVL_BLOCKING=1, ECT_BLOCKING=1, JSE_BLOCKING=1 (Level 3 STRICT)
+#
+# Bypass mechanisms:
+#   1. Per-file:    # PVL:OK / # ECT:OK / // JSE:OK comment in file head
+#   2. Per-commit:  [skip-pvl] / [skip-ect] / [skip-jse] in commit subject
+#   3. Emergency:   PVL_BYPASS=1 / ECT_BYPASS=1 / JSE_BYPASS=1 environment
+#
+# Detection: heuristic grep — false positives expected in v1.0; v1.1 plans AST.
+
+set -uo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+DIM='\033[2m'
+NC='\033[0m'
+
+VIOLATIONS_PVL=0
+VIOLATIONS_ECT=0
+VIOLATIONS_JSE=0
+TOTAL_FILES_SCANNED=0
+
+# ----------------------------------------------------------------------------
+# Bypass detection
+# ----------------------------------------------------------------------------
+COMMIT_MSG_FILE="${1:-}"
+if [[ -z "$COMMIT_MSG_FILE" ]] && [[ -f .git/COMMIT_EDITMSG ]]; then
+    COMMIT_MSG_FILE=".git/COMMIT_EDITMSG"
+fi
+
+check_subject_bypass() {
+    local tag="$1"
+    if [[ -n "$COMMIT_MSG_FILE" ]] && [[ -f "$COMMIT_MSG_FILE" ]]; then
+        local subject
+        subject=$(head -1 "$COMMIT_MSG_FILE" 2>/dev/null)
+        if echo "$subject" | grep -qE "\[skip-${tag}\]" 2>/dev/null; then
+            return 0
+        fi
+    fi
+    return 1
+}
+
+PVL_ENABLED=1
+ECT_ENABLED=1
+JSE_ENABLED=1
+
+[[ "${PVL_BYPASS:-}" == "1" ]] && PVL_ENABLED=0
+[[ "${ECT_BYPASS:-}" == "1" ]] && ECT_ENABLED=0
+[[ "${JSE_BYPASS:-}" == "1" ]] && JSE_ENABLED=0
+
+check_subject_bypass "pvl" && PVL_ENABLED=0
+check_subject_bypass "ect" && ECT_ENABLED=0
+check_subject_bypass "jse" && JSE_ENABLED=0
+
+# ----------------------------------------------------------------------------
+# Banner
+# ----------------------------------------------------------------------------
+echo -e "${CYAN}🛡️  PVL+ECT+JSE Stack Best-Practices Validation${NC}"
+echo -e "${CYAN}Pillars: #20 PVL · #21 ECT · #22 JSE — Level 2 MODERATE (advisory)${NC}"
+echo ""
+
+if [[ $PVL_ENABLED -eq 0 ]] && [[ $ECT_ENABLED -eq 0 ]] && [[ $JSE_ENABLED -eq 0 ]]; then
+    echo -e "${YELLOW}⊘ All 3 pillars bypassed — skipping${NC}"
+    exit 0
+fi
+
+# ----------------------------------------------------------------------------
+# Collect staged files by category
+# ----------------------------------------------------------------------------
+STAGED=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null || true)
+
+if [[ -z "$STAGED" ]]; then
+    echo -e "${GREEN}✅ No staged files — skipping${NC}"
+    exit 0
+fi
+
+# Phoenix/LiveView source files (.ex files in *_web apps OR _live.ex anywhere)
+PVL_FILES=$(echo "$STAGED" | grep -E '(apps/[^/]+_web/lib/.*\.(ex|heex)$|apps/[^/]+/lib/.*_live\.ex$)' || true)
+
+# HEEX templates only (for inline JS detection)
+HEEX_FILES=$(echo "$STAGED" | grep -E '\.heex$' || true)
+
+# Ecto-relevant: schemas, contexts, migrations, repo modules
+ECT_FILES=$(echo "$STAGED" | grep -E 'apps/[^/]+/lib/.*\.(ex|exs)$' || true)
+
+# JS asset files
+JSE_FILES=$(echo "$STAGED" | grep -E '\.(js|mjs|jsx|ts|tsx)$' || true)
+
+# ----------------------------------------------------------------------------
+# Helper: skip files with bypass marker
+# ----------------------------------------------------------------------------
+file_bypassed() {
+    local f="$1"
+    local marker="$2"   # PVL:OK / ECT:OK / JSE:OK
+    [[ -f "$f" ]] && head -20 "$f" 2>/dev/null | grep -qE "${marker}\b"
+}
+
+# ----------------------------------------------------------------------------
+# Section 1 — PVL (Phoenix + LiveView)
+# ----------------------------------------------------------------------------
+if [[ $PVL_ENABLED -eq 1 ]] && [[ -n "$PVL_FILES" ]]; then
+    echo -e "${CYAN}━━━ PVL: Phoenix + LiveView ━━━${NC}"
+
+    while IFS= read -r f; do
+        [[ -z "$f" ]] && continue
+        [[ ! -f "$f" ]] && continue
+        file_bypassed "$f" "PVL:OK" && continue
+        TOTAL_FILES_SCANNED=$((TOTAL_FILES_SCANNED + 1))
+
+        # Rule 1: socket assigns mutation outside assign/3
+        match=$(grep -nE 'put_in\(socket\.assigns|%\{socket \| assigns:' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[PVL.1]${NC} ${DIM}$f${NC}: socket assigns mutation — use assign/3"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_PVL=$((VIOLATIONS_PVL + 1))
+        fi
+
+        # Rule 2: PubSub.subscribe without connected?(socket)
+        if grep -qE 'PubSub\.subscribe' "$f"; then
+            if ! grep -qE 'connected\?\(socket\)' "$f"; then
+                echo -e "  ${YELLOW}[PVL.2]${NC} ${DIM}$f${NC}: PubSub.subscribe without connected?(socket) guard"
+                grep -nE 'PubSub\.subscribe' "$f" | head -2 | sed 's/^/      /'
+                VIOLATIONS_PVL=$((VIOLATIONS_PVL + 1))
+            fi
+        fi
+
+        # Rule 3: redirect to LV route (use push_navigate / push_patch)
+        match=$(grep -nE 'redirect\(socket,\s*to:\s*~p' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[PVL.3]${NC} ${DIM}$f${NC}: redirect/2 to ~p path — use push_navigate/2 or push_patch/2"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_PVL=$((VIOLATIONS_PVL + 1))
+        fi
+
+        # Rule 7: <.form for={@changeset} (Phoenix 1.7+ wants to_form)
+        match=$(grep -nE '<\.form for=\{@changeset' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[PVL.7]${NC} ${DIM}$f${NC}: <.form for={@changeset} — use to_form/2 + assign(:form, ...)"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_PVL=$((VIOLATIONS_PVL + 1))
+        fi
+
+        # Rule 8: live_redirect / live_patch (deprecated)
+        match=$(grep -nE '<\.live_(redirect|patch)' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[PVL.8]${NC} ${DIM}$f${NC}: live_redirect/live_patch deprecated — use <.link navigate={...} patch={...}>"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_PVL=$((VIOLATIONS_PVL + 1))
+        fi
+
+        # Rule 9: apply with String.to_atom (unsafe)
+        match=$(grep -nE 'apply\(.*String\.to_atom' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[PVL.9]${NC} ${DIM}$f${NC}: apply + String.to_atom — explicit pattern match required"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_PVL=$((VIOLATIONS_PVL + 1))
+        fi
+    done <<< "$PVL_FILES"
+
+    # Rule 12: inline JS handlers in HEEX (separate scan for .heex)
+    if [[ -n "$HEEX_FILES" ]]; then
+        while IFS= read -r f; do
+            [[ -z "$f" ]] && continue
+            [[ ! -f "$f" ]] && continue
+            file_bypassed "$f" "PVL:OK" && continue
+
+            match=$(grep -nE '\bonclick=|\bonload=|\bonerror=|\bonsubmit=' "$f" || true)
+            if [[ -n "$match" ]]; then
+                echo -e "  ${YELLOW}[PVL.12]${NC} ${DIM}$f${NC}: inline JS handler — use phx-click + Phoenix.LiveView.JS"
+                echo "$match" | head -3 | sed 's/^/      /'
+                VIOLATIONS_PVL=$((VIOLATIONS_PVL + 1))
+            fi
+        done <<< "$HEEX_FILES"
+    fi
+
+    if [[ $VIOLATIONS_PVL -eq 0 ]]; then
+        echo -e "  ${GREEN}✅ PVL clean${NC}"
+    fi
+    echo ""
+fi
+
+# ----------------------------------------------------------------------------
+# Section 2 — ECT (Ecto)
+# ----------------------------------------------------------------------------
+if [[ $ECT_ENABLED -eq 1 ]] && [[ -n "$ECT_FILES" ]]; then
+    echo -e "${CYAN}━━━ ECT: Ecto Best Practices ━━━${NC}"
+
+    while IFS= read -r f; do
+        [[ -z "$f" ]] && continue
+        [[ ! -f "$f" ]] && continue
+        file_bypassed "$f" "ECT:OK" && continue
+        TOTAL_FILES_SCANNED=$((TOTAL_FILES_SCANNED + 1))
+
+        # Rule 2: Repo.query with string interpolation
+        match=$(grep -nE 'Repo\.query\(.*"[^"]*#\{' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[ECT.2]${NC} ${DIM}$f${NC}: Repo.query with string interpolation — use parameter list"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_ECT=$((VIOLATIONS_ECT + 1))
+        fi
+
+        # Rule 12: bang variants in lib/ (not test/)
+        if echo "$f" | grep -qE '/lib/' && ! echo "$f" | grep -qE '/(test|test_helper|seeds)/'; then
+            match=$(grep -nE '\bRepo\.(insert|update|delete)!' "$f" || true)
+            if [[ -n "$match" ]]; then
+                echo -e "  ${YELLOW}[ECT.12]${NC} ${DIM}$f${NC}: Repo bang variant in lib/ — return tuple, let caller handle"
+                echo "$match" | head -3 | sed 's/^/      /'
+                VIOLATIONS_ECT=$((VIOLATIONS_ECT + 1))
+            fi
+        fi
+
+        # Rule 15: Repo direct call from web layer
+        if echo "$f" | grep -qE 'apps/[^/]+_web/lib/'; then
+            match=$(grep -nE '\bRepo\.(all|get|get_by|one|insert|update|delete|aggregate)\b' "$f" || true)
+            if [[ -n "$match" ]]; then
+                echo -e "  ${YELLOW}[ECT.15]${NC} ${DIM}$f${NC}: Repo call from web layer — go through context module"
+                echo "$match" | head -3 | sed 's/^/      /'
+                VIOLATIONS_ECT=$((VIOLATIONS_ECT + 1))
+            fi
+        fi
+
+        # Rule 11: create index without concurrently in production migrations
+        if echo "$f" | grep -qE '/priv/repo/migrations/'; then
+            if grep -qE 'create\s+(unique_)?index' "$f"; then
+                if ! grep -qE 'concurrently:\s*true' "$f"; then
+                    echo -e "  ${YELLOW}[ECT.11]${NC} ${DIM}$f${NC}: index creation without concurrently: true (locks table on deploy)"
+                    grep -nE 'create\s+(unique_)?index' "$f" | head -2 | sed 's/^/      /'
+                    VIOLATIONS_ECT=$((VIOLATIONS_ECT + 1))
+                fi
+            fi
+        fi
+    done <<< "$ECT_FILES"
+
+    if [[ $VIOLATIONS_ECT -eq 0 ]]; then
+        echo -e "  ${GREEN}✅ ECT clean${NC}"
+    fi
+    echo ""
+fi
+
+# ----------------------------------------------------------------------------
+# Section 3 — JSE (Alpine + p5 + three + Chart)
+# ----------------------------------------------------------------------------
+if [[ $JSE_ENABLED -eq 1 ]] && [[ -n "$JSE_FILES" ]]; then
+    echo -e "${CYAN}━━━ JSE: JS Stack (Alpine + p5 + Three + Chart) ━━━${NC}"
+
+    while IFS= read -r f; do
+        [[ -z "$f" ]] && continue
+        [[ ! -f "$f" ]] && continue
+        file_bypassed "$f" "JSE:OK" && continue
+        TOTAL_FILES_SCANNED=$((TOTAL_FILES_SCANNED + 1))
+
+        # Universal: dynamic-string evaluators (CSP / injection)
+        match=$(grep -nE '\beval\(|\bnew\s+Function\(' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[JSE.U6]${NC} ${DIM}$f${NC}: dynamic-string evaluator — banned (CSP/XSS)"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+        fi
+
+        # Universal: sync XHR
+        match=$(grep -nE 'xhr\.open\([^,]+,[^,]+,\s*false' "$f" || true)
+        if [[ -n "$match" ]]; then
+            echo -e "  ${YELLOW}[JSE.U5]${NC} ${DIM}$f${NC}: sync XHR — use async fetch"
+            echo "$match" | head -3 | sed 's/^/      /'
+            VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+        fi
+
+        # Universal: setTimeout/setInterval missing matching clear
+        if grep -qE 'setInterval\(' "$f"; then
+            if ! grep -qE 'clearInterval\(' "$f"; then
+                echo -e "  ${YELLOW}[JSE.U3]${NC} ${DIM}$f${NC}: setInterval without matching clearInterval"
+                grep -nE 'setInterval\(' "$f" | head -2 | sed 's/^/      /'
+                VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+            fi
+        fi
+
+        # Three.js C3: requestAnimationFrame without cancelAnimationFrame
+        if grep -qE 'requestAnimationFrame\(' "$f"; then
+            if ! grep -qE 'cancelAnimationFrame\(' "$f"; then
+                echo -e "  ${YELLOW}[JSE.C3]${NC} ${DIM}$f${NC}: requestAnimationFrame without cancelAnimationFrame (Three.js leak)"
+                grep -nE 'requestAnimationFrame\(' "$f" | head -2 | sed 's/^/      /'
+                VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+            fi
+        fi
+
+        # Chart.js D1: new Chart without destroy
+        if grep -qE '\bnew\s+Chart\(' "$f"; then
+            if ! grep -qE '\.destroy\(\)' "$f"; then
+                echo -e "  ${YELLOW}[JSE.D1]${NC} ${DIM}$f${NC}: new Chart() without chart.destroy() (canvas reuse fails)"
+                grep -nE '\bnew\s+Chart\(' "$f" | head -2 | sed 's/^/      /'
+                VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+            fi
+        fi
+
+        # p5.js B1: new p5 without remove
+        if grep -qE '\bnew\s+p5\(' "$f"; then
+            if ! grep -qE '\.remove\(\)' "$f"; then
+                echo -e "  ${YELLOW}[JSE.B1]${NC} ${DIM}$f${NC}: new p5() without sketch.remove() (animation leak)"
+                grep -nE '\bnew\s+p5\(' "$f" | head -2 | sed 's/^/      /'
+                VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+            fi
+        fi
+
+        # Three.js C1: WebGLRenderer without dispose
+        if grep -qE 'WebGLRenderer\(' "$f"; then
+            if ! grep -qE 'renderer\.dispose\(\)' "$f"; then
+                echo -e "  ${YELLOW}[JSE.C1]${NC} ${DIM}$f${NC}: WebGLRenderer without dispose() (WebGL context leak)"
+                grep -nE 'WebGLRenderer\(' "$f" | head -2 | sed 's/^/      /'
+                VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+            fi
+        fi
+    done <<< "$JSE_FILES"
+
+    # Inline JS in HEEX (cross-cutting; pairs with PVL.12)
+    if [[ -n "$HEEX_FILES" ]]; then
+        while IFS= read -r f; do
+            [[ -z "$f" ]] && continue
+            [[ ! -f "$f" ]] && continue
+            file_bypassed "$f" "JSE:OK" && continue
+
+            match=$(grep -nE '<script\b[^>]*>(?!\s*</script>)' "$f" || true)
+            if [[ -n "$match" ]]; then
+                echo -e "  ${YELLOW}[JSE.U1]${NC} ${DIM}$f${NC}: inline <script> in HEEX — move to assets/js/ + LV hook"
+                echo "$match" | head -2 | sed 's/^/      /'
+                VIOLATIONS_JSE=$((VIOLATIONS_JSE + 1))
+            fi
+        done <<< "$HEEX_FILES"
+    fi
+
+    if [[ $VIOLATIONS_JSE -eq 0 ]]; then
+        echo -e "  ${GREEN}✅ JSE clean${NC}"
+    fi
+    echo ""
+fi
+
+# ----------------------------------------------------------------------------
+# Summary
+# ----------------------------------------------------------------------------
+TOTAL=$((VIOLATIONS_PVL + VIOLATIONS_ECT + VIOLATIONS_JSE))
+
+echo -e "${CYAN}━━━ Summary ━━━${NC}"
+echo -e "  Files scanned:  ${TOTAL_FILES_SCANNED}"
+echo -e "  PVL violations: ${VIOLATIONS_PVL}"
+echo -e "  ECT violations: ${VIOLATIONS_ECT}"
+echo -e "  JSE violations: ${VIOLATIONS_JSE}"
+echo ""
+
+if [[ $TOTAL -eq 0 ]]; then
+    echo -e "${GREEN}✅ All stack-best-practices checks clean${NC}"
+    exit 0
+fi
+
+echo -e "${YELLOW}⚠️  ${TOTAL} stack-best-practices violation(s) detected (advisory)${NC}"
+echo -e "${DIM}   Policies: .aiad/policies/{pvl,ect,jse}-*.policy.md${NC}"
+echo -e "${DIM}   Bypass:   [skip-pvl] / [skip-ect] / [skip-jse] in commit subject${NC}"
+echo -e "${DIM}   File-level: # PVL:OK / # ECT:OK / // JSE:OK in file head${NC}"
+echo ""
+
+# Level 2 = advisory; Level 3 (planned) sets *_BLOCKING=1 for hard fail
+if [[ "${PVL_BLOCKING:-}" == "1" ]] && [[ $VIOLATIONS_PVL -gt 0 ]]; then
+    echo -e "${RED}❌ PVL_BLOCKING=1 — commit rejected on PVL violation${NC}"
+    exit 1
+fi
+if [[ "${ECT_BLOCKING:-}" == "1" ]] && [[ $VIOLATIONS_ECT -gt 0 ]]; then
+    echo -e "${RED}❌ ECT_BLOCKING=1 — commit rejected on ECT violation${NC}"
+    exit 1
+fi
+if [[ "${JSE_BLOCKING:-}" == "1" ]] && [[ $VIOLATIONS_JSE -gt 0 ]]; then
+    echo -e "${RED}❌ JSE_BLOCKING=1 — commit rejected on JSE violation${NC}"
+    exit 1
+fi
+
+# Default: advisory exit 0
+exit 0

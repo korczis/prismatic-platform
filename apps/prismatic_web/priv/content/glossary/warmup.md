@@ -10,7 +10,7 @@ platform_integration = "supporting"
 author = "Tomas Korcak (korczis)"
 reading_time = "5 min"
 date_created = "2026-02-23"
-date_modified = "2026-02-23"
+date_modified = "2026-05-03"
 keywords = ["warmup", "initialization", "cache warming", "benchmark warmup", "JIT compilation", "glossary", "Prismatic Platform"]
 tags = ["glossary", "performance"]
 quality_score = 75
@@ -214,5 +214,3 @@ The ReadinessProbe GenServer tracks whether warmup is complete, and the health c
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
-
-<!-- NLLB:PLANNED_OK -->

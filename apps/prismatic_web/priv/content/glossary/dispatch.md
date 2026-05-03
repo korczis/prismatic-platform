@@ -15,7 +15,7 @@ quality_score = 84
 platforms = ["Prismatic Platform", "BEAM/OTP"]
 key_takeaway = "The Prismatic API uses generic dispatch to route REST requests to any discovered Prismatic facade module function, eliminating per-endpoint controller code through dynamic module and function resolution."
 date_created = "2026-02-24"
-date_modified = "2026-02-24"
+date_modified = "2026-05-03"
 keywords = ["Dispatch", "routing", "pattern matching", "handler", "glossary", "Prismatic Platform", "API"]
 image = "/images/sections/glossary.png"
 image_alt = "Dispatch - Prismatic Platform"
@@ -176,5 +176,3 @@ end
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)
-
-<!-- NLLB:PLANNED_OK -->

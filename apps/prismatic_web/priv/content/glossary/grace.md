@@ -20,7 +20,7 @@ stability = "mature"
 author = "Tomas Korcak (korczis)"
 reading_time = "6 min"
 word_count = 1100
-date_modified = "2026-02-23"
+date_modified = "2026-05-03"
 keywords = ["GRACE", "intelligence analysis", "OSINT", "framework", "glossary", "Prismatic Platform"]
 quality_score = 82
 see_also = ["capabilities", "architecture", "agents"]
@@ -224,5 +224,3 @@ end
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
 - [Developer Portal](@/developers/_index.md) | [Architecture](@/architecture/_index.md) | [Meet the Creator](@/about/author.md)
-
-<!-- NLLB:PLANNED_OK -->

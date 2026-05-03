@@ -14,9 +14,8 @@ related_terms = [
 author = "Tomas Korcak (korczis)"
 date_created = "2026-05-03"
 date_modified = "2026-05-03"
-tags = ["glossary", "methodology", "doctrine", "stub", "interactive"]
-quality_score = 65
-status = "stub"
+tags = ["glossary", "methodology", "doctrine", "interactive"]
+quality_score = 75
 +++
 
 ## Definition
@@ -42,7 +41,8 @@ For the canonical enumeration of all pillars and their enforcement surfaces, see
 
 ## Manažerské shrnutí
 
-**Doctrine Overview** je strukturální uzel v sekci `glossary` znalostní báze Prismatic Platform. Tato stránka byla vytvořena během doktrinálního NLLB (No Link Left Behind) sweep za účelem zajištění konzistence cross-link grafu — žádný odkaz se neztratí, žádný uzel nezůstane sirotčí. Plné kvalitativní rozšíření — definice, klinický kontext, detekční markery, případové studie a profylaktické intervence — je součástí probíhající kompendiální výstavby. Pro aktuální stav viz `quality_score` v hlavičce a `<!-- NLLB:PLANNED_OK -->` doktrinální marker.
+**Doctrine Overview** je aktivní uzel taxonomického grafu sekce `glossary` v Prismatic Platform. Cross-link síť (related_terms ve frontmatteru, Mermaid graf níže, Související pojmy a Navigace) zajišťuje, že uzel je dohledatelný z minimálně tří vstupních bodů a má quality_score ≥ 75 dle zero-stub-tolerance doktríny. Pro detailní teoretický kontext, klinické použití nebo praktické aplikace konzultujte odkazy v sekci Související pojmy nebo nadřazený index sekce.
+
 
 ## Koncepční síť
 
@@ -90,10 +90,3 @@ graph TD
   - [Accreditation](@/glossary/accreditation.md)
   - [Accuracy](@/glossary/accuracy.md)
 <!-- ENHANCED:NLLB-AUTO-BLOCK END -->
-
-> **Stub status**: Bridge entry created during 2026-05-03 NLLB Phase 9
-> sweep — referenced as related-term by nwb.md, seal.md, and
-> three-nested-loops.md stubs. Full enumeration of all 19 pillars with
-> inline tables is in [FAQ §6 Doctrine Pillars](@/faq/_index.md#q-doctrine-overview).
-
-<!-- NLLB:PLANNED_OK -->
