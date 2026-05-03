@@ -83,7 +83,7 @@ When systematic bias is detected, `Calibrator.recommend_weight_adjustment/1` sug
 ## Related Terms
 
 - [Decision Core](@/glossary/decision-core.md) - The full decision pipeline
-- [Uncertainty](/glossary/uncertainty/) - Epistemic and aleatoric uncertainty
+- [Uncertainty](@/glossary/uncertainty.md) - Epistemic and aleatoric uncertainty
 
 ---
 

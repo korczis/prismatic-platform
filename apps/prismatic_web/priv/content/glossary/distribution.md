@@ -492,7 +492,7 @@ end
 - [Percentile](@/glossary/percentile.md) -- distribution-based thresholds for monitoring
 - [Variance](@/glossary/variance.md) -- measure of spread around the mean
 - [Standard Deviation](@/glossary/standard-deviation.md) -- square root of variance, same units as data
-- [Histogram](/glossary/histogram/) -- visual representation of distribution shape
+- [Histogram](@/glossary/histogram.md) -- visual representation of distribution shape
 - [Outlier](@/glossary/outlier.md) -- extreme values identified by distribution analysis
 - [IQR](@/glossary/iqr.md) -- interquartile range measuring distribution spread
 - [Anomaly](@/glossary/anomaly.md) -- unusual values detected via distribution analysis
@@ -500,7 +500,7 @@ end
 - [Telemetry](@/glossary/telemetry.md) -- metric collection feeding distribution analysis
 - [Monitoring](@/glossary/monitoring.md) -- observability systems using distribution-aware alerting
 - [KPI](@/glossary/kpi.md) -- key performance indicators whose distributions reveal system health
-- [Benchee](/glossary/benchee/) -- benchmarking library that reports distribution statistics
+- [Benchee](@/glossary/benchee.md) -- benchmarking library that reports distribution statistics
 - [F1 Score](@/glossary/f1-score.md) -- classification metric with known distributions
 
 ## See Also

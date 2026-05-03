@@ -303,7 +303,7 @@ The platform enforces credential security through multiple layers:
 The Perimeter External Attack Surface Management module assesses target organizations' credential exposure as part of security ratings. The assessment checks for:
 
 - Exposed admin interfaces with default credentials
-- [API keys](/glossary/api-key/) visible in client-side JavaScript
+- [API keys](@/glossary/api-key.md) visible in client-side JavaScript
 - Leaked credentials in public code repositories
 - [Credential stuffing](@/glossary/credential-stuffing.md) vulnerability indicators
 - Certificate misconfigurations and expirations

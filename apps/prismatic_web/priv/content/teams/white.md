@@ -81,20 +81,22 @@ The Invariant Prover conducts the deepest verification work — property-based t
 
 ### Verification Pipeline
 
-```
-Specification Extraction
-        ↓
-Property Identification
-        ↓
-Level Assignment (L0-L5 based on criticality)
-        ↓
-Test/Proof Generation
-        ↓
-Execution & Verification
-        ↓
-Evidence Artifact Production
-        ↓
-Purple Team / Trinity Gate Submission
+```mermaid
+flowchart TD
+    Spec["Specification Extraction"]
+    Prop["Property Identification"]
+    Level["Level Assignment<br/>(L0-L5 based on criticality)"]
+    Gen["Test / Proof Generation"]
+    Exec["Execution &amp; Verification"]
+    Evid["Evidence Artifact Production"]
+    Purple["Purple Team / Trinity Gate Submission"]
+
+    Spec --> Prop --> Level --> Gen --> Exec --> Evid --> Purple
+
+    classDef stage fill:#0f172a,stroke:#e2e8f0,color:#fff
+    classDef gate fill:#1e293b,stroke:#a855f7,color:#fff
+    class Spec,Prop,Level,Gen,Exec,Evid stage
+    class Purple gate
 ```
 
 ### Level Assignment Criteria

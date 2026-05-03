@@ -502,7 +502,7 @@ For dashboard displays, prefer EWMA over raw mean for time-series data. EWMA pro
 - [KPI](@/glossary/kpi.md) -- key performance indicators where mean selection matters
 - [Telemetry](@/glossary/telemetry.md) -- the BEAM telemetry system that feeds metric collectors
 - [Monitoring](@/glossary/monitoring.md) -- observability systems that consume mean statistics
-- [Benchee](/glossary/benchee/) -- Elixir benchmarking library that reports multiple mean types
+- [Benchee](@/glossary/benchee.md) -- Elixir benchmarking library that reports multiple mean types
 - [Performance Testing](@/glossary/performance-testing.md) -- testing discipline where mean vs percentile choice matters
 
 ## See Also

@@ -628,7 +628,7 @@ end
 - [Rollback](@/glossary/rollback.md) -- recovery mechanism that operates within the RPO window
 - [Backup](/glossary/backup/) -- periodic data copies providing baseline RPO protection
 - [High Availability](@/glossary/high-availability.md) -- system design ensuring continuous operation
-- [Failover](/glossary/failover/) -- automatic switching to a standby when the primary fails
+- [Failover](@/glossary/failover.md) -- automatic switching to a standby when the primary fails
 - [Disaster Recovery](@/glossary/disaster-recovery.md) -- comprehensive planning for catastrophic failures
 - [Retention](@/glossary/retention.md) -- policies governing how long backups and archives are kept
 - [Checkpoint](/glossary/checkpoint/) -- PostgreSQL process that flushes dirty pages to disk
