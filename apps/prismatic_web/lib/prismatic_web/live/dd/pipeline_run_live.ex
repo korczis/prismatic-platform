@@ -92,7 +92,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
      |> assign(:dd_async, AsyncResult.ok(nil))
      |> assign(:dd_error, %{
        code: :pipeline_crash,
-       message: "Pipeline process exited unexpectedly",
+       message: "Pipeline neočekávaně skončil",
        details: %{reason: inspect(reason)}
      })}
   end
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   defp build_input(%{"subject" => subject} = params) do
     case String.trim(subject || "") do
       "" ->
-        {:error, "Subject is required"}
+        {:error, "Subjekt je povinný"}
 
       trimmed ->
         {:ok,
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
     end
   end
 
-  defp build_input(_), do: {:error, "Subject is required"}
+  defp build_input(_), do: {:error, "Subjekt je povinný"}
 
   defp parse_atom(value, default) when is_binary(value) do
     case value do
@@ -147,8 +147,8 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
     <div class="min-h-screen bg-gray-950 text-gray-100">
       <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <.header>
-          <:subtitle>Run a structured due diligence assessment via the canonical pipeline.</:subtitle>
-          Due Diligence Pipeline
+          <:subtitle>Spustit strukturované Due Diligence vyhodnocení přes kanonický pipeline.</:subtitle>
+          Due Diligence – pipeline
         </.header>
 
         <section class="mt-8 rounded-lg border border-white/10 bg-white/[0.03] p-6">
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
               <.input
                 field={@form[:subject]}
                 type="text"
-                label="Subject"
+                label="Subjekt"
                 placeholder="Acme s.r.o."
                 required
                 phx-debounce="200"
@@ -170,33 +170,33 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
               <.input
                 field={@form[:subject_type]}
                 type="select"
-                label="Subject type"
+                label="Typ subjektu"
                 options={[
-                  {"Auto-detect", "unknown"},
-                  {"Company", "company"},
-                  {"Person", "person"}
+                  {"Automaticky", "unknown"},
+                  {"Společnost", "company"},
+                  {"Osoba", "person"}
                 ]}
               />
               <.input
                 field={@form[:jurisdiction]}
                 type="text"
-                label="Jurisdiction"
+                label="Jurisdikce"
                 placeholder="CZ"
               />
               <.input
                 field={@form[:depth]}
                 type="select"
-                label="Depth"
+                label="Hloubka"
                 options={[
-                  {"Basic", "basic"},
-                  {"Standard", "standard"},
-                  {"Deep", "deep"}
+                  {"Základní", "basic"},
+                  {"Standardní", "standard"},
+                  {"Hluboká", "deep"}
                 ]}
               />
             </div>
             <:actions>
-              <.button type="submit" disabled={@dd_loading} phx-disable-with="Running…">
-                {if @dd_loading, do: "Running due diligence…", else: "Run due diligence"}
+              <.button type="submit" disabled={@dd_loading} phx-disable-with="Probíhá…">
+                {if @dd_loading, do: "Probíhá due diligence…", else: "Spustit due diligence"}
               </.button>
               <.button type="button" phx-click="reset" class="ml-2 bg-gray-700 hover:bg-gray-600">
                 Reset
@@ -213,15 +213,15 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
           <div class="flex items-center gap-3">
             <div class="h-2 w-2 animate-pulse rounded-full bg-indigo-400"></div>
             <p class="text-sm text-indigo-200">
-              Running due diligence for <span class="font-semibold">{@form[:subject].value}</span>…
+              Probíhá due diligence pro <span class="font-semibold">{@form[:subject].value}</span>…
             </p>
           </div>
         </section>
 
         <section :if={@dd_error} class="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 p-4" data-test="dd-error">
-          <h3 class="text-base font-semibold text-red-200">Pipeline error</h3>
+          <h3 class="text-base font-semibold text-red-200">Chyba pipelinu</h3>
           <p class="mt-1 text-sm text-red-100">{@dd_error.message}</p>
-          <p class="mt-2 text-xs text-red-200/70">code: {@dd_error.code}</p>
+          <p class="mt-2 text-xs text-red-200/70">kód: {@dd_error.code}</p>
         </section>
 
         <%= if report = @dd_async.result do %>
@@ -254,28 +254,28 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
             {status_label(@report.status)}
           </span>
           <span class={risk_class(@report.risk.level)} data-test="dd-risk">
-            Risk: {@report.risk.level} ({Float.round(@report.risk.score, 2)})
+            Riziko: {@report.risk.level} ({Float.round(@report.risk.score, 2)})
           </span>
           <span class={confidence_class(@report.confidence.level)} data-test="dd-confidence">
-            Confidence: {@report.confidence.level} ({Float.round(@report.confidence.score, 2)})
+            Spolehlivost: {@report.confidence.level} ({Float.round(@report.confidence.score, 2)})
           </span>
         </div>
       </div>
       <dl class="mt-4 grid grid-cols-2 gap-2 text-xs text-gray-400 sm:grid-cols-4">
         <div>
-          <dt class="font-medium text-gray-500">Run id</dt>
+          <dt class="font-medium text-gray-500">ID běhu</dt>
           <dd class="font-mono">{@report.id}</dd>
         </div>
         <div>
-          <dt class="font-medium text-gray-500">Subject type</dt>
+          <dt class="font-medium text-gray-500">Typ subjektu</dt>
           <dd>{@report.subject_type}</dd>
         </div>
         <div>
-          <dt class="font-medium text-gray-500">Duration</dt>
+          <dt class="font-medium text-gray-500">Trvání</dt>
           <dd>{@report.duration_ms} ms</dd>
         </div>
         <div>
-          <dt class="font-medium text-gray-500">Started</dt>
+          <dt class="font-medium text-gray-500">Spuštěno</dt>
           <dd>{Calendar.strftime(@report.started_at, "%H:%M:%S")}</dd>
         </div>
       </dl>
@@ -288,11 +288,11 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   defp report_findings(assigns) do
     ~H"""
     <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
-      <h3 class="text-base font-semibold text-white">Key findings</h3>
+      <h3 class="text-base font-semibold text-white">Klíčová zjištění</h3>
       <ul :if={@report.summary.key_findings != []} class="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-300">
         <li :for={finding <- @report.summary.key_findings}>{finding}</li>
       </ul>
-      <p :if={@report.summary.key_findings == []} class="mt-3 text-sm text-gray-400">No findings recorded.</p>
+      <p :if={@report.summary.key_findings == []} class="mt-3 text-sm text-gray-400">Žádná zjištění.</p>
     </div>
     """
   end
@@ -302,16 +302,16 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   defp report_signals(assigns) do
     ~H"""
     <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
-      <h3 class="text-base font-semibold text-white">Signals</h3>
-      <div :if={@signals == []} class="mt-3 text-sm text-gray-400">No signals collected.</div>
+      <h3 class="text-base font-semibold text-white">Signály</h3>
+      <div :if={@signals == []} class="mt-3 text-sm text-gray-400">Žádné signály.</div>
       <div :if={@signals != []} class="mt-3 overflow-x-auto">
         <table class="min-w-full divide-y divide-white/10 text-sm">
           <thead class="text-xs uppercase tracking-wide text-gray-400">
             <tr>
-              <th class="px-3 py-2 text-left font-medium">Label</th>
-              <th class="px-3 py-2 text-left font-medium">Source</th>
-              <th class="px-3 py-2 text-right font-medium">Confidence</th>
-              <th class="px-3 py-2 text-left font-medium">Flags</th>
+              <th class="px-3 py-2 text-left font-medium">Popis</th>
+              <th class="px-3 py-2 text-left font-medium">Zdroj</th>
+              <th class="px-3 py-2 text-right font-medium">Spolehlivost</th>
+              <th class="px-3 py-2 text-left font-medium">Příznaky</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-white/5">
@@ -333,15 +333,15 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   defp report_sources(assigns) do
     ~H"""
     <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
-      <h3 class="text-base font-semibold text-white">Sources</h3>
-      <div :if={@sources == []} class="mt-3 text-sm text-gray-400">No sources contacted.</div>
+      <h3 class="text-base font-semibold text-white">Zdroje</h3>
+      <div :if={@sources == []} class="mt-3 text-sm text-gray-400">Žádné zdroje nekontaktovány.</div>
       <ul :if={@sources != []} class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <li :for={source <- @sources} class="rounded border border-white/10 bg-gray-900/40 p-3 text-sm">
           <div class="flex items-center justify-between">
             <span class="font-medium text-gray-100">{source.name}</span>
             <span class={source_status_class(source.status)}>{source.status}</span>
           </div>
-          <p class="mt-1 text-xs text-gray-400">type: {source.type} · evidence: {source.evidence_count}</p>
+          <p class="mt-1 text-xs text-gray-400">typ: {source.type} · důkazy: {source.evidence_count}</p>
         </li>
       </ul>
     </div>
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   defp report_flags(assigns) do
     ~H"""
     <div :if={@flags != []} class="rounded-lg border border-white/10 bg-white/[0.03] p-6" data-test="dd-flags">
-      <h3 class="text-base font-semibold text-white">Flags</h3>
+      <h3 class="text-base font-semibold text-white">Příznaky</h3>
       <ul class="mt-3 space-y-1 text-sm">
         <li :for={flag <- @flags} class="flex items-start gap-2">
           <span class={flag_severity_class(flag.severity)}>{flag.severity}</span>
@@ -370,20 +370,20 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   defp report_reasoning(assigns) do
     ~H"""
     <details :if={@reasoning != []} class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
-      <summary class="cursor-pointer text-base font-semibold text-white">Reasoning trace</summary>
+      <summary class="cursor-pointer text-base font-semibold text-white">Stopa uvažování</summary>
       <ol class="mt-3 space-y-2 text-sm">
         <li :for={entry <- @reasoning} class="border-l-2 border-indigo-500/40 pl-3">
           <p class="text-gray-200">{entry.conclusion}</p>
-          <p class="text-xs text-gray-500">stage: {entry.stage} · confidence: {Float.round(entry.confidence * 1.0, 2)}</p>
+          <p class="text-xs text-gray-500">fáze: {entry.stage} · spolehlivost: {Float.round(entry.confidence * 1.0, 2)}</p>
         </li>
       </ol>
     </details>
     """
   end
 
-  defp status_label(:completed), do: "Completed"
-  defp status_label(:degraded), do: "Degraded"
-  defp status_label(:failed), do: "Failed"
+  defp status_label(:completed), do: "Dokončeno"
+  defp status_label(:degraded), do: "Omezeno"
+  defp status_label(:failed), do: "Selhalo"
   defp status_label(other), do: to_string(other)
 
   defp status_class(:completed),

@@ -19,9 +19,9 @@ defmodule PrismaticWeb.DD.PipelineRunLiveTest do
     test "renders the DD pipeline form", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/hub/dd/pipeline-run")
 
-      assert html =~ "Due Diligence Pipeline"
-      assert html =~ "Subject"
-      assert html =~ "Run due diligence"
+      assert html =~ "Due Diligence"
+      assert html =~ "Subjekt"
+      assert html =~ "Spustit due diligence"
     end
   end
 
@@ -38,10 +38,10 @@ defmodule PrismaticWeb.DD.PipelineRunLiveTest do
 
       assert html =~ "data-test=\"dd-result\""
       assert html =~ "Acme s.r.o."
-      assert html =~ "Risk:"
-      assert html =~ "Confidence:"
-      assert html =~ "Signals"
-      assert html =~ "Sources"
+      assert html =~ "Riziko:"
+      assert html =~ "Spolehlivost:"
+      assert html =~ "Signály"
+      assert html =~ "Zdroje"
     end
 
     test "rejects empty subject without invoking pipeline", %{conn: conn} do
@@ -52,7 +52,7 @@ defmodule PrismaticWeb.DD.PipelineRunLiveTest do
         |> form("#dd-pipeline-form", dd: %{subject: ""})
         |> render_submit()
 
-      assert html =~ "data-test=\"dd-error\"" or html =~ "Subject is required"
+      assert html =~ "data-test=\"dd-error\"" or html =~ "Subjekt je povinný"
       refute html =~ "data-test=\"dd-result\""
     end
 
