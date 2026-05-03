@@ -455,7 +455,7 @@ end
 - [Data Architecture](@/architecture/_index.md) -- storage lifecycle management across backends
 - [DD Pipeline](@/dd/_index.md) -- complex retention policies for entity and fetch data
 - [OSINT Toolbox](@/osint/_index.md) -- execution history retention with per-tool overrides
-- [Security](/security/) -- audit trail retention for compliance
+- {{ cross_link(path="/security/", text="Security") }} -- audit trail retention for compliance
 
 ---
 

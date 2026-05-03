@@ -388,7 +388,7 @@ Following a disclosed vulnerability (e.g., a new CVE affecting a commonly used l
 ## See Also
 
 - [Prismatic Perimeter documentation](@/apps/prismatic-perimeter.md) -- Full EASM implementation guide
-- [Color Team Security Operations](/architecture/color-teams/) -- Adversarial-defensive security architecture
+- {{ cross_link(path="/architecture/color-teams/", text="Color Team Security Operations") }} -- Adversarial-defensive security architecture
 - [Quality Gate Pipeline](@/capabilities/quality-gates.md) -- How security findings integrate with quality enforcement
 - [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/) -- Industry-standard web assessment methodology
 - [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework) -- Federal framework for security assessment and improvement

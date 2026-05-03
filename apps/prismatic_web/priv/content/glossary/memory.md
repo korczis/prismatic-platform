@@ -696,7 +696,7 @@ end
 
 - [Architecture](@/architecture/_index.md) -- BEAM runtime architecture and platform design
 - [Capabilities](@/capabilities/_index.md) -- memory management and monitoring capabilities
-- [Performance Testing](/performance-testing/) -- memory benchmarking and profiling methodology
+- {{ cross_link(path="/performance-testing/", text="Performance Testing") }} -- memory benchmarking and profiling methodology
 - [Erlang Efficiency Guide: Memory](https://www.erlang.org/doc/efficiency_guide/memory) -- official BEAM memory documentation
 
 ---

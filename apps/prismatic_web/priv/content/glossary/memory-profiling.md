@@ -438,7 +438,7 @@ end
 
 - [Architecture](@/architecture/_index.md) -- observability and profiling architecture
 - [Capabilities](@/capabilities/_index.md) -- performance analysis capabilities
-- [Performance Testing](/performance/) -- systematic performance validation
+- {{ cross_link(path="/performance/", text="Performance Testing") }} -- systematic performance validation
 - [OSINT Toolbox](@/osint/_index.md) -- binary leak investigation case study
 - [DD Pipeline](@/dd/_index.md) -- batch memory optimization case study
 

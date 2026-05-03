@@ -187,7 +187,7 @@ The DD platform maps outputs to NIS2 Directive (EU 2022/2555) and ZKB 264/2025 S
 
 ## Building the Dashboard
 
-The DD Platform's LiveView dashboard at `/dd` provides case management, entity browsing, investigation controls, and graph visualization. The [Labs](/labs) page includes a DD Investigation tile that provides quick access to case creation and entity classification tools.
+The DD Platform's LiveView dashboard at `/dd` provides case management, entity browsing, investigation controls, and graph visualization. The {{ cross_link(path="/labs/", text="Labs") }} page includes a DD Investigation tile that provides quick access to case creation and entity classification tools.
 
 ```elixir
 # DD routes in the router

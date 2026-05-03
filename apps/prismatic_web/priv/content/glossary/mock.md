@@ -516,7 +516,7 @@ Monitor your mock-to-real ratio: if more than 30% of your test assertions involv
 - [Architecture](@/architecture/_index.md) -- dependency injection architecture
 - [Capabilities](@/capabilities/_index.md) -- testing capabilities and strategies
 - {{ cross_link(path="/quality/", text="Quality Gates") }} -- quality enforcement that monitors mock usage
-- [NMND Doctrine](/nmnd/) -- the doctrine behind zero-mocks-in-production policy
+- {{ cross_link(path="/nmnd/", text="NMND Doctrine") }} -- the doctrine behind zero-mocks-in-production policy
 
 ---
 

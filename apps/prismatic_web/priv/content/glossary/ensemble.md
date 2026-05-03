@@ -577,7 +577,7 @@ end
 - [Capabilities](@/capabilities/_index.md) -- Intelligence fusion capabilities
 - [Architecture](@/architecture/_index.md) -- Scoring engine architecture
 - [Technologies](@/technologies/_index.md) -- ML technology stack (Axon, EXLA)
-- [Security](/security/) -- Security rating engine using ensemble scoring
+- {{ cross_link(path="/security/", text="Security") }} -- Security rating engine using ensemble scoring
 - [Agents](@/agents/_index.md) -- Multi-agent ensemble via Purple Team synthesis
 
 ---

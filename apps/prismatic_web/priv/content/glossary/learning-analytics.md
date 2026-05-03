@@ -576,7 +576,7 @@ end
 - [Academy](@/academy/_index.md) -- the learning platform generating analytics data
 - [Capabilities](@/capabilities/_index.md) -- platform analytical capabilities
 - [Architecture](@/architecture/_index.md) -- telemetry and event streaming architecture
-- [Telemetry](/telemetry/) -- event infrastructure powering analytics
+- {{ cross_link(path="/telemetry/", text="Telemetry") }} -- event infrastructure powering analytics
 - [OSINT Toolbox](@/osint/_index.md) -- cross-subsystem analytics correlation
 
 ---

@@ -509,7 +509,7 @@ For dashboard displays, prefer EWMA over raw mean for time-series data. EWMA pro
 
 - [Capabilities](@/capabilities/_index.md) -- analytics and monitoring capabilities
 - [Architecture](@/architecture/_index.md) -- metrics and telemetry architecture
-- [Performance Standards](/performance/) -- PERF doctrine percentile-based limits
+- {{ cross_link(path="/performance/", text="Performance Standards") }} -- PERF doctrine percentile-based limits
 
 ---
 

@@ -534,7 +534,7 @@ Key [telemetry](@/glossary/telemetry.md) events monitored for anomalies:
 - [OSINT Toolbox](@/osint/_index.md) -- anomaly detection applied to intelligence gathering and entity monitoring
 - {{ cross_link(path="/perimeter/", text="Perimeter EASM") }} -- attack surface anomaly monitoring for external-facing assets
 - {{ cross_link(path="/hub/quality/", text="Quality Dashboard") }} -- quality score anomaly tracking across umbrella apps
-- [Telemetry System](/admin/telemetry/) -- the instrumentation backbone for anomaly data collection
+- {{ cross_link(path="/admin/telemetry/", text="Telemetry System") }} -- the instrumentation backbone for anomaly data collection
 - {{ cross_link(path="/hub/security/", text="Security Monitoring") }} -- real-time threat detection through behavioral anomaly analysis
 
 ---

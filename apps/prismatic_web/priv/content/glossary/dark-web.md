@@ -537,7 +537,7 @@ end
 - [Capabilities](@/capabilities/_index.md) -- Intelligence collection capabilities overview
 - [Architecture](@/architecture/_index.md) -- Platform architecture supporting real-time intelligence
 - [Technologies](@/technologies/_index.md) -- Technology stack details
-- [Security](/security/) -- Security architecture and operations
+- {{ cross_link(path="/security/", text="Security") }} -- Security architecture and operations
 
 ---
 

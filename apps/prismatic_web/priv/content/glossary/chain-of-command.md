@@ -341,7 +341,7 @@ During a critical failure, the chain of command enables rapid response. L5 Supre
 
 - [Agent Registry](@/glossary/agent-registry.md) -- Runtime registry of all agents and their tier assignments
 - [Quality Gate](@/glossary/quality-gate.md) -- Gates enforced through chain of command authority
-- [Escalation Protocol](/architecture/escalation/) -- Detailed escalation flow documentation
+- {{ cross_link(path="/architecture/escalation/", text="Escalation Protocol") }} -- Detailed escalation flow documentation
 - [AIAD Agent Specification](/.aiad/README.md) -- Standard for declaring agent authority
 
 ---

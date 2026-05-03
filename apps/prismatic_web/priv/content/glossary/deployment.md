@@ -527,7 +527,7 @@ flowchart TD
 
 - [Architecture](@/architecture/_index.md) -- platform deployment architecture
 - [Technologies](@/technologies/_index.md) -- deployment infrastructure and tooling
-- [Production Validation](/deploy/) -- three-phase deploy pipeline doctrine
+- {{ cross_link(path="/deploy/", text="Production Validation") }} -- three-phase deploy pipeline doctrine
 
 ---
 
