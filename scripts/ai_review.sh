@@ -205,8 +205,12 @@ call_claude_api() {
     echo "$prompt" > "$temp_file"
 
     if [[ "$CLAUDE_CLI" == "claude" ]]; then
-        # Use Claude CLI if available
-        timeout "$CODEX_TIMEOUT" claude --model claude-3-sonnet-20240229 < "$temp_file" 2>/dev/null || {
+        # Use Claude CLI if available. Model alias 'sonnet' resolves to current
+        # Sonnet release (claude-sonnet-4-6 as of 2026-05-03); was hardcoded to
+        # claude-3-sonnet-20240229 which reached EOL 2025-07-21 — every commit
+        # was failing silently with "Claude CLI call failed or timed out" until
+        # the 2>/dev/null swallowed the deprecation error.
+        timeout "$CODEX_TIMEOUT" claude --model sonnet < "$temp_file" 2>/dev/null || {
             error "Claude CLI call failed or timed out"
             return 1
         }
@@ -214,7 +218,7 @@ call_claude_api() {
         # Use API directly
         local payload
         payload=$(jq -n \
-            --arg model "claude-3-sonnet-20240229" \
+            --arg model "claude-sonnet-4-6" \
             --arg content "$prompt" \
             '{
                 model: $model,
