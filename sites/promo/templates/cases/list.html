@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
+
+{% block title %}{{ section.title }} — Live DD Investigations | Prismatic Platform{% endblock %}
+
+{% block meta %}
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/cases/",
+     title=section.title ~ " | Prismatic Platform",
+     description=section.description,
+     image="/images/og-image.png",
+     image_alt="Prismatic DD Case Studies",
+     keywords=["due diligence cases", "case studies", "law firm investigation", "Czech corporate network", "interactive dashboard"]
+) | safe }}
+{% endblock meta %}
+
+{% block content %}
+{# ============================================================
+   FULLY DATA-DRIVEN LISTING
+   - Index of cases:    static/cases/index.yaml
+   - Per-case manifest: static/cases/<slug>/manifest.json
+   - Static dashboard:  /cases/<slug>/index.html (Zola won't touch — no Zola page collision)
+
+   To add a new case:
+     1) drop new directory at  static/cases/<new-slug>/
+     2) include manifest.json with `display:` block
+     3) append `<new-slug>` to static/cases/index.yaml
+   No template edits required.
+============================================================ #}
+
+{% set index = load_data(path="static/cases/index.yaml", required=true) %}
+
+<!-- Hero -->
+<section class="py-16 lg:py-20 border-b border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        {{ breadcrumbs::section(section_title=section.title) }}
+        <div class="mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-emerald-400 bg-emerald-900/30 rounded-full uppercase border border-emerald-700/30">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                </svg>
+                Live Investigations
+            </div>
+            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6 tracking-tight">{{ section.title }}</h1>
+            <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">{{ section.description }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10 max-w-4xl">
+            <div class="px-4 py-3 bg-gray-800/50 rounded-lg border border-gray-700 text-center">
+                <div class="text-2xl font-bold text-emerald-400">{{ index.cases | length }}</div>
+                <div class="text-xs text-gray-400 mt-1">Live Cases</div>
+            </div>
+            <div class="px-4 py-3 bg-gray-800/50 rounded-lg border border-gray-700 text-center">
+                <div class="text-2xl font-bold text-emerald-400">{{ section.extra.average_entities | default(value=200) }}</div>
+                <div class="text-xs text-gray-400 mt-1">Avg Entities</div>
+            </div>
+            <div class="px-4 py-3 bg-gray-800/50 rounded-lg border border-gray-700 text-center">
+                <div class="text-2xl font-bold text-emerald-400">depth+{{ section.extra.average_depth | default(value=4) }}</div>
+                <div class="text-xs text-gray-400 mt-1">Network Depth</div>
+            </div>
+            <div class="px-4 py-3 bg-gray-800/50 rounded-lg border border-gray-700 text-center">
+                <div class="text-2xl font-bold text-purple-400">3×</div>
+                <div class="text-xs text-gray-400 mt-1">Triple-Check</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Data-driven cards -->
+<section class="py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+            {% for slug in index.cases %}
+                {% set m = load_data(path="static/cases/" ~ slug ~ "/manifest.json", required=true) %}
+                {% set d = m.display | default(value=m) %}
+                {% set color = d.color | default(value="emerald") %}
+
+                <article class="group flex flex-col bg-gray-800 rounded-xl border border-gray-700 hover:border-{{ color }}-700/50 hover:bg-gray-800/80 transition-all duration-200 overflow-hidden">
+                    <a href="/cases/{{ slug }}/{{ d.dashboard_path | default(value='index.html') }}"
+                       target="_blank" rel="noopener"
+                       class="flex flex-col flex-1 p-6">
+
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-base font-semibold text-white group-hover:text-{{ color }}-400 transition-colors line-clamp-2 pr-2">
+                                {{ d.headline | default(value=m.title) }}
+                            </h3>
+                            {% if d.risk_grade %}
+                            <span class="shrink-0 px-2 py-0.5 text-xs font-bold rounded
+                                {% if d.risk_grade == 'A' %}bg-green-900/50 text-green-400
+                                {% elif d.risk_grade == 'B' %}bg-emerald-900/50 text-emerald-400
+                                {% elif d.risk_grade == 'C' %}bg-yellow-900/50 text-yellow-400
+                                {% elif d.risk_grade == 'D' %}bg-orange-900/50 text-orange-400
+                                {% else %}bg-red-900/50 text-red-400{% endif %}">Risk {{ d.risk_grade }}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if m.subject and m.subject.name %}
+                        <p class="text-sm text-gray-300 font-medium mb-1">{{ m.subject.name }}</p>
+                        {% endif %}
+                        {% if m.subject and m.subject.sidlo %}
+                        <p class="text-xs text-gray-500 mb-3">📍 {{ m.subject.sidlo }}{% if m.subject.ico %} · IČO {{ m.subject.ico }}{% endif %}</p>
+                        {% endif %}
+
+                        {% if d.tagline %}
+                        <p class="text-sm text-gray-400 leading-relaxed line-clamp-3 mb-3">{{ d.tagline }}</p>
+                        {% elif m.context %}
+                        <p class="text-sm text-gray-400 leading-relaxed line-clamp-3 mb-3">{{ m.context }}</p>
+                        {% endif %}
+
+                        <div class="mt-auto flex flex-wrap gap-2 pt-3 border-t border-gray-700">
+                            {% if d.entity_count %}
+                            <span class="text-xs px-2 py-0.5 bg-gray-900/50 text-{{ color }}-400 rounded">{{ d.entity_count }} entities</span>
+                            {% endif %}
+                            {% if d.graph_depth %}
+                            <span class="text-xs px-2 py-0.5 bg-gray-900/50 text-blue-400 rounded">depth+{{ d.graph_depth }}</span>
+                            {% endif %}
+                            {% if d.verification_status %}
+                            <span class="text-xs px-2 py-0.5 bg-gray-900/50 text-purple-400 rounded">{{ d.verification_status }}</span>
+                            {% endif %}
+                            {% if m.updated_at %}
+                            <span class="text-xs px-2 py-0.5 bg-gray-900/50 text-gray-500 rounded ml-auto">{{ m.updated_at }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-3 text-xs text-{{ color }}-400 font-semibold flex items-center gap-1">
+                            Open Interactive Dashboard
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </div>
+                    </a>
+
+                    {# Quick artifact links — data-driven from manifest.deliverables #}
+                    {% if m.deliverables %}
+                    <div class="px-6 py-3 bg-gray-900/40 border-t border-gray-700 text-xs space-y-1">
+                        {% if m.deliverables.case_md %}
+                        <a href="/cases/{{ slug }}/{{ m.deliverables.case_md }}" target="_blank" rel="noopener" class="block text-gray-400 hover:text-{{ color }}-400">📄 Full case report ({{ m.deliverables.case_md }})</a>
+                        {% endif %}
+                        {% if m.deliverables.raw_reports %}
+                        <details class="cursor-pointer">
+                            <summary class="text-gray-400 hover:text-{{ color }}-400">📋 {{ m.deliverables.raw_reports | length }} raw reports</summary>
+                            <ul class="ml-4 mt-1 space-y-0.5">
+                                {% for report in m.deliverables.raw_reports %}
+                                <li><a href="/cases/{{ slug }}/{{ report }}" target="_blank" rel="noopener" class="text-gray-500 hover:text-{{ color }}-300">{{ report }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                        {% endif %}
+                        {% if m.deliverables.comms_templates %}
+                        <details class="cursor-pointer">
+                            <summary class="text-gray-400 hover:text-{{ color }}-400">📨 {{ m.deliverables.comms_templates | length }} comms templates</summary>
+                            <ul class="ml-4 mt-1 space-y-0.5">
+                                {% for tpl in m.deliverables.comms_templates %}
+                                <li><a href="/cases/{{ slug }}/{{ tpl }}" target="_blank" rel="noopener" class="text-gray-500 hover:text-{{ color }}-300">{{ tpl }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {# Risk / KCR signals from manifest.key_findings #}
+                    {% if m.key_findings %}
+                    <div class="px-6 py-3 bg-gray-900/60 border-t border-gray-700 text-xs">
+                        {% if m.key_findings.positive %}
+                        <div class="text-green-400 font-semibold mb-1">✅ {{ m.key_findings.positive | length }} positive signals</div>
+                        {% endif %}
+                        {% if m.key_findings.yellow_flags %}
+                        <div class="text-amber-400 font-semibold mb-1">⚠️ {{ m.key_findings.yellow_flags | length }} yellow flags</div>
+                        {% endif %}
+                        {% if m.key_findings.red_flags_blocking %}
+                        <div class="text-red-400 font-semibold">🚨 {{ m.key_findings.red_flags_blocking | length }} red flags (blocking)</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+
+            {# Add-case ghost card (always last) #}
+            <div class="flex flex-col p-6 bg-gray-800/40 rounded-xl border border-gray-700/50 border-dashed">
+                <div class="flex items-center justify-center h-full text-center">
+                    <div>
+                        <div class="text-4xl mb-2">🔮</div>
+                        <p class="text-sm text-gray-400">More cases coming soon</p>
+                        <p class="text-xs text-gray-600 mt-1">Drop manifest.json + slug → auto-rendered</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Section narrative -->
+        <div class="mt-12 prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300">
+            {{ section.content | safe }}
+        </div>
+
+        <!-- Methodology block (data-driven from section.extra.key_features) -->
+        {% if section.extra.key_features %}
+        <div class="mt-10 bg-gray-800/50 rounded-xl border border-gray-700 p-6">
+            <h2 class="text-lg font-bold text-white mb-3">Methodology Features</h2>
+            <ul class="grid grid-cols-1 lg:grid-cols-2 gap-2 text-sm text-gray-300">
+                {% for feature in section.extra.key_features %}
+                <li class="flex items-start gap-2"><span class="text-emerald-400 mt-1">✓</span> {{ feature }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

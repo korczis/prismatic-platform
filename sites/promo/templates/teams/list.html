@@ -16,7 +16,7 @@
                 </svg>
                 Security Operations
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
@@ -34,7 +34,7 @@
             <div class="lg:col-span-3">
 
                 <!-- Stats Summary -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
                         <div class="text-3xl font-black text-gray-400" x-text="items.length">0</div>
                         <div class="text-sm text-gray-400 mt-1">Color Teams</div>
@@ -116,7 +116,7 @@
                 </div>
 
                 <!-- Card View -->
-                <div x-show="viewMode === 'cards'" x-transition class="grid gap-6 md:grid-cols-2">
+                <div x-show="viewMode === 'cards'" x-transition class="grid gap-6 lg:grid-cols-2">
                     <template x-for="item in paginatedItems" :key="item.title">
                         <a :href="item.url"
                             class="group block p-6 rounded-2xl border-l-4 hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
@@ -153,7 +153,7 @@
                                     </div>
                                 </th>
                                 <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">Description</th>
-                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden md:table-cell"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden lg:table-cell"
                                     @click="toggleSort('agent_count')">
                                     <div class="flex items-center gap-2">
                                         Agents
@@ -197,7 +197,7 @@
                                     <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-xs hidden sm:table-cell">
                                         <p class="truncate" x-text="item.description"></p>
                                     </td>
-                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">
                                         <span class="px-2.5 py-1 text-xs font-bold rounded-full"
                                             :class="getBadgeClasses(item.color)" x-text="item.agent_count"></span>
                                     </td>
@@ -224,7 +224,7 @@
                 </div>
 
                 <!-- Pagination -->
-                <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+                <div x-show="totalPages > 1" class="flex flex-col lg:flex-row items-center justify-between mt-8 gap-4">
                     <div class="text-sm text-gray-400">
                         Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold"
                             x-text="totalPages"></span>

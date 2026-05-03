@@ -34,7 +34,7 @@
                 </svg>
                 Experimental Sandbox
             </div>
-            <h1 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-black text-white mb-6 tracking-tight break-words">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6 tracking-tight break-words">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
@@ -71,7 +71,7 @@
                             {% endif %}
                         </div>
                         {% if page.extra.description %}
-                        <p class="text-sm text-gray-400 leading-relaxed line-clamp-2">{{ page.extra.description }}</p>
+                        <p class="text-sm text-gray-400 leading-relaxed line-clamp-2">{{ page.description | default(value=page.title) }}</p>
                         {% endif %}
                     </a>
                     {% endfor %}
@@ -233,7 +233,7 @@
 <section class="py-12 border-t border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <h3 class="text-lg font-semibold text-white mb-6">See Also</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <a href="{{ config.base_url }}/academy/"
                 class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-blue-700/50 transition-all">
                 <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Lab &rarr; Academy</p>

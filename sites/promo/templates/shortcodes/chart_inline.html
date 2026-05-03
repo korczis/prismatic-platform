@@ -1,0 +1,54 @@
+{# Chart inline shortcode — embeds a Chart.js visualization inside markdown content.
+
+   Args:
+     slug    — required. Used as canvas id suffix and as filename for the JSON
+               config in static/data/charts/<slug>.json.
+     title   — visible header text (Czech prose preferred per CZE doctrine).
+     caption — short description below the chart.
+     alt     — accessibility text (defaults to title).
+
+   The Chart.js config is loaded at build time from static/data/charts/<slug>.json
+   and inlined into a <script type="application/json"> block. The init script
+   polls for the global Chart constructor (loaded on-demand by base.html when
+   any [data-chart] element is present on the page) and constructs the chart.
+
+   Mobile-first: aspect-[4/3] on phones, aspect-video on >=sm. Wrapped in a
+   Flowbite-style dark card. Honors prefers-reduced-motion via Chart.js
+   built-in animation config (set "options.animation": false in JSON to disable).
+#}
+{% set data = load_data(path="static/data/charts/" ~ slug ~ ".json") %}
+<figure class="not-prose my-8 bg-gray-900 rounded-xl border border-gray-800 overflow-hidden">
+  <figcaption class="px-4 sm:px-5 py-3 border-b border-gray-800">
+    <h3 class="text-base sm:text-lg font-semibold text-white break-words">{{ title }}</h3>
+    {% if caption %}<p class="mt-1 text-xs sm:text-sm text-gray-400 leading-relaxed">{{ caption }}</p>{% endif %}
+  </figcaption>
+  <div class="relative w-full max-w-[720px] mx-auto p-3 sm:p-5 aspect-[4/3] sm:aspect-video">
+    <canvas id="chart-{{ slug }}" data-chart="{{ slug }}"
+            role="img" aria-label="{{ alt | default(value=title) }}"
+            class="w-full h-full block"></canvas>
+  </div>
+  <script type="application/json" id="chart-{{ slug }}-data">{{ data | json_encode | safe }}</script>
+  <script>
+  (function(){
+    var slug = '{{ slug }}';
+    function init(){
+      var c = document.getElementById('chart-' + slug);
+      var d = document.getElementById('chart-' + slug + '-data');
+      if (!c || !d) { return; }
+      if (typeof Chart === 'undefined') { return setTimeout(init, 150); }
+      try {
+        var cfg = JSON.parse(d.textContent);
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          cfg.options = cfg.options || {};
+          cfg.options.animation = false;
+        }
+        new Chart(c.getContext('2d'), cfg);
+      } catch (e) {
+        console.error('chart_inline init failed for', slug, e);
+      }
+    }
+    if (document.readyState !== 'loading') { init(); }
+    else { document.addEventListener('DOMContentLoaded', init); }
+  })();
+  </script>
+</figure>

@@ -19,7 +19,7 @@
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center">
             <nav class="flex justify-center mb-6" aria-label="Breadcrumb">
-                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <ol class="inline-flex items-center space-x-1 lg:space-x-3">
                     <li><a href="{{ config.base_url }}" class="text-sm text-gray-400 hover:text-white">Home</a></li>
                     <li><span class="mx-2 text-gray-600">/</span><a href="{{ config.base_url }}/registry/"
                             class="text-sm text-gray-400 hover:text-white">Registry</a></li>
@@ -35,7 +35,7 @@
                 </svg>
                 Complete Command Database
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">Command Registry</h1>
+            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">Command Registry</h1>
             <div class="prose prose-invert prose-lg max-w-3xl leading-relaxed text-gray-400 prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300">{{ page.content | safe }}</div>
         </div>
     </div>
@@ -52,7 +52,7 @@
             <div class="lg:col-span-3">
 
         <!-- Stats -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             <div
                 class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
                 <div class="text-3xl font-black text-gray-400" x-text="commands.length">0</div>
@@ -154,7 +154,7 @@
         </div>
 
         <!-- Card View -->
-        <div x-show="viewMode==='cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div x-show="viewMode==='cards'" x-transition class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <template x-for="cmd in paginatedCommands" :key="cmd.name">
                 <div @click="window.location.href = '{{ config.base_url | safe }}/commands/' + cmd.name.replace(/^\//, '') + '/'"
                     class="group p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-white/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
@@ -273,7 +273,7 @@
         </div>
 
         <!-- Pagination -->
-        <div x-show="totalPages>1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+        <div x-show="totalPages>1" class="flex flex-col lg:flex-row items-center justify-between mt-8 gap-4">
             <div class="text-sm text-gray-400">Page <span class="font-semibold"
                     x-text="currentPage"></span> of <span class="font-semibold" x-text="totalPages"></span></div>
             <div class="flex items-center gap-2">
@@ -410,7 +410,7 @@
 
         <!-- Navigation -->
         <div
-            class="mt-12 pt-8 border-t border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
+            class="mt-12 pt-8 border-t border-gray-700 flex flex-col lg:flex-row items-center justify-between gap-4">
             <a href="{{ config.base_url }}/registry/"
                 class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl transition-all shadow-lg hover:shadow-xl hover:bg-gray-100">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

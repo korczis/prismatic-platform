@@ -4,11 +4,11 @@
 {% block title %}{{ page.title }} - Prismatic Platform Applications{% endblock %}
 
 {% block meta %}
-<meta name="description" content="{{ page.extra.description }}">
+<meta name="description" content="{{ page.description | default(value=page.title) }}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
 <meta property="og:title" content="{{ page.title }} - Prismatic Platform Applications">
-<meta property="og:description" content="{{ page.extra.description }}">
+<meta property="og:description" content="{{ page.description | default(value=page.title) }}">
 <meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="{{ config.base_url }}{{ current_path }}">
 <meta name="twitter:title" content="{{ page.title }} - Prismatic Platform Applications">
-<meta name="twitter:description" content="{{ page.extra.description }}">
+<meta name="twitter:description" content="{{ page.description | default(value=page.title) }}">
 <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
 <meta name="twitter:creator" content="@korczis">
 {% endblock meta %}
@@ -28,7 +28,7 @@
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <ol class="inline-flex items-center space-x-1 lg:space-x-3">
                 <li class="inline-flex items-center">
                     <a href="{{ config.base_url }}"
                         class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
@@ -47,7 +47,7 @@
                                 clip-rule="evenodd" />
                         </svg>
                         <a href="{{ config.base_url }}/apps/"
-                            class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">Applications</a>
+                            class="ml-1 text-sm font-medium text-gray-400 hover:text-white lg:ml-2">Applications</a>
                     </div>
                 </li>
                 <li aria-current="page">
@@ -57,7 +57,7 @@
                                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span class="ml-1 text-sm font-medium text-gray-200 md:ml-2">{{ page.title }}</span>
+                        <span class="ml-1 text-sm font-medium text-gray-200 lg:ml-2">{{ page.title }}</span>
                     </div>
                 </li>
             </ol>
@@ -83,8 +83,8 @@
 
                     <!-- Title & Description -->
                     <div class="flex-grow">
-                        <h1 class="text-3xl md:text-4xl font-black text-white font-mono mb-3">{{ page.title }}</h1>
-                        <p class="text-lg text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
+                        <h1 class="text-3xl lg:text-4xl font-black text-white font-mono mb-3">{{ page.title }}</h1>
+                        <p class="text-lg text-gray-400 leading-relaxed">{{ page.description | default(value=page.title) }}</p>
                         <div class="mt-4 flex items-center gap-4 text-sm">
                             <span class="text-gray-500"><strong>{{ page.extra.files }}</strong> files</span>
                             <span class="px-3 py-1 bg-white/10 text-gray-300 rounded-lg">{{ page.extra.category

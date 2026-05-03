@@ -16,7 +16,7 @@
                 </svg>
                 Slash Command Registry
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">Complete command reference for the Prismatic Platform. {{ section.pages | length }}+ commands spanning development, evolution, intelligence, security, and platform operations.</p>
@@ -32,7 +32,7 @@
             <div class="lg:col-span-3">
 
                 <!-- Stats Summary -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
                         <div class="text-3xl font-black text-gray-400" x-text="allItems.length">0</div>
                         <div class="text-sm text-gray-400 mt-1">Total Commands</div>
@@ -224,7 +224,7 @@
 
                 <!-- Card View -->
                 <div x-show="viewMode === 'cards'" x-transition
-                    class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     <template x-for="item in paginatedItems" :key="item.name">
                         <div @click="window.location.href = '{{ config.base_url | safe }}/commands/' + slugify(item.name) + '/'"
                             class="group p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-lg hover:border-amber-500/30 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
@@ -277,7 +277,7 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">Description</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">Description</th>
                                 <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">Agent</th>
                             </tr>
                         </thead>
@@ -307,7 +307,7 @@
                                             class="px-2 py-0.5 text-xs font-medium bg-white/5 text-gray-300 rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-amber-400 transition-all"
                                             x-text="item.domain"></a>
                                     </td>
-                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-md hidden md:table-cell">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-md hidden lg:table-cell">
                                         <p class="truncate text-xs" x-text="item.description"></p>
                                     </td>
                                     <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">
@@ -336,7 +336,7 @@
                 </div>
 
                 <!-- Pagination -->
-                <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+                <div x-show="totalPages > 1" class="flex flex-col lg:flex-row items-center justify-between mt-8 gap-4">
                     <div class="text-sm text-gray-400">
                         Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold"
                             x-text="totalPages"></span>

@@ -1,0 +1,42 @@
+{# feature_card shortcode — Flowbite-styled feature card for markdown content.
+
+   Body content is passed via Zola's `body` argument (paired-tag invocation).
+   Body is rendered as markdown by Zola, so authors can write paragraphs,
+   lists, links, code, etc. inside.
+
+   Args:
+     title — required. Card heading.
+     icon  — optional. Heroicons-style SVG path string (the `d` attr value).
+     accent — optional. Tailwind color name for the accent (default "emerald").
+              Common: emerald | blue | purple | amber | rose | cyan.
+     href  — optional. If set, makes the entire card a clickable link.
+
+   Usage in markdown:
+
+     {% feature_card(title="Mycelial sítě", accent="purple",
+                     icon="M13 10V3L4 14h7v7l9-11h-7z") %}
+     Mycelial network architecture spans 552 agentů a 92 aplikací,
+     enabling cross-domain pattern propagation v real-time.
+     [Více v glossary](@/glossary/mycelium.md).
+     {% end %}
+#}
+{% set color = accent | default(value="emerald") %}
+{% if href %}<a href="{{ href }}" class="not-prose block">{% endif %}
+<div class="not-prose my-6 p-5 sm:p-6 bg-gray-900 rounded-xl border border-gray-800 hover:border-{{ color }}-500/40 transition-colors min-w-0">
+  <div class="flex items-start gap-4">
+    {% if icon %}
+    <span class="flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-{{ color }}-500/10 text-{{ color }}-400" aria-hidden="true">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ icon }}"/>
+      </svg>
+    </span>
+    {% endif %}
+    <div class="flex-1 min-w-0 break-words">
+      <h3 class="text-lg sm:text-xl font-semibold text-white mb-2 break-words">{{ title }}</h3>
+      <div class="text-sm sm:text-base text-gray-300 leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0 [&_a]:text-{{ color }}-400 [&_a]:font-semibold hover:[&_a]:text-{{ color }}-300 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-black/30 [&_code]:text-xs [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5">
+        {{ body | safe }}
+      </div>
+    </div>
+  </div>
+</div>
+{% if href %}</a>{% endif %}

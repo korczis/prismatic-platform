@@ -1,0 +1,64 @@
+{# p5_inline shortcode — embeds a p5.js creative sketch inside markdown content.
+
+   Args:
+     slug         — required. Used as canvas id suffix and config filename.
+     title        — visible header text (Czech preferred per CZE doctrine).
+     caption      — short description rendered below the sketch.
+     sketch_type  — sketch preset name (heartbeat | network | particles |
+                    waves | agents | generative). Defaults to "heartbeat".
+                    Overridden by static/data/p5/<slug>.json if present.
+     data_source  — MCP/data endpoint key (e.g. "platform.heartbeat").
+                    Overridden by JSON config if present.
+     height       — Tailwind height class. Defaults to "h-64".
+     alt          — accessibility text (defaults to title).
+
+   Optional config file static/data/p5/<slug>.json:
+     {
+       "sketch_type": "network",
+       "data_source": "platform.agents",
+       "options": { ... arbitrary sketch-specific config ... }
+     }
+   When the file exists, it overrides the inline args. p5-creative-manager.js
+   reads the [data-p5-sketch] / [data-p5-data] attributes on init and the
+   options JSON via document.getElementById('p5-<slug>-options').
+
+   Mobile-first: full-width responsive container, dark-themed Flowbite card.
+   Honors prefers-reduced-motion via the manager (sketches that listen to it
+   freeze animation; static layouts remain readable).
+#}
+{% set sketch = sketch_type | default(value="heartbeat") %}
+{% set source = data_source | default(value="") %}
+{% set h = height | default(value="h-64") %}
+{% if load_data(path="static/data/p5/" ~ slug ~ ".json", required=false) %}
+  {% set cfg = load_data(path="static/data/p5/" ~ slug ~ ".json") %}
+  {% if cfg.sketch_type %}{% set_global sketch = cfg.sketch_type %}{% endif %}
+  {% if cfg.data_source %}{% set_global source = cfg.data_source %}{% endif %}
+{% endif %}
+<figure class="not-prose my-8 bg-gray-900 rounded-xl border border-gray-800 overflow-hidden">
+  <figcaption class="px-4 sm:px-5 py-3 border-b border-gray-800">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <h3 class="text-base sm:text-lg font-semibold text-white break-words min-w-0">{{ title }}</h3>
+      <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-pink-400 bg-pink-900/20 rounded-md flex-shrink-0">
+        <svg aria-hidden="true" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        Creative
+      </span>
+    </div>
+    {% if caption %}<p class="mt-1 text-xs sm:text-sm text-gray-400 leading-relaxed break-words">{{ caption }}</p>{% endif %}
+  </figcaption>
+  <div id="p5-{{ slug }}"
+       class="relative {{ h }} bg-gray-950 mx-3 sm:mx-5 my-3 sm:my-5 rounded-lg border border-gray-700"
+       data-p5-sketch="{{ sketch }}"
+       {% if source %}data-p5-data="{{ source }}"{% endif %}
+       role="img" aria-label="{{ alt | default(value=title) }}">
+    <div class="absolute inset-0 flex items-center justify-center text-gray-500 pointer-events-none">
+      <div class="text-center">
+        <svg aria-hidden="true" class="w-8 h-8 mx-auto mb-2 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <p class="text-xs">Loading sketch…</p>
+      </div>
+    </div>
+  </div>
+</figure>

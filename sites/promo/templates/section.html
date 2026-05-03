@@ -1,0 +1,22 @@
+{# ============================================================================
+   templates/section.html — fallback root section template
+
+   PURPOSE
+   Zola falls back to this file when a subsection's `_index.md` either:
+     a) declares `template = "section.html"` (root-relative), or
+     b) declares no `template` field at all and the convention path
+        `templates/<section>/section.html` doesn't exist.
+
+   In this repo that fallback is hit by the 43 kompendium subsection
+   `_index.md` files (e.g. `content/kompendium/03-zakladni-kategorie/_index.md`).
+   Without this file, Zola emits its built-in 1.5 KB "couldn't find a template"
+   error page for each of those subsections — they were 200 OK at the HTTP
+   layer but functionally broken in the browser.
+
+   NEW TOP-LEVEL SECTIONS: give your `content/<section>/_index.md` an explicit
+   `template = "<section>/list.html"` field so you do NOT silently inherit
+   the kompendium layout via this fallback.
+
+   Added 2026-05-03 to unbreak 43 kompendium routes.
+============================================================================ #}
+{% extends "kompendium/section.html" %}

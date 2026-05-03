@@ -4,11 +4,11 @@
 {% block title %}{{ page.title }} - Prismatic Platform Technologies{% endblock %}
 
 {% block meta %}
-<meta name="description" content="{{ page.extra.description }}">
+<meta name="description" content="{{ page.description | default(value=page.title) }}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
 <meta property="og:title" content="{{ page.title }} - Prismatic Platform Technologies">
-<meta property="og:description" content="{{ page.extra.description }}">
+<meta property="og:description" content="{{ page.description | default(value=page.title) }}">
 <meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="{{ config.base_url }}{{ current_path }}">
 <meta name="twitter:title" content="{{ page.title }} - Prismatic Platform Technologies">
-<meta name="twitter:description" content="{{ page.extra.description }}">
+<meta name="twitter:description" content="{{ page.description | default(value=page.title) }}">
 <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
 <meta name="twitter:creator" content="@korczis">
 {% endblock meta %}
@@ -28,7 +28,7 @@
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <ol class="inline-flex items-center space-x-1 lg:space-x-3">
                 <li class="inline-flex items-center">
                     <a href="{{ config.base_url }}"
                         class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
@@ -47,7 +47,7 @@
                                 clip-rule="evenodd" />
                         </svg>
                         <a href="{{ config.base_url }}/technologies/"
-                            class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">Technologies</a>
+                            class="ml-1 text-sm font-medium text-gray-400 hover:text-white lg:ml-2">Technologies</a>
                     </div>
                 </li>
                 <li aria-current="page">
@@ -57,7 +57,7 @@
                                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span class="ml-1 text-sm font-medium text-gray-200 md:ml-2">{{ page.title }}</span>
+                        <span class="ml-1 text-sm font-medium text-gray-200 lg:ml-2">{{ page.title }}</span>
                     </div>
                 </li>
             </ol>
@@ -105,7 +105,7 @@
                     <!-- Title & Meta -->
                     <div class="flex-grow">
                         <div class="flex flex-wrap items-center gap-3 mb-3">
-                            <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
+                            <h1 class="text-3xl lg:text-4xl font-black text-white">{{ page.title }}</h1>
                             <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full
                                 {% if page.extra.category == 'language' %}
                                 bg-white/5 text-gray-400 border border-white/10
@@ -140,7 +140,7 @@
                             </span>
                             {% endif %}
                         </div>
-                        <p class="text-lg text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
+                        <p class="text-lg text-gray-400 leading-relaxed">{{ page.description | default(value=page.title) }}</p>
 
                         <!-- Quick Info -->
                         <div class="mt-4 flex flex-wrap gap-4">

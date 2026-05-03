@@ -32,7 +32,7 @@
                 </svg>
                 Intelligence Platform
             </div>
-            <h1 class="text-3xl sm:text-4xl md:text-6xl font-black text-white mb-4 sm:mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-6xl font-black text-white mb-4 sm:mb-6">
                 <span class="text-white">121+</span>
                 OSINT Sources
             </h1>
@@ -228,7 +228,7 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden md:table-cell"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden lg:table-cell"
                                     @click="sortBy('type')">
                                     <div class="flex items-center gap-2">
                                         Type
@@ -241,7 +241,7 @@
                                     </div>
                                 </th>
                                 <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">Description</th>
-                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center hidden md:table-cell">API</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center hidden lg:table-cell">API</th>
                                 <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">Action</th>
                             </tr>
                         </thead>
@@ -265,7 +265,7 @@
                                         <span class="px-2.5 py-1 text-xs font-medium rounded-full"
                                             :class="getCategoryBadge(source.category)" x-text="source.category"></span>
                                     </td>
-                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">
                                         <span
                                             class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-700 text-gray-300"
                                             x-text="source.type"></span>
@@ -273,7 +273,7 @@
                                     <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-xs hidden lg:table-cell">
                                         <p class="truncate" x-text="source.description"></p>
                                     </td>
-                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center hidden md:table-cell">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center hidden lg:table-cell">
                                         <span x-show="source.hasApi" class="text-emerald-500">
                                             <svg aria-hidden="true" class="w-5 h-5 inline" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd"

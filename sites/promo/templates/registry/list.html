@@ -32,7 +32,7 @@
                 </svg>
                 Platform Registry
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
@@ -50,7 +50,7 @@
             <div class="lg:col-span-3">
 
                 <!-- Aggregate Stats -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                     <div class="p-6 bg-gray-800 rounded-2xl border border-gray-700 text-center">
                         <div class="text-3xl sm:text-4xl font-black text-violet-400">{{ config.extra.agent_count | default(value=552) }}</div>
                         <div class="text-sm text-gray-400 mt-2 font-medium">Autonomous Agents</div>
@@ -60,17 +60,17 @@
                         <div class="text-sm text-gray-400 mt-2 font-medium">Slash Commands</div>
                     </div>
                     <div class="p-6 bg-gray-800 rounded-2xl border border-gray-700 text-center">
-                        <div class="text-3xl md:text-4xl font-black text-violet-400">16</div>
+                        <div class="text-3xl lg:text-4xl font-black text-violet-400">16</div>
                         <div class="text-sm text-gray-400 mt-2 font-medium">Agent Domains</div>
                     </div>
                     <div class="p-6 bg-gray-800 rounded-2xl border border-gray-700 text-center">
-                        <div class="text-3xl md:text-4xl font-black text-violet-400">Gen 19</div>
+                        <div class="text-3xl lg:text-4xl font-black text-violet-400">Gen 19</div>
                         <div class="text-sm text-gray-400 mt-2 font-medium">Evolution Generation</div>
                     </div>
                 </div>
 
                 <!-- Registry Cards -->
-                <div class="grid gap-8 md:grid-cols-2">
+                <div class="grid gap-8 lg:grid-cols-2">
                     {% for page in section.pages %}
                     <a href="{{ page.permalink }}" class="group block p-8 bg-gray-800 rounded-3xl border border-gray-700 hover:shadow-2xl hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1">
                         <div class="flex items-center gap-4 mb-6">

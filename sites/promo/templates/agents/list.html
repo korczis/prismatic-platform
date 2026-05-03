@@ -31,10 +31,10 @@
                 </svg>
                 Autonomous Agent Ecosystem
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
-            <p class="text-lg md:text-xl max-w-3xl leading-relaxed text-gray-400">
+            <p class="text-lg lg:text-xl max-w-3xl leading-relaxed text-gray-400">
                 Comprehensive registry of {{ section.pages | length }}+ autonomous agents organized across 16 operational domains, from L1 tactical specialists to L5 supreme authority commanders.
             </p>
         </div>
@@ -48,7 +48,7 @@
             <!-- Main Content (3/4) -->
             <div class="lg:col-span-3">
                 <!-- Stats Summary -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
                         <div class="text-3xl font-black text-gray-400" x-text="items.length">0</div>
                         <div class="text-sm text-gray-400 mt-1">Total Domains</div>
@@ -147,7 +147,7 @@
                 </div>
 
                 <!-- Card View -->
-                <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
                     <template x-for="item in paginatedItems" :key="item.title">
                         <a :href="item.url"
                             class="group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-purple-500/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
@@ -218,7 +218,7 @@
                                 </th>
                                 <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">Level</th>
                                 <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">Description</th>
-                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">Commands</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">Commands</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -248,7 +248,7 @@
                                     <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-xs hidden sm:table-cell">
                                         <p class="truncate" x-text="item.description"></p>
                                     </td>
-                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">
                                         <div class="flex flex-wrap gap-1">
                                             <template x-for="cmd in item.commands.slice(0, 2)" :key="cmd">
                                                 <a :href="'/commands/' + cmd.replace(/^\//, '') + '/'"
@@ -281,7 +281,7 @@
                 </div>
 
                 <!-- Pagination -->
-                <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+                <div x-show="totalPages > 1" class="flex flex-col lg:flex-row items-center justify-between mt-8 gap-4">
                     <div class="text-sm text-gray-400">
                         Page <span class="font-semibold text-white" x-text="currentPage"></span> of <span
                             class="font-semibold text-white" x-text="totalPages"></span>

@@ -1,0 +1,52 @@
+{# callout shortcode — Flowbite-compliant inline alert for markdown content.
+
+   Replaces the `> **⚠️ Warning**` blockquote anti-pattern (FLLM L1 violation:
+   markdown blockquotes are NOT semantic alerts) with a real role="alert"
+   component using Flowbite color variants.
+
+   Body content is passed via Zola's `body` argument (paired-tag invocation).
+
+   Args:
+     type  — one of: info | success | warning | error | note (default "info").
+             Maps to Flowbite color tokens + a matching SVG icon.
+     title — optional bold lead-in. Defaults to a translated label per type.
+
+   Usage in markdown:
+
+     {% callout(type="warning", title="Pozor") %}
+     Tento postup smaže produkční data. Před spuštěním ověř `DRY_RUN=1`.
+     {% end %}
+
+   Output: Flowbite alert <div role="alert"> with proper aria-live, icon,
+   color palette, and dark-theme background. Wrapped in `not-prose` so the
+   surrounding `.prose` typography doesn't restyle the alert text.
+#}
+{% set t = type | default(value="info") %}
+{% if t == "warning" %}
+  {% set ring = "border-amber-500/30" %}{% set bg = "bg-amber-900/20" %}{% set text = "text-amber-200" %}{% set icon_color = "text-amber-400" %}{% set default_title = "Pozor" %}
+  {% set icon_path = "M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.48 0l-7.1 12.25A2 2 0 005 19z" %}
+{% elif t == "error" %}
+  {% set ring = "border-red-500/30" %}{% set bg = "bg-red-900/20" %}{% set text = "text-red-200" %}{% set icon_color = "text-red-400" %}{% set default_title = "Chyba" %}
+  {% set icon_path = "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" %}
+{% elif t == "success" %}
+  {% set ring = "border-emerald-500/30" %}{% set bg = "bg-emerald-900/20" %}{% set text = "text-emerald-200" %}{% set icon_color = "text-emerald-400" %}{% set default_title = "Hotovo" %}
+  {% set icon_path = "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" %}
+{% elif t == "note" %}
+  {% set ring = "border-purple-500/30" %}{% set bg = "bg-purple-900/20" %}{% set text = "text-purple-200" %}{% set icon_color = "text-purple-400" %}{% set default_title = "Poznámka" %}
+  {% set icon_path = "M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" %}
+{% else %}
+  {% set ring = "border-blue-500/30" %}{% set bg = "bg-blue-900/20" %}{% set text = "text-blue-200" %}{% set icon_color = "text-blue-400" %}{% set default_title = "Info" %}
+  {% set icon_path = "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" %}
+{% endif %}
+{% set heading = title | default(value=default_title) %}
+<div role="alert" aria-live="polite" class="not-prose my-6 flex items-start gap-3 p-4 rounded-xl border {{ ring }} {{ bg }} min-w-0">
+  <svg aria-hidden="true" class="w-5 h-5 mt-0.5 flex-shrink-0 {{ icon_color }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ icon_path }}"/>
+  </svg>
+  <div class="flex-1 min-w-0 break-words text-sm sm:text-base {{ text }}">
+    {% if heading %}<p class="font-semibold mb-1 {{ text }}">{{ heading }}</p>{% endif %}
+    <div class="leading-relaxed [&_p]:mt-0 [&_p]:mb-2 [&_p:last-child]:mb-0 [&_a]:underline [&_a]:underline-offset-2 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-black/30 [&_code]:text-xs">
+      {{ body | safe }}
+    </div>
+  </div>
+</div>

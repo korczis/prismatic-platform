@@ -1,0 +1,35 @@
+{# stat_inline shortcode — single inline metric tile for markdown content.
+
+   Renders a Flowbite-styled "stat card" (label + value + optional change/icon)
+   that authors can drop inline between paragraphs without writing raw HTML.
+
+   For multi-stat layouts, call this shortcode multiple times — they will sit
+   side-by-side on >=sm and stack on phones (block flow).
+
+   Args:
+     label  — required. The metric label (e.g. "Active agents").
+     value  — required. The metric value (e.g. "552").
+     change — optional. Trend indicator (e.g. "+8 since last release").
+     trend  — optional: "up" | "down" | "flat" — colours the change line.
+     icon   — optional. Heroicons-style SVG path (paste path d= attr).
+     href   — optional. If set, the entire tile is wrapped in an anchor.
+#}
+{% set tone = "text-gray-400" %}
+{% if trend == "up" %}{% set_global tone = "text-emerald-400" %}{% endif %}
+{% if trend == "down" %}{% set_global tone = "text-rose-400" %}{% endif %}
+{% if href %}<a href="{{ href }}" class="not-prose block hover:opacity-90 transition-opacity">{% endif %}
+<div class="not-prose my-4 inline-flex sm:flex w-full sm:w-auto items-start gap-4 p-4 bg-gray-900 rounded-xl border border-gray-800 min-w-0 max-w-full">
+  {% if icon %}
+  <span class="flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400" aria-hidden="true">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ icon }}"/>
+    </svg>
+  </span>
+  {% endif %}
+  <div class="flex-1 min-w-0 break-words">
+    <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">{{ label }}</p>
+    <p class="text-2xl sm:text-3xl font-black text-white leading-none break-words">{{ value }}</p>
+    {% if change %}<p class="mt-2 text-xs sm:text-sm {{ tone }} break-words">{{ change }}</p>{% endif %}
+  </div>
+</div>
+{% if href %}</a>{% endif %}

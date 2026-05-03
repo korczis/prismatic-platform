@@ -84,7 +84,7 @@
                         {% endif %}
                     </div>
 
-                    <h1 class="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-4 tracking-tight leading-tight">
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-4 tracking-tight leading-tight">
                         {{ page.title }}
                     </h1>
 
@@ -92,7 +92,7 @@
                     <p class="text-lg text-gray-400 leading-relaxed max-w-3xl">{{ page.description }}</p>
                     {% endif %}
 
-                    <div class="flex items-center gap-4 mt-6 pt-6 border-t border-white/5">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-6 pt-6 border-t border-white/5 min-w-0">
                         {% if page.extra.author %}
                         <span class="text-sm text-gray-300 font-medium">{{ page.extra.author }}</span>
                         {% endif %}
@@ -139,24 +139,24 @@
 
                 <!-- Navigation -->
                 <nav class="mt-12 pt-8 border-t border-white/5">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between min-w-0">
                         {% if page.earlier %}
-                        <a href="{{ page.earlier.permalink }}" class="group flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
-                            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ page.earlier.permalink }}" class="group flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors min-w-0">
+                            <svg aria-hidden="true" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"/>
                             </svg>
-                            <span class="max-w-xs truncate">{{ page.earlier.title }}</span>
+                            <span class="truncate min-w-0 sm:max-w-xs">{{ page.earlier.title }}</span>
                         </a>
                         {% else %}
                         <div></div>
                         {% endif %}
 
-                        <a href="{{ config.base_url | safe }}/blog/" class="text-sm text-gray-500 hover:text-white transition-colors">All Posts</a>
+                        <a href="{{ config.base_url | safe }}/blog/" class="text-sm text-gray-500 hover:text-white transition-colors flex-shrink-0">All Posts</a>
 
                         {% if page.later %}
-                        <a href="{{ page.later.permalink }}" class="group flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
-                            <span class="max-w-xs truncate">{{ page.later.title }}</span>
-                            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ page.later.permalink }}" class="group flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors min-w-0 sm:justify-end">
+                            <span class="truncate min-w-0 sm:max-w-xs">{{ page.later.title }}</span>
+                            <svg aria-hidden="true" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                             </svg>
                         </a>

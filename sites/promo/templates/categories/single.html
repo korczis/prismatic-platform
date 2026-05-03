@@ -17,14 +17,14 @@
         <header class="mb-10 flex items-baseline justify-between flex-wrap gap-4">
             <div>
                 <p class="text-sm font-semibold text-indigo-400 uppercase tracking-widest mb-2">Category</p>
-                <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight capitalize">{{ term.name | replace(from="-", to=" ") }}</h1>
+                <h1 class="text-4xl lg:text-5xl font-black text-white tracking-tight capitalize">{{ term.name | replace(from="-", to=" ") }}</h1>
                 <p class="text-gray-400 mt-2">{{ term.pages | length }} article{% if term.pages | length != 1 %}s{% endif %}</p>
             </div>
             <a href="{{ config.base_url | safe }}/categories/" class="text-sm text-green-400 hover:text-green-300">← All categories</a>
         </header>
 
         {% if term.pages %}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for page in term.pages %}
             <a href="{{ page.permalink }}" class="group block p-6 bg-gray-900 rounded-xl border border-gray-800 hover:border-indigo-500/60 transition-all">
                 <h2 class="text-lg font-semibold text-white group-hover:text-indigo-400 transition-colors mb-2 line-clamp-2">{{ page.title }}</h2>

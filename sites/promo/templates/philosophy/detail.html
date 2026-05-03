@@ -28,7 +28,7 @@
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <ol class="inline-flex items-center space-x-1 lg:space-x-3">
                 <li class="inline-flex items-center">
                     <a href="{{ config.base_url }}"
                         class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
@@ -47,7 +47,7 @@
                                 clip-rule="evenodd" />
                         </svg>
                         <a href="{{ config.base_url }}/philosophy/"
-                            class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">Philosophy</a>
+                            class="ml-1 text-sm font-medium text-gray-400 hover:text-white lg:ml-2">Philosophy</a>
                     </div>
                 </li>
                 <li aria-current="page">
@@ -57,7 +57,7 @@
                                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span class="ml-1 text-sm font-medium text-gray-200 md:ml-2">{{ page.title }}</span>
+                        <span class="ml-1 text-sm font-medium text-gray-200 lg:ml-2">{{ page.title }}</span>
                     </div>
                 </li>
             </ol>
@@ -72,50 +72,51 @@
                     x-transition:enter-start="opacity-0 transform -translate-y-4"
                     x-transition:enter-end="opacity-100 transform translate-y-0">
                     <!-- Icon Badge -->
+                    {% set _icon = page.extra.icon | default(value="default") %}
                     <div class="flex-shrink-0">
-                        {% if page.extra.icon == "lightbulb" %}
+                        {% if _icon == "lightbulb" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                             </svg>
                         </div>
-                        {% elif page.extra.icon == "scale" %}
+                        {% elif _icon == "scale" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
                             </svg>
                         </div>
-                        {% elif page.extra.icon == "handshake" %}
+                        {% elif _icon == "handshake" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 21v-4m0 0V9a5 5 0 0110 0v2a5 5 0 005 0V9a5 5 0 00-10 0v8m0 0l10-10m0 0v4m0-4h-4" />
                             </svg>
                         </div>
-                        {% elif page.extra.icon == "academic-cap" %}
+                        {% elif _icon == "academic-cap" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 14l9-5-9-5-9 5 9 5z m0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                             </svg>
                         </div>
-                        {% elif page.extra.icon == "key" %}
+                        {% elif _icon == "key" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                             </svg>
                         </div>
-                        {% elif page.extra.icon == "shield" %}
+                        {% elif _icon == "shield" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
                         </div>
-                        {% elif page.extra.icon == "eye" %}
+                        {% elif _icon == "eye" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -124,7 +125,7 @@
                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
                         </div>
-                        {% elif page.extra.icon == "document-text" %}
+                        {% elif _icon == "document-text" %}
                         <div class="w-24 h-24 bg-purple-900/30 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -144,7 +145,7 @@
                     <!-- Title & Description -->
                     <div class="flex-grow">
                         <div class="flex items-center gap-3 mb-3">
-                            <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
+                            <h1 class="text-3xl lg:text-4xl font-black text-white">{{ page.title }}</h1>
                             <span
                                 class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-purple-900/50 text-purple-300 rounded-full">
                                 PHILOSOPHY
