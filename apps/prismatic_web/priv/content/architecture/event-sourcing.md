@@ -57,26 +57,37 @@ Event sourcing addresses each of these problems:
 
 The Prismatic Platform implements the [CQRS](@/glossary/cqrs.md) (Command Query Responsibility Segregation) pattern alongside event sourcing. Commands represent intentions to change state. Events represent facts about what happened. Projections build read-optimized views from the event stream.
 
-```
-Command (intention)
-    |
-    v
-Command Handler (validates, applies business rules)
-    |
-    v
-Aggregate (domain entity that enforces invariants)
-    |
-    v
-Domain Event (immutable fact)
-    |
-    +----> Event Store (append-only, PostgreSQL)
-    |
-    +----> Event Bus (PubSub distribution)
-             |
-             +----> Projection 1 (read model for dashboards)
-             +----> Projection 2 (read model for API queries)
-             +----> Projection 3 (read model for compliance reports)
-             +----> Event Handler (side effects: notifications, scans)
+```mermaid
+flowchart TD
+    Cmd["Command<br/><i>intention</i>"]
+    Handler["Command Handler<br/><i>validates, applies business rules</i>"]
+    Agg["Aggregate<br/><i>domain entity that enforces invariants</i>"]
+    Event["Domain Event<br/><i>immutable fact</i>"]
+    Store["Event Store<br/><i>append-only · PostgreSQL</i>"]
+    Bus["Event Bus<br/><i>PubSub distribution</i>"]
+    P1["Projection 1<br/><i>dashboards read model</i>"]
+    P2["Projection 2<br/><i>API queries read model</i>"]
+    P3["Projection 3<br/><i>compliance reports read model</i>"]
+    EH["Event Handler<br/><i>side effects: notifications, scans</i>"]
+
+    Cmd --> Handler --> Agg --> Event
+    Event --> Store
+    Event --> Bus
+    Bus --> P1
+    Bus --> P2
+    Bus --> P3
+    Bus --> EH
+
+    classDef cmd fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef domain fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef event fill:#1e293b,stroke:#10b981,color:#fff
+    classDef store fill:#0f172a,stroke:#f59e0b,color:#fff
+    classDef projection fill:#0f172a,stroke:#475569,color:#e2e8f0
+    class Cmd cmd
+    class Handler,Agg domain
+    class Event event
+    class Store,Bus store
+    class P1,P2,P3,EH projection
 ```
 
 This separation means that the write model (aggregates + event store) can be optimized for consistency and correctness, while read models (projections) can be optimized for query performance, each with its own data structure and indexing strategy.
