@@ -15,7 +15,7 @@
 
 GITL pilíř (GitLab Integration & Traceability Linkage) je 14. doktrinální pilíř a říká: **každý řádek kódu v platformě musí být dohledatelný zpět k požadavku a odpovědnému člověku**. Bez traceability je codebase historický artefakt — víte, *co* tam je, ale ne *proč* to tam je, *kdo* to chtěl, a *jaký problém* to řešilo. GITL tuto díru zavírá tím, že mechanicky propojuje commits, branches a merge requests s GitLab issues, milestones a labels.
 
-V praxi to znamená několik konkrétních pravidel. **Conventional commit format** je povinný: každá zpráva musí začínat prefixem typu (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `perf:`, `security:`) a obsahovat scope. Pre-commit hook tento formát ověřuje a odmítne commit s vágními zprávami typu „update stuff“. **Commit-issue linkage** vyžaduje, aby commit message obsahoval odkaz na GitLab issue (`Refs: #123`, `Closes #456`, `Fixes #789`) — bez toho se ztrácí kontext rozhodnutí. Tento požadavek je v současnosti aspirační (advisory) a postupně se překlápí do blokujícího režimu.
+V praxi to znamená několik konkrétních pravidel. **Conventional commit format** je povinný: každá zpráva musí začínat prefixem typu (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `perf:`, `security:`) a obsahovat scope. Pre-commit hook tento formát ověřuje a odmítne commit s vágními zprávami typu „update stuff“. **Commit-issue linkage** je doporučená praxe: pokud commit řeší konkrétní GitLab issue, message by měla obsahovat odkaz (`Refs: #123`, `Closes #456`, `Fixes #789`). Hook od verze 2.0.0 (2026-05-03) tento požadavek **NEblokuje** — empirie 372 [skip-gitl] commitů ze 372 ukázala, že strict režim byl nepoužitelný a každý commit ho obcházel. Současný stav: hook varuje při chybějícím odkazu, ale nechá commit projít. Strict režim lze obnovit per-commit pomocí `GITL_STRICT=1 git commit ...` (typicky pro PR-merge commity nebo release tagy).
 
 **Issue structure** definuje povinný tvar issue: titul pod 100 znaků, alespoň jeden type label (`type/feat`, `type/fix`, atd.), alespoň jeden scope label (`scope/quantum`, `scope/web`, atd.), priority label (`priority/P0` až `priority/P3`), milestone a assignee. Description musí obsahovat sekci Summary a Acceptance Criteria. Tato struktura vznikla z empirického pozorování: issues bez akceptačních kritérií se neuzavírají, protože nikdo neví, kdy jsou hotové. **Branch naming** sleduje vzor `{type}/{issue-number}-{description}`, což umožňuje automatické párování branch ↔ issue v CI/CD.
 
@@ -29,7 +29,7 @@ GITL je 14. pilíř doktrinálního rámce **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZER
 
 ## Doctrine Statement
 
-**Every commit, branch, and code change in the Prismatic Platform MUST be linked to a GitLab issue. Every issue MUST belong to a milestone, carry appropriate labels, and maintain full traceability from requirement to implementation to verification. No unlinked work reaches the codebase.**
+**Every commit, branch, and code change in the Prismatic Platform SHOULD be linked to a GitLab issue. Every long-lived issue SHOULD belong to a milestone, carry appropriate labels, and maintain traceability from requirement to implementation to verification. The commit-message hook is ADVISORY (since v2.0.0, 2026-05-03) — it warns on missing references but does not block; the historical SHALL was empirically rejected by 372 of 372 commits (100% bypass via [skip-gitl]). Per-commit strict enforcement available via `GITL_STRICT=1 git commit ...`.**
 
 GITL is the 14th doctrine pillar: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL**
 
@@ -37,9 +37,12 @@ GITL is the 14th doctrine pillar: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SE
 
 ## Core Principles
 
-### 1. COMMIT-ISSUE LINKAGE (MANDATORY)
+### 1. COMMIT-ISSUE LINKAGE (ADVISORY since v2.0.0)
 
-Every commit message MUST reference at least one GitLab issue.
+Every commit message SHOULD reference at least one GitLab issue when the
+work maps to a tracked requirement. The commit-msg hook warns on missing
+references but does not block. To restore strict (blocking) behavior for
+a single commit, set `GITL_STRICT=1 git commit ...`.
 
 **Accepted Formats**:
 ```
@@ -194,14 +197,20 @@ Every merge request MUST:
 
 ## Exemptions
 
-The following commit types are EXEMPT from issue linkage:
+Since v2.0.0 (2026-05-03) the hook is advisory by default — explicit
+exemptions only matter under `GITL_STRICT=1`. They remain effective for
+suppressing the warning line in normal mode.
 
 | Exempt Pattern | Reason |
 |----------------|--------|
 | `chore: update platform context` | Automated context updates |
 | `chore: update quality state` | Automated quality DNA updates |
-| Commits with `[skip-gitl]` in message | Emergency bypass (requires justification) |
-| Initial project setup commits | Bootstrapping only |
+| `feat\|chore(doctrine):` prefix | Doctrine creation/refinement |
+| `style\|refactor\|test\|perf\|build\|ci\|revert` prefixes | Routine engineering not 1:1 with issues |
+| `Merge branch \| Merge remote` | Merge commits |
+| Commits with `[skip-gitl]` marker | Suppresses warning, no other effect in advisory mode |
+| Commits with `GITL:EXEMPT` marker | Justified silent exemption |
+| Commits with `GITL:CONTEXT_UPDATE` marker | Automated context update silent exemption |
 
 **GITL Compliance Markers** (add to commit message for exemptions):
 ```

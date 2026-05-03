@@ -2,10 +2,24 @@
 
 # GITL (GitLab Integration & Traceability Linkage) Commit-Msg Hook
 # Authority: ARCHER SUPREME (COSMIC CLEARANCE)
-# Version: 1.0.0
+# Version: 2.0.0 (2026-05-03 — soft-deprecated)
 #
 # Validates that commit messages contain GitLab issue references.
-# BLOCKS commits without issue linkage (unless exempt).
+#
+# v2.0.0 change rationale:
+#   - v1.0.0 was a BLOCKING gate (exit 1 on missing issue ref).
+#   - In practice, 372 lifetime commits used the [skip-gitl] bypass
+#     (essentially 100% of activity — see `git log --grep=skip-gitl`).
+#   - The gate's signal-to-noise was inverted: it blocked every routine
+#     commit and forced authors to copy-paste a marker, while real
+#     traceability happened via PR descriptions and chronic doc updates.
+#   - Soft-deprecated: still WARNS when an issue ref is missing AND no
+#     exemption marker is present, but does NOT block the commit. The
+#     [skip-gitl], GITL:EXEMPT, GITL:CONTEXT_UPDATE markers remain
+#     working (silent on warning) so existing automation that depends
+#     on them is undisturbed.
+#   - To restore strict mode for a single commit, set
+#     GITL_STRICT=1 git commit ...
 
 set -o pipefail
 
@@ -55,6 +69,14 @@ if echo "$COMMIT_MSG" | head -1 | grep -qE "^(feat|chore)\(doctrine\):"; then
     exit 0
 fi
 
+# Skip for style/refactor/test/perf/build/ci/revert convention prefixes
+# (these are routine engineering changes that don't typically map 1:1
+# to issues — most large-batch styling/refactor work is captured in PR
+# descriptions, not per-commit issue refs).
+if echo "$COMMIT_MSG" | head -1 | grep -qE "^(style|refactor|test|perf|build|ci|revert)(\(.+\))?:"; then
+    exit 0
+fi
+
 # ============================================================
 # Issue reference validation
 # ============================================================
@@ -70,29 +92,26 @@ if echo "$COMMIT_MSG" | grep -qE "$ISSUE_PATTERN"; then
 fi
 
 # ============================================================
-# VIOLATION: No issue reference found
+# Soft-deprecated: warn but DO NOT BLOCK (v2.0.0 — 2026-05-03).
+# Restore strict mode for a single commit with: GITL_STRICT=1 git commit ...
 # ============================================================
-echo ""
-echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${RED}🚨 GITL DOCTRINE VIOLATION: No GitLab issue reference found${NC}"
-echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo ""
-echo -e "${YELLOW}Every commit MUST reference a GitLab issue.${NC}"
-echo ""
-echo -e "${CYAN}Add one of these to your commit message:${NC}"
-echo -e "  ${GREEN}Refs: #NNN${NC}          - Reference issue (keeps open)"
-echo -e "  ${GREEN}Closes #NNN${NC}         - Close issue on merge"
-echo -e "  ${GREEN}Fixes #NNN${NC}          - Fix issue on merge"
-echo -e "  ${GREEN}Part of #NNN${NC}        - Partial work toward issue"
-echo ""
-echo -e "${CYAN}Exemptions (add to commit message):${NC}"
-echo -e "  ${YELLOW}[skip-gitl]${NC}         - Emergency bypass"
-echo -e "  ${YELLOW}# GITL:EXEMPT${NC}       - Justified exemption"
-echo -e "  ${YELLOW}# GITL:CONTEXT_UPDATE${NC} - Automated update"
-echo ""
-echo -e "${CYAN}Create an issue first:${NC}"
-echo -e "  ${GREEN}glab issue create --title \"...\" --label \"type/feat\"${NC}"
-echo ""
-echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+if [[ "${GITL_STRICT:-0}" == "1" ]]; then
+    echo ""
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}🚨 GITL STRICT MODE: No GitLab issue reference found${NC}"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    echo -e "${YELLOW}You set GITL_STRICT=1; this commit must reference an issue.${NC}"
+    echo ""
+    echo -e "${CYAN}Add one of these to your commit message:${NC}"
+    echo -e "  ${GREEN}Refs: #NNN${NC}      ${GREEN}Closes #NNN${NC}      ${GREEN}Fixes #NNN${NC}      ${GREEN}Part of #NNN${NC}"
+    echo ""
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    exit 1
+fi
 
-exit 1
+# Default: advisory warning only.
+echo -e "${YELLOW}⚠️  GITL: no issue ref (#NNN, Refs:, Closes:, Fixes:, Part of:)${NC}"
+echo -e "${YELLOW}   Soft-deprecated since v2.0.0 — capture context in PR/chronic instead.${NC}"
+echo -e "${YELLOW}   Strict mode: GITL_STRICT=1 git commit ...${NC}"
+exit 0
