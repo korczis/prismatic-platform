@@ -213,7 +213,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
           <div class="flex items-center gap-3">
             <div class="h-2 w-2 animate-pulse rounded-full bg-indigo-400"></div>
             <p class="text-sm text-indigo-200">
-              Running due diligence for <span class="font-semibold"><%= Phoenix.HTML.Form.input_value(@form, :subject) %></span>…
+              Running due diligence for <span class="font-semibold">{@form[:subject].value}</span>…
             </p>
           </div>
         </section>
