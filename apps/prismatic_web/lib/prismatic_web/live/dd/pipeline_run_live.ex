@@ -209,23 +209,36 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
           :if={@dd_loading}
           class="mt-6 rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-4"
           data-test="dd-loading"
+          role="status"
+          aria-live="polite"
         >
           <div class="flex items-center gap-3">
-            <div class="h-2 w-2 animate-pulse rounded-full bg-indigo-400"></div>
+            <div class="h-2 w-2 animate-pulse rounded-full bg-indigo-400" aria-hidden="true"></div>
             <p class="text-sm text-indigo-200">
               Probíhá due diligence pro <span class="font-semibold">{@form[:subject].value}</span>…
             </p>
           </div>
         </section>
 
-        <section :if={@dd_error} class="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 p-4" data-test="dd-error">
+        <section
+          :if={@dd_error}
+          class="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 p-4"
+          data-test="dd-error"
+          role="alert"
+          aria-live="assertive"
+        >
           <h3 class="text-base font-semibold text-red-200">Chyba pipelinu</h3>
           <p class="mt-1 text-sm text-red-100">{@dd_error.message}</p>
           <p class="mt-2 text-xs text-red-200/70">kód: {@dd_error.code}</p>
         </section>
 
         <%= if report = @dd_async.result do %>
-          <section class="mt-6 space-y-6" data-test="dd-result">
+          <section
+            class="mt-6 space-y-6"
+            data-test="dd-result"
+            aria-live="polite"
+            aria-label="Výsledek due diligence"
+          >
             <.report_summary report={report} />
             <.report_findings report={report} />
             <.report_signals signals={report.signals} />
@@ -302,10 +315,13 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
   defp report_signals(assigns) do
     ~H"""
     <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
-      <h3 class="text-base font-semibold text-white">Signály</h3>
+      <h3 class="text-base font-semibold text-white" id="dd-signals-heading">Signály</h3>
       <div :if={@signals == []} class="mt-3 text-sm text-gray-400">Žádné signály.</div>
       <div :if={@signals != []} class="mt-3 overflow-x-auto">
-        <table class="min-w-full divide-y divide-white/10 text-sm">
+        <table
+          class="min-w-full divide-y divide-white/10 text-sm"
+          aria-labelledby="dd-signals-heading"
+        >
           <thead class="text-xs uppercase tracking-wide text-gray-400">
             <tr>
               <th class="px-3 py-2 text-left font-medium">Popis</th>
