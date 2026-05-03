@@ -37,7 +37,7 @@ see_also = ["osint", "capabilities", "architecture", "perimeter"]
 
 DMARC (Domain-based Message Authentication, Reporting and Conformance) is an email authentication protocol that enables domain owners to protect their domains from unauthorized use in email messages (spoofing). Published as an open standard in [RFC 7489](https://datatracker.ietf.org/doc/html/rfc7489), DMARC builds on two existing authentication mechanisms -- [SPF](@/glossary/spf.md) (Sender Policy Framework) and [DKIM](@/glossary/dkim.md) (DomainKeys Identified Mail) -- and adds a critical alignment check and reporting capability. A DMARC policy, published as a [DNS](@/glossary/dns.md) TXT record at `_dmarc.domain.com`, instructs receiving mail servers on how to handle messages that fail authentication: monitor only (`p=none`), quarantine (`p=quarantine`), or reject (`p=reject`).
 
-In [OSINT](@/glossary/osint.md) investigations, DMARC record analysis reveals an organization's [email](/glossary/email/) security maturity. Domains without DMARC or with `p=none` policies are vulnerable to spoofing attacks, making them targets for [phishing](/glossary/phishing/) campaigns. This makes DMARC analysis an essential component of [attack surface](@/glossary/attack-surface.md) assessment and organizational [security posture](/glossary/security-posture/) evaluation.
+In [OSINT](@/glossary/osint.md) investigations, DMARC record analysis reveals an organization's [email](@/glossary/email.md) security maturity. Domains without DMARC or with `p=none` policies are vulnerable to spoofing attacks, making them targets for [phishing](/glossary/phishing/) campaigns. This makes DMARC analysis an essential component of [attack surface](@/glossary/attack-surface.md) assessment and organizational [security posture](/glossary/security-posture/) evaluation.
 
 ## Overview: The Email Authentication Triangle
 
@@ -176,7 +176,7 @@ Without an explicit `sp` tag, subdomains inherit the organizational domain's `p`
 
 The Prismatic [Perimeter](@/glossary/prismatic-perimeter.md) module (External Attack Surface Management) includes DMARC analysis as a core component of domain security assessment. When scanning a target organization's external attack surface, Perimeter automatically queries DMARC, [SPF](@/glossary/spf.md), and [DKIM](@/glossary/dkim.md) records and scores the email authentication posture.
 
-DMARC policy strength directly influences the Perimeter security rating. Domains with `p=reject` and strict alignment receive the highest email security scores, while domains missing DMARC entirely are flagged as high-risk for [phishing](/glossary/phishing/) and [social engineering](/glossary/social-engineering/) attacks.
+DMARC policy strength directly influences the Perimeter security rating. Domains with `p=reject` and strict alignment receive the highest email security scores, while domains missing DMARC entirely are flagged as high-risk for [phishing](@/glossary/phishing.md) and [social engineering](/glossary/social-engineering/) attacks.
 
 ### OSINT Email Investigation Adapter
 
@@ -546,7 +546,7 @@ end
 
 ## Best Practices
 
-1. **Start with `p=none` and rua reporting** -- monitor DMARC reports for at least 2-4 weeks before enabling enforcement to avoid blocking legitimate [email](/glossary/email/). Analyze aggregate reports to identify all authorized senders.
+1. **Start with `p=none` and rua reporting** -- monitor DMARC reports for at least 2-4 weeks before enabling enforcement to avoid blocking legitimate [email](@/glossary/email.md). Analyze aggregate reports to identify all authorized senders.
 
 2. **Implement SPF, DKIM, and DMARC together** -- DMARC requires at least one of [SPF](@/glossary/spf.md) or [DKIM](@/glossary/dkim.md) to pass with alignment. Deploying all three provides defense-in-depth against [phishing](/glossary/phishing/) attacks.
 

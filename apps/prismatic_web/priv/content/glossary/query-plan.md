@@ -432,7 +432,7 @@ end
 - [Statistics](@/glossary/statistics.md) -- data distribution information used by the planner
 - [Schema](@/glossary/schema.md) -- structural definitions that determine available indexes
 - [Ecto](@/glossary/ecto.md) -- Elixir database wrapper that generates SQL from query DSL
-- [Index](/glossary/index/) -- data structure enabling efficient lookups
+- [Index](@/glossary/database-index.md) -- data structure enabling efficient lookups
 - [Transaction](/glossary/transaction/) -- isolation context affecting plan visibility
 - [Connection Pool](@/glossary/connection-pool.md) -- resource management for database connections
 - [N Plus One](/glossary/n-plus-one/) -- anti-pattern where separate queries replace joins

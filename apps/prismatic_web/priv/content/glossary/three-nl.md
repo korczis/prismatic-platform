@@ -34,7 +34,7 @@ The **3NL (Three Nested Loops) Framework** is a hierarchical processing architec
 
 Unlike flat governance models where all processing rules apply uniformly, 3NL recognizes that epistemic rigor manifests differently across processing modalities. A logic check (L1) operates with binary pass/fail semantics. A neural assessment (L2) operates with probabilistic confidence scores. A linguistic evaluation (L3) operates with semantic coherence and contextual appropriateness. The framework ensures all three modes run simultaneously on every platform operation, with cross-layer validation catching failures that any single layer would miss.
 
-3NL is one of the 18 pillars of the Prismatic Platform [doctrine](@/glossary/doctrine.md), alongside [NM/ND](@/glossary/nm-nd.md), [NWB](@/glossary/nwb.md), [FLLM](/glossary/fllm/), and others. It is the only pillar without a dedicated enforcement module in CI, because its requirements are architectural rather than scannable -- 3NL compliance is verified through the structural presence of all three processing layers in platform operations rather than through pattern matching on source code.
+3NL is one of the 18 pillars of the Prismatic Platform [doctrine](@/glossary/doctrine.md), alongside [NM/ND](@/glossary/nm-nd.md), [NWB](@/glossary/nwb.md), [FLLM](@/glossary/fllm.md), and others. It is the only pillar without a dedicated enforcement module in CI, because its requirements are architectural rather than scannable -- 3NL compliance is verified through the structural presence of all three processing layers in platform operations rather than through pattern matching on source code.
 
 ## Overview: The Three Nested Loops
 
@@ -218,7 +218,7 @@ graph TB
 |--------|--------------|-----------------|---------------------|
 | [NM/ND](@/glossary/nm-nd.md) | L1 (zero tolerance) | L2 (evidence validation) | L1 blocks violations, L2 validates evidence claims |
 | [NWB](@/glossary/nwb.md) | L1 (permanent constraints) | L3 (documentation) | L1 enforces irreversibility, L3 documents rationale |
-| [FLLM](/glossary/fllm/) | L1 (pattern scanning) | L3 (semantic CSS review) | L1 scans for violations, L3 suggests Tailwind alternatives |
+| [FLLM](@/glossary/fllm.md) | L1 (pattern scanning) | L3 (semantic CSS review) | L1 scans for violations, L3 suggests Tailwind alternatives |
 | TACH | L1 (test file existence) | L2 (coverage analysis) | L1 checks file exists, L2 assesses coverage quality |
 | ZERO | L1 (banned pattern scan) | L2 (risk scoring) | L1 blocks unsafe code, L2 scores crash probability |
 | PERF | L1 (anti-pattern detection) | L2 (performance profiling) | L1 flags N+1 queries, L2 predicts runtime impact |
@@ -625,7 +625,7 @@ The [epistemic pipeline](@/glossary/epistemic-pipeline.md) provides the measurem
 
 - [NM/ND](@/glossary/nm-nd.md) -- No Mercy, No Doubts doctrine enforced at all 3NL layers
 - [NWB](@/glossary/nwb.md) -- No Way Back permanent solution doctrine verified across L1/L2/L3
-- [FLLM](/glossary/fllm/) -- Flowbite LLM CSS hygiene enforced at L1 with L3 semantic review
+- [FLLM](@/glossary/fllm.md) -- Flowbite LLM CSS hygiene enforced at L1 with L3 semantic review
 - [NABLA Infinity](@/glossary/nabla-infinity.md) -- Seven epistemic axioms integrated across all layers
 - [AIAD](@/glossary/aiad.md) -- Agent standard that 3NL bridges to NABLA axioms
 - [Agent](@/glossary/agent.md) -- Autonomous unit governed by L1 compliance

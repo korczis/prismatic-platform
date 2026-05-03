@@ -531,7 +531,7 @@ end
 - [Vulnerability](@/glossary/vulnerability.md) -- specific weaknesses that risk assessment identifies and quantifies
 - [Perimeter](@/glossary/prismatic-perimeter.md) -- the external attack surface where risk assessment discovers exposed assets
 - [Nabla](@/glossary/nabla-infinity.md) -- the epistemic engine providing calibrated confidence for risk assessments
-- [Decision Engine](/glossary/decision-engine/) -- the DD pipeline that integrates risk scoring into investigation workflows
+- [Decision Engine](@/glossary/decision-engine.md) -- the DD pipeline that integrates risk scoring into investigation workflows
 - [Hypothesis](/glossary/hypothesis/) -- risk hypotheses tested and validated through the investigation process
 - [Audit](/glossary/audit/) -- systematic verification of risk controls and compliance evidence
 

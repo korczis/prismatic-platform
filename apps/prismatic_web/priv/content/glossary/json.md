@@ -43,7 +43,7 @@ JSON supports six data types: strings, numbers, booleans, null, objects (unorder
 
 ## Overview
 
-JSON emerged in the early 2000s as a simpler alternative to XML for data interchange in web applications. Douglas Crockford popularized the format, recognizing that JavaScript's object literal notation was already a practical [serialization](/glossary/serialization/) format that could serve as a lightweight wire protocol. Where XML required verbose opening and closing tags, schemas, namespaces, and processing instructions, JSON needed only braces, brackets, colons, and commas. This minimalism made JSON payloads smaller, faster to parse, and easier for developers to read and write by hand.
+JSON emerged in the early 2000s as a simpler alternative to XML for data interchange in web applications. Douglas Crockford popularized the format, recognizing that JavaScript's object literal notation was already a practical [serialization](@/glossary/serialization.md) format that could serve as a lightweight wire protocol. Where XML required verbose opening and closing tags, schemas, namespaces, and processing instructions, JSON needed only braces, brackets, colons, and commas. This minimalism made JSON payloads smaller, faster to parse, and easier for developers to read and write by hand.
 
 The format's adoption accelerated with the rise of AJAX (Asynchronous JavaScript and XML -- which, ironically, increasingly used JSON instead of XML) and RESTful web services. By the mid-2010s, JSON had effectively replaced XML as the default data format for web APIs. Today, JSON is used not only for API communication but also for configuration files (package.json, tsconfig.json), database document storage (MongoDB, CouchDB, PostgreSQL [JSONB](@/glossary/postgresql.md)), log formatting (structured logging), and inter-process communication in [microservice architectures](@/glossary/microservices.md).
 
@@ -487,7 +487,7 @@ JSON's success catalyzed the development of an ecosystem of supporting standards
 - [REST](@/glossary/rest.md) -- architectural style where JSON is the dominant representation format
 - [Pipeline](@/glossary/pipeline.md) -- data processing pipelines that transform JSON between stages
 - [Endpoint](@/glossary/endpoint.md) -- specific API URLs that accept and return JSON
-- [Serialization](/glossary/serialization/) -- the general process of converting data to transmittable formats
+- [Serialization](@/glossary/serialization.md) -- the general process of converting data to transmittable formats
 - [Protocol](@/glossary/protocol.md) -- Elixir protocols, including Jason.Encoder for custom encoding
 - [ETS](@/glossary/ets.md) -- in-memory storage often used to cache decoded JSON
 - [PostgreSQL](@/glossary/postgresql.md) -- database with native JSONB support for JSON storage

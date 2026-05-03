@@ -661,7 +661,7 @@ sequenceDiagram
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage used for in-memory caching of search results
 - [Cache](@/glossary/cache.md) -- Caching strategies for search result performance
 - [Glossary](/glossary/glossary/) -- The Prismatic glossary system with 890+ searchable terms
-- [Index](/glossary/index/) -- General database index concepts and B-tree fundamentals
+- [Index](@/glossary/database-index.md) -- General database index concepts and B-tree fundamentals
 - **Livebooks**: `storage_data/` notebooks demonstrate full-text search operations
 - **Academy**: Topics on information retrieval cover index architectures in depth
 

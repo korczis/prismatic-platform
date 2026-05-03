@@ -551,7 +551,7 @@ end
 
 - [Architecture](@/architecture/_index.md) -- platform architecture leveraging compile-time patterns
 - [Capabilities](@/capabilities/_index.md) -- capabilities enabled by compile-time code generation
-- [Quality Gates](/quality/) -- quality enforcement starting at compilation
+- {{ cross_link(path="/quality/", text="Quality Gates") }} -- quality enforcement starting at compilation
 
 ---
 

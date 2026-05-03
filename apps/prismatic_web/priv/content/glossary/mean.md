@@ -187,7 +187,7 @@ For latency monitoring, the platform explicitly avoids mean in favor of [percent
 
 ### Benchee Integration
 
-The [Benchee](/glossary/benchee/) benchmarking library reports mean alongside other statistics, but the platform's benchmark analysis prioritizes median and P99:
+The [Benchee](@/glossary/benchee.md) benchmarking library reports mean alongside other statistics, but the platform's benchmark analysis prioritizes median and P99:
 
 ```elixir
 Benchee.run(%{
@@ -495,7 +495,7 @@ For dashboard displays, prefer EWMA over raw mean for time-series data. EWMA pro
 - [Percentile](@/glossary/percentile.md) -- distribution description immune to outlier distortion
 - [Standard Deviation](@/glossary/standard-deviation.md) -- spread measure that quantifies variation around the mean
 - [Variance](@/glossary/variance.md) -- squared average deviation, decomposable across subgroups
-- [Histogram](/glossary/histogram/) -- visual distribution representation that reveals what means hide
+- [Histogram](@/glossary/histogram.md) -- visual distribution representation that reveals what means hide
 - [Distribution](@/glossary/distribution.md) -- the full shape of data that a single mean summarizes
 - [Moving Average](@/glossary/moving-average.md) -- time-weighted mean for trend detection
 - [Outlier](@/glossary/outlier.md) -- extreme values that distort the arithmetic mean

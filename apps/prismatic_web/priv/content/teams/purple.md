@@ -88,13 +88,20 @@ A finding is CLOSED only when ALL four conditions are independently verified:
 
 ### Closure State Machine
 
-```
-OPEN → INVESTIGATING → MITIGATING → VERIFYING → CLOSED
-  ↑         ↓              ↓            ↓
-  │    ESCALATED      BLOCKED      REGRESSED
-  │         ↓              ↓            ↓
-  └─────────┴──────────────┴────────────┘
-            (return to OPEN)
+```mermaid
+stateDiagram-v2
+    [*] --> OPEN
+    OPEN --> INVESTIGATING
+    INVESTIGATING --> MITIGATING
+    INVESTIGATING --> ESCALATED: needs senior review
+    MITIGATING --> VERIFYING
+    MITIGATING --> BLOCKED: dependency missing
+    VERIFYING --> CLOSED
+    VERIFYING --> REGRESSED: re-attack succeeds
+    ESCALATED --> OPEN
+    BLOCKED --> OPEN
+    REGRESSED --> OPEN
+    CLOSED --> [*]
 ```
 
 ### Closure Implementation
@@ -165,15 +172,13 @@ end
 
 The core synthesis activity maps every Red finding to its Blue defense counterpart and vice versa, revealing coverage gaps and verification needs.
 
-```
-Red Finding                    Blue Defense
-────────────                   ────────────
-Attack Vector  ←── maps to ──► Countermeasure
-Success Rate   ←── maps to ──► Defense Efficacy
-Impact Level   ←── maps to ──► Priority Level
-Attack Chain   ←── maps to ──► Defense Chain
-Coverage Gap   ←── maps to ──► Undefended Surface
-```
+| Red Finding | ↔ | Blue Defense |
+|-------------|---|--------------|
+| Attack Vector | maps to | Countermeasure |
+| Success Rate | maps to | Defense Efficacy |
+| Impact Level | maps to | Priority Level |
+| Attack Chain | maps to | Defense Chain |
+| Coverage Gap | maps to | Undefended Surface |
 
 ### Anti-Metric Enforcement
 
@@ -192,31 +197,42 @@ Purple actively detects and resists patterns that inflate security metrics witho
 
 ### System Architecture
 
-```
-Purple Coordinator (L3)
-├── Synthesis Engine
-│   ├── Finding Registry (master state)
-│   ├── State Machine Manager
-│   └── Anti-Metric Monitor
-├── Mapper Pipeline
-│   ├── Red-to-Blue Mapper
-│   ├── Blue-to-Red Mapper
-│   ├── Gap Detector
-│   └── Coverage Calculator
-├── Closure Pipeline
-│   ├── Condition Evaluator
-│   ├── False Closure Detector
-│   ├── Closure Recommender
-│   └── State Transition Manager
-├── Regression Guard
-│   ├── Trap Catalog Manager
-│   ├── Code Change Analyzer
-│   ├── Regression Detector
-│   └── Deployment Gate Controller
-└── Output Pipeline
-    ├── Closure Decision Emitter
-    ├── Synthesis Report Generator
-    └── Deployment Gate Status
+```mermaid
+flowchart TD
+    Coord["Purple Coordinator (L3)"]
+    Coord --> Synth["Synthesis Engine"]
+    Coord --> Map["Mapper Pipeline"]
+    Coord --> Close["Closure Pipeline"]
+    Coord --> Guard["Regression Guard"]
+    Coord --> Out["Output Pipeline"]
+
+    Synth --> S1["Finding Registry<br/>(master state)"]
+    Synth --> S2["State Machine Manager"]
+    Synth --> S3["Anti-Metric Monitor"]
+
+    Map --> M1["Red-to-Blue Mapper"]
+    Map --> M2["Blue-to-Red Mapper"]
+    Map --> M3["Gap Detector"]
+    Map --> M4["Coverage Calculator"]
+
+    Close --> C1["Condition Evaluator"]
+    Close --> C2["False Closure Detector"]
+    Close --> C3["Closure Recommender"]
+    Close --> C4["State Transition Mgr"]
+
+    Guard --> G1["Trap Catalog Mgr"]
+    Guard --> G2["Code Change Analyzer"]
+    Guard --> G3["Regression Detector"]
+    Guard --> G4["Deployment Gate Ctl"]
+
+    Out --> O1["Closure Decision Emitter"]
+    Out --> O2["Synthesis Report Gen"]
+    Out --> O3["Deployment Gate Status"]
+
+    classDef tier fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef leaf fill:#0f172a,stroke:#64748b,color:#e2e8f0
+    class Coord,Synth,Map,Close,Guard,Out tier
+    class S1,S2,S3,M1,M2,M3,M4,C1,C2,C3,C4,G1,G2,G3,G4,O1,O2,O3 leaf
 ```
 
 ### Regression Guard Implementation
@@ -332,18 +348,32 @@ Purple Team has **binding veto authority** over all deployments. The deployment 
 
 ### Signal Flow
 
-```
-         Red Findings ──────┐
-                            ↓
-Blue Posture ──────→  Purple Synthesis  ←──── White Verification
-                            ↓
-Gray Boundaries ───→  │ Closure │  ←──── Black Models (filtered)
-                      │ Engine  │
-                            ↓
-                   ┌────────┼────────┐
-                   ↓        ↓        ↓
-              Deployment  Quality   Platform
-                Gate      Gates    Improvements
+```mermaid
+flowchart TD
+    Red["Red Findings"]
+    Blue["Blue Posture"]
+    White["White Verification"]
+    Gray["Gray Boundaries"]
+    Black["Black Models<br/>(filtered)"]
+
+    Red --> Synth["Purple Synthesis"]
+    Blue --> Synth
+    White --> Synth
+
+    Synth --> Closure["Closure Engine"]
+    Gray --> Closure
+    Black --> Closure
+
+    Closure --> Deploy["Deployment Gate"]
+    Closure --> Quality["Quality Gates"]
+    Closure --> Platform["Platform Improvements"]
+
+    classDef input fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef synth fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef output fill:#0f172a,stroke:#10b981,color:#fff
+    class Red,Blue,White,Gray,Black input
+    class Synth,Closure synth
+    class Deploy,Quality,Platform output
 ```
 
 ## Outputs

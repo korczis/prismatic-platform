@@ -53,7 +53,7 @@ Short-lived digital artifacts issued after successful [authentication](@/glossar
 
 #### API Keys
 
-Static strings that identify and [authenticate](@/glossary/authentication.md) a calling application or service. Unlike tokens, API keys typically do not expire automatically and must be rotated manually or through automated rotation policies. They are the primary credential type for OSINT tool integrations in the Prismatic Platform -- services like Shodan, VirusTotal, and Hunter.io all require [API keys](/glossary/api-key/) for programmatic access.
+Static strings that identify and [authenticate](@/glossary/authentication.md) a calling application or service. Unlike tokens, API keys typically do not expire automatically and must be rotated manually or through automated rotation policies. They are the primary credential type for OSINT tool integrations in the Prismatic Platform -- services like Shodan, VirusTotal, and Hunter.io all require [API keys](@/glossary/api-key.md) for programmatic access.
 
 #### Certificates
 
@@ -270,7 +270,7 @@ sequenceDiagram
 
 ### OSINT API Credentials
 
-The Prismatic Platform integrates with 157+ OSINT tools, many requiring [API key](/glossary/api-key/) [authentication](@/glossary/authentication.md). Each tool's `requires_auth` configuration determines whether credentials are needed at runtime. Tools check for their specific credential and return structured errors when credentials are missing, rather than failing silently.
+The Prismatic Platform integrates with 157+ OSINT tools, many requiring [API key](@/glossary/api-key.md) [authentication](@/glossary/authentication.md). Each tool's `requires_auth` configuration determines whether credentials are needed at runtime. Tools check for their specific credential and return structured errors when credentials are missing, rather than failing silently.
 
 | Tool Category | Auth Method | Credential Type | Environment Variable |
 |--------------|-------------|----------------|---------------------|
@@ -548,7 +548,7 @@ end
 
 - [Authentication](@/glossary/authentication.md) -- the process of verifying identity using credentials
 - [Authorization](@/glossary/authorization.md) -- determining permitted actions after credential verification
-- [API Key](/glossary/api-key/) -- a specific credential type for programmatic service access
+- [API Key](@/glossary/api-key.md) -- a specific credential type for programmatic service access
 - [JWT](@/glossary/jwt.md) -- JSON Web Token, a self-contained credential carrying encoded claims
 - [OAuth](@/glossary/oauth.md) -- delegated [authorization](@/glossary/authorization.md) framework using [token](@/glossary/token.md) credentials
 - [Secret](@/glossary/secrets.md) -- any sensitive value requiring protection, including credentials

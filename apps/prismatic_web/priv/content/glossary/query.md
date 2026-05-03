@@ -467,7 +467,7 @@ end
 - [Meilisearch](@/glossary/meilisearch.md) -- full-text search engine used by Prismatic Platform
 - [Ecto](@/glossary/ecto.md) -- Elixir database wrapper providing composable query DSL
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage for in-memory lookups with match specifications
-- [Index](/glossary/index/) -- database structures that accelerate query execution
+- [Index](@/glossary/database-index.md) -- database structures that accelerate query execution
 - [Pagination](/glossary/pagination/) -- result windowing strategies for large query results
 - [Caching](@/glossary/caching.md) -- query result caching for performance optimization
 - [SQL](/glossary/sql/) -- the standard language for relational database queries

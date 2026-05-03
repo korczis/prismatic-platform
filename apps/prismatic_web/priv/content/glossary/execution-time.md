@@ -523,7 +523,7 @@ The telemetry pipeline captures execution times for all OSINT tool runs, DD pipe
 - [Throughput](@/glossary/throughput.md) -- Operations completed per unit time, inversely related to execution time under load
 - [Telemetry](@/glossary/telemetry.md) -- BEAM metric collection framework used for execution time instrumentation
 - [Profiling](@/glossary/profiling.md) -- Detailed execution analysis to identify time-consuming code paths
-- [Benchee](/glossary/benchee/) -- Elixir micro-benchmarking library with statistical analysis
+- [Benchee](@/glossary/benchee.md) -- Elixir micro-benchmarking library with statistical analysis
 - [GenServer](@/glossary/genserver.md) -- OTP server abstraction where call/cast timing is critical
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage providing sub-microsecond lookups
 - [OTEL](/glossary/otel/) -- Observability enforcement doctrine requiring telemetry instrumentation

@@ -448,7 +448,7 @@ end
 - [Pattern Matching](@/glossary/pattern-matching.md) -- Elixir feature that enforces structural invariants
 - [Behaviour](@/glossary/behaviour.md) -- callback specifications as module-level invariants
 - [Type Spec](/glossary/type-spec/) -- type-level invariants checked by Dialyzer
-- [Changeset](/glossary/changeset/) -- Ecto data validation enforcing persistence invariants
+- [Changeset](@/glossary/changeset.md) -- Ecto data validation enforcing persistence invariants
 - [Mutation Testing](@/glossary/mutation-testing.md) -- verifying that tests catch invariant violations
 - [Contract](@/glossary/contract.md) -- interface-level invariant specifications
 
@@ -456,7 +456,7 @@ end
 
 - [Architecture](@/architecture/_index.md) -- platform invariant enforcement architecture
 - [Capabilities](@/capabilities/_index.md) -- quality verification capabilities
-- [Quality Gates](/quality/) -- quality enforcement through invariant checking
+- {{ cross_link(path="/quality/", text="Quality Gates") }} -- quality enforcement through invariant checking
 
 ---
 

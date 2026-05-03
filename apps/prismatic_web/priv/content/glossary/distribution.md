@@ -466,7 +466,7 @@ end
 
 ## Best Practices
 
-1. **Characterize distributions before applying analytics** -- methods assuming normality produce incorrect results on skewed data. Always visualize first with [histograms](/glossary/histogram/).
+1. **Characterize distributions before applying analytics** -- methods assuming normality produce incorrect results on skewed data. Always visualize first with [histograms](@/glossary/histogram.md).
 2. **Use percentiles instead of standard deviations for non-normal data** -- IQR-based thresholds are robust to [outliers](@/glossary/outlier.md). The PERF doctrine mandates P95/P99, not means.
 3. **Monitor distribution changes over time** -- distribution drift indicates system behavior changes that may warrant investigation.
 4. **Match anomaly detection to distribution type** -- z-scores for normal data, IQR fencing for skewed data, power law analysis for heavy-tailed data.
@@ -507,7 +507,7 @@ end
 
 - [Capabilities](@/capabilities/_index.md) -- analytics capabilities using distribution analysis
 - [Architecture](@/architecture/_index.md) -- data analysis and telemetry architecture
-- [Quality Gates](/quality/) -- quality scoring based on metric distributions
+- {{ cross_link(path="/quality/", text="Quality Gates") }} -- quality scoring based on metric distributions
 
 ---
 

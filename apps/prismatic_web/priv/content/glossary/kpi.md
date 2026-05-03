@@ -735,7 +735,7 @@ end
 
 - [Capabilities](@/capabilities/_index.md) -- platform capabilities measured by KPIs
 - [Architecture](@/architecture/_index.md) -- telemetry architecture for KPI collection
-- [Quality Floor Guardian](/quality/) -- automated KPI monitoring and enforcement
+- {{ cross_link(path="/quality/", text="Quality Floor Guardian") }} -- automated KPI monitoring and enforcement
 - [OTEL Doctrine](/observability/) -- observability enforcement ensuring KPI instrumentation
 
 ---

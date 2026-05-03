@@ -642,7 +642,7 @@ end
 
 - [Topic Registry](@/glossary/topic-registry.md) -- Self-registering system where quiz-containing topics are discovered
 - [Skill Matrix](@/glossary/skill-matrix.md) -- Competency mapping fed by quiz results across domains
-- [Academy](/glossary/academy/) -- The learning platform containing quizzes and topic modules
+- [Academy](@/glossary/academy.md) -- The learning platform containing quizzes and topic modules
 - [LiveView](@/glossary/liveview.md) -- Phoenix real-time UI framework rendering quiz interactions
 - [GenServer](@/glossary/genserver.md) -- OTP server managing quiz session state
 - [ETS](@/glossary/ets.md) -- In-memory storage for question banks and topic registry

@@ -33,7 +33,7 @@ Keyhole Markup Language (KML) is an XML-based format for expressing geographic a
 
 KML files use the `.kml` extension for uncompressed XML and `.kmz` for ZIP-compressed archives that bundle KML with associated resources (images, models, textures). The format supports temporal data through `TimeStamp` and `TimeSpan` elements, enabling animated visualizations of events over time -- a capability directly relevant to OSINT timeline reconstruction and [due diligence](@/glossary/due-diligence.md) investigation mapping.
 
-In the Prismatic Platform, KML serves as the primary geospatial export format for OSINT intelligence results, [DD pipeline](/glossary/dd-pipeline/) entity locations, and [Perimeter](@/glossary/prismatic-perimeter.md) EASM asset geographic distributions. When analysts need to visualize where entities, infrastructure, or events are located in physical space, KML provides the bridge between platform data and geospatial visualization tools.
+In the Prismatic Platform, KML serves as the primary geospatial export format for OSINT intelligence results, [DD pipeline](@/glossary/dd-pipeline.md) entity locations, and [Perimeter](@/glossary/prismatic-perimeter.md) EASM asset geographic distributions. When analysts need to visualize where entities, infrastructure, or events are located in physical space, KML provides the bridge between platform data and geospatial visualization tools.
 
 ## Core Concepts
 
@@ -469,7 +469,7 @@ File.write!("investigation_#{case_id}.kml", kml)
 
 ### DD Entity Geographic Mapping
 
-The [DD pipeline](/glossary/dd-pipeline/)'s entity records include optional geographic attributes (latitude, longitude, country codes) that feed into KML export:
+The [DD pipeline](@/glossary/dd-pipeline.md)'s entity records include optional geographic attributes (latitude, longitude, country codes) that feed into KML export:
 
 ```elixir
 # Export DD entities with geographic data
@@ -526,7 +526,7 @@ folders = [
 - [OSINT](@/glossary/osint.md) -- open source intelligence tools that produce geospatial data
 - [Data Provenance](@/glossary/data-provenance.md) -- tracking data lineage essential for geospatial intelligence
 - [Entity Graph](@/glossary/entity-graph.md) -- entity relationships that can be projected onto geographic space
-- [Serialization](/glossary/serialization/) -- data format conversion including KML encoding
+- [Serialization](@/glossary/serialization.md) -- data format conversion including KML encoding
 - [XML](/glossary/xml/) -- the markup language underlying KML format
 - [Metadata Management](@/glossary/metadata-management.md) -- managing the extended data embedded in KML
 

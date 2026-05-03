@@ -89,7 +89,7 @@ The bandwidth cost is surprisingly low. LiveView's diffing engine sends only cha
 [Phoenix](@/glossary/phoenix.md) LiveView's data binding operates through three interconnected mechanisms:
 
 1. **Socket assigns** (`assign/3`): Key-value state stored on the server socket
-2. **[HEEx](/glossary/heex/) templates**: Declarative rendering that reads assigns
+2. **[HEEx](@/glossary/heex.md) templates**: Declarative rendering that reads assigns
 3. **Diffing engine**: Computes minimal DOM patches when assigns change
 
 ```elixir
@@ -449,7 +449,7 @@ end
 - [Phoenix](@/glossary/phoenix.md) -- web framework providing the data binding infrastructure
 - [PubSub](@/glossary/pubsub.md) -- publish-subscribe system for external event binding
 - [WebSocket](@/glossary/websocket.md) -- transport protocol for real-time binding updates
-- [HEEx](/glossary/heex/) -- template engine that renders bound data
+- [HEEx](@/glossary/heex.md) -- template engine that renders bound data
 - [GenServer](@/glossary/genserver.md) -- OTP behaviour managing stateful data that binds to LiveView
 - [ETS](@/glossary/ets.md) -- in-memory storage providing sub-millisecond data access for binding sources
 - [Assigns](/glossary/assigns/) -- the key-value state mechanism underlying LiveView binding

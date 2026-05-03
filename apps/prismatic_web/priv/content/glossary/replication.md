@@ -673,7 +673,7 @@ end
 - [RTO](@/glossary/rto.md) -- Recovery Time Objective affected by failover mechanisms
 - [Rollback](@/glossary/rollback.md) -- reverting to a known good state when replication diverges
 - [Storage Adapter](@/glossary/storage-adapter.md) -- abstraction layer that encapsulates replication details
-- [Failover](/glossary/failover/) -- automatic switching from primary to standby
+- [Failover](@/glossary/failover.md) -- automatic switching from primary to standby
 - [High Availability](/glossary/high-availability/) -- system design goal that replication enables
 - [Consensus](/glossary/consensus/) -- distributed agreement protocol for multi-primary systems
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage with node-local scope

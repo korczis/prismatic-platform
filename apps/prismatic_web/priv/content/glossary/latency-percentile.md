@@ -589,7 +589,7 @@ end
 - [Page Load](@/glossary/page-load.md) -- end-to-end page rendering time measured in percentiles
 - [Telemetry](@/glossary/telemetry.md) -- the instrumentation framework feeding latency data
 - [KPI](@/glossary/kpi.md) -- key performance indicators including latency percentiles
-- [Histogram](/glossary/histogram/) -- data structure for storing latency distributions
+- [Histogram](@/glossary/histogram.md) -- data structure for storing latency distributions
 - [SLO](/glossary/slo/) -- service level objective defined using percentile thresholds
 - [SLA](@/glossary/sla.md) -- service level agreement with percentile-based guarantees
 - [Percentile](@/glossary/percentile.md) -- the general statistical concept underlying latency measurement

@@ -137,7 +137,7 @@ This vulnerability is particularly dangerous in the Prismatic Platform because t
 
 ### Expression Language / Template Injection
 
-Server-side template injection (SSTI) occurs when user input is embedded into template engines that support code execution. While Phoenix's [HEEx](/glossary/heex/) templates are compiled at build time and do not evaluate runtime expressions from user input, the risk exists in any system that constructs templates dynamically.
+Server-side template injection (SSTI) occurs when user input is embedded into template engines that support code execution. While Phoenix's [HEEx](@/glossary/heex.md) templates are compiled at build time and do not evaluate runtime expressions from user input, the risk exists in any system that constructs templates dynamically.
 
 Phoenix's automatic HTML escaping prevents most [XSS](@/glossary/xss.md) (client-side injection) by default, but developers must remain vigilant when using `raw/1` or `Phoenix.HTML.raw/1` which explicitly bypasses escaping.
 

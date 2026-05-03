@@ -530,7 +530,7 @@ end
 - [SLA](@/glossary/sla.md) -- service level agreements that formalize RTO commitments
 - [Uptime](@/glossary/uptime.md) -- the availability metric that RTO directly impacts
 - [Chaos Engineering](@/glossary/chaos-engineering.md) -- testing discipline for validating RTO achievement
-- [Failover](/glossary/failover/) -- the automated switchover process that executes within RTO constraints
+- [Failover](@/glossary/failover.md) -- the automated switchover process that executes within RTO constraints
 
 ## See Also
 

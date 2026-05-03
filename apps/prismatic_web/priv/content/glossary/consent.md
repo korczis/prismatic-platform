@@ -496,7 +496,7 @@ The Czech NIS2 implementation adds additional consent requirements for critical 
 - [Credential](@/glossary/credential.md) -- authentication tokens subject to consent for analytics
 - [Perimeter](@/glossary/prismatic-perimeter.md) -- EASM module assessing external consent mechanisms
 - [OSINT](@/glossary/osint.md) -- intelligence gathering with consent boundary awareness
-- [Changeset](/glossary/changeset/) -- [Ecto](@/glossary/ecto.md) validation enforcing consent record integrity
+- [Changeset](@/glossary/changeset.md) -- [Ecto](@/glossary/ecto.md) validation enforcing consent record integrity
 - [Event Sourcing](@/glossary/event-sourcing.md) -- architectural pattern underlying consent management
 - [Data Quality](@/glossary/data-quality.md) -- quality of consent records and audit completeness
 
