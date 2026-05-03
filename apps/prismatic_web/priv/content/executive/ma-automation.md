@@ -60,32 +60,44 @@ Prismatic Platform's M&A Due Diligence Automation transforms traditional 6-12 mo
 
 ### 1.1 Traditional Due Diligence Challenges
 
-**Legacy Due Diligence Process:**
+**Legacy Due Diligence Process — 6-12 Months:**
+
+```mermaid
+timeline
+    title Traditional M&A Due Diligence Timeline
+    Month 1-2 : Initial Information Requests
+              : Document collection &amp; review
+              : Management presentations
+              : Financial data analysis
+              : Legal &amp; regulatory review
+    Month 3-4 : Deep Dive Analysis
+              : Technical infrastructure
+              : Cybersecurity posture
+              : Operational risk
+              : Cultural fit assessment
+    Month 5-6 : Risk Assessment &amp; Valuation
+              : Risk quantification &amp; modeling
+              : Integration planning &amp; cost
+              : Final report compilation
+              : Investment committee
 ```
-Traditional M&A Due Diligence Timeline: 6-12 Months
 
-Month 1-2: Initial Information Requests
-├─ Document collection and review
-├─ Management presentations and interviews
-├─ Financial data analysis and validation
-└─ Legal and regulatory compliance review
-
-Month 3-4: Deep Dive Analysis
-├─ Technical infrastructure assessment
-├─ Cybersecurity posture evaluation
-├─ Operational risk analysis
-├─ Cultural fit assessment
-
-Month 5-6: Risk Assessment and Valuation
-├─ Risk quantification and modeling
-├─ Integration planning and cost estimation
-├─ Final due diligence report compilation
-└─ Investment committee presentation
-
-Costs: $2-8M per transaction
-Success Rate: 60-70% (30-40% fail post-acquisition)
-Key Risks: Information asymmetry, limited investigation scope, human bias
-```
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-lg border border-red-500/30 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-red-300 mb-2">Cost</div>
+    <div class="text-2xl font-bold text-white font-mono">$2 – 8M</div>
+    <div class="text-xs text-gray-400 mt-1">per transaction</div>
+  </div>
+  <div class="rounded-lg border border-amber-500/30 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Success rate</div>
+    <div class="text-2xl font-bold text-white font-mono">60 – 70%</div>
+    <div class="text-xs text-gray-400 mt-1">30-40% fail post-acquisition</div>
+  </div>
+  <div class="rounded-lg border border-gray-700 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-gray-300 mb-2">Key risks</div>
+    <div class="text-sm text-gray-200 leading-snug">Information asymmetry · limited investigation scope · human bias</div>
+  </div>
+</div>
 
 **Modern M&A Challenges:**
 - **Information Overload**: Exponential growth in data sources and complexity
@@ -97,61 +109,63 @@ Key Risks: Information asymmetry, limited investigation scope, human bias
 ### 1.2 Prismatic Platform Solution Architecture
 
 **Autonomous Due Diligence Engine:**
-```
-PRISMATIC M&A DUE DILIGENCE PLATFORM
 
-Data Acquisition Layer (122+ OSINT Sources):
-├─ Public Records: Corporate registries, court filings, regulatory databases
-├─ Financial Intelligence: Credit reports, financial statements, market data
-├─ Regulatory Compliance: Licensing, permits, sanctions, enforcement actions
-├─ Cybersecurity Intelligence: Breach history, security posture, threat exposure
-├─ Operational Intelligence: Supply chain, partnerships, competitive positioning
-└─ Cultural Intelligence: Employee sentiment, management history, cultural fit
+```mermaid
+block-beta
+    columns 1
+    Data["Data Acquisition Layer · 122+ OSINT Sources<br/>Public records · financial intel · compliance · cyber · operations · culture"]
+    AI["AI Processing Layer · 434 Autonomous Agents<br/>Document analysis · risk · compliance · integration · benchmarking · reporting"]
+    Decide["Decision Support Layer<br/>A-F risk scoring · deal recommendations · integration roadmaps · live dashboards"]
 
-AI Processing Layer (434 Autonomous Agents):
-├─ Document Analysis: Contract review, financial statement analysis
-├─ Risk Assessment: Multi-domain risk quantification and modeling
-├─ Compliance Validation: Regulatory requirement mapping and gap analysis
-├─ Integration Planning: Post-merger synergy and risk mitigation strategies
-├─ Benchmarking: Industry and peer comparison analysis
-└─ Reporting: Automated executive summary and detailed report generation
-
-Decision Support Layer:
-├─ Risk Scoring: A-F grades with confidence intervals and financial impact
-├─ Deal Recommendations: Investment committee decision support
-├─ Integration Roadmaps: Post-acquisition implementation planning
-├─ Monitoring Dashboards: Real-time due diligence progress tracking
-└─ Stakeholder Communication: Automated reporting and presentation materials
+    style Data fill:#0f172a,stroke:#3b82f6,color:#fff
+    style AI fill:#1e293b,stroke:#a855f7,color:#fff
+    style Decide fill:#0f172a,stroke:#10b981,color:#fff
 ```
 
 ### 1.3 Due Diligence Acceleration Framework
 
-**2-4 Week Due Diligence Timeline:**
+**Accelerated 2-4 Week Timeline:**
+
+```mermaid
+gantt
+    title Prismatic Platform M&A Due Diligence — 28 Days
+    dateFormat X
+    axisFormat Day %d
+    section Week 1 — Data Collection
+    OSINT reconnaissance       :w1a, 0, 2d
+    Public records (122+)      :w1b, 2, 2d
+    Regulatory &amp; licensing     :w1c, 4, 3d
+    section Week 2 — Risk Assessment
+    Financial &amp; credit         :w2a, 7, 2d
+    Cyber posture &amp; threats    :w2b, 9, 2d
+    Operational &amp; strategic    :w2c, 11, 3d
+    section Week 3 — Integration Planning
+    Post-merger synergy        :w3a, 14, 2d
+    Cross-validation QA        :w3b, 16, 2d
+    Stakeholder interviews     :w3c, 18, 3d
+    section Week 4 — Executive Reporting
+    Exec summary &amp; deck        :w4a, 21, 2d
+    IC materials               :w4b, 23, 2d
+    Final report &amp; PMI plan    :w4c, 25, 3d
 ```
-WEEK 1: Comprehensive Data Collection
-Day 1-2: Target identification and initial OSINT reconnaissance
-Day 3-4: Public records collection across all 122+ sources
-Day 5-7: Regulatory compliance and licensing validation
 
-WEEK 2: Deep Analysis and Risk Assessment
-Day 8-9: Financial analysis and credit risk evaluation
-Day 10-11: Cybersecurity posture assessment and threat analysis
-Day 12-14: Operational and strategic risk quantification
-
-WEEK 3: Integration Planning and Validation
-Day 15-16: Post-merger integration planning and synergy analysis
-Day 17-18: Cross-validation and quality assurance across all findings
-Day 19-21: Stakeholder interview coordination and management validation
-
-WEEK 4: Executive Reporting and Decision Support
-Day 22-23: Executive summary compilation and presentation preparation
-Day 24-25: Investment committee materials and decision support documentation
-Day 26-28: Final report delivery and post-merger planning documentation
-
-Total Timeline: 28 days (vs. 180-365 days traditional)
-Cost Reduction: 75% (vs. traditional consulting and legal fees)
-Accuracy Improvement: 40% (through comprehensive OSINT and AI analysis)
-```
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-lg border border-emerald-500/40 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Timeline</div>
+    <div class="text-2xl font-bold text-white font-mono">28 days</div>
+    <div class="text-xs text-gray-400 mt-1">vs. 180-365 traditional</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/40 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Cost reduction</div>
+    <div class="text-2xl font-bold text-white font-mono">75%</div>
+    <div class="text-xs text-gray-400 mt-1">vs. consulting + legal fees</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/40 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Accuracy gain</div>
+    <div class="text-2xl font-bold text-white font-mono">+40%</div>
+    <div class="text-xs text-gray-400 mt-1">comprehensive OSINT + AI</div>
+  </div>
+</div>
 
 ---
 
