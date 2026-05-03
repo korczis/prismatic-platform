@@ -132,7 +132,7 @@ Every session must enforce all 19 pillars simultaneously. 17 are enforced via `m
 
 ### GITL (GitLab Integration & Traceability Linkage)
 - Conventional commit format validation (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`/`docs:`/`chore:`/`session:`)
-- Commit-issue linkage aspirational
+- Commit-issue linkage **STRICTLY BLOCKING under NMND (hook v3.0.0+, 2026-05-03)** — every commit MUST contain `#NNN` reference. All human-typed bypass markers (`[skip-gitl]`, `GITL:EXEMPT`, `GITL:CONTEXT_UPDATE`) and convention-prefix exemptions removed. Friction-removal: `scripts/gitl-create-issue.sh "<title>"` creates issue + copies `Refs: #NNN` to clipboard. Narrow remaining exemptions: merge commits, revert-of-merge, initial commit (no parent), authorized bot author + `GITL-Automation:` trailer. See `.aiad/policies/gitl-traceability-doctrine.policy.md` for full spec.
 - Label taxonomy advisory
 - Milestone tracking advisory
 
