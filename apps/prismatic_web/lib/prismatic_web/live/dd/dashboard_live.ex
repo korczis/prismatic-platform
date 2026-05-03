@@ -552,7 +552,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </div>
         
     <!-- Quick Actions -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-6 mb-6 sm:mb-8">
           <.link
             navigate={~p"/hub/dd/cases"}
             class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
@@ -647,6 +647,33 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <div>
                 <h3 class="font-semibold text-white">Dataroom</h3>
                 <p class="text-sm text-gray-400">M&A deal documents & Q&A</p>
+              </div>
+            </div>
+          </.link>
+
+          <.link
+            navigate={~p"/hub/dd/pipeline-run"}
+            class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+          >
+            <div class="flex items-center gap-4">
+              <div class="p-3 bg-emerald-500/10 rounded-lg">
+                <svg
+                  class="w-6 h-6 text-emerald-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-white">Run Pipeline</h3>
+                <p class="text-sm text-gray-400">Quick DD assessment</p>
               </div>
             </div>
           </.link>
