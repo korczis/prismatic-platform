@@ -1,0 +1,16 @@
+{
+  "_comment": "Optional Claude Code MCP config for use WITH the brew/launchd Prismatic MCP service. Copy this to .mcp.json (replacing the default stdio config) AFTER the launchd service is installed and verified running on http://localhost:4000. See scripts/com.prismatic.mcp.plist install instructions.",
+  "_choose_one": "Default .mcp.json uses stdio (mix mcp.stdio) — Claude Code spawns mix per session. This variant uses HTTP — assumes the brew/launchd service is already running. Pick stdio for occasional use, HTTP for daily/persistent use with shared cache + faster session start.",
+  "mcpServers": {
+    "prismatic": {
+      "type": "http",
+      "url": "http://localhost:4000/api/mcp",
+      "_alt_endpoints_per_subsystem": {
+        "agents": "http://localhost:4000/api/mcp/agents",
+        "osint": "http://localhost:4000/api/mcp/osint",
+        "analytics": "http://localhost:4000/api/mcp/analytics",
+        "storage": "http://localhost:4000/api/mcp/storage"
+      }
+    }
+  }
+}

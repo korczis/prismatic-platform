@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  com.prismatic.platform.plist — launchd LaunchAgent for FULL Prismatic
+  platform as a 24/7 reliable macOS service.
+
+  PURPOSE
+    Run the entire Prismatic umbrella (92 apps including prismatic_web,
+    prismatic_mcp, prismatic_storage_*, prismatic_agents, prismatic_osint_*)
+    as a persistent background service. HTTP API at http://localhost:4000.
+    MCP API at http://localhost:4000/api/mcp/*.
+
+  RELIABILITY GUARANTEES
+    - KeepAlive=true unconditional restart (any exit triggers relaunch)
+    - ThrottleInterval=15s minimum delay between restarts (no tight loop)
+    - SoftResourceLimits.NumberOfFiles=8192 (BEAM needs many fds)
+    - HardResourceLimits.NumberOfFiles=16384
+    - Standard out/err captured to ~/Library/Logs/prismatic-platform.{out,err}.log
+      with 100 MB rotation per file (managed by wrapper script)
+    - RunAtLoad=true (starts immediately on plist install)
+    - Survives user logout/login (LaunchAgent in user session)
+
+  INSTALL
+    cp scripts/com.prismatic.platform.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.prismatic.platform.plist
+
+  STATUS
+    launchctl print gui/$UID/com.prismatic.platform | head -30
+    tail -f ~/Library/Logs/prismatic-platform.{out,err}.log
+    curl -s http://localhost:4000/api/mcp/health | jq
+
+  RESTART (atomic plist reload — picks up plist changes)
+    launchctl bootout gui/$UID/com.prismatic.platform
+    launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.prismatic.platform.plist
+
+  KICK (force restart without plist reload — fast iteration)
+    launchctl kickstart -k gui/$UID/com.prismatic.platform
+
+  UNINSTALL
+    launchctl bootout gui/$UID/com.prismatic.platform
+    rm ~/Library/LaunchAgents/com.prismatic.platform.plist
+
+  LIMITATIONS
+    - LaunchAgent stops when no GUI user logged in. For TRUE 24/7 (server-style
+      always-on regardless of login), use LaunchDaemon (system scope, sudo
+      required, runs as root or user via UserName key). See
+      docs/ops/prismatic-platform-as-brew-service.md for system-scope variant.
+    - "Without errors" means no LAUNCH errors. Application-level exceptions
+      still appear in BEAM logs; they don't crash the service.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.prismatic.platform</string>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/korczis/dev/prismatic-platform</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/korczis/dev/prismatic-platform/scripts/run-platform-service.sh</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>/Users/korczis</string>
+    <key>USER</key>
+    <string>korczis</string>
+    <key>PATH</key>
+    <string>/Users/korczis/.asdf/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>MIX_ENV</key>
+    <string>prod</string>
+    <key>PHX_SERVER</key>
+    <string>true</string>
+    <key>PORT</key>
+    <string>4000</string>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+    <key>LC_ALL</key>
+    <string>en_US.UTF-8</string>
+    <key>PRISMATIC_PRE_BOOT_DELAY</key>
+    <string>15</string>
+    <key>ELIXIR_ERL_OPTIONS</key>
+    <string>+sbwt none +sbwtdcpu none +sbwtdio none</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>ThrottleInterval</key>
+  <integer>15</integer>
+
+  <key>ExitTimeOut</key>
+  <integer>30</integer>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+
+  <key>Nice</key>
+  <integer>5</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/korczis/Library/Logs/prismatic-platform.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/korczis/Library/Logs/prismatic-platform.err.log</string>
+
+  <key>SoftResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>8192</integer>
+    <key>NumberOfProcesses</key>
+    <integer>2048</integer>
+  </dict>
+
+  <key>HardResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>16384</integer>
+    <key>NumberOfProcesses</key>
+    <integer>4096</integer>
+  </dict>
+</dict>
+</plist>

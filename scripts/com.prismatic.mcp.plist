@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  com.prismatic.mcp.plist — launchd LaunchAgent for Prismatic MCP service
+
+  Install:
+    cp scripts/com.prismatic.mcp.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.prismatic.mcp.plist
+
+  Status:
+    launchctl print gui/$UID/com.prismatic.mcp | head -40
+    tail -f ~/Library/Logs/prismatic-mcp.{out,err}.log
+
+  Restart (reload plist atomically):
+    launchctl bootout gui/$UID/com.prismatic.mcp
+    launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.prismatic.mcp.plist
+
+  Force restart without plist reload (kickstart):
+    launchctl kickstart -k gui/$UID/com.prismatic.mcp
+
+  Uninstall:
+    launchctl bootout gui/$UID/com.prismatic.mcp
+    rm ~/Library/LaunchAgents/com.prismatic.mcp.plist
+
+  Notes:
+    - launchctl load/unload are deprecated since macOS 10.10; use
+      bootstrap/bootout per `man launchctl` LEGACY SUBCOMMANDS section.
+    - LaunchAgent (per-user) is the right scope here, not LaunchDaemon
+      (system-wide root) — MCP service uses user-owned dev environment.
+    - KeepAlive=Crashed-only restart prevents tight loops if the service
+      exits cleanly (e.g. via launchctl bootout).
+    - ThrottleInterval=10 seconds enforces minimum delay between restarts.
+    - ProcessType=Background hints scheduler to deprioritize when GUI app
+      needs CPU (matches "headless service" semantics).
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.prismatic.mcp</string>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/korczis/dev/prismatic-platform</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/korczis/dev/prismatic-platform/scripts/run-mcp-service.sh</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>/Users/korczis</string>
+    <key>USER</key>
+    <string>korczis</string>
+    <key>PATH</key>
+    <string>/Users/korczis/.asdf/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>MIX_ENV</key>
+    <string>dev</string>
+    <key>PHX_SERVER</key>
+    <string>true</string>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+    <key>Crashed</key>
+    <true/>
+  </dict>
+
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+
+  <key>StandardOutPath</key>
+  <string>/Users/korczis/Library/Logs/prismatic-mcp.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/korczis/Library/Logs/prismatic-mcp.err.log</string>
+
+  <key>SoftResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>4096</integer>
+  </dict>
+</dict>
+</plist>
