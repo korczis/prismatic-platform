@@ -163,26 +163,38 @@ Gray Team operations are implemented with strict read-only enforcement at the pr
 
 ### System Architecture
 
-```
-Gray Explorer Commander (L3)
-├── Campaign Planner
-│   ├── Coverage Tracker (which boundaries explored)
-│   ├── Priority Selector (Red/Blue signal integration)
-│   └── Schedule Manager (rotation across domains)
-├── Edge Finder (L4)
-│   ├── Boundary Value Analyzer
-│   ├── Specification Gap Scanner
-│   ├── State Machine Extractor
-│   └── Affordance Drift Monitor
-├── Escalation Guard (L4, SAFETY-CRITICAL)
-│   ├── Scope Monitor (continuous)
-│   ├── Weaponization Detector
-│   ├── State Change Detector
-│   └── Override Controller (halt authority)
-└── Output Pipeline
-    ├── Finding Formatter
-    ├── Provenance Logger
-    └── Team Router (Red/Blue/Purple)
+```mermaid
+flowchart TD
+    Cmd["Gray Explorer Commander (L3)"]
+    Cmd --> Plan["Campaign Planner"]
+    Cmd --> Find["Edge Finder (L4)"]
+    Cmd --> Guard["Escalation Guard (L4, SAFETY-CRITICAL)"]
+    Cmd --> Out["Output Pipeline"]
+
+    Plan --> P1["Coverage Tracker"]
+    Plan --> P2["Priority Selector<br/>(Red/Blue signals)"]
+    Plan --> P3["Schedule Manager<br/>(domain rotation)"]
+
+    Find --> F1["Boundary Value Analyzer"]
+    Find --> F2["Specification Gap Scanner"]
+    Find --> F3["State Machine Extractor"]
+    Find --> F4["Affordance Drift Monitor"]
+
+    Guard --> G1["Scope Monitor<br/>(continuous)"]
+    Guard --> G2["Weaponization Detector"]
+    Guard --> G3["State Change Detector"]
+    Guard --> G4["Override Controller<br/>(halt authority)"]
+
+    Out --> O1["Finding Formatter"]
+    Out --> O2["Provenance Logger"]
+    Out --> O3["Team Router<br/>(Red/Blue/Purple)"]
+
+    classDef tier fill:#1e293b,stroke:#64748b,color:#fff
+    classDef safety fill:#1e293b,stroke:#dc2626,color:#fff
+    classDef leaf fill:#0f172a,stroke:#475569,color:#e2e8f0
+    class Cmd,Plan,Find,Out tier
+    class Guard,G1,G2,G3,G4 safety
+    class P1,P2,P3,F1,F2,F3,F4,O1,O2,O3 leaf
 ```
 
 ### Read-Only Enforcement
@@ -299,15 +311,27 @@ Gray Team operations embody several NABLA axioms that are central to boundary ex
 
 ### Signal Flow
 
-```
-Platform Codebase (read-only)
-         ↓
-    Gray Team Exploration
-         ↓
-    ┌────┼────┬──────────┐
-    ↓    ↓    ↓          ↓
-   Red  Blue  Purple   White
-   Team Team  Team     Team
+```mermaid
+flowchart TD
+    Code["Platform Codebase<br/>(read-only)"]
+    Gray["Gray Team Exploration"]
+    Red["Red Team"]
+    Blue["Blue Team"]
+    Purple["Purple Team"]
+    White["White Team"]
+
+    Code --> Gray
+    Gray --> Red
+    Gray --> Blue
+    Gray --> Purple
+    Gray --> White
+
+    classDef source fill:#0f172a,stroke:#475569,color:#e2e8f0
+    classDef gray fill:#1e293b,stroke:#94a3b8,color:#fff
+    classDef team fill:#0f172a,stroke:#64748b,color:#e2e8f0
+    class Code source
+    class Gray gray
+    class Red,Blue,Purple,White team
 ```
 
 ## Outputs
