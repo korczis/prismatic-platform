@@ -41,6 +41,7 @@ defmodule Mix.Tasks.Promo.FixLinks do
   alias Mix.Tasks.Promo.Passes.AnchorMismatch
   alias Mix.Tasks.Promo.Passes.BrokenAtRef
   alias Mix.Tasks.Promo.Passes.PhoenixRoute
+  alias Mix.Tasks.Promo.Passes.RawHtmlBlankLine
   alias Mix.Tasks.Promo.Passes.SectionTypo
 
   @content_root "apps/prismatic_web/priv/content"
@@ -50,10 +51,17 @@ defmodule Mix.Tasks.Promo.FixLinks do
     section_typo: SectionTypo,
     phoenix_route: PhoenixRoute,
     anchor_mismatch: AnchorMismatch,
-    broken_at_ref: BrokenAtRef
+    broken_at_ref: BrokenAtRef,
+    raw_html_blank_line: RawHtmlBlankLine
   }
 
-  @default_passes [:absolute_style, :section_typo, :phoenix_route, :anchor_mismatch]
+  @default_passes [
+    :absolute_style,
+    :section_typo,
+    :phoenix_route,
+    :anchor_mismatch,
+    :raw_html_blank_line
+  ]
 
   @impl Mix.Task
   def run(args) do

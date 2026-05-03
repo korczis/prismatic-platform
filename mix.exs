@@ -477,6 +477,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "compile --warnings-as-errors --force",
         "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
         "promo.fix_links --check",
+        "promo.check_anchors --check --quiet",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
         "truth.validate"
       ],
@@ -494,6 +495,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "check.consistency",
         "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme,nwb,fllm,otel,m5m,nclb,gitl,know,nllb",
         "promo.fix_links --check",
+        "promo.check_anchors --check --quiet",
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
         "credo --mute-exit-status",
         "health.score --min 60",

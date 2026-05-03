@@ -77,6 +77,25 @@ jobs:
   # ===========================================================================
   # Quality Checks (matches `just precommit`)
   # ===========================================================================
+  # ===========================================================================
+  # NLLB Ratchet Self-Test (cheap bash-only job, ~10s)
+  # Verifies scripts/validate-promo-broken-refs.sh behavior — refactor-safe.
+  # See test/scripts/test-validate-promo-broken-refs.sh for invariants.
+  # ===========================================================================
+  nllb-ratchet-test:
+    name: NLLB Ratchet Self-Test
+    runs-on: ubuntu-latest
+    needs: setup
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run NLLB ratchet test suite
+        run: |
+          chmod +x scripts/validate-promo-broken-refs.sh
+          chmod +x test/scripts/test-validate-promo-broken-refs.sh
+          bash test/scripts/test-validate-promo-broken-refs.sh
+
   quality:
     name: Quality Checks
     runs-on: ubuntu-latest
@@ -239,23 +258,30 @@ jobs:
   summary:
     name: CI Summary
     runs-on: ubuntu-latest
-    needs: [quality, test]
+    needs: [nllb-ratchet, quality, test]
     if: always()
+
+    env:
+      NLLB_RATCHET_RESULT: ${{ needs.nllb-ratchet.result }}
+      QUALITY_RESULT: ${{ needs.quality.result }}
+      TEST_RESULT: ${{ needs.test.result }}
 
     steps:
       - name: Check results
         run: |
-          if [[ "${{ needs.quality.result }}" == "success" && "${{ needs.test.result }}" == "success" ]]; then
-            echo "✅ CI Pipeline: SUCCESS"
+          if [[ "$NLLB_RATCHET_RESULT" == "success" && "$QUALITY_RESULT" == "success" && "$TEST_RESULT" == "success" ]]; then
+            echo "CI Pipeline: SUCCESS"
             echo ""
             echo "All checks passed:"
-            echo "  ✓ Quality checks (format, compile, credo)"
-            echo "  ✓ Test suite"
+            echo "  - NLLB broken-refs ratchet"
+            echo "  - Quality checks (format, compile, credo)"
+            echo "  - Test suite"
           else
-            echo "❌ CI Pipeline: FAILED"
+            echo "CI Pipeline: FAILED"
             echo ""
             echo "Results:"
-            echo "  Quality: ${{ needs.quality.result }}"
-            echo "  Tests: ${{ needs.test.result }}"
+            echo "  NLLB ratchet: $NLLB_RATCHET_RESULT"
+            echo "  Quality:      $QUALITY_RESULT"
+            echo "  Tests:        $TEST_RESULT"
             exit 1
           fi

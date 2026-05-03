@@ -290,6 +290,37 @@ for file in $STAGED_FILES; do
 done
 
 # ═══════════════════════════════════════════════════
+# CHECK 9: Markdown anchor links resolve to real headings
+# ═══════════════════════════════════════════════════
+# Catches the regression where `[text](#anchor)`, `[text](/section/page/#anchor)`
+# or `[text](@/section/page.md#anchor)` references a heading that doesn't
+# exist in the target file. Zola 0.22.1 itself does NOT validate any of
+# these forms — it silently renders broken anchors.
+#
+# Track B (2026-05-02) discovered 331 such broken anchors via ad-hoc Python
+# script (/tmp/check_anchors.py); this gate now permanently enforces them.
+#
+# Promoted to mix promo.check_anchors. Runs as a single fast pass over
+# all content (cache reuses across files), only when at least one staged
+# file is under apps/prismatic_web/priv/content/ — otherwise skipped.
+ANCHOR_TRIGGERED=0
+for file in $STAGED_FILES; do
+    [[ "$file" == apps/prismatic_web/priv/content/*.md ]] && ANCHOR_TRIGGERED=1 && break
+    [[ "$file" == sites/promo/content/*.md ]] && ANCHOR_TRIGGERED=1 && break
+done
+
+if [[ "$ANCHOR_TRIGGERED" == "1" ]]; then
+    if command -v mix >/dev/null 2>&1; then
+        ANCHOR_OUTPUT=$(mix promo.check_anchors --check --quiet 2>&1 || true)
+        ANCHOR_BROKEN=$(echo "$ANCHOR_OUTPUT" | grep -oE '^[0-9]+ broken anchors' | grep -oE '^[0-9]+' | head -1 || echo 0)
+        if [[ "${ANCHOR_BROKEN:-0}" -gt 0 ]]; then
+            add_violation "apps/prismatic_web/priv/content/" "ZOLA_ANCHOR_LINK" \
+                "${ANCHOR_BROKEN} broken anchor link(s). Run: mix promo.check_anchors (without --check) for full listing"
+        fi
+    fi
+fi
+
+# ═══════════════════════════════════════════════════
 # RESULTS
 # ═══════════════════════════════════════════════════
 if [[ $VIOLATIONS -gt 0 ]]; then

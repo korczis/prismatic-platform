@@ -18,6 +18,26 @@
 #   scripts/validate-promo-broken-refs.sh           # check current vs baseline
 #   scripts/validate-promo-broken-refs.sh --update  # update baseline to current count
 #   scripts/validate-promo-broken-refs.sh --report  # dump full broken refs list
+#
+# === LOAD-BEARING INVARIANTS (verified by test/scripts/test-validate-promo-broken-refs.sh) ===
+#
+# Eight invariants are pinned by the test suite. Refactoring this script MUST
+# preserve them OR update the tests AND bump the baseline schema (currently:
+# two plain integer files at .aiad/baselines/promo-broken-refs{,-unique}.count).
+#
+#   1. `check` exits 1 when current occurrences OR unique > baseline
+#   2. `check` exits 0 when both current <= their baseline
+#   3. `--update` writes current counts to BOTH baseline files
+#   4. `--report` outputs "Distribution by section" + "most-referenced" + targets
+#   5. Path-anchoring via `git rev-parse --show-toplevel` works from ANY CWD
+#      (mix cmd umbrella context invokes from per-app CWD)
+#   6. Code-fence stripping ignores refs inside ``` and ~~~ blocks
+#   7. NLLB:ABS_OK marker (anywhere in file) exempts the entire file
+#   8. Section discovery via `ls $CONTENT` is dynamic — new section dirs
+#      auto-include without script change
+#
+# Run the test suite locally:  bash test/scripts/test-validate-promo-broken-refs.sh
+# CI: .github/workflows/ci.yml job `nllb-ratchet-test` (~10s, runs before quality)
 
 set -uo pipefail
 

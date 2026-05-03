@@ -23,9 +23,21 @@ else
     echo "⚠️ Validation script not found, skipping"
 fi
 
-# Additional checks could be added here:
-# - Quality gates verification
-# - Documentation lint
-# - Statistics synchronization
+# NLLB Promo Broken-Refs Ratchet
+# Blocks pushes that introduce NEW broken /section/slug/ refs in promo
+# markdown content (host-absolute links Zola does not prefix). Ratchet
+# semantics: count can only go down vs baseline at .aiad/baselines/.
+# Skip with NLLB_RATCHET_SKIP=1 (use sparingly).
+if [[ -x scripts/validate-promo-broken-refs.sh ]] && [[ "${NLLB_RATCHET_SKIP:-0}" != "1" ]]; then
+    echo ""
+    echo "🔗 NLLB Promo Broken-Refs Ratchet"
+    echo "─────────────────────────────────"
+    if ! bash scripts/validate-promo-broken-refs.sh check; then
+        echo ""
+        echo "🚨 Push blocked: new broken refs detected in promo content."
+        echo "   Fix violations or set NLLB_RATCHET_SKIP=1 (rare, requires justification)."
+        exit 1
+    fi
+fi
 
 echo "✅ Pre-push validation complete"
