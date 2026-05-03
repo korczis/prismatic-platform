@@ -95,7 +95,45 @@ mix --version                 # → Mix 1.19.0
 erl -version                  # → 28.1
 ```
 
-### 2. Pre-warm dependencies (one-time, faster first boot)
+### 2. Configure required environment variables
+
+Service spouští `MIX_ENV=prod`, takže `config/runtime.exs` vyžaduje secrets jinak BEAM crash-loopuje (KeepAlive=true → restart každých 15s = high CPU + log spam).
+
+**REQUIRED v prod (z `config/runtime.exs:302-325`)**:
+
+| Variable | Purpose | How to generate |
+|----------|---------|-----------------|
+| `SECRET_KEY_BASE` | Phoenix session encryption | `mix phx.gen.secret` |
+| `LIVE_VIEW_SIGNING_SALT` | LiveView session integrity | `mix phx.gen.secret 32` |
+| `DATABASE_URL` *(or `DB_HOST`+`DB_USER`+`DB_PASSWORD`+`DB_NAME`)* | Postgres connection | `postgresql://user:pass@localhost/prismatic_prod` |
+
+**Recommended (defaults exist but should override)**:
+
+| Variable | Default | Notes |
+|----------|---------|-------|
+| `PHX_HOST` | `prismatic-reality.com` | Set to `localhost` for local-only service |
+| `REDIS_URL` | `redis://localhost:6379/0` | Only if `prismatic_storage_redis` used |
+
+**Setup option A — `.env` file (recommended, gitignored)**:
+
+```bash
+cd /Users/korczis/dev/prismatic-platform
+cat > .env <<'EOF'
+SECRET_KEY_BASE=$(mix phx.gen.secret)
+LIVE_VIEW_SIGNING_SALT=$(mix phx.gen.secret 32)
+DATABASE_URL=postgresql://localhost/prismatic_prod
+PHX_HOST=localhost
+EOF
+chmod 600 .env  # secrets — readable only by you
+```
+
+The wrapper (`scripts/run-platform-service.sh`) auto-sources `.env` from repo root before exec.
+
+**Setup option B — embed in plist** (less flexible, requires plist edit + reload):
+
+Add to `<key>EnvironmentVariables</key><dict>` block in `scripts/com.prismatic.platform.plist` BEFORE `cp` to LaunchAgents.
+
+### 3. Pre-warm dependencies (one-time, faster first boot)
 
 ```bash
 cd /Users/korczis/dev/prismatic-platform
@@ -104,7 +142,7 @@ MIX_ENV=prod mix compile      # warm cache for prod env that the service uses
 mix assets.deploy             # build prismatic_web assets if needed
 ```
 
-### 3. Install launchd plist
+### 4. Install launchd plist
 
 ```bash
 # Copy plist to per-user LaunchAgents
@@ -127,7 +165,7 @@ com.prismatic.platform = {
 }
 ```
 
-### 4. Verify HTTP comes up (cold start ~30-60s for prod compile)
+### 5. Verify HTTP comes up (cold start ~30-60s for prod compile)
 
 ```bash
 # Wait for BEAM cold boot + 15s PRISMATIC_PRE_BOOT_DELAY
@@ -141,7 +179,7 @@ curl -i http://localhost:4000/                # main web UI
 tail -f ~/Library/Logs/prismatic-platform.{out,err}.log
 ```
 
-### 5. (Optional) Install watchdog for hung-BEAM detection
+### 6. (Optional) Install watchdog for hung-BEAM detection
 
 ```bash
 # Test watchdog single-probe first
@@ -154,7 +192,7 @@ bash scripts/platform-service-watchdog.sh --check-once
 # scripts/platform-service-watchdog.sh and KeepAlive=true.
 ```
 
-### 6. Switch Claude Code to HTTP-mode MCP
+### 7. Switch Claude Code to HTTP-mode MCP
 
 ```bash
 # Backup current stdio config
