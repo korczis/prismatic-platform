@@ -13,7 +13,9 @@ defmodule Prismatic.DueDiligence.SignalCollector do
   Real adapter integration is gated behind `:adapter` option (default:
   `:internal_fallback`). Production deployments wire in the
   OSINT/internal collectors via configuration without touching the
-  pipeline core.
+  pipeline core. Production adapters should declare
+  `@behaviour Prismatic.DueDiligence.SignalCollector.Adapter` for the
+  formal contract.
 
   ## Source statuses
 
@@ -41,15 +43,13 @@ defmodule Prismatic.DueDiligence.SignalCollector do
   Adapters that return malformed signals are treated as `:error`.
   """
 
+  @behaviour Prismatic.DueDiligence.SignalCollector.Adapter
+
   alias PrismaticCore.Utils.Telemetry, as: Telem
 
   require Logger
 
-  @type collection :: %{
-          signals: [map()],
-          sources: [map()],
-          flags: [map()]
-        }
+  @type collection :: Prismatic.DueDiligence.SignalCollector.Adapter.collection()
 
   @doc """
   Collect signals for the subject described in the pipeline context.
@@ -58,6 +58,7 @@ defmodule Prismatic.DueDiligence.SignalCollector do
   `{:error, reason}` only for catastrophic adapter-layer failures
   (the pipeline turns those into degraded results with a flag).
   """
+  @impl true
   @spec collect(map()) :: {:ok, collection()} | {:error, term()}
   def collect(%{subject: _subject, options: %{sources: source_kinds}} = ctx) do
     adapter = Application.get_env(:prismatic_core, :due_diligence_adapter, __MODULE__)
