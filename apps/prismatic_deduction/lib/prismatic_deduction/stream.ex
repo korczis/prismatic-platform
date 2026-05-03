@@ -499,11 +499,9 @@ defmodule PrismaticDeduction.Stream do
     # Find new findings
     delta_findings = find_new_findings(ctx.findings, new_findings)
 
-    # Notify subscribers
-    if buffer != [] do
-      trigger_claim = hd(buffer)
-      notify_findings(ctx, delta_findings, trigger_claim)
-    end
+    # Notify subscribers — buffer is guaranteed non-empty at this call site
+    trigger_claim = hd(buffer)
+    notify_findings(ctx, delta_findings, trigger_claim)
 
     # Update context
     merged_findings = Findings.merge(ctx.findings, delta_findings)
