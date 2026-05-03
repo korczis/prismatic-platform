@@ -8,7 +8,7 @@
      base_url=config.base_url,
      canonical_url=config.base_url ~ "/",
      title="Prismatic Platform — Decision Infrastructure under Uncertainty",
-     description="Open-source platform for OSINT investigations, due diligence automation, and risk intelligence. 552 autonomous agents, 128 self-registering OSINT sources, 114 deep-dive articles on Elixir/OTP engineering and decision architecture.",
+     description="Open-source decision infrastructure for OSINT, due diligence, M&A risk and CER/NIS2 compliance. 552 autonomous AIAD agents, 228 commands, 92 umbrella apps, 128+ self-registering OSINT sources, governed by 19-pillar doctrine and built on Elixir/OTP.",
      image="/images/prismatic-hero.png",
      image_alt="Prismatic Platform — OSINT, Due Diligence, Risk Intelligence",
      keywords=["OSINT platform", "due diligence automation", "risk intelligence", "autonomous AI agents", "Elixir OTP", "decision infrastructure", "Phoenix LiveView", "intelligence platform", "Czech compliance", "NIS2", "self-evolving systems"]
@@ -38,8 +38,8 @@
                     <span class="text-red-500">Without guessing.</span>
                 </h1>
 
-                <p class="max-w-lg mb-8 text-lg text-gray-400 leading-relaxed">
-                    Prismatic builds traceable, auditable decision systems for due diligence, risk intelligence, and investigation workflows. Evidence in. Hypotheses compete. Scores computed deterministically. Recommendations traceable to source.
+                <p class="max-w-xl mb-8 text-lg text-gray-400 leading-relaxed">
+                    Open-source platform for due diligence, M&amp;A risk, OSINT and CER/NIS2 compliance. 552 autonomous agents, 228 commands, 92 umbrella apps. Evidence in. Hypotheses compete. Scores computed deterministically. Every recommendation traceable to source.
                 </p>
 
                 <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3 mb-10">
@@ -57,57 +57,60 @@
                 </div>
 
                 <!-- Trust signals -->
-                <div class="flex flex-wrap items-center gap-6 text-xs text-gray-600 uppercase tracking-wider">
-                    <span>127+ OSINT Sources</span>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-6 text-xs text-gray-600 uppercase tracking-wider">
+                    <span>128+ OSINT Sources</span>
                     <span class="text-gray-800">|</span>
-                    <span>Deterministic Scoring</span>
+                    <span>552 AIAD Agents</span>
                     <span class="text-gray-800">|</span>
-                    <span>100% Audit Trail</span>
-                    <span class="text-gray-800">|</span>
-                    <span class="font-serif italic text-gray-700">Powered by epistemic pressure</span>
+                    <span>19-Pillar Doctrine</span>
+                    <span class="text-gray-800 hidden sm:inline">|</span>
+                    <span class="hidden sm:inline">100% Audit Trail</span>
+                    <span class="text-gray-800 hidden md:inline">|</span>
+                    <span class="hidden md:inline font-serif italic text-gray-700">Powered by epistemic pressure</span>
                 </div>
             </div>
 
-            <!-- Right: Animated Risk Score Gauge -->
-            <div class="hidden lg:block lg:col-span-5" x-data="riskGauge()" x-init="animate()">
-                <div class="relative bg-gray-900 rounded-2xl p-6 border border-white/10">
-                    <div class="flex items-center justify-between mb-5 pb-4 border-b border-white/5">
+            <!-- Right: Animated Risk Score Gauge (mobile-first, compact below lg) -->
+            <div class="lg:col-span-5" x-data="riskGauge()">
+                <div class="relative bg-gray-900 rounded-2xl p-4 sm:p-6 border border-white/10 shadow-xl shadow-black/20">
+                    <div class="flex items-center justify-between mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-white/5">
                         <div class="flex items-center gap-2">
-                            <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
-                            <span class="text-xs text-gray-500 font-mono">prismatic.risk.engine</span>
+                            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                            <span class="text-[10px] sm:text-xs text-gray-500 font-mono truncate">prismatic.risk.engine</span>
                         </div>
-                        <span class="text-xs text-emerald-400 font-medium">LIVE</span>
+                        <span class="text-[10px] sm:text-xs text-emerald-400 font-medium tracking-wider">LIVE</span>
                     </div>
 
                     <!-- Risk Score Display -->
-                    <div class="text-center mb-6">
+                    <div class="text-center mb-5 sm:mb-6">
                         <div class="text-5xl md:text-6xl font-bold tabular-nums" :class="scoreColor" x-text="score"></div>
-                        <div class="text-sm text-gray-500 mt-1">Composite Risk Score</div>
-                        <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-semibold"
+                        <div class="text-xs sm:text-sm text-gray-500 mt-1">Composite Risk Score</div>
+                        <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-[10px] sm:text-xs font-semibold"
                              :class="gradeClass">
                             <span x-text="grade"></span>
                             <span class="text-[10px] opacity-70" x-text="gradeLabel"></span>
                         </div>
                     </div>
 
-                    <!-- Risk Dimensions -->
-                    <div class="space-y-3">
-                        <template x-for="dim in dimensions" :key="dim.name">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs text-gray-500 w-32 truncate" x-text="dim.name"></span>
-                                <div class="flex-1 mx-3 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                    <!-- Risk Dimensions (top 4 on mobile, all 8 on lg+) -->
+                    <div class="space-y-2.5 sm:space-y-3">
+                        <template x-for="(dim, i) in dimensions" :key="dim.name">
+                            <div class="flex items-center justify-between" :class="i >= 4 ? 'hidden lg:flex' : ''">
+                                <span class="text-[10px] sm:text-xs text-gray-500 w-24 sm:w-32 truncate" x-text="dim.name"></span>
+                                <div class="flex-1 mx-2 sm:mx-3 h-1.5 bg-white/5 rounded-full overflow-hidden">
                                     <div class="h-full rounded-full transition-all duration-1000 ease-out"
                                          :class="dim.color"
                                          :style="`width: ${dim.value}%`"></div>
                                 </div>
-                                <span class="text-xs font-mono tabular-nums w-8 text-right" :class="dim.textColor" x-text="dim.value"></span>
+                                <span class="text-[10px] sm:text-xs font-mono tabular-nums w-7 sm:w-8 text-right" :class="dim.textColor" x-text="dim.value"></span>
                             </div>
                         </template>
+                        <div class="lg:hidden text-[10px] text-gray-600 text-center pt-1">+ 4 more dimensions on desktop</div>
                     </div>
 
                     <!-- Footer -->
-                    <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/5">
-                        <span class="text-[10px] text-gray-600">127 OSINT sources assessed</span>
+                    <div class="flex items-center justify-between mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/5">
+                        <span class="text-[10px] text-gray-600">128+ OSINT sources assessed</span>
                         <span class="text-[10px] text-gray-600">Updated 2s ago</span>
                     </div>
                 </div>
@@ -122,24 +125,117 @@
 <section class="py-6 border-y border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 text-center"
-             x-data="counterAnimation()"
-             x-intersect.once="startCounting()">
+             x-data="counterAnimation()">
             <div>
-                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="counters.sources"></div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Intelligence Sources</div>
+                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="counters.sources + '+'"></div>
+                <div class="text-[10px] sm:text-xs text-gray-600 mt-1 uppercase tracking-wider">OSINT Sources</div>
             </div>
             <div>
                 <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="counters.signals + 'K+'"></div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Signals / Day</div>
+                <div class="text-[10px] sm:text-xs text-gray-600 mt-1 uppercase tracking-wider">Signals / Day</div>
             </div>
             <div>
-                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="'<' + counters.latency + 'ms'"></div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Score Latency</div>
+                <div class="text-2xl md:text-3xl font-bold text-white tabular-nums" x-text="'&lt;' + counters.latency + 'ms'"></div>
+                <div class="text-[10px] sm:text-xs text-gray-600 mt-1 uppercase tracking-wider">Score Latency</div>
             </div>
             <div>
                 <div class="text-2xl md:text-3xl font-bold text-white tabular-nums">100%</div>
-                <div class="text-xs text-gray-600 mt-1 uppercase tracking-wider">Audit Trail Coverage</div>
+                <div class="text-[10px] sm:text-xs text-gray-600 mt-1 uppercase tracking-wider">Audit Trail</div>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PLATFORM AT A GLANCE                                          -->
+<!-- ============================================================ -->
+<section class="py-16 sm:py-20 lg:py-24 border-b border-white/5" id="platform-stats"
+         x-data="platformStats()">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-5 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
+                <span class="relative flex h-1.5 w-1.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                </span>
+                Platform v19.0.0 — Live
+            </div>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4 tracking-tight">
+                Platform at a glance.
+            </h2>
+            <p class="text-sm sm:text-base lg:text-lg text-gray-400 max-w-2xl mx-auto px-2">
+                A production-grade decision engine, not a slide deck. Every number measurable via <code class="text-gray-300 font-mono text-xs sm:text-sm bg-white/5 px-1.5 py-0.5 rounded">mix prismatic.stats</code>.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <!-- AIAD Agents -->
+            <div class="group relative p-5 sm:p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-emerald-500/30 transition-all overflow-hidden">
+                <div class="absolute -top-8 -right-8 w-24 h-24 bg-emerald-500/5 rounded-full blur-2xl group-hover:bg-emerald-500/10 transition-all"></div>
+                <div class="relative">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 mb-3 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                        <svg aria-hidden="true" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+                        </svg>
+                    </div>
+                    <div class="text-3xl sm:text-4xl font-bold text-white tabular-nums leading-none" x-text="stats.agents"></div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-300 mt-2">AIAD Agents</div>
+                    <div class="text-[10px] sm:text-xs text-gray-600 mt-1 leading-snug">Specialized autonomous agents across all domains</div>
+                </div>
+            </div>
+
+            <!-- Commands -->
+            <div class="group relative p-5 sm:p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-blue-500/30 transition-all overflow-hidden">
+                <div class="absolute -top-8 -right-8 w-24 h-24 bg-blue-500/5 rounded-full blur-2xl group-hover:bg-blue-500/10 transition-all"></div>
+                <div class="relative">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 mb-3 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                        <svg aria-hidden="true" class="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="text-3xl sm:text-4xl font-bold text-white tabular-nums leading-none" x-text="stats.commands"></div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-300 mt-2">AIAD Commands</div>
+                    <div class="text-[10px] sm:text-xs text-gray-600 mt-1 leading-snug">Domain-language operations, scriptable workflows</div>
+                </div>
+            </div>
+
+            <!-- Umbrella Apps -->
+            <div class="group relative p-5 sm:p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-violet-500/30 transition-all overflow-hidden">
+                <div class="absolute -top-8 -right-8 w-24 h-24 bg-violet-500/5 rounded-full blur-2xl group-hover:bg-violet-500/10 transition-all"></div>
+                <div class="relative">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 mb-3 bg-violet-500/10 rounded-lg flex items-center justify-center">
+                        <svg aria-hidden="true" class="w-4 h-4 sm:w-5 sm:h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                    </div>
+                    <div class="text-3xl sm:text-4xl font-bold text-white tabular-nums leading-none" x-text="stats.apps"></div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-300 mt-2">Umbrella Apps</div>
+                    <div class="text-[10px] sm:text-xs text-gray-600 mt-1 leading-snug">Independent OTP applications, hot-loadable</div>
+                </div>
+            </div>
+
+            <!-- Doctrine Pillars -->
+            <div class="group relative p-5 sm:p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-amber-500/30 transition-all overflow-hidden">
+                <div class="absolute -top-8 -right-8 w-24 h-24 bg-amber-500/5 rounded-full blur-2xl group-hover:bg-amber-500/10 transition-all"></div>
+                <div class="relative">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 mb-3 bg-amber-500/10 rounded-lg flex items-center justify-center">
+                        <svg aria-hidden="true" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/>
+                        </svg>
+                    </div>
+                    <div class="text-3xl sm:text-4xl font-bold text-white tabular-nums leading-none" x-text="stats.pillars"></div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-300 mt-2">Doctrine Pillars</div>
+                    <div class="text-[10px] sm:text-xs text-gray-600 mt-1 leading-snug">Pre-commit + CI enforcement, zero compromise</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pillar pills -->
+        <div class="mt-8 sm:mt-10 flex flex-wrap gap-1.5 sm:gap-2 justify-center max-w-3xl mx-auto">
+            <template x-for="pillar in pillars" :key="pillar">
+                <span class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs font-mono text-gray-500 bg-white/[0.03] border border-white/5 rounded-md hover:border-amber-500/20 hover:text-amber-300 transition-colors"
+                      x-text="pillar"></span>
+            </template>
         </div>
     </div>
 </section>
@@ -305,13 +401,13 @@
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-6 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
                     Board-Ready Reporting
                 </div>
-                <h2 class="text-3xl md:text-4xl font-bold text-white mb-5 tracking-tight">
-                    From 127 signal sources<br>to one board slide.
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-5 tracking-tight">
+                    From 128+ signal sources<br>to one board slide.
                 </h2>
                 <p class="text-gray-400 mb-8 leading-relaxed">
                     Prismatic ingests intelligence from domain records, certificate transparency logs, breach databases,
-                    public registries, and 120+ additional sources. The scoring engine distills this into a single
-                    composite rating with drill-down capability to any contributing factor.
+                    public registries, plus 34 Czech-specific and 14 EU sources. The scoring engine distills this into
+                    a single composite rating with drill-down capability to any contributing factor.
                 </p>
 
                 <div class="space-y-4">
@@ -482,7 +578,7 @@
                         </thead>
                         <tbody class="divide-y divide-white/5">
                             <tr><td class="px-6 py-3.5 text-gray-400">AI decision drift monitoring</td><td class="px-6 py-3.5 text-center text-gray-600">Model-specific</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Cross-system behavioral</td></tr>
-                            <tr><td class="px-6 py-3.5 text-gray-400">External risk integration</td><td class="px-6 py-3.5 text-center text-gray-600">None</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">127 OSINT sources</td></tr>
+                            <tr><td class="px-6 py-3.5 text-gray-400">External risk integration</td><td class="px-6 py-3.5 text-center text-gray-600">None</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">128+ OSINT sources</td></tr>
                             <tr><td class="px-6 py-3.5 text-gray-400">Epistemic rigor framework</td><td class="px-6 py-3.5 text-center text-gray-600">Best-effort</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">Formally verified (Lean4)</td></tr>
                             <tr><td class="px-6 py-3.5 text-gray-400">Compliance scope</td><td class="px-6 py-3.5 text-center text-gray-600">AI-specific regulations</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">AI + cyber + governance</td></tr>
                             <tr><td class="px-6 py-3.5 text-gray-400">Board-level reporting</td><td class="px-6 py-3.5 text-center text-gray-600">Technical dashboards</td><td class="px-6 py-3.5 text-center text-emerald-400 font-medium">CFO-grade risk outputs</td></tr>
@@ -555,21 +651,21 @@
                 <!-- Trigger Events -->
                 <div class="space-y-3">
                     <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Common Trigger Events</h3>
-                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5 hover:border-violet-500/30 transition-colors">
+                        <div class="w-1.5 h-1.5 rounded-full bg-violet-400 flex-shrink-0 animate-pulse"></div>
+                        <span class="text-sm text-gray-400">M&amp;A due diligence requiring automated risk assessment</span>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5 hover:border-amber-500/30 transition-colors">
+                        <div class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></div>
+                        <span class="text-sm text-gray-400">NIS2 / DORA / ZKB 264/2025 Sb. compliance deadline</span>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5 hover:border-red-500/30 transition-colors">
                         <div class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></div>
                         <span class="text-sm text-gray-400">Supplier breach impacting operations</span>
                     </div>
-                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
-                        <div class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></div>
-                        <span class="text-sm text-gray-400">NIS2 / DORA compliance deadline approaching</span>
-                    </div>
-                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
+                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5 hover:border-blue-500/30 transition-colors">
                         <div class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></div>
                         <span class="text-sm text-gray-400">Board requesting quantified cyber risk reporting</span>
-                    </div>
-                    <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg border border-white/5">
-                        <div class="w-1.5 h-1.5 rounded-full bg-violet-400 flex-shrink-0"></div>
-                        <span class="text-sm text-gray-400">M&A due diligence requiring automated risk assessment</span>
                     </div>
                 </div>
             </div>
@@ -644,6 +740,135 @@
 </section>
 
 <!-- ============================================================ -->
+<!-- RECENT MILESTONES TIMELINE                                    -->
+<!-- ============================================================ -->
+<section class="py-20 lg:py-28 border-t border-white/5" id="milestones"
+         x-data="{ active: 0 }">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-5 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
+                Engineering Cadence — 2026
+            </div>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4 tracking-tight">
+                Shipping evidence, not roadmaps.
+            </h2>
+            <p class="text-sm sm:text-base lg:text-lg text-gray-400 max-w-2xl mx-auto px-2">
+                Public milestones from the platform's continuous evolution. No marketing dates &mdash; every entry traceable to a commit.
+            </p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="max-w-4xl mx-auto">
+            <!-- Mobile: vertical stack of cards -->
+            <div class="lg:hidden space-y-3">
+                <button type="button" @click="active = (active === 0 ? -1 : 0)"
+                        class="w-full text-left p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:border-emerald-500/30 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-emerald-500"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs text-emerald-400 font-mono tracking-wider mb-1">2026-05-01 &middot; v19.0.0</div>
+                            <h3 class="text-sm font-semibold text-white mb-1">Modular Doctrine Architecture</h3>
+                            <p class="text-xs text-gray-500 leading-relaxed">19th pillar (CZE) added; CLAUDE.md restructured into 3-tier modular system; CI enforces 17 pillars via <code class="font-mono bg-white/5 px-1 rounded text-gray-400">mix check.doctrines</code>.</p>
+                        </div>
+                    </div>
+                </button>
+                <button type="button" @click="active = (active === 1 ? -1 : 1)"
+                        class="w-full text-left p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:border-blue-500/30 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-blue-500"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs text-blue-400 font-mono tracking-wider mb-1">2026-03-13</div>
+                            <h3 class="text-sm font-semibold text-white mb-1">Dynamic Statistics Engine</h3>
+                            <p class="text-xs text-gray-500 leading-relaxed">Zero hardcoded values across docs. Every platform metric derives from <code class="font-mono bg-white/5 px-1 rounded text-gray-400">PlatformTruth</code> at runtime.</p>
+                        </div>
+                    </div>
+                </button>
+                <button type="button" @click="active = (active === 2 ? -1 : 2)"
+                        class="w-full text-left p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:border-violet-500/30 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-violet-500"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs text-violet-400 font-mono tracking-wider mb-1">2026-03-11</div>
+                            <h3 class="text-sm font-semibold text-white mb-1">Type System Stability Milestone</h3>
+                            <p class="text-xs text-gray-500 leading-relaxed">Comprehensive Dialyzer baselines locked across umbrella; ratchet enforcement in pre-commit. Type-safety becomes monotonic.</p>
+                        </div>
+                    </div>
+                </button>
+                <button type="button" @click="active = (active === 3 ? -1 : 3)"
+                        class="w-full text-left p-4 bg-white/[0.03] rounded-xl border border-white/5 hover:border-amber-500/30 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-amber-500"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs text-amber-400 font-mono tracking-wider mb-1">2026-Q1</div>
+                            <h3 class="text-sm font-semibold text-white mb-1">Browser Compat &middot; D3.js / SES</h3>
+                            <p class="text-xs text-gray-500 leading-relaxed">Hardened against MetaMask SES injection. Fallback activation, extension matrix &mdash; LiveView dashboards never blank-screen.</p>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Desktop: horizontal timeline -->
+            <div class="hidden lg:block relative">
+                <div class="absolute left-0 right-0 top-12 h-px bg-white/10"></div>
+                <div class="grid grid-cols-4 gap-4 relative">
+                    <button type="button" class="text-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-emerald-500/40 rounded-lg p-2"
+                            @click="active = 0" :aria-pressed="active === 0">
+                        <div class="text-[10px] text-emerald-400 font-mono tracking-wider mb-2">v19.0.0</div>
+                        <div class="relative flex justify-center mb-4">
+                            <div class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 group-hover:ring-8 transition-all"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 font-mono mb-2">2026-05-01</div>
+                        <h3 class="text-sm font-semibold text-white mb-2">Modular Doctrine</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">19-pillar enforcement &mdash; CZE added, 8 pre-commit + 17 CI gates.</p>
+                    </button>
+                    <button type="button" class="text-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-500/40 rounded-lg p-2"
+                            @click="active = 1" :aria-pressed="active === 1">
+                        <div class="text-[10px] text-blue-400 font-mono tracking-wider mb-2">PlatformTruth</div>
+                        <div class="relative flex justify-center mb-4">
+                            <div class="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-blue-500/20 group-hover:ring-8 transition-all"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 font-mono mb-2">2026-03-13</div>
+                        <h3 class="text-sm font-semibold text-white mb-2">Dynamic Statistics</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">All docs derive from runtime; zero hardcoded values.</p>
+                    </button>
+                    <button type="button" class="text-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-violet-500/40 rounded-lg p-2"
+                            @click="active = 2" :aria-pressed="active === 2">
+                        <div class="text-[10px] text-violet-400 font-mono tracking-wider mb-2">Dialyzer</div>
+                        <div class="relative flex justify-center mb-4">
+                            <div class="w-3 h-3 rounded-full bg-violet-500 ring-4 ring-violet-500/20 group-hover:ring-8 transition-all"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 font-mono mb-2">2026-03-11</div>
+                        <h3 class="text-sm font-semibold text-white mb-2">Type System Stable</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">Baselines locked; monotonic-decrease ratchet.</p>
+                    </button>
+                    <button type="button" class="text-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-amber-500/40 rounded-lg p-2"
+                            @click="active = 3" :aria-pressed="active === 3">
+                        <div class="text-[10px] text-amber-400 font-mono tracking-wider mb-2">D3.js / SES</div>
+                        <div class="relative flex justify-center mb-4">
+                            <div class="w-3 h-3 rounded-full bg-amber-500 ring-4 ring-amber-500/20 group-hover:ring-8 transition-all"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 font-mono mb-2">2026-Q1</div>
+                        <h3 class="text-sm font-semibold text-white mb-2">Browser Hardening</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">MetaMask SES &middot; extension matrix &middot; graceful fallback.</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom CTA -->
+        <div class="mt-10 sm:mt-12 text-center">
+            <a href="{{ config.base_url | safe }}/blog/"
+                class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-gray-400 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white hover:border-white/20 transition-all uppercase tracking-wider">
+                Read the engineering blog
+                <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
 <!-- TECHNOLOGY SIGNAL (lightweight)                               -->
 <!-- ============================================================ -->
 <section class="py-20 lg:py-28 border-t border-white/5">
@@ -691,7 +916,7 @@
                     <div class="font-mono text-xs space-y-1.5 leading-relaxed">
                         <div class="text-gray-600">$ <span class="text-gray-300">prismatic assess --target acme-corp.com</span></div>
                         <div class="text-gray-500 mt-2">[1/4] Scanning external attack surface...</div>
-                        <div class="text-gray-500">[2/4] Querying 127 intelligence sources...</div>
+                        <div class="text-gray-500">[2/4] Querying 128+ intelligence sources...</div>
                         <div class="text-gray-500">[3/4] Running behavioral anomaly detection...</div>
                         <div class="text-gray-500">[4/4] Generating compliance report...</div>
                         <div class="text-gray-400 mt-2">Assessment Complete:</div>
@@ -813,6 +1038,20 @@
 <!-- ============================================================ -->
 <script>
 document.addEventListener('alpine:init', () => {
+    // Trigger callback once when the host element first scrolls into view.
+    // Replaces @alpinejs/intersect plugin (not bundled with our alpine.min.js).
+    // Falls back to immediate fire on browsers without IntersectionObserver.
+    const onVisible = (el, fn) => {
+        if (!el || !('IntersectionObserver' in window)) { fn(); return; }
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some(e => e.isIntersecting)) {
+                fn();
+                observer.disconnect();
+            }
+        }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+        observer.observe(el);
+    };
+
     // Risk Gauge Component (Hero)
     Alpine.data('riskGauge', () => ({
         score: 0,
@@ -831,6 +1070,7 @@ document.addEventListener('alpine:init', () => {
             { name: 'Email Security', value: 0, target: 86, color: 'bg-blue-500', textColor: 'text-blue-400' },
             { name: 'Reputation', value: 0, target: 94, color: 'bg-emerald-500', textColor: 'text-emerald-400' }
         ],
+        init() { onVisible(this.$el, () => this.animate()); },
         animate() {
             let current = 0;
             const step = () => {
@@ -849,26 +1089,56 @@ document.addEventListener('alpine:init', () => {
         }
     }));
 
+    // easeOutCubic: smooth deceleration for natural counter feel
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
     // Counter Animation Component (Stats Bar)
     Alpine.data('counterAnimation', () => ({
         counters: { sources: 0, signals: 0, latency: 0 },
+        init() { onVisible(this.$el, () => this.startCounting()); },
         startCounting() {
-            this.animateCounter('sources', 127, 40);
-            this.animateCounter('signals', 850, 30);
-            this.animateCounter('latency', 250, 35);
+            this.animateCounter('sources', 128, 1400);
+            this.animateCounter('signals', 850, 1600);
+            this.animateCounter('latency', 250, 1500);
         },
-        animateCounter(key, target, duration) {
-            let current = 0;
-            const step = target / (duration);
-            const timer = setInterval(() => {
-                current += step;
-                if (current >= target) {
-                    this.counters[key] = target;
-                    clearInterval(timer);
+        animateCounter(key, target, durationMs) {
+            const start = performance.now();
+            const tick = (now) => {
+                const t = Math.min((now - start) / durationMs, 1);
+                this.counters[key] = Math.floor(target * easeOutCubic(t));
+                if (t < 1) {
+                    requestAnimationFrame(tick);
                 } else {
-                    this.counters[key] = Math.floor(current);
+                    this.counters[key] = target;
                 }
-            }, 16);
+            };
+            requestAnimationFrame(tick);
+        }
+    }));
+
+    // Platform Stats Component (Platform at a Glance section)
+    Alpine.data('platformStats', () => ({
+        stats: { agents: 0, commands: 0, apps: 0, pillars: 0 },
+        pillars: ['3NL', 'NMND', 'NWB', 'FLLM', 'M5M', 'NCLB', 'TACH', 'ZERO', 'PERF', 'SEAL', 'DEPS', 'DOCS', 'OTEL', 'GITL', 'KNOW', 'RDME', 'NLLB', 'HYGIENE', 'CZE'],
+        init() { onVisible(this.$el, () => this.startAnimating()); },
+        startAnimating() {
+            this.animateStat('agents', 552, 1800);
+            this.animateStat('commands', 228, 1600);
+            this.animateStat('apps', 92, 1400);
+            this.animateStat('pillars', 19, 1200);
+        },
+        animateStat(key, target, durationMs) {
+            const start = performance.now();
+            const tick = (now) => {
+                const t = Math.min((now - start) / durationMs, 1);
+                this.stats[key] = Math.floor(target * easeOutCubic(t));
+                if (t < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    this.stats[key] = target;
+                }
+            };
+            requestAnimationFrame(tick);
         }
     }));
 

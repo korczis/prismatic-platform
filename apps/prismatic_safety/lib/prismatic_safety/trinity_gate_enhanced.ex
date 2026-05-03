@@ -1576,14 +1576,9 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
     end
   end
 
-  @spec calculate_performance_analytics([non_neg_integer()], [validation_result()]) :: map()
+  @spec calculate_performance_analytics([non_neg_integer(), ...], [validation_result()]) :: map()
   defp calculate_performance_analytics(validation_times, validation_results) do
-    avg_time =
-      if validation_times != [] do
-        Enum.sum(validation_times) / length(validation_times)
-      else
-        0.0
-      end
+    avg_time = Enum.sum(validation_times) / length(validation_times)
 
     layer_performance =
       validation_results

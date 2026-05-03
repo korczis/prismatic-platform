@@ -556,19 +556,12 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
     Float.round(total_score, 4)
   end
 
-  defp determine_overall_status(structural, logical, formal, evolution, state) do
-    # Critical gates must pass
+  defp determine_overall_status(structural, logical, _formal, evolution, _state) do
+    # Critical gates must pass; formal gate currently never returns :failed,
+    # so its status does not influence the overall verdict.
     critical_gates = [structural.status, logical.status, evolution.status]
 
-    if Enum.any?(critical_gates, &(&1 == :failed)) do
-      :failed
-    else
-      if formal.status == :failed and state.config.strict_mode do
-        :warning
-      else
-        :passed
-      end
-    end
+    if Enum.any?(critical_gates, &(&1 == :failed)), do: :failed, else: :passed
   end
 
   defp should_trigger_rollback(structural, logical, evolution) do

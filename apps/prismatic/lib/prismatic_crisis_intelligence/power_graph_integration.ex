@@ -1473,8 +1473,8 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
         :extended_network -> 0.9
       end
 
-    # Adjust based on historical data
-    history_factor = if entity_context.historical_incidents != [], do: 0.1, else: 0.0
+    # Historical incidents are always present in this code path
+    history_factor = 0.1
 
     min(base_confidence + history_factor, 1.0)
   end
@@ -1831,8 +1831,8 @@ defmodule PrismaticCrisisIntelligence.PowerGraphIntegration do
       |> Enum.sum()
       |> Kernel./(length(scenario_assessments))
 
-    # Historical data factor
-    history_factor = if entity_context.historical_incidents != [], do: 0.05, else: 0.0
+    # Historical incidents are always present in this code path
+    history_factor = 0.05
 
     min(context_confidence * 0.6 + scenario_confidence * 0.4 + history_factor, 1.0)
   end

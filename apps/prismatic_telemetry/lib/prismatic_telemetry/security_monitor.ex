@@ -1131,12 +1131,8 @@ defmodule PrismaticTelemetry.SecurityMonitor do
   defp check_pci_compliance, do: %{framework: "PCI DSS", score: 88.0, gaps: []}
 
   defp calculate_overall_compliance_score(compliance_results) do
-    if compliance_results == [] do
-      0.0
-    else
-      total = Enum.reduce(compliance_results, 0, fn comp, acc -> acc + comp.score end)
-      total / length(compliance_results)
-    end
+    total = Enum.reduce(compliance_results, 0, fn comp, acc -> acc + comp.score end)
+    total / length(compliance_results)
   end
 
   defp identify_compliance_gaps(compliance_results) do

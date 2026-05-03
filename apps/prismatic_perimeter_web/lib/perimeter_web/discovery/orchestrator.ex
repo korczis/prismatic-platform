@@ -236,18 +236,11 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
   end
 
   @spec validate_network_data(map()) :: :ok | {:error, :validation_failed}
-  defp validate_network_data(%{dns: dns, tls: tls, http: http}) do
-    cond do
-      not is_map(dns) or map_size(dns) == 0 ->
-        {:error, :validation_failed}
-      not is_map(tls) ->
-        {:error, :validation_failed}
-      not is_map(http) ->
-        {:error, :validation_failed}
-      true ->
-        :ok
-    end
-  end
+  defp validate_network_data(%{dns: dns, tls: tls, http: http})
+       when is_map(dns) and is_map(tls) and is_map(http),
+       do: :ok
+
+  defp validate_network_data(_), do: {:error, :validation_failed}
 
   @spec build_assets_from_network_data(map(), String.t()) :: [map()]
   defp build_assets_from_network_data(network_data, _domain) do

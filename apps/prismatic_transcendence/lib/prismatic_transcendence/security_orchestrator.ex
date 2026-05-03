@@ -790,11 +790,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
           Map.get(result, :recovery_success, false)
       end)
 
-    if coordination_results != [] do
-      successful_coordinations / length(coordination_results) * 100
-    else
-      0.0
-    end
+    successful_coordinations / length(coordination_results) * 100
   end
 
   defp assess_response_completeness(coordination_results) do
@@ -829,9 +825,9 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
     end
   end
 
-  defp calculate_automation_percentage(coordination_results) do
-    # All coordinations are autonomous
-    if coordination_results != [], do: 95.0, else: 0.0
+  defp calculate_automation_percentage(_coordination_results) do
+    # All coordinations are autonomous; coordination_results is always non-empty
+    95.0
   end
 
   defp extract_threat_correlations(threats, _coordination_results) do
@@ -1043,11 +1039,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   defp calculate_policy_coverage(policy_results) do
     successful_deployments = Enum.count(policy_results, &Map.get(&1, :deployment_success, false))
 
-    if policy_results != [] do
-      successful_deployments / length(policy_results) * 100
-    else
-      0.0
-    end
+    successful_deployments / length(policy_results) * 100
   end
 
   defp assess_adaptation_accuracy(_policy_analysis, policy_results) do

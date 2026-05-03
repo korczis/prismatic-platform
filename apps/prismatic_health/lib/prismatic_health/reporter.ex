@@ -570,16 +570,16 @@ defmodule PrismaticHealth.Reporter do
     end
   end
 
-  defp status_css_class(status, theme) do
-    base = case status do
+  defp status_css_class(status, _theme) do
+    # Theme parameter retained for future dark-mode support; only :light is
+    # currently dispatched, so the dark suffix is a no-op for now.
+    case status do
       :healthy -> "healthy"
       :degraded -> "degraded"
       :unhealthy -> "unhealthy"
       :error -> "error"
       _ -> "unknown"
     end
-
-    if theme == :dark, do: "#{base} dark", else: base
   end
 
   defp status_to_numeric(status) do

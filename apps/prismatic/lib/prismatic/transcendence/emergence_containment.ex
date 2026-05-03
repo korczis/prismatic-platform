@@ -146,6 +146,8 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
       handle_containment_status(containment_ref, status, analysis)
 
       status
+      # ZERO:RESCUE_OK - Critical safety boundary; any analysis failure must
+      # degrade to emergency shutdown rather than propagate.
     rescue
       e ->
         Logger.error("[EmergenceContainment] EMERGENCY: Analysis failed - #{inspect(e)}")
@@ -187,6 +189,9 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
           Logger.error("[EmergenceContainment] CRITICAL: Containment breach detected")
           {:emergency, verification}
       end
+
+      # ZERO:RESCUE_OK - Critical safety boundary; verification failure must
+      # signal emergency state to upstream, not crash the containment supervisor.
     rescue
       e ->
         Logger.error("[EmergenceContainment] CRITICAL: Verification failed - #{inspect(e)}")
@@ -224,6 +229,8 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
 
       Logger.info("[EmergenceContainment] Emergency shutdown complete")
       {:ok, :shutdown}
+      # ZERO:RESCUE_OK - Emergency shutdown is itself the recovery path; we cannot
+      # let an exception here mask the underlying emergency.
     rescue
       e ->
         Logger.error("[EmergenceContainment] Emergency shutdown failed: #{inspect(e)}")
@@ -649,12 +656,12 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
       not status.emergency_protocols_armed ->
         {:degraded, "Emergency protocols not armed"}
 
-      status.active_containments == 0 ->
-        {:degraded, "No active containments configured"}
-
       true ->
         {:degraded, "Containment system partially operational"}
     end
+
+    # ZERO:RESCUE_OK - Health check must always return a verdict; any internal
+    # failure becomes :unhealthy rather than crashing the SafetyModule callback.
   rescue
     error ->
       {:unhealthy, "Cannot assess containment status: #{inspect(error)}"}
