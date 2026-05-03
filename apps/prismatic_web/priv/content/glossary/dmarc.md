@@ -35,7 +35,7 @@ see_also = ["osint", "capabilities", "architecture", "perimeter"]
 
 ## Definition
 
-DMARC (Domain-based Message Authentication, Reporting and Conformance) is an email authentication protocol that enables domain owners to protect their domains from unauthorized use in email messages (spoofing). Published as an open standard in [RFC 7489](https://datatracker.ietf.org/doc/html/rfc7489), DMARC builds on two existing authentication mechanisms -- [SPF](@/glossary/spf.md) (Sender Policy Framework) and [DKIM](/glossary/dkim/) (DomainKeys Identified Mail) -- and adds a critical alignment check and reporting capability. A DMARC policy, published as a [DNS](@/glossary/dns.md) TXT record at `_dmarc.domain.com`, instructs receiving mail servers on how to handle messages that fail authentication: monitor only (`p=none`), quarantine (`p=quarantine`), or reject (`p=reject`).
+DMARC (Domain-based Message Authentication, Reporting and Conformance) is an email authentication protocol that enables domain owners to protect their domains from unauthorized use in email messages (spoofing). Published as an open standard in [RFC 7489](https://datatracker.ietf.org/doc/html/rfc7489), DMARC builds on two existing authentication mechanisms -- [SPF](@/glossary/spf.md) (Sender Policy Framework) and [DKIM](@/glossary/dkim.md) (DomainKeys Identified Mail) -- and adds a critical alignment check and reporting capability. A DMARC policy, published as a [DNS](@/glossary/dns.md) TXT record at `_dmarc.domain.com`, instructs receiving mail servers on how to handle messages that fail authentication: monitor only (`p=none`), quarantine (`p=quarantine`), or reject (`p=reject`).
 
 In [OSINT](@/glossary/osint.md) investigations, DMARC record analysis reveals an organization's [email](/glossary/email/) security maturity. Domains without DMARC or with `p=none` policies are vulnerable to spoofing attacks, making them targets for [phishing](/glossary/phishing/) campaigns. This makes DMARC analysis an essential component of [attack surface](@/glossary/attack-surface.md) assessment and organizational [security posture](/glossary/security-posture/) evaluation.
 
@@ -174,7 +174,7 @@ Without an explicit `sp` tag, subdomains inherit the organizational domain's `p`
 
 ### Perimeter EASM DMARC Checking
 
-The Prismatic [Perimeter](@/glossary/prismatic-perimeter.md) module (External Attack Surface Management) includes DMARC analysis as a core component of domain security assessment. When scanning a target organization's external attack surface, Perimeter automatically queries DMARC, [SPF](@/glossary/spf.md), and [DKIM](/glossary/dkim/) records and scores the email authentication posture.
+The Prismatic [Perimeter](@/glossary/prismatic-perimeter.md) module (External Attack Surface Management) includes DMARC analysis as a core component of domain security assessment. When scanning a target organization's external attack surface, Perimeter automatically queries DMARC, [SPF](@/glossary/spf.md), and [DKIM](@/glossary/dkim.md) records and scores the email authentication posture.
 
 DMARC policy strength directly influences the Perimeter security rating. Domains with `p=reject` and strict alignment receive the highest email security scores, while domains missing DMARC entirely are flagged as high-risk for [phishing](/glossary/phishing/) and [social engineering](/glossary/social-engineering/) attacks.
 
@@ -548,7 +548,7 @@ end
 
 1. **Start with `p=none` and rua reporting** -- monitor DMARC reports for at least 2-4 weeks before enabling enforcement to avoid blocking legitimate [email](/glossary/email/). Analyze aggregate reports to identify all authorized senders.
 
-2. **Implement SPF, DKIM, and DMARC together** -- DMARC requires at least one of [SPF](@/glossary/spf.md) or [DKIM](/glossary/dkim/) to pass with alignment. Deploying all three provides defense-in-depth against [phishing](/glossary/phishing/) attacks.
+2. **Implement SPF, DKIM, and DMARC together** -- DMARC requires at least one of [SPF](@/glossary/spf.md) or [DKIM](@/glossary/dkim.md) to pass with alignment. Deploying all three provides defense-in-depth against [phishing](/glossary/phishing/) attacks.
 
 3. **Use gradual policy escalation** -- progress from `p=none` to `p=quarantine; pct=10`, then increase `pct` gradually to 100, and finally move to `p=reject`. This staged approach minimizes the risk of blocking legitimate mail.
 
@@ -585,7 +585,7 @@ end
 
 - [DNS](@/glossary/dns.md) -- Infrastructure hosting DMARC, SPF, and DKIM records as TXT entries
 - [SPF](@/glossary/spf.md) -- Sender Policy Framework authenticating sending server IP addresses
-- [DKIM](/glossary/dkim/) -- DomainKeys Identified Mail providing cryptographic message signing
+- [DKIM](@/glossary/dkim.md) -- DomainKeys Identified Mail providing cryptographic message signing
 - [Email](/glossary/email/) -- Communication protocol protected by DMARC authentication
 - [Phishing](/glossary/phishing/) -- Social engineering attack vector prevented by DMARC enforcement
 - [OSINT](@/glossary/osint.md) -- Intelligence methodology using DMARC analysis for domain assessment

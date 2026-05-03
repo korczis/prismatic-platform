@@ -685,7 +685,7 @@ end
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage providing shared in-memory tables
 - [Named Table](@/glossary/named-table.md) -- ETS tables consuming shared memory outside process heaps
 - [Message Queue](@/glossary/message-queue.md) -- process mailboxes that consume heap memory
-- [Garbage Collection](/glossary/garbage-collection/) -- the per-process GC mechanism
+- [Garbage Collection](@/glossary/garbage-collection.md) -- the per-process GC mechanism
 - [Binary](@/glossary/binary.md) -- BEAM binary data type with reference-counted large binaries
 - [Atom](/glossary/atom/) -- immutable, never-GCed identifiers in the global atom table
 - [Scheduler](@/glossary/scheduler.md) -- BEAM scheduler that triggers GC via reduction counting

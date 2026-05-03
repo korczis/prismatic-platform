@@ -501,7 +501,7 @@ end
 - [Server-Sent Events](@/glossary/server-sent-events.md) -- unidirectional real-time server-to-client streaming
 - [Scheduler](@/glossary/scheduler.md) -- BEAM's preemptive scheduler providing soft real-time guarantees
 - [Reduction](/glossary/reduction/) -- the work unit used for BEAM preemptive scheduling budgets
-- [Garbage Collection](/glossary/garbage-collection/) -- per-process GC enabling real-time behavior
+- [Garbage Collection](@/glossary/garbage-collection.md) -- per-process GC enabling real-time behavior
 - [GenServer](@/glossary/genserver.md) -- the process abstraction commonly used for real-time state management
 - [Telemetry](@/glossary/telemetry.md) -- metrics and events system for monitoring real-time performance
 - [Time to First Byte](@/glossary/time-to-first-byte.md) -- latency metric for initial response delivery

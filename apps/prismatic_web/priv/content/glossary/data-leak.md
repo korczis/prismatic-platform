@@ -465,7 +465,7 @@ end
 - [EASM](@/glossary/easm.md) -- External attack surface management for continuous leak detection
 - [Dark Web](@/glossary/dark-web.md) -- Networks where leaked data is traded and distributed
 - [OSINT](@/glossary/osint.md) -- Intelligence collection methodology for discovering data leaks
-- [SEAL](/glossary/seal/) -- Security Enforcement Absolute Lock doctrine preventing leaks
+- [SEAL](@/glossary/seal.md) -- Security Enforcement Absolute Lock doctrine preventing leaks
 - [DMARC](@/glossary/dmarc.md) -- Email authentication preventing information leakage through spoofed messages
 - [Encryption](@/glossary/encryption.md) -- Data protection rendering leaked data unreadable
 - [Input Sanitization](@/glossary/input-sanitization.md) -- Preventing injection attacks that lead to data exposure

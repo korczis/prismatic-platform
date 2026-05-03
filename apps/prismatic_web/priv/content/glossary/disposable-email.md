@@ -531,7 +531,7 @@ end
 - [DMARC](@/glossary/dmarc.md) -- Email authentication protocol that disposable services typically lack or misconfigure
 - [OSINT](@/glossary/osint.md) -- Intelligence methodology where disposable email detection serves as a critical entity verification signal
 - [SPF](@/glossary/spf.md) -- Sender Policy Framework for email authentication verification
-- [DKIM](/glossary/dkim/) -- DomainKeys Identified Mail for cryptographic email validation
+- [DKIM](@/glossary/dkim.md) -- DomainKeys Identified Mail for cryptographic email validation
 - [Threat Intelligence](@/glossary/threat-intelligence.md) -- Disposable emails as indicators of compromise in threat landscapes
 - [Data Quality](@/glossary/data-quality.md) -- Email validation as a fundamental data quality dimension
 - [Fraud Detection](/glossary/fraud-detection/) -- Disposable email usage as a fraud risk indicator

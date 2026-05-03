@@ -35,7 +35,7 @@ image_alt = "Credential - Prismatic Platform"
 
 A **credential** is a digital artifact that proves an entity's claimed identity and authorizes access to protected resources. Credentials serve as the foundational bridge between [authentication](@/glossary/authentication.md) (proving who you are) and [authorization](@/glossary/authorization.md) (determining what you can do). Without properly managed credentials, no security boundary can be trusted.
 
-In the context of the Prismatic Platform, credentials govern three critical domains: platform infrastructure access, user session management, and OSINT tool [authentication](@/glossary/authentication.md) for intelligence-gathering operations. The platform's [SEAL](/glossary/seal/) doctrine mandates that credentials never appear in source code, are never logged, and are always injected at runtime through environment variables or secret management systems.
+In the context of the Prismatic Platform, credentials govern three critical domains: platform infrastructure access, user session management, and OSINT tool [authentication](@/glossary/authentication.md) for intelligence-gathering operations. The platform's [SEAL](@/glossary/seal.md) doctrine mandates that credentials never appear in source code, are never logged, and are always injected at runtime through environment variables or secret management systems.
 
 ## Overview
 
@@ -84,7 +84,7 @@ A platform-specific credential type. The Erlang runtime uses a shared cookie to 
 
 ### SEAL Doctrine: No Hardcoded Secrets
 
-The Prismatic Platform enforces the [SEAL](/glossary/seal/) (Security Enforcement Absolute Lock) doctrine, which absolutely prohibits hardcoded credentials in any form. This is not advisory -- it is enforced by pre-commit hooks that scan staged files for credential patterns and block commits containing potential [secrets](@/glossary/secrets.md).
+The Prismatic Platform enforces the [SEAL](@/glossary/seal.md) (Security Enforcement Absolute Lock) doctrine, which absolutely prohibits hardcoded credentials in any form. This is not advisory -- it is enforced by pre-commit hooks that scan staged files for credential patterns and block commits containing potential [secrets](@/glossary/secrets.md).
 
 **Banned patterns under SEAL**:
 
@@ -294,7 +294,7 @@ The platform enforces credential security through multiple layers:
 
 2. **`.gitignore` exclusions** -- Common credential file patterns (`.env`, `*.pem`, `*.key`, `credentials.json`) are excluded from version control.
 
-3. **CI/CD validation** -- The `mix check.doctrines` task validates [SEAL](/glossary/seal/) compliance across the entire codebase, detecting hardcoded [secrets](@/glossary/secrets.md) that might have bypassed pre-commit checks.
+3. **CI/CD validation** -- The `mix check.doctrines` task validates [SEAL](@/glossary/seal.md) compliance across the entire codebase, detecting hardcoded [secrets](@/glossary/secrets.md) that might have bypassed pre-commit checks.
 
 4. **Runtime validation** -- The platform validates credential format and liveness at startup, failing fast with clear error messages when required credentials are missing or malformed.
 
@@ -554,7 +554,7 @@ end
 - [Secret](@/glossary/secrets.md) -- any sensitive value requiring protection, including credentials
 - [Encryption](@/glossary/encryption.md) -- cryptographic protection for credentials in storage and transit
 - [Injection](@/glossary/injection.md) -- attack vector that can expose or bypass credential checks
-- [SEAL](/glossary/seal/) -- Security Enforcement Absolute Lock doctrine governing credential handling
+- [SEAL](@/glossary/seal.md) -- Security Enforcement Absolute Lock doctrine governing credential handling
 - [Credential Management](@/glossary/credential-management.md) -- lifecycle practices for credential security
 - [Credential Stuffing](@/glossary/credential-stuffing.md) -- automated attack using stolen credential databases
 - [Cipher Suite](@/glossary/cipher-suite.md) -- TLS configuration protecting credential transmission

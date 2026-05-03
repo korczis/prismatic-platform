@@ -529,7 +529,7 @@ The telemetry pipeline captures execution times for all OSINT tool runs, DD pipe
 - [OTEL](/glossary/otel/) -- Observability enforcement doctrine requiring telemetry instrumentation
 - [Health Check](@/glossary/health-check.md) -- Service health verification with execution time budgets
 - [Scheduler](@/glossary/scheduler.md) -- BEAM scheduler that preempts processes based on reductions
-- [Garbage Collection](/glossary/garbage-collection/) -- Per-process GC that causes execution time spikes
+- [Garbage Collection](@/glossary/garbage-collection.md) -- Per-process GC that causes execution time spikes
 - [Flame Graph](/glossary/flame-graph/) -- Visualization of call stack timing for bottleneck identification
 
 ## See Also

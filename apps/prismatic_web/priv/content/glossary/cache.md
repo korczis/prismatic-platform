@@ -36,7 +36,7 @@ see_also = ["capabilities", "architecture", "agents"]
 
 A cache is a high-speed data storage layer positioned between a data consumer and a primary data source, storing copies of frequently or recently accessed data to reduce access latency and load on the underlying storage system. Caches exploit the **principle of temporal locality** -- data accessed once is likely to be accessed again soon -- and **spatial locality** -- data near recently accessed data is likely to be accessed next. The fundamental trade-off of caching is between **data freshness** (how current cached data is) and **performance** (how fast access is).
 
-In the Prismatic Platform, [ETS](@/glossary/ets.md) (Erlang Term Storage) serves as the foundational caching mechanism, but the platform extends far beyond simple key-value caching. The `PrismaticWeb.Cache.HierarchicalCache` module implements a 3-level tiered caching architecture (ETS -> [Cachex](/glossary/cachex/) -> external source) that provides sub-50ms response times across all platform domains: the OSINT ToolRegistry (157 tools), Academy TopicRegistry, DD SourceRegistry, glossary content rendering, and API endpoint routing.
+In the Prismatic Platform, [ETS](@/glossary/ets.md) (Erlang Term Storage) serves as the foundational caching mechanism, but the platform extends far beyond simple key-value caching. The `PrismaticWeb.Cache.HierarchicalCache` module implements a 3-level tiered caching architecture (ETS -> [Cachex](@/glossary/cachex.md) -> external source) that provides sub-50ms response times across all platform domains: the OSINT ToolRegistry (157 tools), Academy TopicRegistry, DD SourceRegistry, glossary content rendering, and API endpoint routing.
 
 ## Overview
 
@@ -50,7 +50,7 @@ However, ETS alone is not sufficient for production-grade caching. Real systems 
 - **Fallback chains** -- cache misses must resolve transparently
 - **Observability** -- cache hit rates and latency must be measurable via [Telemetry](@/glossary/telemetry.md)
 
-The Prismatic Platform addresses all of these concerns through its HierarchicalCache architecture, which combines ETS speed with [Cachex](/glossary/cachex/) flexibility and transparent external-source fallback.
+The Prismatic Platform addresses all of these concerns through its HierarchicalCache architecture, which combines ETS speed with [Cachex](@/glossary/cachex.md) flexibility and transparent external-source fallback.
 
 ## Technical Deep Dive
 
@@ -90,7 +90,7 @@ The `read_concurrency: true` option is critical for cache tables -- it optimizes
 
 ### Cachex Integration
 
-[Cachex](/glossary/cachex/) extends basic ETS caching with production-grade features:
+[Cachex](@/glossary/cachex.md) extends basic ETS caching with production-grade features:
 
 - **Built-in TTL**: Automatic key expiration with lazy and proactive cleanup
 - **Warming**: Pre-populate cache on startup via warmers
@@ -760,7 +760,7 @@ end
 ## Related Terms
 
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage, the foundation of L1 caching
-- [Cachex](/glossary/cachex/) -- Feature-rich Elixir caching library used for L2
+- [Cachex](@/glossary/cachex.md) -- Feature-rich Elixir caching library used for L2
 - [Meilisearch](@/glossary/meilisearch.md) -- Full-text search engine with cached query results
 - [GenServer](@/glossary/genserver.md) -- OTP server pattern managing cache lifecycle
 - [Telemetry](@/glossary/telemetry.md) -- Observability framework for cache metrics

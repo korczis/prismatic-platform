@@ -474,7 +474,7 @@ end
 - [GenServer](@/glossary/genserver.md) -- stateful processes where reduction monitoring is critical
 - [NIF](/glossary/nif/) -- native code that bypasses reduction accounting
 - [Dirty Scheduler](@/glossary/dirty-scheduler.md) -- dedicated threads for long-running NIFs
-- [Garbage Collection](/glossary/garbage-collection/) -- per-process GC that consumes reductions
+- [Garbage Collection](@/glossary/garbage-collection.md) -- per-process GC that consumes reductions
 - [Telemetry](@/glossary/telemetry.md) -- observability framework for emitting reduction metrics
 - [Throughput](@/glossary/throughput.md) -- system capacity measured through reduction processing rates
 - [Profiling](@/glossary/profiling.md) -- performance analysis using reduction counts

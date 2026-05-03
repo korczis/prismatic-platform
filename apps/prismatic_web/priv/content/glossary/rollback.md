@@ -456,7 +456,7 @@ end
 
 - [Deployment Pipeline](@/architecture/_index.md) -- CI/CD rollback procedures and artifact retention
 - [Database Migrations](@/capabilities/_index.md) -- migration rollback patterns and testing strategies
-- [NWB Doctrine](/glossary/nwb/) -- the permanent solution doctrine and its interaction with rollback
+- [NWB Doctrine](@/glossary/nwb.md) -- the permanent solution doctrine and its interaction with rollback
 - [Disaster Recovery](@/architecture/_index.md) -- comprehensive recovery planning including PITR
 - [Fly.io Deployment](https://fly.io/docs/apps/deploy/) -- platform-specific rollback commands
 - [Ecto.Multi documentation](https://hexdocs.pm/ecto/Ecto.Multi.html) -- coordinated transaction management

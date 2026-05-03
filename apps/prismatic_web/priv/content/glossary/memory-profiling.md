@@ -427,7 +427,7 @@ end
 - [Process](@/glossary/process.md) -- individual BEAM processes whose memory is profiled
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage tables with independent memory accounting
 - [Binary](@/glossary/binary.md) -- shared binary heap and reference counting mechanism
-- [Garbage Collection](/glossary/garbage-collection/) -- per-process GC that reclaims heap memory
+- [Garbage Collection](@/glossary/garbage-collection.md) -- per-process GC that reclaims heap memory
 - [Named Table](@/glossary/named-table.md) -- ETS tables identified by atom for profiling
 - [Observer](@/glossary/observer.md) -- GUI development tool for memory visualization
 - [Recon](/glossary/recon/) -- production-safe profiling library for BEAM systems
