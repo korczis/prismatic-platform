@@ -258,14 +258,22 @@ NO DOUBTS defines explicit confidence thresholds that determine when investigati
 
 The transition from investigation to execution follows a formal protocol:
 
-```
-INVESTIGATION PHASE (NABLA: maps uncertainty, preserves contradictions)
-    |
-    v
-confidence >= tau AND trinity_gate.passed AND all_axioms_compliant
-    |
-    v
-EXECUTION PHASE (decisive action, complete delivery, NO MERCY enforcement)
+```mermaid
+flowchart TD
+    Inv["INVESTIGATION PHASE<br/>NABLA — maps uncertainty, preserves contradictions"]
+    Gate{"confidence ≥ τ<br/>AND trinity_gate.passed<br/>AND all_axioms_compliant"}
+    Exec["EXECUTION PHASE<br/>decisive action · complete delivery · NO MERCY enforcement"]
+
+    Inv --> Gate
+    Gate -->|all pass| Exec
+    Gate -->|any fail| Inv
+
+    classDef phase fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef gate fill:#0f172a,stroke:#a855f7,color:#fff
+    classDef exec fill:#1e293b,stroke:#dc2626,color:#fff
+    class Inv phase
+    class Gate gate
+    class Exec exec
 ```
 
 This transition protocol ensures that the platform never acts on insufficient evidence, while also preventing analysis paralysis by defining clear confidence thresholds for each operational context.
@@ -303,11 +311,24 @@ The platform actively monitors for NO DOUBTS violations through automated detect
 
 ### Resolution Flow
 
-```
-Doubt Detected --> Investigation Required --> Evidence Gathered --> Trinity Gate --> Action Authorized
-       |                    |                       |                   |                |
-  Operation             Read/Analyze            Tests/Proofs       All 3 Gates        Execute
-   Paused               Understand               Verify              Pass            Decisively
+```mermaid
+flowchart LR
+    Doubt["Doubt Detected<br/><i>Operation paused</i>"]
+    Inv["Investigation Required<br/><i>Read &amp; analyze, understand</i>"]
+    Evid["Evidence Gathered<br/><i>Tests / proofs verify</i>"]
+    Gate{"Trinity Gate<br/><i>All 3 gates pass</i>"}
+    Auth["Action Authorized<br/><i>Execute decisively</i>"]
+
+    Doubt --> Inv --> Evid --> Gate --> Auth
+
+    classDef pause fill:#1e293b,stroke:#dc2626,color:#fff
+    classDef work fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef gate fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef go fill:#1e293b,stroke:#10b981,color:#fff
+    class Doubt pause
+    class Inv,Evid work
+    class Gate gate
+    class Auth go
 ```
 
 ### Severity Levels
