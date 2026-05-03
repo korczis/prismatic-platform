@@ -584,6 +584,7 @@ Parallel Credo, Dialyzer, and compilation checks across 115 applications run thr
 - [Fault Tolerance](@/glossary/fault-tolerance.md) -- System resilience achieved through pool supervision and automatic worker restart
 - [Agent Registry](@/glossary/agent-registry.md) -- The registry tracking all available agents and their pool assignments
 - [Multi-Agent System](@/glossary/multi-agent-system.md) -- The broader multi-agent architecture that agent pools support
+- [Shared State](@/glossary/shared-state.md)
 
 ## See Also
 

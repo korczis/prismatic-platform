@@ -401,6 +401,7 @@ Beyond simple traversal queries, KuzuDB supports graph analytics operations that
 - [Embedding](@/glossary/embedding.md) - Node embeddings enriching KuzuDB graph structures
 - [Data Pipeline](@/glossary/data-pipeline.md) - Pipeline infrastructure feeding data into KuzuDB
 - [Cypher](@/glossary/cypher.md)
+- [Shortest Path](@/glossary/shortest-path.md)
 
 ## See Also
 

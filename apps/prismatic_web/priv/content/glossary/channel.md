@@ -290,6 +290,7 @@ channel.join()
 - [GraphQL](@/glossary/graphql.md) - API layer that can deliver subscriptions through channels
 - [Distributed System](@/glossary/distributed-system.md) - Architecture pattern requiring distributed real-time communication
 - [Process Isolation](@/glossary/process-isolation.md) - BEAM feature ensuring channel crash containment
+- [Real-time](@/glossary/real-time.md)
 
 ## See Also
 

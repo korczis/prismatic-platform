@@ -182,3 +182,8 @@ The `AdapterContractTest` macro provides standardized integration test suites th
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [Unit Test](@/glossary/unit-test.md)
+

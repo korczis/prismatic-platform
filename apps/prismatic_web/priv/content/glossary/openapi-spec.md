@@ -1145,6 +1145,7 @@ end
 - [Phoenix LiveView](@/glossary/phoenix-liveview.md) - Web framework complementing the REST API
 - [RBAC](@/glossary/rbac.md) - Role-based access control enforced on API endpoints
 - [Plug](@/glossary/plug.md) - Request pipeline handling API middleware
+- [Swagger](@/glossary/swagger.md)
 
 ## See Also
 

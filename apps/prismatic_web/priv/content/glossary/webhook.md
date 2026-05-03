@@ -248,3 +248,5 @@ External services like GitLab CI send webhooks to the platform when pipeline eve
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+<!-- NLLB:PLANNED_OK -->

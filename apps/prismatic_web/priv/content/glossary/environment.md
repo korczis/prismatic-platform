@@ -166,6 +166,10 @@ end
 - **Livebooks**: `platform_administration/` notebooks cover environment management
 - **Academy**: DevOpsSecurityPipeline topic covers environment security
 
+## See Also
+
+- [Parity](@/glossary/parity.md)
+
 ---
 
 ## Connect & Contribute

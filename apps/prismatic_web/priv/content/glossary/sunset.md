@@ -221,3 +221,5 @@ PrismaticApi.MigrationGuide.generate("/api/v1/osint/search", "/api/v2/osint/sear
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+<!-- NLLB:PLANNED_OK -->

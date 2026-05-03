@@ -214,6 +214,7 @@ Financial compliance workflows such as sanctions screening require saga coordina
 - [Circuit Breaker](@/glossary/circuit-breaker.md) - Failure detection triggering saga compensation paths
 - [GenServer](@/glossary/genserver.md) - Process abstraction implementing saga orchestrator logic
 - [Supervision Tree](@/glossary/supervision-tree.md) - Fault-tolerant process hierarchy hosting saga orchestrators
+- [Sidecar Pattern](@/glossary/sidecar-pattern.md)
 
 ## See Also
 

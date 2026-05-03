@@ -165,3 +165,5 @@ The Quality DNA system enables cross-session collaboration by persisting quality
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+<!-- NLLB:PLANNED_OK -->

@@ -542,6 +542,7 @@ NIS2 and ZKB compliance assessments require coordinating asset discovery, vulner
 - [Agent](@/glossary/agent.md) - The autonomous software entity being orchestrated
 - [Agent Pool](@/glossary/agent-pool.md) - Dynamic pool of agent processes managed by the orchestration supervisor
 - [AI Orchestration](@/glossary/ai-orchestration.md)
+- [Task Dispatch](@/glossary/task-dispatch.md)
 
 ## See Also
 

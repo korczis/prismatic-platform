@@ -222,3 +222,8 @@ Quality variance analysis reveals whether platform quality is uniformly high or 
 
 ---
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [Z-Score](@/glossary/z-score.md)
+

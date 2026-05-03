@@ -184,6 +184,10 @@ Phoenix LiveView connections use a different CSRF model than traditional form su
 - **Livebooks**: `security_compliance/` notebooks cover CSRF testing and validation
 - **Academy**: APISecurityAnalysis topic includes CSRF prevention patterns
 
+## See Also
+
+- [SSRF](@/glossary/ssrf.md)
+
 ---
 
 ## Connect & Contribute

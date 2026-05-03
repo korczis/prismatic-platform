@@ -229,3 +229,8 @@ The three sanctions OSINT adapters are self-registered and available at `/osint/
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [OFAC (Office of Foreign Assets Control)](@/glossary/ofac.md)
+

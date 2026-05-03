@@ -203,3 +203,5 @@ PrismaticDd.Repo.all(from e in EntityRecord, where: e.source_slug == "forbes-cz"
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+<!-- NLLB:PLANNED_OK -->

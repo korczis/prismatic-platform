@@ -290,6 +290,7 @@ The keepalive mechanism (comment lines sent at regular intervals) is particularl
 - [Backpressure](@/glossary/backpressure.md) - Flow control relevant to SSE when clients consume slowly
 - [Load Balancing](@/glossary/load-balancing.md) - Infrastructure concern for distributing long-lived SSE connections
 - [Observability](@/glossary/observability.md) - Monitoring SSE connection health and event delivery metrics
+- [Socket.IO](@/glossary/socket-io.md)
 
 ## See Also
 

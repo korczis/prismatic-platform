@@ -530,6 +530,7 @@ end
 - [GenServer](@/glossary/genserver.md) -- Process model for alert engine and monitoring services
 - [ETS](@/glossary/ets.md) -- In-memory storage for indicator deduplication sets
 - [Ensemble](@/glossary/ensemble.md) -- Multi-source scoring methods applied to dark web findings
+- [Paste Site](@/glossary/paste-site.md)
 
 ## See Also
 

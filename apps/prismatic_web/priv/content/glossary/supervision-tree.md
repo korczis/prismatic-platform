@@ -374,6 +374,7 @@ Process.alive?(GenServer.whereis(PrismaticPerimeter.Rating.Engine))
 - [Process Isolation](@/glossary/process-isolation.md) -- BEAM isolation underlying supervision
 - [Self-Healing](@/glossary/self-healing.md) -- Platform-level recovery complementing OTP supervision
 - [Circuit Breaker](@/glossary/circuit-breaker.md) -- Failure detection pattern within supervised processes
+- [Restart Intensity](@/glossary/restart-intensity.md)
 
 ## See Also
 

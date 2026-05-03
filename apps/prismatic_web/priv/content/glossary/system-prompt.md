@@ -245,3 +245,8 @@ enriched = PrismaticAgents.ContextEnricher.enrich(prompt, include_quality: true)
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | [GitHub](https://github.com/korczis/prismatic-platform)
+
+## See Also
+
+- [Temperature](@/glossary/temperature.md)
+

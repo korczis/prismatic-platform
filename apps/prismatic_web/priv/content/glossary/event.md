@@ -172,6 +172,10 @@ The DD pipeline publishes events on the `"dd:pipeline"` topic for real-time Live
 - **Livebooks**: `api_integration/` notebooks demonstrate event-driven patterns
 - **Academy**: Topics on distributed systems cover event architecture
 
+## See Also
+
+- [Webhooks](@/glossary/webhooks.md)
+
 ---
 
 ## Connect & Contribute

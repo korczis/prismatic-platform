@@ -611,6 +611,7 @@ Credo's advantage in the Elixir ecosystem is its native understanding of Elixir 
 - [Elixir](@/glossary/elixir.md) -- The programming language Credo analyzes
 - [Quality DNA](@/glossary/quality-dna.md) -- Cross-session quality tracking system that persists Credo results
 - [Technical Debt](@/glossary/technical-debt.md) -- Accumulated quality shortcuts that strict Credo enforcement prevents
+- [Readability](@/glossary/readability.md)
 
 ## See Also
 
