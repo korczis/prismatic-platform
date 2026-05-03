@@ -529,7 +529,7 @@ end
 
 - [Academy](@/academy/_index.md) -- the Prismatic learning platform using knowledge checks
 - [Capabilities](@/capabilities/_index.md) -- platform educational capabilities
-- [Learning Analytics Dashboard](/hub/academy/analytics) -- knowledge check performance visualization
+- {{ cross_link(path="/hub/academy/analytics", text="Learning Analytics Dashboard") }} -- knowledge check performance visualization
 - [Topic Registry Architecture](@/architecture/_index.md) -- metaprogramming system for topic registration
 
 ---

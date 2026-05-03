@@ -82,7 +82,7 @@ Under [KYC](@/glossary/kyc.md) obligations, "we merged because the names looked 
 ## Where to go next
 
 - **Academy**: [DD Investigation](@/academy/dd-investigation.md) — full case walkthrough
-- **Academy**: [Decision Core Fundamentals](/academy/learn/decision-core-fundamentals) — how resolved entities feed the decision engine
+- **Academy**: {{ cross_link(path="/academy/learn/decision-core-fundamentals", text="Decision Core Fundamentals") }} — how resolved entities feed the decision engine
 - **Glossary**: [Entity Resolution](@/glossary/entity-resolution.md), [Entity Graph](@/glossary/entity-graph.md), [Due Diligence](@/glossary/due-diligence.md), [KYC](@/glossary/kyc.md), [Knowledge Graph](@/glossary/knowledge-graph.md)
 
 Get the merges right and the rest of DD is plumbing. Get them wrong and everything downstream is noise.

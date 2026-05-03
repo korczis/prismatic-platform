@@ -408,7 +408,7 @@ For OSINT and due diligence operations, Prismatic provides structured assessment
 
 ## See Also
 
-- [Perimeter section](/perimeter/) -- Prismatic Perimeter's continuous security assessment capabilities
+- {{ cross_link(path="/perimeter/", text="Perimeter section") }} -- Prismatic Perimeter's continuous security assessment capabilities
 - NIST Cybersecurity Framework 2.0 -- https://www.nist.gov/cyberframework -- Federal standard for cybersecurity assessment
 - ISO 27001:2022 -- International standard for information security management assessment
 - FAIR Institute -- https://www.fairinstitute.org/ -- Quantitative risk assessment methodology

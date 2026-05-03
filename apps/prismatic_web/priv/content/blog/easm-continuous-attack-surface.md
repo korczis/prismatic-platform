@@ -158,8 +158,8 @@ Under [NIS2](@/glossary/nis2.md), Czech critical-infrastructure entities owe reg
 
 ## Where to go next
 
-- **Academy**: [EASM Development](/academy/learn/easm-development) — build the loop end-to-end
-- **Academy**: [Color Team Security](/academy/learn/color-team-security) — red/blue/purple workflows
+- **Academy**: {{ cross_link(path="/academy/learn/easm-development", text="EASM Development") }} — build the loop end-to-end
+- **Academy**: {{ cross_link(path="/academy/learn/color-team-security", text="Color Team Security") }} — red/blue/purple workflows
 - **Glossary**: [EASM](@/glossary/easm.md), [Attack Surface](@/glossary/attack-surface.md), [NIS2](@/glossary/nis2.md), [Threat Intelligence](@/glossary/threat-intelligence.md), [Risk Score](@/glossary/risk-score.md)
 
 Four edges. Close all of them or you do not have EASM — you have a scan.

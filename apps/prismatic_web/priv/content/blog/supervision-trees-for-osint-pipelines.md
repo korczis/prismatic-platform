@@ -94,7 +94,7 @@ A crashed adapter is fine. A crashed pipeline is a bug. A crashed envelope is a 
 ## Where to go next
 
 - **Academy**: [OTP Fundamentals](@/academy/otp-fundamentals.md) — runnable supervision tree exercises
-- **Academy**: [First Agent](/academy/learn/first-agent) — build your first supervised adapter
+- **Academy**: {{ cross_link(path="/academy/learn/first-agent", text="First Agent") }} — build your first supervised adapter
 - **Glossary**: [OTP](@/glossary/otp.md), [Supervision Tree](@/glossary/supervision-tree.md), [DynamicSupervisor](@/glossary/dynamic-supervisor.md), [GenServer](@/glossary/genserver.md), [Fault Tolerance](@/glossary/fault-tolerance.md)
 
 Let it crash. Just make sure the right thing crashes.

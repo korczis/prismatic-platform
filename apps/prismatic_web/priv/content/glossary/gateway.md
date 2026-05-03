@@ -572,7 +572,7 @@ config :prismatic_api, PrismaticApi.Gateway,
 - [Architecture](@/architecture/_index.md) -- platform architecture including gateway position
 - [Capabilities](@/capabilities/_index.md) -- platform capabilities exposed through the gateway
 - [API Documentation](@/api/swagger-ui.md) -- interactive SwaggerUI for the gateway
-- [OSINT Toolbox](/osint/toolbox/) -- 157 tools accessible via gateway API
+- {{ cross_link(path="/osint/toolbox/", text="OSINT Toolbox") }} -- 157 tools accessible via gateway API
 
 ---
 

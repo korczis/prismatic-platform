@@ -590,7 +590,7 @@ end
 
 - [Architecture](@/architecture/_index.md) -- actor-based concurrency architecture
 - [Capabilities](@/capabilities/_index.md) -- distributed communication capabilities
-- [DD Pipeline](/hub/dd/pipeline) -- real-time PubSub event streaming
+- {{ cross_link(path="/hub/dd/pipeline", text="DD Pipeline") }} -- real-time PubSub event streaming
 - [Erlang receive documentation](https://www.erlang.org/doc/reference_manual/expressions#receive) -- BEAM receive semantics
 
 ---

@@ -599,7 +599,7 @@ end
 
 - [Capabilities](@/capabilities/_index.md) -- performance monitoring capabilities
 - [Architecture](@/architecture/_index.md) -- telemetry and monitoring architecture
-- [Performance Testing](/hub/system) -- latency dashboard visualization
+- {{ cross_link(path="/hub/system", text="Performance Testing") }} -- latency dashboard visualization
 - [BEAM Performance Guide](https://www.erlang.org/doc/efficiency_guide/processes.html) -- understanding BEAM scheduling impact on latency
 
 ---

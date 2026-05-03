@@ -86,7 +86,7 @@ The test is simple: a regulator asks *"can you show me the current status of obl
 
 ## Where to go next
 
-- **Academy**: [EASM Development](/academy/learn/easm-development) — the asset-side feed
+- **Academy**: {{ cross_link(path="/academy/learn/easm-development", text="EASM Development") }} — the asset-side feed
 - **Academy**: [DD Investigation](@/academy/dd-investigation.md) — the supplier-side feed
 - **Glossary**: [NIS2](@/glossary/nis2.md), [Compliance](@/glossary/compliance.md), [EASM](@/glossary/easm.md), [Risk Assessment](@/glossary/risk-assessment.md), [Evidence](@/glossary/evidence.md)
 

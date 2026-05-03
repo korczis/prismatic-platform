@@ -533,7 +533,7 @@ end
 
 - [Authentication Architecture](@/architecture/_index.md) -- RSA-based token signing and verification
 - [Security Capabilities](@/capabilities/_index.md) -- cryptographic infrastructure overview
-- [OSINT Email Analysis](/hub/osint/tools) -- DKIM/SPF analysis tools
+- {{ cross_link(path="/hub/osint/tools", text="OSINT Email Analysis") }} -- DKIM/SPF analysis tools
 - [Erlang :public_key documentation](https://www.erlang.org/doc/man/public_key) -- BEAM cryptographic primitives
 
 ---

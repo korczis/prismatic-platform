@@ -83,7 +83,7 @@ For Prismatic, blue-green beats rolling — new release starts on a new VM, heal
 
 ## Where to go next
 
-- **Academy**: [Development Workflow](/academy/learn/development-workflow) — the release in CI
+- **Academy**: {{ cross_link(path="/academy/learn/development-workflow", text="Development Workflow") }} — the release in CI
 - **Glossary**: [Release](@/glossary/release.md), [OTP Release](@/glossary/otp-release.md), [Deployment](@/glossary/deployment.md), [Mix](@/glossary/mix.md), [Docker](@/glossary/docker.md)
 
 What ships is what you tested — if you configured the release correctly. Three mistakes break that guarantee. Avoid all three.

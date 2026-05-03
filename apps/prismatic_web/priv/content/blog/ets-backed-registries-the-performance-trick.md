@@ -98,7 +98,7 @@ In dev with `iex -S mix`, if a module is edited and the registry GenServer is *n
 
 ## Where to go next
 
-- **Academy**: [First Agent](/academy/learn/first-agent) — build a self-registering agent
+- **Academy**: {{ cross_link(path="/academy/learn/first-agent", text="First Agent") }} — build a self-registering agent
 - **Academy**: [Storage Patterns](@/academy/storage-patterns.md) — when ETS is the right adapter
 - **Glossary**: [ETS](@/glossary/ets.md), [Registry](@/glossary/registry.md), [Self-Registration](@/glossary/self-registration.md), [Metaprogramming](@/glossary/metaprogramming.md), [Agent Registry](@/glossary/agent-registry.md)
 

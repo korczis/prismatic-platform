@@ -220,4 +220,4 @@ The Decision Engine transforms Prismatic from an intelligence collection platfor
 
 ---
 
-*Explore the [DD Dashboard](/hub/dd/decisions) or learn about the [Nabla Confidence Framework](@/blog/nabla-infinity-epistemic-confidence.md) for uncertainty quantification.*
+*Explore the {{ cross_link(path="/hub/dd/decisions", text="DD Dashboard") }} or learn about the [Nabla Confidence Framework](@/blog/nabla-infinity-epistemic-confidence.md) for uncertainty quantification.*

@@ -443,7 +443,7 @@ end
 
 - [PostgreSQL EXPLAIN Documentation](https://www.postgresql.org/docs/current/using-explain.html)
 - [Platform Architecture](@/architecture/_index.md) -- database infrastructure and query patterns
-- [DD Pipeline](/hub/dd/pipeline) -- entity queries optimized through plan analysis
+- {{ cross_link(path="/hub/dd/pipeline", text="DD Pipeline") }} -- entity queries optimized through plan analysis
 - [Performance Testing](@/capabilities/_index.md) -- automated plan regression detection
 
 ---

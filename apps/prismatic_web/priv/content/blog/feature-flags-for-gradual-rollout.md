@@ -66,7 +66,7 @@ After three weeks, the flag is either at 100% (delete it + delete the old path) 
 
 ## Where to go next
 
-- **Academy**: [Development Workflow](/academy/learn/development-workflow) — flags in the delivery pipeline
+- **Academy**: {{ cross_link(path="/academy/learn/development-workflow", text="Development Workflow") }} — flags in the delivery pipeline
 - **Glossary**: [Feature Flag](@/glossary/feature-flag.md), [Deployment](@/glossary/deployment.md), [Rollback](@/glossary/rollback.md), [Release](@/glossary/release.md), [Telemetry](@/glossary/telemetry.md)
 
 Deploy is not release. Separate them, flag the risky changes, delete the flags on schedule, and bad rollouts stop being outages.

@@ -459,7 +459,7 @@ end
 ## See Also
 
 - [Prismatic API Architecture](@/architecture/_index.md) -- auto-introspecting resolver system
-- [OSINT Toolbox](/hub/osint/tools) -- 157 OSINT tools as resolver endpoints
+- {{ cross_link(path="/hub/osint/tools", text="OSINT Toolbox") }} -- 157 OSINT tools as resolver endpoints
 - [API Documentation](@/api/swagger-ui.md) -- OpenAPI specs for all resolved endpoints
 - [Absinthe Documentation](https://hexdocs.pm/absinthe/) -- Elixir GraphQL framework
 

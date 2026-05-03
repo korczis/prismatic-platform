@@ -502,8 +502,8 @@ JSON's success catalyzed the development of an ecosystem of supporting standards
 - [Architecture](@/architecture/_index.md) -- platform architecture using JSON throughout
 - [Capabilities](@/capabilities/_index.md) -- platform capabilities built on JSON interchange
 - [API Documentation](@/api/_index.md) -- REST API specification using JSON
-- [OSINT Toolbox](/osint/toolbox/) -- 157 tools returning structured JSON results
-- [DD Pipeline](/hub/dd/pipeline/) -- entity processing with JSONB storage
+- {{ cross_link(path="/osint/toolbox/", text="OSINT Toolbox") }} -- 157 tools returning structured JSON results
+- {{ cross_link(path="/hub/dd/pipeline/", text="DD Pipeline") }} -- entity processing with JSONB storage
 
 ---
 

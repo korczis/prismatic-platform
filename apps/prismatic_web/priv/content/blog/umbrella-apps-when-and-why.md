@@ -62,7 +62,7 @@ Pick an app. Ask: if the product killed this feature tomorrow, could I delete th
 ## Where to go next
 
 - **Academy**: [OTP Fundamentals](@/academy/otp-fundamentals.md) — supervision and app lifecycles
-- **Academy**: [Development Workflow](/academy/learn/development-workflow) — how umbrella work is structured day-to-day
+- **Academy**: {{ cross_link(path="/academy/learn/development-workflow", text="Development Workflow") }} — how umbrella work is structured day-to-day
 - **Glossary**: [Umbrella](@/glossary/umbrella.md), [Umbrella Application](@/glossary/umbrella-application.md), [OTP Application](@/glossary/otp-application.md), [Modularity](@/glossary/modularity.md), [Mix](@/glossary/mix.md)
 
 94 apps is not the goal. Being able to add or delete the 95th without fear — that is the goal.

@@ -504,7 +504,7 @@ The Czech NIS2 implementation adds additional consent requirements for critical 
 
 - [Capabilities](@/capabilities/_index.md) -- compliance and privacy capabilities
 - [Architecture](@/architecture/_index.md) -- consent management architecture
-- [Perimeter](/perimeter/) -- GDPR compliance assessment dashboard
+- {{ cross_link(path="/perimeter/", text="Perimeter") }} -- GDPR compliance assessment dashboard
 
 ---
 

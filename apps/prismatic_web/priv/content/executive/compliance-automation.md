@@ -60,100 +60,128 @@ Prismatic Platform's Regulatory Compliance Automation Suite transforms manual co
 ### 1.1 Multi-Regulatory Platform Architecture
 
 **Integrated Compliance Management:**
-```
-PRISMATIC COMPLIANCE AUTOMATION ARCHITECTURE
 
-Regulatory Intelligence Layer:
-├─ Horizon Scanning: Continuous monitoring of regulatory developments
-├─ Impact Assessment: Automated analysis of new regulation business impact
-├─ Change Management: Proactive adaptation to regulatory changes
-└─ Expert Network: Access to regulatory specialists and legal counsel
+```mermaid
+block-beta
+    columns 1
+    Intel["Regulatory Intelligence Layer<br/>Horizon scanning · Impact assessment · Change management · Expert network"]
+    Monitor["Compliance Monitoring Layer<br/>Continuous assessment · Evidence collection · Gap detection · Risk quantification"]
+    Engine["Automation Engine<br/>Process automation · Report generation · Audit prep · Stakeholder comms"]
+    Gov["Governance Interface<br/>Executive dashboards · Risk management · Decision support · Reporting"]
 
-Compliance Monitoring Layer:
-├─ Continuous Assessment: Real-time compliance status across all frameworks
-├─ Evidence Collection: Automated documentation and audit trail generation
-├─ Gap Detection: Proactive identification of compliance deficiencies
-└─ Risk Quantification: Financial and operational risk assessment
-
-Automation Engine:
-├─ Process Automation: Automated compliance processes and workflows
-├─ Report Generation: Automated regulatory reporting and submissions
-├─ Audit Preparation: Continuous audit readiness and evidence compilation
-└─ Stakeholder Communication: Automated compliance status reporting
-
-Governance Interface:
-├─ Executive Dashboards: Board-level compliance oversight and reporting
-├─ Risk Management: Integration with enterprise risk management systems
-├─ Decision Support: Compliance-informed strategic decision making
-└─ Stakeholder Reporting: Investor, customer, and regulator communication
+    style Intel fill:#1e293b,stroke:#3b82f6,color:#fff
+    style Monitor fill:#0f172a,stroke:#10b981,color:#fff
+    style Engine fill:#1e293b,stroke:#f59e0b,color:#fff
+    style Gov fill:#0f172a,stroke:#a855f7,color:#fff
 ```
 
 ### 1.2 Regulatory Coverage Scope
 
 **Primary Regulatory Frameworks:**
 
-**Data Privacy & Protection:**
-```
-GDPR (General Data Protection Regulation) - EU
-├─ Scope: All EU data processing, €20M or 4% global revenue penalties
-├─ Automation: 97% automated compliance monitoring and reporting
-├─ Key Requirements: Consent management, data subject rights, breach notification
-├─ Compliance Status: Fully compliant with continuous monitoring
-└─ ROI: €2.3M annually in avoided fines and operational efficiency
+**Regulatory Framework Coverage:**
 
-CCPA/CPRA (California Consumer Privacy Act) - US
-├─ Scope: California residents' personal information processing
-├─ Automation: 94% automated compliance with privacy rights management
-├─ Key Requirements: Consumer rights, data inventory, privacy policy compliance
-├─ Compliance Status: Compliant with enhanced privacy rights implementation
-└─ ROI: $1.1M annually in avoided penalties and operational savings
+<div class="grid gap-4 lg:grid-cols-2 my-6">
 
-Regional Privacy Laws: PIPEDA (Canada), LGPD (Brazil), PDPA (Singapore)
-├─ Multi-jurisdiction privacy compliance across 15+ countries
-├─ Automated privacy impact assessments and data mapping
-├─ Cross-border data transfer compliance and adequacy decisions
-└─ Harmonized privacy program with jurisdiction-specific adaptations
-```
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5 hover:border-blue-500/60 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">GDPR</h4>
+        <p class="text-xs text-gray-400">General Data Protection Regulation · EU</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/40">97% automated</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Scope</dt><dd>All EU data processing · €20M or 4% revenue penalty</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Requirements</dt><dd>Consent, data-subject rights, breach notification</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Status</dt><dd class="text-emerald-300">Fully compliant · continuous monitoring</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">ROI</dt><dd class="text-white font-mono">€2.3M / yr</dd></div>
+    </dl>
+  </div>
 
-**Cybersecurity Regulations:**
-```
-NIS2 Directive (Network and Information Systems) - EU
-├─ Scope: Essential and important entities across 18 sectors
-├─ Automation: 96% automated compliance monitoring and reporting
-├─ Key Requirements: Risk management, incident reporting, supply chain security
-├─ Compliance Status: Full NIS2 readiness with automated reporting
-└─ ROI: €1.8M annually through automated compliance and risk reduction
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5 hover:border-blue-500/60 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">CCPA / CPRA</h4>
+        <p class="text-xs text-gray-400">California Consumer Privacy Act · US</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/40">94% automated</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Scope</dt><dd>California residents' personal information</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Requirements</dt><dd>Consumer rights, data inventory, privacy policy</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Status</dt><dd class="text-emerald-300">Compliant · enhanced rights active</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">ROI</dt><dd class="text-white font-mono">$1.1M / yr</dd></div>
+    </dl>
+  </div>
 
-DORA (Digital Operational Resilience Act) - EU Financial Services
-├─ Scope: Financial entities' digital operational resilience
-├─ Automation: 93% automated operational resilience monitoring
-├─ Key Requirements: ICT risk management, incident reporting, testing
-├─ Compliance Status: Compliant with automated resilience assessment
-└─ ROI: €2.1M annually in avoided regulatory penalties and efficiency gains
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5 hover:border-emerald-500/60 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">NIS2 Directive</h4>
+        <p class="text-xs text-gray-400">Network &amp; Information Systems · EU</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">96% automated</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Scope</dt><dd>Essential &amp; important entities · 18 sectors</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Requirements</dt><dd>Risk mgmt, incident reporting, supply-chain</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Status</dt><dd class="text-emerald-300">Full NIS2 readiness · automated reporting</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">ROI</dt><dd class="text-white font-mono">€1.8M / yr</dd></div>
+    </dl>
+  </div>
 
-Industry-Specific: NERC CIP (Energy), HIPAA (Healthcare), PCI DSS (Payment)
-├─ Sector-specific cybersecurity requirements and standards
-├─ Automated control testing and evidence collection
-├─ Continuous compliance monitoring and gap remediation
-└─ Industry benchmark compliance scoring and reporting
-```
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5 hover:border-emerald-500/60 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">DORA</h4>
+        <p class="text-xs text-gray-400">Digital Operational Resilience · EU FinServ</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">93% automated</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Scope</dt><dd>Financial entities' digital operational resilience</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Requirements</dt><dd>ICT risk mgmt, incident reporting, testing</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Status</dt><dd class="text-emerald-300">Compliant · automated assessment</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">ROI</dt><dd class="text-white font-mono">€2.1M / yr</dd></div>
+    </dl>
+  </div>
 
-**Corporate Governance & Risk:**
-```
-SOC 2 Type II (Service Organization Control) - US/Global
-├─ Scope: Service organization controls for security, availability, confidentiality
-├─ Automation: 98% automated control testing and evidence collection
-├─ Key Requirements: Control design, operational effectiveness, audit evidence
-├─ Compliance Status: Certified with continuous readiness maintenance
-└─ ROI: $0.9M annually in audit costs reduction and operational efficiency
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5 hover:border-amber-500/60 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">SOC 2 Type II</h4>
+        <p class="text-xs text-gray-400">Service Organization Control · US / Global</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">98% automated</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Scope</dt><dd>Security, availability, confidentiality controls</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Requirements</dt><dd>Control design, operational effectiveness, evidence</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Status</dt><dd class="text-emerald-300">Certified · continuous readiness</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">ROI</dt><dd class="text-white font-mono">$0.9M / yr</dd></div>
+    </dl>
+  </div>
 
-ISO 27001 (Information Security Management) - Global
-├─ Scope: Information security management system certification
-├─ Automation: 95% automated ISMS monitoring and improvement
-├─ Key Requirements: Risk assessment, control implementation, management review
-├─ Compliance Status: Certified with automated continuous improvement
-└─ ROI: $1.2M annually in certification maintenance and security improvements
-```
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5 hover:border-amber-500/60 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">ISO 27001</h4>
+        <p class="text-xs text-gray-400">Information Security Management · Global</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">95% automated</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Scope</dt><dd>ISMS certification</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Requirements</dt><dd>Risk assessment, controls, management review</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">Status</dt><dd class="text-emerald-300">Certified · automated improvement</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-24 flex-shrink-0">ROI</dt><dd class="text-white font-mono">$1.2M / yr</dd></div>
+    </dl>
+  </div>
+
+</div>
+
+**Additional Coverage** — Regional privacy laws (PIPEDA, LGPD, PDPA) span 15+ countries with automated PIA + cross-border transfer compliance. Industry-specific frameworks (NERC CIP energy, HIPAA healthcare, PCI DSS payments) operate via automated control testing + continuous monitoring + benchmark scoring.
 
 ### 1.3 Compliance Automation Engine
 
@@ -195,35 +223,54 @@ Automation Benefits:
 ### 2.1 Continuous Compliance Assessment
 
 **Live Compliance Dashboard:**
-```
-╔══════════════════════════════════════════════════════════════════════════╗
-║                         COMPLIANCE CONTROL CENTER                       ║
-║                            LIVE STATUS DISPLAY                          ║
-╠══════════════════════════════════════════════════════════════════════════╣
-║                                                                          ║
-║  OVERALL COMPLIANCE SCORE: 98.7% (↑0.3% from last week)               ║
-║                                                                          ║
-║  REGULATORY FRAMEWORK STATUS:                                           ║
-║  ├─ GDPR: 99.2% ✅ (Minor documentation gap in Art. 30 records)       ║
-║  ├─ NIS2: 98.9% ✅ (Supply chain assessment in progress)              ║
-║  ├─ SOC 2: 100% ✅ (All controls operating effectively)               ║
-║  ├─ ISO 27001: 97.8% ⚠️  (Annual risk assessment due next week)       ║
-║  ├─ CCPA: 98.5% ✅ (Consumer rights request automation active)        ║
-║  └─ HIPAA: 99.1% ✅ (Administrative safeguards validated)             ║
-║                                                                          ║
-║  ACTIVE COMPLIANCE ALERTS:                                             ║
-║  ├─ Medium Priority: ISO 27001 annual risk assessment due (5 days)     ║
-║  ├─ Low Priority: GDPR Art. 30 documentation update needed             ║
-║  └─ Info: NIS2 supply chain assessment 78% complete                    ║
-║                                                                          ║
-║  UPCOMING REGULATORY DEADLINES:                                         ║
-║  ├─ Feb 28: ISO 27001 management review meeting                        ║
-║  ├─ Mar 15: GDPR data processing audit (quarterly)                     ║
-║  ├─ Mar 31: NIS2 incident reporting procedure validation               ║
-║  └─ Apr 30: SOC 2 Type II audit preparation                            ║
-║                                                                          ║
-╚══════════════════════════════════════════════════════════════════════════╝
-```
+
+<div class="rounded-xl border border-blue-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+    <div>
+      <h3 class="text-xl font-bold text-white">Compliance Control Center</h3>
+      <p class="text-sm text-gray-400 mt-1">Live status display · refreshed continuously</p>
+    </div>
+    <div class="text-right">
+      <div class="text-3xl font-bold text-emerald-300 font-mono leading-none">98.7%</div>
+      <div class="text-xs text-emerald-400 mt-1">↑0.3% wk-over-wk</div>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+
+    <div>
+      <h4 class="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-3">Framework Status</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-center justify-between"><span class="text-gray-200">GDPR</span><span class="font-mono text-emerald-300">99.2% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">NIS2</span><span class="font-mono text-emerald-300">98.9% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">SOC 2</span><span class="font-mono text-emerald-300">100% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">ISO 27001</span><span class="font-mono text-amber-300">97.8% ⚠</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">CCPA</span><span class="font-mono text-emerald-300">98.5% ✓</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">HIPAA</span><span class="font-mono text-emerald-300">99.1% ✓</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-xs font-semibold text-amber-300 uppercase tracking-wider mb-3">Active Alerts</h4>
+      <ul class="space-y-2.5 text-sm text-gray-300">
+        <li class="flex items-start gap-2"><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0"></span><span><span class="text-amber-300 font-medium">Medium</span> — ISO 27001 annual risk assessment due in 5 days</span></li>
+        <li class="flex items-start gap-2"><span class="inline-block w-2 h-2 rounded-full bg-blue-400 mt-1.5 flex-shrink-0"></span><span><span class="text-blue-300 font-medium">Low</span> — GDPR Art. 30 documentation update needed</span></li>
+        <li class="flex items-start gap-2"><span class="inline-block w-2 h-2 rounded-full bg-gray-500 mt-1.5 flex-shrink-0"></span><span><span class="text-gray-400 font-medium">Info</span> — NIS2 supply-chain assessment 78% complete</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-xs font-semibold text-purple-300 uppercase tracking-wider mb-3">Upcoming Deadlines</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="flex justify-between text-gray-300"><span>ISO 27001 mgmt review</span><span class="font-mono text-white">Feb 28</span></li>
+        <li class="flex justify-between text-gray-300"><span>GDPR processing audit</span><span class="font-mono text-white">Mar 15</span></li>
+        <li class="flex justify-between text-gray-300"><span>NIS2 incident-reporting val.</span><span class="font-mono text-white">Mar 31</span></li>
+        <li class="flex justify-between text-gray-300"><span>SOC 2 Type II audit prep</span><span class="font-mono text-white">Apr 30</span></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
 
 ### 2.2 Proactive Gap Detection & Remediation
 

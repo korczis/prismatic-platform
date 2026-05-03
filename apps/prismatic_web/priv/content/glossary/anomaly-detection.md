@@ -222,7 +222,7 @@ end
 ## See Also
 
 - [Academy Security Livebook](@/academy/_index.md) -- interactive anomaly detection exercises
-- [Perimeter EASM](/perimeter/) -- real-time attack surface anomaly monitoring
+- {{ cross_link(path="/perimeter/", text="Perimeter EASM") }} -- real-time attack surface anomaly monitoring
 - [Quality Gates](@/glossary/quality-gates.md) -- quality anomaly enforcement
 
 ---

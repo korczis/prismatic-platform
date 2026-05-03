@@ -483,7 +483,7 @@ end
 
 - [BEAM Architecture](@/architecture/_index.md) -- how reductions fit into the virtual machine design
 - [Performance Monitoring](@/capabilities/_index.md) -- reduction-based performance tracking
-- [Telemetry Dashboard](/hub/system) -- live scheduler utilization visualization
+- {{ cross_link(path="/hub/system", text="Telemetry Dashboard") }} -- live scheduler utilization visualization
 - [Erlang Efficiency Guide](https://www.erlang.org/doc/efficiency_guide/processes.html) -- official reduction documentation
 
 ---

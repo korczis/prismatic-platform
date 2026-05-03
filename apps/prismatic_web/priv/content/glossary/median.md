@@ -510,7 +510,7 @@ end
 - [Capabilities](@/capabilities/_index.md) -- statistical analysis capabilities
 - [Architecture](@/architecture/_index.md) -- metrics and monitoring architecture
 - [Performance Standards](@/architecture/_index.md) -- P50/P95 latency targets
-- [DD Scoring](/hub/dd) -- median-based entity risk aggregation
+- {{ cross_link(path="/hub/dd", text="DD Scoring") }} -- median-based entity risk aggregation
 
 ---
 

@@ -182,4 +182,4 @@ A professional dataroom is table stakes for sell-side M&A. By combining a standa
 
 ---
 
-*Explore the [DD Dashboard](/hub/dd/cases) or learn about [Automated Due Diligence](@/blog/automating-ma-due-diligence.md) for the buy-side perspective.*
+*Explore the {{ cross_link(path="/hub/dd/cases", text="DD Dashboard") }} or learn about [Automated Due Diligence](@/blog/automating-ma-due-diligence.md) for the buy-side perspective.*

@@ -73,8 +73,8 @@ LLM outputs are a firehose of confidence-free claims. Running them through ∇�
 
 ## Where to go next
 
-- **Academy**: [Nabla Infinity Guide](/academy/learn/nabla-infinity-guide) — the full axiom set + runnable examples
-- **Academy**: [Monte Carlo Fundamentals](/academy/learn/monte-carlo-fundamentals) — how uncertainty is estimated
+- **Academy**: {{ cross_link(path="/academy/learn/nabla-infinity-guide", text="Nabla Infinity Guide") }} — the full axiom set + runnable examples
+- **Academy**: {{ cross_link(path="/academy/learn/monte-carlo-fundamentals", text="Monte Carlo Fundamentals") }} — how uncertainty is estimated
 - **Glossary**: [Nabla Infinity](@/glossary/nabla-infinity.md), [Epistemic Reasoning](@/glossary/epistemic-reasoning.md), [Epistemic Validation](@/glossary/epistemic-validation.md), [Evidence](@/glossary/evidence.md), [Confidence](@/glossary/confidence.md)
 
 Know what you know. Know what you don't. Track both. Everything else is noise.

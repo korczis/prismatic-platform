@@ -525,7 +525,7 @@ end
 
 - [OSINT Tools](@/osint/_index.md) -- intelligence tools where recall drives detection quality
 - [Perimeter Security](@/capabilities/_index.md) -- asset discovery optimized for recall
-- [Sanctions Screening](/hub/dd/) -- compliance system with recall floor requirements
+- {{ cross_link(path="/hub/dd/", text="Sanctions Screening") }} -- compliance system with recall floor requirements
 - [Statistical Detection Architecture](@/architecture/_index.md) -- multi-stage detection pipeline design
 
 ---

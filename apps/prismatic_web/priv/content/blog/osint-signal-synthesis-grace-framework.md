@@ -84,7 +84,7 @@ Sealed means immutable. Once an envelope is produced, it is the audit record. Th
 
 GRACE is a framework, not a library. The Academy walks through it end-to-end with a runnable case study:
 
-- **Academy**: [First Agent](/academy/learn/first-agent) — build your first GRACE-compatible adapter
+- **Academy**: {{ cross_link(path="/academy/learn/first-agent", text="First Agent") }} — build your first GRACE-compatible adapter
 - **Academy**: [DD Investigation](@/academy/dd-investigation.md) — apply GRACE to a real case
 - **Glossary**: [OSINT](@/glossary/osint.md), [Entity Resolution](@/glossary/entity-resolution.md), [Confidence Score](@/glossary/confidence-score.md)
 

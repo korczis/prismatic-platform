@@ -204,4 +204,4 @@ MCP transforms Prismatic from a platform you interact with through a web interfa
 
 ---
 
-*Configure MCP in your AI assistant using the [MCP Guide](/developers/mcp/) or browse available tools at [API Documentation](@/api/_index.md).*
+*Configure MCP in your AI assistant using the {{ cross_link(path="/developers/mcp/", text="MCP Guide") }} or browse available tools at [API Documentation](@/api/_index.md).*

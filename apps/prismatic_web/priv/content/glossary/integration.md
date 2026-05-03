@@ -557,8 +557,8 @@ end
 
 - [Architecture](@/architecture/_index.md) -- platform integration architecture overview
 - [Capabilities](@/capabilities/_index.md) -- platform capabilities enabled by integration
-- [OSINT Toolbox](/osint/toolbox/) -- 157 integrated intelligence tools
-- [DD Pipeline](/hub/dd/pipeline/) -- integrated entity processing pipeline
+- {{ cross_link(path="/osint/toolbox/", text="OSINT Toolbox") }} -- 157 integrated intelligence tools
+- {{ cross_link(path="/hub/dd/pipeline/", text="DD Pipeline") }} -- integrated entity processing pipeline
 
 ---
 

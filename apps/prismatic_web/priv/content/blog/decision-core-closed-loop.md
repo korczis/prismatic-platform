@@ -70,8 +70,8 @@ The final stage is non-negotiable. Once sealed, an envelope is immutable. Any la
 
 ## Where to go next
 
-- **Academy**: [Decision Core Fundamentals](/academy/learn/decision-core-fundamentals) — end-to-end walkthrough
-- **Academy**: [Monte Carlo Fundamentals](/academy/learn/monte-carlo-fundamentals) — the uncertainty math
+- **Academy**: {{ cross_link(path="/academy/learn/decision-core-fundamentals", text="Decision Core Fundamentals") }} — end-to-end walkthrough
+- **Academy**: {{ cross_link(path="/academy/learn/monte-carlo-fundamentals", text="Monte Carlo Fundamentals") }} — the uncertainty math
 - **Glossary**: [Decision Core](@/glossary/decision-core.md), [Evidence](@/glossary/evidence.md), [Confidence](@/glossary/confidence.md), [Provenance](@/glossary/provenance.md), [Pipeline](@/glossary/pipeline.md)
 
 Six boring stages. One sealed envelope. One learning loop. The whole game.

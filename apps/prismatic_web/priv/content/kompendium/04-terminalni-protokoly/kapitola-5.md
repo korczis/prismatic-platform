@@ -289,7 +289,7 @@ Standardní auditní log musí zachycovat:
 - Pro jaký účel
 - Pod jakou autorizací
 
-Integrace s platformovým [Decision Engine](/hub/dd/decisions/) umožňuje formální evidence-based hodnocení governance compliance.
+Integrace s platformovým {{ cross_link(path="/hub/dd/decisions/", text="Decision Engine") }} umožňuje formální evidence-based hodnocení governance compliance.
 
 ## 7. Long-term follow-up
 
@@ -389,7 +389,7 @@ Každý adverse event musí vést k **strukturované integraci poznatků** do pr
 Robustní bezpečnostní protokoly nejsou pouze procedurálním ukotvením, ale vyžadují integraci s platformovou infrastrukturou:
 
 - **[Color Teams](@/glossary/color-teams.md)** — Strukturovaná vícebarevná evaluace rizikového profilu (red team adversarial probing, blue team defensive analysis, purple team integration); aplikovatelná na review protokolů před implementací.
-- **[Decision Engine](/hub/dd/decisions/)** — Evidence-based formální hodnocení rozhodnutí včetně calibration tracking (Brier score, ECE) pro evaluaci kvality klinických a operačních rozhodnutí.
+- **{{ cross_link(path="/hub/dd/decisions/", text="Decision Engine") }}** — Evidence-based formální hodnocení rozhodnutí včetně calibration tracking (Brier score, ECE) pro evaluaci kvality klinických a operačních rozhodnutí.
 - **[NABLA Infinity Framework](@/glossary/nabla-infinity.md)** — Formální reprezentace epistemických trajektorií subjektů; podporuje detekci subtilních epistemických změn, které by jinak unikly standardnímu screeningu.
 - **[Filozofie: Intelektuální suverenita](@/philosophy/intellectual-sovereignty.md)** — Filozofický rámec, který informuje cílový stav reintegrace (zachování či rekonstituce epistemické autonomie).
 - **[Filozofie: Epistemická integrita](@/philosophy/epistemic-integrity.md)** — Etický rámec definující obligace výzkumníka vůči subjektovi.
@@ -426,7 +426,7 @@ Návaznost: [Sekce 06 — Klinické aplikace](@/kompendium/06-klinicke-aplikace/
 - [NABLA Infinity Framework](@/glossary/nabla-infinity.md) — formální epistemická reprezentace
 - [Filozofie: Intelektuální suverenita](@/philosophy/intellectual-sovereignty.md)
 - [Filozofie: Epistemická integrita](@/philosophy/epistemic-integrity.md)
-- [Decision Engine](/hub/dd/decisions/) — evidence-based hodnocení rozhodnutí
+- {{ cross_link(path="/hub/dd/decisions/", text="Decision Engine") }} — evidence-based hodnocení rozhodnutí
 
 
 ## ⚡ Kritický krok
@@ -452,4 +452,4 @@ terminálního protokolu (i v rámci sebe-monitoringu) ověř:
 **Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
 - [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
-- [Glossary](@/glossary/_index.md) | [Philosophy](@/philosophy/_index.md) | [Developer Portal](@/developers/_index.md) | [Decision Engine](/hub/dd/decisions/)
+- [Glossary](@/glossary/_index.md) | [Philosophy](@/philosophy/_index.md) | [Developer Portal](@/developers/_index.md) | {{ cross_link(path="/hub/dd/decisions/", text="Decision Engine") }}

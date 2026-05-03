@@ -54,7 +54,7 @@ Pen tests are scoped to a system. Red teams are scoped to an outcome. A pen test
 
 ## Where to go next
 
-- **Academy**: [Color Team Security](/academy/learn/color-team-security) — the full workflow
+- **Academy**: {{ cross_link(path="/academy/learn/color-team-security", text="Color Team Security") }} — the full workflow
 - **Glossary**: [Red Team](@/glossary/red-team.md), [Security Operations](@/glossary/security-operations.md), [Penetration Testing](@/glossary/penetration-testing.md), [Threat Assessment](@/glossary/threat-assessment.md), [Remediation](@/glossary/remediation.md)
 
 Three colors. One loop. Drop any color and the loop breaks.
