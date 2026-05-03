@@ -333,8 +333,25 @@ apply_profile() {
       GIT_DEPTH=500
       COMPRESSION_LEVEL=6
       ;;
+    promo)
+      # Promo site focus: sites/<name>/ + apps/*/priv/content (markdown
+      # + templates + assets + deploy scripts), plus root configs that
+      # govern the build. No Elixir tests, no general docs/AIAD —
+      # purpose is "what does the deployed static site look like".
+      # Use this when iterating on Zola templates, NLLB link hygiene,
+      # service worker, deploy scripts.
+      FORMAT="tar.gz"
+      INCLUDE_TESTS=false
+      INCLUDE_DOCS=false
+      INCLUDE_AIAD=false
+      INCLUDE_CLAUDE_CONTEXT=false
+      INCLUDE_SESSION=false
+      INCLUDE_INFRA=true   # workflows + scripts/
+      INCLUDE_GIT=false
+      COMPRESSION_LEVEL=6
+      ;;
     *)
-      die "Unknown profile: $profile. Available: claude, chatgpt, infra, bugfix, analyst, product, dd"
+      die "Unknown profile: $profile. Available: claude, chatgpt, infra, bugfix, analyst, product, dd, promo"
       ;;
   esac
 
@@ -418,12 +435,62 @@ docker-compose.yml
 CORE_FILES
 
     # Source code patterns (single git ls-tree call, multiple greps)
+    #
+    # IMPORTANT: keep this in lockstep with critical_paths_check() at the end
+    # of this function. When a new content/template/config tree is added to
+    # the umbrella (e.g. sites/<x>, apps/<x>/priv/content/), include it
+    # HERE so AI consumers of the archive can analyse what they're looking at,
+    # not just the surrounding Elixir scaffolding.
     {
+      # Mix + Elixir source
       get_tracked_files '^apps/[^/]+/mix\.exs$'
       get_tracked_files '^apps/[^/]+/lib/.*\.ex$'
       $INCLUDE_TESTS && get_tracked_files '^apps/[^/]+/test/.*\.exs$'
       get_tracked_files '^apps/[^/]+/CLAUDE\.md$'
+      get_tracked_files '^apps/[^/]+/AGENTS\.md$'
+      get_tracked_files '^apps/[^/]+/README\.md$'
       get_tracked_files '^config/.*\.exs$'
+
+      # Phoenix templates (HEEx, EEx, LEEx) — same trees as .ex but
+      # different extensions. Without these the lib/ source is half-blind.
+      get_tracked_files '^apps/[^/]+/lib/.*\.heex$'
+      get_tracked_files '^apps/[^/]+/lib/.*\.eex$'
+      get_tracked_files '^apps/[^/]+/lib/.*\.leex$'
+
+      # priv/content — markdown content fed to Zola or Phoenix renderers.
+      # In this repo, apps/prismatic_web/priv/content/** holds 4000+ pages
+      # that drive the entire promo site.
+      get_tracked_files '^apps/[^/]+/priv/content/.*\.md$'
+      get_tracked_files '^apps/[^/]+/priv/content/.*\.toml$'
+      get_tracked_files '^apps/[^/]+/priv/content/.*\.html$'
+
+      # priv/templates, priv/static (config-only, not minified bundles)
+      get_tracked_files '^apps/[^/]+/priv/templates/.*\.(html|heex|eex)$'
+      get_tracked_files '^apps/[^/]+/priv/repo/migrations/.*\.exs$'
+
+      # priv/data — small structured fixtures (skip large dumps automatically
+      # via ls-tree; the size cap on the archive itself is the safety net).
+      get_tracked_files '^apps/[^/]+/priv/.*\.(json|yaml|yml|csv|sql)$'
+
+      # Asset sources (NOT compiled output) — JS, CSS, build configs
+      get_tracked_files '^apps/[^/]+/assets/.*\.(js|ts|css|scss|json|html)$'
+      get_tracked_files '^apps/[^/]+/assets/.*\.config\.(js|ts|cjs|mjs)$'
+      get_tracked_files '^apps/[^/]+/assets/package\.json$'
+      get_tracked_files '^apps/[^/]+/assets/tailwind\.config\.(js|cjs|mjs)$'
+
+      # sites/<name>/ — top-level static-site sources (Zola, Hugo, etc.)
+      # The single most important addition: sites/promo/ holds the
+      # entire Zola tree (templates, content, scripts, config.toml,
+      # package.json, justfile, .gitlab-ci.yml).
+      get_tracked_files '^sites/[^/]+/templates/.*\.(html|xml)$'
+      get_tracked_files '^sites/[^/]+/content/.*\.(md|html|toml)$'
+      get_tracked_files '^sites/[^/]+/static/.*\.(js|css|json|txt|xml|svg|html)$'
+      get_tracked_files '^sites/[^/]+/scripts/.*\.(sh|py|js)$'
+      get_tracked_files '^sites/[^/]+/.*\.(toml|json|yml|yaml)$'
+      get_tracked_files '^sites/[^/]+/(Dockerfile|justfile|Makefile|README\.md|CLAUDE\.md|AGENTS\.md)$'
+
+      # Top-level deploy/CI configs that drive the promo site
+      get_tracked_files '^\.github/workflows/.*deploy.*\.ya?ml$'
     } >> "$list_file"
 
     # AIAD ecosystem
@@ -474,6 +541,70 @@ CORE_FILES
   local count
   count=$(wc -l < "$list_file" | tr -d ' ')
   log_ok "Found $count files to pack"
+
+  # Sanity check — warn loudly if critical site paths are missing.
+  # Without this, AI consumers analysing a deploy bug or NLLB issue see
+  # only the Elixir scaffolding and miss the actual content/templates.
+  # "Brána je zelená, ale stojí na parkovišti" — exact phrase that
+  # spawned this regression check.
+  critical_paths_check "$list_file" "$count"
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CRITICAL-PATH ASSERTION
+# ─────────────────────────────────────────────────────────────────────────────
+# Detect "green-but-parked" packs where the headline file count looks fine
+# but the directories actually being worked on are silently absent. Each
+# probe is gated on whether the directory EXISTS in the working tree —
+# absent dirs are not flagged (e.g. on a stripped-down clone).
+
+critical_paths_check() {
+  local list_file="$1"
+  local count="$2"
+
+  # Skip in incremental modes (file list intentionally narrow)
+  if [[ -n "$SINCE_REF" ]] || $CHANGED_MODE || ((RECENT_DAYS > 0)) || [[ -n "$TARGET_APP" ]]; then
+    return 0
+  fi
+
+  # Probes: (path-pattern-in-list, working-tree-dir, human-label)
+  local probes=(
+    "^sites/promo/|sites/promo|Zola promo site (sites/promo/)"
+    "^apps/prismatic_web/priv/content/|apps/prismatic_web/priv/content|Promo markdown content (apps/prismatic_web/priv/content/)"
+    "^apps/[^/]+/lib/.*\.heex$|apps/prismatic_web/lib|Phoenix HEEx templates"
+    "^\.github/workflows/|.github/workflows|GitHub Actions workflows"
+  )
+
+  local missing=0
+  local first_warning=true
+  for probe in "${probes[@]}"; do
+    local pattern="${probe%%|*}"
+    local rest="${probe#*|}"
+    local dir="${rest%%|*}"
+    local label="${rest#*|}"
+
+    # Only check if the dir actually exists in working tree
+    [[ -d "$dir" ]] || continue
+
+    # Look for ANY file matching the pattern in the list
+    if ! grep -qE "$pattern" "$list_file" 2>/dev/null; then
+      if $first_warning; then
+        log_warn "Critical path probe found gaps:"
+        first_warning=false
+      fi
+      log_warn "  - $label is in tree but NOT in archive"
+      missing=$((missing + 1))
+    fi
+  done
+
+  if ((missing > 0)); then
+    log_warn "  $missing critical path(s) missing — archive may be 'green but parked'."
+    log_warn "  Extend generate_file_list() patterns or use --profile promo for site-only pack."
+    # Non-fatal: still produce the archive, but the warning is loud and
+    # written to stderr so CI can grep for it.
+  else
+    log_debug "Critical path check: all probes present"
+  fi
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1108,6 +1239,9 @@ PROFILES:
   --profile analyst   Everything included
   --profile product   Source + docs + README
   --profile dd        Full due diligence (everything + deep git)
+  --profile promo     Static-site focus: sites/promo + priv/content +
+                      Phoenix templates + deploy scripts. Use for
+                      Zola/NLLB/deploy debugging.
 
 INCREMENTAL MODES:
   --since REF         Only files changed since REF (commit/branch/tag)
