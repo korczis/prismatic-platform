@@ -196,10 +196,15 @@ const handlers = {
     }
 
     const sessionId = `session_${++sessionCounter}`;
-    const context = await browser.newContext({
+    const contextOpts = {
       viewport: params.viewport || { width: 1280, height: 720 },
       userAgent: params.user_agent || undefined,
-    });
+    };
+    // storage_state_path: load persisted cookies/localStorage (e.g., LinkedIn login session)
+    if (params.storage_state_path) {
+      contextOpts.storageState = params.storage_state_path;
+    }
+    const context = await browser.newContext(contextOpts);
     const page = await context.newPage();
 
     const session = { context, page, events: emptyEvents(), tracing: false };
@@ -385,6 +390,14 @@ const handlers = {
     if (!session) throw new Error(`Session not found: ${params.session_id}`);
 
     return { title: await session.page.title() };
+  },
+
+  async saveStorageState(params) {
+    const session = contexts.get(params.session_id);
+    if (!session) throw new Error(`Session not found: ${params.session_id}`);
+    if (!params.path) throw new Error('saveStorageState requires :path');
+    await session.context.storageState({ path: params.path });
+    return { ok: true, path: params.path };
   },
 
   async shutdown() {

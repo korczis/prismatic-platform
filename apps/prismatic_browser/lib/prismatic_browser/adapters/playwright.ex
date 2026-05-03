@@ -24,9 +24,9 @@ defmodule PrismaticBrowser.Adapters.Playwright do
 
   use GenServer
 
-  require Logger
-
   alias PrismaticBrowser.Types.{Snapshot, Target}
+
+  require Logger
 
   @call_timeout 60_000
 
@@ -42,12 +42,23 @@ defmodule PrismaticBrowser.Adapters.Playwright do
     call(:startSession, %{
       headless: Keyword.get(opts, :headless, true),
       viewport: Keyword.get(opts, :viewport),
-      user_agent: Keyword.get(opts, :user_agent)
+      user_agent: Keyword.get(opts, :user_agent),
+      storage_state_path: Keyword.get(opts, :storage_state_path)
     })
     |> case do
       {:ok, %{"session_id" => sid}} -> {:ok, sid}
       error -> error
     end
+  end
+
+  @doc """
+  Persist current browser context state (cookies, localStorage, sessionStorage)
+  to a JSON file at `path`. Use after a manual login flow to capture
+  authenticated session for later replay via `new_session(storage_state_path:)`.
+  """
+  @spec save_storage_state(String.t(), Path.t()) :: {:ok, map()} | {:error, term()}
+  def save_storage_state(session_id, path) when is_binary(path) do
+    call(:saveStorageState, %{session_id: session_id, path: path})
   end
 
   @impl PrismaticBrowser.Adapter

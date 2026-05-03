@@ -53,6 +53,9 @@ defmodule PrismaticOsintSources.MixProject do
       {:prismatic_storage_kuzudb, in_umbrella: true},
       {:prismatic_storage_meilisearch, in_umbrella: true},
 
+      # Browser automation (Playwright bridge for authenticated scrapes)
+      {:prismatic_browser, in_umbrella: true},
+
       # HTTP Client (Tesla - best in class)
       {:tesla, "~> 1.12"},
       {:hackney, "~> 1.20"},
