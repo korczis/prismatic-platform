@@ -84,6 +84,22 @@ These suppress **27 262 real Dialyzer findings** while letting only 15 slip thro
   - A code-level fix.
   - An inline `@dialyzer {:nowarn_function, ...}` with a documenting comment + GitLab issue link.
 
+## Phase 2 Removal Log
+
+Rolling log of catch-all removals from `.dialyzer_ignore.exs`. Each row = one Phase 2 commit.
+
+| Date | Pattern removed | Line | Exposed (visible Δ) | Suppressed Δ | Total Δ | Commit |
+|---|---|---|---|---|---|---|
+| 2026-05-03 | `~r"test/.*\.exs.*:.*"` | 80 | 0 (tests not dialyzed) | -0 | -0 | TBD Session #1 |
+| 2026-05-03 | `~r".*Jason\.Encoder\..*\.beam.*:.*"` | 85 | 0 (generated code clean) | -0 | -0 | TBD Session #1 |
+| 2026-05-03 | `~r".*:exact_compare$"` | 269 | 0 (duplicate of {:exact_compare}) | -0 | -0 | TBD Session #1 |
+
+Note: Phase 2 Session #1 removes 3 ZERO-RISK redundant patterns. Subsequent sessions
+escalate to LOW-RISK (`:contract_supertype`, `:extra_range`, `:contract_with_opaque`)
+then MEDIUM-RISK (per-app catch-alls) then HIGH-RISK (`:invalid_contract`,
+`:no_return`, `:guard_fail` — these will expose hundreds-thousands of warnings
+requiring per-app fix campaigns).
+
 ## Per-app workflow (the recipe)
 
 For each app under `apps/`, repeat this workflow:

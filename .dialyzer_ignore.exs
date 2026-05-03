@@ -75,16 +75,6 @@
   ~r"xmerl_.*\.erl.*:.*",
 
   # ==========================================================================
-  # TEST FILES - Not critical for production Dialyzer compliance
-  # ==========================================================================
-  ~r"test/.*\.exs.*:.*",
-
-  # ==========================================================================
-  # GENERATED CODE - Auto-generated protocol implementations
-  # ==========================================================================
-  ~r".*Jason\.Encoder\..*\.beam.*:.*",
-
-  # ==========================================================================
   # LEGACY STUB IMPLEMENTATIONS - Planned for replacement
   # ==========================================================================
   ~r".*:no_return.*stub.*",
@@ -261,12 +251,12 @@
 
   # ==========================================================================
   # CATCH-ALL FOR REMAINING EXACT_COMPARE WARNINGS
-  # These are defensive programming patterns with comparison checks that
-  # the static analyzer knows will always evaluate one way
-  # Added: 2025-01-17
+  # NOTE: 2026-05-03 Phase 2 — removed redundant `~r".*:exact_compare$"` (line was
+  # duplicate of `{:exact_compare}` tuple form below). Phase 1 already eliminated
+  # all 15 visible exact_compare warnings via dead-branch removals; the tuple form
+  # remains as defensive backstop for future regressions.
   # ==========================================================================
   {:exact_compare},
-  ~r".*:exact_compare$",
   # Catch all "can never evaluate" warnings (unknown warning type in dialyxir)
   ~r".*/= \[\] can never evaluate",
   ~r"can never evaluate to 'false'",
