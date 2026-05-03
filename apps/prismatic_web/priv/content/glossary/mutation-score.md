@@ -166,11 +166,9 @@ The platform also computes a weighted aggregate mutation score across all critic
                 </button>
             </div>
         </div>
-
         <div class="relative h-80" x-data="mutationScoreChart()" x-init="initChart()">
             <canvas id="mutationChart"></canvas>
         </div>
-
         <!-- Legend and Statistics -->
         <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="bg-gray-750 rounded-lg p-4">
@@ -181,7 +179,6 @@ The platform also computes a weighted aggregate mutation score across all critic
                 <div class="text-2xl font-bold text-white">100%</div>
                 <div class="text-xs text-gray-400">Required threshold</div>
             </div>
-
             <div class="bg-gray-750 rounded-lg p-4">
                 <div class="flex items-center gap-2 mb-2">
                     <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
@@ -190,7 +187,6 @@ The platform also computes a weighted aggregate mutation score across all critic
                 <div class="text-2xl font-bold text-white">90%</div>
                 <div class="text-xs text-gray-400">Required threshold</div>
             </div>
-
             <div class="bg-gray-750 rounded-lg p-4">
                 <div class="flex items-center gap-2 mb-2">
                     <div class="w-3 h-3 bg-green-500 rounded-full"></div>
@@ -200,7 +196,6 @@ The platform also computes a weighted aggregate mutation score across all critic
                 <div class="text-xs text-gray-400">Required threshold</div>
             </div>
         </div>
-
         <!-- Live Data Status Indicator -->
         <div class="mt-4 flex items-center justify-between text-sm">
             <div class="text-gray-400" x-show="!isLoading && !error">
@@ -221,7 +216,6 @@ The platform also computes a weighted aggregate mutation score across all critic
                 </span>
             </div>
         </div>
-
         <div x-show="isLoading" class="mt-4 flex items-center justify-center text-yellow-400">
             <svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -229,7 +223,6 @@ The platform also computes a weighted aggregate mutation score across all critic
             </svg>
             Connecting to live mutation score data...
         </div>
-
         <div x-show="error" class="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
             <div class="flex items-center text-red-400">
                 <span class="mr-2">⚠️</span>

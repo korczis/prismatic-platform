@@ -67,7 +67,6 @@ Alpine.js powers client-side filtering and interactions across all list views on
            @input="filterTech()"
            class="bg-gray-800 text-white border-gray-700 rounded-lg px-4 py-2 w-full"
            placeholder="Search technologies...">
-
     <div class="flex gap-2 mt-3">
         <template x-for="cat in categories" :key="cat">
             <button @click="toggleCategory(cat)"
@@ -76,7 +75,6 @@ Alpine.js powers client-side filtering and interactions across all list views on
                     x-text="cat"></button>
         </template>
     </div>
-
     <template x-for="tech in paginatedTech" :key="tech.id">
         <div class="p-4 rounded-xl border border-gray-700 hover:border-blue-500 transition"
              @click="window.location.href = tech.url">
@@ -84,7 +82,6 @@ Alpine.js powers client-side filtering and interactions across all list views on
             <p x-text="tech.description" class="text-gray-400 text-sm mt-1"></p>
         </div>
     </template>
-
     <div class="mt-4 text-gray-400 text-sm">
         Showing <span x-text="paginatedTech.length"></span>
         of <span x-text="filteredTech.length"></span> technologies

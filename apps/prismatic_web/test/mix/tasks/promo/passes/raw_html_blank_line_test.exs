@@ -106,11 +106,17 @@ defmodule Mix.Tasks.Promo.Passes.RawHtmlBlankLineTest do
     {new_text, count, viols} = RawHtmlBlankLine.process_file(contents, file, root)
 
     assert count == 1
-    assert viols == []
+    # process_file always reports the bug as a violation — orchestrator
+    # discards it in autofix mode and surfaces it in check mode.
+    assert length(viols) == 1
     refute new_text =~ "</div>\n\n    <div class=\"row\">"
     assert new_text =~ "</div>\n    <div class=\"row\">"
     # Trailing prose's blank line is OUTSIDE the block — must be preserved.
     assert new_text =~ "</div>\n\nTrailing prose."
+
+    # End-to-end through the public API: write the fixed text and re-check.
+    File.write!(file, new_text)
+    assert {:ok, 0} = RawHtmlBlankLine.run([file], content_root: root, check: true)
   end
 
   test "process_file leaves blank lines OUTSIDE HTML blocks untouched", %{content_root: root} do

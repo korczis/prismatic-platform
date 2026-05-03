@@ -166,11 +166,9 @@ CREATE REL TABLE DIRECTS(
                 </button>
             </div>
         </div>
-
         <div class="relative h-96" x-data="entityNetworkChart()" x-init="initChart()">
             <canvas id="entityChart"></canvas>
         </div>
-
         <!-- Entity Information Panel -->
         <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4" x-show="selectedEntityInfo">
             <div class="lg:col-span-2 bg-gray-750 rounded-lg p-4">
@@ -194,7 +192,6 @@ CREATE REL TABLE DIRECTS(
                     </div>
                 </div>
             </div>
-
             <!-- Relationship Summary -->
             <div class="bg-gray-750 rounded-lg p-4">
                 <h5 class="font-medium text-white mb-3">Relationship Types</h5>
@@ -208,7 +205,6 @@ CREATE REL TABLE DIRECTS(
                 </div>
             </div>
         </div>
-
         <!-- Live Data Status Indicator -->
         <div class="mt-6 flex items-center justify-between text-sm border-t border-gray-600 pt-4">
             <div class="text-gray-400" x-show="!isLoading && !error">
@@ -229,7 +225,6 @@ CREATE REL TABLE DIRECTS(
                 </span>
             </div>
         </div>
-
         <div x-show="isLoading" class="mt-6 flex items-center justify-center text-yellow-400 border-t border-gray-600 pt-4">
             <svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -237,7 +232,6 @@ CREATE REL TABLE DIRECTS(
             </svg>
             Connecting to KuzuDB graph database...
         </div>
-
         <div x-show="error" class="mt-6 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
             <div class="flex items-center text-red-400">
                 <span class="mr-2">🕸️</span>
@@ -245,7 +239,6 @@ CREATE REL TABLE DIRECTS(
                 <span x-text="error" class="ml-2 text-red-300"></span>
             </div>
         </div>
-
         <!-- Network Statistics -->
         <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4" x-show="!isLoading && !error">
             <div class="bg-gray-750 rounded-lg p-4 text-center">

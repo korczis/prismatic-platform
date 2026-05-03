@@ -100,7 +100,6 @@ Templates use Tera's template inheritance for consistent layout across all 1,050
     {% if page.extra.description %}
     <p class="text-lg text-gray-400 mb-8">{{ page.extra.description }}</p>
     {% endif %}
-
     <div class="prose prose-invert prose-lg max-w-none">
         {{ page.content | safe }}
     </div>

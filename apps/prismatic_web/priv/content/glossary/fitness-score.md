@@ -74,7 +74,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                 </button>
             </div>
         </div>
-
         <!-- Gauge Chart View -->
         <div x-show="viewMode === 'gauge'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <div class="bg-gray-750 rounded-lg p-6">
@@ -88,7 +87,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                     <div class="text-sm text-gray-400">Generation 19 Achievement</div>
                 </div>
             </div>
-
             <!-- Classification Breakdown -->
             <div class="bg-gray-750 rounded-lg p-6">
                 <h4 class="font-medium text-white mb-4">Threshold Classification</h4>
@@ -124,7 +122,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                 </div>
             </div>
         </div>
-
         <!-- Component Breakdown View -->
         <div x-show="viewMode === 'components'" class="mb-6">
             <div class="bg-gray-750 rounded-lg p-6">
@@ -134,7 +131,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                 </div>
             </div>
         </div>
-
         <!-- Historical Trends View -->
         <div x-show="viewMode === 'trends'" class="mb-6">
             <div class="bg-gray-750 rounded-lg p-6">
@@ -144,7 +140,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                 </div>
             </div>
         </div>
-
         <!-- Live Data Status for All Charts -->
         <div class="mb-6 p-4 bg-gray-750 rounded-lg border-l-4 border-indigo-500" x-data="{ showDetails: false }">
             <div class="flex items-center justify-between">
@@ -168,7 +163,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                     <span x-text="showDetails ? 'Hide Details' : 'Show Details'"></span>
                 </button>
             </div>
-
             <div x-show="showDetails" x-transition class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div class="p-3 bg-gray-600/30 rounded-lg">
                     <div class="font-medium text-green-400 mb-1">✅ Active Connections</div>
@@ -195,7 +189,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                     </div>
                 </div>
             </div>
-
             <div x-show="error" class="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
                 <div class="flex items-center text-red-400">
                     <span class="mr-2">🚨</span>
@@ -204,7 +197,6 @@ The score is not merely informational -- it is an enforcement mechanism. The [Qu
                 </div>
             </div>
         </div>
-
         <!-- Key Metrics Grid -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="bg-gray-750 rounded-lg p-4 text-center">

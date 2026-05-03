@@ -173,7 +173,6 @@ The HEEx template renders different levels of detail based on the current view m
           <p class="text-xl text-white"><%= @asset_details.last_scan %></p>
         </div>
       </div>
-
       <%!-- Layer 3: Raw evidence (deepest level) --%>
       <%= if assigns[:raw_evidence] do %>
         <div class="mt-4 bg-gray-900 rounded p-4 font-mono text-sm text-gray-300">

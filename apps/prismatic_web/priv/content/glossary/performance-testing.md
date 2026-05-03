@@ -57,7 +57,6 @@ The platform enforces a P0-absolute performance standard: all pages must load un
                 </button>
             </div>
         </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <!-- Quality DNA Evolution Chart -->
             <div class="bg-gray-750 rounded-lg p-4">
@@ -71,7 +70,6 @@ The platform enforces a P0-absolute performance standard: all pages must load un
                     <canvas id="qualityDnaChart"></canvas>
                 </div>
             </div>
-
             <!-- Performance Metrics Chart -->
             <div class="bg-gray-750 rounded-lg p-4">
                 <h4 class="font-medium text-white mb-4 flex items-center gap-2">
@@ -85,7 +83,6 @@ The platform enforces a P0-absolute performance standard: all pages must load un
                 </div>
             </div>
         </div>
-
         <!-- Fitness Score Progression -->
         <div class="bg-gray-750 rounded-lg p-4">
             <h4 class="font-medium text-white mb-4 flex items-center gap-2">
@@ -98,7 +95,6 @@ The platform enforces a P0-absolute performance standard: all pages must load un
                 <canvas id="fitnessChart"></canvas>
             </div>
         </div>
-
         <!-- Performance Statistics Grid -->
         <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="bg-gray-750 rounded-lg p-4 text-center">
@@ -109,7 +105,6 @@ The platform enforces a P0-absolute performance standard: all pages must load un
                 </div>
                 <div class="text-xs text-gray-500 mt-1">Threshold: 250ms</div>
             </div>
-
             <div class="bg-gray-750 rounded-lg p-4 text-center">
                 <div class="text-2xl font-bold text-green-400">67ms</div>
                 <div class="text-xs text-gray-400 mb-1">Server Render</div>
@@ -118,7 +113,6 @@ The platform enforces a P0-absolute performance standard: all pages must load un
                 </div>
                 <div class="text-xs text-gray-500 mt-1">Threshold: 100ms</div>
             </div>
-
             <div class="bg-gray-750 rounded-lg p-4 text-center">
                 <div class="text-2xl font-bold text-yellow-400">134ms</div>
                 <div class="text-xs text-gray-400 mb-1">LiveView Mount</div>
@@ -127,7 +121,6 @@ The platform enforces a P0-absolute performance standard: all pages must load un
                 </div>
                 <div class="text-xs text-gray-500 mt-1">Threshold: 150ms</div>
             </div>
-
             <div class="bg-gray-750 rounded-lg p-4 text-center">
                 <div class="text-2xl font-bold text-green-400">0.9995</div>
                 <div class="text-xs text-gray-400 mb-1">Fitness Score</div>

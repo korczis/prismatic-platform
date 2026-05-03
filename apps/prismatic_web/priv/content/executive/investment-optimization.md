@@ -130,7 +130,6 @@ Dynamic Allocation Ranges:
   </div>
 
   <div class="grid gap-6 lg:grid-cols-3">
-
     <div>
       <h4 class="text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-3">Performance</h4>
       <ul class="space-y-2 text-sm">
@@ -140,7 +139,6 @@ Dynamic Allocation Ranges:
         <li class="flex items-center justify-between"><span class="text-gray-200">Volatility (vs 16.8%)</span><span class="font-mono text-emerald-300">14.2% ✓</span></li>
       </ul>
     </div>
-
     <div>
       <h4 class="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-3">Asset Allocation</h4>
       <ul class="space-y-2 text-sm">
@@ -150,7 +148,6 @@ Dynamic Allocation Ranges:
         <li class="flex items-center justify-between"><span class="text-gray-200">Strategic assets (12%)</span><span class="font-mono text-amber-300">$15.4M ↗ +2%</span></li>
       </ul>
     </div>
-
     <div>
       <h4 class="text-xs font-semibold text-purple-300 uppercase tracking-wider mb-3">Risk Management</h4>
       <ul class="space-y-2 text-sm">

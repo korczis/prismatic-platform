@@ -237,7 +237,6 @@ Automation Benefits:
   </div>
 
   <div class="grid gap-6 lg:grid-cols-3">
-
     <div>
       <h4 class="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-3">Framework Status</h4>
       <ul class="space-y-2 text-sm">
@@ -249,7 +248,6 @@ Automation Benefits:
         <li class="flex items-center justify-between"><span class="text-gray-200">HIPAA</span><span class="font-mono text-emerald-300">99.1% ✓</span></li>
       </ul>
     </div>
-
     <div>
       <h4 class="text-xs font-semibold text-amber-300 uppercase tracking-wider mb-3">Active Alerts</h4>
       <ul class="space-y-2.5 text-sm text-gray-300">
@@ -258,7 +256,6 @@ Automation Benefits:
         <li class="flex items-start gap-2"><span class="inline-block w-2 h-2 rounded-full bg-gray-500 mt-1.5 flex-shrink-0"></span><span><span class="text-gray-400 font-medium">Info</span> — NIS2 supply-chain assessment 78% complete</span></li>
       </ul>
     </div>
-
     <div>
       <h4 class="text-xs font-semibold text-purple-300 uppercase tracking-wider mb-3">Upcoming Deadlines</h4>
       <ul class="space-y-2 text-sm">

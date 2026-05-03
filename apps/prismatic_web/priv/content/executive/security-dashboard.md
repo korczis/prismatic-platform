@@ -564,7 +564,6 @@ Total Operational Efficiency: $13M annually by end of Year 2
         <li>Response team: standard readiness posture</li>
       </ul>
     </div>
-
     <div class="rounded-lg border border-gray-800 bg-gray-950/50 p-4">
       <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Preparedness Status</h4>
       <ul class="space-y-1.5 text-sm text-gray-300">
@@ -575,7 +574,6 @@ Total Operational Efficiency: $13M annually by end of Year 2
         <li class="flex items-start gap-2"><span class="text-emerald-400 flex-shrink-0">✓</span><span>Executive Team — trained (Nov 2026)</span></li>
       </ul>
     </div>
-
     <div class="rounded-lg border border-gray-800 bg-gray-950/50 p-4">
       <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">24/7 Contact</h4>
       <ul class="space-y-2 text-sm text-gray-300">

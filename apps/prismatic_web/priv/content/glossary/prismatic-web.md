@@ -147,19 +147,16 @@ LiveView templates use HEEx (HTML + Embedded Elixir) with TailwindCSS utilities:
         <span class="ml-2 text-lg text-gray-400"><%= @security_rating.score %>/900</span>
       </div>
     </div>
-
     <!-- Asset Count Card -->
     <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
       <div class="text-sm font-medium text-gray-400">Discovered Assets</div>
       <div class="mt-2 text-4xl font-bold text-white"><%= @asset_count %></div>
     </div>
-
     <!-- Critical Findings Card -->
     <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
       <div class="text-sm font-medium text-gray-400">Critical Findings</div>
       <div class="mt-2 text-4xl font-bold text-red-400"><%= length(@critical_findings) %></div>
     </div>
-
     <!-- Compliance Card -->
     <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
       <div class="text-sm font-medium text-gray-400">Compliance Score</div>
