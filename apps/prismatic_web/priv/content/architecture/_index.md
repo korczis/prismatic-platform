@@ -55,23 +55,20 @@ The choice of Elixir on the BEAM VM is not incidental -- it directly addresses t
 
 The platform's architecture follows four distinct layers, each with clear responsibilities:
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  Layer 4: Web & API                                     │
-│  Phoenix LiveView (4000) · REST API (4004) · WebSocket  │
-├─────────────────────────────────────────────────────────┤
-│  Layer 3: Domain Applications                           │
-│  Perimeter · DD · Hawkeye · AI Drift · OSINT · Agents  │
-├─────────────────────────────────────────────────────────┤
-│  Layer 2: Platform Services                             │
-│  Auth · Audit · Cache · PubSub · Compression · Search  │
-├─────────────────────────────────────────────────────────┤
-│  Layer 1: Core Infrastructure                           │
-│  Storage Adapters · Kernel · 3NL · Core Types · Config  │
-├─────────────────────────────────────────────────────────┤
-│  Layer 0: BEAM Runtime                                  │
-│  Erlang VM · OTP · Schedulers · ETS · Distribution      │
-└─────────────────────────────────────────────────────────┘
+```mermaid
+block-beta
+    columns 1
+    L4["Layer 4 — Web &amp; API<br/>Phoenix LiveView (4000) · REST API (4004) · WebSocket"]
+    L3["Layer 3 — Domain Applications<br/>Perimeter · DD · Hawkeye · AI Drift · OSINT · Agents"]
+    L2["Layer 2 — Platform Services<br/>Auth · Audit · Cache · PubSub · Compression · Search"]
+    L1["Layer 1 — Core Infrastructure<br/>Storage Adapters · Kernel · 3NL · Core Types · Config"]
+    L0["Layer 0 — BEAM Runtime<br/>Erlang VM · OTP · Schedulers · ETS · Distribution"]
+
+    style L4 fill:#1e293b,stroke:#a855f7,color:#fff
+    style L3 fill:#0f172a,stroke:#3b82f6,color:#fff
+    style L2 fill:#1e293b,stroke:#10b981,color:#fff
+    style L1 fill:#0f172a,stroke:#f59e0b,color:#fff
+    style L0 fill:#1e293b,stroke:#dc2626,color:#fff
 ```
 
 Dependencies flow strictly downward. Layer 4 may call Layer 3 and below; Layer 3 may call Layer 2 and below. Circular dependencies are rejected at compile time.
@@ -159,10 +156,25 @@ The adapter protocol enforces a uniform API across all backends:
 
 Critical subsystems use event sourcing for auditability and temporal queries. Rather than storing current state directly, the system persists an ordered sequence of domain events. Current state is derived by replaying events through a projection function:
 
-```
-Event Stream:  [UserCreated] → [RoleAssigned] → [PermissionGranted] → ...
-                     ↓                ↓                  ↓
-Projection:    %User{id: 1}    %User{role: :admin}  %User{perms: [:read, :write]}
+```mermaid
+flowchart LR
+    E1["UserCreated"]
+    E2["RoleAssigned"]
+    E3["PermissionGranted"]
+    E4["..."]
+    P1["%User{id: 1}"]
+    P2["%User{role: :admin}"]
+    P3["%User{perms: [:read, :write]}"]
+
+    E1 --> E2 --> E3 --> E4
+    E1 -.->|project| P1
+    E2 -.->|project| P2
+    E3 -.->|project| P3
+
+    classDef event fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef projection fill:#0f172a,stroke:#10b981,color:#e2e8f0
+    class E1,E2,E3,E4 event
+    class P1,P2,P3 projection
 ```
 
 This pattern provides complete audit trails, enables temporal queries ("what was the state at timestamp T?"), and supports retroactive bug fixes by re-projecting events through corrected logic.
@@ -228,11 +240,28 @@ Key telemetry dimensions: request latency, query duration, cache hit rates, agen
 
 The [NABLA Infinity](@/glossary/nabla-infinity.md) (∇∞) framework implements a 16-level epistemic pipeline ensuring that beliefs formed by the platform's AI agents meet formal consistency requirements before influencing decisions:
 
-```
-L0: Raw Signal → L1: Validated Signal → L2: Correlated Evidence
-→ L3: Synthesized Belief → ... → L13: Decision-Ready Intelligence
-→ Meta Level: Pipeline Self-Assessment
-→ Consciousness Level: System Self-Awareness
+```mermaid
+flowchart TD
+    L0["L0 — Raw Signal"]
+    L1["L1 — Validated Signal"]
+    L2["L2 — Correlated Evidence"]
+    L3["L3 — Synthesized Belief"]
+    L13["L13 — Decision-Ready Intelligence"]
+    Meta["Meta Level<br/>Pipeline Self-Assessment"]
+    Cons["Consciousness Level<br/>System Self-Awareness"]
+
+    L0 --> L1 --> L2 --> L3
+    L3 -. "L4 – L12" .-> L13
+    L13 --> Meta --> Cons
+
+    classDef raw fill:#0f172a,stroke:#475569,color:#e2e8f0
+    classDef synth fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef ready fill:#1e293b,stroke:#10b981,color:#fff
+    classDef meta fill:#1e293b,stroke:#a855f7,color:#fff
+    class L0,L1,L2 raw
+    class L3 synth
+    class L13 ready
+    class Meta,Cons meta
 ```
 
 Every belief must pass the **Trinity Gate** -- three independent consistency checks that must all succeed:
@@ -314,16 +343,22 @@ This hybrid approach provides the self-healing benefits of OTP supervision while
 
 Configuration follows a layered precedence model:
 
-```
-Runtime Environment (highest precedence)
-    ↓
-config/runtime.exs
-    ↓
-config/{env}.exs (dev.exs, prod.exs, test.exs)
-    ↓
-config/config.exs
-    ↓
-Application defaults (lowest precedence)
+```mermaid
+flowchart TD
+    Env["Runtime Environment<br/><i>highest precedence</i>"]
+    Runtime["config/runtime.exs"]
+    EnvCfg["config/{env}.exs<br/><i>dev.exs · prod.exs · test.exs</i>"]
+    Cfg["config/config.exs"]
+    App["Application defaults<br/><i>lowest precedence</i>"]
+
+    Env --> Runtime --> EnvCfg --> Cfg --> App
+
+    classDef high fill:#1e293b,stroke:#dc2626,color:#fff
+    classDef mid fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef low fill:#0f172a,stroke:#475569,color:#e2e8f0
+    class Env high
+    class Runtime,EnvCfg,Cfg mid
+    class App low
 ```
 
 Sensitive configuration (database credentials, API keys) is loaded exclusively from environment variables at runtime, never committed to source control.
