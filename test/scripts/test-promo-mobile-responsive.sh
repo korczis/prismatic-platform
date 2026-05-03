@@ -32,8 +32,9 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PROSE_CSS="$REPO_ROOT/sites/promo/static/css/prose.css"
 FLOWBITE_CUSTOM_CSS="$REPO_ROOT/sites/promo/static/css/flowbite-custom.css"
 BASE_HTML="$REPO_ROOT/sites/promo/templates/base.html"
+APPLICATION_TEASER="$REPO_ROOT/sites/promo/templates/macros/application-teaser.html"
 
-for f in "$PROSE_CSS" "$FLOWBITE_CUSTOM_CSS" "$BASE_HTML"; do
+for f in "$PROSE_CSS" "$FLOWBITE_CUSTOM_CSS" "$BASE_HTML" "$APPLICATION_TEASER"; do
   if [[ ! -f "$f" ]]; then
     echo "FATAL: required file missing: $f"
     exit 2
@@ -107,6 +108,19 @@ test_viewport_device_width() {
   grep -qE 'content=["'"'"']width=device-width' "$BASE_HTML"
 }
 
+# application-teaser.html holds 5 multi-column interactive demo grids that
+# render on every applications/* detail page. These MUST stack vertically on
+# mobile (otherwise canvases get crushed below ~80px and become unusable).
+# Each parent grid uses `grid-cols-1 lg:grid-cols-N` and each child uses
+# `lg:col-span-N` so the layout collapses to one column under lg breakpoint.
+test_application_teaser_grids_responsive() {
+  ! grep -qE 'class="grid grid-cols-[3-9][^"]*"[^>]*>' "$APPLICATION_TEASER"
+}
+
+test_application_teaser_col_spans_responsive() {
+  ! grep -qE 'class="col-span-[2-9]' "$APPLICATION_TEASER"
+}
+
 # ---- Run -------------------------------------------------------------------
 
 printf "${CYAN}== promo mobile-responsive regression tests ==${NC}\n"
@@ -122,6 +136,8 @@ run_test "media elements have max-width: 100%"           test_fluid_media_defaul
 run_test "prose elements have overflow-wrap break-word"  test_prose_overflow_wrap
 run_test "base.html declares viewport meta"              test_viewport_meta_present
 run_test "viewport meta uses width=device-width"         test_viewport_device_width
+run_test "application-teaser grids use lg: prefix"       test_application_teaser_grids_responsive
+run_test "application-teaser col-spans use lg: prefix"   test_application_teaser_col_spans_responsive
 
 printf "\n"
 if [[ $TESTS_FAILED -eq 0 ]]; then

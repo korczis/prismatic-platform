@@ -32,6 +32,7 @@ defmodule PromoMobileResponsiveRegressionTest do
   @prose_css Path.join(@repo_root, "sites/promo/static/css/prose.css")
   @flowbite_custom_css Path.join(@repo_root, "sites/promo/static/css/flowbite-custom.css")
   @base_html Path.join(@repo_root, "sites/promo/templates/base.html")
+  @application_teaser Path.join(@repo_root, "sites/promo/templates/macros/application-teaser.html")
 
   # Extracts the first `.prose table { ... }` block from prose.css.
   defp prose_table_block do
@@ -107,6 +108,24 @@ defmodule PromoMobileResponsiveRegressionTest do
 
       assert content =~ ~r/content=["']width=device-width/,
              "viewport meta must use width=device-width for mobile rendering"
+    end
+  end
+
+  describe "application-teaser.html: responsive interactive demo grids" do
+    test "no parent grid uses fixed grid-cols-N (3..9) without responsive prefix" do
+      content = File.read!(@application_teaser)
+
+      refute content =~ ~r/class="grid grid-cols-[3-9][^"]*"/,
+             "application-teaser parent grids must use grid-cols-1 lg:grid-cols-N " <>
+               "so canvases stack vertically on mobile instead of being crushed"
+    end
+
+    test "no col-span child uses unprefixed col-span-N (2..9)" do
+      content = File.read!(@application_teaser)
+
+      refute content =~ ~r/class="col-span-[2-9]/,
+             "application-teaser col-span children must use lg:col-span-N " <>
+               "so they collapse to single-column under lg breakpoint"
     end
   end
 end

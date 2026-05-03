@@ -86,11 +86,11 @@
             <span class="text-2xl font-black font-mono" :class="color" x-text="confidence + '%'"></span>
         </div>
     </div>
-    <div class="grid grid-cols-5 gap-4">
-        <div class="col-span-2">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-2">
             <div class="h-48"><canvas x-ref="radarCanvas"></canvas></div>
         </div>
-        <div class="col-span-3 space-y-2">
+        <div class="lg:col-span-3 space-y-2">
             <template x-for="(src, idx) in sources" :key="idx">
                 <div class="group">
                     <div class="flex justify-between text-xs mb-1">
@@ -216,7 +216,7 @@
         <input type="range" min="0.005" max="0.08" step="0.005" x-model.number="vol" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
         <span class="text-xs text-emerald-400 font-mono w-12" x-text="(vol * 100).toFixed(1) + '%'"></span>
     </div>
-    <div class="grid grid-cols-4 gap-2 mt-3">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
         <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Price</div><div class="text-sm font-bold text-white font-mono" x-text="'$' + (prices[prices.length-1] || 0).toFixed(2)"></div></div>
         <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">SMA-5</div><div class="text-sm font-bold text-blue-400 font-mono" x-text="'$' + sma5.toFixed(2)"></div></div>
         <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">RSI</div><div class="text-sm font-bold font-mono" :class="rsi > 70 ? 'text-red-400' : rsi < 30 ? 'text-emerald-400' : 'text-gray-300'" x-text="rsi"></div></div>
@@ -276,9 +276,9 @@
             <p class="text-xs text-pink-300/70">Color Harmony Explorer</p>
         </div>
     </div>
-    <div class="grid grid-cols-5 gap-4 mb-4">
-        <div class="col-span-2 flex items-center justify-center"><div class="w-40 h-40"><canvas x-ref="colorWheel"></canvas></div></div>
-        <div class="col-span-3 space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
+        <div class="lg:col-span-2 flex items-center justify-center"><div class="w-40 h-40"><canvas x-ref="colorWheel"></canvas></div></div>
+        <div class="lg:col-span-3 space-y-3">
             <div><div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Hue</span><span class="text-pink-400 font-mono" x-text="hue + '°'"></span></div><input type="range" min="0" max="360" x-model.number="hue" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-pink-500"></div>
             <div><div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Saturation</span><span class="text-pink-400 font-mono" x-text="saturation + '%'"></span></div><input type="range" min="0" max="100" x-model.number="saturation" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-pink-500"></div>
             <div><div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Lightness</span><span class="text-pink-400 font-mono" x-text="lightness + '%'"></span></div><input type="range" min="10" max="90" x-model.number="lightness" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-pink-500"></div>
@@ -363,9 +363,9 @@
             <div class="text-lg font-black font-mono" :class="riskColor(overall)" x-text="riskLevel(overall)"></div>
         </div>
     </div>
-    <div class="grid grid-cols-5 gap-4">
-        <div class="col-span-2 flex items-center justify-center"><div class="w-44 h-44"><canvas x-ref="threatCanvas"></canvas></div></div>
-        <div class="col-span-3 space-y-2">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-2 flex items-center justify-center"><div class="w-44 h-44"><canvas x-ref="threatCanvas"></canvas></div></div>
+        <div class="lg:col-span-3 space-y-2">
             <template x-for="(v, i) in vectors" :key="i">
                 <div class="bg-gray-900/40 rounded-xl border border-white/5 p-2.5">
                     <div class="flex items-center justify-between mb-1.5"><span class="text-xs text-white font-bold" x-text="v.name"></span><span class="text-[10px] font-mono px-2 py-0.5 rounded-full" :class="riskScore(v) >= 60 ? 'bg-red-900/40 text-red-400' : riskScore(v) >= 40 ? 'bg-orange-900/40 text-orange-400' : 'bg-emerald-900/40 text-emerald-400'" x-text="riskScore(v)"></span></div>
@@ -569,15 +569,15 @@
             <p class="text-xs text-blue-300/70">Training ROI Calculator</p>
         </div>
     </div>
-    <div class="grid grid-cols-5 gap-4 mb-4">
-        <div class="col-span-2 flex items-center justify-center"><div class="w-36 h-36 relative"><canvas x-ref="roiCanvas"></canvas><div class="absolute inset-0 flex items-center justify-center"><span class="text-xl font-black font-mono" :class="roi >= 0 ? 'text-emerald-400' : 'text-red-400'" x-text="roi + '%'"></span></div></div></div>
-        <div class="col-span-3 space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
+        <div class="lg:col-span-2 flex items-center justify-center"><div class="w-36 h-36 relative"><canvas x-ref="roiCanvas"></canvas><div class="absolute inset-0 flex items-center justify-center"><span class="text-xl font-black font-mono" :class="roi >= 0 ? 'text-emerald-400' : 'text-red-400'" x-text="roi + '%'"></span></div></div></div>
+        <div class="lg:col-span-3 space-y-3">
             <div><div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Investment</span><span class="text-blue-400 font-mono" x-text="'$' + investment.toLocaleString()"></span></div><input type="range" min="5000" max="500000" step="5000" x-model.number="investment" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"></div>
             <div><div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Revenue Impact</span><span class="text-blue-400 font-mono" x-text="'$' + revenue.toLocaleString()"></span></div><input type="range" min="0" max="1000000" step="5000" x-model.number="revenue" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"></div>
             <div><div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Timeline</span><span class="text-blue-400 font-mono" x-text="timeline + ' months'"></span></div><input type="range" min="1" max="36" x-model.number="timeline" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"></div>
         </div>
     </div>
-    <div class="grid grid-cols-3 gap-2">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">ROI</div><div class="text-lg font-black" :class="roi >= 0 ? 'text-emerald-400' : 'text-red-400'" x-text="roi + '%'"></div></div>
         <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Monthly Gain</div><div class="text-lg font-black text-blue-400" x-text="'$' + monthly.toLocaleString()"></div></div>
         <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Payback</div><div class="text-lg font-black text-amber-400" x-text="payback + ' mo'"></div></div>
