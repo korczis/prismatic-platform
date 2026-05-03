@@ -78,6 +78,44 @@ for file in $STAGED_FILES; do
             VIOLATIONS_FOUND=1
         fi
     fi
+
+    # FLLM-FOUC: x-show without paired x-cloak (Alpine.js Flash Of Unstyled Content)
+    # File-level ratchet: when a commit ADDS x-show to a file that has zero x-cloak,
+    # block. Existing files (file unchanged in this commit) untouched. Skip files with
+    # FLLM:FOUC_OK marker for legitimate exceptions (e.g., x-show used only on
+    # initially-visible elements that don't flicker).
+    if [[ "$file" == sites/promo/templates/*.html || "$file" == apps/prismatic_web/lib/*.heex ]]; then
+        if git show :"$file" 2>/dev/null | grep -q "FLLM:FOUC_OK" 2>/dev/null; then
+            : # exempt
+        else
+            ADDED_XSHOW=$(git diff --cached "$file" 2>/dev/null | grep -cE '^\+.*x-show=' || true)
+            if [[ "$ADDED_XSHOW" -gt 0 ]]; then
+                FILE_XCLOAK=$(git show :"$file" 2>/dev/null | grep -cE 'x-cloak' || true)
+                if [[ "$FILE_XCLOAK" -eq 0 ]]; then
+                    echo -e "${RED}❌ VIOLATION: $file adds x-show but has no x-cloak (FOUC risk)${NC}"
+                    echo -e "${RED}   FLLM REQUIREMENT: Add x-cloak to top-level x-data scope to prevent flash${NC}"
+                    echo -e "${RED}   Pattern: <div x-data=\"...\" x-cloak> ... <span x-show=\"...\"> ... </span> </div>${NC}"
+                    echo -e "${RED}   Exempt: add <!-- FLLM:FOUC_OK --> if x-show is only on initially-visible elements${NC}"
+                    VIOLATIONS_FOUND=1
+                fi
+            fi
+        fi
+    fi
+
+    # FLLM-MOBILE: markdown <table> without overflow-x-auto wrapper (mobile breakage)
+    # Pure markdown pipe-tables (| col | col |) Zola handles fine, but inline HTML
+    # <table> blocks need overflow-x-auto wrapper or they break mobile viewports.
+    if [[ "$file" == *.md ]]; then
+        FOUND_TABLES=$(git show :"$file" 2>/dev/null | grep -cE '^<table' || true)
+        if [[ "$FOUND_TABLES" -gt 0 ]]; then
+            HAS_WRAPPER=$(git show :"$file" 2>/dev/null | grep -B5 '^<table' | grep -cE 'overflow-x-auto|overflow-auto' || true)
+            if [[ "$FOUND_TABLES" -gt "$HAS_WRAPPER" ]]; then
+                echo -e "${RED}❌ VIOLATION: $file has inline <table> without overflow-x-auto wrapper${NC}"
+                echo -e "${RED}   FLLM REQUIREMENT: Wrap inline tables in <div class=\"overflow-x-auto\"> for mobile${NC}"
+                VIOLATIONS_FOUND=1
+            fi
+        fi
+    fi
 done
 
 if [[ $VIOLATIONS_FOUND -eq 1 ]]; then
