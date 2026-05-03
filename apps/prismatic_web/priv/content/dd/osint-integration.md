@@ -44,26 +44,24 @@ The Prismatic Platform resolves this trade-off through tiered source integration
 
 The OSINT integration framework operates as a layered pipeline:
 
-```
-Investigation Trigger
-        |
-        v
-Source Selection Engine (selects relevant sources per entity type)
-        |
-        v
-Parallel Collection Engine (concurrent queries via Broadway)
-        |
-        v
-Response Normalization Pipeline (heterogeneous data --> typed Findings)
-        |
-        v
-Confidence Scoring (source-level validation)
-        |
-        v
-Entity Merger (findings merged into entity profiles)
-        |
-        v
-Cross-Validation Engine (triple-check methodology)
+```mermaid
+flowchart TD
+    Trigger["Investigation Trigger"]
+    Select["Source Selection Engine<br/><i>selects relevant sources per entity type</i>"]
+    Collect["Parallel Collection Engine<br/><i>concurrent queries via Broadway</i>"]
+    Norm["Response Normalization Pipeline<br/><i>heterogeneous data → typed Findings</i>"]
+    Score["Confidence Scoring<br/><i>source-level validation</i>"]
+    Merge["Entity Merger<br/><i>findings merged into entity profiles</i>"]
+    Cross["Cross-Validation Engine<br/><i>triple-check methodology</i>"]
+
+    Trigger --> Select --> Collect --> Norm --> Score --> Merge --> Cross
+
+    classDef trigger fill:#1e293b,stroke:#dc2626,color:#fff
+    classDef stage fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef validate fill:#1e293b,stroke:#10b981,color:#fff
+    class Trigger trigger
+    class Select,Collect,Norm,Score,Merge stage
+    class Cross validate
 ```
 
 ## Intelligence Categories

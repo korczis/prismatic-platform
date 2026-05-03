@@ -796,9 +796,9 @@ Agent System  --> PubSub("agents:lifecycle") --> Health Monitor
 
 ## See Also
 
-- [Architecture](/architecture/) - Platform event-driven architecture and messaging patterns
-- [Technologies](/technologies/) - Communication technology stack
-- [Apps](/apps/) - Applications using PubSub for inter-component communication
+- [Architecture](@/architecture/_index.md) - Platform event-driven architecture and messaging patterns
+- [Technologies](@/technologies/_index.md) - Communication technology stack
+- [Apps](@/apps/_index.md) - Applications using PubSub for inter-component communication
 
 ---
 

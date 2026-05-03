@@ -687,9 +687,9 @@ Alerts are configured for search latency exceeding 50ms, indicating that index o
 
 ## See Also
 
-- [Architecture](/architecture/) -- Search architecture and storage layer integration
-- [Capabilities](/capabilities/) -- Search and content discovery capabilities
-- [Apps](/apps/) -- Umbrella applications with search integration
+- [Architecture](@/architecture/_index.md) -- Search architecture and storage layer integration
+- [Capabilities](@/capabilities/_index.md) -- Search and content discovery capabilities
+- [Apps](@/apps/_index.md) -- Umbrella applications with search integration
 
 ---
 

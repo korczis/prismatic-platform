@@ -751,9 +751,9 @@ end
 ## Further Reading
 
 - [Accelerate by Nicole Forsgren](https://itrevolution.com/product/accelerate/) -- Research on deployment practices and organizational performance
-- [Architecture](/architecture/) -- Release strategy architecture
-- [Technologies](/technologies/) -- Deployment infrastructure
-- [Apps](/apps/) -- Applications deployed via canary strategy
+- [Architecture](@/architecture/_index.md) -- Release strategy architecture
+- [Technologies](@/technologies/_index.md) -- Deployment infrastructure
+- [Apps](@/apps/_index.md) -- Applications deployed via canary strategy
 
 ---
 
