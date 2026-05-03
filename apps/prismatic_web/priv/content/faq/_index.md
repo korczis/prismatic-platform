@@ -82,7 +82,7 @@ A fifth audience — **executives and board members** — is served by the [exec
 
 ### 1.4 What programming languages and frameworks does the platform use? {#q-stack}
 
-**TL;DR** · [Elixir](@/glossary/elixir.md) on the [BEAM](@/glossary/beam.md), [Phoenix](@/glossary/phoenix-liveview.md) for web, [Ecto](@/glossary/ecto.md)/[PostgreSQL](@/glossary/postgresql.md) plus [Meilisearch](@/glossary/meilisearch.md)/[KuzuDB](@/glossary/kuzudb.md)/[Redis](@/glossary/redis.md)/[ETS](@/glossary/ets.md) for storage, [Lean 4](@/glossary/lean4.md) for proofs, [Claude](@/glossary/claude-ai.md)+[Ollama](@/glossary/ollama.md) for AI, [Tailwind](/glossary/technologies/)/[Flowbite](/glossary/technologies/) for UI.
+**TL;DR** · [Elixir](@/glossary/elixir.md) on the [BEAM](@/glossary/beam.md), [Phoenix](@/glossary/phoenix-liveview.md) for web, [Ecto](@/glossary/ecto.md)/[PostgreSQL](@/glossary/postgresql.md) plus [Meilisearch](@/glossary/meilisearch.md)/[KuzuDB](@/glossary/kuzudb.md)/[Redis](@/glossary/redis.md)/[ETS](@/glossary/ets.md) for storage, [Lean 4](@/glossary/lean4.md) for proofs, [Claude](@/glossary/claude-ai.md)+[Ollama](@/glossary/ollama.md) for AI, [Tailwind](@/glossary/technologies.md)/[Flowbite](@/glossary/technologies.md) for UI.
 
 The primary implementation language is [Elixir](@/glossary/elixir.md), running on the [BEAM](@/glossary/beam.md) (Erlang Virtual Machine) with [OTP](@/glossary/otp.md) (Open Telecom Platform) for fault tolerance and concurrency. Web interfaces are built with [Phoenix Framework and LiveView](@/glossary/phoenix-liveview.md) for real-time server-rendered dashboards. The data layer uses [PostgreSQL via Ecto](@/architecture/postgresql-kuzudb.md) as the primary relational store, [ETS (Erlang Term Storage)](@/glossary/ets.md) for high-speed in-memory caching, [Meilisearch](@/glossary/meilisearch.md) for full-text search, [KuzuDB](@/glossary/kuzudb.md) for graph queries, and [Redis](@/glossary/redis.md) for distributed caching and rate limiting. Formal verification uses [Lean 4](@/glossary/lean4.md) for theorem proving. AI capabilities integrate [Claude](@/glossary/claude-ai.md) (Anthropic) for complex reasoning and local [Ollama](@/glossary/ollama.md) models (qwen3-coder, deepseek-coder, gpt-oss:20b) for low-latency inference. The front-end styling uses TailwindCSS with Flowbite components exclusively — custom CSS and inline styles are forbidden by the [FLLM doctrine pillar](#q-doctrine-overview).
 
@@ -779,19 +779,19 @@ The [REST gateway](@/api/_index.md) auto-generates its surface from `@spec` and 
 
 Authentication uses Bearer tokens with [scope-based authorization](@/api/authentication.md); rate limiting per endpoint and per token is documented at [`/api/rate-limiting/`](@/api/rate-limiting.md). Errors follow a [taxonomy](@/api/error-handling.md) with stable codes and HTTP semantics. [Webhooks](@/api/webhooks.md) deliver real-time event notifications for security, quality, agents, and compliance topics.
 
-A [GraphQL endpoint](@/architecture/graphql.md) (Absinthe + DataLoader + Phoenix subscriptions) covers typed-read use cases; the [MCP](/glossary/mcp-service/) endpoint exposes the same agent/command surface for Model Context Protocol consumers.
+A [GraphQL endpoint](@/architecture/graphql.md) (Absinthe + DataLoader + Phoenix subscriptions) covers typed-read use cases; the [MCP](@/glossary/mcp-service.md) endpoint exposes the same agent/command surface for Model Context Protocol consumers.
 
 **Related** · [#q-mcp](#q-mcp) · [#q-webhooks](#q-webhooks) · [Academy: API Integration](@/academy/api-integration.md) · [API Reference](@/api/_index.md)
 
 ### 9.2 What is MCP and is it supported? {#q-mcp}
 
-**TL;DR** · [Model Context Protocol](/glossary/mcp-service/) — Anthropic-defined standard for exposing tools/resources to LLM consumers. The platform exposes its [agent catalog](@/registry/agents.md) and [command surface](@/registry/commands.md) via MCP at `/api/v1/mcp` (currently feature-flagged).
+**TL;DR** · [Model Context Protocol](@/glossary/mcp-service.md) — Anthropic-defined standard for exposing tools/resources to LLM consumers. The platform exposes its [agent catalog](@/registry/agents.md) and [command surface](@/registry/commands.md) via MCP at `/api/v1/mcp` (currently feature-flagged).
 
 The Model Context Protocol (MCP) is an open standard published by Anthropic for exposing tools, resources, and prompts to LLM-driven consumers (Claude, GPT, etc.). The Prismatic Platform exposes its [552-agent catalog](@/registry/agents.md) and [228-command surface](@/registry/commands.md) as MCP tools, plus a curated set of resources (glossary entries, capabilities pages, agent detail pages) for consumption by external LLM agents.
 
 The MCP endpoint is currently feature-flagged (`mcp_enabled = false` in production), and is enabled selectively for partner integrations. The [`/mcp` slash command](@/commands/mcp.md) and [`/mcp-service`](@/commands/mcp-service.md) operate the local MCP server during development.
 
-**Related** · [#q-api](#q-api) · [Glossary: MCP Service](/glossary/mcp-service/)
+**Related** · [#q-api](#q-api) · [Glossary: MCP Service](@/glossary/mcp-service.md)
 
 ### 9.3 How do webhooks work? {#q-webhooks}
 

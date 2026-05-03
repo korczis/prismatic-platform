@@ -21,7 +21,7 @@ image_alt = "Ecto Changesets as Validation Boundary"
 tags = ["ecto", "changeset", "validation", "boundary", "elixir"]
 categories = ["engineering"]
 +++
-Validation is the worst kind of duplicated code. Once you have it in the controller *and* the context *and* the view *and* the test fixture, a single schema change means four places to update, three of which you'll miss. [Ecto](@/glossary/ecto.md) [changesets](/glossary/changeset) solve this by giving you one boundary: input trusted if the changeset is valid, rejected otherwise, nowhere else allowed to check.
+Validation is the worst kind of duplicated code. Once you have it in the controller *and* the context *and* the view *and* the test fixture, a single schema change means four places to update, three of which you'll miss. [Ecto](@/glossary/ecto.md) [changesets](@/glossary/changeset.md) solve this by giving you one boundary: input trusted if the changeset is valid, rejected otherwise, nowhere else allowed to check.
 
 ## The rule
 
@@ -89,6 +89,6 @@ When two call sites have genuinely different rules. Public web form vs admin imp
 ## Where to go next
 
 - **Academy**: [Storage Patterns](@/academy/storage-patterns.md) — changesets in context modules
-- **Glossary**: [Ecto](@/glossary/ecto.md), [Changeset](/glossary/changeset), [Validation](@/glossary/validation.md), [Input Sanitization](@/glossary/input-sanitization.md), [Invariant](@/glossary/invariant.md)
+- **Glossary**: [Ecto](@/glossary/ecto.md), [Changeset](@/glossary/changeset.md), [Validation](@/glossary/validation.md), [Input Sanitization](@/glossary/input-sanitization.md), [Invariant](@/glossary/invariant.md)
 
 One boundary. One authority. Delete the duplicated checks and stop worrying about drift.

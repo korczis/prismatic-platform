@@ -62,6 +62,6 @@ Dialyzer is sometimes wrong — it has false negatives (bugs it will not catch) 
 ## Where to go next
 
 - **Academy**: {{ cross_link(path="/academy/learn/development-workflow", text="Development Workflow") }} — where Dialyzer runs in the pipeline
-- **Glossary**: [Dialyzer](@/glossary/dialyzer.md), [Typespec](@/glossary/typespec.md), [Success Typing](@/glossary/success-typing.md), [Static Analysis](@/glossary/static-analysis.md), [Correctness](/glossary/correctness)
+- **Glossary**: [Dialyzer](@/glossary/dialyzer.md), [Typespec](@/glossary/typespec.md), [Success Typing](@/glossary/success-typing.md), [Static Analysis](@/glossary/static-analysis.md), [Correctness](@/glossary/correctness.md)
 
 Not a type checker. A bug finder. Treat it as the second, run it every CI, and the bugs it finds are the ones you were going to miss.

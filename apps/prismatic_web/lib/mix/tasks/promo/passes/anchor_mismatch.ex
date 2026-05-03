@@ -80,12 +80,11 @@ defmodule Mix.Tasks.Promo.Passes.AnchorMismatch do
     |> Enum.flat_map(fn {:prose, chunk} ->
       Regex.scan(~r/^\#{1,6}\s+(.+?)(?:\s*\{#([a-z0-9_\-]+)\})?\s*$/m, chunk)
     end)
-    |> Enum.map(fn
+    |> MapSet.new(fn
       [_full, _heading, explicit] when explicit != "" -> explicit
       [_full, heading] -> slugify(heading)
       [_full, heading, ""] -> slugify(heading)
     end)
-    |> MapSet.new()
   end
 
   @doc "Zola heading slug — lowercase, spaces→hyphens, drop punctuation, ASCII-fold."

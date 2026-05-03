@@ -75,6 +75,6 @@ Paste that into `lib/`, write a test, ship.
 
 - **Academy**: [DD Investigation](@/academy/dd-investigation.md) — the workflow notebooks support
 - **Academy**: [LiveView Dashboards](@/academy/liveview-dashboards.md) — the dashboards notebooks prototype
-- **Glossary**: [Livebook](@/glossary/livebook.md), [Elixir](@/glossary/elixir.md), [Intelligence](@/glossary/intelligence.md), [Investigation](/glossary/investigation)
+- **Glossary**: [Livebook](@/glossary/livebook.md), [Elixir](@/glossary/elixir.md), [Intelligence](@/glossary/intelligence.md), [Investigation](@/glossary/investigation.md)
 
 The fastest feedback loop Elixir ever had. Use it.
