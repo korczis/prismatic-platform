@@ -666,3 +666,6 @@ apps/*/.claude/audit/
 
 # gitlab-ci-local rapid-iteration tool cache (npm package state)
 .gitlab-ci-local/
+
+# Zed extension Rust build artifacts (1741 files purged 2026-05-03)
+.zed/extensions/*/target/
