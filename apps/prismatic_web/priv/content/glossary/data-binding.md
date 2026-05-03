@@ -452,7 +452,7 @@ end
 - [HEEx](@/glossary/heex.md) -- template engine that renders bound data
 - [GenServer](@/glossary/genserver.md) -- OTP behaviour managing stateful data that binds to LiveView
 - [ETS](@/glossary/ets.md) -- in-memory storage providing sub-millisecond data access for binding sources
-- [Assigns](/glossary/assigns/) -- the key-value state mechanism underlying LiveView binding
+- [Assigns](@/glossary/assigns.md) -- the key-value state mechanism underlying LiveView binding
 - [Reactive Programming](/glossary/reactive-programming/) -- paradigm that data binding implements
 - [Event Sourcing](@/glossary/event-sourcing.md) -- pattern where data changes drive binding updates
 - [Immutable Data](/glossary/immutable-data/) -- functional principle enabling reliable diff computation

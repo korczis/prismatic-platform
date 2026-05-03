@@ -726,7 +726,7 @@ end
 - [Outlier](@/glossary/outlier.md) -- extreme values that can distort KPI averages
 - [Quality Floor](@/glossary/quality-floor.md) -- minimum KPI threshold for quality metrics
 - [Telemetry](@/glossary/telemetry.md) -- instrumentation system that feeds operational KPIs
-- [Health Score](/glossary/health-score/) -- the master KPI aggregating all quality dimensions
+- [Health Score](@/glossary/health-score.md) -- the master KPI aggregating all quality dimensions
 - [SLA](@/glossary/sla.md) -- service level agreement that defines external KPI commitments
 - [SLO](/glossary/slo/) -- service level objective that sets internal KPI targets
 - [Dashboard](@/glossary/dashboard.md) -- visualization surface for KPI display and alerting

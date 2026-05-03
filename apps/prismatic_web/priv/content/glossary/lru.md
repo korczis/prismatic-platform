@@ -474,7 +474,7 @@ end
 - [GenServer](@/glossary/genserver.md) -- OTP behavior used to manage cache state and coordinate evictions
 - [Telemetry](@/glossary/telemetry.md) -- instrumentation framework for monitoring cache health metrics
 - [TTL](@/glossary/ttl.md) -- time-to-live expiration complementing LRU eviction
-- [Hot Path](/glossary/hot-path/) -- performance-critical code paths where LRU caching has highest impact
+- [Hot Path](@/glossary/hot-path.md) -- performance-critical code paths where LRU caching has highest impact
 - [Cachex](@/glossary/cachex.md) -- production-ready Elixir caching library with LRU support
 - [Working Set](/glossary/working-set/) -- the subset of data actively accessed, defining optimal cache size
 - [Memory Leak](@/glossary/memory-leak.md) -- unbounded caches without eviction that grow until OOM

@@ -50,7 +50,7 @@ Data breaches vary significantly in their nature, scope, and impact. Understandi
 | Breach Type | Description | Common Vectors | Typical Data Exposed |
 |------------|-------------|----------------|---------------------|
 | **Credential Breach** | Theft of authentication credentials | Phishing, [credential](@/glossary/credential-management.md) stuffing, keyloggers | Usernames, passwords, API keys, tokens |
-| **PII Breach** | Exposure of personally identifiable information | [SQL injection](/glossary/sql-injection/), application exploits, insider access | Names, addresses, SSNs, dates of birth |
+| **PII Breach** | Exposure of personally identifiable information | [SQL injection](@/glossary/sql-injection.md), application exploits, insider access | Names, addresses, SSNs, dates of birth |
 | **Financial Breach** | Theft of financial records or payment data | POS malware, card skimming, database compromise | Credit card numbers, bank accounts, transactions |
 | **Intellectual Property Breach** | Exfiltration of proprietary information | APT campaigns, insider theft, supply chain | Source code, trade secrets, research data |
 | **Healthcare Breach** | Unauthorized access to medical records | Ransomware, misconfigured systems, phishing | Patient records, diagnoses, prescriptions |
@@ -631,7 +631,7 @@ end
 - [Encryption](@/glossary/encryption.md) -- Data protection mechanism reducing breach impact through confidentiality
 - [OSINT](@/glossary/osint.md) -- Open-source intelligence for proactive breach detection and monitoring
 - [Credential Management](@/glossary/credential-management.md) -- Secure handling of authentication credentials to prevent exposure
-- [SQL Injection](/glossary/sql-injection/) -- Common attack vector leading to database breaches
+- [SQL Injection](@/glossary/sql-injection.md) -- Common attack vector leading to database breaches
 - [Attack Surface](@/glossary/attack-surface.md) -- External exposure points that create breach entry vectors
 - [Monitoring](@/glossary/monitoring.md) -- Continuous observation for breach indicators and anomalous activity
 - [IOC](@/glossary/ioc.md) -- Indicators of compromise associated with breach activity

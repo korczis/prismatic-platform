@@ -533,7 +533,7 @@ end
 - [DuckDB](@/glossary/duckdb.md) -- Analytical database optimized for multi-dimensional queries
 - [ETS](@/glossary/ets.md) -- In-memory storage for pre-aggregated dimension caches
 - [Meilisearch](@/glossary/meilisearch.md) -- Full-text search with faceted filtering on dimensions
-- [Star Schema](/glossary/star-schema/) -- Dimensional modeling pattern with central fact table
+- [Star Schema](@/glossary/star-schema.md) -- Dimensional modeling pattern with central fact table
 - [OLAP](/glossary/olap/) -- Online Analytical Processing for multi-dimensional queries
 - [Aggregation](@/glossary/aggregation.md) -- Computing summary measures across dimension groups
 - [Telemetry](@/glossary/telemetry.md) -- Metric collection with dimensional metadata

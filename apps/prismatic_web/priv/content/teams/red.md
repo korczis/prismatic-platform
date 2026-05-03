@@ -155,18 +155,29 @@ Red Team maintains a comprehensive **329-entry attack scenario taxonomy** that c
 
 ### Scenario Lifecycle
 
-```
-Taxonomy Entry → Campaign Selection → Scenario Parameterization
-        ↓                                       ↓
-  Periodic Review                    Sandbox Initialization
-        ↓                                       ↓
-  Taxonomy Update ←── Results ←── Simulation Execution
-                                                ↓
-                                        Impact Analysis
-                                                ↓
-                                    Vulnerability Report
-                                                ↓
-                                Purple / Blue Team Handoff
+```mermaid
+flowchart TD
+    Tax["Taxonomy Entry"]
+    Sel["Campaign Selection"]
+    Param["Scenario Parameterization"]
+    Sand["Sandbox Initialization"]
+    Sim["Simulation Execution"]
+    Impact["Impact Analysis"]
+    Report["Vulnerability Report"]
+    Hand["Purple / Blue Team Handoff"]
+    Review["Periodic Review"]
+    Update["Taxonomy Update"]
+
+    Tax --> Sel --> Param --> Sand --> Sim --> Impact --> Report --> Hand
+    Sim --> Update
+    Update --> Review --> Tax
+
+    classDef taxonomy fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef sim fill:#0f172a,stroke:#dc2626,color:#fff
+    classDef hand fill:#1e293b,stroke:#a855f7,color:#fff
+    class Tax,Review,Update taxonomy
+    class Sand,Sim,Impact sim
+    class Report,Hand hand
 ```
 
 ## Safety Protocols
@@ -209,21 +220,30 @@ Red Team operations are built on the `PrismaticDark` OTP application, which prov
 
 ### System Architecture
 
-```
-Red Commander (L3)
-├── Campaign Planner
-│   ├── Scenario Selector (from 329-entry taxonomy)
-│   ├── Parameter Generator (synthetic data creation)
-│   └── Resource Allocator
-├── Simulation Engine
-│   ├── Sandbox Manager
-│   ├── Primitive Executors (5 types)
-│   ├── Impact Analyzer
-│   └── Safety Monitor (10-15s ethics checks)
-└── Reporting Pipeline
-    ├── Vulnerability Reporter
-    ├── Purple Team Emitter
-    └── Audit Logger
+```mermaid
+flowchart TD
+    Cmd["Red Commander (L3)"]
+    Cmd --> Plan["Campaign Planner"]
+    Cmd --> Sim["Simulation Engine"]
+    Cmd --> Rep["Reporting Pipeline"]
+
+    Plan --> P1["Scenario Selector<br/>(329-entry taxonomy)"]
+    Plan --> P2["Parameter Generator<br/>(synthetic data)"]
+    Plan --> P3["Resource Allocator"]
+
+    Sim --> S1["Sandbox Manager"]
+    Sim --> S2["Primitive Executors<br/>(5 types)"]
+    Sim --> S3["Impact Analyzer"]
+    Sim --> S4["Safety Monitor<br/>(10-15s ethics checks)"]
+
+    Rep --> R1["Vulnerability Reporter"]
+    Rep --> R2["Purple Team Emitter"]
+    Rep --> R3["Audit Logger"]
+
+    classDef tier fill:#1e293b,stroke:#dc2626,color:#fff
+    classDef leaf fill:#0f172a,stroke:#64748b,color:#e2e8f0
+    class Cmd,Plan,Sim,Rep tier
+    class P1,P2,P3,S1,S2,S3,S4,R1,R2,R3 leaf
 ```
 
 ### Telemetry Events
@@ -276,12 +296,27 @@ Red Team operations both test and comply with the [NABLA Infinity](@/glossary/na
 
 ### Signal Flow
 
-```
-Gray Team Findings ──→ Red Team ──→ Purple Team (Synthesis)
-                          │
-Black Team Models ────────┘    ├──→ Blue Team (Defense)
-                               │
-                               └──→ White Team (Verification)
+```mermaid
+flowchart LR
+    Gray["Gray Team Findings"]
+    Black["Black Team Models<br/>(filtered)"]
+    Red["Red Team"]
+    Purple["Purple Team<br/>(Synthesis)"]
+    Blue["Blue Team<br/>(Defense)"]
+    White["White Team<br/>(Verification)"]
+
+    Gray --> Red
+    Black --> Red
+    Red --> Purple
+    Red --> Blue
+    Red --> White
+
+    classDef input fill:#0f172a,stroke:#475569,color:#e2e8f0
+    classDef red fill:#1e293b,stroke:#dc2626,color:#fff
+    classDef output fill:#0f172a,stroke:#10b981,color:#fff
+    class Gray,Black input
+    class Red red
+    class Purple,Blue,White output
 ```
 
 ## Outputs

@@ -449,7 +449,7 @@ end
 - [Process](@/glossary/process.md) -- BEAM processes that own ETS tables and receive match spec results
 - [Memory](@/glossary/memory.md) -- memory efficiency achieved through match spec zero-copy filtering
 - [Pattern Matching](@/glossary/pattern-matching.md) -- the foundational BEAM capability that match specs formalize
-- [Guard](/glossary/guard/) -- guard expressions used in match spec filter conditions
+- [Guard](@/glossary/guard.md) -- guard expressions used in match spec filter conditions
 - [Profiling](@/glossary/profiling.md) -- trace-based profiling using match specifications for selective tracing
 - [Trace](@/glossary/trace.md) -- the BEAM trace system that uses match specs for filtering
 - [GenServer](@/glossary/genserver.md) -- processes that commonly own and query ETS tables via match specs

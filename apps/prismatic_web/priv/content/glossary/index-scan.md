@@ -553,7 +553,7 @@ end
 - [PostgreSQL](@/glossary/postgresql.md) -- primary database engine using B-tree, GIN, and BRIN indexes
 - [Ecto](@/glossary/ecto.md) -- Elixir database wrapper generating indexed queries via DSL
 - [Sequential Scan](@/glossary/sequential-scan.md) -- full table scan alternative to index scan
-- [Query Optimization](/glossary/query-optimization/) -- broader optimization strategies including indexing
+- [Query Optimization](@/glossary/query-optimization.md) -- broader optimization strategies including indexing
 - [ETS](@/glossary/ets.md) -- in-memory alternative for hot-path data access
 - [Performance](@/glossary/performance.md) -- platform-wide performance standards and gates
 - [B-tree](/glossary/b-tree/) -- balanced tree structure used by default PostgreSQL indexes

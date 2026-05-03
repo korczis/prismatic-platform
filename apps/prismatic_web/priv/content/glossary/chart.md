@@ -508,7 +508,7 @@ end
 - [Telemetry](@/glossary/telemetry.md) -- event system feeding chart data pipelines
 - [PubSub](@/glossary/pubsub.md) -- real-time event delivery for streaming charts
 - [LiveView](@/glossary/liveview.md) -- server-rendered UI hosting chart components
-- [Hook](/glossary/hook/) -- JavaScript hooks managing Chart.js lifecycle
+- [Hook](@/glossary/hook.md) -- JavaScript hooks managing Chart.js lifecycle
 - [Flowbite](@/glossary/flowbite.md) -- design system providing chart container layouts
 - [WebSocket](@/glossary/websocket.md) -- transport layer for real-time chart updates
 - [Dashboard](@/glossary/dashboard.md) -- composite views aggregating multiple charts

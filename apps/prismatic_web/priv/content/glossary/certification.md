@@ -526,7 +526,7 @@ The Perimeter module's SecurityRating engine incorporates certification status a
 - [NIS2](@/glossary/nis2.md) -- EU cybersecurity directive mandating organizational security measures
 - [GDPR](@/glossary/gdpr.md) -- Data protection regulation with competency requirements
 - [Assessment](@/glossary/assessment.md) -- Evaluation process within the certification lifecycle
-- [Audit](/glossary/audit/) -- Systematic examination process underlying certification
+- [Audit](@/glossary/audit.md) -- Systematic examination process underlying certification
 - [Accreditation](/glossary/accreditation/) -- Recognition that a certification body is competent
 - [Risk Management](@/glossary/risk-management.md) -- Framework that certifications help validate
 - [Due Diligence](@/glossary/due-diligence.md) -- Investigation context where certification verification is critical

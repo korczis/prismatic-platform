@@ -520,7 +520,7 @@ Logger.info("Adapter F1: #{Float.round(f1, 4)}")
 - [Precision](@/glossary/precision.md) -- The fraction of predicted positives that are truly positive; the numerator component of F1 that measures prediction quality
 - [Recall](@/glossary/recall.md) -- The fraction of actual positives that were correctly identified; the numerator component of F1 that measures detection completeness
 - [Accuracy](@/glossary/accuracy.md) -- The fraction of all predictions that are correct; simpler but misleading for imbalanced datasets
-- [Confusion Matrix](/glossary/confusion-matrix/) -- The 2x2 (or NxN) table of TP/FP/FN/TN counts from which F1 and all classification metrics are derived
+- [Confusion Matrix](@/glossary/confusion-matrix.md) -- The 2x2 (or NxN) table of TP/FP/FN/TN counts from which F1 and all classification metrics are derived
 - [Classification](/glossary/classification/) -- The supervised learning task of assigning discrete labels to inputs; the domain where F1 is most applicable
 - [Mean](@/glossary/mean.md) -- Statistical averages; F1 uses the harmonic mean specifically because it penalizes extreme imbalance
 - [Distribution](@/glossary/distribution.md) -- Statistical distributions; class distribution determines whether F1 or accuracy is the appropriate metric

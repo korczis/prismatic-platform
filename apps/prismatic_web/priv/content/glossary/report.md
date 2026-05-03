@@ -559,7 +559,7 @@ The DD analysis pipeline generates HTML contradiction reports with cross-referen
 - [KPI](@/glossary/kpi.md) -- key performance indicators highlighted in reports
 - [Audit Logging](@/glossary/audit-logging.md) -- event recording that reports summarize
 - [Quality Floor](@/glossary/quality-floor.md) -- quality threshold enforced through gate reports
-- [Regression](/glossary/regression/) -- mandatory report format for bug fixes
+- [Regression](@/glossary/regression.md) -- mandatory report format for bug fixes
 
 ## See Also
 

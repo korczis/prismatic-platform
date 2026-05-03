@@ -527,7 +527,7 @@ end
 - [Security Rating](@/glossary/security-rating.md) -- the aggregate risk score for an organization derived from finding analysis
 - [Threat Feed](@/glossary/threat-feed.md) -- external intelligence that informs risk likelihood assessment
 - [Compliance](@/glossary/compliance.md) -- regulatory frameworks that define mandatory risk management requirements
-- [Scoring](/glossary/scoring/) -- the quantitative methods used to compute risk levels from multiple factors
+- [Scoring](@/glossary/scoring.md) -- the quantitative methods used to compute risk levels from multiple factors
 - [Vulnerability](@/glossary/vulnerability.md) -- specific weaknesses that risk assessment identifies and quantifies
 - [Perimeter](@/glossary/prismatic-perimeter.md) -- the external attack surface where risk assessment discovers exposed assets
 - [Nabla](@/glossary/nabla-infinity.md) -- the epistemic engine providing calibrated confidence for risk assessments

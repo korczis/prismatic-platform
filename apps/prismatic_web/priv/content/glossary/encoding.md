@@ -632,7 +632,7 @@ end
 - [Erlang](@/glossary/erlang.md) -- the runtime providing ETF and native binary handling
 - [Ecto](@/glossary/ecto.md) -- database wrapper handling SQL encoding/decoding
 - [Security](@/glossary/security.md) -- encoding as a security defense layer
-- [Compression](/glossary/compression/) -- content encoding for transfer efficiency
+- [Compression](@/glossary/compression.md) -- content encoding for transfer efficiency
 
 ## See Also
 

@@ -529,7 +529,7 @@ end
 - [Deployment](@/glossary/deployment.md) -- Release process that should include dependency audit gates
 - [Dependency Injection](@/glossary/dependency-injection.md) -- Design pattern enabling testable, auditable dependency management
 - [Vulnerability](@/glossary/vulnerability.md) -- Security weaknesses that dependency auditing detects
-- [Supply Chain](/glossary/supply-chain/) -- Broader supply chain security context for dependency auditing
+- [Supply Chain](@/glossary/supply-chain.md) -- Broader supply chain security context for dependency auditing
 - [SBOM](/glossary/sbom/) -- Software Bill of Materials generated from dependency audit data
 - [CVE](@/glossary/cve.md) -- Common Vulnerabilities and Exposures identifiers for known vulnerabilities
 - [License](/glossary/license/) -- Software license compliance dimension of dependency auditing

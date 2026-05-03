@@ -523,7 +523,7 @@ end
 - [Data Breach](@/glossary/data-breach.md) -- Unauthorized data exposure often traded on dark web marketplaces
 - [IOC](@/glossary/ioc.md) -- Indicators of compromise discovered through dark web monitoring
 - [Intelligence Fusion](@/glossary/intelligence-fusion.md) -- Combining dark web findings with other intelligence sources
-- [Tor](/glossary/tor/) -- The Onion Router network providing dark web infrastructure
+- [Tor](@/glossary/tor.md) -- The Onion Router network providing dark web infrastructure
 - [Deep Web](/glossary/deep-web/) -- Unindexed web content distinct from encrypted dark web
 - [Threat Hunting](/glossary/threat-hunting/) -- Proactive threat detection incorporating dark web intelligence
 - [PubSub](@/glossary/pubsub.md) -- Event system for real-time dark web alert distribution

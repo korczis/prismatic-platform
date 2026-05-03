@@ -527,7 +527,7 @@ end
 - [GenServer](@/glossary/genserver.md) -- process managing batch state and coordination
 - [Telemetry](@/glossary/telemetry.md) -- instrumentation for batch progress and performance
 - [ETS](@/glossary/ets.md) -- in-memory storage for batch intermediate results
-- [Stream](/glossary/stream/) -- lazy enumeration underlying chunk generation
+- [Stream](@/glossary/stream.md) -- lazy enumeration underlying chunk generation
 - [Connection Pool](@/glossary/connection-pool.md) -- database connection management during batch writes
 - [Configuration](@/glossary/configuration.md) -- batch parameter configuration (chunk size, concurrency)
 - [Data Pipeline](@/glossary/data-pipeline.md) -- end-to-end data flow incorporating batch stages

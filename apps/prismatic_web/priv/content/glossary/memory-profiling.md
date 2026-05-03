@@ -430,7 +430,7 @@ end
 - [Garbage Collection](@/glossary/garbage-collection.md) -- per-process GC that reclaims heap memory
 - [Named Table](@/glossary/named-table.md) -- ETS tables identified by atom for profiling
 - [Observer](@/glossary/observer.md) -- GUI development tool for memory visualization
-- [Recon](/glossary/recon/) -- production-safe profiling library for BEAM systems
+- [Recon](@/glossary/recon.md) -- production-safe profiling library for BEAM systems
 - [Heap](@/glossary/heap.md) -- per-process memory region managed by generational GC
 - [Allocator](/glossary/allocator/) -- BEAM's multi-tier memory allocation system
 

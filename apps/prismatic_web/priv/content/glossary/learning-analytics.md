@@ -567,7 +567,7 @@ end
 - [ETS](@/glossary/ets.md) -- in-memory storage for real-time analytics caching
 - [GenServer](@/glossary/genserver.md) -- process model for ProgressTracker and InterconnectionEngine
 - [Academy](@/glossary/academy.md) -- the learning platform generating and consuming analytics
-- [Adaptive Learning](/glossary/adaptive-learning/) -- personalization approach driven by analytics insights
+- [Adaptive Learning](@/glossary/adaptive-learning.md) -- personalization approach driven by analytics insights
 - [Interconnection Engine](/glossary/interconnection-engine/) -- semantic linking system weighted by analytics
 - [Topic Registry](@/glossary/topic-registry.md) -- self-registering topic metadata used in analytics context
 

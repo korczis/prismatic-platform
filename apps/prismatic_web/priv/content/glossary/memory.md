@@ -687,7 +687,7 @@ end
 - [Message Queue](@/glossary/message-queue.md) -- process mailboxes that consume heap memory
 - [Garbage Collection](@/glossary/garbage-collection.md) -- the per-process GC mechanism
 - [Binary](@/glossary/binary.md) -- BEAM binary data type with reference-counted large binaries
-- [Atom](/glossary/atom/) -- immutable, never-GCed identifiers in the global atom table
+- [Atom](@/glossary/atom.md) -- immutable, never-GCed identifiers in the global atom table
 - [Scheduler](@/glossary/scheduler.md) -- BEAM scheduler that triggers GC via reduction counting
 - [Reductions](@/glossary/reductions.md) -- work unit measure that gates GC triggering
 - [LRU](@/glossary/lru.md) -- cache eviction strategy for bounding memory usage

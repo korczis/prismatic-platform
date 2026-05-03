@@ -433,7 +433,7 @@ end
 - [Schema](@/glossary/schema.md) -- structural definitions that determine available indexes
 - [Ecto](@/glossary/ecto.md) -- Elixir database wrapper that generates SQL from query DSL
 - [Index](@/glossary/database-index.md) -- data structure enabling efficient lookups
-- [Transaction](/glossary/transaction/) -- isolation context affecting plan visibility
+- [Transaction](@/glossary/transaction.md) -- isolation context affecting plan visibility
 - [Connection Pool](@/glossary/connection-pool.md) -- resource management for database connections
 - [N Plus One](/glossary/n-plus-one/) -- anti-pattern where separate queries replace joins
 - [Materialized View](/glossary/materialized-view/) -- pre-computed query results for expensive plans

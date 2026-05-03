@@ -561,7 +561,7 @@ config :prismatic_api, PrismaticApi.Gateway,
 - [Telemetry](@/glossary/telemetry.md) -- observability instrumentation for gateway metrics
 - [Integration](@/glossary/integration.md) -- the broader pattern of connecting systems
 - [Circuit Breaker](@/glossary/circuit-breaker.md) -- resilience pattern for backend failures
-- [Middleware](/glossary/middleware/) -- composable request/response processing layers
+- [Middleware](@/glossary/middleware.md) -- composable request/response processing layers
 - [Pipeline](@/glossary/pipeline.md) -- sequential processing model underlying the plug chain
 - [JSON](@/glossary/json.md) -- primary data format for gateway communication
 - [ETS](@/glossary/ets.md) -- in-memory storage for rate limits and auth cache

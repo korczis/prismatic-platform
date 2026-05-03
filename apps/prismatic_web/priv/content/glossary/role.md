@@ -507,7 +507,7 @@ end
 - [Session](@/glossary/session.md) -- the authenticated context carrying role information
 - [Token](@/glossary/token.md) -- the authentication artifact that carries role claims
 - [User](@/glossary/user.md) -- the entity to which roles are assigned
-- [Casbin](/glossary/casbin/) -- policy engine for complex authorization decisions
+- [Casbin](@/glossary/casbin.md) -- policy engine for complex authorization decisions
 - [Authorization](@/glossary/authorization.md) -- the broader concept of access control
 - [Authentication](@/glossary/authentication.md) -- identity verification that precedes role checks
 - [Permission](@/glossary/permission.md) -- individual access rights grouped into roles

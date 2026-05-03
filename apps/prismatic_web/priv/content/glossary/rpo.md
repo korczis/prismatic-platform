@@ -626,7 +626,7 @@ end
 - [Replication](@/glossary/replication.md) -- the primary mechanism for achieving low RPO targets
 - [WAL](@/glossary/wal.md) -- Write-Ahead Log, the PostgreSQL mechanism enabling both replication and PITR
 - [Rollback](@/glossary/rollback.md) -- recovery mechanism that operates within the RPO window
-- [Backup](/glossary/backup/) -- periodic data copies providing baseline RPO protection
+- [Backup](@/glossary/backup.md) -- periodic data copies providing baseline RPO protection
 - [High Availability](@/glossary/high-availability.md) -- system design ensuring continuous operation
 - [Failover](@/glossary/failover.md) -- automatic switching to a standby when the primary fails
 - [Disaster Recovery](@/glossary/disaster-recovery.md) -- comprehensive planning for catastrophic failures

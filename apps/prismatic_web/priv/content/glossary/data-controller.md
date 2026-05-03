@@ -469,7 +469,7 @@ end
 - [Data Protection](@/glossary/data-protection.md) -- Technical and organizational measures controllers must implement
 - [Data Breach](@/glossary/data-breach.md) -- Security incidents controllers must detect and report within 72 hours
 - [Data Minimization](@/glossary/data-minimization.md) -- Principle requiring controllers to limit data collection to what is necessary
-- [Data Processor](/glossary/data-processor/) -- Entity processing personal data on behalf of the controller
+- [Data Processor](@/glossary/data-processor.md) -- Entity processing personal data on behalf of the controller
 - [DPIA](/glossary/dpia/) -- Data Protection Impact Assessment required for high-risk processing
 - [Consent](@/glossary/consent.md) -- One of six lawful bases for processing personal data
 - [Encryption](@/glossary/encryption.md) -- Technical safeguard for protecting personal data at rest and in transit

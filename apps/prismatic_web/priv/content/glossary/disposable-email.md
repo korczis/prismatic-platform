@@ -534,7 +534,7 @@ end
 - [DKIM](@/glossary/dkim.md) -- DomainKeys Identified Mail for cryptographic email validation
 - [Threat Intelligence](@/glossary/threat-intelligence.md) -- Disposable emails as indicators of compromise in threat landscapes
 - [Data Quality](@/glossary/data-quality.md) -- Email validation as a fundamental data quality dimension
-- [Fraud Detection](/glossary/fraud-detection/) -- Disposable email usage as a fraud risk indicator
+- [Fraud Detection](@/glossary/fraud-detection.md) -- Disposable email usage as a fraud risk indicator
 - [Identity Verification](/glossary/identity-verification/) -- Email permanence as an identity verification factor
 - [Data Enrichment](/glossary/data-enrichment/) -- Email intelligence as a data enrichment source
 - [IOC](@/glossary/ioc.md) -- Disposable email domains as indicators of suspicious activity

@@ -460,7 +460,7 @@ end
 - [GenServer](@/glossary/genserver.md) -- processes holding binary state with GC implications
 - [Compile-time](@/glossary/compile-time.md) -- binary literal compilation and optimization
 - [Telemetry](@/glossary/telemetry.md) -- binary memory monitoring instrumentation
-- [String](/glossary/string/) -- UTF-8 encoded binaries with Unicode operations
+- [String](@/glossary/string.md) -- UTF-8 encoded binaries with Unicode operations
 - [Protocol](@/glossary/protocol.md) -- binary protocol parsing for network intelligence
 
 ## See Also

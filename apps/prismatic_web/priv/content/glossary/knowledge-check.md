@@ -517,7 +517,7 @@ end
 - [Progress](@/glossary/progress.md) -- learner advancement tracked through check completions
 - [Learning Path](@/glossary/learning-path.md) -- structured sequence of topics with embedded checks
 - [Academy](@/glossary/academy.md) -- the Prismatic learning platform using knowledge checks
-- [Spaced Repetition](/glossary/spaced-repetition/) -- review scheduling that strengthens knowledge check retention
+- [Spaced Repetition](@/glossary/spaced-repetition.md) -- review scheduling that strengthens knowledge check retention
 - [Formative Assessment](/glossary/formative-assessment/) -- assessment during learning, the category knowledge checks belong to
 - [Retrieval Practice](/glossary/retrieval-practice/) -- cognitive strategy underlying knowledge check effectiveness
 - [Mastery Learning](/glossary/mastery-learning/) -- pedagogical model requiring demonstrated competency

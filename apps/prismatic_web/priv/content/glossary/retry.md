@@ -619,7 +619,7 @@ end
 - [SLA](@/glossary/sla.md) -- service level agreements that account for retry-masked failures and latency
 - [Supervision Strategy](@/glossary/supervision-strategy.md) -- OTP's process-level restart mechanism that complements operation-level retries
 - [Circuit Breaker](@/glossary/circuit-breaker.md) -- pattern that stops retries when a service is clearly down
-- [Timeout](/glossary/timeout/) -- operation deadline that interacts with retry delay budgets
+- [Timeout](@/glossary/timeout.md) -- operation deadline that interacts with retry delay budgets
 - [Cache Eviction](@/glossary/cache-eviction.md) -- cached responses reduce the need for retryable external calls
 - [Fault Tolerance](@/glossary/fault-tolerance.md) -- the broader resilience discipline encompassing retry, circuit breaker, and fallback
 - [Telemetry](@/glossary/telemetry.md) -- the event system for monitoring retry rates and circuit breaker transitions

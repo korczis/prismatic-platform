@@ -551,7 +551,7 @@ end
 - [Continuous Integration](@/glossary/continuous-integration.md) -- automated build and test execution on every commit
 - [Idempotency](@/glossary/idempotency.md) -- property ensuring repeated processing produces the same result
 - [Release](@/glossary/release.md) -- compiled BEAM application package for deployment
-- [At-Least-Once](/glossary/at-least-once/) -- delivery guarantee ensuring messages are not lost
+- [At-Least-Once](@/glossary/at-least-once.md) -- delivery guarantee ensuring messages are not lost
 - [Exactly-Once](/glossary/exactly-once/) -- delivery guarantee ensuring no duplicates through idempotency
 
 ## See Also

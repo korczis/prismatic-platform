@@ -484,7 +484,7 @@ end
 
 - [Trace](@/glossary/trace.md) -- the complete processing record identified by a request ID; spans form the trace tree
 - [Structured Log](@/glossary/structured-log.md) -- log format that includes request ID as a first-class searchable field
-- [OpenTelemetry](/glossary/opentelemetry/) -- distributed tracing standard that builds on request ID concepts
+- [OpenTelemetry](@/glossary/opentelemetry.md) -- distributed tracing standard that builds on request ID concepts
 - [Correlation ID](/glossary/correlation-id/) -- synonym for request ID in message-driven architectures
 - [Span](/glossary/span/) -- individual unit of work within a trace, identified by span ID and linked to trace/request ID
 - [Logger Metadata](/glossary/logger-metadata/) -- the BEAM mechanism for attaching context to log entries within a process

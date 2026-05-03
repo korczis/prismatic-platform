@@ -497,7 +497,7 @@ end
 - [LiveView](@/glossary/liveview.md) -- Phoenix's server-rendered real-time UI framework
 - [WebSocket](@/glossary/websocket.md) -- the transport protocol enabling persistent real-time connections
 - [PubSub](@/glossary/pubsub.md) -- publish-subscribe pattern for decoupled real-time event distribution
-- [Phoenix Channel](/glossary/phoenix-channel/) -- topic-based real-time communication abstraction
+- [Phoenix Channel](@/glossary/phoenix-channel.md) -- topic-based real-time communication abstraction
 - [Server-Sent Events](@/glossary/server-sent-events.md) -- unidirectional real-time server-to-client streaming
 - [Scheduler](@/glossary/scheduler.md) -- BEAM's preemptive scheduler providing soft real-time guarantees
 - [Reduction](/glossary/reduction/) -- the work unit used for BEAM preemptive scheduling budgets

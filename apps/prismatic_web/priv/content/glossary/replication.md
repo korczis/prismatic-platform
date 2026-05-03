@@ -675,7 +675,7 @@ end
 - [Storage Adapter](@/glossary/storage-adapter.md) -- abstraction layer that encapsulates replication details
 - [Failover](@/glossary/failover.md) -- automatic switching from primary to standby
 - [High Availability](@/glossary/high-availability.md) -- system design goal that replication enables
-- [Consensus](/glossary/consensus/) -- distributed agreement protocol for multi-primary systems
+- [Consensus](@/glossary/consensus.md) -- distributed agreement protocol for multi-primary systems
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage with node-local scope
 - [Mnesia](@/glossary/mnesia.md) -- BEAM's built-in distributed database
 - [Horde](/glossary/horde/) -- CRDT-based distributed process registry

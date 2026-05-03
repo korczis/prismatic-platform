@@ -446,7 +446,7 @@ end
 - [Release](@/glossary/release.md) -- OTP releases that package application code for deployment and rollback
 - [Blue-Green Deployment](@/glossary/blue-green-deployment.md) -- deployment strategy enabling instant rollback via traffic switching
 - [Ecto](@/glossary/ecto.md) -- the database wrapper providing migration and transaction rollback primitives
-- [Transaction](/glossary/transaction/) -- atomic database operations with automatic rollback on failure
+- [Transaction](@/glossary/transaction.md) -- atomic database operations with automatic rollback on failure
 - [Idempotent](/glossary/idempotent/) -- operations safe to retry after rollback without side effects
 - [Replication](@/glossary/replication.md) -- database replication enabling failover as an alternative to rollback
 - [Supervision Tree](@/glossary/supervision-tree.md) -- BEAM's process-level automatic recovery mechanism

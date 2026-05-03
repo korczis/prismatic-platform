@@ -476,7 +476,7 @@ end
 ## Related Terms
 
 - [API](@/glossary/api.md) -- primary surface where deprecation affects external consumers
-- [Versioning](/glossary/versioning/) -- alternative approach to managing API evolution
+- [Versioning](@/glossary/versioning.md) -- alternative approach to managing API evolution
 - [Deployment](@/glossary/deployment.md) -- release process where deprecation warnings surface
 - [Documentation](@/glossary/documentation.md) -- migration guides accompanying deprecation notices
 - [Elixir](@/glossary/elixir.md) -- language providing first-class `@deprecated` attribute support

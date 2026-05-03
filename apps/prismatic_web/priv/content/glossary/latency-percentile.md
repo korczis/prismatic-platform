@@ -590,7 +590,7 @@ end
 - [Telemetry](@/glossary/telemetry.md) -- the instrumentation framework feeding latency data
 - [KPI](@/glossary/kpi.md) -- key performance indicators including latency percentiles
 - [Histogram](@/glossary/histogram.md) -- data structure for storing latency distributions
-- [SLO](/glossary/slo/) -- service level objective defined using percentile thresholds
+- [SLO](@/glossary/slo.md) -- service level objective defined using percentile thresholds
 - [SLA](@/glossary/sla.md) -- service level agreement with percentile-based guarantees
 - [Percentile](@/glossary/percentile.md) -- the general statistical concept underlying latency measurement
 - [Throughput](@/glossary/throughput.md) -- request rate, the complement to latency measurement

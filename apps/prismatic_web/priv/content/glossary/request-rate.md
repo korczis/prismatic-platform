@@ -580,7 +580,7 @@ end
 - [ETS](@/glossary/ets.md) -- in-memory storage for rate limit counters
 - [Plug](@/glossary/plug.md) -- middleware framework for HTTP rate limiting
 - [Performance](@/glossary/performance.md) -- platform performance standards
-- [DDoS](/glossary/ddos/) -- attack vector mitigated by rate limiting
+- [DDoS](@/glossary/ddos.md) -- attack vector mitigated by rate limiting
 
 ## See Also
 

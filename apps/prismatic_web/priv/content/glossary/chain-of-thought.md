@@ -476,7 +476,7 @@ end
 - [Ensemble](@/glossary/ensemble.md) -- Multi-model aggregation paralleling self-consistency
 - [GenServer](@/glossary/genserver.md) -- Process model for reasoning pipeline management
 - [PubSub](@/glossary/pubsub.md) -- Event system for real-time reasoning step broadcast
-- [Tree of Thought](/glossary/tree-of-thought/) -- Branching extension of linear CoT
+- [Tree of Thought](@/glossary/tree-of-thought.md) -- Branching extension of linear CoT
 
 ## See Also
 

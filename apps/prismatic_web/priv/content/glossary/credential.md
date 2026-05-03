@@ -558,7 +558,7 @@ end
 - [Credential Management](@/glossary/credential-management.md) -- lifecycle practices for credential security
 - [Credential Stuffing](@/glossary/credential-stuffing.md) -- automated attack using stolen credential databases
 - [Cipher Suite](@/glossary/cipher-suite.md) -- TLS configuration protecting credential transmission
-- [Certificate](/glossary/certificate/) -- cryptographic credential binding identity to public keys
+- [Certificate](@/glossary/certificate.md) -- cryptographic credential binding identity to public keys
 - [Token](@/glossary/token.md) -- short-lived credential issued after successful authentication
 - [Access Control](@/glossary/access-control.md) -- security framework enforcing credential-based permissions
 

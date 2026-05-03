@@ -553,7 +553,7 @@ end
 - [Incident Reporting](@/glossary/incident-reporting.md) -- Mandatory notification obligations under NIS2, CER, and DORA
 - [Data Controller](@/glossary/data-controller.md) -- GDPR role with directive-intersecting compliance obligations
 - [Compliance](@/glossary/compliance.md) -- Broader regulatory compliance framework encompassing directive requirements
-- [Critical Infrastructure](/glossary/critical-infrastructure/) -- Entities subject to CER and NIS2 essential entity classification
+- [Critical Infrastructure](@/glossary/critical-infrastructure.md) -- Entities subject to CER and NIS2 essential entity classification
 - [Risk Management](@/glossary/risk-management.md) -- Core requirement across NIS2, CER, and DORA
 - [Certification](@/glossary/certification.md) -- ISO 27001 certification as evidence of NIS2 compliance
 - [Regulation](/glossary/regulation/) -- Directly applicable EU legislative instrument (contrast with directive)

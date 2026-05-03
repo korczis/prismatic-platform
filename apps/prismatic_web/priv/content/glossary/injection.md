@@ -620,7 +620,7 @@ graph LR
 
 - [OWASP](@/glossary/owasp.md) -- Security standards body maintaining the Top 10 vulnerability list that consistently ranks injection as a critical risk
 - [XSS (Cross-Site Scripting)](@/glossary/xss.md) -- Client-side injection variant where malicious scripts execute in the victim's browser
-- [Input Validation](/glossary/input-validation/) -- First line of defense against injection, enforcing data format and type constraints at system boundaries
+- [Input Validation](@/glossary/input-validation.md) -- First line of defense against injection, enforcing data format and type constraints at system boundaries
 - [Authentication](@/glossary/authentication.md) -- Identity verification that injection attacks frequently attempt to bypass
 - [Authorization](@/glossary/authorization.md) -- Access control that injection attacks escalate past when authentication is compromised
 - [Ecto](@/glossary/ecto.md) -- Elixir database library providing parameterized queries as the primary SQL injection defense

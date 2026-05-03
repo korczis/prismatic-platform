@@ -527,7 +527,7 @@ folders = [
 - [Data Provenance](@/glossary/data-provenance.md) -- tracking data lineage essential for geospatial intelligence
 - [Entity Graph](@/glossary/entity-graph.md) -- entity relationships that can be projected onto geographic space
 - [Serialization](@/glossary/serialization.md) -- data format conversion including KML encoding
-- [XML](/glossary/xml/) -- the markup language underlying KML format
+- [XML](@/glossary/xml.md) -- the markup language underlying KML format
 - [Metadata Management](@/glossary/metadata-management.md) -- managing the extended data embedded in KML
 
 ## See Also

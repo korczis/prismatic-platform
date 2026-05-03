@@ -444,7 +444,7 @@ end
 - [Compliance](@/glossary/compliance.md) -- regulatory framework that dictates retention durations
 - [ETS](@/glossary/ets.md) -- in-memory tables requiring TTL-based retention for cache entries
 - [TimescaleDB](@/glossary/timescaledb.md) -- time-series extension with built-in chunk-based retention policies
-- [Archival](/glossary/archival/) -- cold storage transfer before retention-based deletion
+- [Archival](@/glossary/archival.md) -- cold storage transfer before retention-based deletion
 - [Data Lifecycle](/glossary/data-lifecycle/) -- broader concept of data creation through deletion
 - [Audit Trail](@/glossary/audit-trail.md) -- immutable records with longest retention requirements
 - [Replication](@/glossary/replication.md) -- data duplication that must respect retention across all replicas

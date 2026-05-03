@@ -282,7 +282,7 @@ end
 
 ### Property-Based Testing as Mutation Killer
 
-The platform's [property-based testing](@/glossary/property-based-testing.md) (using [StreamData](/glossary/streamdata/)) is particularly effective at killing mutants because property tests generate hundreds of random inputs that exercise boundary conditions -- exactly the conditions that mutation operators target:
+The platform's [property-based testing](@/glossary/property-based-testing.md) (using [StreamData](@/glossary/streamdata.md)) is particularly effective at killing mutants because property tests generate hundreds of random inputs that exercise boundary conditions -- exactly the conditions that mutation operators target:
 
 ```elixir
 defmodule PrismaticTest.MutationKillerProperties do
@@ -483,7 +483,7 @@ end
 - [Code Coverage](@/glossary/code-coverage.md) -- complementary metric that mutation score surpasses
 - [Test Suite](@/glossary/test-suite.md) -- the collection of tests whose effectiveness mutation testing measures
 - [ExUnit](@/glossary/exunit.md) -- Elixir's test framework that executes against mutants
-- [StreamData](/glossary/streamdata/) -- property-based testing library effective at killing boundary mutants
+- [StreamData](@/glossary/streamdata.md) -- property-based testing library effective at killing boundary mutants
 - [Quality Debt](@/glossary/quality-debt.md) -- accumulated test gaps revealed by survived mutants
 
 ## See Also

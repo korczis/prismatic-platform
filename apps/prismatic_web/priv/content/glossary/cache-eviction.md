@@ -609,7 +609,7 @@ end
 - [Retry](@/glossary/retry.md) -- retry policies interact with cache TTL when retrying cached responses
 - [Logging](@/glossary/logging.md) -- eviction events should be logged for operational visibility
 - [Batch Processing](@/glossary/batch-processing.md) -- batch cache warming and eviction strategies
-- [Memory Management](/glossary/memory-management/) -- cache eviction is a key component of system memory management
+- [Memory Management](@/glossary/memory-management.md) -- cache eviction is a key component of system memory management
 - [Throughput](@/glossary/throughput.md) -- cache hit rates directly impact system throughput
 - [Supervision Strategy](@/glossary/supervision-strategy.md) -- cache processes require proper OTP supervision for reliability
 

@@ -472,7 +472,7 @@ end
 - [BEAM](@/glossary/beam.md) -- the virtual machine implementing reduction-based scheduling
 - [Process Isolation](@/glossary/process-isolation.md) -- memory isolation enabling safe preemption
 - [GenServer](@/glossary/genserver.md) -- stateful processes where reduction monitoring is critical
-- [NIF](/glossary/nif/) -- native code that bypasses reduction accounting
+- [NIF](@/glossary/nif.md) -- native code that bypasses reduction accounting
 - [Dirty Scheduler](@/glossary/dirty-scheduler.md) -- dedicated threads for long-running NIFs
 - [Garbage Collection](@/glossary/garbage-collection.md) -- per-process GC that consumes reductions
 - [Telemetry](@/glossary/telemetry.md) -- observability framework for emitting reduction metrics

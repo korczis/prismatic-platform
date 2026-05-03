@@ -507,7 +507,7 @@ end
 
 - [Full-Text Index](@/glossary/full-text-index.md) -- Index structures supporting faceted search
 - [Meilisearch](@/glossary/meilisearch.md) -- Search engine powering platform faceted search
-- [Elasticsearch](/glossary/elasticsearch/) -- Alternative search engine with faceted search support
+- [Elasticsearch](@/glossary/elasticsearch.md) -- Alternative search engine with faceted search support
 - [Taxonomy](@/glossary/taxonomy.md) -- Classification systems providing facet hierarchies
 - [Inverted Index](/glossary/inverted-index/) -- Core data structure enabling facet counting
 - [Pagination](/glossary/pagination/) -- Result pagination combined with faceted filtering

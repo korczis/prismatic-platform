@@ -540,7 +540,7 @@ end
 - [Mix](@/glossary/mix.md) -- build tool that orchestrates the compilation pipeline
 - [Dialyzer](@/glossary/dialyzer.md) -- compile-time type analysis tool
 - [Credo](@/glossary/credo.md) -- compile-time static analysis for code quality
-- [Module Attribute](/glossary/module-attribute/) -- compile-time metadata stored in BEAM chunks
+- [Module Attribute](@/glossary/module-attribute.md) -- compile-time metadata stored in BEAM chunks
 - [Behaviour](@/glossary/behaviour.md) -- compile-time callback specifications
 - [Protocol](@/glossary/protocol.md) -- compile-time polymorphic dispatch definitions
 - [Elixir](@/glossary/elixir.md) -- the language with powerful compile-time capabilities

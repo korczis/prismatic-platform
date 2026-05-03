@@ -526,7 +526,7 @@ The telemetry pipeline captures execution times for all OSINT tool runs, DD pipe
 - [Benchee](@/glossary/benchee.md) -- Elixir micro-benchmarking library with statistical analysis
 - [GenServer](@/glossary/genserver.md) -- OTP server abstraction where call/cast timing is critical
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage providing sub-microsecond lookups
-- [OTEL](/glossary/otel/) -- Observability enforcement doctrine requiring telemetry instrumentation
+- [OTEL](@/glossary/otel.md) -- Observability enforcement doctrine requiring telemetry instrumentation
 - [Health Check](@/glossary/health-check.md) -- Service health verification with execution time budgets
 - [Scheduler](@/glossary/scheduler.md) -- BEAM scheduler that preempts processes based on reductions
 - [Garbage Collection](@/glossary/garbage-collection.md) -- Per-process GC that causes execution time spikes

@@ -514,7 +514,7 @@ end
 - [R-squared](@/glossary/r-squared.md) -- model quality metric complementary to recall (for regression)
 - [Precision](@/glossary/precision.md) -- the complementary metric measuring detection accuracy
 - [F1 Score](@/glossary/f1-score.md) -- harmonic mean balancing precision and recall
-- [Confusion Matrix](/glossary/confusion-matrix/) -- the fundamental table from which recall is derived
+- [Confusion Matrix](@/glossary/confusion-matrix.md) -- the fundamental table from which recall is derived
 - [ROC Curve](/glossary/roc-curve/) -- visualization of classifier performance across thresholds
 - [Specificity](/glossary/specificity/) -- true negative rate, the counterpart to recall
 - [Accuracy](@/glossary/accuracy.md) -- overall correctness metric, misleading on imbalanced data

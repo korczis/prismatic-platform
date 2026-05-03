@@ -653,7 +653,7 @@ sequenceDiagram
 - [Faceted Search](@/glossary/faceted-search.md) -- Multi-dimensional filtering over indexed data with category counts
 - [Meilisearch](@/glossary/meilisearch.md) -- Primary search engine used by the Prismatic Platform
 - [Tokenization](@/glossary/tokenization.md) -- Text splitting for index building and NLP pipelines
-- [Inverted Index](/glossary/inverted-index/) -- Core data structure mapping terms to documents
+- [Inverted Index](@/glossary/inverted-index.md) -- Core data structure mapping terms to documents
 - [BM25](/glossary/bm25/) -- Industry-standard relevance scoring algorithm
 - [Elasticsearch](/glossary/elasticsearch/) -- Distributed search engine for large-scale deployments
 - [PostgreSQL](@/glossary/postgresql.md) -- Relational database with built-in full-text search via tsvector

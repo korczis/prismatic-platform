@@ -601,7 +601,7 @@ The Prismatic Platform implements throttling at three distinct layers, each serv
 - **Phoenix Rate Limiting** - Plug-based HTTP request throttling in the web layer
 - **GenStage** - Elixir library for demand-driven data processing pipelines
 - **Erlang `:counters` module** - Alternative to ETS for atomic counter operations in OTP 21.2+
-- [Resilience](/glossary/resilience/) - System property that throttling directly supports
+- [Resilience](@/glossary/resilience.md) - System property that throttling directly supports
 - [Observability](@/glossary/observability.md) - Monitoring discipline for tracking throttle health and utilization
 
 ---

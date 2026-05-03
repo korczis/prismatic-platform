@@ -666,7 +666,7 @@ end
 - [Docker](@/glossary/docker.md) -- container image artifacts
 - [Dialyzer](@/glossary/dialyzer.md) -- PLT artifacts for type analysis
 - [Telemetry](@/glossary/telemetry.md) -- artifact lifecycle event emission
-- [Checksum](/glossary/checksum/) -- integrity verification for artifacts
+- [Checksum](@/glossary/checksum.md) -- integrity verification for artifacts
 - [Provenance](@/glossary/provenance.md) -- origin tracking for artifact traceability
 - [Quality Gates](@/glossary/quality-gates.md) -- quality artifact verification and enforcement
 

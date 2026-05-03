@@ -447,7 +447,7 @@ end
 - [Supervision Tree](@/glossary/supervision-tree.md) -- fault tolerance restoring invariants after crashes
 - [Pattern Matching](@/glossary/pattern-matching.md) -- Elixir feature that enforces structural invariants
 - [Behaviour](@/glossary/behaviour.md) -- callback specifications as module-level invariants
-- [Type Spec](/glossary/type-spec/) -- type-level invariants checked by Dialyzer
+- [Type Spec](@/glossary/type-spec.md) -- type-level invariants checked by Dialyzer
 - [Changeset](@/glossary/changeset.md) -- Ecto data validation enforcing persistence invariants
 - [Mutation Testing](@/glossary/mutation-testing.md) -- verifying that tests catch invariant violations
 - [Contract](@/glossary/contract.md) -- interface-level invariant specifications

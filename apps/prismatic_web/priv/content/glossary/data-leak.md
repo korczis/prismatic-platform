@@ -469,7 +469,7 @@ end
 - [DMARC](@/glossary/dmarc.md) -- Email authentication preventing information leakage through spoofed messages
 - [Encryption](@/glossary/encryption.md) -- Data protection rendering leaked data unreadable
 - [Input Sanitization](@/glossary/input-sanitization.md) -- Preventing injection attacks that lead to data exposure
-- [Cloud Security](/glossary/cloud-security/) -- Securing cloud resources against misconfiguration
+- [Cloud Security](@/glossary/cloud-security.md) -- Securing cloud resources against misconfiguration
 - [Secret Scanning](/glossary/secret-scanning/) -- Automated detection of credentials in code
 - [DLP](/glossary/dlp/) -- Data Loss Prevention systems controlling data movement
 - [GDPR](@/glossary/gdpr.md) -- EU regulation governing personal data breach notification

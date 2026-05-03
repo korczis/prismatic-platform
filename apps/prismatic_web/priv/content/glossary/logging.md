@@ -540,7 +540,7 @@ end
 - [Profiling](@/glossary/profiling.md) -- performance analysis technique that complements diagnostic logging
 - [KPI](@/glossary/kpi.md) -- key performance indicators that may be derived from log analysis and aggregation
 - [Monitoring](@/glossary/monitoring.md) -- operational practice that consumes log data for alerting and dashboards
-- [Tracing](/glossary/tracing/) -- request-scoped observability that complements event-based logging
+- [Tracing](@/glossary/tracing.md) -- request-scoped observability that complements event-based logging
 - [Remediation](@/glossary/remediation.md) -- security issue resolution process that relies on audit logging evidence
 - [Incident Response](@/glossary/incident-response.md) -- operational procedure where logs provide primary forensic evidence
 - [Compliance](@/glossary/compliance.md) -- regulatory frameworks that mandate specific logging and retention requirements

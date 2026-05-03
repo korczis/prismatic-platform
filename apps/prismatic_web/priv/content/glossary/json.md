@@ -495,7 +495,7 @@ JSON's success catalyzed the development of an ecosystem of supporting standards
 - [OpenAPI Spec](@/glossary/openapi-spec.md) -- API specification format built on JSON Schema
 - [GraphQL](@/glossary/graphql.md) -- query language that uses JSON for response payloads
 - [Ecto](@/glossary/ecto.md) -- database wrapper with JSONB fragment support
-- [Data Modeling](/glossary/data-modeling/) -- design of data structures that JSON represents
+- [Data Modeling](@/glossary/data-modeling.md) -- design of data structures that JSON represents
 
 ## See Also
 

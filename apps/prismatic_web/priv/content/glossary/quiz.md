@@ -647,7 +647,7 @@ end
 - [GenServer](@/glossary/genserver.md) -- OTP server managing quiz session state
 - [ETS](@/glossary/ets.md) -- In-memory storage for question banks and topic registry
 - [PubSub](@/glossary/pubsub.md) -- Event broadcasting for quiz completion notifications
-- [Progress Tracker](/glossary/progress-tracker/) -- Persistent learner progress management
+- [Progress Tracker](@/glossary/progress-tracker.md) -- Persistent learner progress management
 - [InterconnectionEngine](/glossary/interconnection-engine/) -- Cross-topic knowledge graph for synthesis quizzes
 - [Test Suite](@/glossary/test-suite.md) -- Automated testing analogous to learner assessment
 - [Session](@/glossary/session.md) -- The context in which quiz attempts are tracked

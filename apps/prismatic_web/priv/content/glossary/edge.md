@@ -453,7 +453,7 @@ end
 - [Graph Database](@/glossary/graph-database.md) -- persistent storage optimized for edge-centric queries and traversals
 - [KuzuDB](@/glossary/kuzudb.md) -- the Prismatic Platform's graph database storing DD entity relationships
 - [Graph Theory](@/glossary/graph-theory.md) -- mathematical foundations of edge properties, traversal algorithms, and graph metrics
-- [Vertex](/glossary/vertex/) -- the nodes connected by edges in a graph structure
+- [Vertex](@/glossary/vertex.md) -- the nodes connected by edges in a graph structure
 - [Fly.io](@/glossary/fly-io.md) -- edge deployment platform providing multi-region infrastructure
 - [Distributed Erlang](@/glossary/distributed-erlang.md) -- BEAM clustering enabling communication between edge-deployed nodes
 - [Latency](@/glossary/latency.md) -- the primary metric optimized by edge deployment strategies
