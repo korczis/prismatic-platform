@@ -28,6 +28,12 @@ const ROUTES = [
   '/academy/monte-carlo-fundamentals/',
   '/lab/',
   '/lab/color-team-simulation/',
+  '/kompendium/',
+  // Subsection index that was rendering Zola's 1.5KB "couldn't find a template"
+  // fallback before the templates/section.html shim was added.
+  '/kompendium/recovery-protocols/',
+  // Leaf page deep in the section — exercises kompendium/page.html.
+  '/kompendium/recovery-protocols/acute-safety-establishment/',
 ];
 
 const VIEWPORT_WIDTHS = [320, 375, 390, 414, 768, 1024, 1280];
