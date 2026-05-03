@@ -56,25 +56,21 @@ Piaget's two routes for handling new data: **assimilation** (data fits an existi
             <p class="text-xs text-gray-400 mt-1">Resistance to structural reorganization under pressure</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="novelty = 25; rigidity = 50" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Stable Learning</button>
         <button @click="novelty = 70; rigidity = 35" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Accommodation Phase</button>
         <button @click="novelty = 60; rigidity = 90" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Rigid Schema</button>
         <button @click="novelty = 85; rigidity = 95" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Schema Lock (EA-1.4)</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 600 280" class="w-full h-64">
                 <circle cx="300" cy="140" :r="schemaRadius" :fill="schemaFill" :stroke="schemaStroke" stroke-width="3" stroke-opacity="0.9"/>
                 <text x="300" y="135" fill="#f9fafb" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">SCHEMA</text>
                 <text x="300" y="152" fill="#d1d5db" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle" x-text="'rigidity ' + rigidity"></text>
-
                 <template x-for="(slot, idx) in slots" :key="idx">
                     <circle :cx="slot.x" :cy="slot.y" r="14" :fill="slot.filled ? '#10b981' : '#374151'" stroke="#9ca3af" stroke-width="1"/>
                 </template>
-
                 <g :transform="'translate(' + dataX + ', 50)'">
                     <rect x="-12" y="-12" width="24" height="24" :fill="dataColor" stroke="#f3f4f6" stroke-width="2" :transform="'rotate(' + (novelty * 0.45) + ')'"/>
                     <text x="0" y="-20" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">incoming datum</text>
@@ -82,7 +78,6 @@ Piaget's two routes for handling new data: **assimilation** (data fits an existi
                 <line :x1="dataX" y1="62" :x2="dataX" y2="115" :stroke="resultColor" stroke-width="2" stroke-dasharray="4 3"/>
             </svg>
         </div>
-
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-sm font-bold mb-3" :class="resultClass" x-text="resultTitle"></h4>
             <dl class="space-y-2 text-xs text-gray-300">
@@ -101,7 +96,6 @@ Piaget's two routes for handling new data: **assimilation** (data fits an existi
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="result === 'assimilation'">
         <span class="text-emerald-400 font-semibold">Assimilation.</span> The datum fits a vacant slot. The schema absorbs it without structural revision — fast, cheap, low-effort. This is also the failure mode by which engineered exemplars are absorbed into corrupted schemas without triggering revision.
     </div>

@@ -56,40 +56,33 @@ When perceived inescapability rises beyond a threshold, the system disengages th
             <p class="text-xs text-gray-400 mt-1">Available metabolic capacity for fight-or-flight mobilization</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="inescape = 15; reserve = 80" class="px-3 py-1 text-xs bg-gray-700 text-white rounded-md hover:bg-gray-600">Baseline</button>
         <button @click="inescape = 45; reserve = 55" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Mild Withdrawal</button>
         <button @click="inescape = 75; reserve = 30" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Dissociative</button>
         <button @click="inescape = 95; reserve = 10" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Tonic Immobility</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 260" class="w-full h-64">
             <text x="10" y="18" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Window-of-tolerance floor</text>
             <line x1="10" y1="60" x2="590" y2="60" stroke="#3b82f6" stroke-width="1" stroke-dasharray="6 4" opacity="0.6"/>
-
             <text x="10" y="80" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Metabolic Rate</text>
             <rect x="10" y="88" width="580" height="22" fill="#111827" stroke="#374151"/>
             <rect x="10" y="88" :width="capacity * 5.8" height="22" :fill="collapse ? '#3b82f6' : '#10b981'"/>
             <text :x="capacity * 5.8 + 14" y="105" fill="#f3f4f6" font-size="12" font-family="ui-monospace,monospace" x-text="capacity.toFixed(0)"></text>
-
             <text x="10" y="130" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Muscle Tone</text>
             <rect x="10" y="138" width="580" height="22" fill="#111827" stroke="#374151"/>
             <rect x="10" y="138" :width="capacity * 5.8" height="22" :fill="collapse ? '#3b82f6' : '#10b981'"/>
             <text :x="capacity * 5.8 + 14" y="155" fill="#f3f4f6" font-size="12" font-family="ui-monospace,monospace" x-text="capacity.toFixed(0)"></text>
-
             <text x="10" y="180" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Social Engagement</text>
             <rect x="10" y="188" width="580" height="22" fill="#111827" stroke="#374151"/>
             <rect x="10" y="188" :width="capacity * 5.8" height="22" :fill="collapse ? '#3b82f6' : '#10b981'"/>
             <text :x="capacity * 5.8 + 14" y="205" fill="#f3f4f6" font-size="12" font-family="ui-monospace,monospace" x-text="capacity.toFixed(0)"></text>
-
             <text x="10" y="240" fill="#d1d5db" font-size="14" font-family="ui-monospace,monospace">
                 State: <tspan :fill="collapse ? '#3b82f6' : '#10b981'" font-weight="700" x-text="stateLabel"></tspan>
             </text>
         </svg>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="collapse">
         <span class="text-blue-400 font-semibold">Below-window shutdown.</span> Dorsal-vagal dominance has taken active defense offline. Compliance under this state can be misread — by the subject and by external observers — as voluntary agreement when it reflects collapsed regulation.
     </div>

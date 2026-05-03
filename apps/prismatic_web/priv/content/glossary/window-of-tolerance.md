@@ -49,7 +49,6 @@ Move the marker through the autonomic arousal range. The green band is the windo
         <input type="range" min="0" max="100" x-model.number="arousal" class="w-full accent-indigo-500" />
         <p class="text-xs text-gray-400 mt-1">Slide to traverse the autonomic spectrum from shutdown (0) to hyperactivation (100)</p>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="arousal = 50" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Optimal</button>
         <button @click="arousal = 70" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Edge of Hyper</button>
@@ -57,7 +56,6 @@ Move the marker through the autonomic arousal range. The green band is the windo
         <button @click="arousal = 30" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Edge of Hypo</button>
         <button @click="arousal = 10" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Shutdown</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 600 300" class="w-full h-72">
@@ -65,26 +63,21 @@ Move the marker through the autonomic arousal range. The green band is the windo
                 <text x="50" y="42" fill="#fca5a5" font-size="12" font-family="ui-monospace,monospace" font-weight="700">HYPERAROUSAL</text>
                 <text x="50" y="58" fill="#fca5a5" font-size="10" font-family="ui-monospace,monospace">Fight / Flight — sympathetic dominant</text>
                 <text x="50" y="74" fill="#fca5a5" font-size="10" font-family="ui-monospace,monospace">Hypervigilance, racing thought, intrusion</text>
-
                 <rect x="40" y="100" width="540" height="100" fill="#064e3b" opacity="0.5"/>
                 <text x="50" y="125" fill="#6ee7b7" font-size="12" font-family="ui-monospace,monospace" font-weight="700">WINDOW OF TOLERANCE</text>
                 <text x="50" y="145" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">Integrated cognition, affect, behavior</text>
                 <text x="50" y="161" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">System 2 monitoring, mental-model revision</text>
                 <text x="50" y="177" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">Social engagement, autobiographical memory</text>
-
                 <rect x="40" y="200" width="540" height="80" fill="#1e3a8a" opacity="0.4"/>
                 <text x="50" y="222" fill="#93c5fd" font-size="12" font-family="ui-monospace,monospace" font-weight="700">HYPOAROUSAL</text>
                 <text x="50" y="238" fill="#93c5fd" font-size="10" font-family="ui-monospace,monospace">Freeze / Shutdown — dorsal vagal dominant</text>
                 <text x="50" y="254" fill="#93c5fd" font-size="10" font-family="ui-monospace,monospace">Numbing, dissociation, motor inhibition</text>
-
                 <line x1="20" y1="20" x2="20" y2="280" stroke="#9ca3af" stroke-width="1"/>
                 <text x="22" y="22" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace">100</text>
                 <text x="22" y="282" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace">0</text>
-
                 <circle :cy="markerY" cx="20" r="8" :fill="zoneColor" stroke="#f3f4f6" stroke-width="2"/>
             </svg>
         </div>
-
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-sm font-bold mb-3" :class="zone === 'window' ? 'text-emerald-300' : zone === 'hyper' ? 'text-rose-300' : 'text-blue-300'" x-text="zoneTitle"></h4>
             <dl class="space-y-2 text-xs text-gray-300">
@@ -107,7 +100,6 @@ Move the marker through the autonomic arousal range. The green band is the windo
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="zone === 'window'">
         <span class="text-emerald-400 font-semibold">Within window.</span> Full epistemic apparatus available. This is the only zone in which complex decisions can be expected to reflect integrated judgment.
     </div>

@@ -56,32 +56,25 @@ Reaction-time distributions to a "go" cue are well-modeled as a Gaussian curve. 
             <p class="text-xs text-gray-400 mt-1">Speed/efficacy of the inhibitory process (lower SSRT = stronger)</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="ssd = 150; strength = 85" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Strong Inhibition</button>
         <button @click="ssd = 220; strength = 60" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Average</button>
         <button @click="ssd = 300; strength = 30" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Impaired</button>
         <button @click="ssd = 400; strength = 15" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Pre-potent Capture</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 240" class="w-full h-60">
             <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Go RT distribution + Stop-signal cutoff (race model)</text>
-
             <line x1="40" y1="200" x2="580" y2="200" stroke="#374151" stroke-width="1"/>
             <text x="40" y="218" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">0</text>
             <text x="290" y="218" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">300 ms</text>
             <text x="540" y="218" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">600 ms</text>
-
             <path :d="curvePath" fill="#6366f1" opacity="0.55" stroke="#a5b4fc" stroke-width="1.5"/>
-
             <path :d="successFillPath" fill="#10b981" opacity="0.6"/>
-
             <line :x1="cutoffX" y1="50" :x2="cutoffX" y2="200" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4,3"/>
             <text :x="cutoffX + 6" y="62" fill="#fca5a5" font-size="11" font-family="ui-monospace,monospace" font-weight="700">Cutoff</text>
             <text :x="cutoffX + 6" y="76" fill="#fca5a5" font-size="10" font-family="ui-monospace,monospace">SSD+SSRT</text>
         </svg>
-
         <div class="grid grid-cols-2 gap-4 mt-3 px-2">
             <div>
                 <span class="text-xs text-gray-400 font-mono">P(successful inhibition)</span>
@@ -97,7 +90,6 @@ Reaction-time distributions to a "go" cue are well-modeled as a Gaussian curve. 
             </div>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="pInhibit >= 0.7">
         <span class="text-emerald-400 font-semibold">Brake held.</span> The inhibitory process finished before the response. System 1 output was caught at the response stage and overridden — the target's "knew better" mechanism worked.
     </div>

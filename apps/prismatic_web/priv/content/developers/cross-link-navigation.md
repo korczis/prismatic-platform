@@ -196,10 +196,10 @@ const clickEvent = {
 ### Link Enhancement Pattern
 ```html
 <!-- Before enhancement -->
-<a href="/developers/api/">API Documentation</a>
+<a href="/api/">API Documentation</a>
 
 <!-- After enhancement -->
-<a href="/developers/api/"
+<a href="/api/"
    class="link-internal"
    data-enhanced="true"
    data-category="internal"

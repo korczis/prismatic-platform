@@ -60,37 +60,30 @@ System 1 (fast, heuristic) and System 2 (slow, analytic) compete to handle each 
             <p class="text-xs text-gray-400 mt-1">Working-memory pressure suppresses System 2 specifically</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="taskType = 15; load = 20" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Easy Familiar Task</button>
         <button @click="taskType = 85; load = 25" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Novel Analytic Task</button>
         <button @click="taskType = 75; load = 80" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Time-Pressured</button>
         <button @click="taskType = 80; load = 95" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Load (forced S1)</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4 mb-4">
         <svg viewBox="0 0 600 280" class="w-full h-64">
             <text x="150" y="22" fill="#fbbf24" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">SYSTEM 1 (fast, heuristic)</text>
             <text x="450" y="22" fill="#60a5fa" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">SYSTEM 2 (slow, analytic)</text>
-
             <text x="20" y="60" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">Response time</text>
             <rect x="40" y="68" width="220" height="22" fill="#111827" stroke="#374151"/>
             <rect x="40" y="68" :width="s1Time * 2.2" height="22" fill="#fbbf24" opacity="0.85"/>
             <text :x="s1Time * 2.2 + 48" y="84" fill="#fbbf24" font-size="11" font-family="ui-monospace,monospace" x-text="s1Time + 'ms'"></text>
-
             <rect x="340" y="68" width="220" height="22" fill="#111827" stroke="#374151"/>
             <rect x="340" y="68" :width="s2BarW" height="22" fill="#60a5fa" opacity="0.85"/>
             <text :x="340 + s2BarW + 8" y="84" fill="#60a5fa" font-size="11" font-family="ui-monospace,monospace" x-text="s2Time + 'ms'"></text>
-
             <text x="20" y="120" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">Accuracy</text>
             <rect x="40" y="128" width="220" height="22" fill="#111827" stroke="#374151"/>
             <rect x="40" y="128" :width="s1Accuracy * 2.2" height="22" fill="#fbbf24" opacity="0.65"/>
             <text :x="s1Accuracy * 2.2 + 48" y="144" fill="#fbbf24" font-size="11" font-family="ui-monospace,monospace" x-text="s1Accuracy.toFixed(0) + '%'"></text>
-
             <rect x="340" y="128" width="220" height="22" fill="#111827" stroke="#374151"/>
             <rect x="340" y="128" :width="s2Accuracy * 2.2" height="22" fill="#60a5fa" opacity="0.65"/>
             <text :x="340 + s2Accuracy * 2.2 + 8" y="144" fill="#60a5fa" font-size="11" font-family="ui-monospace,monospace" x-text="s2Accuracy.toFixed(0) + '%'"></text>
-
             <line x1="40" y1="180" x2="560" y2="180" stroke="#374151" stroke-width="1"/>
             <text x="20" y="210" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace">
                 Engaged: <tspan :fill="engaged === 'S1' ? '#fbbf24' : '#60a5fa'" font-weight="700" x-text="engaged"></tspan>
@@ -101,7 +94,6 @@ System 1 (fast, heuristic) and System 2 (slow, analytic) compete to handle each 
             <text x="20" y="254" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace" x-text="'Reason: ' + engagementReason"></text>
         </svg>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="engaged === 'S2' && errorRate < 15">
         <span class="text-blue-400 font-semibold">System 2 engaged on suitable task.</span> Slow but accurate; cognitive load remained within budget for analytic processing.
     </div>

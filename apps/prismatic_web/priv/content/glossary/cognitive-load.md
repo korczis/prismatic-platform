@@ -63,38 +63,29 @@ Working memory holds about four chunks. Intrinsic load is task-inherent, extrane
             <p class="text-xs text-gray-400 mt-1">Productive load building schemas</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="intrinsic = 30; extraneous = 10; germane = 30" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Well-designed Task</button>
         <button @click="intrinsic = 30; extraneous = 60; germane = 15" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Cluttered UI</button>
         <button @click="intrinsic = 75; extraneous = 20; germane = 25" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">High-Complexity</button>
         <button @click="intrinsic = 60; extraneous = 80; germane = 30" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Overload Attack (EA-1.1)</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 240" class="w-full h-60">
             <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Working Memory Capacity (~4 chunks)</text>
-
             <line x1="40" y1="180" x2="580" y2="180" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6,3"/>
             <text x="510" y="174" fill="#f43f5e" font-size="11" font-family="ui-monospace,monospace" font-weight="700">CEILING</text>
-
             <rect x="200" :y="180 - intrinsicSegH" width="200" :height="intrinsicSegH" fill="#6366f1" opacity="0.85"/>
             <text x="300" :y="180 - intrinsicSegH/2 + 4" fill="#e0e7ff" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="intrinsicSegH > 18">Intrinsic <tspan x-text="intrinsic"></tspan></text>
-
             <rect x="200" :y="180 - intrinsicSegH - extraneousSegH" width="200" :height="extraneousSegH" fill="#f43f5e" opacity="0.85"/>
             <text x="300" :y="180 - intrinsicSegH - extraneousSegH/2 + 4" fill="#fee2e2" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="extraneousSegH > 18">Extraneous <tspan x-text="extraneous"></tspan></text>
-
             <rect x="200" :y="180 - intrinsicSegH - extraneousSegH - germaneSegH" width="200" :height="germaneSegH" fill="#10b981" opacity="0.85"/>
             <text x="300" :y="180 - intrinsicSegH - extraneousSegH - germaneSegH/2 + 4" fill="#d1fae5" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="germaneSegH > 18">Germane <tspan x-text="germane"></tspan></text>
-
             <rect x="200" y="20" width="200" :height="overflowH" fill="#7f1d1d" opacity="0.6" x-show="overflowH > 0"/>
             <text x="300" :y="20 + overflowH/2 + 4" fill="#fecaca" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-show="overflowH > 18">Overflow <tspan x-text="overflowAmount"></tspan></text>
-
             <text x="300" y="220" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">
                 Total: <tspan :fill="overload ? '#f43f5e' : '#10b981'" font-weight="700" x-text="totalLoad"></tspan> / 240
             </text>
         </svg>
-
         <div class="grid grid-cols-2 gap-4 mt-3 px-2">
             <div>
                 <span class="text-xs text-gray-400 font-mono">Productive capacity remaining:</span>
@@ -106,7 +97,6 @@ Working memory holds about four chunks. Intrinsic load is task-inherent, extrane
             </div>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="!overload">
         <span class="text-emerald-400 font-semibold">Within capacity.</span> Integrative processing is available. Schema construction (germane load) can proceed without crowding out task-critical evaluation.
     </div>

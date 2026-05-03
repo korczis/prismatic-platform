@@ -56,36 +56,28 @@ Hit rate falls measurably within the first 20-35 minutes on task and continues t
             <p class="text-xs text-gray-400 mt-1">0 = rested, 100 = sleep-deprived</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="eventRate = 20; fatigue = 10" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Rested</button>
         <button @click="eventRate = 12; fatigue = 30" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Vigilance Task</button>
         <button @click="eventRate = 5; fatigue = 50" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Long Duration</button>
         <button @click="eventRate = 3; fatigue = 90" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Sleep-Deprived</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 240" class="w-full h-60">
             <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Hit rate vs time-on-task (60 min)</text>
-
             <line x1="40" y1="200" x2="580" y2="200" stroke="#374151" stroke-width="1"/>
             <line x1="40" y1="40" x2="40" y2="200" stroke="#374151" stroke-width="1"/>
-
             <text x="20" y="44" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">100%</text>
             <text x="22" y="124" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">50%</text>
             <text x="30" y="204" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">0%</text>
-
             <text x="40" y="220" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">0 min</text>
             <text x="295" y="220" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">30 min</text>
             <text x="540" y="220" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">60 min</text>
-
             <line x1="40" y1="60" x2="580" y2="60" stroke="#10b981" stroke-width="1" stroke-dasharray="3,4" opacity="0.4"/>
             <text x="540" y="56" fill="#10b981" font-size="9" font-family="ui-monospace,monospace">90% baseline</text>
-
             <path :d="hitPath" fill="none" stroke="#10b981" stroke-width="2.5"/>
             <path :d="faPath" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
         </svg>
-
         <div class="grid grid-cols-2 gap-4 mt-3 px-2">
             <div>
                 <span class="text-xs text-gray-400 font-mono">Current hit rate (60 min)</span>
@@ -97,7 +89,6 @@ Hit rate falls measurably within the first 20-35 minutes on task and continues t
             </div>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="finalHit >= 0.7">
         <span class="text-emerald-400 font-semibold">Vigilance preserved.</span> The decrement curve stays well above the danger zone. Critical-decision timing in this window is acceptable.
     </div>

@@ -47,7 +47,6 @@ The continuum runs from normative absorption (highway hypnosis, deep reading) th
         <input type="range" min="0" max="100" x-model.number="severity" class="w-full accent-indigo-500" />
         <p class="text-xs text-gray-400 mt-1">Slide from normative absorption (0) to severe identity-level dissociation (100)</p>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="severity = 10" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Normal Absorption</button>
         <button @click="severity = 30" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Daydream</button>
@@ -55,7 +54,6 @@ The continuum runs from normative absorption (highway hypnosis, deep reading) th
         <button @click="severity = 75" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Derealization</button>
         <button @click="severity = 95" class="px-3 py-1 text-xs bg-purple-700 text-white rounded-md hover:bg-purple-600">Severe / DID</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 600 220" class="w-full h-56">
@@ -64,30 +62,25 @@ The continuum runs from normative absorption (highway hypnosis, deep reading) th
                 <rect x="252" y="50" width="116" height="50" fill="#fb923c" opacity="0.55"/>
                 <rect x="368" y="50" width="116" height="50" fill="#f43f5e" opacity="0.55"/>
                 <rect x="484" y="50" width="96" height="50" fill="#a855f7" opacity="0.55"/>
-
                 <text x="78" y="40" fill="#6ee7b7" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">ABSORPTION</text>
                 <text x="194" y="40" fill="#fcd34d" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">DAYDREAM</text>
                 <text x="310" y="40" fill="#fdba74" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">DEPERSON.</text>
                 <text x="426" y="40" fill="#fda4af" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">DEREALIZ.</text>
                 <text x="532" y="40" fill="#d8b4fe" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700">DID / SEVERE</text>
-
                 <text x="78" y="120" fill="#d1fae5" font-size="8" font-family="ui-monospace,monospace" text-anchor="middle">flow / hypnosis</text>
                 <text x="194" y="120" fill="#fef3c7" font-size="8" font-family="ui-monospace,monospace" text-anchor="middle">mind-wandering</text>
                 <text x="310" y="120" fill="#ffedd5" font-size="8" font-family="ui-monospace,monospace" text-anchor="middle">felt-detachment</text>
                 <text x="426" y="120" fill="#fff1f2" font-size="8" font-family="ui-monospace,monospace" text-anchor="middle">unreal world</text>
                 <text x="532" y="120" fill="#f3e8ff" font-size="8" font-family="ui-monospace,monospace" text-anchor="middle">identity split</text>
-
                 <line x1="20" y1="155" x2="580" y2="155" stroke="#4b5563" stroke-width="1"/>
                 <text x="20" y="175" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace">0</text>
                 <text x="290" y="175" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle">DES SEVERITY</text>
                 <text x="580" y="175" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace" text-anchor="end">100</text>
-
                 <circle :cx="markerX" cy="75" r="10" :fill="zoneColor" stroke="#f3f4f6" stroke-width="2"/>
                 <line :x1="markerX" :x2="markerX" y1="155" y2="195" :stroke="zoneColor" stroke-width="2"/>
                 <text :x="markerX" y="210" :fill="zoneColor" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700" x-text="severity"></text>
             </svg>
         </div>
-
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-sm font-bold mb-3" :class="zoneTextClass" x-text="zoneName"></h4>
             <dl class="space-y-2 text-xs text-gray-300">
@@ -110,7 +103,6 @@ The continuum runs from normative absorption (highway hypnosis, deep reading) th
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="zone === 'absorption'">
         <span class="text-emerald-400 font-semibold">Normative absorption.</span> Phenomenologically dissociative but functionally intact — narrowed attention to a single object with reduced peripheral awareness. Reading, flow, hypnosis. Not pathological.
     </div>

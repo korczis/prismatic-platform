@@ -60,19 +60,16 @@ Trauma severity drives the differentiation of personality into Apparently Normal
             <p class="text-xs text-gray-400 mt-1">Capacity to bridge parts — therapeutic project of trauma treatment</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="trauma = 5; integration = 90" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Integrated</button>
         <button @click="trauma = 35; integration = 60" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Primary (PTSD)</button>
         <button @click="trauma = 65; integration = 40" class="px-3 py-1 text-xs bg-orange-700 text-white rounded-md hover:bg-orange-600">Secondary (CPTSD)</button>
         <button @click="trauma = 95; integration = 15" class="px-3 py-1 text-xs bg-purple-700 text-white rounded-md hover:bg-purple-600">Tertiary (DID)</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 600 320" class="w-full h-80">
                 <text x="20" y="20" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">PERSONALITY STRUCTURE</text>
-
                 <template x-for="(anp, i) in anpBoxes" :key="'anp-' + i">
                     <g>
                         <rect :x="anp.x" :y="anp.y" width="110" height="60" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2" rx="6"/>
@@ -80,7 +77,6 @@ Trauma severity drives the differentiation of personality into Apparently Normal
                         <text :x="anp.x + 55" :y="anp.y + 46" fill="#bfdbfe" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" x-text="anp.label"></text>
                     </g>
                 </template>
-
                 <template x-for="(ep, i) in epBoxes" :key="'ep-' + i">
                     <g>
                         <rect :x="ep.x" :y="ep.y" width="100" height="55" fill="#7f1d1d" stroke="#f43f5e" stroke-width="2" rx="6"/>
@@ -88,11 +84,9 @@ Trauma severity drives the differentiation of personality into Apparently Normal
                         <text :x="ep.x + 50" :y="ep.y + 44" fill="#fecaca" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" x-text="ep.label"></text>
                     </g>
                 </template>
-
                 <template x-for="(link, i) in barrierLinks" :key="'link-' + i">
                     <line :x1="link.x1" :y1="link.y1" :x2="link.x2" :y2="link.y2" :stroke="link.color" :stroke-width="link.width" :stroke-dasharray="link.dash"/>
                 </template>
-
                 <text x="20" y="305" :fill="configColor" font-size="13" font-family="ui-monospace,monospace" font-weight="700" x-text="configLabel"></text>
             </svg>
         </div>
@@ -118,7 +112,6 @@ Trauma severity drives the differentiation of personality into Apparently Normal
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="config === 'integrated'">
         <span class="text-emerald-400 font-semibold">Integrated.</span> No structural dissociation. Affect, memory, and defensive responses operate within a single coherent personality. Testimony is evaluable on standard coherence criteria.
     </div>

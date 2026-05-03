@@ -63,7 +63,6 @@ Move along the exposure-severity axis and adjust modulators. The spectrum is dim
             <p class="text-xs text-gray-400 mt-1">Social, clinical, secondary-stressor absence</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="severity = 30; vulnerability = 20; support = 80" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Resilient Recovery</button>
         <button @click="severity = 60; vulnerability = 40; support = 60" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Acute Stress Reaction</button>
@@ -71,44 +70,36 @@ Move along the exposure-severity axis and adjust modulators. The spectrum is dim
         <button @click="severity = 85; vulnerability = 70; support = 20" class="px-3 py-1 text-xs bg-rose-800 text-white rounded-md hover:bg-rose-700">Complex PTSD (ICD-11)</button>
         <button @click="severity = 90; vulnerability = 90; support = 10" class="px-3 py-1 text-xs bg-purple-800 text-white rounded-md hover:bg-purple-700">Developmental Trauma</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 600 260" class="w-full h-64">
                 <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Probability mass over presentation categories</text>
-
                 <rect x="40" y="220" width="80" height="20" fill="#374151"/>
                 <rect x="40" :y="240 - pResilient * 1.8" width="80" :height="pResilient * 1.8" fill="#10b981" opacity="0.85"/>
                 <text x="80" y="255" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">Resilient</text>
                 <text x="80" :y="240 - pResilient * 1.8 - 4" fill="#10b981" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-text="pResilient.toFixed(0) + '%'"></text>
-
                 <rect x="140" y="220" width="80" height="20" fill="#374151"/>
                 <rect x="140" :y="240 - pAcute * 1.8" width="80" :height="pAcute * 1.8" fill="#fbbf24" opacity="0.85"/>
                 <text x="180" y="255" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">Acute</text>
                 <text x="180" :y="240 - pAcute * 1.8 - 4" fill="#fbbf24" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-text="pAcute.toFixed(0) + '%'"></text>
-
                 <rect x="240" y="220" width="80" height="20" fill="#374151"/>
                 <rect x="240" :y="240 - pPtsd * 1.8" width="80" :height="pPtsd * 1.8" fill="#f43f5e" opacity="0.85"/>
                 <text x="280" y="255" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">PTSD</text>
                 <text x="280" :y="240 - pPtsd * 1.8 - 4" fill="#f43f5e" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-text="pPtsd.toFixed(0) + '%'"></text>
-
                 <rect x="340" y="220" width="80" height="20" fill="#374151"/>
                 <rect x="340" :y="240 - pCptsd * 1.8" width="80" :height="pCptsd * 1.8" fill="#be123c" opacity="0.85"/>
                 <text x="380" y="255" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">C-PTSD</text>
                 <text x="380" :y="240 - pCptsd * 1.8 - 4" fill="#be123c" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-text="pCptsd.toFixed(0) + '%'"></text>
-
                 <rect x="440" y="220" width="80" height="20" fill="#374151"/>
                 <rect x="440" :y="240 - pDev * 1.8" width="80" :height="pDev * 1.8" fill="#a855f7" opacity="0.85"/>
                 <text x="480" y="255" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">Developmental</text>
                 <text x="480" :y="240 - pDev * 1.8 - 4" fill="#a855f7" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-text="pDev.toFixed(0) + '%'"></text>
             </svg>
         </div>
-
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-sm font-bold text-white mb-3">Modal Presentation</h4>
             <p class="text-xs text-gray-400 mb-1">Most likely category</p>
             <p class="text-lg font-mono mb-4" :class="modalColor" x-text="modalLabel"></p>
-
             <dl class="space-y-2 text-xs text-gray-300">
                 <div>
                     <dt class="text-gray-400">Testimony reliability prior</dt>
@@ -125,7 +116,6 @@ Move along the exposure-severity axis and adjust modulators. The spectrum is dim
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="modal === 'resilient'">
         <span class="text-emerald-400 font-semibold">Subclinical presentation.</span> No structured trauma intervention indicated. Self-report can be accepted at face value with normal corroboration weighting.
     </div>

@@ -49,48 +49,37 @@ Trace muscle tone and motor capacity through 60 seconds of a traumatic event. Th
         <input type="range" min="0" max="100" x-model.number="inescapability" class="w-full accent-rose-500" />
         <p class="text-xs text-gray-400 mt-1">Threat-detection system's estimate that fight and flight are unavailable</p>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="inescapability = 20" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Active Defense Maintained</button>
         <button @click="inescapability = 55" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Brief TI</button>
         <button @click="inescapability = 80" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Extended TI</button>
         <button @click="inescapability = 98" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Collapse</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 600 300" class="w-full h-72">
                 <line x1="50" y1="270" x2="580" y2="270" stroke="#4b5563" stroke-width="1"/>
                 <line x1="50" y1="20" x2="50" y2="270" stroke="#4b5563" stroke-width="1"/>
-
                 <text x="50" y="290" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">0s</text>
                 <text x="315" y="290" text-anchor="middle" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">30s — time</text>
                 <text x="580" y="290" text-anchor="end" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">60s</text>
-
                 <text x="42" y="25" text-anchor="end" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">100</text>
                 <text x="42" y="150" text-anchor="end" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">50</text>
                 <text x="42" y="272" text-anchor="end" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">0</text>
-
                 <line x1="50" y1="145" x2="580" y2="145" stroke="#374151" stroke-width="1" stroke-dasharray="3,3"/>
                 <text x="55" y="142" fill="#6b7280" font-size="9" font-family="ui-monospace,monospace">tone baseline</text>
-
                 <path :d="curvePath" fill="none" :stroke="curveColor" stroke-width="3"/>
-
                 <g x-show="willEnterTI">
                     <line :x1="onsetX" y1="20" :x2="onsetX" y2="270" stroke="#f43f5e" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
                     <text :x="onsetX + 5" y="40" fill="#f43f5e" font-size="10" font-family="ui-monospace,monospace">TI onset</text>
-
                     <line :x1="peakX" y1="20" :x2="peakX" y2="270" stroke="#3b82f6" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
                     <text :x="peakX + 5" y="55" fill="#3b82f6" font-size="10" font-family="ui-monospace,monospace">peak immobility</text>
-
                     <line :x1="releaseX" y1="20" :x2="releaseX" y2="270" stroke="#10b981" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
                     <text :x="releaseX + 5" y="70" fill="#10b981" font-size="10" font-family="ui-monospace,monospace">release</text>
                 </g>
-
                 <text x="60" y="265" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace" transform="rotate(-90 60 265)">muscle tone / motor capacity</text>
             </svg>
         </div>
-
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-sm font-bold mb-3" :class="stateTextClass" x-text="stateLabel"></h4>
             <dl class="space-y-2 text-xs text-gray-300">
@@ -113,7 +102,6 @@ Trace muscle tone and motor capacity through 60 seconds of a traumatic event. Th
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="!willEnterTI">
         <span class="text-emerald-400 font-semibold">Active defense maintained.</span> Fight or flight remained available throughout. Motor capacity preserved; resistance is recordable.
     </div>

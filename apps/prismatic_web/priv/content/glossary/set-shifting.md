@@ -56,22 +56,18 @@ Cards have three independent features (color, shape, number). The current sortin
             <p class="text-xs text-gray-400 mt-1">Higher = more perseverative (clinical: ≥10 indicates frontal involvement)</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="ruleIdx = 1; trialsToDetect = 2" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Optimal Detection</button>
         <button @click="ruleIdx = 1; trialsToDetect = 6" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Mild Perseveration</button>
         <button @click="ruleIdx = 2; trialsToDetect = 14" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Frontal Lesion-like</button>
         <button @click="ruleIdx = 0; trialsToDetect = 20" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Stable-Rule Lock</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 280" class="w-full h-72">
             <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Sample cards (sort by active rule)</text>
-
             <template x-for="(card, idx) in cards" :key="idx">
                 <g>
                     <rect :x="40 + idx * 130" y="40" width="110" height="140" fill="#111827" stroke="#374151" stroke-width="1.5" rx="8"/>
-
                     <template x-if="card.shape === 'circle'">
                         <g>
                             <template x-for="n in card.number" :key="n">
@@ -93,17 +89,14 @@ Cards have three independent features (color, shape, number). The current sortin
                             </template>
                         </g>
                     </template>
-
                     <text :x="95 + idx * 130" y="170" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" x-text="cardLabel(card)"></text>
                 </g>
             </template>
-
             <text x="40" y="220" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace">Active rule: <tspan fill="#a5b4fc" font-weight="700" x-text="rule.toUpperCase()"></tspan></text>
             <text x="40" y="244" fill="#d1d5db" font-size="13" font-family="ui-monospace,monospace">Perseverative errors after a covert shift: <tspan :fill="trialsToDetect <= 3 ? '#10b981' : trialsToDetect <= 8 ? '#f59e0b' : '#f43f5e'" font-weight="700" x-text="perseverativeErrors"></tspan></text>
             <text x="40" y="265" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace" x-text="performanceLabel"></text>
         </svg>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="trialsToDetect <= 3">
         <span class="text-emerald-400 font-semibold">Flexible shifter.</span> The covert rule change was detected almost immediately. Mental-model revision is operating at healthy cost.
     </div>

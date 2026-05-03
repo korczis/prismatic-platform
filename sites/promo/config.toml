@@ -7,7 +7,11 @@ build_search_index = false
 generate_feeds = true
 feed_filenames = ["atom.xml", "rss.xml"]
 ignored_content = ["node_modules/**"]
-minify_html = true
+# minify_html = true breaks Alpine.js `:attr="..."` bindings — Zola 0.22.1's
+# minifier strips the colon prefix, so `:href="item.url"` becomes
+# `href="item.url"` (literal), making browsers navigate to /<section>/item.url
+# (404). Disable until Zola minifier learns about x-bind shorthand.
+minify_html = false
 hard_link_static = false
 
 [extra]
@@ -40,6 +44,20 @@ loc_millions = "2.8"
 mcp_endpoint = "/api/v1/mcp"
 mcp_enabled = false
 
+# Cross-product link configuration (see templates/shortcodes/cross_link.md)
+# deploy_target controls how `cross_link` shortcode/macro renders Phoenix-only
+# routes (/hub/dd/..., /osint/toolbox, /academy/..., /developers/...):
+#   "ghpages" → absolute URL https://prismatic-prod.fly.dev/<path>
+#                (so static GH Pages users still reach the live Phoenix app)
+#   "fly"     → root-relative /<path>
+#                (Phoenix and Zola coexist on same host; no domain hop)
+# Override at build time:
+#   zola build --config-override extra.deploy_target=fly
+# Or set via build script env:
+#   PROMO_DEPLOY_TARGET=fly bash sites/promo/scripts/build.sh
+deploy_target = "ghpages"
+phoenix_base_url = "https://prismatic-prod.fly.dev"
+
 [[taxonomies]]
 name = "tags"
 feed = false
@@ -58,13 +76,27 @@ render = true
 # block commits that introduce host-absolute /section/slug/ markdown
 # links instead of portable Zola @/section/slug.md form.
 #
-# Zola's link_checker is left at "warn" because the kompendium tree
-# carries 28 pre-existing broken anchor refs (e.g. #9-scenare, #q-seadf)
-# that point at headings not yet authored. Promoting to "error" here
-# would block every CI build until those anchors are written. Track
-# their cleanup separately (TODO: mix task promo.fix_anchors).
+# Broken-anchor backlog cleared 2026-05-03: kompendium subkategorie-5-1..5
+# + subkategorie-ea-5-3/5 added as explicit-id headings in
+# 05-ultramari-techniky/_index.md, klastr-a-metakognitivni-destrukce
+# diakritika typo fixed in semi-structured-interview-protokol.md, all FAQ
+# q-* mismatches resolved in earlier sessions. Verified via custom checker
+# at /tmp/check_anchors.py: 0 broken intra-page or absolute-permalink
+# anchor refs across content/.
+#
+# Broken-ref backlog cleared 2026-05-03 (verified via NLLB ratchet at
+# .aiad/baselines/promo-broken-refs.count = 0). Promote internal_level
+# to "error" so any future broken @/...md or anchor reference fails the
+# Zola build at CI time, BEFORE deploy. Triple defense:
+#   1. Pre-commit Check 7 (.githooks/pre-commit.d/42-nllb-enforcement)
+#      blocks per-staged-file new host-absolute markdown links
+#   2. Pre-push ratchet (scripts/validate-promo-broken-refs.sh) fails
+#      push if full-content broken-ref count > baseline (0)
+#   3. Zola build internal_level=error fails the build itself if any
+#      @/...md or anchor reference fails to resolve at render time
+# external_level remains "warn" — flaky upstream pages cannot block builds.
 [link_checker]
-internal_level = "warn"
+internal_level = "error"
 external_level = "warn"
 
 [markdown]

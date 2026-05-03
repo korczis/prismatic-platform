@@ -56,14 +56,12 @@ A mental model is a network of concepts (nodes) connected by relations (edges). 
             <p class="text-xs text-gray-400 mt-1">How well the model corresponds to the external world</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="coherence = 90; accuracy = 90" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Coherent &amp; Accurate</button>
         <button @click="coherence = 90; accuracy = 20" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Coherent but Wrong (delusional)</button>
         <button @click="coherence = 25; accuracy = 60" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Incoherent</button>
         <button @click="coherence = 85; accuracy = 15" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Schema Substitution (EA-1.4)</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 300" class="w-full h-72">
             <template x-for="edge in edges" :key="edge.id">
@@ -80,7 +78,6 @@ A mental model is a network of concepts (nodes) connected by relations (edges). 
             </text>
         </svg>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="coherence >= 65 && accuracy >= 65">
         <span class="text-emerald-400 font-semibold">Healthy model.</span> Concepts cohere internally and the structure tracks reality. Predictions succeed; revision is parsimonious when warranted.
     </div>

@@ -47,7 +47,6 @@ The body schema is the implicit, action-relevant map of where the limbs are. Pro
         <input type="range" min="0" max="100" x-model.number="accuracy" class="w-full accent-emerald-500" />
         <p class="text-xs text-gray-400 mt-1">Strength of dorsal-column-medial-lemniscus signal — gates how much per-limb drift propagates to the schema</p>
     </div>
-
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div>
             <label class="block text-xs text-gray-400 mb-1">Left Arm Drift: <span class="text-rose-300 font-mono" x-text="leftArm + '°'"></span></label>
@@ -66,14 +65,12 @@ The body schema is the implicit, action-relevant map of where the limbs are. Pro
             <input type="range" min="-30" max="30" x-model.number="rightLeg" class="w-full accent-rose-500" />
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="accuracy = 95; leftArm = 0; rightArm = 0; leftLeg = 0; rightLeg = 0" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Calibrated</button>
         <button @click="accuracy = 70; leftArm = 8; rightArm = -5; leftLeg = 4; rightLeg = -3" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Mild Drift</button>
         <button @click="accuracy = 40; leftArm = 25; rightArm = -20; leftLeg = 15; rightLeg = -12" class="px-3 py-1 text-xs bg-orange-700 text-white rounded-md hover:bg-orange-600">Disrupted (After-effect)</button>
         <button @click="accuracy = 15; leftArm = 38; rightArm = -32; leftLeg = 22; rightLeg = -25" class="px-3 py-1 text-xs bg-purple-700 text-white rounded-md hover:bg-purple-600">Adversarial Disruption (EA-3.x)</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 400 320" class="w-full h-72">
@@ -84,7 +81,6 @@ The body schema is the implicit, action-relevant map of where the limbs are. Pro
                 <line x1="100" y1="90" x2="140" y2="140" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
                 <line x1="100" y1="160" x2="80" y2="240" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
                 <line x1="100" y1="160" x2="120" y2="240" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
-
                 <text x="290" y="20" :fill="errorZone === 'low' ? '#10b981' : errorZone === 'mid' ? '#fb923c' : '#a855f7'" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">FELT POSE (drifted)</text>
                 <circle cx="290" cy="50" r="14" fill="none" :stroke="errorZone === 'low' ? '#10b981' : errorZone === 'mid' ? '#fb923c' : '#a855f7'" stroke-width="2"/>
                 <line x1="290" y1="64" x2="290" y2="160" :stroke="errorZone === 'low' ? '#10b981' : errorZone === 'mid' ? '#fb923c' : '#a855f7'" stroke-width="2"/>
@@ -92,7 +88,6 @@ The body schema is the implicit, action-relevant map of where the limbs are. Pro
                 <line x1="290" y1="90" :x2="rightArmEndX" :y2="rightArmEndY" :stroke="errorZone === 'low' ? '#10b981' : errorZone === 'mid' ? '#fb923c' : '#a855f7'" stroke-width="2"/>
                 <line x1="290" y1="160" :x2="leftLegEndX" :y2="leftLegEndY" :stroke="errorZone === 'low' ? '#10b981' : errorZone === 'mid' ? '#fb923c' : '#a855f7'" stroke-width="2"/>
                 <line x1="290" y1="160" :x2="rightLegEndX" :y2="rightLegEndY" :stroke="errorZone === 'low' ? '#10b981' : errorZone === 'mid' ? '#fb923c' : '#a855f7'" stroke-width="2"/>
-
                 <text x="200" y="305" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">Per-limb drift attenuated by accuracy gain (S1/posterior parietal)</text>
             </svg>
         </div>
@@ -118,7 +113,6 @@ The body schema is the implicit, action-relevant map of where the limbs are. Pro
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="errorZone === 'low'">
         <span class="text-emerald-400 font-semibold">Schema integrated.</span> Felt pose tracks the target. The body schema can support skilled action without continuous attentional monitoring; integrated self-experience is intact.
     </div>

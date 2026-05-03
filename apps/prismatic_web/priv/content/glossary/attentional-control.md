@@ -56,14 +56,12 @@ Posterior sensory cortices represent goal-relevant and salience-driven inputs in
             <p class="text-xs text-gray-400 mt-1">Physical/affective intensity of the competing input</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="control = 80; salience = 20" class="px-3 py-1 text-xs bg-gray-700 text-white rounded-md hover:bg-gray-600">Baseline (rested)</button>
         <button @click="control = 35; salience = 85" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Distraction (EA-1.3)</button>
         <button @click="control = 30; salience = 90" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Affect-loaded (EA-2.x)</button>
         <button @click="control = 15; salience = 75" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Saturation (EA-1.1)</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 220" class="w-full h-48">
             <defs>
@@ -80,18 +78,15 @@ Posterior sensory cortices represent goal-relevant and salience-driven inputs in
             <rect x="10" y="35" width="580" height="36" fill="#111827" stroke="#374151"/>
             <rect x="10" y="35" :width="goalActivation * 5.8" height="36" fill="url(#goalGrad)"/>
             <text :x="goalActivation * 5.8 + 18" y="58" fill="#10b981" font-size="14" font-family="ui-monospace,monospace" x-text="goalActivation.toFixed(0)"></text>
-
             <text x="10" y="105" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Distractor input (raw salience minus mutual inhibition)</text>
             <rect x="10" y="120" width="580" height="36" fill="#111827" stroke="#374151"/>
             <rect x="10" y="120" :width="distractorActivation * 5.8" height="36" fill="url(#distGrad)"/>
             <text :x="distractorActivation * 5.8 + 18" y="143" fill="#f43f5e" font-size="14" font-family="ui-monospace,monospace" x-text="distractorActivation.toFixed(0)"></text>
-
             <text x="10" y="195" fill="#d1d5db" font-size="14" font-family="ui-monospace,monospace">
                 Winner: <tspan :fill="winner === 'goal' ? '#10b981' : '#f43f5e'" font-weight="700" x-text="winnerLabel"></tspan>
             </text>
         </svg>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="winner === 'distractor'">
         <span class="text-rose-400 font-semibold">Control failed.</span> The salience-driven input captured attention before the executive network could bias toward the goal. Whatever evidence would have detected the manipulation was never selected for processing.
     </div>

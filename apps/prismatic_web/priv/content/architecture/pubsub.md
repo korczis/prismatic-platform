@@ -36,21 +36,34 @@ This article examines the PubSub architecture in depth: why it was chosen over a
 
 Phoenix PubSub implements a [registry](@/glossary/registry-otp.md)-based pub/sub model where subscribers register interest in named topics, and publishers broadcast messages to all registered subscribers on a given topic. The critical architectural insight is that PubSub builds on [Erlang's native process messaging](@/glossary/beam.md) -- a `broadcast` is ultimately a series of `send/2` calls to registered process PIDs, which means it inherits all the reliability guarantees (and limitations) of BEAM inter-process communication.
 
-```
-Publisher Process                     Subscriber Processes
-     |                                    ^  ^  ^
-     v                                    |  |  |
-Phoenix.PubSub.broadcast/3               |  |  |
-     |                                    |  |  |
-     v                                    |  |  |
-PubSub Server (GenServer)                 |  |  |
-     |                                    |  |  |
-     +-- Local dispatch -------> Process registry lookup
-     |                                    |  |  |
-     +-- Cluster dispatch ----> Remote node PubSub servers
-           (via adapter)              |  |  |
-              |                       v  v  v
-              +-- pg (OTP 23+) or Redis --> Remote dispatch
+```mermaid
+flowchart TD
+    Pub["Publisher Process"]
+    Bcast["Phoenix.PubSub.broadcast/3"]
+    Server["PubSub Server<br/><i>GenServer</i>"]
+    Local["Local dispatch<br/><i>Process registry lookup</i>"]
+    Cluster["Cluster dispatch<br/><i>via adapter</i>"]
+    Adapter["pg (OTP 23+)<br/>or Redis"]
+    Remote["Remote node<br/>PubSub servers"]
+    Subs["Subscriber Processes"]
+
+    Pub --> Bcast --> Server
+    Server --> Local
+    Server --> Cluster
+    Cluster --> Adapter --> Remote
+    Local --> Subs
+    Remote --> Subs
+
+    classDef publisher fill:#1e293b,stroke:#3b82f6,color:#fff
+    classDef server fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef dispatch fill:#0f172a,stroke:#10b981,color:#fff
+    classDef adapter fill:#0f172a,stroke:#f59e0b,color:#fff
+    classDef sub fill:#1e293b,stroke:#64748b,color:#e2e8f0
+    class Pub publisher
+    class Bcast,Server server
+    class Local,Cluster dispatch
+    class Adapter,Remote adapter
+    class Subs sub
 ```
 
 ### Backend Adapters

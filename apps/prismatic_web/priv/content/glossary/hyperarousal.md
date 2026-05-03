@@ -58,40 +58,33 @@ Threat input drives amygdala-mediated sympathetic activation; the vagal brake (v
             <p class="text-xs text-gray-400 mt-1">Ventral vagal capacity opposing sympathetic activation</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="threat = 15; vagal = 75" class="px-3 py-1 text-xs bg-gray-700 text-white rounded-md hover:bg-gray-600">Baseline</button>
         <button @click="threat = 80; vagal = 40" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Acute Threat</button>
         <button @click="threat = 65; vagal = 20" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Chronic</button>
         <button @click="threat = 95; vagal = 30" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Fight Activation</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 260" class="w-full h-64">
             <text x="10" y="18" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Window-of-tolerance ceiling</text>
             <line x1="10" y1="60" x2="590" y2="60" stroke="#f43f5e" stroke-width="1" stroke-dasharray="6 4" opacity="0.6"/>
-
             <text x="10" y="80" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Heart Rate (bpm)</text>
             <rect x="10" y="88" width="580" height="22" fill="#111827" stroke="#374151"/>
             <rect x="10" y="88" :width="activation * 5.8" height="22" :fill="breach ? '#f43f5e' : '#fbbf24'"/>
             <text :x="activation * 5.8 + 14" y="105" fill="#f3f4f6" font-size="12" font-family="ui-monospace,monospace" x-text="(60 + activation * 0.8).toFixed(0)"></text>
-
             <text x="10" y="130" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Blood Pressure (mmHg syst)</text>
             <rect x="10" y="138" width="580" height="22" fill="#111827" stroke="#374151"/>
             <rect x="10" y="138" :width="activation * 5.5" height="22" :fill="breach ? '#f43f5e' : '#fbbf24'"/>
             <text :x="activation * 5.5 + 14" y="155" fill="#f3f4f6" font-size="12" font-family="ui-monospace,monospace" x-text="(110 + activation * 0.5).toFixed(0)"></text>
-
             <text x="10" y="180" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Muscle Tension</text>
             <rect x="10" y="188" width="580" height="22" fill="#111827" stroke="#374151"/>
             <rect x="10" y="188" :width="activation * 5.8" height="22" :fill="breach ? '#f43f5e' : '#fbbf24'"/>
             <text :x="activation * 5.8 + 14" y="205" fill="#f3f4f6" font-size="12" font-family="ui-monospace,monospace" x-text="activation.toFixed(0)"></text>
-
             <text x="10" y="240" fill="#d1d5db" font-size="14" font-family="ui-monospace,monospace">
                 State: <tspan :fill="breach ? '#f43f5e' : '#10b981'" font-weight="700" x-text="stateLabel"></tspan>
             </text>
         </svg>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="breach">
         <span class="text-rose-400 font-semibold">Above-window hyperarousal.</span> Sympathetic activation has overrun vagal capacity. Threat-biased attention narrows; cognitive flexibility degrades; whatever the manipulator says next captures full processing while alternatives are filtered out.
     </div>

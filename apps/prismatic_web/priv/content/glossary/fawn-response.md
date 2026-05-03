@@ -63,7 +63,6 @@ The classical fight-flight-freeze trio plus Pete Walker's fawn — four defensiv
             <p class="text-xs text-gray-400 mt-1">Inescapable attachment-figure conflict — drives fawn</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="physical = 30; social = 30; interpersonal = 30" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Healthy Repertoire</button>
         <button @click="physical = 90; social = 20; interpersonal = 10" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Fight-Dominant</button>
@@ -71,7 +70,6 @@ The classical fight-flight-freeze trio plus Pete Walker's fawn — four defensiv
         <button @click="physical = 40; social = 90; interpersonal = 30" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Freeze-Dominant</button>
         <button @click="physical = 20; social = 40; interpersonal = 95" class="px-3 py-1 text-xs bg-indigo-700 text-white rounded-md hover:bg-indigo-600">Fawn-Dominant</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 320 320" class="w-full h-80">
@@ -80,21 +78,17 @@ The classical fight-flight-freeze trio plus Pete Walker's fawn — four defensiv
                 <circle cx="160" cy="160" r="40" fill="none" stroke="#374151" stroke-width="1"/>
                 <line x1="160" y1="40" x2="160" y2="280" stroke="#374151" stroke-width="1"/>
                 <line x1="40" y1="160" x2="280" y2="160" stroke="#374151" stroke-width="1"/>
-
                 <text x="160" y="32" text-anchor="middle" fill="#fca5a5" font-size="13" font-family="ui-monospace,monospace" font-weight="700">FIGHT</text>
                 <text x="288" y="164" text-anchor="start" fill="#fcd34d" font-size="13" font-family="ui-monospace,monospace" font-weight="700">FLIGHT</text>
                 <text x="160" y="298" text-anchor="middle" fill="#93c5fd" font-size="13" font-family="ui-monospace,monospace" font-weight="700">FREEZE</text>
                 <text x="32" y="164" text-anchor="end" fill="#a5b4fc" font-size="13" font-family="ui-monospace,monospace" font-weight="700">FAWN</text>
-
                 <polygon :points="polygonPoints" :fill="dominantColor" fill-opacity="0.35" :stroke="dominantColor" stroke-width="2"/>
-
                 <circle cx="160" :cy="160 - fight * 1.2" r="4" fill="#f43f5e"/>
                 <circle :cx="160 + flight * 1.2" cy="160" r="4" fill="#f59e0b"/>
                 <circle cx="160" :cy="160 + freeze * 1.2" r="4" fill="#3b82f6"/>
                 <circle :cx="160 - fawn * 1.2" cy="160" r="4" fill="#6366f1"/>
             </svg>
         </div>
-
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-sm font-bold mb-3" :class="dominantTextClass" x-text="'Dominant: ' + dominantLabel"></h4>
             <dl class="space-y-2 text-xs text-gray-300">
@@ -117,7 +111,6 @@ The classical fight-flight-freeze trio plus Pete Walker's fawn — four defensiv
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="dominant === 'fight'">
         <span class="text-rose-400 font-semibold">Fight dominant.</span> Sympathetic mobilization toward the threat. Visible resistance markers; perpetrators shift to suppression tactics or escalation.
     </div>

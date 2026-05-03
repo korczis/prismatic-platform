@@ -56,14 +56,12 @@ Garfinkel & Critchley's heartbeat-counting paradigm operationalizes interoceptiv
             <p class="text-xs text-gray-400 mt-1">Subjective heartbeat count over the same window</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="actual = 72; perceived = 70" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">High Interoception</button>
         <button @click="actual = 80; perceived = 68" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Average</button>
         <button @click="actual = 90; perceived = 60" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Low (Alexithymic)</button>
         <button @click="actual = 110; perceived = 55" class="px-3 py-1 text-xs bg-purple-700 text-white rounded-md hover:bg-purple-600">Adversarial Bypass (EA-3.x)</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-xs text-gray-400 mb-3 font-mono uppercase tracking-wider">Actual Cardiac Signal</h4>
@@ -84,7 +82,6 @@ Garfinkel & Critchley's heartbeat-counting paradigm operationalizes interoceptiv
             </svg>
         </div>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
             <div>
@@ -101,7 +98,6 @@ Garfinkel & Critchley's heartbeat-counting paradigm operationalizes interoceptiv
             </div>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="accuracyZone === 'high'">
         <span class="text-emerald-400 font-semibold">High interoceptive accuracy.</span> Insular representation tracks the visceral signal. Felt-sense reports from operators in this state carry substantial weight in confidence calibration.
     </div>

@@ -53,7 +53,6 @@ The five regulatory strategies arrayed in temporal order along the emotion-gener
         <input type="range" min="1" max="5" x-model.number="point" class="w-full accent-indigo-500" />
         <p class="text-xs text-gray-400 mt-1">1 = earliest (situation selection) · 5 = latest (response modulation)</p>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="point = 1" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Anticipatory (earliest)</button>
         <button @click="point = 4" class="px-3 py-1 text-xs bg-blue-700 text-white rounded-md hover:bg-blue-600">Cognitive Reappraisal</button>
@@ -61,14 +60,12 @@ The five regulatory strategies arrayed in temporal order along the emotion-gener
         <button @click="point = 4; blocked = true" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Reappraisal-Block</button>
         <button @click="blocked = false" class="px-3 py-1 text-xs bg-gray-700 text-white rounded-md hover:bg-gray-600">Clear block</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4 mb-4">
         <svg viewBox="0 0 600 220" class="w-full h-56">
             <line x1="40" y1="100" x2="560" y2="100" stroke="#6b7280" stroke-width="2"/>
             <polygon points="555,94 565,100 555,106" fill="#6b7280"/>
             <text x="40" y="30" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">SITUATION</text>
             <text x="500" y="30" fill="#9ca3af" font-size="10" font-family="ui-monospace,monospace">RESPONSE</text>
-
             <template x-for="(s, idx) in stages" :key="idx">
                 <g>
                     <circle :cx="s.x" cy="100" r="18" :fill="(idx + 1) === point && !blocked ? s.color : '#1f2937'" :stroke="(idx + 1) === point ? (blocked ? '#f43f5e' : '#f3f4f6') : '#4b5563'" stroke-width="2"/>
@@ -77,24 +74,20 @@ The five regulatory strategies arrayed in temporal order along the emotion-gener
                     <text :x="s.x" y="152" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" x-text="s.short2"></text>
                 </g>
             </template>
-
             <text x="20" y="190" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Effectiveness</text>
             <rect x="120" y="180" width="200" height="14" fill="#111827" stroke="#374151"/>
             <rect x="120" y="180" :width="effectiveness * 2" height="14" :fill="effectiveness > 60 ? '#10b981' : effectiveness > 35 ? '#f59e0b' : '#f43f5e'" opacity="0.85"/>
             <text :x="120 + effectiveness * 2 + 6" y="191" :fill="effectiveness > 60 ? '#10b981' : effectiveness > 35 ? '#f59e0b' : '#f43f5e'" font-size="11" font-family="ui-monospace,monospace" x-text="effectiveness.toFixed(0)"></text>
-
             <text x="350" y="190" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Cost</text>
             <rect x="400" y="180" width="150" height="14" fill="#111827" stroke="#374151"/>
             <rect x="400" y="180" :width="cost * 1.5" height="14" :fill="cost > 60 ? '#f43f5e' : cost > 35 ? '#f59e0b' : '#10b981'" opacity="0.85"/>
             <text :x="400 + cost * 1.5 + 6" y="191" :fill="cost > 60 ? '#f43f5e' : cost > 35 ? '#f59e0b' : '#10b981'" font-size="11" font-family="ui-monospace,monospace" x-text="cost.toFixed(0)"></text>
         </svg>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <h4 class="text-sm font-bold text-gray-200 mb-2" x-text="strategyName + ' (point ' + point + ')'"></h4>
         <p class="text-xs text-gray-300" x-text="strategyDescription"></p>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="!blocked && point <= 2">
         <span class="text-emerald-400 font-semibold">Anticipatory regulation.</span> Acting before the affective trajectory has steepened. Highest leverage, lowest cost — but requires foresight, agency, and access to alternatives, all of which adverse environments restrict.
     </div>

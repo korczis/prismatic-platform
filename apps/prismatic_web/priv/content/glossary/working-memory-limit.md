@@ -58,7 +58,6 @@ Hold a small number of items and accuracy stays near ceiling. Past Cowan's ~4-ch
             <p class="text-xs text-gray-400 mt-1">Pattern recognition that combines raw items into chunks</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="items = 3; chunking = 20" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Below Capacity</button>
         <button @click="items = 4; chunking = 20" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">At Capacity</button>
@@ -66,27 +65,22 @@ Hold a small number of items and accuracy stays near ceiling. Past Cowan's ~4-ch
         <button @click="items = 8; chunking = 80" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Chunked Encoding</button>
         <button @click="items = 10; chunking = 0" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Adversarial Saturation</button>
     </div>
-
     <div class="bg-gray-900 rounded-lg p-4">
         <svg viewBox="0 0 600 220" class="w-full h-56">
             <text x="10" y="20" fill="#9ca3af" font-size="12" font-family="ui-monospace,monospace">Items in working memory (red = overflow past Cowan's limit)</text>
-
             <line x1="40" y1="40" x2="40" y2="120" stroke="#10b981" stroke-width="2" stroke-dasharray="3,3"/>
             <line x1="40" y1="40" x2="232" y2="40" stroke="#10b981" stroke-width="1" opacity="0.5"/>
             <text x="50" y="36" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">Cowan ~4 ceiling</text>
-
             <template x-for="i in items" :key="i">
                 <g>
                     <rect :x="40 + (i - 1) * 50" y="60" width="42" height="50" :fill="i <= effectiveLimit ? '#10b981' : '#f43f5e'" opacity="0.85" rx="4"/>
                     <text :x="40 + (i - 1) * 50 + 21" y="92" fill="#f3f4f6" font-size="14" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="700" x-text="i"></text>
                 </g>
             </template>
-
             <text x="10" y="150" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Effective load (after chunking): <tspan fill="#a5b4fc" font-weight="700" x-text="effectiveLoad.toFixed(1)"></tspan> chunks</text>
             <text x="10" y="170" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Miller 7±2 historical: <tspan :fill="effectiveLoad <= 9 ? '#10b981' : '#f43f5e'" font-weight="700" x-text="effectiveLoad <= 9 ? 'within' : 'exceeded'"></tspan></text>
             <text x="10" y="190" fill="#9ca3af" font-size="11" font-family="ui-monospace,monospace">Cowan 4±1 modern: <tspan :fill="effectiveLoad <= 5 ? '#10b981' : '#f43f5e'" font-weight="700" x-text="effectiveLoad <= 5 ? 'within' : 'exceeded'"></tspan></text>
         </svg>
-
         <div class="mt-3 px-2">
             <span class="text-xs text-gray-400 font-mono">Predicted recall accuracy</span>
             <svg viewBox="0 0 200 12" class="w-full h-3 mt-1" preserveAspectRatio="none">
@@ -96,7 +90,6 @@ Hold a small number of items and accuracy stays near ceiling. Past Cowan's ~4-ch
             <div class="text-base font-mono font-bold mt-1" :class="accuracy >= 0.8 ? 'text-emerald-400' : accuracy >= 0.5 ? 'text-amber-400' : 'text-rose-400'" x-text="(accuracy * 100).toFixed(0) + '%'"></div>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="effectiveLoad <= 4">
         <span class="text-emerald-400 font-semibold">Within capacity.</span> Items can be actively manipulated and integrated. Holistic evaluation of the full set is available in real time.
     </div>

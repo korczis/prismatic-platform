@@ -65,14 +65,12 @@ The trauma bond is the counterintuitive output of variable-ratio reinforcement: 
             <p class="text-xs text-gray-400 mt-1">Intensity of relief/kindness in peak phases</p>
         </div>
     </div>
-
     <div class="flex flex-wrap gap-2 mb-6">
         <button @click="frequency = 1; abuseDepth = 5; reconHeight = 60" class="px-3 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-600">Healthy Relationship</button>
         <button @click="frequency = 3; abuseDepth = 40; reconHeight = 70" class="px-3 py-1 text-xs bg-amber-700 text-white rounded-md hover:bg-amber-600">Early Trauma Bond</button>
         <button @click="frequency = 6; abuseDepth = 70; reconHeight = 85" class="px-3 py-1 text-xs bg-orange-700 text-white rounded-md hover:bg-orange-600">Established Cycle</button>
         <button @click="frequency = 9; abuseDepth = 95; reconHeight = 95" class="px-3 py-1 text-xs bg-rose-700 text-white rounded-md hover:bg-rose-600">Severe</button>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-gray-900 rounded-lg p-4 lg:col-span-2">
             <svg viewBox="0 0 600 280" class="w-full h-64">
@@ -86,21 +84,17 @@ The trauma bond is the counterintuitive output of variable-ratio reinforcement: 
                 </defs>
                 <line x1="40" y1="140" x2="580" y2="140" stroke="#4b5563" stroke-width="1"/>
                 <line x1="40" y1="20" x2="40" y2="260" stroke="#4b5563" stroke-width="1"/>
-
                 <text x="32" y="25" text-anchor="end" fill="#10b981" font-size="9" font-family="ui-monospace,monospace">+100</text>
                 <text x="32" y="144" text-anchor="end" fill="#9ca3af" font-size="9" font-family="ui-monospace,monospace">0</text>
                 <text x="32" y="262" text-anchor="end" fill="#f43f5e" font-size="9" font-family="ui-monospace,monospace">-100</text>
-
                 <text x="50" y="35" fill="#10b981" font-size="10" font-family="ui-monospace,monospace">RECONCILIATION</text>
                 <text x="50" y="258" fill="#f43f5e" font-size="10" font-family="ui-monospace,monospace">ABUSE</text>
                 <text x="580" y="155" text-anchor="end" fill="#6b7280" font-size="9" font-family="ui-monospace,monospace">time</text>
-
                 <path :d="reconFill" fill="#10b981" fill-opacity="0.32" clip-path="url(#reconClip)"/>
                 <path :d="abuseFill" fill="#f43f5e" fill-opacity="0.32" clip-path="url(#abuseClip)"/>
                 <path :d="cyclePath" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
             </svg>
         </div>
-
         <div class="bg-gray-900 rounded-lg p-4">
             <h4 class="text-sm font-bold mb-3" :class="bondTextClass" x-text="'Bond Strength: ' + bondLabel"></h4>
             <div class="text-3xl font-mono font-bold mb-3" :class="bondTextClass" x-text="bondStrength.toFixed(0)"></div>
@@ -120,7 +114,6 @@ The trauma bond is the counterintuitive output of variable-ratio reinforcement: 
             </dl>
         </div>
     </div>
-
     <div class="mt-4 text-sm text-gray-300" x-show="bondStrength < 30">
         <span class="text-emerald-400 font-semibold">Stable attachment.</span> Predictable kindness without inescapability — no bond pathology. Subject can leave without paradoxical resistance.
     </div>
