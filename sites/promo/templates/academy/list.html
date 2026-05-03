@@ -32,7 +32,7 @@
                 </svg>
                 Learning Paths
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-black text-white mb-6 tracking-tight break-words">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
@@ -44,11 +44,11 @@
 
 {% if section.pages %}
 <section class="py-12 lg:py-16" x-data="academyFilter()">
-    <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="grid gap-8 lg:grid-cols-4">
+    <div class="max-w-screen-xl px-4 mx-auto min-w-0">
+        <div class="grid gap-6 lg:gap-8 grid-cols-1 lg:grid-cols-4 min-w-0">
             <!-- Main Content (3/4) -->
-            <div class="lg:col-span-3">
-                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div class="lg:col-span-3 min-w-0">
+                <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
                     {% for page in section.pages %}
                     <a href="{{ page.permalink }}"
                        class="group p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-blue-700/50 hover:bg-gray-800/80 transition-all duration-200"
@@ -75,7 +75,7 @@
                 </div>
 
                 <!-- Section Content -->
-                <div class="mt-10 prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300">
+                <div class="mt-10 prose prose-sm sm:prose-base lg:prose-lg prose-invert max-w-none min-w-0 break-words text-gray-300 leading-relaxed prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300">
                     {{ section.content | safe }}
                 </div>
             </div>
@@ -205,7 +205,7 @@
 <section class="py-12 border-t border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <h3 class="text-lg font-semibold text-white mb-6">See Also</h3>
-        <div class="grid md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a href="{{ config.base_url }}/lab/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:border-emerald-700/50 transition-all">
                 <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Academy &rarr; Lab</p>
                 <p class="text-sm text-gray-400">Apply what you learn in sandboxed experiments</p>

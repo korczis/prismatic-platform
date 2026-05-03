@@ -87,9 +87,9 @@
 <section class="bg-gray-900 py-12 lg:py-16 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
-        <nav class="flex mb-8" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                <li class="inline-flex items-center">
+        <nav class="flex mb-8 min-w-0" aria-label="Breadcrumb">
+            <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                <li class="inline-flex items-center min-w-0">
                     <a href="{{ config.base_url }}"
                         class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-gray-400 transition-colors">
                         <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -110,14 +110,14 @@
                             class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 md:ml-2 transition-colors">Glossary</a>
                     </div>
                 </li>
-                <li aria-current="page">
-                    <div class="flex items-center">
-                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                <li aria-current="page" class="min-w-0">
+                    <div class="flex items-center min-w-0">
+                        <svg class="w-6 h-6 text-gray-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span class="ml-1 text-sm font-medium text-amber-300 md:ml-2">{{ page.title }}</span>
+                        <span class="ml-1 md:ml-2 text-sm font-medium text-amber-300 break-words min-w-0">{{ page.title }}</span>
                     </div>
                 </li>
             </ol>
@@ -159,9 +159,9 @@
                     </div>
 
                     <!-- Title & Description -->
-                    <div class="flex-grow">
+                    <div class="flex-grow min-w-0">
                         <div class="flex flex-wrap items-center gap-3 mb-3">
-                            <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
+                            <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white break-words min-w-0">{{ page.title }}</h1>
                             {% if page.extra.acronym %}
                             <span
                                 class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-white/5 text-gray-400 border border-white/10">
@@ -199,11 +199,11 @@
 
 <!-- Content Section -->
 <section class="bg-gray-900 py-12 lg:py-16">
-    <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="grid gap-8 lg:grid-cols-3">
+    <div class="max-w-screen-xl px-4 mx-auto min-w-0">
+        <div class="grid gap-6 lg:gap-8 grid-cols-1 lg:grid-cols-3 min-w-0">
             <!-- Main Content (left 2/3) -->
-            <div class="lg:col-span-2">
-                <article class="prose prose-lg prose-invert max-w-none
+            <div class="lg:col-span-2 min-w-0">
+                <article class="prose prose-sm sm:prose-base lg:prose-lg prose-invert max-w-none min-w-0 break-words
                     prose-headings:text-white
                     prose-p:text-gray-300
                      prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300

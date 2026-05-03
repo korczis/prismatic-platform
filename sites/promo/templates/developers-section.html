@@ -85,7 +85,7 @@
     {% if section.subsections %}
     <section class="border-b border-gray-800">
         <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <nav class="flex space-x-8 overflow-x-auto" aria-label="Tabs">
+            <nav class="flex flex-wrap gap-x-3 gap-y-1 sm:gap-x-8 sm:flex-nowrap sm:overflow-x-auto" aria-label="Tabs">
                 {% for subsection in section.subsections %}
                 <a href="{{ subsection.permalink }}" class="whitespace-nowrap py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-300 hover:text-white hover:border-gray-500 transition-colors">
                     {{ subsection.title }}

@@ -81,7 +81,7 @@
                 </svg>
                 Reference
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white mb-4">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-black text-white mb-4 break-words">
                 Platform <span class="text-teal-400">Glossary</span>
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
@@ -93,10 +93,10 @@
 
 <!-- Glossary Registry Section -->
 <section class="bg-gray-900 py-12 lg:py-16" x-data="glossaryRegistry()" x-cloak>
-    <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="grid gap-8 lg:grid-cols-4">
+    <div class="max-w-screen-xl px-4 mx-auto min-w-0">
+        <div class="grid gap-6 lg:gap-8 grid-cols-1 lg:grid-cols-4 min-w-0">
             <!-- Main Content (3/4) -->
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-3 min-w-0">
                 <!-- Stats Summary -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
@@ -204,7 +204,7 @@
                 </div>
 
                 <!-- Term Cards with Performance Optimizations -->
-                <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" :class="{ 'glossary-loading': loading }">
+                <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 min-w-0" :class="{ 'glossary-loading': loading }">
                     <template x-for="item in paginatedItems" :key="item.title">
                         <a :href="item.url"
                             class="glossary-card group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-teal-500/30 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500/50"
@@ -286,7 +286,7 @@
                 </div>
 
                 <!-- Section Content -->
-                <div class="mt-10 prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300">
+                <div class="mt-10 prose prose-sm sm:prose-base lg:prose-lg prose-invert max-w-none min-w-0 break-words text-gray-300 leading-relaxed prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300">
                     {{ section.content | safe }}
                 </div>
             </div>
