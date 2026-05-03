@@ -37,7 +37,7 @@ Platform-level implications: (1) the Decision Engine treats reports of strong fe
 
 - [Amygdala](@/glossary/amygdala.md) — Affective tagging of mirrored input
 - [Insula](@/glossary/insula.md) — Interoceptive integration with mirror activity
-- [Co-Regulation](/glossary/co-regulation/) — Dyadic mirror-system synchrony
+- [Co-Regulation](@/glossary/co-regulation.md) — Dyadic mirror-system synchrony
 - [Polyvagal Theory](@/glossary/polyvagal-theory.md) — Autonomic correlate of mirroring
 - [Trauma Bond](@/glossary/trauma-bond.md) — Pathological mirror-system entrainment
 - [Fawn Response](@/glossary/fawn-response.md) — Defensive over-mirroring

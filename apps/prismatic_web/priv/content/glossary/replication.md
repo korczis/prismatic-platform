@@ -678,7 +678,7 @@ end
 - [Consensus](@/glossary/consensus.md) -- distributed agreement protocol for multi-primary systems
 - [ETS](@/glossary/ets.md) -- Erlang Term Storage with node-local scope
 - [Mnesia](@/glossary/mnesia.md) -- BEAM's built-in distributed database
-- [Horde](/glossary/horde/) -- CRDT-based distributed process registry
+- [Horde](@/glossary/horde.md) -- CRDT-based distributed process registry
 - [Retention](@/glossary/retention.md) -- policies governing how long replicated data is kept
 
 ## See Also

@@ -532,8 +532,8 @@ end
 - [Perimeter](@/glossary/prismatic-perimeter.md) -- the external attack surface where risk assessment discovers exposed assets
 - [Nabla](@/glossary/nabla-infinity.md) -- the epistemic engine providing calibrated confidence for risk assessments
 - [Decision Engine](@/glossary/decision-engine.md) -- the DD pipeline that integrates risk scoring into investigation workflows
-- [Hypothesis](/glossary/hypothesis/) -- risk hypotheses tested and validated through the investigation process
-- [Audit](/glossary/audit/) -- systematic verification of risk controls and compliance evidence
+- [Hypothesis](@/glossary/hypothesis.md) -- risk hypotheses tested and validated through the investigation process
+- [Audit](@/glossary/audit.md) -- systematic verification of risk controls and compliance evidence
 
 ## See Also
 

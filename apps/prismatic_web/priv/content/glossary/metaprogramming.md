@@ -385,8 +385,8 @@ end
 - [Registry](@/glossary/registry.md) -- the runtime data structure populated by self-registering macros
 - [DSL](@/glossary/dsl.md) -- domain-specific languages built using macro-based code generation
 - [Protocol](@/glossary/protocol.md) -- Elixir's polymorphism mechanism, an alternative to macros
-- [Quote/Unquote](/glossary/quote-unquote/) -- the core mechanism for AST construction and injection
-- [Use Macro](/glossary/use-macro/) -- the `use` pattern that triggers `__using__/1` callbacks
+- [Quote/Unquote](@/glossary/quote-unquote.md) -- the core mechanism for AST construction and injection
+- [Use Macro](@/glossary/use-macro.md) -- the `use` pattern that triggers `__using__/1` callbacks
 - [Code Generation](@/glossary/code-generation.md) -- broader category of techniques including macros
 
 ## See Also

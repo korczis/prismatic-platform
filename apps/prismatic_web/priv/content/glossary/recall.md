@@ -515,10 +515,10 @@ end
 - [Precision](@/glossary/precision.md) -- the complementary metric measuring detection accuracy
 - [F1 Score](@/glossary/f1-score.md) -- harmonic mean balancing precision and recall
 - [Confusion Matrix](@/glossary/confusion-matrix.md) -- the fundamental table from which recall is derived
-- [ROC Curve](/glossary/roc-curve/) -- visualization of classifier performance across thresholds
-- [Specificity](/glossary/specificity/) -- true negative rate, the counterpart to recall
+- [ROC Curve](@/glossary/roc-curve.md) -- visualization of classifier performance across thresholds
+- [Specificity](@/glossary/specificity.md) -- true negative rate, the counterpart to recall
 - [Accuracy](@/glossary/accuracy.md) -- overall correctness metric, misleading on imbalanced data
-- [AUC](/glossary/auc/) -- area under ROC or PR curve, threshold-independent performance measure
+- [AUC](@/glossary/auc.md) -- area under ROC or PR curve, threshold-independent performance measure
 - [Statistics](@/glossary/statistics.md) -- mathematical foundations underlying recall computation
 
 ## See Also

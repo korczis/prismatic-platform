@@ -453,8 +453,8 @@ end
 - [Profiling](@/glossary/profiling.md) -- trace-based profiling using match specifications for selective tracing
 - [Trace](@/glossary/trace.md) -- the BEAM trace system that uses match specs for filtering
 - [GenServer](@/glossary/genserver.md) -- processes that commonly own and query ETS tables via match specs
-- [Continuation](/glossary/continuation/) -- opaque tokens for paginated match spec iteration
-- [Select](/glossary/select/) -- the ETS operation that executes match specifications
+- [Continuation](@/glossary/continuation.md) -- opaque tokens for paginated match spec iteration
+- [Select](@/glossary/select.md) -- the ETS operation that executes match specifications
 
 ## See Also
 

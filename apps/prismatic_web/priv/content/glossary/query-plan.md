@@ -435,9 +435,9 @@ end
 - [Index](@/glossary/database-index.md) -- data structure enabling efficient lookups
 - [Transaction](@/glossary/transaction.md) -- isolation context affecting plan visibility
 - [Connection Pool](@/glossary/connection-pool.md) -- resource management for database connections
-- [N Plus One](/glossary/n-plus-one/) -- anti-pattern where separate queries replace joins
-- [Materialized View](/glossary/materialized-view/) -- pre-computed query results for expensive plans
-- [CTE](/glossary/cte/) -- Common Table Expressions and their planning implications
+- [N Plus One](@/glossary/n-plus-one.md) -- anti-pattern where separate queries replace joins
+- [Materialized View](@/glossary/materialized-view.md) -- pre-computed query results for expensive plans
+- [CTE](@/glossary/cte.md) -- Common Table Expressions and their planning implications
 
 ## See Also
 

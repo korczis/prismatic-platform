@@ -742,11 +742,11 @@ end
 
 ## Related Concepts
 
-- [Blue-Green Deployment](/glossary/blue-green-deployment/) -- Atomic switching alternative to gradual canary rollout
-- [Feature Flag](/glossary/feature-flag/) -- Runtime toggles enabling per-user canary targeting
-- [Observability](/glossary/observability/) -- Monitoring capabilities required for canary health assessment
-- [Continuous Deployment](/glossary/continuous-deployment/) -- Pipeline orchestrating canary release stages
-- [Load Balancing](/glossary/load-balancing/) -- Traffic distribution mechanism enabling canary routing
+- [Blue-Green Deployment](@/glossary/blue-green-deployment.md) -- Atomic switching alternative to gradual canary rollout
+- [Feature Flag](@/glossary/feature-flag.md) -- Runtime toggles enabling per-user canary targeting
+- [Observability](@/glossary/observability.md) -- Monitoring capabilities required for canary health assessment
+- [Continuous Deployment](@/glossary/continuous-deployment.md) -- Pipeline orchestrating canary release stages
+- [Load Balancing](@/glossary/load-balancing.md) -- Traffic distribution mechanism enabling canary routing
 
 ## Further Reading
 

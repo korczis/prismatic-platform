@@ -556,8 +556,8 @@ end
 - [Query Optimization](@/glossary/query-optimization.md) -- broader optimization strategies including indexing
 - [ETS](@/glossary/ets.md) -- in-memory alternative for hot-path data access
 - [Performance](@/glossary/performance.md) -- platform-wide performance standards and gates
-- [B-tree](/glossary/b-tree/) -- balanced tree structure used by default PostgreSQL indexes
-- [JSONB](/glossary/jsonb/) -- binary JSON storage type indexed by GIN
+- [B-tree](@/glossary/b-tree.md) -- balanced tree structure used by default PostgreSQL indexes
+- [JSONB](@/glossary/jsonb.md) -- binary JSON storage type indexed by GIN
 - [VACUUM](@/glossary/vacuum.md) -- maintenance operation enabling index-only scans
 - [Telemetry](@/glossary/telemetry.md) -- query performance monitoring and alerting
 - [Data Pipeline](@/glossary/data-pipeline.md) -- bulk data operations requiring index awareness

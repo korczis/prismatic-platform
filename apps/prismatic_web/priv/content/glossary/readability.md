@@ -85,7 +85,7 @@ defmodule PrismaticSafety.RateLimiter do ... end
 
 ### Cognitive Complexity
 
-[Cognitive complexity](@/glossary/cognitive-complexity.md) measures how difficult code is to understand by counting control flow breaks (if/else, case, cond, with), nesting levels, and logical operators. Unlike [cyclomatic complexity](/glossary/cyclomatic-complexity/) (which counts paths), cognitive complexity weights nested structures more heavily because human comprehension degrades exponentially with nesting depth.
+[Cognitive complexity](@/glossary/cognitive-complexity.md) measures how difficult code is to understand by counting control flow breaks (if/else, case, cond, with), nesting levels, and logical operators. Unlike [cyclomatic complexity](@/glossary/cyclomatic-complexity.md) (which counts paths), cognitive complexity weights nested structures more heavily because human comprehension degrades exponentially with nesting depth.
 
 ```elixir
 # Cognitive complexity: 11 (HIGH - hard to understand)
@@ -472,7 +472,7 @@ end
 - [Typespec](@/glossary/typespec.md) -- type specifications that improve readability through contracts
 - [Cognitive Complexity](@/glossary/cognitive-complexity.md) -- quantitative readability measure
 - [Quality Floor](@/glossary/quality-floor.md) -- minimum quality threshold including readability
-- [Forbidden Pattern](/glossary/forbidden-pattern/) -- banned patterns that harm readability
+- [Forbidden Pattern](@/glossary/forbidden-pattern.md) -- banned patterns that harm readability
 - [Quality Debt](@/glossary/quality-debt.md) -- accumulated readability degradation over time
 
 ## See Also

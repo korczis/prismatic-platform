@@ -527,7 +527,7 @@ The Perimeter module's SecurityRating engine incorporates certification status a
 - [GDPR](@/glossary/gdpr.md) -- Data protection regulation with competency requirements
 - [Assessment](@/glossary/assessment.md) -- Evaluation process within the certification lifecycle
 - [Audit](@/glossary/audit.md) -- Systematic examination process underlying certification
-- [Accreditation](/glossary/accreditation/) -- Recognition that a certification body is competent
+- [Accreditation](@/glossary/accreditation.md) -- Recognition that a certification body is competent
 - [Risk Management](@/glossary/risk-management.md) -- Framework that certifications help validate
 - [Due Diligence](@/glossary/due-diligence.md) -- Investigation context where certification verification is critical
 - [Data Protection](@/glossary/data-protection.md) -- Technical measures that certifications help validate

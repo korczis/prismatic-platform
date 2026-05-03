@@ -626,8 +626,8 @@ graph LR
 - [Ecto](@/glossary/ecto.md) -- Elixir database library providing parameterized queries as the primary SQL injection defense
 - [PostgreSQL](@/glossary/postgresql.md) -- Database engine supporting prepared statements that structurally prevent SQL injection
 - [Penetration Testing](@/glossary/penetration-testing.md) -- Authorized security testing that specifically targets injection vulnerabilities
-- [Threat Modeling](/glossary/threat-modeling/) -- Systematic identification of injection attack surfaces during application design
-- [Content Security Policy](/glossary/content-security-policy/) -- HTTP header that mitigates the impact of successful injection by restricting browser behavior
+- [Threat Modeling](@/glossary/threat-modeling.md) -- Systematic identification of injection attack surfaces during application design
+- [Content Security Policy](@/glossary/content-security-policy.md) -- HTTP header that mitigates the impact of successful injection by restricting browser behavior
 - [Static Analysis](@/glossary/static-analysis.md) -- Automated code scanning (Credo) that detects injection-prone patterns before deployment
 - [Red Team](@/glossary/red-team.md) -- Offensive security team that models injection attack scenarios against platform defenses
 - [Blue Team](@/glossary/blue-team.md) -- Defensive security team that monitors for injection attempt patterns in request logs

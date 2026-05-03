@@ -39,7 +39,7 @@ The Decision Engine treats indicators of dysregulated autonomic state in operato
 
 - [Amygdala](@/glossary/amygdala.md) — Triggers autonomic switching
 - [HPA Axis](@/glossary/hpa-axis.md) — Endocrine complement
-- [Co-Regulation](/glossary/co-regulation/) — Ventral-vagal entrainment
+- [Co-Regulation](@/glossary/co-regulation.md) — Ventral-vagal entrainment
 - [Window of Tolerance](@/glossary/window-of-tolerance.md) — Polyvagal-derived concept
 - [Tonic Immobility](@/glossary/tonic-immobility.md) — Dorsal-vagal extreme
 - [Interoception](@/glossary/interoception.md) — Felt autonomic state

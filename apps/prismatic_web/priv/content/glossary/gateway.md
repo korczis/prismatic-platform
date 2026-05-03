@@ -565,7 +565,7 @@ config :prismatic_api, PrismaticApi.Gateway,
 - [Pipeline](@/glossary/pipeline.md) -- sequential processing model underlying the plug chain
 - [JSON](@/glossary/json.md) -- primary data format for gateway communication
 - [ETS](@/glossary/ets.md) -- in-memory storage for rate limits and auth cache
-- [Reverse Proxy](/glossary/reverse-proxy/) -- simpler network-level routing alternative
+- [Reverse Proxy](@/glossary/reverse-proxy.md) -- simpler network-level routing alternative
 
 ## See Also
 

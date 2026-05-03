@@ -509,14 +509,14 @@ end
 - [Meilisearch](@/glossary/meilisearch.md) -- Search engine powering platform faceted search
 - [Elasticsearch](@/glossary/elasticsearch.md) -- Alternative search engine with faceted search support
 - [Taxonomy](@/glossary/taxonomy.md) -- Classification systems providing facet hierarchies
-- [Inverted Index](/glossary/inverted-index/) -- Core data structure enabling facet counting
-- [Pagination](/glossary/pagination/) -- Result pagination combined with faceted filtering
+- [Inverted Index](@/glossary/inverted-index.md) -- Core data structure enabling facet counting
+- [Pagination](@/glossary/pagination.md) -- Result pagination combined with faceted filtering
 - [LiveView](@/glossary/liveview.md) -- Real-time UI framework rendering faceted interfaces
 - [ETS](@/glossary/ets.md) -- In-memory storage backing facet cache
 - [GenServer](@/glossary/genserver.md) -- Process model for facet cache management
 - [PubSub](@/glossary/pubsub.md) -- Event system for cross-component facet updates
 - [Data Quality](@/glossary/data-quality.md) -- Input quality affecting facet accuracy
-- [Search](/glossary/search/) -- Broader search capabilities encompassing faceted search
+- [Search](@/glossary/search.md) -- Broader search capabilities encompassing faceted search
 
 ## See Also
 

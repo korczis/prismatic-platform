@@ -631,9 +631,9 @@ end
 - [Failover](@/glossary/failover.md) -- automatic switching to a standby when the primary fails
 - [Disaster Recovery](@/glossary/disaster-recovery.md) -- comprehensive planning for catastrophic failures
 - [Retention](@/glossary/retention.md) -- policies governing how long backups and archives are kept
-- [Checkpoint](/glossary/checkpoint/) -- PostgreSQL process that flushes dirty pages to disk
-- [Snapshot](/glossary/snapshot/) -- point-in-time copy of storage for backup purposes
-- [Streaming Replication](/glossary/streaming-replication/) -- PostgreSQL's real-time WAL-based replication
+- [Checkpoint](@/glossary/checkpoint.md) -- PostgreSQL process that flushes dirty pages to disk
+- [Snapshot](@/glossary/snapshot.md) -- point-in-time copy of storage for backup purposes
+- [Streaming Replication](@/glossary/streaming-replication.md) -- PostgreSQL's real-time WAL-based replication
 
 ## See Also
 

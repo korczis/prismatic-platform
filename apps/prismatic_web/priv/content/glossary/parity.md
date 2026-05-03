@@ -484,11 +484,11 @@ Environment parity is a continuous discipline rather than a one-time achievement
 - [CI/CD](@/glossary/ci-cd.md) -- Continuous integration pipeline validating parity
 - [Infrastructure as Code](@/glossary/infrastructure-as-code.md) -- Declarative infrastructure ensuring environment consistency
 - [Feature Flag](@/glossary/feature-flag.md) -- Runtime-configurable behavior switches replacing environment conditionals
-- [Mix.env](/glossary/mix-env/) -- Compile-time environment function, dangerous in runtime code
-- [Twelve-Factor App](/glossary/twelve-factor/) -- Methodology defining parity as Factor X
-- [Environment Variable](/glossary/environment-variable/) -- Primary mechanism for environment-specific configuration
-- [Backing Service](/glossary/backing-service/) -- External services requiring version parity
-- [Ecto Migration](/glossary/ecto-migration/) -- Database schema changes ensuring data-layer parity
+- [Mix.env](@/glossary/mix-env.md) -- Compile-time environment function, dangerous in runtime code
+- [Twelve-Factor App](@/glossary/twelve-factor.md) -- Methodology defining parity as Factor X
+- [Environment Variable](@/glossary/environment-variable.md) -- Primary mechanism for environment-specific configuration
+- [Backing Service](@/glossary/backing-service.md) -- External services requiring version parity
+- [Ecto Migration](@/glossary/ecto-migration.md) -- Database schema changes ensuring data-layer parity
 
 ## See Also
 

@@ -458,9 +458,9 @@ end
 - [Distributed Erlang](@/glossary/distributed-erlang.md) -- BEAM clustering enabling communication between edge-deployed nodes
 - [Latency](@/glossary/latency.md) -- the primary metric optimized by edge deployment strategies
 - [LiveView](@/glossary/liveview.md) -- Phoenix LiveView requiring low-latency WebSocket connections to edge servers
-- [CDN](/glossary/cdn/) -- content delivery networks serving static assets from edge locations
+- [CDN](@/glossary/cdn.md) -- content delivery networks serving static assets from edge locations
 - [WebSocket](@/glossary/websocket.md) -- persistent connections between browsers and edge servers for real-time updates
-- [Relationship](/glossary/relationship/) -- the semantic meaning carried by edges in knowledge graphs
+- [Relationship](@/glossary/relationship.md) -- the semantic meaning carried by edges in knowledge graphs
 
 ## See Also
 

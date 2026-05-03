@@ -648,7 +648,7 @@ end
 - [ETS](@/glossary/ets.md) -- In-memory storage for question banks and topic registry
 - [PubSub](@/glossary/pubsub.md) -- Event broadcasting for quiz completion notifications
 - [Progress Tracker](@/glossary/progress-tracker.md) -- Persistent learner progress management
-- [InterconnectionEngine](/glossary/interconnection-engine/) -- Cross-topic knowledge graph for synthesis quizzes
+- [InterconnectionEngine](@/glossary/interconnection-engine.md) -- Cross-topic knowledge graph for synthesis quizzes
 - [Test Suite](@/glossary/test-suite.md) -- Automated testing analogous to learner assessment
 - [Session](@/glossary/session.md) -- The context in which quiz attempts are tracked
 - [Knowledge Graph](@/glossary/knowledge-graph.md) -- Concept relationships informing cross-topic assessments

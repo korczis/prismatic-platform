@@ -447,7 +447,7 @@ end
 - [Blue-Green Deployment](@/glossary/blue-green-deployment.md) -- deployment strategy enabling instant rollback via traffic switching
 - [Ecto](@/glossary/ecto.md) -- the database wrapper providing migration and transaction rollback primitives
 - [Transaction](@/glossary/transaction.md) -- atomic database operations with automatic rollback on failure
-- [Idempotent](/glossary/idempotent/) -- operations safe to retry after rollback without side effects
+- [Idempotent](@/glossary/idempotent.md) -- operations safe to retry after rollback without side effects
 - [Replication](@/glossary/replication.md) -- database replication enabling failover as an alternative to rollback
 - [Supervision Tree](@/glossary/supervision-tree.md) -- BEAM's process-level automatic recovery mechanism
 - [Hot Code Upgrade](@/glossary/hot-code-upgrade.md) -- BEAM's in-place code replacement as an alternative to deployment rollback

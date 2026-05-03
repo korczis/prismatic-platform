@@ -530,9 +530,9 @@ end
 - [Dependency Injection](@/glossary/dependency-injection.md) -- Design pattern enabling testable, auditable dependency management
 - [Vulnerability](@/glossary/vulnerability.md) -- Security weaknesses that dependency auditing detects
 - [Supply Chain](@/glossary/supply-chain.md) -- Broader supply chain security context for dependency auditing
-- [SBOM](/glossary/sbom/) -- Software Bill of Materials generated from dependency audit data
+- [SBOM](@/glossary/sbom.md) -- Software Bill of Materials generated from dependency audit data
 - [CVE](@/glossary/cve.md) -- Common Vulnerabilities and Exposures identifiers for known vulnerabilities
-- [License](/glossary/license/) -- Software license compliance dimension of dependency auditing
+- [License](@/glossary/license.md) -- Software license compliance dimension of dependency auditing
 - [CI/CD](@/glossary/ci-cd.md) -- Pipeline integration for automated dependency audit execution
 - [Compliance](@/glossary/compliance.md) -- Regulatory compliance requirements driving SBOM and audit mandates
 - [ISO 27001](@/glossary/iso-27001.md) -- Information security standard requiring supply chain security controls

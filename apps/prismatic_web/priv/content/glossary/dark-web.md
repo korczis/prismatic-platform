@@ -524,8 +524,8 @@ end
 - [IOC](@/glossary/ioc.md) -- Indicators of compromise discovered through dark web monitoring
 - [Intelligence Fusion](@/glossary/intelligence-fusion.md) -- Combining dark web findings with other intelligence sources
 - [Tor](@/glossary/tor.md) -- The Onion Router network providing dark web infrastructure
-- [Deep Web](/glossary/deep-web/) -- Unindexed web content distinct from encrypted dark web
-- [Threat Hunting](/glossary/threat-hunting/) -- Proactive threat detection incorporating dark web intelligence
+- [Deep Web](@/glossary/deep-web.md) -- Unindexed web content distinct from encrypted dark web
+- [Threat Hunting](@/glossary/threat-hunting.md) -- Proactive threat detection incorporating dark web intelligence
 - [PubSub](@/glossary/pubsub.md) -- Event system for real-time dark web alert distribution
 - [GenServer](@/glossary/genserver.md) -- Process model for alert engine and monitoring services
 - [ETS](@/glossary/ets.md) -- In-memory storage for indicator deduplication sets

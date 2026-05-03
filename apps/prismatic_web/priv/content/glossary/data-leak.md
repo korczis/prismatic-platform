@@ -470,8 +470,8 @@ end
 - [Encryption](@/glossary/encryption.md) -- Data protection rendering leaked data unreadable
 - [Input Sanitization](@/glossary/input-sanitization.md) -- Preventing injection attacks that lead to data exposure
 - [Cloud Security](@/glossary/cloud-security.md) -- Securing cloud resources against misconfiguration
-- [Secret Scanning](/glossary/secret-scanning/) -- Automated detection of credentials in code
-- [DLP](/glossary/dlp/) -- Data Loss Prevention systems controlling data movement
+- [Secret Scanning](@/glossary/secret-scanning.md) -- Automated detection of credentials in code
+- [DLP](@/glossary/dlp.md) -- Data Loss Prevention systems controlling data movement
 - [GDPR](@/glossary/gdpr.md) -- EU regulation governing personal data breach notification
 
 ## See Also

@@ -432,7 +432,7 @@ end
 - [Observer](@/glossary/observer.md) -- GUI development tool for memory visualization
 - [Recon](@/glossary/recon.md) -- production-safe profiling library for BEAM systems
 - [Heap](@/glossary/heap.md) -- per-process memory region managed by generational GC
-- [Allocator](/glossary/allocator/) -- BEAM's multi-tier memory allocation system
+- [Allocator](@/glossary/allocator.md) -- BEAM's multi-tier memory allocation system
 
 ## See Also
 

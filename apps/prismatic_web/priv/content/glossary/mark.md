@@ -493,7 +493,7 @@ end
 - [Code Coverage](@/glossary/code-coverage.md) -- line-level execution tracking that marks complement with verification measurement
 - [Quality Floor](@/glossary/quality-floor.md) -- minimum quality thresholds enforced by the Quality Floor Guardian
 - [Cyclomatic Complexity](@/glossary/cyclomatic-complexity.md) -- complexity metric correlated with mark density
-- [Property Testing](/glossary/property-testing/) -- ExUnitProperties-based testing particularly effective at killing mutants
+- [Property Testing](@/glossary/property-testing.md) -- ExUnitProperties-based testing particularly effective at killing mutants
 - [Macro](@/glossary/macro.md) -- Elixir metaprogramming constructs that may generate additional marks
 - [Test Coverage](@/glossary/test-coverage.md) -- the broader test adequacy measurement that mutation testing strengthens
 

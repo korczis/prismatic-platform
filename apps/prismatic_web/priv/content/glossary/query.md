@@ -470,7 +470,7 @@ end
 - [Index](@/glossary/database-index.md) -- database structures that accelerate query execution
 - [Pagination](@/glossary/pagination.md) -- result windowing strategies for large query results
 - [Caching](@/glossary/caching.md) -- query result caching for performance optimization
-- [SQL](/glossary/sql/) -- the standard language for relational database queries
+- [SQL](@/glossary/sql.md) -- the standard language for relational database queries
 
 ## See Also
 

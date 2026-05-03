@@ -552,7 +552,7 @@ end
 - [Idempotency](@/glossary/idempotency.md) -- property ensuring repeated processing produces the same result
 - [Release](@/glossary/release.md) -- compiled BEAM application package for deployment
 - [At-Least-Once](@/glossary/at-least-once.md) -- delivery guarantee ensuring messages are not lost
-- [Exactly-Once](/glossary/exactly-once/) -- delivery guarantee ensuring no duplicates through idempotency
+- [Exactly-Once](@/glossary/exactly-once.md) -- delivery guarantee ensuring no duplicates through idempotency
 
 ## See Also
 

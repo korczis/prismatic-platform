@@ -513,7 +513,7 @@ end
 - [Permission](@/glossary/permission.md) -- individual access rights grouped into roles
 - [Policy](@/glossary/policy.md) -- declarative rules governing authorization decisions
 - [Plug](@/glossary/plug.md) -- Phoenix middleware for request pipeline processing
-- [Guardian](/glossary/guardian/) -- Elixir authentication library for token management
+- [Guardian](@/glossary/guardian.md) -- Elixir authentication library for token management
 
 ## See Also
 

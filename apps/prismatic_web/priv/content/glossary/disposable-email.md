@@ -535,10 +535,10 @@ end
 - [Threat Intelligence](@/glossary/threat-intelligence.md) -- Disposable emails as indicators of compromise in threat landscapes
 - [Data Quality](@/glossary/data-quality.md) -- Email validation as a fundamental data quality dimension
 - [Fraud Detection](@/glossary/fraud-detection.md) -- Disposable email usage as a fraud risk indicator
-- [Identity Verification](/glossary/identity-verification/) -- Email permanence as an identity verification factor
-- [Data Enrichment](/glossary/data-enrichment/) -- Email intelligence as a data enrichment source
+- [Identity Verification](@/glossary/identity-verification.md) -- Email permanence as an identity verification factor
+- [Data Enrichment](@/glossary/data-enrichment.md) -- Email intelligence as a data enrichment source
 - [IOC](@/glossary/ioc.md) -- Disposable email domains as indicators of suspicious activity
-- [Email Header](/glossary/email-header/) -- Technical email metadata analysis for intelligence extraction
+- [Email Header](@/glossary/email-header.md) -- Technical email metadata analysis for intelligence extraction
 - [EASM](@/glossary/easm.md) -- External attack surface monitoring including email infrastructure assessment
 
 ## See Also

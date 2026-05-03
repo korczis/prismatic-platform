@@ -556,8 +556,8 @@ end
 - [Critical Infrastructure](@/glossary/critical-infrastructure.md) -- Entities subject to CER and NIS2 essential entity classification
 - [Risk Management](@/glossary/risk-management.md) -- Core requirement across NIS2, CER, and DORA
 - [Certification](@/glossary/certification.md) -- ISO 27001 certification as evidence of NIS2 compliance
-- [Regulation](/glossary/regulation/) -- Directly applicable EU legislative instrument (contrast with directive)
-- [CER](/glossary/cer/) -- Critical Entities Resilience Directive for physical and cyber resilience
+- [Regulation](@/glossary/regulation.md) -- Directly applicable EU legislative instrument (contrast with directive)
+- [CER](@/glossary/cer.md) -- Critical Entities Resilience Directive for physical and cyber resilience
 
 ## See Also
 
