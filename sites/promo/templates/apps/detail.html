@@ -83,7 +83,7 @@
 
                     <!-- Title & Description -->
                     <div class="flex-grow">
-                        <h1 class="text-3xl lg:text-4xl font-black text-white font-mono mb-3">{{ page.title }}</h1>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white font-mono mb-3 break-words min-w-0">{{ page.title }}</h1>
                         <p class="text-lg text-gray-400 leading-relaxed">{{ page.description | default(value=page.title) }}</p>
                         <div class="mt-4 flex items-center gap-4 text-sm">
                             <span class="text-gray-500"><strong>{{ page.extra.files }}</strong> files</span>

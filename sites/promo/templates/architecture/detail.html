@@ -107,7 +107,7 @@
 
                     <!-- Title & Description -->
                     <div class="flex-grow">
-                        <h1 class="text-3xl lg:text-4xl font-black text-white mb-3">{{ page.title }}</h1>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3 break-words min-w-0">{{ page.title }}</h1>
                         <p class="text-lg text-gray-400 leading-relaxed">{{ page.description | default(value=page.extra.description | default(value=page.title)) }}</p>
                     </div>
                 </div>

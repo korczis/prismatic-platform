@@ -83,7 +83,7 @@
 
                     <!-- Title, Badges & Description -->
                     <div class="flex-grow">
-                        <h1 class="text-3xl lg:text-4xl font-black text-white mb-3">{{ page.title }}</h1>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3 break-words min-w-0">{{ page.title }}</h1>
                         <div class="flex flex-wrap gap-2 mb-4">
                             {% if page.extra.category %}
                             <a href="{{ config.base_url }}/commands/?domain={{ page.extra.category | lower }}"

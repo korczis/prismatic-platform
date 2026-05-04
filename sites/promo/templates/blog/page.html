@@ -223,26 +223,82 @@
                     {% endif %}
                 </div>
 
-                <!-- Quick Navigation -->
+                {# === Related Articles (dynamic via frontmatter see_also OR recent posts fallback) === #}
+                {% if page.extra.see_also %}
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
                     <div class="p-4 border-b border-gray-700">
-                        <span class="font-semibold text-white text-sm">Related</span>
+                        <span class="font-semibold text-white text-sm">Related Articles</span>
                     </div>
                     <div class="p-4 space-y-1">
-                        <a href="{{ config.base_url | safe }}/developers/sdk/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">SDK</span>
-                        </a>
-                        <a href="{{ config.base_url | safe }}/lab/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">Labs</span>
-                        </a>
-                        <a href="{{ config.base_url | safe }}/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">Academy</span>
-                        </a>
-                        <a href="{{ config.base_url | safe }}/developers/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <span class="text-sm font-medium text-gray-300">Developers</span>
-                        </a>
+                        {% for item in page.extra.see_also %}
+                            {% if item is string %}
+                                <a href="{{ config.base_url | safe }}/{{ item | trim_start_matches(pat='/') }}" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
+                                    <span class="text-sm font-medium text-gray-300">{{ item | split(pat="/") | last | replace(from="-", to=" ") | title }}</span>
+                                </a>
+                            {% else %}
+                                <a href="{{ config.base_url | safe }}/{{ item.path | trim_start_matches(pat='/') }}" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
+                                    <span class="text-sm font-medium text-gray-300">{{ item.title | default(value=item.path) }}</span>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
                     </div>
                 </div>
+                {% endif %}
+
+                {# === Tags (dynamic from page.taxonomies.tags) === #}
+                {% if page.taxonomies and page.taxonomies.tags %}
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="p-4 border-b border-gray-700">
+                        <span class="font-semibold text-white text-sm">Tagged</span>
+                    </div>
+                    <div class="p-4 flex flex-wrap gap-2">
+                        {% for tag in page.taxonomies.tags %}
+                        <a href="{{ config.base_url | safe }}/tags/{{ tag | slugify }}/" class="inline-block px-2 py-1 text-xs font-medium bg-gray-700 text-gray-300 rounded hover:bg-amber-500/20 hover:text-amber-300 transition-colors no-underline">{{ tag }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {# === Related Glossary Terms (if frontmatter declares glossary_terms) === #}
+                {% if page.extra.glossary_terms %}
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden"
+                     x-data="{ expanded: true }" x-cloak>
+                    <button type="button" @click="expanded = !expanded" :aria-expanded="expanded"
+                        class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900">
+                        <span class="font-semibold text-white text-sm">Related Glossary</span>
+                        <svg aria-hidden="true" class="w-4 h-4 text-gray-400 transition-transform duration-200"
+                            :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4 space-y-1">
+                        {% for term in page.extra.glossary_terms %}
+                        <a href="{{ config.base_url | safe }}/glossary/{{ term | slugify }}/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
+                            <span class="text-sm font-medium text-gray-300">{{ term }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {# === Recent Posts (always shown, up to 6 excluding current) === #}
+                {% set blog_section = get_section(path="blog/_index.md") %}
+                {% if blog_section.pages %}
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="p-4 border-b border-gray-700">
+                        <span class="font-semibold text-white text-sm">Recent Posts</span>
+                    </div>
+                    <div class="p-4 space-y-1">
+                        {% for post in blog_section.pages | slice(end=6) %}
+                            {% if post.path != page.path %}
+                                <a href="{{ post.permalink | safe }}" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors">
+                                    <span class="text-sm font-medium text-gray-300">{{ post.title }}</span>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
 
                 <!-- RSS -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 p-4">
