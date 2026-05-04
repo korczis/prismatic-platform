@@ -28,7 +28,7 @@
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-4 break-words min-w-0">
                 {{ section.title }}
             </h1>
-            <p class="text-lg text-gray-400 max-w-3xl mx-auto leading-relaxed">
+            <p class="text-lg text-gray-300 max-w-3xl mx-auto leading-relaxed">
                 {{ section.description }}
             </p>
         </div>
@@ -58,7 +58,7 @@
                     <label for="category-search" class="sr-only">Search applications in this category</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg aria-hidden="true" class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg aria-hidden="true" class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
                         </div>
@@ -67,7 +67,7 @@
                                class="block w-full pl-10 pr-4 py-2.5 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50"
                                placeholder="Search applications in this category...">
                     </div>
-                    <div class="mt-2 text-sm text-gray-400 text-center">
+                    <div class="mt-2 text-sm text-gray-300 text-center">
                         Showing <span class="font-semibold text-amber-400 tabular-nums" x-text="filteredItems.length"></span> of <span class="font-semibold tabular-nums" x-text="items.length"></span> applications
                     </div>
                 </div>
@@ -84,7 +84,7 @@
                                 </div>
                                 <h3 class="text-lg font-bold text-white group-hover:text-amber-400 transition-colors line-clamp-2 break-words min-w-0" x-text="item.title"></h3>
                             </div>
-                            <p class="text-sm text-gray-400 line-clamp-3" x-text="item.description"></p>
+                            <p class="text-sm text-gray-300 line-clamp-3" x-text="item.description"></p>
                         </a>
                     </template>
                 </div>
@@ -94,7 +94,7 @@
                     <svg aria-hidden="true" class="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
-                    <p class="text-gray-400 text-lg">No applications match your search.</p>
+                    <p class="text-gray-300 text-lg">No applications match your search.</p>
                 </div>
             </div>
 
@@ -106,19 +106,19 @@
                         <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Category Info</h3>
                         <dl class="space-y-3">
                             <div class="flex justify-between items-center gap-3">
-                                <dt class="text-sm text-gray-400 flex-shrink-0">Category</dt>
+                                <dt class="text-sm text-gray-300 flex-shrink-0">Category</dt>
                                 <dd class="text-sm font-semibold text-white text-right break-words min-w-0">{{ section.title }}</dd>
                             </div>
                             <div class="flex justify-between items-center">
-                                <dt class="text-sm text-gray-400">Applications</dt>
+                                <dt class="text-sm text-gray-300">Applications</dt>
                                 <dd class="text-sm font-semibold text-amber-400 tabular-nums">{{ section.pages | length }}</dd>
                             </div>
                             <div class="flex justify-between items-center">
-                                <dt class="text-sm text-gray-400">Section</dt>
+                                <dt class="text-sm text-gray-300">Section</dt>
                                 <dd class="text-sm font-semibold text-gray-300">Applications</dd>
                             </div>
                             <div class="flex justify-between items-center">
-                                <dt class="text-sm text-gray-400">Domains</dt>
+                                <dt class="text-sm text-gray-300">Domains</dt>
                                 <dd class="text-sm font-semibold text-gray-300 tabular-nums">{{ apps_root.subsections | length }}</dd>
                             </div>
                         </dl>
@@ -133,7 +133,7 @@
                             {% if ssr_total > 0 %}{% set my_pct = my_count * 100 / ssr_total %}{% endif %}
                             <div>
                                 <div class="flex justify-between text-xs mb-1">
-                                    <span class="text-gray-400">Apps in this category</span>
+                                    <span class="text-gray-300">Apps in this category</span>
                                     <span class="text-white font-bold tabular-nums">{{ my_count }}</span>
                                 </div>
                                 <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
@@ -141,19 +141,19 @@
                                 </div>
                             </div>
                             <div class="pt-2 border-t border-gray-700 flex justify-between items-center text-sm">
-                                <span class="text-gray-400">Total Apps in Section</span>
+                                <span class="text-gray-300">Total Apps in Section</span>
                                 <span class="font-bold text-white tabular-nums">{{ ssr_total }}</span>
                             </div>
                             <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-400">Platform Agents</span>
+                                <span class="text-gray-300">Platform Agents</span>
                                 <span class="font-bold text-white tabular-nums">{{ config.extra.agent_count | default(value=552) }}</span>
                             </div>
                             <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-400">Umbrella Apps</span>
+                                <span class="text-gray-300">Umbrella Apps</span>
                                 <span class="font-bold text-white tabular-nums">{{ config.extra.app_count | default(value=92) }}</span>
                             </div>
                             <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-400">Commands</span>
+                                <span class="text-gray-300">Commands</span>
                                 <span class="font-bold text-white tabular-nums">{{ config.extra.command_count | default(value=228) }}</span>
                             </div>
                         </div>
@@ -166,7 +166,7 @@
                                 <svg aria-hidden="true" class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                                 <span class="text-sm font-semibold text-white uppercase tracking-wider">App Categories</span>
                             </div>
-                            <svg aria-hidden="true" class="w-4 h-4 text-gray-400 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <svg aria-hidden="true" class="w-4 h-4 text-gray-300 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         <div x-show="expanded" x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-3">
                             <div class="max-h-[350px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
@@ -191,7 +191,7 @@
                                 <svg aria-hidden="true" class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
                                 <span class="text-sm font-semibold text-white uppercase tracking-wider">Related Glossary</span>
                             </div>
-                            <svg aria-hidden="true" class="w-4 h-4 text-gray-400 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <svg aria-hidden="true" class="w-4 h-4 text-gray-300 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         <div x-show="expanded" x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-3">
                             <div class="flex flex-wrap gap-2">

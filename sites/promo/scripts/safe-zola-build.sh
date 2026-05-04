@@ -206,6 +206,19 @@ guard_recursion() {
         die 7 "static/ contains a public* subdirectory — would be re-ingested. Move it out of static/."
     fi
 
+    # Strip nested .git from static/ + content/ before zola copies them.
+    # A nested .git becomes a gitlink (mode 160000) when the deploy script
+    # runs `git add .` on the build output, which crashes GH Pages Checkout
+    # with exit 128 ("fatal: No url found for submodule path"). Discovered
+    # via cases/DD-REDACTED-REDACTED-2026-04-21/.git on 2026-05-04.
+    local nested_git_dirs
+    nested_git_dirs=$(find "$PROMO_DIR/static" "$PROMO_DIR/content" -name ".git" -type d 2>/dev/null)
+    if [[ -n "$nested_git_dirs" ]]; then
+        log "Stripping nested .git directories (would crash GH Pages Checkout):"
+        echo "$nested_git_dirs" | sed 's|^|  |' >&2
+        echo "$nested_git_dirs" | xargs rm -rf 2>/dev/null || true
+    fi
+
     # Warn (not fatal) if static/cases/* contains tarballs or huge archives
     local huge_archives
     huge_archives="$(find "$PROMO_DIR/static" -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.tgz' \) -size +1M 2>/dev/null | head -5)"
