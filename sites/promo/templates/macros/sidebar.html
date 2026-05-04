@@ -232,6 +232,10 @@
             class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Due Diligence<span
                 class="ml-auto text-xs text-gray-600">122 src</span></a>{% endif %}
+        {% if s != "cases" %}<a href="{{ config.base_url }}/cases/"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
+                class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Live Cases<span
+                class="ml-auto text-xs text-purple-400 font-semibold">LIVE</span></a>{% endif %}
         {% if s != "osint" %}<a href="{{ config.base_url }}/osint/"
             class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span
                 class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>OSINT Sources<span

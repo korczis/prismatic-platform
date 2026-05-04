@@ -65,7 +65,7 @@
 
         <!-- Header Card -->
         <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 overflow-hidden"
-            x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
+            x-data="{ shown: false }" x-cloak x-init="setTimeout(() => shown = true, 100)">
             <div class="p-8">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-6" x-show="shown"
                     x-transition:enter="transition ease-out duration-500"
@@ -296,7 +296,7 @@
                             <span class="font-semibold text-white text-sm">Technologies ({{ tech_section.pages | length }})</span>
                         </div>
                         <div class="mt-4">
-                            <div x-data="sectionNav()">
+                            <div x-data="sectionNav()" x-cloak>
                                 <ul class="space-y-1.5">
                                     <template x-for="item in paginatedItems" :key="item.url">
                                         <li><a :href="item.url"

@@ -64,7 +64,7 @@
         </nav>
 
         <!-- Header Card -->
-        <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700 overflow-hidden" x-data="{ shown: false }"
+        <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700 overflow-hidden" x-data="{ shown: false }" x-cloak
             x-init="setTimeout(() => shown = true, 100)">
             <div class="p-8">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-6" x-show="shown"
@@ -129,7 +129,7 @@
             <!-- Sidebar -->
             <div class="hidden lg:block sticky top-4 space-y-6 self-start">
                 <!-- Agent Info Card -->
-                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700" x-data="{ shown: false }"
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700" x-data="{ shown: false }" x-cloak
                     x-init="setTimeout(() => shown = true, 200)" x-show="shown"
                     x-transition:enter="transition ease-out duration-300"
                     x-transition:enter-start="opacity-0 transform translate-x-4"
@@ -177,7 +177,7 @@
                 </div>
 
                 <!-- Agent Distribution Chart -->
-                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700" x-data="{ shown: false }"
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700" x-data="{ shown: false }" x-cloak
                     x-init="setTimeout(() => shown = true, 300)" x-show="shown"
                     x-transition:enter="transition ease-out duration-300"
                     x-transition:enter-start="opacity-0 transform translate-x-4"
@@ -225,7 +225,7 @@
 
                 <!-- In This Section (Paginated) -->
                 <!-- Agent Domains (Paginated) -->
-                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: true }">
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: true }" x-cloak>
                     <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-700/50 transition-colors">
                         <div class="flex items-center gap-3">
                             <svg aria-hidden="true" class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -239,7 +239,7 @@
                         </svg>
                     </button>
                     <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
-                <div x-data="sectionNav()">
+                <div x-data="sectionNav()" x-cloak>
                     <div class="mb-3 text-xs text-gray-400 flex justify-between">
                         <span>Total Domains:</span>
                         <span class="text-white font-bold" x-text="totalItems"></span>
@@ -270,7 +270,7 @@
                 {% if page.extra.glossary_terms is defined %}
                 {% set glossary_section = get_section(path="glossary/_index.md") %}
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
-                    x-data="{ expanded: true }">
+                    x-data="{ expanded: true }" x-cloak>
                     <button @click="expanded = !expanded"
                         class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
                         <div class="flex items-center gap-2">

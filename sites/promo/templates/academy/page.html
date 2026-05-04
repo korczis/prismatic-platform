@@ -52,7 +52,7 @@
 
         <!-- Header Card -->
         <div class="bg-gray-800/60 backdrop-blur-sm rounded-2xl shadow-2xl border border-blue-700/30 overflow-hidden"
-             x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
+             x-data="{ shown: false }" x-cloak x-init="setTimeout(() => shown = true, 100)">
             <div class="p-4 sm:p-6 lg:p-8">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-6 min-w-0"
                      x-show="shown"
@@ -123,7 +123,7 @@
             <div class="hidden lg:block sticky top-4 space-y-6 self-start">
                 <!-- Course Info Card -->
                 <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
-                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)"
+                     x-data="{ shown: false }" x-cloak x-init="setTimeout(() => shown = true, 200)"
                      x-show="shown"
                      x-transition:enter="transition ease-out duration-300"
                      x-transition:enter-start="opacity-0 transform translate-x-4"
@@ -181,7 +181,7 @@
 
                 <!-- Paginated Section Nav -->
                 <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
-                     x-data="academyNav()"
+                     x-data="academyNav()" x-cloak
                      x-init="setTimeout(() => shown = true, 400)">
                     <div x-show="shown"
                          x-transition:enter="transition ease-out duration-300"
@@ -227,7 +227,7 @@
                 {% if page.extra.glossary_terms is defined %}
                 {% set glossary_section = get_section(path="glossary/_index.md") %}
                 <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
-                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 500)"
+                     x-data="{ shown: false }" x-cloak x-init="setTimeout(() => shown = true, 500)"
                      x-show="shown"
                      x-transition:enter="transition ease-out duration-300"
                      x-transition:enter-start="opacity-0 transform translate-x-4"

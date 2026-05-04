@@ -47,7 +47,7 @@
 </section>
 
 <!-- Main Content Section -->
-<section class="bg-gray-900 py-12 lg:py-16" x-data="applicationsRegistry()">
+<section class="bg-gray-900 py-12 lg:py-16" x-data="applicationsRegistry()" x-cloak>
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid gap-8 lg:grid-cols-4">
             <!-- Main Content (3/4) -->
@@ -149,7 +149,7 @@
             <!-- Right Sidebar (1/4) -->
             <div class="hidden lg:block sticky top-4 space-y-6 self-start">
                 <!-- Section Topics Card -->
-                <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                <div x-data="{ expanded: true }" x-cloak class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
                     <button type="button" @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
                         <div class="flex items-center gap-2">
                             <svg aria-hidden="true" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,7 +177,7 @@
                 </div>
 
                 <!-- Statistics Card -->
-                <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                <div x-data="{ expanded: true }" x-cloak class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
                     <button type="button" @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
                         <div class="flex items-center gap-2">
                             <svg aria-hidden="true" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

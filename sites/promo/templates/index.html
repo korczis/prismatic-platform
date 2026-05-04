@@ -71,7 +71,7 @@
             </div>
 
             <!-- Right: Animated Risk Score Gauge (mobile-first, compact below lg) -->
-            <div class="lg:col-span-5" x-data="riskGauge()">
+            <div class="lg:col-span-5" x-data="riskGauge()" x-cloak>
                 <div class="relative bg-gray-900 rounded-2xl p-4 sm:p-6 border border-white/10 shadow-xl shadow-black/20">
                     <div class="flex items-center justify-between mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-white/5">
                         <div class="flex items-center gap-2">
@@ -125,7 +125,7 @@
 <section class="py-6 border-y border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 text-center"
-             x-data="counterAnimation()">
+             x-data="counterAnimation()" x-cloak>
             <div>
                 <div class="text-2xl lg:text-3xl font-bold text-white tabular-nums" x-text="counters.sources + '+'"></div>
                 <div class="text-[10px] sm:text-xs text-gray-600 mt-1 uppercase tracking-wider">OSINT Sources</div>
@@ -150,7 +150,7 @@
 <!-- PLATFORM AT A GLANCE                                          -->
 <!-- ============================================================ -->
 <section class="py-16 sm:py-20 lg:py-24 border-b border-white/5" id="platform-stats"
-         x-data="platformStats()">
+         x-data="platformStats()" x-cloak>
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-10 sm:mb-12">
             <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-5 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
@@ -448,7 +448,7 @@
             </div>
 
             <!-- Right: Chart.js Risk Radar -->
-            <div class="relative" x-data="riskRadar()" x-init="initChart()">
+            <div class="relative" x-data="riskRadar()" x-cloak x-init="initChart()">
                 <div class="bg-gray-900 rounded-2xl p-6 border border-white/10">
                     <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/5">
                         <div class="flex items-center gap-2">
@@ -492,7 +492,7 @@
 <!-- COMPETITIVE POSITIONING                                       -->
 <!-- ============================================================ -->
 <section class="py-20 lg:py-28 border-t border-white/5" id="compare"
-         x-data="{ activeTab: 'rating' }">
+         x-data="{ activeTab: 'rating' }" x-cloak>
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-12">
             <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4 tracking-tight">
@@ -743,7 +743,7 @@
 <!-- RECENT MILESTONES TIMELINE                                    -->
 <!-- ============================================================ -->
 <section class="py-20 lg:py-28 border-t border-white/5" id="milestones"
-         x-data="{ active: 0 }">
+         x-data="{ active: 0 }" x-cloak>
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-10 sm:mb-12">
             <div class="inline-flex items-center gap-2 px-3 py-1.5 mb-5 text-xs font-medium tracking-wide text-gray-400 bg-white/5 rounded-full border border-white/10">
