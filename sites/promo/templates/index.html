@@ -202,7 +202,7 @@
                         {% set d = m.display | default(value=m) %}
                         {% set rg = d.risk_grade | default(value="C") %}
                         {% set red_count = m.key_findings.red_flags_blocking | default(value=[]) | length %}
-                        <a href="/cases/{{ slug }}/{{ d.dashboard_path | default(value='index.html') }}"
+                        <a href="{{ config.base_url | safe }}/cases/{{ slug }}/{{ d.dashboard_path | default(value='index.html') }}"
                            target="_blank" rel="noopener"
                            class="group flex flex-col p-5 bg-gray-800/60 rounded-xl border border-gray-700 hover:border-emerald-600/60 hover:bg-gray-800 hover:-translate-y-0.5 transition-all duration-200">
                             <div class="flex items-start justify-between gap-3 mb-2">
