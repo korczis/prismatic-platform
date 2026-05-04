@@ -125,6 +125,7 @@
         this.$nextTick(function() { self.initChart(); });
     },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this;
         var ctx = this.$refs.priceCanvas.getContext('2d');
         var labels = this.prices.map(function(_, i) { return i; });
@@ -246,6 +247,7 @@
         this.$nextTick(function() { self.initChart(); });
     },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this;
         var ctx = this.$refs.colorWheel.getContext('2d');
         this.chart = new Chart(ctx, {
@@ -313,6 +315,7 @@
         this.$nextTick(function() { self.initChart(); });
     },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this;
         var ctx = this.$refs.threatCanvas.getContext('2d');
         this.chart = new Chart(ctx, {
@@ -390,6 +393,7 @@
         this.$nextTick(function() { self.initChart(); });
     },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this;
         var ctx = this.$refs.popCanvas.getContext('2d');
         this.chart = new Chart(ctx, {
@@ -472,6 +476,7 @@
     chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this;
         var ctx = this.$refs.neuroCanvas.getContext('2d');
         this.chart = new Chart(ctx, {
@@ -542,6 +547,7 @@
     get payback() { return this.revenue > this.investment ? (this.investment / (this.revenue / this.timeline)).toFixed(1) : 'N/A'; },
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this;
         var ctx = this.$refs.roiCanvas.getContext('2d');
         this.chart = new Chart(ctx, {
@@ -591,6 +597,7 @@
     chart: null, confidence: 94,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.abCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'bar', data: { labels: self.variants.map(function(v) { return v.name; }), datasets: [{ data: self.variants.map(function(v) { return v.conversion; }), backgroundColor: ['rgba(147,51,234,0.6)','rgba(16,185,129,0.6)','rgba(245,101,101,0.6)'], borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 20, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', callback: function(value) { return value + '%'; } } } } } });
     },
@@ -606,6 +613,7 @@
     sentiment: 65, positive: 35, negative: 15, neutral: 50, chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.sentimentCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { labels: ['Positive', 'Neutral', 'Negative'], datasets: [{ data: [self.positive, self.neutral, self.negative], backgroundColor: ['rgba(52,211,153,0.6)','rgba(156,163,175,0.4)','rgba(248,113,113,0.6)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } } });
     },
@@ -621,6 +629,7 @@
     awareness: 73, chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.awareCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { datasets: [{ data: [self.awareness, 100 - self.awareness], backgroundColor: ['rgba(167,139,250,0.6)', 'rgba(255,255,255,0.03)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '75%', rotation: -90, circumference: 180, plugins: { legend: { display: false } } } });
     },
@@ -636,6 +645,7 @@
     toxicity: 28, chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.toxicCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { datasets: [{ data: [self.toxicity, 100 - self.toxicity], backgroundColor: [self.toxicity >= 70 ? 'rgba(248,113,113,0.6)' : 'rgba(52,211,153,0.6)', 'rgba(255,255,255,0.03)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '75%', rotation: -90, circumference: 180, plugins: { legend: { display: false } } } });
     },
@@ -651,6 +661,7 @@
     level: 4, history: [1,2,3,4,3,5,4], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.escalationCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'line', data: { labels: self.history.map(function(_, i) { return i; }), datasets: [{ data: [...self.history], borderColor: 'rgba(248,113,113,0.8)', backgroundColor: 'rgba(248,113,113,0.1)', fill: true, tension: 0.4, borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { display: false }, y: { min: 0, max: 10, grid: { color: 'rgba(255,255,255,0.04)' } } }, plugins: { legend: { display: false } } } });
     },
@@ -666,6 +677,7 @@
     domains: [{ name: 'Technical', value: 85 }, { name: 'Business', value: 70 }, { name: 'Design', value: 60 }, { name: 'Research', value: 75 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.domainCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'radar', data: { labels: self.domains.map(function(d) { return d.name; }), datasets: [{ data: self.domains.map(function(d) { return d.value; }), backgroundColor: 'rgba(129,140,248,0.15)', borderColor: 'rgba(129,140,248,0.8)', borderWidth: 2, pointRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false }, grid: { color: 'rgba(255,255,255,0.06)' } } }, plugins: { legend: { display: false } } } });
     }
@@ -680,6 +692,7 @@
     cyclomatic: 8, cognitive: 12, maintainability: 65, chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.complexityCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'bar', data: { labels: ['Cyclomatic', 'Cognitive'], datasets: [{ data: [self.cyclomatic, self.cognitive], backgroundColor: ['rgba(251,191,36,0.6)', 'rgba(245,101,101,0.6)'], borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 20, grid: { color: 'rgba(255,255,255,0.04)' } } } } });
     },
@@ -695,6 +708,7 @@
     score: 87, categories: [{ name: 'GDPR', value: 92 }, { name: 'SOX', value: 85 }, { name: 'HIPAA', value: 78 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.complianceCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { labels: self.categories.map(function(c) { return c.name; }), datasets: [{ data: self.categories.map(function(c) { return c.value; }), backgroundColor: ['rgba(52,211,153,0.6)', 'rgba(34,197,94,0.6)', 'rgba(22,163,74,0.6)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { display: false } } } });
     },
@@ -710,6 +724,7 @@
     coverage: 78, documented: 156, total: 200, chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.docCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { labels: ['Documented', 'Missing'], datasets: [{ data: [self.documented, self.total - self.documented], backgroundColor: ['rgba(59,130,246,0.6)', 'rgba(107,114,128,0.3)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } } });
     },
@@ -725,6 +740,7 @@
     uptime: 99.97, responseTime: 145, chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.slaCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { datasets: [{ data: [self.uptime, 100 - self.uptime], backgroundColor: [self.uptime >= 99.9 ? 'rgba(20,184,166,0.6)' : 'rgba(245,101,101,0.6)', 'rgba(255,255,255,0.03)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', rotation: -90, circumference: 180, plugins: { legend: { display: false } } } });
     },
@@ -740,6 +756,7 @@
     progress: 65, modules: [{ name: 'Basics', completed: 100 }, { name: 'Intermediate', completed: 80 }, { name: 'Advanced', completed: 25 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.learningCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'bar', data: { labels: self.modules.map(function(m) { return m.name; }), datasets: [{ data: self.modules.map(function(m) { return m.completed; }), backgroundColor: self.modules.map(function(m) { return m.completed === 100 ? 'rgba(52,211,153,0.6)' : m.completed >= 50 ? 'rgba(59,130,246,0.6)' : 'rgba(156,163,175,0.4)'; }), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: function(value) { return value + '%'; } } } } } });
     }
@@ -754,6 +771,7 @@
     emotions: [{ name: 'Joy', value: 75, color: 'rgba(251,191,36,0.6)' }, { name: 'Calm', value: 60, color: 'rgba(52,211,153,0.6)' }, { name: 'Energy', value: 85, color: 'rgba(239,68,68,0.6)' }, { name: 'Focus', value: 70, color: 'rgba(59,130,246,0.6)' }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.moodCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'polarArea', data: { labels: self.emotions.map(function(e) { return e.name; }), datasets: [{ data: self.emotions.map(function(e) { return e.value; }), backgroundColor: self.emotions.map(function(e) { return e.color; }), borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false }, grid: { color: 'rgba(255,255,255,0.04)' } } }, plugins: { legend: { display: false } } } });
     }
@@ -768,6 +786,7 @@
     risks: [{ name: 'Data Loss', probability: 30, impact: 85 }, { name: 'Downtime', probability: 45, impact: 70 }, { name: 'Security', probability: 25, impact: 90 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.riskCanvas.getContext('2d');
         var data = self.risks.map(function(r, i) { return { x: r.probability, y: r.impact, r: 15 }; });
         this.chart = new Chart(ctx, { type: 'bubble', data: { datasets: [{ data: data, backgroundColor: ['rgba(239,68,68,0.6)', 'rgba(251,146,60,0.6)', 'rgba(220,38,38,0.6)'], borderColor: ['rgba(239,68,68,0.8)', 'rgba(251,146,60,0.8)', 'rgba(220,38,38,0.8)'] }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100, title: { display: true, text: 'Probability', color: 'rgba(255,255,255,0.6)' } }, y: { min: 0, max: 100, title: { display: true, text: 'Impact', color: 'rgba(255,255,255,0.6)' } } }, plugins: { legend: { display: false } } } });
@@ -784,6 +803,7 @@
     phases: [{ name: 'Planning', progress: 90 }, { name: 'Collection', progress: 75 }, { name: 'Processing', progress: 60 }, { name: 'Analysis', progress: 40 }, { name: 'Dissemination', progress: 20 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.intelCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { labels: self.phases.map(function(p) { return p.name; }), datasets: [{ data: self.phases.map(function(p) { return p.progress; }), backgroundColor: ['rgba(71,85,105,0.6)', 'rgba(100,116,139,0.6)', 'rgba(148,163,184,0.6)', 'rgba(203,213,225,0.6)', 'rgba(241,245,249,0.4)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '50%', plugins: { legend: { display: false } } } });
     },
@@ -799,6 +819,7 @@
     factors: [{ name: 'Autonomy', weight: 85 }, { name: 'Beneficence', weight: 70 }, { name: 'Justice', weight: 75 }, { name: 'Non-maleficence', weight: 90 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.ethicsCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'bar', data: { labels: self.factors.map(function(f) { return f.name; }), datasets: [{ data: self.factors.map(function(f) { return f.weight; }), backgroundColor: self.factors.map(function(f) { return f.weight >= 80 ? 'rgba(147,51,234,0.6)' : f.weight >= 60 ? 'rgba(168,85,247,0.6)' : 'rgba(196,181,253,0.4)'; }), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { grid: { display: false } } } } });
     },
@@ -814,6 +835,7 @@
     states: [{ name: 'Menu', active: false }, { name: 'Playing', active: true }, { name: 'Paused', active: false }, { name: 'GameOver', active: false }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.fsmCanvas.getContext('2d');
         var data = self.states.map(function(s, i) { return s.active ? 100 : 20; });
         this.chart = new Chart(ctx, { type: 'doughnut', data: { labels: self.states.map(function(s) { return s.name; }), datasets: [{ data: data, backgroundColor: self.states.map(function(s) { return s.active ? 'rgba(52,211,153,0.8)' : 'rgba(107,114,128,0.3)'; }), borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '50%', plugins: { legend: { display: false } } } });
@@ -830,6 +852,7 @@
     footprint: 12.5, sources: [{ name: 'Transport', value: 5.2 }, { name: 'Energy', value: 4.1 }, { name: 'Food', value: 2.3 }, { name: 'Other', value: 0.9 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.carbonCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'doughnut', data: { labels: self.sources.map(function(s) { return s.name; }), datasets: [{ data: self.sources.map(function(s) { return s.value; }), backgroundColor: ['rgba(239,68,68,0.6)', 'rgba(251,146,60,0.6)', 'rgba(34,197,94,0.6)', 'rgba(107,114,128,0.4)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { display: false } } } });
     },
@@ -845,6 +868,7 @@
     components: [{ name: 'Premise', strength: 85 }, { name: 'Evidence', strength: 70 }, { name: 'Logic', strength: 90 }, { name: 'Conclusion', strength: 75 }], chart: null,
     init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
     initChart() {
+        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
         var self = this; var ctx = this.$refs.argCanvas.getContext('2d');
         this.chart = new Chart(ctx, { type: 'radar', data: { labels: self.components.map(function(c) { return c.name; }), datasets: [{ data: self.components.map(function(c) { return c.strength; }), backgroundColor: 'rgba(251,191,36,0.15)', borderColor: 'rgba(251,191,36,0.8)', borderWidth: 2, pointRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false }, grid: { color: 'rgba(255,255,255,0.06)' } } }, plugins: { legend: { display: false } } } });
     },

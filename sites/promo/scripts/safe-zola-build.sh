@@ -17,7 +17,10 @@
 #   OUTPUT_DIR        Output directory under sites/promo/. Default: public.
 #   STRATEGY          fast|thorough — fast skips post-build link check. Default: fast.
 #   ZOLA_MEM_LIMIT_MB Peak RSS budget in MB. Default: 4096 (advisory; soft signal).
-#   ZOLA_TIMEOUT_SEC  Hard wall-clock cap for the build. Default: 600.
+#   ZOLA_TIMEOUT_SEC  Hard wall-clock cap for the build. Default: 1800
+#                     (full builds with 8000+ pages take ~700s; 600s timeout
+#                     was killing builds mid-write, producing silent partial
+#                     output dirs with ~1100 of 8188 expected pages).
 #   FORCE             1 = kill any stale repo-local Zola before starting. Default: 0 (refuse).
 #   QUIET             1 = suppress stage banners. Default: 0.
 #
@@ -49,7 +52,7 @@ TARGET="${TARGET:-github}"
 OUTPUT_DIR="${OUTPUT_DIR:-public}"
 STRATEGY="${STRATEGY:-fast}"
 ZOLA_MEM_LIMIT_MB="${ZOLA_MEM_LIMIT_MB:-4096}"
-ZOLA_TIMEOUT_SEC="${ZOLA_TIMEOUT_SEC:-600}"
+ZOLA_TIMEOUT_SEC="${ZOLA_TIMEOUT_SEC:-1800}"
 FORCE="${FORCE:-0}"
 QUIET="${QUIET:-0}"
 
