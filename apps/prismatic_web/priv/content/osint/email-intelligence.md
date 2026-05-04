@@ -2,6 +2,7 @@
 title = "Email Intelligence Hub"
 weight = 61
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "email-verification", "validity-check"]
 category = "universal"
 type = "email"
 module = "EmailIntelligence"

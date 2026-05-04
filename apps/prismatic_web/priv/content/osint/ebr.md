@@ -2,6 +2,7 @@
 title = "EU Business Registry"
 weight = 45
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "eu-sanctions", "business-register", "gdpr"]
 category = "eu"
 type = "company"
 module = "Ebr"

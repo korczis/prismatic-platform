@@ -2,6 +2,7 @@
 title = "OFAC SDN List"
 weight = 31
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ofac", "sanctions-list", "aml", "kyc"]
 category = "sanctions"
 type = "sanctions"
 module = "Ofac"

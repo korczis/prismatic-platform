@@ -2,6 +2,7 @@
 title = "Justice.cz"
 weight = 20
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ares", "czech-registry", "ico", "dic"]
 category = "czech"
 type = "company"
 module = "JusticeCz"

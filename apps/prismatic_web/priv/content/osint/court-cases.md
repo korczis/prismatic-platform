@@ -2,6 +2,7 @@
 title = "Court Cases (Czech)"
 weight = 65
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ares", "czech-registry", "ico", "dic"]
 category = "czech"
 type = "legal"
 module = "CourtCases"

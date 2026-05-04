@@ -19,10 +19,6 @@ see_also = ["agents", "osint", "dd", "technologies", "capabilities", "academy"]
 glossary_terms = ["phoenix-liveview", "otp", "elixir", "real-time-systems", "websocket", "supervisor", "genserver", "broadway", "telemetry"]
 image = "/images/sections/hub.png"
 image_alt = "Prismatic Platform Hub - Interactive dashboards, tools, and real-time analytics"
-
-[taxonomies]
-categories = ["platform"]
-tags = ["hub", "platform", "interactive", "dashboard", "real-time"]
 +++
 
 # Prismatic Platform Hub

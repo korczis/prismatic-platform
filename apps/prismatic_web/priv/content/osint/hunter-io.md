@@ -2,6 +2,7 @@
 title = "Hunter.io"
 weight = 30
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "threat-intelligence", "indicator-of-compromise", "passive-dns"]
 icon = "envelope"
 color = "cyan"
 category = "global"

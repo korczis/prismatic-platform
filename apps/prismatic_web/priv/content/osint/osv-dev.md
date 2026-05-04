@@ -2,6 +2,7 @@
 title = "OSV.dev"
 weight = 59
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "threat-intelligence", "indicator-of-compromise", "passive-dns"]
 category = "global"
 type = "vulnerability"
 module = "OsvDev"

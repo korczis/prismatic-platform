@@ -2,6 +2,7 @@
 title = "Nahlizeni do KN"
 weight = 48
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ares", "czech-registry", "ico", "dic"]
 category = "czech"
 type = "property"
 module = "NahlizeniKn"

@@ -2,6 +2,7 @@
 title = "SEC EDGAR"
 weight = 44
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "sec", "edgar", "10-k"]
 category = "us"
 type = "financial"
 module = "SecEdgar"

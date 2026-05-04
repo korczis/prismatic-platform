@@ -2,6 +2,7 @@
 title = "Crunchbase"
 weight = 41
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "threat-intelligence", "indicator-of-compromise", "passive-dns"]
 icon = "building"
 color = "cyan"
 category = "global"

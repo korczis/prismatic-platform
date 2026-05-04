@@ -2,6 +2,7 @@
 title = "RZP"
 weight = 21
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ares", "czech-registry", "ico", "dic"]
 category = "czech"
 type = "company"
 module = "Rzp"

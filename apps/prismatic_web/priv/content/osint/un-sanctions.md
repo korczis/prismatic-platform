@@ -2,6 +2,7 @@
 title = "UN Sanctions List"
 weight = 60
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ofac", "sanctions-list", "aml", "kyc"]
 category = "sanctions"
 type = "sanctions"
 module = "UnSanctions"

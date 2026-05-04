@@ -2,6 +2,7 @@
 title = "Intelligence X"
 weight = 45
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "threat-intelligence", "indicator-of-compromise", "passive-dns"]
 category = "global"
 type = "search"
 module = "IntelX"

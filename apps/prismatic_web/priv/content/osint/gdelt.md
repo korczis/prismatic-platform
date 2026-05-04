@@ -2,6 +2,7 @@
 title = "GDELT Project"
 weight = 55
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "threat-intelligence", "indicator-of-compromise", "passive-dns"]
 category = "global"
 type = "media"
 module = "Gdelt"

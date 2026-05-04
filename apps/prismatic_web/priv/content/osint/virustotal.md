@@ -2,6 +2,7 @@
 title = "VirusTotal"
 weight = 3
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "threat-intelligence", "indicator-of-compromise", "passive-dns"]
 category = "global"
 type = "threat"
 module = "Virustotal"

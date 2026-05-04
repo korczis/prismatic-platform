@@ -2,6 +2,7 @@
 title = "UOHS"
 weight = 16
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ares", "czech-registry", "ico", "dic"]
 icon = "scale"
 color = "blue"
 category = "czech"

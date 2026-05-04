@@ -2,6 +2,7 @@
 title = "CNB"
 weight = 13
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ares", "czech-registry", "ico", "dic"]
 icon = "chart-bar"
 color = "blue"
 category = "czech"

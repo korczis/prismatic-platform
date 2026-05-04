@@ -2,6 +2,7 @@
 title = "Companies House"
 weight = 43
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "companies-house", "uk-registry"]
 category = "uk"
 type = "company"
 module = "CompaniesHouse"

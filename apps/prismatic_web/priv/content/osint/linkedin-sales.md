@@ -2,6 +2,7 @@
 title = "LinkedIn Sales Navigator"
 weight = 48
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "threat-intelligence", "indicator-of-compromise", "passive-dns"]
 category = "global"
 type = "social"
 module = "LinkedinSales"

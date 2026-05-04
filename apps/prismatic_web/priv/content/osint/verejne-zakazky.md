@@ -2,6 +2,7 @@
 title = "Verejne zakazky"
 weight = 17
 [extra]
+glossary_terms = ["osint", "open-source-intelligence", "data-source", "api", "rate-limiting", "ares", "czech-registry", "ico", "dic"]
 icon = "document-text"
 color = "blue"
 category = "czech"
