@@ -83,11 +83,12 @@ defmodule PrismaticWeb.Endpoint do
 
   # DD case dashboards from root-level /cases (sibling of apps/, sites/, ...)
   # Each case is self-contained: <slug>/index.html + manifest.json + reports/* + templates/*
+  # NOTE: no `only:`/`only_matching:` — every file under cases/ is publishable as-is
+  # (single source of truth shared with sites/promo/static/cases/ via sync script).
   plug Plug.Static,
     at: "/cases",
     from: Path.expand("../../../../cases", __DIR__),
     gzip: false,
-    only_matching: ~w(.),
     cache_control_for_etags: "public, max-age=3600, must-revalidate"
 
   if Code.ensure_loaded?(Tidewave) do
