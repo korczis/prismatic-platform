@@ -81,6 +81,15 @@ defmodule PrismaticWeb.Endpoint do
     cache_control_for_etags: "public, max-age=3600, must-revalidate",
     cache_control_for_vsn_requests: "public, max-age=31536000, immutable"
 
+  # DD case dashboards from root-level /cases (sibling of apps/, sites/, ...)
+  # Each case is self-contained: <slug>/index.html + manifest.json + reports/* + templates/*
+  plug Plug.Static,
+    at: "/cases",
+    from: Path.expand("../../../../cases", __DIR__),
+    gzip: false,
+    only_matching: ~w(.),
+    cache_control_for_etags: "public, max-age=3600, must-revalidate"
+
   if Code.ensure_loaded?(Tidewave) do
     plug Tidewave
   end

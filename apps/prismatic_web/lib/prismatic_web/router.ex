@@ -285,6 +285,9 @@ defmodule PrismaticWeb.Router do
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
 
+      # Public DD case studies (data-driven from cases/*/manifest.json)
+      live "/cases", PublicCasesLive, :index
+
       # Executive Command Center - C-level strategic dashboard
       live "/executive", ExecutiveLive, :index
       live "/executive/:category", ExecutiveDetailLive, :show
