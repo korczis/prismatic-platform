@@ -650,7 +650,7 @@ function ddCases(payload) {
 
         // ---------- copy link to dashboard ----------
         copyLink(c) {
-            const url = absCaseUrl(c);
+            const url = this.absCaseUrl(c);
             try {
                 navigator.clipboard.writeText(url).then(() => {
                     this.copiedSlug = c.slug;
