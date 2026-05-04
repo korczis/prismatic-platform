@@ -1416,19 +1416,157 @@
 </div>
 
 {% elif teaser_type == "toxicity-scanner" %}
-<!-- Content Toxicity Scanner -->
-<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-orange-900/20 rounded-2xl border border-orange-500/20 p-6 mb-8 shadow-2xl shadow-orange-900/20" x-data="{
-    toxicity: 28, chart: null,
-    init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
-    initChart() {
-        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
-        var self = this; var ctx = this.$refs.toxicCanvas.getContext('2d');
-        this.chart = new Chart(ctx, { type: 'doughnut', data: { datasets: [{ data: [self.toxicity, 100 - self.toxicity], backgroundColor: [self.toxicity >= 70 ? 'rgba(248,113,113,0.6)' : 'rgba(52,211,153,0.6)', 'rgba(255,255,255,0.03)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '75%', rotation: -90, circumference: 180, plugins: { legend: { display: false } } } });
+<!-- Content Moderation: Real-Time Toxicity Stream Scanner -->
+<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-orange-900/20 rounded-2xl border border-orange-500/20 p-4 sm:p-6 mb-8 shadow-2xl shadow-orange-900/20" x-data="{
+    msgRate: 12, hateRate: 5, harassRate: 8, spamRate: 15, modCapacity: 30,
+    queue: 0, blocked: 0, reviewed: 0, falsePositives: 0,
+    catCounts: { hate: 0, harass: 0, spam: 0 }, toxScore: 0,
+    catChart: null, lineChart: null, scoreHist: [],
+    raidMode: false, calibMode: false, eventTicks: 0,
+    running: false, interval: null, ticks: 0,
+    rationale: 'Idle. Press Start to scan content stream.',
+    showAdvanced: false,
+    init() {
+        for (var i = 0; i < 30; i++) this.scoreHist.push(0);
+        var self = this; this.$nextTick(function() { self.initCharts(); });
     },
-    get severity() { return this.toxicity >= 70 ? 'High' : this.toxicity >= 40 ? 'Medium' : 'Low'; }
+    initCharts() {
+        if (typeof Chart === 'undefined') { var __c = this; return setTimeout(function(){ __c.initCharts(); }, 150); }
+        if (!this.$refs.toxBarCanvas || !this.$refs.toxLineCanvas) return;
+        var self = this;
+        this.catChart = new Chart(this.$refs.toxBarCanvas.getContext('2d'), {
+            type: 'bar',
+            data: { labels: ['Hate', 'Harass', 'Spam'], datasets: [{
+                data: [this.catCounts.hate, this.catCounts.harass, this.catCounts.spam],
+                backgroundColor: ['rgba(248,113,113,0.7)', 'rgba(251,146,60,0.7)', 'rgba(251,191,36,0.7)'],
+                borderRadius: 6
+            }]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } }, x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 10 } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(124,45,18,0.95)', borderColor: 'rgba(251,146,60,0.3)', borderWidth: 1 } }
+            }
+        });
+        this.lineChart = new Chart(this.$refs.toxLineCanvas.getContext('2d'), {
+            type: 'line',
+            data: { labels: this.scoreHist.map(function(_, i){ return i; }), datasets: [
+                { label: 'Toxicity', data: [...self.scoreHist], borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.08)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.3 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                scales: { x: { display: false }, y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 }, callback: function(v){ return v+'%'; } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(124,45,18,0.95)', borderColor: 'rgba(251,146,60,0.3)', borderWidth: 1 } }
+            }
+        });
+    },
+    sample() {
+        var raidMul = this.raidMode ? (1 + 3 * Math.exp(-this.eventTicks / 8)) : 1;
+        var hate = this.hateRate * raidMul / 100, harass = this.harassRate * raidMul / 100, spam = this.spamRate / 100;
+        var r = Math.random();
+        if (r < hate) return 'hate';
+        if (r < hate + harass) return 'harass';
+        if (r < hate + harass + spam) return 'spam';
+        return 'clean';
+    },
+    tick() {
+        var inbound = Math.floor(this.msgRate * 0.5);
+        for (var i = 0; i < inbound; i++) {
+            var s = this.sample();
+            if (s !== 'clean') {
+                this.queue++;
+                if (s === 'hate') this.catCounts.hate++;
+                else if (s === 'harass') this.catCounts.harass++;
+                else this.catCounts.spam++;
+            }
+        }
+        var processed = Math.min(this.queue, Math.floor(this.modCapacity * 0.4));
+        this.queue -= processed;
+        this.reviewed += processed;
+        var blockRate = this.calibMode ? 0.4 : 0.85;
+        var batch_blocked = Math.floor(processed * blockRate);
+        this.blocked += batch_blocked;
+        if (this.calibMode) this.falsePositives += Math.floor(processed * 0.05);
+        var totalToxic = this.catCounts.hate + this.catCounts.harass + this.catCounts.spam;
+        this.toxScore = totalToxic > 0 ? Math.min(100, Math.round(this.queue / 2 + (this.catCounts.hate * 2 + this.catCounts.harass + this.catCounts.spam * 0.5) / Math.max(1, this.ticks))) : 0;
+        this.scoreHist.push(this.toxScore);
+        if (this.scoreHist.length > 60) this.scoreHist.shift();
+        if (this.raidMode || this.calibMode) this.eventTicks++;
+        this.ticks++;
+        this.computeRationale();
+        this.updateCharts();
+    },
+    computeRationale() {
+        var why = [];
+        if (this.raidMode) why.push('RAID event - hate/harass spiking');
+        else if (this.calibMode) why.push('CALIBRATION - lenient thresholds');
+        if (this.queue > 100) why.push('queue OVERLOADED (' + this.queue + ')');
+        if (this.toxScore > 70) why.push('HIGH toxicity (' + this.toxScore + ')');
+        if (this.falsePositives > 5) why.push(this.falsePositives + ' false positives');
+        why.push(this.blocked + ' blocked / ' + this.reviewed + ' reviewed');
+        this.rationale = why.join(' · ');
+    },
+    updateCharts() {
+        if (this.catChart) {
+            this.catChart.data.datasets[0].data = [this.catCounts.hate, this.catCounts.harass, this.catCounts.spam];
+            this.catChart.update('none');
+        }
+        if (this.lineChart) {
+            this.lineChart.data.labels = this.scoreHist.map(function(_, i){ return i; });
+            this.lineChart.data.datasets[0].data = [...this.scoreHist];
+            this.lineChart.update('none');
+        }
+    },
+    toggle() { if (this.running) { clearInterval(this.interval); this.running = false; return; } var self = this; this.interval = setInterval(function(){ self.tick(); }, 350); this.running = true; },
+    reset() {
+        if (this.running) { clearInterval(this.interval); this.running = false; }
+        this.queue = 0; this.blocked = 0; this.reviewed = 0; this.falsePositives = 0;
+        this.catCounts = { hate: 0, harass: 0, spam: 0 }; this.toxScore = 0;
+        this.raidMode = false; this.calibMode = false; this.ticks = 0; this.eventTicks = 0;
+        this.scoreHist = []; for (var i = 0; i < 30; i++) this.scoreHist.push(0);
+        this.rationale = 'Reset. Press Start.';
+        this.updateCharts();
+    },
+    get statusLabel() { return this.queue > 100 ? 'OVERLOADED' : this.toxScore > 70 ? 'CRITICAL' : this.toxScore > 40 ? 'ELEVATED' : 'NOMINAL'; },
+    get statusColor() { return this.queue > 100 ? 'text-red-400' : this.toxScore > 70 ? 'text-red-400' : this.toxScore > 40 ? 'text-amber-300' : 'text-emerald-400'; },
+    get statusBadgeClass() { return (this.queue > 100 || this.toxScore > 70) ? 'bg-red-900/30 border-red-500/30' : this.toxScore > 40 ? 'bg-amber-900/30 border-amber-500/30' : 'bg-emerald-900/30 border-emerald-500/30'; }
 }">
-    <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-orange-600/20 border border-orange-500/30 flex items-center justify-center"><svg aria-hidden="true" class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><div><h3 class="text-sm font-bold text-white">Interactive Demo</h3><p class="text-xs text-orange-300/70">Toxicity Scanner</p></div></div><div class="text-center"><div class="text-xs text-gray-400">Risk</div><div class="text-sm font-bold text-orange-400" x-text="severity"></div></div></div>
-    <div class="flex items-center justify-center mb-3"><div class="w-40 h-24 relative"><canvas x-ref="toxicCanvas"></canvas><div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-center"><div class="text-2xl font-black text-orange-400" x-text="toxicity + '%'"></div></div></div></div>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-orange-600/20 border border-orange-500/30 flex items-center justify-center flex-shrink-0">
+                <svg aria-hidden="true" class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div class="min-w-0"><h3 class="text-sm font-bold text-white">Interactive Demo</h3><p class="text-xs text-orange-300/70 break-words">Toxicity Stream Scanner</p></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" @click="toggle()" :aria-pressed="running" class="px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-lg focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none" :class="running ? 'bg-red-600 hover:bg-red-500 text-white shadow-red-900/30' : 'bg-orange-600 hover:bg-orange-500 text-white shadow-orange-900/30'" x-text="running ? 'Stop' : 'Start'"></button>
+            <button type="button" @click="reset()" class="px-3 py-2 text-xs font-bold rounded-xl bg-gray-700 hover:bg-gray-600 text-gray-200 transition-all focus-visible:ring-2 focus-visible:ring-gray-500/40 focus-visible:outline-none">Reset</button>
+            <button type="button" @click="raidMode = !raidMode; calibMode = false; eventTicks = 0" :aria-pressed="raidMode" class="px-3 py-2 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none" :class="raidMode ? 'bg-red-600 text-white shadow-lg shadow-red-900/30' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'">Raid</button>
+            <button type="button" @click="calibMode = !calibMode; raidMode = false; eventTicks = 0" :aria-pressed="calibMode" class="px-3 py-2 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none" :class="calibMode ? 'bg-amber-600 text-white shadow-lg shadow-amber-900/30' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'">Calibrate</button>
+        </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="rounded-xl border p-3 text-center" :class="statusBadgeClass"><div class="text-[10px] uppercase tracking-wider opacity-70" x-text="statusLabel"></div><div class="text-2xl font-black font-mono" :class="statusColor" x-text="toxScore + '%'"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Queue</div><div class="text-2xl font-black font-mono tabular-nums" :class="queue > 100 ? 'text-red-400' : queue > 50 ? 'text-amber-300' : 'text-gray-300'" x-text="queue"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Blocked</div><div class="text-2xl font-black font-mono text-red-400 tabular-nums" x-text="blocked"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">False+</div><div class="text-2xl font-black font-mono tabular-nums" :class="falsePositives > 5 ? 'text-amber-300' : 'text-gray-300'" x-text="falsePositives"></div></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+        <div><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Category counts (cumulative)</div><div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="toxBarCanvas" aria-label="Toxicity category bar chart"></canvas></div></div>
+        <div><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Toxicity score over time</div><div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="toxLineCanvas" aria-label="Toxicity score timeline"></canvas></div></div>
+    </div>
+    <div class="bg-gray-900/40 rounded-xl border border-white/5 overflow-hidden mb-3">
+        <button type="button" @click="showAdvanced = !showAdvanced" :aria-expanded="showAdvanced" class="w-full flex items-center justify-between p-3 text-left hover:bg-gray-800/50 focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none transition-colors">
+            <span class="text-xs font-semibold text-orange-300 uppercase tracking-wider">Stream &amp; Moderation Inputs</span>
+            <svg aria-hidden="true" class="w-4 h-4 text-gray-400 transition-transform" :class="showAdvanced ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div x-show="showAdvanced" x-transition class="p-3 pt-0 space-y-2 border-t border-white/5">
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Msg rate</label><input type="range" min="1" max="50" step="1" x-model.number="msgRate" aria-label="Message rate" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500 min-w-0"><span class="text-xs text-orange-400 font-mono w-12 text-right tabular-nums" x-text="msgRate + '/t'"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-red-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Hate rate</label><input type="range" min="0" max="30" step="0.5" x-model.number="hateRate" aria-label="Hate speech rate" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-red-500 min-w-0"><span class="text-xs text-red-400 font-mono w-12 text-right tabular-nums" x-text="hateRate + '%'"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Harassment rate</label><input type="range" min="0" max="30" step="0.5" x-model.number="harassRate" aria-label="Harassment rate" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-amber-500 min-w-0"><span class="text-xs text-amber-400 font-mono w-12 text-right tabular-nums" x-text="harassRate + '%'"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-yellow-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Spam rate</label><input type="range" min="0" max="40" step="0.5" x-model.number="spamRate" aria-label="Spam rate" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-yellow-500 min-w-0"><span class="text-xs text-yellow-400 font-mono w-12 text-right tabular-nums" x-text="spamRate + '%'"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Mod capacity</label><input type="range" min="5" max="100" step="1" x-model.number="modCapacity" aria-label="Moderator capacity" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-emerald-500 min-w-0"><span class="text-xs text-emerald-400 font-mono w-12 text-right tabular-nums" x-text="modCapacity"></span></div>
+        </div>
+    </div>
+    <div class="rounded-xl border p-3" :class="(queue > 100 || toxScore > 70) ? 'border-red-500/30 bg-red-900/10' : 'border-orange-500/20 bg-orange-900/10'"><div class="flex items-start gap-2 min-w-0"><svg aria-hidden="true" class="w-4 h-4 flex-shrink-0 mt-0.5" :class="(queue > 100 || toxScore > 70) ? 'text-red-400' : 'text-orange-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider mb-0.5" :class="(queue > 100 || toxScore > 70) ? 'text-red-300/70' : 'text-orange-300/70'">Moderation readout</div><p class="text-xs text-gray-200 break-words leading-relaxed" x-text="rationale"></p></div></div></div>
+    <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-gray-400"><span>Sample → classify → queue → moderate at capacity</span><span class="text-gray-500 hidden sm:inline">3-tier classifier model</span></div>
 </div>
 
 {% elif teaser_type == "escalation-meter" %}
@@ -1463,19 +1601,149 @@
 </div>
 
 {% elif teaser_type == "complexity-calc" %}
-<!-- Code Complexity Calculator -->
-<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-yellow-900/20 rounded-2xl border border-yellow-500/20 p-6 mb-8 shadow-2xl shadow-yellow-900/20" x-data="{
-    cyclomatic: 8, cognitive: 12, maintainability: 65, chart: null,
-    init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
-    initChart() {
-        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
-        var self = this; var ctx = this.$refs.complexityCanvas.getContext('2d');
-        this.chart = new Chart(ctx, { type: 'bar', data: { labels: ['Cyclomatic', 'Cognitive'], datasets: [{ data: [self.cyclomatic, self.cognitive], backgroundColor: ['rgba(251,191,36,0.6)', 'rgba(245,101,101,0.6)'], borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 20, grid: { color: 'rgba(255,255,255,0.04)' } } } } });
+<!-- Developer Tooling: Code Complexity Cascade Simulator -->
+<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-yellow-900/20 rounded-2xl border border-yellow-500/20 p-4 sm:p-6 mb-8 shadow-2xl shadow-yellow-900/20" x-data="{
+    nesting: 4, branches: 8, methodLen: 80, params: 4, mutation: 30,
+    velocityHist: [],
+    bubbleChart: null, lineChart: null,
+    legacyMode: false, refactorMode: false, eventTicks: 0,
+    running: false, interval: null, ticks: 0,
+    rationale: 'Idle. Adjust complexity inputs.',
+    showAdvanced: false,
+    init() {
+        for (var i = 0; i < 30; i++) this.velocityHist.push(this.velocity);
+        var self = this; this.$nextTick(function() { self.initCharts(); });
     },
-    get rating() { return this.maintainability >= 80 ? 'Excellent' : this.maintainability >= 60 ? 'Good' : 'Needs Work'; }
+    initCharts() {
+        if (typeof Chart === 'undefined') { var __c = this; return setTimeout(function(){ __c.initCharts(); }, 150); }
+        if (!this.$refs.cxBubbleCanvas || !this.$refs.cxLineCanvas) return;
+        var self = this;
+        this.bubbleChart = new Chart(this.$refs.cxBubbleCanvas.getContext('2d'), {
+            type: 'bubble',
+            data: { datasets: [{
+                data: [{ x: this.cyclomatic, y: this.cognitive, r: Math.max(4, this.maintainability / 6) }],
+                backgroundColor: this.cyclomatic > 15 ? 'rgba(248,113,113,0.6)' : this.cyclomatic > 10 ? 'rgba(251,191,36,0.6)' : 'rgba(52,211,153,0.6)',
+                borderColor: this.cyclomatic > 15 ? 'rgba(248,113,113,0.9)' : this.cyclomatic > 10 ? 'rgba(251,191,36,0.9)' : 'rgba(52,211,153,0.9)'
+            }]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                scales: { x: { title: { display: true, text: 'Cyclomatic', color: 'rgba(255,255,255,0.5)', font: { size: 9 } }, beginAtZero: true, max: 30, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } }, y: { title: { display: true, text: 'Cognitive', color: 'rgba(255,255,255,0.5)', font: { size: 9 } }, beginAtZero: true, max: 50, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(120,53,15,0.95)', borderColor: 'rgba(251,191,36,0.3)', borderWidth: 1, callbacks: { label: function(ctx){ return 'Cyclo:' + ctx.parsed.x + ' Cog:' + ctx.parsed.y + ' Maint:' + Math.round(ctx.raw.r * 6) + '%'; } } } }
+            }
+        });
+        this.lineChart = new Chart(this.$refs.cxLineCanvas.getContext('2d'), {
+            type: 'line',
+            data: { labels: this.velocityHist.map(function(_, i){ return i; }), datasets: [
+                { label: 'Velocity', data: [...self.velocityHist], borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,0.08)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.3 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                scales: { x: { display: false }, y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 }, callback: function(v){ return v+'%'; } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(120,53,15,0.95)', borderColor: 'rgba(251,191,36,0.3)', borderWidth: 1 } }
+            }
+        });
+    },
+    get cyclomatic() { return Math.round(1 + this.branches * 0.7 + this.nesting * 1.2); },
+    get cognitive() { return Math.round(this.branches + this.nesting * this.nesting * 0.4 + (this.params > 5 ? this.params - 5 : 0) + this.mutation / 10); },
+    get maintainability() {
+        var raw = 100 - this.cyclomatic * 2 - this.cognitive * 1.5 - Math.max(0, this.methodLen - 50) * 0.1 - Math.max(0, this.params - 4) * 3 - this.mutation * 0.2;
+        return Math.max(0, Math.min(100, Math.round(raw)));
+    },
+    get velocity() { return Math.max(20, this.maintainability - (this.cyclomatic > 15 ? 15 : 0)); },
+    get bugsPerKloc() { return Math.round(((this.cyclomatic + this.cognitive) / 4) * 10) / 10; },
+    get reviewGate() { return this.cyclomatic > 15 || this.cognitive > 25; },
+    tick() {
+        if (this.legacyMode) {
+            this.nesting = Math.min(12, this.nesting + 0.05);
+            this.branches = Math.min(20, this.branches + 0.1);
+            this.mutation = Math.min(100, this.mutation + 0.4);
+        } else if (this.refactorMode) {
+            this.nesting = Math.max(2, this.nesting - 0.08);
+            this.branches = Math.max(2, this.branches - 0.1);
+            this.methodLen = Math.max(20, this.methodLen - 0.8);
+            this.mutation = Math.max(10, this.mutation - 0.3);
+        }
+        if (this.legacyMode || this.refactorMode) this.eventTicks++;
+        this.velocityHist.push(this.velocity);
+        if (this.velocityHist.length > 60) this.velocityHist.shift();
+        this.ticks++;
+        this.computeRationale();
+        this.updateCharts();
+    },
+    computeRationale() {
+        var why = [];
+        if (this.legacyMode) why.push('LEGACY SPIRAL - complexity rising');
+        else if (this.refactorMode) why.push('REFACTOR - complexity dropping');
+        why.push('Cyclo ' + this.cyclomatic + ', Cog ' + this.cognitive);
+        if (this.reviewGate) why.push('REVIEW GATE triggered');
+        why.push(this.bugsPerKloc + ' bugs/KLOC est');
+        if (this.maintainability < 50) why.push('LOW maintainability (' + this.maintainability + '%)');
+        if (this.velocity < 50) why.push('velocity at ' + this.velocity + '%');
+        this.rationale = why.join(' · ');
+    },
+    updateCharts() {
+        if (this.bubbleChart) {
+            this.bubbleChart.data.datasets[0].data = [{ x: this.cyclomatic, y: this.cognitive, r: Math.max(4, this.maintainability / 6) }];
+            this.bubbleChart.data.datasets[0].backgroundColor = this.cyclomatic > 15 ? 'rgba(248,113,113,0.6)' : this.cyclomatic > 10 ? 'rgba(251,191,36,0.6)' : 'rgba(52,211,153,0.6)';
+            this.bubbleChart.data.datasets[0].borderColor = this.cyclomatic > 15 ? 'rgba(248,113,113,0.9)' : this.cyclomatic > 10 ? 'rgba(251,191,36,0.9)' : 'rgba(52,211,153,0.9)';
+            this.bubbleChart.update('none');
+        }
+        if (this.lineChart) {
+            this.lineChart.data.labels = this.velocityHist.map(function(_, i){ return i; });
+            this.lineChart.data.datasets[0].data = [...this.velocityHist];
+            this.lineChart.update('none');
+        }
+    },
+    toggle() { if (this.running) { clearInterval(this.interval); this.running = false; return; } var self = this; this.interval = setInterval(function(){ self.tick(); }, 350); this.running = true; },
+    reset() {
+        if (this.running) { clearInterval(this.interval); this.running = false; }
+        this.nesting = 4; this.branches = 8; this.methodLen = 80; this.params = 4; this.mutation = 30;
+        this.legacyMode = false; this.refactorMode = false; this.ticks = 0; this.eventTicks = 0;
+        this.velocityHist = []; for (var i = 0; i < 30; i++) this.velocityHist.push(this.velocity);
+        this.rationale = 'Reset. Adjust inputs.';
+        this.updateCharts();
+    },
+    get gateColor() { return this.reviewGate ? 'text-red-400' : 'text-emerald-400'; },
+    get maintColor() { return this.maintainability >= 70 ? 'text-emerald-400' : this.maintainability >= 50 ? 'text-yellow-300' : 'text-red-400'; },
+    get badgeClass() { return this.reviewGate ? 'bg-red-900/30 border-red-500/30' : this.maintainability >= 70 ? 'bg-emerald-900/30 border-emerald-500/30' : 'bg-yellow-900/30 border-yellow-500/30'; }
 }">
-    <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-yellow-600/20 border border-yellow-500/30 flex items-center justify-center"><svg aria-hidden="true" class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg></div><div><h3 class="text-sm font-bold text-white">Interactive Demo</h3><p class="text-xs text-yellow-300/70">Complexity Analysis</p></div></div><div class="text-center"><div class="text-xs text-gray-400">Rating</div><div class="text-sm font-bold text-yellow-400" x-text="rating"></div></div></div>
-    <div class="h-32 mb-3 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-3"><canvas x-ref="complexityCanvas"></canvas></div>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-yellow-600/20 border border-yellow-500/30 flex items-center justify-center flex-shrink-0">
+                <svg aria-hidden="true" class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+            </div>
+            <div class="min-w-0"><h3 class="text-sm font-bold text-white">Interactive Demo</h3><p class="text-xs text-yellow-300/70 break-words">Code Complexity Cascade</p></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" @click="toggle()" :aria-pressed="running" class="px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-lg focus-visible:ring-2 focus-visible:ring-yellow-500/40 focus-visible:outline-none" :class="running ? 'bg-red-600 hover:bg-red-500 text-white shadow-red-900/30' : 'bg-yellow-600 hover:bg-yellow-500 text-white shadow-yellow-900/30'" x-text="running ? 'Stop' : 'Start'"></button>
+            <button type="button" @click="reset()" class="px-3 py-2 text-xs font-bold rounded-xl bg-gray-700 hover:bg-gray-600 text-gray-200 transition-all focus-visible:ring-2 focus-visible:ring-gray-500/40 focus-visible:outline-none">Reset</button>
+            <button type="button" @click="legacyMode = !legacyMode; refactorMode = false; eventTicks = 0" :aria-pressed="legacyMode" class="px-3 py-2 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none" :class="legacyMode ? 'bg-red-600 text-white shadow-lg shadow-red-900/30' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'">Legacy Spiral</button>
+            <button type="button" @click="refactorMode = !refactorMode; legacyMode = false; eventTicks = 0" :aria-pressed="refactorMode" class="px-3 py-2 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none" :class="refactorMode ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-900/30' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'">Refactor</button>
+        </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="rounded-xl border p-3 text-center" :class="badgeClass"><div class="text-[10px] uppercase tracking-wider opacity-70" x-text="reviewGate ? 'GATE' : 'OK'"></div><div class="text-2xl font-black font-mono" :class="maintColor" x-text="maintainability + '%'"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Cyclomatic</div><div class="text-2xl font-black font-mono tabular-nums" :class="cyclomatic > 15 ? 'text-red-400' : cyclomatic > 10 ? 'text-yellow-300' : 'text-emerald-300'" x-text="cyclomatic"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Cognitive</div><div class="text-2xl font-black font-mono tabular-nums" :class="cognitive > 25 ? 'text-red-400' : cognitive > 15 ? 'text-yellow-300' : 'text-emerald-300'" x-text="cognitive"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Bugs/KLOC</div><div class="text-2xl font-black font-mono text-amber-300 tabular-nums" x-text="bugsPerKloc"></div></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+        <div><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Cyclomatic × Cognitive (size = maintainability)</div><div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="cxBubbleCanvas" aria-label="Complexity bubble chart"></canvas></div></div>
+        <div><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Team velocity over time</div><div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="cxLineCanvas" aria-label="Team velocity timeline"></canvas></div></div>
+    </div>
+    <div class="bg-gray-900/40 rounded-xl border border-white/5 overflow-hidden mb-3">
+        <button type="button" @click="showAdvanced = !showAdvanced" :aria-expanded="showAdvanced" class="w-full flex items-center justify-between p-3 text-left hover:bg-gray-800/50 focus-visible:ring-2 focus-visible:ring-yellow-500/40 focus-visible:outline-none transition-colors">
+            <span class="text-xs font-semibold text-yellow-300 uppercase tracking-wider">Code Structure Inputs</span>
+            <svg aria-hidden="true" class="w-4 h-4 text-gray-400 transition-transform" :class="showAdvanced ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div x-show="showAdvanced" x-transition class="p-3 pt-0 space-y-2 border-t border-white/5">
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-yellow-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Nesting depth</label><input type="range" min="0" max="12" step="1" x-model.number="nesting" @input="updateCharts()" aria-label="Nesting depth" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-yellow-500 min-w-0"><span class="text-xs text-yellow-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(nesting)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Branch count</label><input type="range" min="0" max="20" step="1" x-model.number="branches" @input="updateCharts()" aria-label="Branch count" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-amber-500 min-w-0"><span class="text-xs text-amber-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(branches)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Method length (LOC)</label><input type="range" min="10" max="500" step="10" x-model.number="methodLen" @input="updateCharts()" aria-label="Method length" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500 min-w-0"><span class="text-xs text-orange-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(methodLen)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-red-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Parameter count</label><input type="range" min="0" max="15" step="1" x-model.number="params" @input="updateCharts()" aria-label="Parameter count" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-red-500 min-w-0"><span class="text-xs text-red-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(params)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-pink-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Mutation</label><input type="range" min="0" max="100" step="1" x-model.number="mutation" @input="updateCharts()" aria-label="Mutation complexity" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-pink-500 min-w-0"><span class="text-xs text-pink-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(mutation)"></span></div>
+        </div>
+    </div>
+    <div class="rounded-xl border border-yellow-500/20 bg-yellow-900/10 p-3"><div class="flex items-start gap-2 min-w-0"><svg aria-hidden="true" class="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider text-yellow-300/70 mb-0.5">Maintainability readout</div><p class="text-xs text-gray-200 break-words leading-relaxed" x-text="rationale"></p></div></div></div>
+    <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-gray-400"><span>Cyclomatic = 1 + branches·0.7 + nesting·1.2</span><span class="text-gray-500 hidden sm:inline">McCabe + Cognitive Complexity composite</span></div>
 </div>
 
 {% elif teaser_type == "compliance-score" %}
@@ -2294,19 +2562,165 @@
 </div>
 
 {% elif teaser_type == "ethics-weigher" %}
-<!-- Ethical Decision Balance -->
-<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-purple-900/20 rounded-2xl border border-purple-500/20 p-6 mb-8 shadow-2xl shadow-purple-900/20" x-data="{
-    factors: [{ name: 'Autonomy', weight: 85 }, { name: 'Beneficence', weight: 70 }, { name: 'Justice', weight: 75 }, { name: 'Non-maleficence', weight: 90 }], chart: null,
-    init() { var self = this; this.$nextTick(function() { self.initChart(); }); },
-    initChart() {
-        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
-        var self = this; var ctx = this.$refs.ethicsCanvas.getContext('2d');
-        this.chart = new Chart(ctx, { type: 'bar', data: { labels: self.factors.map(function(f) { return f.name; }), datasets: [{ data: self.factors.map(function(f) { return f.weight; }), backgroundColor: self.factors.map(function(f) { return f.weight >= 80 ? 'rgba(147,51,234,0.6)' : f.weight >= 60 ? 'rgba(168,85,247,0.6)' : 'rgba(196,181,253,0.4)'; }), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { grid: { display: false } } } } });
+<!-- Ethics & Moral Philosophy: Multi-Framework Decision Weigher -->
+<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-purple-900/20 rounded-2xl border border-purple-500/20 p-4 sm:p-6 mb-8 shadow-2xl shadow-purple-900/20" x-data="{
+    autonomy: 75, beneficence: 70, justice: 65, harm: 85, care: 60,
+    barChart: null, scatterChart: null,
+    historyScore: [], historyConsist: [],
+    trolley: false, autonomyViolation: false, eventTicks: 0,
+    running: false, interval: null, ticks: 0,
+    rationale: 'Idle. Adjust principles to explore ethical tensions.',
+    showAdvanced: false,
+    init() {
+        for (var i = 0; i < 30; i++) { this.historyScore.push(this.score); this.historyConsist.push(this.consistency); }
+        var self = this; this.$nextTick(function() { self.initCharts(); });
     },
-    get ethicalScore() { var total = 0; for (var i = 0; i < this.factors.length; i++) total += this.factors[i].weight; return Math.round(total / this.factors.length); }
+    initCharts() {
+        if (typeof Chart === 'undefined') { var __c = this; return setTimeout(function(){ __c.initCharts(); }, 150); }
+        if (!this.$refs.ethBarCanvas || !this.$refs.ethScatterCanvas) return;
+        var self = this;
+        this.barChart = new Chart(this.$refs.ethBarCanvas.getContext('2d'), {
+            type: 'bar',
+            data: { labels: ['Autonomy', 'Beneficence', 'Justice', 'Harm-Prev', 'Care'], datasets: [{
+                data: [this.autonomy, this.beneficence, this.justice, this.harm, this.care],
+                backgroundColor: ['rgba(168,85,247,0.7)', 'rgba(192,132,252,0.6)', 'rgba(216,180,254,0.55)', 'rgba(147,51,234,0.7)', 'rgba(233,213,255,0.5)'],
+                borderRadius: 4
+            }]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                indexAxis: 'y',
+                scales: { x: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } }, y: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.6)', font: { size: 10 } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(76,29,149,0.95)', borderColor: 'rgba(168,85,247,0.3)', borderWidth: 1 } }
+            }
+        });
+        this.scatterChart = new Chart(this.$refs.ethScatterCanvas.getContext('2d'), {
+            type: 'line',
+            data: { labels: this.historyScore.map(function(_, i){ return i; }), datasets: [
+                { label: 'Score', data: [...self.historyScore], borderColor: '#a855f7', backgroundColor: 'rgba(168,85,247,0.08)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.3 },
+                { label: 'Consistency', data: [...self.historyConsist], borderColor: '#fbbf24', borderWidth: 1.5, pointRadius: 0, tension: 0.3, borderDash: [4,2] }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                scales: { x: { display: false }, y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(76,29,149,0.95)', borderColor: 'rgba(168,85,247,0.3)', borderWidth: 1 } }
+            }
+        });
+    },
+    get score() { return Math.round((this.autonomy + this.beneficence + this.justice + this.harm + this.care) / 5); },
+    get consistency() {
+        var vals = [this.autonomy, this.beneficence, this.justice, this.harm, this.care];
+        var mean = vals.reduce(function(a,b){return a+b}, 0) / vals.length;
+        var variance = vals.reduce(function(a,b){return a + (b - mean) * (b - mean)}, 0) / vals.length;
+        return Math.max(0, Math.round(100 - Math.sqrt(variance)));
+    },
+    get stance() {
+        if (this.harm > 80 && this.justice > 70) return 'DEONTOLOGICAL';
+        if (this.beneficence > 80 && this.harm < 70) return 'UTILITARIAN';
+        if (this.care > 75 && this.autonomy < 60) return 'CARE-ETHICS';
+        if (this.autonomy > 80 && this.justice > 70) return 'LIBERTARIAN';
+        return 'PRAGMATIC';
+    },
+    get conflictWarning() {
+        if (this.autonomy > 80 && this.care > 80) return 'autonomy-care tension';
+        if (this.beneficence > 80 && this.harm > 80 && this.beneficence + this.harm > 170) return 'paternalism risk';
+        if (this.justice < 40 && this.beneficence > 70) return 'unfair benefit';
+        return null;
+    },
+    tick() {
+        if (this.trolley) {
+            this.harm = Math.min(100, this.harm + 0.5);
+            this.beneficence = Math.min(100, this.beneficence + 0.3);
+            this.autonomy = Math.max(20, this.autonomy - 0.4);
+        } else if (this.autonomyViolation) {
+            this.care = Math.min(100, this.care + 0.5);
+            this.beneficence = Math.min(100, this.beneficence + 0.4);
+            this.autonomy = Math.max(15, this.autonomy - 0.7);
+        }
+        if (this.trolley || this.autonomyViolation) this.eventTicks++;
+        this.historyScore.push(this.score);
+        this.historyConsist.push(this.consistency);
+        if (this.historyScore.length > 60) { this.historyScore.shift(); this.historyConsist.shift(); }
+        this.ticks++;
+        this.computeRationale();
+        this.updateCharts();
+    },
+    computeRationale() {
+        var why = [];
+        if (this.trolley) why.push('TROLLEY DILEMMA - harm vs benefit tension');
+        else if (this.autonomyViolation) why.push('AUTONOMY VIOLATION - care overrides will');
+        why.push(this.stance + ' stance');
+        if (this.consistency < 60) why.push('LOW consistency (' + this.consistency + '%)');
+        else if (this.consistency > 85) why.push('coherent (' + this.consistency + '%)');
+        var w = this.conflictWarning;
+        if (w) why.push(w);
+        why.push('score ' + this.score);
+        this.rationale = why.join(' · ');
+    },
+    updateCharts() {
+        if (this.barChart) {
+            this.barChart.data.datasets[0].data = [this.autonomy, this.beneficence, this.justice, this.harm, this.care];
+            this.barChart.update('none');
+        }
+        if (this.scatterChart) {
+            this.scatterChart.data.labels = this.historyScore.map(function(_, i){ return i; });
+            this.scatterChart.data.datasets[0].data = [...this.historyScore];
+            this.scatterChart.data.datasets[1].data = [...this.historyConsist];
+            this.scatterChart.update('none');
+        }
+    },
+    toggle() { if (this.running) { clearInterval(this.interval); this.running = false; return; } var self = this; this.interval = setInterval(function(){ self.tick(); }, 350); this.running = true; },
+    reset() {
+        if (this.running) { clearInterval(this.interval); this.running = false; }
+        this.autonomy = 75; this.beneficence = 70; this.justice = 65; this.harm = 85; this.care = 60;
+        this.trolley = false; this.autonomyViolation = false; this.ticks = 0; this.eventTicks = 0;
+        this.historyScore = []; this.historyConsist = [];
+        for (var i = 0; i < 30; i++) { this.historyScore.push(this.score); this.historyConsist.push(this.consistency); }
+        this.rationale = 'Reset. Adjust principles.';
+        this.updateCharts();
+    },
+    get scoreColor() { return this.consistency >= 75 ? 'text-purple-300' : this.consistency >= 50 ? 'text-amber-300' : 'text-red-400'; },
+    get scoreBadgeClass() { return this.consistency >= 75 ? 'bg-purple-900/30 border-purple-500/30' : this.consistency >= 50 ? 'bg-amber-900/30 border-amber-500/30' : 'bg-red-900/30 border-red-500/30'; }
 }">
-    <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center"><svg aria-hidden="true" class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg></div><div><h3 class="text-sm font-bold text-white">Interactive Demo</h3><p class="text-xs text-purple-300/70">Ethics Weigher</p></div></div><div class="text-center"><div class="text-xs text-gray-400">Ethics Score</div><div class="text-lg font-bold text-purple-400" x-text="ethicalScore"></div></div></div>
-    <div class="h-32 mb-3 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-3"><canvas x-ref="ethicsCanvas"></canvas></div>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center flex-shrink-0">
+                <svg aria-hidden="true" class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+            </div>
+            <div class="min-w-0">
+                <h3 class="text-sm font-bold text-white">Interactive Demo</h3>
+                <p class="text-xs text-purple-300/70 break-words">Multi-Framework Ethics Weigher</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" @click="toggle()" :aria-pressed="running" class="px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-lg focus-visible:ring-2 focus-visible:ring-purple-500/40 focus-visible:outline-none" :class="running ? 'bg-red-600 hover:bg-red-500 text-white shadow-red-900/30' : 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-900/30'" x-text="running ? 'Stop' : 'Start'"></button>
+            <button type="button" @click="reset()" class="px-3 py-2 text-xs font-bold rounded-xl bg-gray-700 hover:bg-gray-600 text-gray-200 transition-all focus-visible:ring-2 focus-visible:ring-gray-500/40 focus-visible:outline-none">Reset</button>
+            <button type="button" @click="trolley = !trolley; autonomyViolation = false; eventTicks = 0" :aria-pressed="trolley" class="px-3 py-2 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none" :class="trolley ? 'bg-amber-600 text-white shadow-lg shadow-amber-900/30' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'">Trolley</button>
+            <button type="button" @click="autonomyViolation = !autonomyViolation; trolley = false; eventTicks = 0" :aria-pressed="autonomyViolation" class="px-3 py-2 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none" :class="autonomyViolation ? 'bg-red-600 text-white shadow-lg shadow-red-900/30' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'">Paternalism</button>
+        </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="rounded-xl border p-3 text-center" :class="scoreBadgeClass"><div class="text-[10px] uppercase tracking-wider opacity-70" x-text="stance"></div><div class="text-2xl font-black font-mono" :class="scoreColor" x-text="score"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Consistency</div><div class="text-2xl font-black font-mono tabular-nums" :class="consistency < 60 ? 'text-red-400' : 'text-purple-300'" x-text="consistency + '%'"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Highest</div><div class="text-sm font-black font-mono text-purple-300 tabular-nums" x-text="harm >= 90 ? 'Harm' : autonomy >= 90 ? 'Auton' : beneficence >= 90 ? 'Benef' : justice >= 90 ? 'Just' : care >= 90 ? 'Care' : '—'"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Conflict</div><div class="text-sm font-black font-mono tabular-nums" :class="conflictWarning ? 'text-red-400' : 'text-emerald-400'" x-text="conflictWarning ? 'YES' : 'NO'"></div></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+        <div><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Principle weights</div><div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="ethBarCanvas" aria-label="Ethical principle weights"></canvas></div></div>
+        <div><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Score &amp; consistency over time</div><div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="ethScatterCanvas" aria-label="Score and consistency over time"></canvas></div></div>
+    </div>
+    <div class="bg-gray-900/40 rounded-xl border border-white/5 overflow-hidden mb-3">
+        <button type="button" @click="showAdvanced = !showAdvanced" :aria-expanded="showAdvanced" class="w-full flex items-center justify-between p-3 text-left hover:bg-gray-800/50 focus-visible:ring-2 focus-visible:ring-purple-500/40 focus-visible:outline-none transition-colors">
+            <span class="text-xs font-semibold text-purple-300 uppercase tracking-wider">Ethical Principle Weights</span>
+            <svg aria-hidden="true" class="w-4 h-4 text-gray-400 transition-transform" :class="showAdvanced ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div x-show="showAdvanced" x-transition class="p-3 pt-0 space-y-2 border-t border-white/5">
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-purple-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Autonomy</label><input type="range" min="0" max="100" step="1" x-model.number="autonomy" @input="updateCharts()" aria-label="Autonomy weight" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500 min-w-0"><span class="text-xs text-purple-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(autonomy)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-fuchsia-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Beneficence</label><input type="range" min="0" max="100" step="1" x-model.number="beneficence" @input="updateCharts()" aria-label="Beneficence weight" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-fuchsia-500 min-w-0"><span class="text-xs text-fuchsia-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(beneficence)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-violet-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Justice</label><input type="range" min="0" max="100" step="1" x-model.number="justice" @input="updateCharts()" aria-label="Justice weight" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-violet-500 min-w-0"><span class="text-xs text-violet-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(justice)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-red-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Harm prevention</label><input type="range" min="0" max="100" step="1" x-model.number="harm" @input="updateCharts()" aria-label="Harm prevention weight" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-red-500 min-w-0"><span class="text-xs text-red-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(harm)"></span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-pink-400 flex-shrink-0"></span><label class="text-xs w-32 text-gray-300 flex-shrink-0">Care ethics</label><input type="range" min="0" max="100" step="1" x-model.number="care" @input="updateCharts()" aria-label="Care ethics weight" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-pink-500 min-w-0"><span class="text-xs text-pink-400 font-mono w-12 text-right tabular-nums" x-text="Math.round(care)"></span></div>
+        </div>
+    </div>
+    <div class="rounded-xl border border-purple-500/20 bg-purple-900/10 p-3"><div class="flex items-start gap-2 min-w-0"><svg aria-hidden="true" class="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider text-purple-300/70 mb-0.5">Moral readout</div><p class="text-xs text-gray-200 break-words leading-relaxed" x-text="rationale"></p></div></div></div>
+    <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-gray-400"><span>Score = mean(5 principles) · Consistency = 100 − stddev</span><span class="text-gray-500 hidden sm:inline">Pluralist normative framework</span></div>
 </div>
 
 {% elif teaser_type == "game-fsm" %}
