@@ -1,3 +1,11 @@
+{# ═══════════════════════════════════════════════════════════════════════════
+   BURL DOCTRINE (pillar #20) — All absolute hrefs/srcs in this template
+   MUST use {{ config.base_url | safe }} prefix (Tera) or caseUrl()/baseUrl()
+   helpers (Alpine). Bare /cases/, /js/, /css/ paths are FORBIDDEN — they 404
+   on the /prismatic-promo/ project deploy. See:
+     .aiad/policies/burl-base-url-hygiene.policy.md
+     .githooks/pre-commit.d/47-burl-base-url-hygiene
+═══════════════════════════════════════════════════════════════════════════ #}
 {% extends "base.html" %}
 {% import "macros/breadcrumbs.html" as breadcrumbs %}
 {% import "macros/social.html" as social %}
@@ -448,7 +456,7 @@
                 {% set d = m.display | default(value=m) %}
                 {% set color = d.color | default(value="emerald") %}
                 <article class="flex flex-col bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                    <a href="/cases/{{ slug }}/{{ d.dashboard_path | default(value='index.html') }}"
+                    <a href="{{ config.base_url | safe }}/cases/{{ slug }}/{{ d.dashboard_path | default(value='index.html') }}"
                        target="_blank" rel="noopener" class="flex flex-col flex-1 p-6">
                         <h3 class="text-base font-semibold text-white mb-2">{{ d.headline | default(value=m.title) }}</h3>
                         {% if m.subject and m.subject.name %}<p class="text-sm text-gray-300 mb-1">{{ m.subject.name }}</p>{% endif %}

@@ -119,5 +119,13 @@ if [ -x ".githooks/pre-commit.d/44-cze-language-check" ]; then
   bash .githooks/pre-commit.d/44-cze-language-check || true
 fi
 
+# Layer 5: BURL blocking (pillar #20)
+# Base URL Hygiene — promo templates + JS must use {{ config.base_url | safe }}
+# or caseUrl()/window.__PROMO_BASE_URL helpers — NO bare absolute paths under
+# site sub-trees (would 404 on /prismatic-promo/ project deploy).
+if [ -x ".githooks/pre-commit.d/47-burl-base-url-hygiene" ]; then
+  bash .githooks/pre-commit.d/47-burl-base-url-hygiene || exit 1
+fi
+
 echo "Doctrine enforcement passed"
 exit 0
