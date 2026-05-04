@@ -9,7 +9,7 @@
      base_url=config.base_url,
      canonical_url=config.base_url ~ "/",
      title="Prismatic Platform — Decision Infrastructure under Uncertainty",
-     description="Open-source decision infrastructure for OSINT, due diligence, M&A risk and CER/NIS2 compliance. 552 autonomous AIAD agents, 228 commands, 92 umbrella apps, 128+ self-registering OSINT sources, governed by 19-pillar doctrine and built on Elixir/OTP.",
+     description="Open-source decision infrastructure for OSINT, due diligence, M&A risk and CER/NIS2 compliance. {{ config.extra.agent_count | default(value=552) }} autonomous AIAD agents, {{ config.extra.command_count | default(value=228) }} commands, {{ config.extra.app_count | default(value=92) }} umbrella apps, 128+ self-registering OSINT sources, governed by 19-pillar doctrine and built on Elixir/OTP.",
      image="/images/prismatic-hero.png",
      image_alt="Prismatic Platform — OSINT, Due Diligence, Risk Intelligence",
      keywords=["OSINT platform", "due diligence automation", "risk intelligence", "autonomous AI agents", "Elixir OTP", "decision infrastructure", "Phoenix LiveView", "intelligence platform", "Czech compliance", "NIS2", "self-evolving systems"]
@@ -52,7 +52,7 @@
                 </h1>
 
                 <p class="max-w-xl mb-8 text-lg text-gray-400 leading-relaxed">
-                    Open-source platform for due diligence, M&amp;A risk, OSINT and CER/NIS2 compliance. 552 autonomous agents, 228 commands, 92 umbrella apps. Evidence in. Hypotheses compete. Scores computed deterministically. Every recommendation traceable to source.
+                    Open-source platform for due diligence, M&amp;A risk, OSINT and CER/NIS2 compliance. {{ config.extra.agent_count | default(value=552) }} autonomous agents, {{ config.extra.command_count | default(value=228) }} commands, {{ config.extra.app_count | default(value=92) }} umbrella apps. Evidence in. Hypotheses compete. Scores computed deterministically. Every recommendation traceable to source.
                 </p>
 
                 <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3 mb-10">
@@ -73,7 +73,7 @@
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-6 text-xs text-gray-600 uppercase tracking-wider">
                     <span>128+ OSINT Sources</span>
                     <span class="text-gray-800">|</span>
-                    <span>552 AIAD Agents</span>
+                    <span>{{ config.extra.agent_count | default(value=552) }} AIAD Agents</span>
                     <span class="text-gray-800">|</span>
                     <span>19-Pillar Doctrine</span>
                     <span class="text-gray-800 hidden sm:inline">|</span>
@@ -395,7 +395,7 @@ graph TB
         API[Auto-Introspecting API]
     end
     subgraph L2["L2 — Logic and Reasoning"]
-        AGENTS[552 AIAD Agents]
+        AGENTS[{{ config.extra.agent_count | default(value=552) }} AIAD Agents]
         NABLA[NABLA Infinity]
         TRINITY[Trinity Gate]
     end
@@ -438,20 +438,20 @@ graph TB
                 <div class="relative h-[240px] sm:h-[280px] chart-container">
                     <canvas id="platformCompositionChart"
                             data-chart="platform-composition"
-                            aria-label="Platform composition: 552 agents, 228 commands, 92 apps, 128 OSINT sources"
+                            aria-label="Platform composition: {{ config.extra.agent_count | default(value=552) }} agents, {{ config.extra.command_count | default(value=228) }} commands, {{ config.extra.app_count | default(value=92) }} apps, 128 OSINT sources"
                             role="img"></canvas>
                 </div>
                 <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-white/5 text-center">
                     <div>
-                        <div class="text-base sm:text-lg font-bold text-emerald-400 tabular-nums">552</div>
+                        <div class="text-base sm:text-lg font-bold text-emerald-400 tabular-nums">{{ config.extra.agent_count | default(value=552) }}</div>
                         <div class="text-[10px] text-gray-600 uppercase tracking-wider">Agents</div>
                     </div>
                     <div>
-                        <div class="text-base sm:text-lg font-bold text-blue-400 tabular-nums">228</div>
+                        <div class="text-base sm:text-lg font-bold text-blue-400 tabular-nums">{{ config.extra.command_count | default(value=228) }}</div>
                         <div class="text-[10px] text-gray-600 uppercase tracking-wider">Commands</div>
                     </div>
                     <div>
-                        <div class="text-base sm:text-lg font-bold text-violet-400 tabular-nums">92</div>
+                        <div class="text-base sm:text-lg font-bold text-violet-400 tabular-nums">{{ config.extra.app_count | default(value=92) }}</div>
                         <div class="text-[10px] text-gray-600 uppercase tracking-wider">Apps</div>
                     </div>
                     <div>
@@ -1348,9 +1348,9 @@ document.addEventListener('alpine:init', () => {
         pillars: ['3NL', 'NMND', 'NWB', 'FLLM', 'M5M', 'NCLB', 'TACH', 'ZERO', 'PERF', 'SEAL', 'DEPS', 'DOCS', 'OTEL', 'GITL', 'KNOW', 'RDME', 'NLLB', 'HYGIENE', 'CZE'],
         init() { onVisible(this.$el, () => this.startAnimating()); },
         startAnimating() {
-            this.animateStat('agents', 552, 1800);
-            this.animateStat('commands', 228, 1600);
-            this.animateStat('apps', 92, 1400);
+            this.animateStat('agents', {{ config.extra.agent_count | default(value=552) }}, 1800);
+            this.animateStat('commands', {{ config.extra.command_count | default(value=228) }}, 1600);
+            this.animateStat('apps', {{ config.extra.app_count | default(value=92) }}, 1400);
             this.animateStat('pillars', 19, 1200);
         },
         animateStat(key, target, durationMs) {
@@ -1471,7 +1471,7 @@ document.addEventListener('alpine:init', () => {
                 data: {
                     labels: ['AIAD Agents', 'AIAD Commands', 'Umbrella Apps', 'OSINT Sources'],
                     datasets: [{
-                        data: [552, 228, 92, 128],
+                        data: [{{ config.extra.agent_count | default(value=552) }}, {{ config.extra.command_count | default(value=228) }}, {{ config.extra.app_count | default(value=92) }}, 128],
                         backgroundColor: [
                             'rgba(16, 185, 129, 0.75)',
                             'rgba(59, 130, 246, 0.75)',
