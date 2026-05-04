@@ -55,40 +55,35 @@ Within each application, the internal structure follows Elixir conventions and p
 
 The Prismatic Platform's root directory structure:
 
-```
-prismatic-platform/
-├── apps/                          # 115 umbrella applications
-│   ├── prismatic/                 # Core coordination (facades, mix tasks)
-│   ├── prismatic_web/             # Phoenix LiveView (port 4000)
-│   ├── prismatic_api/             # REST API gateway (port 4004)
-│   ├── prismatic_agents/          # AIAD agent runtime (530 agents)
-│   ├── prismatic_storage_core/    # Storage traits and behaviours
-│   ├── prismatic_storage_ecto/    # PostgreSQL adapter
-│   ├── prismatic_storage_ets/     # ETS adapter
-│   ├── prismatic_storage_meilisearch/ # Search adapter
-│   ├── prismatic_storage_kuzudb/  # Graph database adapter
-│   ├── prismatic_perimeter/       # External attack surface management
-│   ├── prismatic_supervisor/      # Compositional supervision
-│   ├── prismatic_safety/          # Quality and safety enforcement
-│   ├── prismatic_claude/          # Claude AI integration
-│   └── ...                        # 102 more applications
-├── config/                        # Shared configuration
-│   ├── config.exs                 # Compile-time defaults
-│   ├── dev.exs                    # Development overrides
-│   ├── test.exs                   # Test overrides
-│   ├── prod.exs                   # Production overrides
-│   └── runtime.exs                # Runtime configuration
-├── sites/                         # Static sites
-│   └── promo/                     # Zola-based public promo site
-├── priv/                          # Root-level private assets
-├── scripts/                       # Shell scripts and tooling
-├── .aiad/                         # AIAD agent/command/policy specs
-├── .claude/                       # Claude AI session context
-├── .githooks/                     # Git hook scripts
-├── mix.exs                        # Root mix project file
-├── mix.lock                       # Dependency lock file
-├── CLAUDE.md                      # Platform documentation
-└── AGENTS.md                      # Agent documentation
+```mermaid
+graph LR
+  R["prismatic-platform/"] --> A["apps/<br/>(115 umbrella apps)"]
+  R --> C["config/"]
+  R --> S["sites/promo/"]
+  R --> P["priv/"]
+  R --> SC["scripts/"]
+  R --> AI[".aiad/<br/>(agents/cmds/policies)"]
+  R --> CL[".claude/<br/>(session context)"]
+  R --> GH[".githooks/"]
+  R --> MX["mix.exs · mix.lock"]
+  R --> DOC["CLAUDE.md · AGENTS.md"]
+
+  A --> A1["prismatic — core coord."]
+  A --> A2["prismatic_web — LiveView :4000"]
+  A --> A3["prismatic_api — REST :4004"]
+  A --> A4["prismatic_agents — 530 AIAD"]
+  A --> A5["prismatic_storage_* — 4 adapters<br/>(ets · ecto · meilisearch · kuzudb)"]
+  A --> A6["prismatic_perimeter — EASM"]
+  A --> A7["prismatic_supervisor — composition"]
+  A --> A8["prismatic_safety — quality gates"]
+  A --> A9["prismatic_claude — LLM integ."]
+  A --> A10["…102 more apps"]
+
+  C --> C1["config.exs / dev.exs / test.exs<br/>prod.exs / runtime.exs"]
+
+  style R fill:#1e3a8a,stroke:#3b82f6,color:#fff
+  style A fill:#7c3aed,stroke:#a855f7,color:#fff
+  style A5 fill:#15803d,stroke:#22c55e,color:#fff
 ```
 
 ### Individual Application Structure
@@ -137,43 +132,44 @@ defmodule PrismaticPerimeter.MixProject do
 end
 ```
 
-```
-apps/prismatic_perimeter/
-├── lib/
-│   └── prismatic_perimeter/
-│       ├── application.ex          # OTP application with supervision tree
-│       ├── perimeter.ex            # Public API facade
-│       ├── discovery/              # Asset discovery modules
-│       │   ├── dns_scanner.ex
-│       │   ├── cert_scanner.ex
-│       │   └── cloud_scanner.ex
-│       ├── rating/                 # Security rating computation
-│       │   ├── engine.ex
-│       │   ├── category_scorer.ex
-│       │   └── grade_mapper.ex
-│       ├── compliance/             # Compliance assessment
-│       │   ├── nis2.ex
-│       │   └── zkb.ex
-│       └── storage/                # Domain-specific storage
-│           ├── asset_store.ex
-│           └── scan_store.ex
-├── test/
-│   ├── prismatic_perimeter/
-│   │   ├── discovery/
-│   │   │   ├── dns_scanner_test.exs
-│   │   │   └── cert_scanner_test.exs
-│   │   ├── rating/
-│   │   │   └── engine_test.exs
-│   │   └── compliance/
-│   │       └── nis2_test.exs
-│   ├── support/                    # Test helpers and fixtures
-│   │   └── fixtures.ex
-│   └── test_helper.exs
-├── priv/
-│   └── repo/
-│       └── migrations/             # Ecto migrations
-├── CLAUDE.md                       # Application documentation
-└── mix.exs                         # Application project file
+```mermaid
+graph LR
+  R["apps/prismatic_perimeter/"] --> L["lib/prismatic_perimeter/"]
+  R --> T["test/"]
+  R --> P["priv/repo/migrations/"]
+  R --> CL["CLAUDE.md"]
+  R --> MX["mix.exs"]
+
+  L --> L1["application.ex<br/>(OTP supervision tree)"]
+  L --> L2["perimeter.ex<br/>(public API facade)"]
+  L --> LD["discovery/<br/>asset scanners"]
+  L --> LR["rating/<br/>security rating engine"]
+  L --> LC["compliance/<br/>NIS2 + ZKB"]
+  L --> LS["storage/<br/>domain stores"]
+
+  LD --> LD1["dns_scanner.ex"]
+  LD --> LD2["cert_scanner.ex"]
+  LD --> LD3["cloud_scanner.ex"]
+
+  LR --> LR1["engine.ex"]
+  LR --> LR2["category_scorer.ex"]
+  LR --> LR3["grade_mapper.ex"]
+
+  LC --> LC1["nis2.ex"]
+  LC --> LC2["zkb.ex"]
+
+  LS --> LS1["asset_store.ex"]
+  LS --> LS2["scan_store.ex"]
+
+  T --> TD["discovery/{dns,cert}_scanner_test.exs"]
+  T --> TR["rating/engine_test.exs"]
+  T --> TC["compliance/nis2_test.exs"]
+  T --> TS["support/fixtures.ex"]
+  T --> TH["test_helper.exs"]
+
+  style R fill:#1e3a8a,stroke:#3b82f6,color:#fff
+  style L fill:#7c3aed,stroke:#a855f7,color:#fff
+  style T fill:#15803d,stroke:#22c55e,color:#fff
 ```
 
 ### Dependency Graph Management
@@ -372,17 +368,21 @@ end
 
 Group related modules in directories that reflect the application's internal domains:
 
-```
-lib/prismatic_new_domain/
-├── application.ex     # Supervision tree
-├── new_domain.ex      # Public facade (defdelegate to internal)
-├── core/              # Business logic
-│   ├── core.ex
-│   └── validator.ex
-├── storage/           # Data access
-│   └── store.ex
-└── telemetry/         # Instrumentation
-    └── events.ex
+```mermaid
+graph LR
+  R["lib/prismatic_new_domain/"] --> A["application.ex<br/>(supervision tree)"]
+  R --> F["new_domain.ex<br/>(public facade)"]
+  R --> C["core/<br/>business logic"]
+  R --> S["storage/<br/>data access"]
+  R --> T["telemetry/<br/>instrumentation"]
+
+  C --> C1["core.ex"]
+  C --> C2["validator.ex"]
+  S --> S1["store.ex"]
+  T --> T1["events.ex"]
+
+  style R fill:#1e3a8a,stroke:#3b82f6,color:#fff
+  style F fill:#7c3aed,stroke:#a855f7,color:#fff
 ```
 
 **Step 5: Create CLAUDE.md documentation.**
@@ -397,20 +397,21 @@ Create `.claude/quality-dna/current-state.json` with baseline quality metrics.
 
 Tests mirror the source structure and are organized by scope:
 
-```
-test/
-├── prismatic_new_domain/
-│   ├── core/
-│   │   ├── core_test.exs           # Unit tests
-│   │   └── validator_test.exs       # Unit tests
-│   └── storage/
-│       └── store_test.exs           # Integration tests
-├── integration/
-│   └── full_workflow_test.exs       # Cross-module integration
-├── support/
-│   ├── factory.ex                   # Test data factories
-│   └── fixtures.ex                  # Static test data
-└── test_helper.exs
+```mermaid
+graph LR
+  T["test/"] --> D["prismatic_new_domain/<br/>(mirror lib/ structure)"]
+  T --> I["integration/<br/>cross-module"]
+  T --> S["support/<br/>factories + fixtures"]
+  T --> H["test_helper.exs"]
+
+  D --> DC["core/{core,validator}_test.exs"]
+  D --> DS["storage/store_test.exs"]
+  I --> I1["full_workflow_test.exs"]
+  S --> S1["factory.ex"]
+  S --> S2["fixtures.ex"]
+
+  style T fill:#15803d,stroke:#22c55e,color:#fff
+  style D fill:#7c3aed,stroke:#a855f7,color:#fff
 ```
 
 ## Comparison
@@ -432,34 +433,30 @@ test/
 
 Two competing approaches to internal application organization:
 
-**Group by Feature** (Prismatic Platform's approach):
+**Group by Feature** (Prismatic Platform's approach — preferred):
 
-```
-lib/prismatic_perimeter/
-├── discovery/          # All discovery code together
-│   ├── dns_scanner.ex
-│   ├── cert_scanner.ex
-│   └── cloud_scanner.ex
-├── rating/             # All rating code together
-│   ├── engine.ex
-│   └── grade_mapper.ex
-└── compliance/         # All compliance code together
-    ├── nis2.ex
-    └── zkb.ex
+```mermaid
+graph LR
+  R["lib/prismatic_perimeter/"] --> D["discovery/<br/>(all discovery code)"]
+  R --> RT["rating/<br/>(all rating code)"]
+  R --> C["compliance/<br/>(all compliance code)"]
+  D --> D1["dns_scanner.ex<br/>cert_scanner.ex<br/>cloud_scanner.ex"]
+  RT --> RT1["engine.ex<br/>grade_mapper.ex"]
+  C --> C1["nis2.ex<br/>zkb.ex"]
+  style R fill:#15803d,stroke:#22c55e,color:#fff
 ```
 
-**Group by Type** (common but less maintainable):
+**Group by Type** (common but less maintainable — anti-pattern here):
 
-```
-lib/prismatic_perimeter/
-├── scanners/           # All scanners together
-│   ├── dns_scanner.ex
-│   ├── cert_scanner.ex
-│   └── compliance_scanner.ex
-├── engines/            # All engines together
-│   └── rating_engine.ex
-└── mappers/            # All mappers together
-    └── grade_mapper.ex
+```mermaid
+graph LR
+  R["lib/prismatic_perimeter/"] --> S["scanners/<br/>(all scanners together)"]
+  R --> E["engines/<br/>(all engines together)"]
+  R --> M["mappers/<br/>(all mappers together)"]
+  S --> S1["dns_scanner.ex<br/>cert_scanner.ex<br/>compliance_scanner.ex"]
+  E --> E1["rating_engine.ex"]
+  M --> M1["grade_mapper.ex"]
+  style R fill:#9f1239,stroke:#f43f5e,color:#fff
 ```
 
 Grouping by feature keeps related code co-located, making it easier to understand a complete feature by reading one directory. Grouping by type requires jumping between directories to understand a single feature. The Prismatic Platform mandates grouping by feature.
