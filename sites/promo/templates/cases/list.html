@@ -36,42 +36,10 @@
 
 {% set index = load_data(path="static/cases/index.yaml", required=true) %}
 
-{# ---------- Build the JSON payload for Alpine ---------- #}
-{% set_global cases_payload = [] %}
-{% for slug in index.cases %}
-    {% set m = load_data(path="static/cases/" ~ slug ~ "/manifest.json", required=true) %}
-    {% set d = m.display | default(value=m) %}
-    {% set positive_count = m.key_findings.positive | default(value=[]) | length %}
-    {% set yellow_count   = m.key_findings.yellow_flags | default(value=[]) | length %}
-    {% set red_count      = m.key_findings.red_flags_blocking | default(value=[]) | length %}
-    {% set raw_count      = m.deliverables.raw_reports | default(value=[]) | length %}
-    {% set comms_count    = m.deliverables.comms_templates | default(value=[]) | length %}
-    {% set row = {
-         "slug": slug,
-         "headline": d.headline | default(value=m.title) | default(value=slug),
-         "subject_name": m.subject.name | default(value=""),
-         "subject_ico": m.subject.ico | default(value=""),
-         "subject_sidlo": m.subject.sidlo | default(value=""),
-         "tagline": d.tagline | default(value=m.context) | default(value=""),
-         "risk_grade": d.risk_grade | default(value="C"),
-         "color": d.color | default(value="emerald"),
-         "entity_count": d.entity_count | default(value=0),
-         "graph_depth": d.graph_depth | default(value=0),
-         "verification_status": d.verification_status | default(value=""),
-         "dashboard_path": d.dashboard_path | default(value="index.html"),
-         "updated_at": m.updated_at | default(value=""),
-         "created_at": m.created_at | default(value=""),
-         "doctrine": m.doctrine | default(value=""),
-         "language": m.language | default(value=""),
-         "positive": positive_count,
-         "yellow":   yellow_count,
-         "red":      red_count,
-         "case_md":  m.deliverables.case_md | default(value=""),
-         "raw_count":   raw_count,
-         "comms_count": comms_count
-       } %}
-    {% set_global cases_payload = cases_payload | concat(with=[row]) %}
-{% endfor %}
+{# ---------- Build the JSON payload for Alpine ----------
+   Tera doesn't support inline dict literals in `{% set %}`, so emit the
+   payload directly as a JSON array via a <script> block below the section.
+============================================================================ #}
 
 <style>
   /* Mini bar segments for findings (animated on hover) */
@@ -93,8 +61,45 @@
   .tnum { font-variant-numeric: tabular-nums; }
 </style>
 
+<!-- Cases payload — emitted as raw JSON for Alpine consumption -->
+<script id="dd-cases-payload" type="application/json">
+[
+{%- for slug in index.cases -%}
+    {%- set m = load_data(path="static/cases/" ~ slug ~ "/manifest.json", required=true) -%}
+    {%- set d = m.display | default(value=m) -%}
+    {%- set positive_count = m.key_findings.positive | default(value=[]) | length -%}
+    {%- set yellow_count   = m.key_findings.yellow_flags | default(value=[]) | length -%}
+    {%- set red_count      = m.key_findings.red_flags_blocking | default(value=[]) | length -%}
+    {%- set raw_count      = m.deliverables.raw_reports | default(value=[]) | length -%}
+    {%- set comms_count    = m.deliverables.comms_templates | default(value=[]) | length -%}
+{
+"slug": {{ slug | json_encode | safe }},
+"headline": {{ d.headline | default(value=m.title) | default(value=slug) | json_encode | safe }},
+"subject_name": {{ m.subject.name | default(value="") | json_encode | safe }},
+"subject_ico": {{ m.subject.ico | default(value="") | json_encode | safe }},
+"subject_sidlo": {{ m.subject.sidlo | default(value="") | json_encode | safe }},
+"tagline": {{ d.tagline | default(value=m.context) | default(value="") | json_encode | safe }},
+"risk_grade": {{ d.risk_grade | default(value="C") | json_encode | safe }},
+"color": {{ d.color | default(value="emerald") | json_encode | safe }},
+"entity_count": {{ d.entity_count | default(value=0) }},
+"graph_depth": {{ d.graph_depth | default(value=0) }},
+"verification_status": {{ d.verification_status | default(value="") | json_encode | safe }},
+"dashboard_path": {{ d.dashboard_path | default(value="index.html") | json_encode | safe }},
+"updated_at": {{ m.updated_at | default(value="") | json_encode | safe }},
+"created_at": {{ m.created_at | default(value="") | json_encode | safe }},
+"positive": {{ positive_count }},
+"yellow": {{ yellow_count }},
+"red": {{ red_count }},
+"case_md": {{ m.deliverables.case_md | default(value="") | json_encode | safe }},
+"raw_count": {{ raw_count }},
+"comms_count": {{ comms_count }}
+}{%- if not loop.last -%},{%- endif -%}
+{%- endfor -%}
+]
+</script>
+
 <section
-    x-data="ddCases({{ cases_payload | json_encode | safe }})"
+    x-data="ddCases(JSON.parse(document.getElementById('dd-cases-payload').textContent))"
     x-init="init()"
     class="py-12 lg:py-16 border-b border-white/5">
 
