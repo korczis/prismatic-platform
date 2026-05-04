@@ -214,6 +214,10 @@ call_claude_api() {
         # error swallowing was masking JSON validation failures and gh remote
         # push blocks. Errors now surface in $REVIEW_CACHE_DIR/claude_stderr.log.
         local stderr_log="$REVIEW_CACHE_DIR/claude_stderr.log"
+        # Rotate stderr log if >200 lines (matches scripts/deployment-health-dashboard.sh pattern)
+        if [[ -f "$stderr_log" && $(wc -l <"$stderr_log") -gt 200 ]]; then
+            tail -n 200 "$stderr_log" > "${stderr_log}.tmp" && mv "${stderr_log}.tmp" "$stderr_log"
+        fi
         timeout "$CODEX_TIMEOUT" claude --model sonnet < "$temp_file" 2>"$stderr_log" || {
             error "Claude CLI call failed or timed out"
             if [[ -s "$stderr_log" ]]; then
@@ -289,7 +293,9 @@ perform_review() {
     # by default. Strip them before jq validation. This was the actual root
     # cause of "Invalid JSON response" failures blocking gh remote pushes —
     # the AI review verdict was PASS, just unparseable as raw JSON.
-    review_response=$(printf '%s' "$review_response" | sed -E '/^[[:space:]]*```(json)?[[:space:]]*$/d')
+    # Pattern matches any language tag (json, JSON, javascript, yaml, etc.) or
+    # bare ``` fence; POSIX-compliant for macOS/Linux/BSD.
+    review_response=$(printf '%s' "$review_response" | sed -E '/^[[:space:]]*```[a-zA-Z]*[[:space:]]*$/d')
 
     # Validate JSON response
     if ! echo "$review_response" | jq . >/dev/null 2>&1; then
