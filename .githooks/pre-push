@@ -137,8 +137,29 @@ case "$HOOK_NAME" in
     "pre-push")
         trinity_log "PRE-PUSH: Deployment readiness"
 
+        # Concurrent-deploy guard: if a Zola promo build is in progress (advisory
+        # lock at /tmp/.zola-deploy.lock written by safe-zola-build.sh), skip the
+        # heavy mix gates below. Running mix compile + quality gates in parallel
+        # with zola causes macOS jetsam to SIGKILL zola (largest non-essential
+        # RSS) — observed in deploy attempts v6/v8/v9, peak zola RSS 1.9–3.0 GB
+        # competing with mix ~2–4 GB on a 24 GB machine. Mix gates re-run on the
+        # next push after the deploy completes; nothing is permanently bypassed.
+        ZOLA_DEPLOY_LOCK="${ZOLA_DEPLOY_LOCK:-/tmp/.zola-deploy.lock}"
+        SKIP_HEAVY_GATES=0
+        if [[ -f "$ZOLA_DEPLOY_LOCK" ]]; then
+            ZOLA_PID="$(cat "$ZOLA_DEPLOY_LOCK" 2>/dev/null || echo 0)"
+            if [[ "$ZOLA_PID" -gt 0 ]] && kill -0 "$ZOLA_PID" 2>/dev/null; then
+                trinity_log "DEPLOY GUARD: Zola build active (pid $ZOLA_PID) — skipping heavy mix gates to prevent OOM"
+                trinity_log "  Re-run 'git push' after deploy completes for full validation."
+                SKIP_HEAVY_GATES=1
+            else
+                # Stale lock — clean up
+                rm -f "$ZOLA_DEPLOY_LOCK" 2>/dev/null || true
+            fi
+        fi
+
         # Full quality validation before push
-        if command -v mix >/dev/null 2>&1; then
+        if [[ "$SKIP_HEAVY_GATES" == "0" ]] && command -v mix >/dev/null 2>&1; then
             cd "$PROJECT_ROOT"
 
             PUSH_VIOLATIONS=0

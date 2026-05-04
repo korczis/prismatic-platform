@@ -102,6 +102,11 @@ START_EPOCH=0
 cleanup() {
     local exit_code=$?
 
+    # Release the deploy advisory lock first so any waiting pre-push can proceed.
+    if [[ -n "${DEPLOY_LOCK:-}" && -f "$DEPLOY_LOCK" ]]; then
+        rm -f "$DEPLOY_LOCK" 2>/dev/null || true
+    fi
+
     # Reap monitor first (it watches zola)
     if [[ -n "$MONITOR_PID" ]] && kill -0 "$MONITOR_PID" 2>/dev/null; then
         kill "$MONITOR_PID" 2>/dev/null || true
@@ -289,10 +294,28 @@ run_build() {
     PEAK_RSS_FILE="$(mktemp -t safe-zola-peak.XXXXXX)"
     echo 0 > "$PEAK_RSS_FILE"
 
+    # Concurrent-mix detection: pre-push hooks (mix compile, quality gates) and
+    # zola build compete for memory on macOS with ≤24GB RAM. If kernel jetsam
+    # fires, zola (largest non-essential) gets SIGKILL'd silently. Warn + write
+    # an advisory lockfile so a human / hook can choose to defer.
+    DEPLOY_LOCK="${DEPLOY_LOCK:-/tmp/.zola-deploy.lock}"
+    echo "$$" > "$DEPLOY_LOCK"
+    log "Wrote deploy lock: $DEPLOY_LOCK (pid $$)"
+    if command -v pgrep >/dev/null 2>&1; then
+        local mix_pids
+        mix_pids="$(pgrep -lf 'mix (compile|check\.|quality|truth\.)' 2>/dev/null | head -3 || true)"
+        if [[ -n "$mix_pids" ]]; then
+            log "WARNING: mix tasks already running — concurrent memory pressure may SIGKILL zola:"
+            echo "$mix_pids" | while read -r ln; do log "  $ln"; done
+        fi
+    fi
+
     log "Starting zola build:"
     log "  target=$TARGET  base_url=${BASE_URL:-<empty>}  output=$OUTPUT_DIR"
     log "  timeout=${ZOLA_TIMEOUT_SEC}s  mem_limit=${ZOLA_MEM_LIMIT_MB}MB  strategy=$STRATEGY"
     log "  rayon_threads=$RAYON_NUM_THREADS (lower = lower peak RSS, slower wall clock)"
+    log "  ⚠️  AVOID running 'git push' / 'mix compile' / 'mix test' during this build"
+    log "      (concurrent mix tasks cause OOM jetsam kills on macOS, see DEPLOY_LOCK)"
 
     START_EPOCH="$(date +%s)"
 
