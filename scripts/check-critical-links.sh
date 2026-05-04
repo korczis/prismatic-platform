@@ -35,13 +35,23 @@ echo -e "${BLUE}╔════════════════════�
 echo -e "${BLUE}║${NC} CRITICAL LINK VALIDATION"
 echo -e "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
 
-# 1. Check Zola build (best overall check)
-echo -e "\n${BLUE}1. ZOLA BUILD VALIDATION${NC}"
+# 1. Check Zola internal links (cheap — no HTML rendering, no Rayon)
+# Was: `zola build &>/dev/null` (8-14 GB peak RSS, 5-30 min)
+# Now: `zola check --skip-external-links` (~89s, ~500 MB, link graph only)
+# See: sites/promo/docs/OPERATIONS_ZOLA.md for the rationale.
+echo -e "\n${BLUE}1. ZOLA INTERNAL LINK VALIDATION${NC}"
 cd "$PROMO_ROOT"
-if zola build &>/dev/null; then
-    log_success "✅ Zola build passes - all internal @/ links are valid"
+ZOLA_CHECK_TIMEOUT="${ZOLA_CHECK_TIMEOUT:-180}"
+TIMEOUT_BIN="$(command -v timeout || command -v gtimeout || true)"
+if [[ -n "$TIMEOUT_BIN" ]]; then
+    ZOLA_CHECK_CMD=("$TIMEOUT_BIN" --kill-after=10s "${ZOLA_CHECK_TIMEOUT}s" zola check --skip-external-links)
 else
-    log_error "❌ Zola build failed - internal links may be broken"
+    ZOLA_CHECK_CMD=(zola check --skip-external-links)
+fi
+if "${ZOLA_CHECK_CMD[@]}" &>/dev/null; then
+    log_success "✅ zola check passes - all internal @/ links resolve"
+else
+    log_error "❌ zola check failed - internal links may be broken"
 fi
 
 # 2. Check critical web routes exist

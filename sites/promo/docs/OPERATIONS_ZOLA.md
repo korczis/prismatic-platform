@@ -216,6 +216,39 @@ the build banner — `rayon_threads=1` should appear.**
 7. **ALWAYS** add `static/` archives (>1 MB) to a deliberate keep-list.
    The wrapper warns about them but does not block.
 
+## Legacy scripts (now thin shims)
+
+These pre-existed the safe wrapper system and contained the original
+unbounded `zola build` patterns that caused the 8 GB+ peaks. All now
+delegate to the safe wrapper or use the lighter `zola check`:
+
+| Script | Status | Behavior |
+|---|---|---|
+| `manual_deploy.sh` | DEPRECATED shim | Delegates to `deploy-to-github-pages.sh` |
+| `scripts/optimize-zola-build.sh` | DEPRECATED shim | Runs `zola-doctor.sh` then `safe-zola-build.sh` |
+| `scripts/check-critical-links.sh` | UPDATED | Uses `zola check --skip-external-links` (no Rayon, ~89s) instead of full `zola build` |
+| `scripts/comprehensive-link-validation.sh` | UPDATED | Same swap as above |
+| `sites/promo/build-with-static.sh` | shim | Delegates to `safe-zola-build.sh` |
+| `sites/promo/scripts/memory-efficient-build.sh` | shim | Delegates to `safe-zola-build.sh` (preserves argv contract) |
+| `scripts/deploy/vercel-deploy.sh` | DEFERRED | Generates inline `package.json` with raw `zola` — Vercel deploy is aspirational per session memory; rewrite when activated |
+
+## Bloat removed (one-time, not in version control)
+
+The following untracked directories under `sites/promo/static/cases/` were
+deleted on 2026-05-04 because they were generated artifacts not referenced
+by any markdown content, template, or `cases/index.yaml`:
+
+| Path | Size | Reason for removal |
+|---|---|---|
+| `static/cases/DD-REDACTED-REDACTED-2026-04-21/` | 16 MB | Untracked, no registry entry, would copy verbatim into every deploy |
+| `static/cases/REDACTED_SRO_INVESTIGATION/` | 568 KB | Untracked workspace, no live references |
+
+Kept (active deliverables):
+- `static/cases/DD-AK-REDACTED-Brno-2026-05-03/` (268 KB) — registered in `cases/index.yaml`, tested by `public_cases_live_test.exs`
+
+The `*.tar.gz` and `*.zip` files in `static/cases/` are `.gitignored` and
+do not enter version control. They are local-only artifacts.
+
 ## See also
 
 - `sites/promo/scripts/safe-zola-build.sh` — implementation

@@ -44,13 +44,29 @@ main() {
 
     local ALL_CHECKS_PASS=true
 
-    # 1. Promo Site Internal Links (Zola Check)
+    # 1. Promo Site Internal Links (Zola Check — link graph only, no HTML)
+    # Was: `zola build &>/dev/null` (8-14 GB peak RSS). Now: `zola check`
+    # (~89s, ~500 MB) — same internal-link guarantee, no Rayon cost.
+    # See: sites/promo/docs/OPERATIONS_ZOLA.md.
     echo -e "\n${BLUE}1. PROMO SITE INTERNAL LINKS (@/ references)${NC}"
-    if cd "$PROMO_ROOT" && zola build &>/dev/null; then
-        log_success "All internal @/ links are valid (Zola build passed)"
+    local zola_check_timeout="${ZOLA_CHECK_TIMEOUT:-180}"
+    local timeout_bin
+    timeout_bin="$(command -v timeout || command -v gtimeout || true)"
+    cd "$PROMO_ROOT"
+    if [[ -n "$timeout_bin" ]]; then
+        if "$timeout_bin" --kill-after=10s "${zola_check_timeout}s" zola check --skip-external-links &>/dev/null; then
+            log_success "All internal @/ links are valid (zola check passed)"
+        else
+            log_error "Some internal @/ links are broken (zola check failed)"
+            ALL_CHECKS_PASS=false
+        fi
     else
-        log_error "Some internal @/ links are broken (Zola build failed)"
-        ALL_CHECKS_PASS=false
+        if zola check --skip-external-links &>/dev/null; then
+            log_success "All internal @/ links are valid (zola check passed)"
+        else
+            log_error "Some internal @/ links are broken (zola check failed)"
+            ALL_CHECKS_PASS=false
+        fi
     fi
 
     # 2. External Links (known issues)

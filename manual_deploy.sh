@@ -1,53 +1,32 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+# manual_deploy.sh — DEPRECATED legacy shim → safe-zola-build + canonical deploy script.
+#
+# 🇨🇿 Předchozí verze tohoto skriptu volala přímo `zola build` (řádek 16) bez
+#     timeout, traps nebo memory limits — což byla jedna z příčin 8GB+ peaků
+#     a zombie procesů popsaných v sites/promo/docs/OPERATIONS_ZOLA.md.
+#
+# Nyní deleguje na canonical deploy pipeline:
+#   1. sites/promo/scripts/deploy-to-github-pages.sh — orchestrace s timing reportem
+#   2. která interně volá memory-efficient-build.sh (legacy shim)
+#   3. která deleguje na safe-zola-build.sh (bounded, observable, fail-fast)
+#
+# Pro běžný deploy preferujte:
+#   just deploy-promo-safe github
+# Pro CI:
+#   .github/workflows/deploy-promo.yml (uses same pipeline)
 
-# Configuration
-REMOTE_URL="git@github.com:korczis/prismatic-promo.git"
-DEPLOY_BRANCH="main"
-SOURCE_DIR="sites/promo/public"
+set -Eeuo pipefail
 
-echo "🚀 Starting manual deployment to $REMOTE_URL ($DEPLOY_BRANCH)..."
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEPLOY_SCRIPT="$REPO_ROOT/sites/promo/scripts/deploy-to-github-pages.sh"
 
-# Force clean build
-echo "🔨 Building site..."
-# We are in project root /Users/korczis/dev/prismatic-platform
-cd sites/promo
-rm -rf public
-zola build
-cd ../.. # Return to root
-
-
-
-# Ensure source directory exists
-if [ ! -d "$SOURCE_DIR" ]; then
-    echo "❌ Error: $SOURCE_DIR does not exist. Run 'zola build' first."
+if [[ ! -x "$DEPLOY_SCRIPT" ]]; then
+    echo "[manual_deploy] FATAL: missing $DEPLOY_SCRIPT" >&2
     exit 1
 fi
 
-# Navigate to source directory
-cd "$SOURCE_DIR"
+echo "[manual_deploy] DEPRECATED — delegating to canonical deploy pipeline."
+echo "[manual_deploy] Recommended: just deploy-promo-safe github"
+echo ""
 
-# Initialize temporary git repository
-echo "📦 Initializing temporary git repository..."
-git init
-git checkout -b "$DEPLOY_BRANCH"
-
-# Add .nojekyll to bypass Jekyll processing
-touch .nojekyll
-
-# Add all files
-git add .
-
-# Commit
-echo "💾 Committing deployment artifacts..."
-git commit -m "Manual deploy $(date)"
-
-# Push to remote
-echo "Cc Pushing to remote (forcing)..."
-git push --force "$REMOTE_URL" "$DEPLOY_BRANCH"
-
-# Cleanup
-echo "🧹 Cleaning up..."
-rm -rf .git
-
-echo "✅ Deployment complete!"
+exec bash "$DEPLOY_SCRIPT"

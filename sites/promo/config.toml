@@ -85,18 +85,30 @@ render = true
 # anchor refs across content/.
 #
 # Broken-ref backlog cleared 2026-05-03 (verified via NLLB ratchet at
-# .aiad/baselines/promo-broken-refs.count = 0). Promote internal_level
-# to "error" so any future broken @/...md or anchor reference fails the
-# Zola build at CI time, BEFORE deploy. Triple defense:
+# .aiad/baselines/promo-broken-refs.count = 0).
+#
+# 2026-05-04 update — internal_level dropped from "error" to "warn":
+# the in-build link checker forces Zola to materialise the full link graph
+# in memory across 1 291 glossary terms × 18 717 cross-references, adding
+# ~500 MB on top of Rayon's rendering RSS. Combined with default Rayon
+# parallelism, that pushed peak RSS to 8-14 GB on local Mac builds and OOM
+# at ~1 200 of 4 744 pages. We now achieve the same safety guarantee
+# (no broken @/...md or anchor refs reach production) via a 4-layer
+# pre-deploy defense, with the Zola build no longer paying the in-memory
+# cost:
 #   1. Pre-commit Check 7 (.githooks/pre-commit.d/42-nllb-enforcement)
 #      blocks per-staged-file new host-absolute markdown links
 #   2. Pre-push ratchet (scripts/validate-promo-broken-refs.sh) fails
-#      push if full-content broken-ref count > baseline (0)
-#   3. Zola build internal_level=error fails the build itself if any
-#      @/...md or anchor reference fails to resolve at render time
+#      push if full-content broken-ref count > baseline
+#      (.aiad/baselines/promo-broken-refs.count = 0)
+#   3. CI step "Validate internal links (zola check --skip-external-links)"
+#      in .github/workflows/deploy-promo.yml runs BEFORE build (~89s, no
+#      HTML rendering — cheap link graph validation, no Rayon parallelism)
+#   4. mix promo.broken_refs / mix promo.check_anchors / mix promo.fix_links
+#      run as part of mix check.precommit and mix check.doctrines
 # external_level remains "warn" — flaky upstream pages cannot block builds.
 [link_checker]
-internal_level = "error"
+internal_level = "warn"
 external_level = "warn"
 
 [markdown]
