@@ -5,19 +5,31 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
 ## From layouts.ex
+#: lib/prismatic_web/components/layouts.ex:53
+#, elixir-autogen
 msgid "We can't find the internet"
 msgstr "Nelze najít připojení k internetu"
 
+#: lib/prismatic_web/components/layouts.ex:58
+#: lib/prismatic_web/components/layouts.ex:70
+#, elixir-autogen
 msgid "Attempting to reconnect"
 msgstr "Probíhá pokus o opětovné připojení"
 
+#: lib/prismatic_web/components/layouts.ex:65
+#, elixir-autogen
 msgid "Something went wrong!"
 msgstr "Něco se pokazilo!"
 
 ## From core_components.ex
+#: lib/prismatic_web/components/core_components.ex:78
+#: lib/prismatic_web/components/core_components.ex:700
+#, elixir-autogen
 msgid "close"
 msgstr "zavřít"
 
+#: lib/prismatic_web/components/core_components.ex:367
+#, elixir-autogen
 msgid "Actions"
 msgstr "Akce"
 
@@ -238,12 +250,18 @@ msgid "Settings"
 msgstr "Nastavení"
 
 ## Footer (root.html.heex)
+#: lib/prismatic_web/components/footer.ex:44
+#, elixir-autogen
 msgid "CONFIDENTIAL AND PROPRIETARY"
 msgstr "DŮVĚRNÉ A VLASTNICKÉ"
 
+#: lib/prismatic_web/components/footer.ex:46
+#, elixir-autogen
 msgid "Property of Prismatic Platform. Unauthorized distribution prohibited."
 msgstr "Vlastnictví Prismatic Platform. Neoprávněné šíření je zakázáno."
 
+#: lib/prismatic_web/components/footer.ex:50
+#, elixir-autogen
 msgid "GHL License"
 msgstr "GHL Licence"
 
