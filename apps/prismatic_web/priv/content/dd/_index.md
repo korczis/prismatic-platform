@@ -72,6 +72,7 @@ The platform integrates intelligence from global and Czech sources, applies trip
 
 ### Quick Navigation
 
+- **[Live DD Cases](@/cases/_index.md)** — Interactive case dashboards (knowledge graphs, betweenness centrality, shortest-path queries)
 - **[OSINT Sources](@/osint/_index.md)** - 122 intelligence sources powering DD investigations
 - **[Academy](@/academy/_index.md)** - Learn DD investigation techniques step by step
 - **[Lab](@/lab/_index.md)** - Experiment with OSINT pipelines and graph analysis
