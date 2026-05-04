@@ -26,20 +26,20 @@
     {% set_global ssr_total_apps = ssr_total_apps + page_count %}
 {% endfor %}
 <!-- Hero Section -->
-<section class="bg-gray-900 py-16 lg:py-20 border-b border-amber-800/50">
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-amber-800/50">
     <div class="max-w-screen-xl px-4 mx-auto">
-                {{ breadcrumbs::section(section_title=section.title) }}
-<div class="mb-8">
+        {{ breadcrumbs::section(section_title=section.title) }}
+        <div class="mb-8 min-w-0">
             <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-amber-400 bg-amber-900/50 rounded-full uppercase border border-amber-700/50">
-                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
-                {{ section.subsections | length }} Application Domains
+                <span>{{ section.subsections | length }} Application Domains</span>
             </div>
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-6xl font-black text-white mb-6 break-words min-w-0">
                 {{ section.title }}
             </h1>
-            <p class="text-xl text-gray-400 max-w-3xl leading-relaxed">
+            <p class="text-base sm:text-lg lg:text-xl text-gray-400 max-w-3xl leading-relaxed">
                 {{ section.description }}
             </p>
         </div>
@@ -53,8 +53,8 @@
             <!-- Main Content (3/4) -->
             <div class="lg:col-span-3">
 
-                <!-- Stats Summary -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                <!-- Stats Summary (mobile-first: 1 col → 2 → 3) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
                     <div class="p-4 bg-amber-900/20 rounded-xl border border-amber-800 text-center">
                         <div class="text-3xl font-black text-amber-400 tabular-nums">{{ section.subsections | length }}</div>
                         <div class="text-sm text-gray-400 mt-1">Total Categories</div>
@@ -73,16 +73,17 @@
 
                 <!-- Controls Bar -->
                 <div class="mb-8 p-4 bg-gray-800 rounded-xl border border-gray-700">
-                    <div class="flex flex-col lg:flex-row gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-4">
                         <!-- Search -->
-                        <div class="flex-1">
+                        <div class="flex-1 min-w-0">
+                            <label for="apps-search" class="sr-only">Search application categories</label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                    <svg aria-hidden="true" class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg aria-hidden="true" class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                     </svg>
                                 </div>
-                                <input type="text"
+                                <input id="apps-search" type="text"
                                        x-model="searchTerm"
                                        class="block w-full pl-10 pr-4 py-2.5 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50"
                                        placeholder="Search application categories...">
@@ -90,8 +91,9 @@
                         </div>
 
                         <!-- Sort -->
-                        <div class="w-full lg:w-48">
-                            <select x-model="sortField"
+                        <div class="w-full sm:w-44 lg:w-48">
+                            <label for="apps-sort" class="sr-only">Sort categories</label>
+                            <select id="apps-sort" x-model="sortField"
                                     class="block w-full py-2.5 px-4 text-base text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
                                 <option value="title">Sort: Name</option>
                                 <option value="app_count">Sort: App Count</option>
@@ -101,30 +103,30 @@
 
                         <!-- Reset -->
                         <button type="button" @click="searchTerm = ''; sortField = 'title'"
-                                class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600 transition-colors">
+                                class="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600 focus:ring-2 focus:ring-amber-500/40 focus:outline-none transition-colors">
                             Reset
                         </button>
                     </div>
 
                     <div class="mt-3 text-sm text-gray-400">
-                        Showing <span class="font-semibold text-amber-400" x-text="filteredItems.length"></span> of <span class="font-semibold" x-text="items.length"></span> categories
+                        Showing <span class="font-semibold text-amber-400 tabular-nums" x-text="filteredItems.length"></span> of <span class="font-semibold tabular-nums" x-text="items.length"></span> categories
                     </div>
                 </div>
 
-                <!-- Card Grid -->
-                <div class="grid gap-6 lg:grid-cols-2">
+                <!-- Card Grid (mobile-first: 1 col → 2 col at sm:) -->
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <template x-for="item in filteredItems" :key="item.title">
-                        <a :href="item.url" class="group block p-6 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-amber-500/30 transition-all duration-300 hover:-translate-y-1">
-                            <div class="flex items-center gap-3 mb-3">
-                                <div class="w-10 h-10 rounded-lg bg-gray-700 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                        <a :href="item.url" class="group block p-6 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-amber-500/30 focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none transition-all duration-300 hover:-translate-y-1 min-w-0">
+                            <div class="flex items-center gap-3 mb-3 min-w-0">
+                                <div class="w-10 h-10 rounded-lg bg-gray-700 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 tabular-nums">
                                     <span x-text="item.app_count"></span>
                                 </div>
-                                <h3 class="text-lg font-bold text-white group-hover:text-amber-400 transition-colors" x-text="item.title"></h3>
+                                <h3 class="text-lg font-bold text-white group-hover:text-amber-400 transition-colors line-clamp-2 break-words min-w-0" x-text="item.title"></h3>
                             </div>
                             <p class="text-sm text-gray-400 mb-4 line-clamp-3" x-text="item.description"></p>
-                            <div class="flex items-center justify-between text-xs text-gray-500">
-                                <span class="px-2 py-1 bg-amber-900/30 text-amber-300 rounded font-medium" x-text="item.app_count + ' applications'"></span>
-                                <svg aria-hidden="true" class="w-4 h-4 text-gray-400 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="flex items-center justify-between gap-2 text-xs text-gray-400">
+                                <span class="px-2 py-1 bg-amber-900/30 text-amber-300 rounded font-medium truncate" x-text="item.app_count + ' applications'"></span>
+                                <svg aria-hidden="true" class="w-4 h-4 text-gray-400 group-hover:text-amber-500 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                                 </svg>
                             </div>

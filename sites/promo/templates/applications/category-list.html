@@ -72,10 +72,10 @@
                     </div>
                 </div>
 
-                <!-- Card Grid -->
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <!-- Card Grid (mobile-first: 1 col → 2 → 3) -->
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <template x-for="item in filteredItems" :key="item.title">
-                        <a :href="item.url" class="group block p-6 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-amber-500/30 transition-all duration-300 hover:-translate-y-1">
+                        <a :href="item.url" class="group block p-6 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-amber-500/30 focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none transition-all duration-300 hover:-translate-y-1 min-w-0">
                             <div class="flex items-center gap-3 mb-3">
                                 <div class="w-10 h-10 rounded-lg bg-gray-700 flex items-center justify-center text-white flex-shrink-0">
                                     <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -217,7 +217,7 @@
 <!-- Back to Applications -->
 <section class="bg-gray-800 py-8 border-t border-gray-700">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-amber-500/40 focus:outline-none transition-all shadow-lg hover:shadow-xl hover:bg-amber-50">
+        <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus-visible:ring-4 focus-visible:ring-amber-500/40 focus-visible:outline-none transition-all shadow-lg hover:shadow-xl hover:bg-amber-50">
             <svg aria-hidden="true" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
             </svg>
