@@ -18,6 +18,13 @@
 {% endblock meta %}
 
 {% block content %}
+{# Compute SSR total apps across all subsections — single source of truth for hero/sidebar stats #}
+{% set_global ssr_total_apps = 0 %}
+{% for subsection_path in section.subsections %}
+    {% set subsec = get_section(path=subsection_path) %}
+    {% set page_count = subsec.pages | length %}
+    {% set_global ssr_total_apps = ssr_total_apps + page_count %}
+{% endfor %}
 <!-- Hero Section -->
 <section class="bg-gray-900 py-16 lg:py-20 border-b border-amber-800/50">
     <div class="max-w-screen-xl px-4 mx-auto">
@@ -27,7 +34,7 @@
                 <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
-                25 Application Domains
+                {{ section.subsections | length }} Application Domains
             </div>
             <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
                 {{ section.title }}
@@ -47,22 +54,22 @@
             <div class="lg:col-span-3">
 
                 <!-- Stats Summary -->
-                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
                     <div class="p-4 bg-amber-900/20 rounded-xl border border-amber-800 text-center">
-                        <div class="text-3xl font-black text-amber-400">{{ section.subsections | length }}</div>
+                        <div class="text-3xl font-black text-amber-400 tabular-nums">{{ section.subsections | length }}</div>
                         <div class="text-sm text-gray-400 mt-1">Total Categories</div>
                     </div>
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 text-center">
-                        <div class="text-3xl font-black text-gray-400">625</div>
+                        <div class="text-3xl font-black text-white tabular-nums">{{ ssr_total_apps }}</div>
                         <div class="text-sm text-gray-400 mt-1">Total Applications</div>
                     </div>
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 text-center">
-                        <div class="text-3xl font-black text-gray-400">25</div>
+                        <div class="text-3xl font-black text-white tabular-nums">{{ section.subsections | length }}</div>
                         <div class="text-sm text-gray-400 mt-1">Domains</div>
                     </div>
                 </div>
 
-                <p class="text-lg text-gray-400 max-w-3xl leading-relaxed mb-8">{{ section.pages | length }}+ applications across 25 industry domains, from cybersecurity and financial intelligence to healthcare and education.</p>
+                <p class="text-lg text-gray-400 max-w-3xl leading-relaxed mb-8">{{ ssr_total_apps }}+ applications across {{ section.subsections | length }} industry domains, from cybersecurity and financial intelligence to healthcare and education.</p>
 
                 <!-- Controls Bar -->
                 <div class="mb-8 p-4 bg-gray-800 rounded-xl border border-gray-700">
@@ -185,32 +192,32 @@
                     <div x-show="expanded" x-transition class="px-4 pb-4 space-y-3">
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-400">Categories</span>
-                            <span class="font-bold text-white" x-text="items.length">0</span>
+                            <span class="font-bold text-white tabular-nums" x-text="items.length">{{ section.subsections | length }}</span>
                         </div>
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-400">Total Apps</span>
-                            <span class="font-bold text-white">625</span>
+                            <span class="font-bold text-white tabular-nums">{{ ssr_total_apps }}</span>
                         </div>
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-400">Domains</span>
-                            <span class="font-bold text-white">25</span>
+                            <span class="font-bold text-white tabular-nums">{{ section.subsections | length }}</span>
                         </div>
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-400">Avg per Category</span>
-                            <span class="font-bold text-amber-400" x-text="items.length ? Math.round(items.reduce((s,i) => s + i.app_count, 0) / items.length) : 0">0</span>
+                            <span class="font-bold text-amber-400 tabular-nums" x-text="items.length ? Math.round(items.reduce((s,i) => s + i.app_count, 0) / items.length) : 0">0</span>
                         </div>
                         <div class="pt-2 border-t border-gray-700">
                             <div class="flex justify-between items-center text-sm mb-1">
-                                <span class="text-gray-400">Elixir Files</span>
-                                <span class="font-bold text-white">6,652</span>
+                                <span class="text-gray-400">Platform Agents</span>
+                                <span class="font-bold text-white tabular-nums">{{ config.extra.agent_count | default(value=552) }}</span>
                             </div>
                             <div class="flex justify-between items-center text-sm mb-1">
-                                <span class="text-gray-400">Total LOC</span>
-                                <span class="font-bold text-white">~2.8M</span>
+                                <span class="text-gray-400">Umbrella Apps</span>
+                                <span class="font-bold text-white tabular-nums">{{ config.extra.app_count | default(value=92) }}</span>
                             </div>
                             <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-400">Quality Score</span>
-                                <span class="font-bold text-emerald-400">100/100</span>
+                                <span class="text-gray-400">Commands</span>
+                                <span class="font-bold text-white tabular-nums">{{ config.extra.command_count | default(value=228) }}</span>
                             </div>
                         </div>
                     </div>
