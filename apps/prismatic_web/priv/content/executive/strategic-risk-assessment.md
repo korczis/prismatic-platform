@@ -75,59 +75,133 @@ block-beta
 
 **Six-Domain Risk Classification:**
 
-**Strategic Market Risk:**
+**Strategic Market Risk Assessment:**
+
+```mermaid
+quadrantChart
+    title Market Risk — Probability vs. Impact ($M)
+    x-axis Low Probability --> High Probability
+    y-axis Low Impact --> High Impact
+    quadrant-1 Active mitigation
+    quadrant-2 Plan + monitor
+    quadrant-3 Accept
+    quadrant-4 Quick wins
+    Economic downturn ($60M): [0.25, 0.85]
+    Competitive disruption ($45M): [0.12, 0.72]
+    Supply chain disruption ($40M): [0.15, 0.66]
+    Technology obsolescence ($35M): [0.08, 0.58]
+    Industry consolidation ($30M): [0.18, 0.50]
+    Market share erosion ($25M): [0.15, 0.42]
+    Regulatory changes ($20M): [0.22, 0.34]
+    Customer preference shift ($15M): [0.20, 0.25]
 ```
-Market Risk Assessment Framework
 
-Competitive Positioning Risk:
-├─ Market Share Erosion: 15% probability, $25M potential impact
-├─ Competitive Disruption: 12% probability, $45M potential impact
-├─ Technology Obsolescence: 8% probability, $35M potential impact
-└─ Customer Preference Shift: 20% probability, $15M potential impact
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Competitive positioning</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200 font-mono">
+      <li>15% · $25M — Market share erosion</li>
+      <li>12% · $45M — Competitive disruption</li>
+      <li>8% · $35M — Technology obsolescence</li>
+      <li>20% · $15M — Customer preference shift</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-red-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-red-300 uppercase tracking-wider mb-3">Market dynamics</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200 font-mono">
+      <li>25% · $60M — Economic downturn</li>
+      <li>18% · $30M — Industry consolidation</li>
+      <li>22% · $20M — Regulatory changes</li>
+      <li>15% · $40M — Supply chain disruption</li>
+    </ul>
+  </div>
+</div>
 
-Market Dynamics Risk:
-├─ Economic Downturn: 25% probability, $60M potential impact
-├─ Industry Consolidation: 18% probability, $30M potential impact
-├─ Regulatory Changes: 22% probability, $20M potential impact
-└─ Supply Chain Disruption: 15% probability, $40M potential impact
+```mermaid
+graph LR
+    Cap[Strategic Response Capability]:::success
+    Cap --> S[Response speed<br/>+15% vs industry]
+    Cap --> A[Strategic agility<br/>High rating]
+    Cap --> I[Innovation pipeline<br/>12 initiatives]
+    Cap --> M[Market intelligence<br/>Real-time monitoring]
 
-Strategic Response Capability:
-├─ Response Speed: 15% improvement vs. industry average
-├─ Strategic Agility: High adaptation capability rating
-├─ Innovation Pipeline: 12 strategic initiatives in development
-└─ Market Intelligence: Real-time competitive monitoring active
-
-Overall Market Risk Score: Medium (68/100)
-Trend: Improving (Risk reduction initiatives effective)
-Strategic Priority: High (Board oversight and investment approved)
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-amber-500/40 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Overall market risk</div>
+    <div class="text-2xl font-bold text-white font-mono">Medium · 68/100</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Trend</div>
+    <div class="text-xl font-bold text-emerald-300">↓ Improving</div>
+    <div class="text-xs text-gray-400 mt-1">mitigation effective</div>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Strategic priority</div>
+    <div class="text-xl font-bold text-white">High</div>
+    <div class="text-xs text-gray-400 mt-1">board oversight + funding</div>
+  </div>
+</div>
 
 **Technology & Cybersecurity Risk:**
+
+```mermaid
+xychart-beta
+    title "Cyber Risk Exposure ($M) — Prismatic vs Industry"
+    x-axis ["Prismatic", "Industry avg"]
+    y-axis "Annual exposure $M" 0 --> 20
+    bar [2.3, 15]
 ```
-Technology Risk Assessment Matrix
 
-Cybersecurity Risk Exposure:
-├─ Current Risk Level: Low ($2.3M exposure vs. $15M industry average)
-├─ Threat Landscape: 434 autonomous agents providing 24/7 protection
-├─ Attack Surface: 96% automated monitoring and protection coverage
-└─ Incident Response: <2 minute mean time to detection and response
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Cybersecurity exposure</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Risk level: <span class="text-emerald-300 font-bold">Low</span> · $2.3M vs. $15M industry</li>
+      <li>434 autonomous agents · 24/7 protection</li>
+      <li>96% attack-surface monitoring coverage</li>
+      <li>MTTR &lt; 2 min detection + response</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Digital transformation</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Tech obsolescence: <span class="text-emerald-300">Low</span> (cloud-native)</li>
+      <li>Integration: <span class="text-amber-300">Medium</span> (API-first)</li>
+      <li>Data security: <span class="text-emerald-300">High</span> (encryption + RBAC)</li>
+      <li>Scalability: <span class="text-emerald-300">Low risk</span> (auto-scaling)</li>
+    </ul>
+  </div>
+</div>
 
-Digital Transformation Risk:
-├─ Technology Obsolescence: Low (Modern cloud-native architecture)
-├─ Integration Complexity: Medium (API-first design mitigates risk)
-├─ Data Security: High (Advanced encryption and access controls)
-└─ Scalability Risk: Low (Auto-scaling cloud infrastructure)
+```mermaid
+graph LR
+    Inn[Innovation Risk Management]:::success
+    Inn --> R[R&amp;D portfolio<br/>3 horizons balanced]
+    Inn --> T[Technology scouting<br/>continuous]
+    Inn --> P[Partnership strategy<br/>strategic alliances]
+    Inn --> I[IP portfolio<br/>47 granted · 23 pending]
 
-Innovation Risk Management:
-├─ R&D Portfolio: Balanced innovation investment across 3 horizons
-├─ Technology Scouting: Continuous emerging technology assessment
-├─ Partnership Strategy: Strategic technology partnerships and alliances
-└─ Intellectual Property: 47 patents granted, 23 pending applications
-
-Technology Risk Score: Low (25/100)
-Competitive Advantage: High (Technology leadership sustainably maintained)
-Investment Requirement: $3.2M annually (15% above industry average)
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Tech risk score</div>
+    <div class="text-2xl font-bold text-white font-mono">Low · 25/100</div>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Competitive advantage</div>
+    <div class="text-xl font-bold text-white">High · sustained</div>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Annual investment</div>
+    <div class="text-xl font-bold text-white font-mono">$3.2M</div>
+    <div class="text-xs text-gray-400 mt-1">+15% vs industry</div>
+  </div>
+</div>
 
 ### 1.3 Risk Assessment Methodology
 

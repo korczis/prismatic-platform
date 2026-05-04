@@ -186,35 +186,58 @@ block-beta
 ### 1.3 Compliance Automation Engine
 
 **95% Automation Achievement:**
+
+```mermaid
+pie title Compliance Process Automation Split
+    "Automated (95%)" : 95
+    "Manual judgement (5%)" : 5
 ```
-COMPLIANCE PROCESS AUTOMATION BREAKDOWN
 
-Automated Processes (95%):
-├─ Continuous Monitoring: Real-time compliance status assessment
-├─ Evidence Collection: Automated documentation and audit trail generation
-├─ Report Generation: Automated regulatory reporting and submission
-├─ Gap Detection: Proactive compliance deficiency identification
-├─ Risk Assessment: Automated risk quantification and impact analysis
-├─ Control Testing: Automated security and privacy control validation
-├─ Audit Preparation: Continuous audit readiness and evidence compilation
-├─ Change Management: Automated regulatory change impact assessment
-├─ Training Management: Automated compliance training and certification tracking
-└─ Incident Response: Automated breach notification and regulatory reporting
+```mermaid
+graph LR
+    Auto[Automated Processes 95%]:::auto --> M[Continuous Monitoring]
+    Auto --> E[Evidence Collection]
+    Auto --> R[Report Generation]
+    Auto --> G[Gap Detection]
+    Auto --> RA[Risk Assessment]
+    Auto --> CT[Control Testing]
+    Auto --> AP[Audit Preparation]
+    Auto --> CM[Change Management]
+    Auto --> TM[Training Management]
+    Auto --> IR[Incident Response]
 
-Manual Processes (5%):
-├─ Strategic Decision Making: Executive judgment on compliance strategy
-├─ Legal Interpretation: Complex legal analysis and regulatory interpretation
-├─ Stakeholder Communication: High-level regulator relationship management
-├─ Crisis Management: Complex incident response and crisis communication
-└─ Policy Development: Strategic compliance policy formulation and approval
+    Man[Manual Processes 5%]:::manual --> SDM[Strategic Decisions]
+    Man --> LI[Legal Interpretation]
+    Man --> SC[Stakeholder Comms]
+    Man --> CR[Crisis Management]
+    Man --> PD[Policy Development]
 
-Automation Benefits:
-├─ Cost Reduction: 75% reduction in compliance operational costs
-├─ Accuracy Improvement: 90% reduction in compliance errors and gaps
-├─ Speed Enhancement: 85% faster compliance reporting and response
-├─ Risk Mitigation: 95% reduction in regulatory violation risk
-└─ Scalability: Support for unlimited regulatory framework expansion
+    classDef auto fill:#0f172a,stroke:#10b981,color:#fff
+    classDef manual fill:#1e293b,stroke:#f59e0b,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-5 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">75%</div>
+    <div class="text-xs text-gray-400 mt-1">Cost reduction</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">90%</div>
+    <div class="text-xs text-gray-400 mt-1">Fewer errors / gaps</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">85%</div>
+    <div class="text-xs text-gray-400 mt-1">Faster reporting</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">95%</div>
+    <div class="text-xs text-gray-400 mt-1">Less violation risk</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">∞</div>
+    <div class="text-xs text-gray-400 mt-1">Framework scale</div>
+  </div>
+</div>
 
 ---
 
@@ -272,74 +295,135 @@ Automation Benefits:
 ### 2.2 Proactive Gap Detection & Remediation
 
 **Intelligent Compliance Gap Analysis:**
+
+```mermaid
+flowchart TD
+    Detect[Gap Detection<br/>Continuous scan]:::process
+    Detect --> CD[Configuration Drift]
+    Detect --> PD[Process Deviations]
+    Detect --> DG[Documentation Gaps]
+    Detect --> TD[Training Deficiencies]
+    Detect --> PU[Policy Updates]
+    Detect --> CF[Control Failures]
+
+    CD --> Triage{Severity?}
+    PD --> Triage
+    DG --> Triage
+    TD --> Triage
+    PU --> Triage
+    CF --> Triage
+
+    Triage -->|Minor| Auto[Auto remediate<br/>no human]:::success
+    Triage -->|Medium| Approval[Workflow + approval]:::process
+    Triage -->|Major| Exec[Executive escalation<br/>+ plan]:::warn
+    Triage -->|Critical| Crisis[Immediate alert<br/>+ crisis activation]:::critical
+    Triage -->|Systemic| Program[Remediation program]:::warn
+
+    Auto --> Audit[Audit trail + evidence]:::success
+    Approval --> Audit
+    Exec --> Audit
+    Crisis --> Audit
+    Program --> Audit
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
+    classDef critical fill:#1e293b,stroke:#ef4444,color:#fff
 ```
-COMPLIANCE GAP DETECTION & REMEDIATION ENGINE
 
-Real-Time Gap Identification:
-├─ Configuration Drift: Automated detection of security configuration changes
-├─ Process Deviations: Identification of process non-compliance incidents
-├─ Documentation Gaps: Missing or outdated compliance documentation detection
-├─ Training Deficiencies: Employee compliance training gaps and expiration tracking
-├─ Policy Updates: Regulatory requirement changes requiring policy updates
-└─ Control Failures: Automated detection of control effectiveness issues
+**Worked example — GDPR Article 30 Records:**
 
-Automated Remediation Workflows:
-├─ Minor Gaps: Automatic remediation without human intervention
-├─ Medium Gaps: Workflow automation with approval checkpoints
-├─ Major Gaps: Executive escalation with remediation plan generation
-├─ Critical Gaps: Immediate alert and crisis management activation
-└─ Systemic Gaps: Comprehensive remediation program initiation
+```mermaid
+flowchart LR
+    A[Records 15 days stale]:::warn --> B[Impact: low<br/>no violation]:::process
+    B --> C[Auto-trigger inventory update]:::process
+    C --> D[Review &amp; approve]:::process
+    D --> E[Gap closed in 4 h]:::success
+    E --> F[Full audit trail]:::success
 
-Gap Remediation Example - GDPR Article 30 Records:
-├─ Gap Detected: Data processing records 15 days out of date
-├─ Impact Assessment: Low risk, no regulatory violation
-├─ Automated Action: Data processing inventory update triggered
-├─ Validation: Updated records reviewed and approved
-├─ Compliance Restoration: Gap closed within 4 hours
-└─ Audit Trail: Complete documentation and evidence generated
-
-Remediation Performance Metrics:
-├─ Average Gap Resolution Time: 2.3 hours (Target: <4 hours)
-├─ Automatic Remediation Success Rate: 87% (Target: >85%)
-├─ Critical Gap Escalation Time: 8 minutes (Target: <15 minutes)
-├─ Compliance Restoration Rate: 99.4% within SLA
-└─ Cost per Gap Remediation: $47 average (vs. $430 manual)
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-5 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">2.3 h</div>
+    <div class="text-xs text-gray-400 mt-1">avg resolution (target &lt;4h)</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">87%</div>
+    <div class="text-xs text-gray-400 mt-1">auto-remediation success</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">8 min</div>
+    <div class="text-xs text-gray-400 mt-1">critical escalation</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">99.4%</div>
+    <div class="text-xs text-gray-400 mt-1">SLA restoration</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">$47</div>
+    <div class="text-xs text-gray-400 mt-1">vs. $430 manual</div>
+  </div>
+</div>
 
 ### 2.3 Predictive Compliance Analytics
 
-**Compliance Risk Forecasting:**
+**Compliance Risk Forecasting (next 3 months — confidence 92%):**
+
+```mermaid
+quadrantChart
+    title Regulatory Change Impact vs. Readiness
+    x-axis Low Impact --> High Impact
+    y-axis Low Readiness --> High Readiness
+    quadrant-1 Strategic prep
+    quadrant-2 Maintain edge
+    quadrant-3 Monitor only
+    quadrant-4 Active investment
+    EU AI Act: [0.65, 0.62]
+    SEC Cyber Rules: [0.30, 0.92]
+    State Privacy Laws: [0.55, 0.78]
+    Industry Standards: [0.28, 0.88]
+    International Regs: [0.50, 0.55]
 ```
-PREDICTIVE COMPLIANCE RISK MODEL
 
-3-Month Compliance Risk Forecast:
-├─ Overall Risk Trend: ↓ Decreasing (High confidence: 92%)
-├─ GDPR Risk: Low and stable (Data processing controls effective)
-├─ NIS2 Risk: Medium → Low (Supply chain assessment completion)
-├─ SOC 2 Risk: Very Low (All controls operating above target)
-├─ ISO 27001 Risk: Medium (Annual assessment cycle management)
-└─ Industry Risk: Low (Proactive regulatory monitoring active)
+```mermaid
+xychart-beta
+    title "Forecast Risk Score by Framework (lower = better)"
+    x-axis ["GDPR", "NIS2", "SOC 2", "ISO 27001", "Industry"]
+    y-axis "Risk Score" 0 --> 100
+    bar [22, 38, 12, 55, 28]
+```
 
-Risk Drivers Analysis:
-├─ Positive Factors: Automated monitoring, proactive remediation
-├─ Risk Factors: Regulatory change velocity, business growth
-├─ Mitigation Strategies: Enhanced automation, regulatory intelligence
-├─ Monitoring Indicators: Gap frequency, resolution time, audit results
-└─ Success Metrics: Compliance score stability, zero violation track record
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Positive drivers</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Automated monitoring + proactive remediation</li>
+      <li>Compliance score stability, zero violation track record</li>
+      <li>Continuous audit readiness</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Headwinds</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Regulatory change velocity</li>
+      <li>Business growth complexity</li>
+      <li>Annual assessment cycle (ISO 27001)</li>
+    </ul>
+  </div>
+</div>
 
-Regulatory Change Impact Assessment:
-├─ EU AI Act: Medium impact, 18-month preparation timeline
-├─ SEC Cybersecurity Rules: Low impact, already compliant
-├─ State Privacy Laws: Medium impact, automated adaptation planned
-├─ Industry Standards: Low impact, continuous compliance maintained
-└─ International Regulations: Variable impact, jurisdiction-specific analysis
+**Investment plan (12-month horizon — €1.1M total, ROI 340%):**
 
-Investment Recommendations:
-├─ AI Act Preparation: €0.5M investment, 18-month timeline
-├─ Enhanced Automation: €0.3M investment, ongoing efficiency gains
-├─ Regulatory Intelligence: €0.2M investment, proactive compliance advantage
-├─ Training Enhancement: €0.1M investment, cultural compliance improvement
-└─ Total Annual Investment: €1.1M (ROI: 340% through risk mitigation)
+```mermaid
+pie title Annual Compliance Investment Allocation (€M)
+    "AI Act preparation" : 0.5
+    "Enhanced automation" : 0.3
+    "Regulatory intelligence" : 0.2
+    "Training enhancement" : 0.1
 ```
 
 ---
@@ -349,121 +433,260 @@ Investment Recommendations:
 ### 3.1 Intelligent Report Generation
 
 **Automated Reporting Framework:**
+
+```mermaid
+graph LR
+    Report[Reporting Engine]:::process
+    Report --> GDPR[GDPR Breach<br/>&lt;72 h]:::critical
+    Report --> NIS2[NIS2 Incident<br/>real-time]:::critical
+    Report --> SOC2[SOC 2 Controls<br/>monthly]:::process
+    Report --> ISO[ISO 27001 Mgmt<br/>quarterly]:::process
+    Report --> Board[Board Summary<br/>quarterly]:::team
+    Report --> Audit[Audit Evidence<br/>continuous]:::success
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef critical fill:#1e293b,stroke:#ef4444,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
 ```
-REGULATORY REPORTING AUTOMATION SYSTEM
 
-Report Types & Frequencies:
-├─ GDPR Breach Notifications: Automated within 72 hours
-├─ NIS2 Incident Reports: Real-time submission to national authorities
-├─ SOC 2 Control Effectiveness: Monthly automated assessment reports
-├─ ISO 27001 Management Review: Quarterly automated dashboards
-├─ Board Compliance Reports: Quarterly executive summaries
-└─ Audit Evidence Packages: Continuous compilation and organization
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Data &amp; narrative</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Live compliance data integration</li>
+      <li>AI-generated executive summaries</li>
+      <li>Automated charts &amp; dashboards</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Validation</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Cross-reference fact-checking</li>
+      <li>Regulator-specific formatting</li>
+      <li>Multi-language translation</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-3">Quality</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Consistency &amp; bias detection</li>
+      <li>Stakeholder review workflow</li>
+      <li>Continuous improvement loop</li>
+    </ul>
+  </div>
+</div>
 
-Automated Report Features:
-├─ Real-time Data Integration: Live compliance data and evidence
-├─ Intelligent Narratives: AI-generated executive summaries and explanations
-├─ Visual Analytics: Automated charts, trends, and compliance dashboards
-├─ Cross-Reference Validation: Automated fact-checking and consistency verification
-├─ Regulatory Formatting: Automated formatting for specific regulatory requirements
-└─ Multi-Language Support: Automated translation for multi-jurisdiction compliance
+**Worked example — GDPR breach notification (Article 33/34):**
 
-GDPR Breach Notification Example:
-├─ Incident Detection: Automated identification within 15 minutes
-├─ Impact Assessment: Automated risk and data subject impact analysis
-├─ Regulatory Classification: Automated determination of notification requirements
-├─ Report Generation: Complete GDPR Article 33/34 notification within 2 hours
-├─ Submission: Automated filing with relevant supervisory authorities
-└─ Stakeholder Communication: Automated data subject and partner notifications
+```mermaid
+flowchart LR
+    A[Incident detected<br/>&lt;15 min]:::critical --> B[Impact + DPA assessment<br/>auto]:::process
+    B --> C[Classification]:::process
+    C --> D[Report generation<br/>&lt;2 h]:::process
+    D --> E[Filed with supervisory authority]:::success
+    E --> F[Data subject + partner comms]:::team
 
-Reporting Quality Metrics:
-├─ Report Accuracy: 99.7% (Automated validation and cross-checking)
-├─ Submission Timeliness: 100% within regulatory deadlines
-├─ Regulatory Acceptance: 98.9% acceptance rate without corrections
-├─ Audit Evidence Quality: 99.2% auditor satisfaction score
-└─ Cost per Report: $89 average (vs. $1,240 manual preparation)
+    classDef critical fill:#1e293b,stroke:#ef4444,color:#fff
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-5 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">99.7%</div>
+    <div class="text-xs text-gray-400 mt-1">Report accuracy</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">100%</div>
+    <div class="text-xs text-gray-400 mt-1">On-time submissions</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">98.9%</div>
+    <div class="text-xs text-gray-400 mt-1">Accepted without rework</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">99.2%</div>
+    <div class="text-xs text-gray-400 mt-1">Auditor satisfaction</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">$89</div>
+    <div class="text-xs text-gray-400 mt-1">vs. $1,240 manual</div>
+  </div>
+</div>
 
 ### 3.2 Board & Executive Reporting
 
-**Executive Compliance Dashboard:**
-```
-EXECUTIVE COMPLIANCE SUMMARY - QUARTERLY BOARD REPORT
+**Executive Compliance Dashboard — Q4 2026 Board Report:**
 
-╔══════════════════════════════════════════════════════════════════════════╗
-║                        Q4 2026 COMPLIANCE REPORT                        ║
-║                              EXECUTIVE SUMMARY                           ║
-╠══════════════════════════════════════════════════════════════════════════╣
-║                                                                          ║
-║  COMPLIANCE PERFORMANCE OVERVIEW                                        ║
-║  ├─ Overall Compliance Score: 98.7% (Target: >95%, +1.2% vs Q3)        ║
-║  ├─ Regulatory Violations: 0 (Target: 0, Maintained perfect record)     ║
-║  ├─ Audit Results: Pass (All frameworks, zero findings)                ║
-║  └─ Regulatory Changes Adapted: 7 (100% adaptation success rate)        ║
-║                                                                          ║
-║  FINANCIAL IMPACT                                                       ║
-║  ├─ Compliance Cost Savings: $2.8M annually (75% reduction vs manual)  ║
-║  ├─ Avoided Regulatory Penalties: $15.2M annually (Risk mitigation)     ║
-║  ├─ Audit Cost Reduction: $0.9M annually (Continuous readiness)        ║
-║  └─ Total Financial Benefit: $18.9M annually (ROI: 1,427%)             ║
-║                                                                          ║
-║  STRATEGIC INITIATIVES                                                  ║
-║  ├─ EU AI Act Preparation: 78% complete (On track for 2027 deadline)    ║
-║  ├─ Enhanced Privacy Program: 92% complete (CPRA readiness)             ║
-║  ├─ Supply Chain Security: 89% complete (NIS2 compliance)              ║
-║  └─ Regulatory Intelligence: 100% operational (Proactive monitoring)    ║
-║                                                                          ║
-║  BOARD DECISIONS REQUIRED                                               ║
-║  ├─ EU AI Act Investment Approval: €0.5M (Recommended: APPROVE)         ║
-║  ├─ Multi-State Privacy Expansion: $0.3M (Recommended: APPROVE)         ║
-║  └─ Enhanced Training Program: $0.1M (Recommended: APPROVE)             ║
-║                                                                          ║
-╚══════════════════════════════════════════════════════════════════════════╝
+<div class="rounded-xl border border-purple-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+    <div>
+      <h3 class="text-xl font-bold text-white">Q4 2026 Compliance Report</h3>
+      <p class="text-sm text-gray-400 mt-1">Executive summary · board-ready</p>
+    </div>
+    <div class="text-right">
+      <div class="text-3xl font-bold text-emerald-300 font-mono leading-none">98.7%</div>
+      <div class="text-xs text-emerald-400 mt-1">+1.2% vs Q3 (target &gt;95%)</div>
+    </div>
+  </div>
 
-REGULATORY RISK ASSESSMENT:
-├─ Current Risk Level: Very Low (Comprehensive compliance maintained)
-├─ Emerging Risks: EU AI Act, expanding state privacy laws
-├─ Mitigation Status: Proactive preparation programs in progress
-├─ Board Attention Required: Strategic investment approvals
-└─ Competitive Advantage: Compliance excellence as market differentiator
-```
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div>
+      <h4 class="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-3">Performance overview</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-center justify-between"><span class="text-gray-200">Overall compliance</span><span class="font-mono text-emerald-300">98.7% ↑</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Regulatory violations</span><span class="font-mono text-emerald-300">0</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Audit results</span><span class="font-mono text-emerald-300">Pass · 0 findings</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Reg. changes adapted</span><span class="font-mono text-white">7 / 100%</span></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-3">Financial impact (annual)</h4>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-center justify-between"><span class="text-gray-200">Cost savings</span><span class="font-mono text-emerald-300">$2.8M</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Avoided penalties</span><span class="font-mono text-emerald-300">$15.2M</span></li>
+        <li class="flex items-center justify-between"><span class="text-gray-200">Audit cost reduction</span><span class="font-mono text-emerald-300">$0.9M</span></li>
+        <li class="flex items-center justify-between border-t border-gray-800 pt-2 mt-2"><span class="text-white font-semibold">Total benefit</span><span class="font-mono text-emerald-300 font-bold">$18.9M · ROI 1,427%</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2 mt-6 pt-6 border-t border-gray-800">
+    <div>
+      <h4 class="text-xs font-semibold text-amber-300 uppercase tracking-wider mb-3">Strategic initiatives</h4>
+      <div class="space-y-3 text-sm">
+        <div>
+          <div class="flex justify-between text-gray-200 mb-1"><span>EU AI Act preparation</span><span class="font-mono">78%</span></div>
+          <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width: 78%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-gray-200 mb-1"><span>Enhanced privacy (CPRA)</span><span class="font-mono">92%</span></div>
+          <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width: 92%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-gray-200 mb-1"><span>Supply-chain security (NIS2)</span><span class="font-mono">89%</span></div>
+          <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width: 89%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-gray-200 mb-1"><span>Regulatory intelligence</span><span class="font-mono">100%</span></div>
+          <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4 class="text-xs font-semibold text-purple-300 uppercase tracking-wider mb-3">Board decisions required</h4>
+      <ul class="space-y-2.5 text-sm">
+        <li class="flex items-start gap-2"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-xs font-semibold border border-emerald-500/40 mt-0.5">APPROVE</span><span class="text-gray-200">EU AI Act investment — €0.5M</span></li>
+        <li class="flex items-start gap-2"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-xs font-semibold border border-emerald-500/40 mt-0.5">APPROVE</span><span class="text-gray-200">Multi-state privacy expansion — $0.3M</span></li>
+        <li class="flex items-start gap-2"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-xs font-semibold border border-emerald-500/40 mt-0.5">APPROVE</span><span class="text-gray-200">Enhanced training program — $0.1M</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+**Regulatory risk assessment:**
+
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Current state</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li><span class="text-gray-400">Risk level:</span> Very Low</li>
+      <li><span class="text-gray-400">Mitigation:</span> Proactive prep in progress</li>
+      <li><span class="text-gray-400">Differentiator:</span> Compliance excellence</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Emerging risks</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>EU AI Act</li>
+      <li>Expanding state privacy laws</li>
+      <li>Board attention: strategic investment approvals</li>
+    </ul>
+  </div>
+</div>
 
 ### 3.3 Audit & Examination Readiness
 
 **Continuous Audit Preparation:**
+
+```mermaid
+flowchart TD
+    Source[Compliance systems<br/>logs · configs · controls]:::process
+    Source --> Collect[Real-time evidence gathering]:::process
+    Collect --> Organize[AI categorization + index]:::process
+    Organize --> Version[Versioning + change tracking]:::process
+    Version --> Repo[(Secure repository<br/>audit trail)]:::team
+    Repo --> QA[Validation + completeness QA]:::success
+    QA --> Present[Auditor-ready package]:::success
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
 ```
-AUDIT READINESS AUTOMATION SYSTEM
 
-Evidence Collection & Organization:
-├─ Real-time Evidence Gathering: Automated collection of compliance evidence
-├─ Intelligent Organization: AI-powered evidence categorization and indexing
-├─ Version Control: Automated evidence versioning and change tracking
-├─ Access Management: Secure evidence repository with audit trail
-├─ Quality Assurance: Automated evidence validation and completeness checking
-└─ Presentation Layer: Automated audit presentation and documentation
+**SOC 2 Type II preparation — by the numbers:**
 
-SOC 2 Type II Audit Preparation Example:
-├─ Control Evidence: 2,847 pieces of evidence automatically collected
-├─ Testing Documentation: 156 automated control tests documented
-├─ Exception Analysis: 3 minor exceptions identified and remediated
-├─ Management Response: Automated management assertion compilation
-├─ Auditor Package: Complete evidence package ready within 2 hours
-└─ Audit Timeline: 45% reduction in audit duration through preparation
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">2,847</div>
+    <div class="text-xs text-gray-400 mt-1">Evidence pieces auto-collected</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">156</div>
+    <div class="text-xs text-gray-400 mt-1">Control tests documented</div>
+  </div>
+  <div class="rounded-lg border border-amber-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">3</div>
+    <div class="text-xs text-gray-400 mt-1">Minor exceptions remediated</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">2 h</div>
+    <div class="text-xs text-gray-400 mt-1">Auditor package ready</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">45%</div>
+    <div class="text-xs text-gray-400 mt-1">Audit duration reduction</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">100%</div>
+    <div class="text-xs text-gray-400 mt-1">Cert success rate</div>
+  </div>
+</div>
 
-Regulatory Examination Readiness:
-├─ GDPR Supervisory Authority: Comprehensive data processing documentation
-├─ Banking Regulators: Complete risk management and control evidence
-├─ Healthcare Regulators: HIPAA administrative, physical, technical safeguards
-├─ Financial Regulators: SOX IT controls and cybersecurity frameworks
-└─ Industry Regulators: Sector-specific compliance evidence and testing
+**Regulatory examination readiness — sector coverage:**
 
-Audit Performance Metrics:
-├─ Evidence Completeness: 99.8% (Comprehensive automated collection)
-├─ Auditor Satisfaction: 97.3% (High-quality evidence presentation)
-├─ Audit Duration Reduction: 45% (Through superior preparation)
-├─ Audit Findings: Zero material weaknesses in past 24 months
-└─ Certification Success Rate: 100% (Perfect track record maintained)
+```mermaid
+graph LR
+    Eng[Audit Readiness Engine]:::process
+    Eng --> GDPR[GDPR DPA<br/>Processing docs]:::team
+    Eng --> Bank[Banking Regulators<br/>Risk + control evidence]:::team
+    Eng --> Health[Healthcare<br/>HIPAA admin/physical/technical]:::team
+    Eng --> Fin[Financial<br/>SOX IT + cyber]:::team
+    Eng --> Indu[Industry-specific<br/>Sector evidence + testing]:::team
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Performance</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li><span class="text-gray-400">Evidence completeness:</span> 99.8%</li>
+      <li><span class="text-gray-400">Auditor satisfaction:</span> 97.3%</li>
+      <li><span class="text-gray-400">Audit duration:</span> -45%</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Track record</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li><span class="text-gray-400">Material weaknesses (24 mo):</span> 0</li>
+      <li><span class="text-gray-400">Certification success:</span> 100%</li>
+    </ul>
+  </div>
+</div>
 
 ---
 
@@ -472,117 +695,175 @@ Audit Performance Metrics:
 ### 4.1 Proactive Regulatory Monitoring
 
 **Regulatory Horizon Scanning System:**
+
+```mermaid
+graph TD
+    Sources[Global Sources]:::team
+    Sources --> EU[EU Institutions<br/>EC · EP · Council]
+    Sources --> US[US Federal<br/>SEC · FTC · CISA · NIST]
+    Sources --> State[State / Provincial<br/>Privacy + cyber]
+    Sources --> Intl[International Bodies<br/>ISO · NIST · industry]
+    Sources --> Pro[Professional Networks<br/>Legal · consulting]
+    Sources --> Acad[Academic Research]
+
+    EU --> Engine[Intelligence Engine]:::process
+    US --> Engine
+    State --> Engine
+    Intl --> Engine
+    Pro --> Engine
+    Acad --> Engine
+
+    Engine --> Doc[Document analysis]:::process
+    Engine --> Imp[Impact + cost estimation]:::process
+    Engine --> Time[Timeline + deadline tracking]:::process
+    Engine --> Stake[Stakeholder analysis]:::process
+    Engine --> Plan[Implementation planning]:::success
+    Engine --> Risk[Risk quantification]:::warn
+
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
 ```
-REGULATORY INTELLIGENCE ENGINE
 
-Global Regulatory Monitoring:
-├─ EU Institutions: European Commission, Parliament, Council monitoring
-├─ US Federal Agencies: SEC, FTC, CISA, NIST regulatory developments
-├─ State & Provincial: Multi-state privacy law and cybersecurity regulations
-├─ International Bodies: ISO, NIST, industry standard organizations
-├─ Professional Networks: Legal counsel, consulting firms, industry associations
-└─ Academic Research: University research and regulatory policy analysis
+**Current regulatory horizon — next 24 months:**
 
-Automated Intelligence Processing:
-├─ Document Analysis: AI-powered analysis of regulatory proposals and guidance
-├─ Impact Assessment: Automated business impact analysis and cost estimation
-├─ Timeline Tracking: Regulatory development timeline and deadline monitoring
-├─ Stakeholder Analysis: Key stakeholder position tracking and influence assessment
-├─ Implementation Planning: Automated preparation timeline and resource planning
-└─ Risk Assessment: Regulatory risk quantification and strategic impact analysis
-
-Current Regulatory Horizon (Next 24 Months):
-├─ EU AI Act: Final implementation (2027) - Medium impact, preparation ongoing
-├─ California Privacy Rights Act: Enhanced enforcement (2026) - Low impact, ready
-├─ SEC Cybersecurity Rules: Full implementation (2026) - Low impact, compliant
-├─ NIS2 Directive: National transposition (2026) - Medium impact, 96% ready
-├─ State Privacy Laws: 8 new state laws expected - Medium impact, automated adaptation
-└─ Industry Standards: 3 major standard updates - Low impact, continuous compliance
-
-Intelligence Quality Metrics:
-├─ Regulatory Detection Speed: 89% detected within 48 hours of publication
-├─ Impact Assessment Accuracy: 94% accuracy in business impact prediction
-├─ Preparation Timeline Effectiveness: 97% successful regulatory adaptation
-├─ Cost Estimation Accuracy: 91% accuracy in compliance investment forecasting
-└─ Competitive Intelligence: 6-month average preparation lead vs. competitors
+```mermaid
+gantt
+    title Regulatory Roadmap (impact + readiness)
+    dateFormat  YYYY-MM
+    axisFormat  %Y-%m
+    section EU
+    EU AI Act (Medium · prep)        :ai, 2026-01, 2027-12
+    NIS2 transposition (Med · 96%)   :nis2, 2026-01, 2026-12
+    section US Federal
+    SEC Cyber Rules (Low · ready)    :sec, 2026-01, 2026-12
+    section US States
+    8 new state privacy laws (Med)   :sp, 2026-03, 2027-09
+    CPRA enforcement (Low · ready)   :cpra, 2026-01, 2026-06
+    section Industry
+    3 major standard updates (Low)   :std, 2026-06, 2027-06
 ```
+
+<div class="grid gap-4 lg:grid-cols-5 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">89%</div>
+    <div class="text-xs text-gray-400 mt-1">Detected &lt;48 h</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">94%</div>
+    <div class="text-xs text-gray-400 mt-1">Impact accuracy</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">97%</div>
+    <div class="text-xs text-gray-400 mt-1">Adaptation success</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">91%</div>
+    <div class="text-xs text-gray-400 mt-1">Cost estimation accuracy</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">6 mo</div>
+    <div class="text-xs text-gray-400 mt-1">Lead vs. competitors</div>
+  </div>
+</div>
 
 ### 4.2 Strategic Compliance Planning
 
-**Long-term Compliance Strategy:**
+**Long-term Compliance Strategy — 5-year roadmap:**
+
+```mermaid
+timeline
+    title 5-Year Regulatory Compliance Roadmap
+    2026-2027 : Foundation Strengthening
+              : EU AI Act preparation
+              : Enhanced privacy program
+              : Supply-chain security (NIS2)
+              : 98% automation target
+              : Predictive analytics
+    2027-2028 : Advanced Capabilities
+              : Quantum-safe cryptography
+              : Digital identity standards
+              : ESG compliance integration
+              : Cross-border data governance
+              : AI governance framework
+    2028-2029 : Innovation Leadership
+              : Regulatory sandbox participation
+              : Autonomous compliance
+              : Predictive regulatory modeling
+              : Global harmonization leadership
+              : Standards development role
+    2029-2030 : Market Leadership
+              : Compliance-as-a-Service
+              : Regulatory consulting
+              : Industry benchmark setter
+              : Thought leadership
+              : Sustainable competitive moat
 ```
-5-YEAR REGULATORY COMPLIANCE ROADMAP
 
-2026-2027: Foundation Strengthening
-├─ EU AI Act Implementation: Complete preparation and certification process
-├─ Enhanced Privacy Program: Multi-state and international privacy compliance
-├─ Supply Chain Security: NIS2 directive full implementation and optimization
-├─ Automation Enhancement: 98% compliance automation achievement target
-└─ Regulatory Intelligence: Advanced predictive analytics implementation
-
-2027-2028: Advanced Capabilities
-├─ Quantum-Safe Cryptography: Preparation for post-quantum regulatory requirements
-├─ Digital Identity Standards: Implementation of emerging digital identity frameworks
-├─ ESG Compliance Integration: Environmental and social governance automation
-├─ Cross-Border Data Governance: Enhanced international data transfer management
-└─ AI Governance Framework: Comprehensive AI ethics and governance program
-
-2028-2029: Innovation Leadership
-├─ Regulatory Sandbox Participation: Active engagement in regulatory innovation programs
-├─ Autonomous Compliance: Near-complete automation with minimal human intervention
-├─ Predictive Regulatory Modeling: Advanced AI-powered regulatory forecasting
-├─ Global Harmonization: Leading multi-jurisdiction compliance harmonization efforts
-└─ Industry Standards Development: Active participation in regulatory standard setting
-
-2029-2030: Market Leadership
-├─ Compliance-as-a-Service: Commercialization of compliance automation platform
-├─ Regulatory Consulting: Expert advisory services for complex compliance challenges
-├─ Industry Benchmarking: Compliance excellence as competitive differentiation
-├─ Thought Leadership: Recognition as regulatory compliance innovation leader
-└─ Strategic Advantage: Sustainable competitive moat through compliance excellence
-
-Investment Planning:
-├─ 2026-2027: €2.1M (Foundation and AI Act preparation)
-├─ 2027-2028: €1.8M (Advanced capability development)
-├─ 2028-2029: €1.5M (Innovation leadership initiatives)
-├─ 2029-2030: €1.2M (Market leadership and commercialization)
-└─ Total 5-Year Investment: €6.6M (Projected ROI: 890% through risk mitigation and efficiency)
+```mermaid
+xychart-beta
+    title "5-Year Investment Plan (€M)"
+    x-axis ["2026-27", "2027-28", "2028-29", "2029-30"]
+    y-axis "Investment €M" 0 --> 3
+    bar [2.1, 1.8, 1.5, 1.2]
 ```
+
+<div class="rounded-xl border border-purple-500/40 bg-gray-900 p-5 my-6 text-center">
+  <div class="text-xs text-gray-400 uppercase tracking-wider mb-2">Total 5-year investment</div>
+  <div class="text-3xl font-bold text-white font-mono">€6.6M</div>
+  <div class="text-sm text-emerald-300 mt-1">Projected ROI 890% via risk mitigation + efficiency</div>
+</div>
 
 ### 4.3 Competitive Compliance Intelligence
 
-**Market Compliance Benchmarking:**
+**Industry compliance maturity — Prismatic position:**
+
+```mermaid
+pie title Industry Compliance Maturity Distribution
+    "Tier 1 Leaders (Top 10%)" : 10
+    "Tier 2 Followers (20%)" : 20
+    "Tier 3 Adopters (40%)" : 40
+    "Tier 4 Laggards (30%)" : 30
 ```
-COMPETITIVE COMPLIANCE ANALYSIS
 
-Industry Compliance Maturity Assessment:
-├─ Tier 1 Leaders (Top 10%): Advanced automation, proactive regulatory engagement
-├─ Tier 2 Followers (Next 20%): Moderate automation, reactive compliance management
-├─ Tier 3 Adopters (Next 40%): Basic compliance, manual processes predominant
-├─ Tier 4 Laggards (Bottom 30%): Minimal compliance, high regulatory risk
-└─ Prismatic Position: Tier 1 Leader (Top 5% compliance maturity)
+<div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-4 my-6 text-center">
+  <div class="text-sm text-emerald-300">Prismatic position: <strong class="text-white">Tier 1 Leader · Top 5% maturity</strong></div>
+</div>
 
-Compliance Competitive Advantages:
-├─ Automation Level: 95% vs. 35% industry average (+60 percentage points)
-├─ Regulatory Violation Risk: <0.1% vs. 15% industry average (-14.9 percentage points)
-├─ Compliance Costs: 25% of industry average (75% cost advantage)
-├─ Audit Readiness: Continuous vs. 6-month preparation (85% time advantage)
-└─ Regulatory Agility: 2 weeks adaptation vs. 6 months industry average (92% speed advantage)
+**Competitive advantages vs. industry average:**
 
-Market Impact Analysis:
-├─ Customer Confidence: Compliance excellence as sales differentiator
-├─ Regulatory Relationship: Proactive regulator engagement and trust building
-├─ Investor Attraction: ESG and governance leadership for investment appeal
-├─ Talent Acquisition: Compliance innovation culture attracting top talent
-└─ Strategic Partnerships: Compliance leadership enabling strategic alliances
-
-Competitive Moat Sustainability:
-├─ Technology Advantage: 3-5 year lead in compliance automation
-├─ Regulatory Intelligence: Superior horizon scanning and preparation capabilities
-├─ Process Excellence: Organizational compliance culture and capability
-├─ Network Effects: Regulatory relationship strength and industry recognition
-└─ Continuous Innovation: Ongoing investment in compliance advancement and excellence
+```mermaid
+xychart-beta
+    title "Prismatic vs. Industry Average"
+    x-axis ["Automation %", "Violation risk %", "Cost (% of avg)", "Adapt speed (wks)"]
+    y-axis "Value" 0 --> 100
+    bar [95, 0.1, 25, 2]
+    line [35, 15, 100, 24]
 ```
+
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Market impact</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Sales differentiator (customer confidence)</li>
+      <li>Proactive regulator engagement</li>
+      <li>ESG / governance investor appeal</li>
+      <li>Talent acquisition magnet</li>
+      <li>Strategic alliance enabler</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-3">Sustainable moat</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>3-5 year automation tech lead</li>
+      <li>Superior horizon scanning</li>
+      <li>Compliance culture &amp; capability</li>
+      <li>Regulator relationships + recognition</li>
+      <li>Continuous compliance investment</li>
+    </ul>
+  </div>
+</div>
 
 ---
 
@@ -591,120 +872,217 @@ Competitive Moat Sustainability:
 ### 5.1 Financial Services Compliance
 
 **Banking & Financial Regulation Automation:**
+
+```mermaid
+graph LR
+    Eng[Financial Compliance Engine]:::process
+    Eng --> Basel[Basel III<br/>Capital adequacy]
+    Eng --> DF[Dodd-Frank<br/>SIFI requirements]
+    Eng --> Mifid[MiFID II<br/>Market transparency]
+    Eng --> PSD[PSD2<br/>Open banking]
+    Eng --> GDPRF[GDPR Financial<br/>Data privacy]
+    Eng --> AML[AML / KYC<br/>SAR reporting]
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
 ```
-FINANCIAL SERVICES REGULATORY FRAMEWORK
 
-Core Banking Regulations:
-├─ Basel III: Capital adequacy and risk management automation
-├─ Dodd-Frank: Systemically important financial institution requirements
-├─ MiFID II: Investment services and market transparency compliance
-├─ PSD2: Payment services and open banking regulatory requirements
-├─ GDPR Financial: Financial data protection and privacy requirements
-└─ Anti-Money Laundering: AML/KYC compliance and suspicious activity reporting
+```mermaid
+flowchart TD
+    Auto[Automated Financial Compliance]:::process
+    Auto --> Cap[Capital adequacy monitoring]
+    Auto --> Risk[Market / credit / op risk]
+    Auto --> Tx[AML / KYC screening]
+    Auto --> Rep[Regulatory reporting]
+    Auto --> Audit[Audit trail generation]
+    Auto --> Stress[Stress testing]
 
-Automated Financial Compliance:
-├─ Capital Adequacy Monitoring: Real-time capital ratio calculation and reporting
-├─ Risk Management: Automated market, credit, and operational risk assessment
-├─ Transaction Monitoring: Automated AML/KYC screening and alert generation
-├─ Regulatory Reporting: Automated submission of regulatory returns and filings
-├─ Audit Trail Generation: Complete transaction and decision audit documentation
-└─ Stress Testing: Automated regulatory stress test execution and reporting
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+```
 
-Financial Compliance Dashboard:
-├─ Capital Ratios: Tier 1 Capital 12.8% (Target: >11%, Regulatory: >8%)
-├─ Risk Metrics: VaR within limits, no regulatory breaches
-├─ AML Alerts: 847 alerts processed, 12 SARs filed, zero false negatives
-├─ Regulatory Submissions: 100% on-time filing rate, zero rejections
-└─ Audit Results: Clean audit opinions across all regulatory examinations
+**Financial compliance dashboard — live snapshot:**
 
-ROI Analysis:
-├─ Regulatory Penalty Avoidance: $25M annually (Historical penalty risk)
-├─ Operational Efficiency: $8.3M annually (Process automation savings)
-├─ Capital Optimization: $12.1M annually (Efficient capital allocation)
-├─ Audit Cost Reduction: $2.8M annually (Continuous readiness)
-└─ Total Financial Services ROI: $48.2M annually (Investment: $4.2M, ROI: 1,048%)
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Tier 1 Capital</div>
+    <div class="text-2xl font-bold text-white font-mono">12.8%</div>
+    <div class="text-xs text-gray-400 mt-1">target &gt;11% · reg &gt;8%</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">VaR / risk limits</div>
+    <div class="text-2xl font-bold text-white font-mono">In bounds</div>
+    <div class="text-xs text-gray-400 mt-1">0 regulatory breaches</div>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">AML alerts</div>
+    <div class="text-2xl font-bold text-white font-mono">847</div>
+    <div class="text-xs text-gray-400 mt-1">12 SARs filed · 0 false negatives</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Reg. filings</div>
+    <div class="text-2xl font-bold text-white font-mono">100%</div>
+    <div class="text-xs text-gray-400 mt-1">on-time · 0 rejections</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Audit results</div>
+    <div class="text-2xl font-bold text-white font-mono">Clean</div>
+    <div class="text-xs text-gray-400 mt-1">across all examinations</div>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Total ROI</div>
+    <div class="text-2xl font-bold text-white font-mono">$48.2M</div>
+    <div class="text-xs text-gray-400 mt-1">annual · ROI 1,048%</div>
+  </div>
+</div>
+
+```mermaid
+pie title Annual Value Creation — Financial Services ($48.2M)
+    "Penalty avoidance ($25M)" : 25
+    "Capital optimization ($12.1M)" : 12.1
+    "Operational efficiency ($8.3M)" : 8.3
+    "Audit cost reduction ($2.8M)" : 2.8
 ```
 
 ### 5.2 Healthcare Compliance Automation
 
 **Healthcare Regulatory Framework:**
+
+```mermaid
+graph LR
+    Reg[Healthcare Regulations]:::process
+    Reg --> HIPAA[HIPAA<br/>Admin/physical/technical]
+    Reg --> HITECH[HITECH<br/>Breach notification]
+    Reg --> FDA[FDA<br/>Device cyber + quality]
+    Reg --> State[State Health Laws<br/>Privacy + licensing]
+    Reg --> Intl[EU MDR · ISO 13485]
+    Reg --> Accred[Joint Commission · NCQA]
+
+    Auto[Automated Compliance]:::success
+    Auto --> PHI[PHI protection]
+    Auto --> AC[RBAC + audit logging]
+    Auto --> Breach[Breach response]
+    Auto --> Dev[Device security + patching]
+    Auto --> QMS[ISO 13485 QMS]
+    Auto --> GCP[GCP clinical trial compliance]
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
-HEALTHCARE REGULATORY COMPLIANCE AUTOMATION
 
-Primary Healthcare Regulations:
-├─ HIPAA: Administrative, physical, and technical safeguards automation
-├─ HITECH: Breach notification and audit requirement automation
-├─ FDA Regulations: Medical device cybersecurity and quality system compliance
-├─ State Health Laws: Multi-state healthcare privacy and professional licensing
-├─ International: EU Medical Device Regulation (MDR), ISO 13485 quality management
-└─ Accreditation: Joint Commission, NCQA, and other healthcare accreditation standards
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">HIPAA score</div>
+    <div class="text-2xl font-bold text-white font-mono">99.4%</div>
+    <div class="text-xs text-gray-400 mt-1">0 violations / 36 months</div>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Breach response</div>
+    <div class="text-2xl font-bold text-white font-mono">&lt;30 min</div>
+    <div class="text-xs text-gray-400 mt-1">assess · &lt;60 d notification</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Device security</div>
+    <div class="text-2xl font-bold text-white font-mono">100%</div>
+    <div class="text-xs text-gray-400 mt-1">inventory + vuln mgmt</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">QMS effectiveness</div>
+    <div class="text-2xl font-bold text-white font-mono">99.7%</div>
+    <div class="text-xs text-gray-400 mt-1">performance score</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Patient safety</div>
+    <div class="text-2xl font-bold text-white font-mono">0</div>
+    <div class="text-xs text-gray-400 mt-1">incidents from compliance failure</div>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Total healthcare ROI</div>
+    <div class="text-2xl font-bold text-white font-mono">$12.5M</div>
+    <div class="text-xs text-gray-400 mt-1">annual · ROI 495%</div>
+  </div>
+</div>
 
-Healthcare-Specific Automation:
-├─ PHI Protection: Automated protected health information security and privacy
-├─ Access Controls: Healthcare role-based access control and audit logging
-├─ Breach Response: Automated healthcare data breach assessment and notification
-├─ Medical Device Security: Automated medical device cybersecurity and patch management
-├─ Quality Management: ISO 13485 quality management system automation
-└─ Clinical Trial Compliance: GCP (Good Clinical Practice) automated compliance monitoring
-
-Healthcare Compliance Metrics:
-├─ HIPAA Compliance Score: 99.4% (Zero violations in 36 months)
-├─ Breach Response Time: <30 minutes assessment, <60 days notification compliance
-├─ Medical Device Security: 100% inventory tracking, automated vulnerability management
-├─ Quality System Effectiveness: 99.7% quality system performance score
-└─ Patient Safety: Zero patient safety incidents attributable to compliance failures
-
-Healthcare ROI:
-├─ HIPAA Penalty Avoidance: $5.2M annually (Based on industry violation rates)
-├─ Medical Device Security: $3.1M annually (Cyber risk mitigation)
-├─ Quality System Efficiency: $2.8M annually (Process automation and improvement)
-├─ Audit and Inspection Readiness: $1.4M annually (Continuous preparation)
-└─ Total Healthcare ROI: $12.5M annually (Investment: $2.1M, ROI: 495%)
+```mermaid
+pie title Annual Healthcare Value Creation ($12.5M)
+    "HIPAA penalty avoidance ($5.2M)" : 5.2
+    "Device security ($3.1M)" : 3.1
+    "QMS efficiency ($2.8M)" : 2.8
+    "Audit / inspection ($1.4M)" : 1.4
 ```
 
 ### 5.3 Manufacturing & Industrial Compliance
 
 **Industrial Regulatory Automation:**
+
+```mermaid
+graph TD
+    Reg[Industrial Regulations]:::process
+    Reg --> ISO9[ISO 9001 · Quality]
+    Reg --> ISO14[ISO 14001 · Environment]
+    Reg --> ISO45[ISO 45001 · OH&amp;S]
+    Reg --> NIST[NIST CSF]
+    Reg --> GMP[FDA GMP]
+    Reg --> Sect[Sector: ISO/TS 16949 · AS9100 · ISO 13485]
+
+    Cyber[Manufacturing Cyber]:::warn
+    Cyber --> OT[OT / IT convergence]
+    Cyber --> ICS[SCADA / PLC / HMI]
+    Cyber --> Sup[Supply-chain security]
+    Cyber --> PL[Production-line integrity]
+    Cyber --> DP[Data protection]
+    Cyber --> IR[Incident response]
+
+    Env[Environment + Safety]:::success
+    Env --> EM[Environmental monitoring]
+    Env --> GHG[Emissions tracking]
+    Env --> WM[Waste management]
+    Env --> SM[Safety management]
+    Env --> CM[Chemical management]
+    Env --> RR[Reg. reporting]
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
-MANUFACTURING REGULATORY COMPLIANCE FRAMEWORK
 
-Industrial Regulations:
-├─ ISO 9001: Quality management system automation and continuous improvement
-├─ ISO 14001: Environmental management system compliance and reporting
-├─ ISO 45001: Occupational health and safety management system automation
-├─ NIST Cybersecurity Framework: Manufacturing cybersecurity risk management
-├─ FDA Manufacturing: Good Manufacturing Practice (GMP) compliance automation
-└─ Industry-Specific: Automotive (ISO/TS 16949), Aerospace (AS9100), Medical Device (ISO 13485)
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Quality system</div>
+    <div class="text-2xl font-bold text-white font-mono">99.8%</div>
+    <div class="text-xs text-gray-400 mt-1">effectiveness score</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Environmental</div>
+    <div class="text-2xl font-bold text-white font-mono">100%</div>
+    <div class="text-xs text-gray-400 mt-1">submissions · 0 violations</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Safety performance</div>
+    <div class="text-2xl font-bold text-white font-mono">99.2%</div>
+    <div class="text-xs text-gray-400 mt-1">-40% incidents</div>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Cyber maturity</div>
+    <div class="text-2xl font-bold text-white font-mono">96%</div>
+    <div class="text-xs text-gray-400 mt-1">manufacturing CSF</div>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Productivity gain</div>
+    <div class="text-2xl font-bold text-white font-mono">+15%</div>
+    <div class="text-xs text-gray-400 mt-1">via compliance automation</div>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Total manufacturing ROI</div>
+    <div class="text-2xl font-bold text-white font-mono">$31.9M</div>
+    <div class="text-xs text-gray-400 mt-1">annual · ROI 740%</div>
+  </div>
+</div>
 
-Manufacturing Cybersecurity:
-├─ OT/IT Convergence: Operational technology and information technology security integration
-├─ Industrial Control Systems: SCADA, PLC, and HMI cybersecurity monitoring
-├─ Supply Chain Security: Vendor cybersecurity assessment and monitoring
-├─ Production Line Security: Manufacturing process security and integrity monitoring
-├─ Data Protection: Industrial data classification and protection automation
-└─ Incident Response: Manufacturing-specific cybersecurity incident response procedures
-
-Environmental & Safety Automation:
-├─ Environmental Monitoring: Automated environmental impact assessment and reporting
-├─ Emissions Tracking: Automated greenhouse gas emissions calculation and reporting
-├─ Waste Management: Automated waste tracking, classification, and disposal compliance
-├─ Safety Management: Automated workplace safety monitoring and incident reporting
-├─ Chemical Management: Automated chemical inventory and safety data sheet management
-└─ Regulatory Reporting: Automated environmental and safety regulatory submissions
-
-Manufacturing Compliance Metrics:
-├─ Quality System Performance: 99.8% quality system effectiveness score
-├─ Environmental Compliance: 100% regulatory submission compliance, zero violations
-├─ Safety Performance: 99.2% safety system effectiveness, 40% incident reduction
-├─ Cybersecurity Posture: 96% manufacturing cybersecurity maturity score
-└─ Operational Efficiency: 15% productivity improvement through compliance automation
-
-Manufacturing ROI:
-├─ Regulatory Penalty Avoidance: $8.7M annually (Environmental and safety violations)
-├─ Quality Improvement: $12.3M annually (Defect reduction and customer satisfaction)
-├─ Safety Cost Reduction: $4.1M annually (Workplace incident prevention)
-├─ Operational Efficiency: $6.8M annually (Process automation and optimization)
-└─ Total Manufacturing ROI: $31.9M annually (Investment: $3.8M, ROI: 740%)
+```mermaid
+pie title Annual Manufacturing Value Creation ($31.9M)
+    "Quality improvement ($12.3M)" : 12.3
+    "Penalty avoidance ($8.7M)" : 8.7
+    "Operational efficiency ($6.8M)" : 6.8
+    "Safety cost reduction ($4.1M)" : 4.1
 ```
 
 ---
@@ -713,126 +1091,191 @@ Manufacturing ROI:
 
 ### 6.1 Compliance Platform Deployment
 
-**Phased Implementation Approach:**
+**Phased Implementation Approach — 12 months:**
+
+```mermaid
+gantt
+    title Compliance Automation Roadmap
+    dateFormat  YYYY-MM-DD
+    axisFormat  M%m
+    section Phase 1 — Foundation
+    Platform deployment           :p1a, 2026-01-01, 30d
+    GDPR · SOC 2 · ISO 27001      :p1b, after p1a, 30d
+    Data integration              :p1c, after p1a, 45d
+    Team training                 :p1d, after p1a, 60d
+    section Phase 2 — Expansion
+    NIS2 · CCPA · industry        :p2a, after p1b, 45d
+    Predictive analytics          :p2b, after p2a, 30d
+    Board dashboards              :p2c, after p2a, 30d
+    Audit automation              :p2d, after p2a, 45d
+    section Phase 3 — Innovation
+    AI / ML enhancement           :p3a, 2026-07-01, 60d
+    Competitive intelligence      :p3b, after p3a, 45d
+    Strategic planning            :p3c, after p3a, 90d
+    Excellence achievement        :p3d, after p3c, 30d
 ```
-COMPLIANCE AUTOMATION IMPLEMENTATION ROADMAP
 
-Phase 1: Foundation & Core Frameworks (Months 1-3)
-├─ Platform Deployment: Core compliance automation platform installation
-├─ Primary Frameworks: GDPR, SOC 2, ISO 27001 automation implementation
-├─ Data Integration: Business system integration and evidence collection setup
-├─ Team Training: Compliance team platform proficiency and workflow training
-├─ Initial Monitoring: Basic compliance monitoring and gap detection activation
-└─ Quick Wins: Immediate compliance efficiency improvements and cost savings
-
-Phase 2: Advanced Automation & Expansion (Months 4-6)
-├─ Framework Expansion: NIS2, CCPA, industry-specific regulation integration
-├─ Advanced Analytics: Predictive compliance analytics and risk forecasting
-├─ Regulatory Intelligence: Horizon scanning and proactive change management
-├─ Board Integration: Executive dashboard and board reporting implementation
-├─ Audit Readiness: Continuous audit preparation and evidence automation
-└─ Process Optimization: Compliance workflow refinement and efficiency enhancement
-
-Phase 3: Intelligence & Innovation (Months 7-12)
-├─ AI Enhancement: Advanced artificial intelligence and machine learning integration
-├─ Competitive Intelligence: Market benchmarking and competitive analysis
-├─ Strategic Planning: Long-term compliance strategy and roadmap development
-├─ Stakeholder Integration: Customer, investor, and regulator communication automation
-├─ Innovation Projects: Emerging technology compliance and regulatory sandbox participation
-└─ Excellence Achievement: Industry-leading compliance maturity and recognition
-
-Implementation Success Metrics:
-├─ Automation Achievement: 95% compliance process automation within 12 months
-├─ Cost Reduction: 75% compliance operational cost reduction
-├─ Risk Mitigation: 95% regulatory violation risk reduction
-├─ Efficiency Improvement: 85% faster compliance reporting and response
-└─ ROI Realization: 500-1,200% return on investment within 24 months
-```
+<div class="grid gap-4 lg:grid-cols-5 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">95%</div>
+    <div class="text-xs text-gray-400 mt-1">Automation in 12 mo</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">75%</div>
+    <div class="text-xs text-gray-400 mt-1">Operational cost cut</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">95%</div>
+    <div class="text-xs text-gray-400 mt-1">Violation risk cut</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">85%</div>
+    <div class="text-xs text-gray-400 mt-1">Faster reporting</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-2xl font-bold text-white font-mono">500-1200%</div>
+    <div class="text-xs text-gray-400 mt-1">ROI in 24 mo</div>
+  </div>
+</div>
 
 ### 6.2 Financial Impact & ROI Analysis
 
 **Comprehensive ROI Calculation:**
+
+```mermaid
+pie title Year-1 Implementation Investment ($3.2M)
+    "Platform licensing ($1.2M)" : 1.2
+    "Professional services ($0.8M)" : 0.8
+    "Integration / setup ($0.5M)" : 0.5
+    "Ongoing operation ($0.4M)" : 0.4
+    "Training / change ($0.3M)" : 0.3
 ```
-REGULATORY COMPLIANCE AUTOMATION ROI ANALYSIS
 
-Implementation Investment:
-├─ Platform Licensing: $1.2M annually (Core automation platform)
-├─ Professional Services: $0.8M (Implementation and customization)
-├─ Training & Change Management: $0.3M (Team development and adoption)
-├─ Integration & Setup: $0.5M (System integration and configuration)
-├─ Ongoing Operation: $0.4M annually (Platform operation and maintenance)
-└─ Total Investment: $3.2M (Year 1), $1.6M annually (Years 2+)
-
-Direct Cost Savings:
-├─ Personnel Reduction: $2.8M annually (Compliance FTE optimization)
-├─ Consultant Savings: $1.9M annually (Reduced external compliance consulting)
-├─ Audit Preparation: $1.1M annually (Continuous readiness vs. periodic preparation)
-├─ Regulatory Reporting: $0.8M annually (Automated vs. manual reporting)
-├─ Process Efficiency: $1.2M annually (Workflow automation and optimization)
-└─ Total Direct Savings: $7.8M annually
-
-Risk Mitigation Value:
-├─ Regulatory Penalties: $15.2M annually (Avoided fines and sanctions)
-├─ Business Disruption: $3.8M annually (Regulatory compliance continuity)
-├─ Reputation Protection: $2.1M annually (Brand value preservation)
-├─ Competitive Advantage: $1.5M annually (Market positioning benefit)
-├─ Insurance Savings: $0.6M annually (Reduced regulatory risk premiums)
-└─ Total Risk Mitigation: $23.2M annually
-
-Strategic Value Creation:
-├─ Market Access: $4.2M annually (Faster regulatory approval for new markets)
-├─ Customer Confidence: $2.8M annually (Compliance excellence as differentiator)
-├─ Investor Attraction: $1.9M annually (ESG and governance leadership premium)
-├─ Partnership Enablement: $1.1M annually (Compliance-enabled strategic partnerships)
-├─ Innovation Acceleration: $0.8M annually (Compliance-supported innovation)
-└─ Total Strategic Value: $10.8M annually
-
-5-Year Financial Analysis:
-├─ Total Investment: $9.6M (Initial + 4 years operation)
-├─ Total Value Creation: $209M (Direct + Risk + Strategic value)
-├─ Net Benefit: $199.4M
-├─ ROI: 2,077% (5-year cumulative)
-├─ NPV: $154.7M (10% discount rate)
-└─ Payback Period: 4.8 months
+```mermaid
+xychart-beta
+    title "Annual Value by Category ($M)"
+    x-axis ["Direct savings", "Risk mitigation", "Strategic value"]
+    y-axis "Annual $M" 0 --> 30
+    bar [7.8, 23.2, 10.8]
 ```
+
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Direct savings ($7.8M / yr)</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200 font-mono">
+      <li>$2.8M · Personnel optimization</li>
+      <li>$1.9M · Consultant reduction</li>
+      <li>$1.2M · Workflow efficiency</li>
+      <li>$1.1M · Audit preparation</li>
+      <li>$0.8M · Reporting automation</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Risk mitigation ($23.2M / yr)</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200 font-mono">
+      <li>$15.2M · Avoided penalties</li>
+      <li>$3.8M · Business disruption</li>
+      <li>$2.1M · Reputation protection</li>
+      <li>$1.5M · Competitive advantage</li>
+      <li>$0.6M · Insurance savings</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-3">Strategic value ($10.8M / yr)</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200 font-mono">
+      <li>$4.2M · Market access</li>
+      <li>$2.8M · Customer confidence</li>
+      <li>$1.9M · Investor attraction</li>
+      <li>$1.1M · Partnership enablement</li>
+      <li>$0.8M · Innovation acceleration</li>
+    </ul>
+  </div>
+</div>
+
+<div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="text-xs text-gray-400 uppercase tracking-wider mb-2">5-year financial analysis</div>
+  <div class="grid gap-4 lg:grid-cols-3">
+    <div>
+      <div class="text-sm text-gray-400">Total investment</div>
+      <div class="text-2xl font-bold text-white font-mono">$9.6M</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">Total value creation</div>
+      <div class="text-2xl font-bold text-emerald-300 font-mono">$209M</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">Net benefit</div>
+      <div class="text-2xl font-bold text-emerald-300 font-mono">$199.4M</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">5-year ROI</div>
+      <div class="text-2xl font-bold text-white font-mono">2,077%</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">NPV (10%)</div>
+      <div class="text-2xl font-bold text-white font-mono">$154.7M</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">Payback period</div>
+      <div class="text-2xl font-bold text-white font-mono">4.8 months</div>
+    </div>
+  </div>
+</div>
 
 ### 6.3 Competitive Advantage & Market Position
 
 **Compliance Excellence as Strategic Differentiator:**
+
+```mermaid
+quadrantChart
+    title Competitive Positioning — Compliance Capability vs. Cost
+    x-axis Higher cost --> Lower cost
+    y-axis Lower capability --> Higher capability
+    quadrant-1 Excellence (target zone)
+    quadrant-2 Premium-priced
+    quadrant-3 Race to bottom
+    quadrant-4 Cheap but weak
+    Prismatic: [0.88, 0.95]
+    Tier 1 peers: [0.55, 0.78]
+    Tier 2 followers: [0.45, 0.55]
+    Tier 3 adopters: [0.40, 0.35]
+    Tier 4 laggards: [0.30, 0.18]
 ```
-MARKET DIFFERENTIATION THROUGH COMPLIANCE LEADERSHIP
 
-Competitive Positioning:
-├─ Automation Leadership: 95% vs. 35% industry average automation
-├─ Risk Profile: Lowest regulatory risk profile in industry
-├─ Cost Efficiency: 75% lower compliance costs than competitors
-├─ Agility: 92% faster regulatory adaptation and response
-├─ Quality: Highest compliance maturity score in sector
-└─ Innovation: Industry leader in compliance technology and process innovation
-
-Market Impact:
-├─ Customer Acquisition: Compliance excellence as sales differentiator
-├─ Premium Pricing: 5-10% price premium justified by compliance leadership
-├─ Market Access: Faster entry into regulated markets and jurisdictions
-├─ Strategic Partnerships: Compliance strength enabling high-value partnerships
-├─ Investor Confidence: ESG and governance leadership attracting investment
-└─ Talent Acquisition: Compliance innovation culture attracting top professionals
-
-Sustainable Competitive Advantages:
-├─ Technology Moat: 3-5 year lead in compliance automation technology
-├─ Regulatory Relationships: Strong regulator relationships and trust
-├─ Organizational Capability: Deep compliance culture and expertise
-├─ Network Effects: Industry recognition and thought leadership position
-├─ Continuous Innovation: Ongoing investment in compliance advancement
-└─ Scale Economics: Decreasing marginal cost of compliance with business growth
-
-Long-term Strategic Value:
-├─ Market Leadership: Recognition as industry compliance innovation leader
-├─ Regulatory Influence: Active participation in regulatory development and standard setting
-├─ Commercialization Opportunity: Potential monetization of compliance platform and expertise
-├─ Acquisition Premium: Compliance excellence increasing enterprise valuation
-└─ Strategic Optionality: Compliance strength enabling strategic flexibility and growth options
-```
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Market impact</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Sales differentiator</li>
+      <li>5-10% pricing premium</li>
+      <li>Faster regulated-market entry</li>
+      <li>High-value partnerships</li>
+      <li>ESG-driven investor confidence</li>
+      <li>Talent magnet</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-3">Sustainable advantages</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>3-5 year technology moat</li>
+      <li>Regulator trust + relationships</li>
+      <li>Deep compliance culture</li>
+      <li>Network effects + thought leadership</li>
+      <li>Continuous innovation investment</li>
+      <li>Scale economics</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Long-term value</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Industry recognition</li>
+      <li>Regulatory influence</li>
+      <li>Commercialization optionality</li>
+      <li>Acquisition premium</li>
+      <li>Strategic flexibility</li>
+    </ul>
+  </div>
+</div>
 
 ---
 

@@ -175,28 +175,80 @@ gantt
 
 **Comprehensive Cybersecurity Due Diligence:**
 
-**Security Posture Evaluation:**
-```
-TARGET COMPANY CYBERSECURITY ASSESSMENT
+**Security Posture Evaluation — Target Company:**
 
-Overall Security Grade: B+ (Score: 78/100)
-├─ Technical Controls: 82/100 (Above industry average)
-├─ Process Maturity: 76/100 (Moderate governance)
-├─ Compliance Status: 85/100 (Strong regulatory posture)
-└─ Incident History: 65/100 (2 historical breaches, well-managed)
+<div class="rounded-xl border border-blue-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-800">
+    <div>
+      <h3 class="text-lg font-bold text-white">Cybersecurity Assessment</h3>
+      <p class="text-xs text-gray-400 mt-1">Overall grade · weighted composite</p>
+    </div>
+    <div class="text-right">
+      <div class="text-3xl font-bold text-emerald-300 font-mono leading-none">B+ · 78</div>
+      <div class="text-xs text-gray-400 mt-1">/ 100 score</div>
+    </div>
+  </div>
+  <div class="space-y-3">
+    <div>
+      <div class="flex justify-between text-sm text-gray-200 mb-1"><span>Technical controls</span><span class="font-mono">82</span></div>
+      <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width: 82%"></div></div>
+    </div>
+    <div>
+      <div class="flex justify-between text-sm text-gray-200 mb-1"><span>Process maturity</span><span class="font-mono">76</span></div>
+      <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width: 76%"></div></div>
+    </div>
+    <div>
+      <div class="flex justify-between text-sm text-gray-200 mb-1"><span>Compliance status</span><span class="font-mono">85</span></div>
+      <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width: 85%"></div></div>
+    </div>
+    <div>
+      <div class="flex justify-between text-sm text-gray-200 mb-1"><span>Incident history</span><span class="font-mono">65</span></div>
+      <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width: 65%"></div></div>
+    </div>
+  </div>
+</div>
 
-Key Findings:
-├─ Strengths: Strong technical infrastructure, automated monitoring
-├─ Weaknesses: Limited security awareness training, patch management
-├─ Opportunities: Integration with acquirer's security platform
-└─ Threats: Industry-specific threat landscape, regulatory changes
+**SWOT (cyber lens):**
 
-Financial Impact Analysis:
-├─ Current Risk Exposure: $3.2M annually
-├─ Post-Acquisition Risk: $1.8M (with integration)
-├─ Integration Costs: $1.2M (12-month timeline)
-└─ ROI of Integration: 187% (3-year horizon)
-```
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Strengths</h4>
+    <p class="text-sm text-gray-200">Strong technical infrastructure · automated monitoring</p>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Weaknesses</h4>
+    <p class="text-sm text-gray-200">Limited security-awareness training · patch management gaps</p>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Opportunities</h4>
+    <p class="text-sm text-gray-200">Integration with acquirer's security platform</p>
+  </div>
+  <div class="rounded-xl border border-red-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-red-300 uppercase tracking-wider mb-3">Threats</h4>
+    <p class="text-sm text-gray-200">Industry-specific threat landscape · regulatory changes</p>
+  </div>
+</div>
+
+**Financial impact (annual run-rate):**
+
+<div class="grid gap-4 lg:grid-cols-4 my-6">
+  <div class="rounded-lg border border-red-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-red-300 mb-2">Current risk</div>
+    <div class="text-2xl font-bold text-white font-mono">$3.2M</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Post-integration</div>
+    <div class="text-2xl font-bold text-white font-mono">$1.8M</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Integration cost</div>
+    <div class="text-2xl font-bold text-white font-mono">$1.2M</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">3-yr ROI</div>
+    <div class="text-2xl font-bold text-white font-mono">187%</div>
+  </div>
+</div>
 
 **Threat Intelligence Analysis:**
 - **Historical Incident Review**: Breach history, response effectiveness, lessons learned
@@ -207,154 +259,285 @@ Financial Impact Analysis:
 ### 2.2 Financial Intelligence & Credit Risk
 
 **Autonomous Financial Analysis:**
+
+<div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-800">
+    <div>
+      <h3 class="text-lg font-bold text-white">Financial Intelligence Assessment</h3>
+      <p class="text-xs text-gray-400 mt-1">Credit rating · YoY uplift</p>
+    </div>
+    <div class="text-right">
+      <div class="text-3xl font-bold text-emerald-300 font-mono leading-none">A-</div>
+      <div class="text-xs text-gray-400 mt-1">↑ from B+ (2024)</div>
+    </div>
+  </div>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <div>
+      <h4 class="text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-3">Strengths</h4>
+      <ul class="space-y-1.5 text-sm text-gray-200">
+        <li>Strong cash flow · moderate debt</li>
+        <li>78% recurring revenue · predictable growth</li>
+        <li>EBITDA margin +3% YoY</li>
+        <li>Strong working capital + reserves</li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="text-xs font-semibold text-red-300 uppercase tracking-wider mb-3">Red flags</h4>
+      <ul class="space-y-1.5 text-sm text-gray-200">
+        <li>Related-party tx: <span class="font-mono">12% revenue</span></li>
+        <li>AR days: <span class="font-mono">45 (vs 32 industry)</span></li>
+        <li>Top-5 customer concentration: <span class="font-mono">67%</span></li>
+        <li>2023 environmental fine: <span class="font-mono">$2.3M</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+```mermaid
+pie title Synergy Opportunities ($38M annual + $15M one-time)
+    "Cost synergies ($12M)" : 12
+    "Revenue synergies ($8M)" : 8
+    "Tax optimization ($3M)" : 3
+    "Working capital one-time ($15M)" : 15
 ```
-FINANCIAL INTELLIGENCE ASSESSMENT
 
-Credit Rating: A- (Improved from B+ in 2024)
-├─ Financial Stability: Strong cash flow, moderate debt levels
-├─ Revenue Quality: Recurring revenue 78%, predictable growth
-├─ Profitability Trends: EBITDA margin improving (+3% YoY)
-└─ Liquidity Position: Strong working capital, adequate reserves
-
-Red Flags Analysis:
-├─ Related Party Transactions: 12% of revenue (Requires scrutiny)
-├─ Accounts Receivable: 45-day average (Industry: 32 days)
-├─ Customer Concentration: Top 5 customers = 67% revenue
-└─ Regulatory Penalties: $2.3M environmental fine (2023)
-
-Synergy Opportunities:
-├─ Cost Synergies: $12M annually (Operational overlap elimination)
-├─ Revenue Synergies: $8M annually (Cross-selling opportunities)
-├─ Tax Optimization: $3M annually (Structure optimization)
-└─ Working Capital: $15M one-time (Process optimization)
-
-Integration Complexity: Medium (6-12 month timeline)
-Financial Risk Grade: B+ (Strong fundamentals, manageable risks)
-```
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Integration complexity</div>
+    <div class="text-xl font-bold text-white">Medium · 6-12 mo</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Financial risk grade</div>
+    <div class="text-xl font-bold text-white">B+ · manageable</div>
+  </div>
+</div>
 
 ### 2.3 Regulatory Compliance Validation
 
-**Multi-Jurisdiction Compliance Assessment:**
+**Multi-Jurisdiction Compliance Assessment** — Primary jurisdictions: EU (GDPR, NIS2), US (Federal, State), Czech Republic.
+
+```mermaid
+xychart-beta
+    title "Compliance Score by Domain (%)"
+    x-axis ["Data Protection", "Financial Reg.", "Industry-specific", "Employment Law"]
+    y-axis "Score %" 0 --> 100
+    bar [92, 96, 88, 94]
 ```
-REGULATORY COMPLIANCE MATRIX
 
-PRIMARY JURISDICTIONS: EU (GDPR, NIS2), US (Federal, State), Czech Republic
-├─ Data Protection: 92% compliant (GDPR, CCPA ready)
-├─ Financial Regulation: 96% compliant (SOX, Basel III alignment)
-├─ Industry-Specific: 88% compliant (Sector regulations current)
-└─ Employment Law: 94% compliant (Multi-country employment)
+**Compliance gaps + remediation cost / timeline:**
 
-Compliance Gaps Identified:
-├─ NIS2 Directive: 18 months to full compliance (€2.1M investment)
-├─ California Privacy Rights: 6 months to compliance (€0.5M)
-├─ Czech Personal Data: 3 months to alignment (€0.2M)
-└─ Industry Standards: 12 months to certification (€1.2M)
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-2">
+      <h4 class="text-base font-bold text-white">NIS2 Directive</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">18 months</span>
+    </div>
+    <p class="text-sm text-gray-300">Investment: <span class="font-mono text-white">€2.1M</span></p>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-2">
+      <h4 class="text-base font-bold text-white">California Privacy Rights</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/40">6 months</span>
+    </div>
+    <p class="text-sm text-gray-300">Investment: <span class="font-mono text-white">€0.5M</span></p>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-2">
+      <h4 class="text-base font-bold text-white">Czech Personal Data</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">3 months</span>
+    </div>
+    <p class="text-sm text-gray-300">Investment: <span class="font-mono text-white">€0.2M</span></p>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-2">
+      <h4 class="text-base font-bold text-white">Industry Standards</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/40">12 months</span>
+    </div>
+    <p class="text-sm text-gray-300">Investment: <span class="font-mono text-white">€1.2M</span></p>
+  </div>
+</div>
 
-Post-Merger Compliance Strategy:
-├─ Harmonization Timeline: 18 months for full integration
-├─ Investment Required: €4.0M total compliance alignment
-├─ Risk Mitigation: Staged compliance with interim measures
-└─ Regulatory Relations: Proactive engagement strategy
-
-Compliance Risk Grade: A- (Strong foundation, manageable gaps)
-```
+<div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-5 my-6">
+  <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Post-merger compliance strategy</h4>
+  <ul class="space-y-1.5 text-sm text-gray-200">
+    <li><span class="text-gray-400">Harmonization timeline:</span> 18 months for full integration</li>
+    <li><span class="text-gray-400">Total investment:</span> <span class="font-mono text-white">€4.0M</span></li>
+    <li><span class="text-gray-400">Risk mitigation:</span> staged compliance with interim measures</li>
+    <li><span class="text-gray-400">Regulatory relations:</span> proactive engagement strategy</li>
+    <li class="border-t border-gray-800 pt-2 mt-2"><span class="text-gray-400">Compliance risk grade:</span> <span class="font-bold text-emerald-300">A- · strong foundation, manageable gaps</span></li>
+  </ul>
+</div>
 
 ### 2.4 Operational Risk & Business Continuity
 
-**Operational Resilience Assessment:**
+**Operational Resilience Assessment** — Business continuity maturity: <strong>Level 3 (Advanced)</strong>.
+
+<div class="grid gap-4 lg:grid-cols-4 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Disaster recovery</div>
+    <div class="text-xl font-bold text-white font-mono">RTO 2h</div>
+    <div class="text-xs text-gray-400 mt-1">RPO 15 min</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Supply chain</div>
+    <div class="text-xl font-bold text-white font-mono">3 + 2</div>
+    <div class="text-xs text-gray-400 mt-1">primary + backups</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Geo. footprint</div>
+    <div class="text-xl font-bold text-white font-mono">4 countries</div>
+    <div class="text-xs text-gray-400 mt-1">balanced revenue</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Tech uptime</div>
+    <div class="text-xl font-bold text-white font-mono">99.7%</div>
+    <div class="text-xs text-gray-400 mt-1">cloud-first</div>
+  </div>
+</div>
+
+```mermaid
+quadrantChart
+    title Operational Risk Areas — Likelihood vs. Impact
+    x-axis Low Likelihood --> High Likelihood
+    y-axis Low Impact --> High Impact
+    quadrant-1 Manage actively
+    quadrant-2 Plan + monitor
+    quadrant-3 Accept
+    quadrant-4 Mitigate now
+    Key person dependency: [0.55, 0.78]
+    Single-source suppliers: [0.65, 0.72]
+    Technology debt: [0.70, 0.55]
+    Market concentration: [0.45, 0.85]
 ```
-OPERATIONAL RISK EVALUATION
 
-Business Continuity Maturity: Level 3 (Advanced)
-├─ Disaster Recovery: RTO 2 hours, RPO 15 minutes
-├─ Supply Chain Resilience: 3 primary suppliers, 2 backup strategies
-├─ Geographic Diversification: 4 countries, balanced revenue distribution
-└─ Technology Resilience: Cloud-first architecture, 99.7% uptime
-
-Critical Risk Areas:
-├─ Key Person Dependency: CEO succession planning needed
-├─ Single-Source Suppliers: 2 critical suppliers (Mitigation planned)
-├─ Technology Debt: Legacy systems 23% of infrastructure
-└─ Market Concentration: 67% revenue from single market segment
-
-Integration Synergies:
-├─ Operational Excellence: Best practice sharing and optimization
-├─ Supply Chain: Combined purchasing power and supplier diversification
-├─ Technology: Platform consolidation and modernization opportunities
-└─ Geographic: Market expansion through operational footprint
-
-Operational Risk Grade: B+ (Strong foundation, identified improvements)
-Post-Integration Timeline: 12-18 months for full optimization
-```
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Integration synergies</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Best-practice sharing &amp; ops excellence</li>
+      <li>Combined purchasing power · supplier diversification</li>
+      <li>Platform consolidation + modernization</li>
+      <li>Market expansion via combined footprint</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Verdict</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li><span class="text-gray-400">Operational risk grade:</span> <span class="font-bold text-white">B+</span></li>
+      <li><span class="text-gray-400">Post-integration timeline:</span> 12-18 months</li>
+    </ul>
+  </div>
+</div>
 
 ### 2.5 Cultural Fit & Human Capital
 
-**Cultural Due Diligence Assessment:**
+**Cultural Due Diligence Assessment** — Compatibility score: <strong class="font-mono">82 / 100</strong> (strong alignment potential).
+
+```mermaid
+graph LR
+    Comp[Cultural Compatibility 82/100]:::team
+    Comp --> L[Leadership: Collaborative<br/>vs Hierarchical acquirer]
+    Comp --> D[Decisions: Data-driven<br/>strong alignment]
+    Comp --> I[Innovation: High<br/>risk-taking encouraged]
+    Comp --> W[Work Env: Hybrid remote<br/>compatible]
+
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
 ```
-CULTURAL INTEGRATION ANALYSIS
 
-Cultural Compatibility Score: 82/100 (Strong alignment potential)
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Human capital strengths</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>94% employee satisfaction · low turnover</li>
+      <li>Strong technical + cultural alignment</li>
+      <li>Experienced leadership · proven track record</li>
+      <li>Competitive compensation + equity</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Integration risk factors</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Direct vs. diplomatic communication</li>
+      <li>Individual vs. team-based perf. mgmt</li>
+      <li>Remote-first vs. office-centric</li>
+      <li>Limited prior M&amp;A experience</li>
+    </ul>
+  </div>
+</div>
 
-Cultural Assessment Matrix:
-├─ Leadership Style: Collaborative (vs. Hierarchical acquirer)
-├─ Decision Making: Data-driven (Strong alignment)
-├─ Innovation Culture: High innovation, risk-taking encouraged
-└─ Work Environment: Hybrid remote, flexible (Compatible)
+```mermaid
+flowchart LR
+    A[Pre-close cultural mapping]:::process --> B[24-month integration plan]:::process
+    B --> C[Cultural ambassadors]:::team
+    B --> D[Retention: 95% critical roles]:::success
+    B --> E[Milestone checkpoints]:::process
+    C --> F[Success metrics<br/>satisfaction · retention · productivity]:::success
+    D --> F
+    E --> F
 
-Human Capital Evaluation:
-├─ Talent Quality: 94% employee satisfaction, low turnover
-├─ Skills Assessment: Strong technical capabilities, cultural alignment
-├─ Management Team: Experienced leadership, proven track record
-└─ Compensation: Competitive packages, equity participation
-
-Integration Risk Factors:
-├─ Communication Style: Direct communication vs. diplomatic acquirer
-├─ Performance Management: Individual vs. team-based evaluation
-├─ Geographic Distribution: Remote-first vs. office-centric cultures
-└─ Change Management: Previous M&A experience limited
-
-Cultural Integration Plan:
-├─ Timeline: 24-month integration with milestone checkpoints
-├─ Key Personnel Retention: 95% target for critical roles
-├─ Cultural Ambassador Program: Cross-company culture integration
-└─ Success Metrics: Employee satisfaction, retention, productivity
-
-Cultural Risk Grade: A- (Strong compatibility, manageable differences)
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
+
+<div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-4 my-6 text-center">
+  <span class="text-sm text-gray-400">Cultural risk grade:</span>
+  <span class="text-lg font-bold text-emerald-300 ml-2">A- · strong compatibility, manageable differences</span>
+</div>
 
 ### 2.6 Technology & IP Assessment
 
 **Technology Due Diligence Framework:**
+
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Technology stack</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Cloud-native microservices · 85% cloud</li>
+      <li>Strong cyber posture · automated monitoring</li>
+      <li>10x scaling design</li>
+      <li>Active R&amp;D · competitive moats</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-3">IP portfolio</h4>
+    <ul class="space-y-1.5 text-sm text-gray-200">
+      <li>Patents: <span class="font-mono text-white">47 granted · 23 pending</span></li>
+      <li>Trademarks: <span class="font-mono text-white">15 registered</span></li>
+      <li>Trade secrets documented</li>
+      <li>Licensing: <span class="font-mono text-white">12 in / 8 out · all current</span></li>
+    </ul>
+  </div>
+</div>
+
+```mermaid
+graph LR
+    Syn[Technology Synergies]:::success
+    Syn --> P[Platform integration<br/>API-first, compatible arch]
+    Syn --> D[Data synergies<br/>complementary datasets]
+    Syn --> R[R&amp;D consolidation<br/>shared innovation]
+    Syn --> IP[IP cross-licensing<br/>portfolio enhancement]
+
+    Risk[Technology Risks]:::warn
+    Risk --> L[Legacy systems · 15%<br/>roadmap exists]
+    Risk --> K[3 critical devs<br/>retention plan needed]
+    Risk --> V[8 critical vendors<br/>diversify]
+    Risk --> O[Obsolescence: Low<br/>modern + maintained]
+
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
 ```
-TECHNOLOGY & INTELLECTUAL PROPERTY ANALYSIS
 
-Technology Stack Assessment:
-├─ Architecture: Modern cloud-native, microservices (85% cloud)
-├─ Security: Strong cybersecurity posture, automated monitoring
-├─ Scalability: Platform designed for 10x growth capacity
-└─ Innovation: Active R&D, patent portfolio, competitive moats
-
-Intellectual Property Portfolio:
-├─ Patents: 47 granted, 23 pending (Core technology protected)
-├─ Trademarks: 15 registered marks across key markets
-├─ Trade Secrets: Proprietary algorithms and processes documented
-└─ Licensing: 12 inbound licenses, 8 outbound (All current)
-
-Technology Synergies:
-├─ Platform Integration: Compatible architectures, API-first design
-├─ Data Synergies: Complementary datasets and analytics capabilities
-├─ R&D Consolidation: Combined research efforts, shared innovation
-└─ IP Cross-Licensing: Patent portfolio enhancement opportunities
-
-Technology Risk Assessment:
-├─ Legacy Systems: 15% of infrastructure (Modernization roadmap exists)
-├─ Key Personnel: 3 critical developers (Retention plan required)
-├─ Vendor Dependencies: 8 critical vendors (Diversification opportunities)
-└─ Obsolescence Risk: Low (Modern stack, active maintenance)
-
-Technology Risk Grade: A- (Strong technology foundation, manageable risks)
-Integration Complexity: Medium (12-18 month technical integration)
-```
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Technology risk grade</div>
+    <div class="text-xl font-bold text-white">A- · manageable</div>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Integration complexity</div>
+    <div class="text-xl font-bold text-white">Medium · 12-18 mo</div>
+  </div>
+</div>
 
 ### 2.7-2.10 Additional Due Diligence Topics
 
@@ -388,103 +571,154 @@ Integration Complexity: Medium (12-18 month technical integration)
 
 ### 3.1 Comprehensive Risk Assessment Framework
 
-**Risk Grading Methodology:**
-```
-PRISMATIC PLATFORM M&A RISK GRADING SYSTEM
+**Risk Grading Methodology — Prismatic A-F system:**
 
-Grade A (90-100): Excellent - Minimal integration risk, strong synergies
-├─ Financial: Strong fundamentals, predictable cash flows
-├─ Operational: Excellent processes, minimal integration complexity
-├─ Regulatory: Full compliance, proactive regulatory management
-└─ Strategic: Clear synergies, strong cultural alignment
-
-Grade B (80-89): Good - Manageable risks, positive synergy potential
-├─ Financial: Solid fundamentals, minor working capital adjustments
-├─ Operational: Good processes, moderate integration requirements
-├─ Regulatory: Compliant with minor gaps, defined remediation plan
-└─ Strategic: Clear value creation, some cultural adaptation needed
-
-Grade C (70-79): Fair - Significant risks, uncertain synergy realization
-├─ Financial: Adequate fundamentals, working capital concerns
-├─ Operational: Average processes, significant integration requirements
-├─ Regulatory: Compliance gaps requiring investment
-└─ Strategic: Unclear synergies, cultural integration challenges
-
-Grade D (60-69): Poor - High risk, limited synergy potential
-├─ Financial: Weak fundamentals, cash flow concerns
-├─ Operational: Poor processes, complex integration requirements
-├─ Regulatory: Significant compliance issues
-└─ Strategic: Limited synergies, major cultural misalignment
-
-Grade F (0-59): Unacceptable - Extreme risk, negative synergy potential
-├─ Financial: Failing fundamentals, insolvency risk
-├─ Operational: Broken processes, integration likely to fail
-├─ Regulatory: Major compliance violations
-└─ Strategic: Destructive acquisition, cultural incompatibility
-```
+<div class="grid gap-4 lg:grid-cols-1 my-6">
+  <div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">Grade A · 90-100 · Excellent</h4>
+        <p class="text-xs text-gray-400">Minimal integration risk · strong synergies</p>
+      </div>
+      <span class="px-3 py-1 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">STRONG BUY</span>
+    </div>
+    <p class="text-xs text-gray-300">Strong financials · excellent operations · full compliance · clear synergies + cultural fit</p>
+  </div>
+  <div class="rounded-xl border border-blue-500/40 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">Grade B · 80-89 · Good</h4>
+        <p class="text-xs text-gray-400">Manageable risks · positive synergy potential</p>
+      </div>
+      <span class="px-3 py-1 rounded text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/40">BUY</span>
+    </div>
+    <p class="text-xs text-gray-300">Solid fundamentals · good processes · minor compliance gaps · value creation clear</p>
+  </div>
+  <div class="rounded-xl border border-amber-500/40 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">Grade C · 70-79 · Fair</h4>
+        <p class="text-xs text-gray-400">Significant risks · uncertain synergy realization</p>
+      </div>
+      <span class="px-3 py-1 rounded text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">CONDITIONAL BUY</span>
+    </div>
+    <p class="text-xs text-gray-300">Adequate fundamentals · working-capital concerns · compliance gaps · cultural challenges</p>
+  </div>
+  <div class="rounded-xl border border-orange-500/40 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">Grade D · 60-69 · Poor</h4>
+        <p class="text-xs text-gray-400">High risk · limited synergy potential</p>
+      </div>
+      <span class="px-3 py-1 rounded text-xs font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/40">HOLD / PASS</span>
+    </div>
+    <p class="text-xs text-gray-300">Weak financials · poor processes · significant compliance issues · cultural misalignment</p>
+  </div>
+  <div class="rounded-xl border border-red-500/40 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h4 class="text-base font-bold text-white">Grade F · 0-59 · Unacceptable</h4>
+        <p class="text-xs text-gray-400">Extreme risk · negative synergy potential</p>
+      </div>
+      <span class="px-3 py-1 rounded text-xs font-semibold bg-red-500/15 text-red-300 border border-red-500/40">STRONG SELL</span>
+    </div>
+    <p class="text-xs text-gray-300">Failing fundamentals · insolvency risk · broken processes · destructive acquisition</p>
+  </div>
+</div>
 
 ### 3.2 Financial Impact Quantification
 
-**Risk-Adjusted Valuation Model:**
+**Risk-Adjusted Valuation Model** — Base valuation reference: <strong class="font-mono">$100M</strong> (pre-due-diligence estimate).
+
+```mermaid
+xychart-beta
+    title "Valuation Adjustment by Grade (% of base)"
+    x-axis ["Grade A", "Grade B", "Grade C", "Grade D", "Grade F"]
+    y-axis "Adjustment %" -100 --> 20
+    bar [10, 2.5, -15, -32.5, -75]
 ```
-M&A VALUATION ADJUSTMENT FRAMEWORK
 
-Base Valuation: $100M (Pre-due diligence estimate)
+**Worked example — Grade B+ target (score 83 / 100):**
 
-Risk Adjustments by Grade:
-├─ Grade A: +5% to +15% (Premium for low risk, clear synergies)
-├─ Grade B: 0% to +5% (Baseline valuation with moderate risk)
-├─ Grade C: -10% to -20% (Discount for integration complexity)
-├─ Grade D: -25% to -40% (Significant discount for high risk)
-└─ Grade F: -50% to -100% (Deal termination recommended)
+```mermaid
+flowchart LR
+    A[Base $100M]:::process --> B[+2% risk adj]:::success
+    B --> C[Integration costs -$5M]:::warn
+    C --> D[Synergy NPV +$15M]:::success
+    D --> E[Adjusted $110-115M]:::success
 
-Example: Grade B+ Target (Score: 83/100)
-Base Valuation: $100M
-Risk Adjustment: +2% (Strong fundamentals, manageable risks)
-Integration Costs: -$5M (Cybersecurity and compliance alignment)
-Synergy Value: +$15M NPV (Operational and revenue synergies)
-Adjusted Valuation Range: $110M - $115M
-
-Confidence Interval: 87% (High confidence in valuation range)
-Integration Probability: 92% (High likelihood of successful integration)
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Confidence interval</div>
+    <div class="text-2xl font-bold text-white font-mono">87%</div>
+    <div class="text-xs text-gray-400 mt-1">High confidence in valuation range</div>
+  </div>
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Integration probability</div>
+    <div class="text-2xl font-bold text-white font-mono">92%</div>
+    <div class="text-xs text-gray-400 mt-1">High likelihood of success</div>
+  </div>
+</div>
 
 ### 3.3 Deal Recommendation Matrix
 
-**Investment Committee Decision Support:**
-```
-INVESTMENT COMMITTEE RECOMMENDATION MATRIX
+**Investment Committee Recommendation Matrix:**
 
-Grade A Targets: STRONG BUY
-├─ Recommendation: Proceed with aggressive bid
-├─ Integration: Fast-track integration planning
-├─ Financing: Premium financing terms justified
-└─ Timeline: Accelerated transaction timeline
-
-Grade B Targets: BUY
-├─ Recommendation: Proceed with competitive bid
-├─ Integration: Standard integration approach
-├─ Financing: Market-rate financing appropriate
-└─ Timeline: Normal transaction timeline
-
-Grade C Targets: CONDITIONAL BUY
-├─ Recommendation: Proceed with significant contingencies
-├─ Integration: Enhanced integration planning required
-├─ Financing: Conservative financing with milestones
-└─ Timeline: Extended due diligence timeline
-
-Grade D Targets: HOLD/PASS
-├─ Recommendation: Significant concerns, renegotiate or pass
-├─ Integration: Major integration risks identified
-├─ Financing: High-risk financing with protective covenants
-└─ Timeline: Extended timeline for risk mitigation
-
-Grade F Targets: STRONG SELL
-├─ Recommendation: Do not proceed, terminate negotiations
-├─ Integration: Integration failure highly probable
-├─ Financing: Financing not recommended
-└─ Timeline: Immediate deal termination
-```
+<div class="overflow-x-auto my-6">
+  <table class="w-full text-sm border-collapse">
+    <thead>
+      <tr class="border-b border-gray-700">
+        <th class="text-left p-3 text-gray-300">Grade</th>
+        <th class="text-left p-3 text-gray-300">Action</th>
+        <th class="text-left p-3 text-gray-300">Integration</th>
+        <th class="text-left p-3 text-gray-300">Financing</th>
+        <th class="text-left p-3 text-gray-300">Timeline</th>
+      </tr>
+    </thead>
+    <tbody class="text-gray-200">
+      <tr class="border-b border-gray-800">
+        <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">A · STRONG BUY</span></td>
+        <td class="p-3">Aggressive bid</td>
+        <td class="p-3">Fast-track</td>
+        <td class="p-3">Premium terms</td>
+        <td class="p-3">Accelerated</td>
+      </tr>
+      <tr class="border-b border-gray-800">
+        <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/40">B · BUY</span></td>
+        <td class="p-3">Competitive bid</td>
+        <td class="p-3">Standard approach</td>
+        <td class="p-3">Market rate</td>
+        <td class="p-3">Normal</td>
+      </tr>
+      <tr class="border-b border-gray-800">
+        <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">C · CONDITIONAL</span></td>
+        <td class="p-3">Significant contingencies</td>
+        <td class="p-3">Enhanced planning</td>
+        <td class="p-3">Conservative + milestones</td>
+        <td class="p-3">Extended DD</td>
+      </tr>
+      <tr class="border-b border-gray-800">
+        <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/40">D · HOLD / PASS</span></td>
+        <td class="p-3">Renegotiate or pass</td>
+        <td class="p-3">Major risks identified</td>
+        <td class="p-3">High-risk + covenants</td>
+        <td class="p-3">Extended for mitigation</td>
+      </tr>
+      <tr>
+        <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-red-500/15 text-red-300 border border-red-500/40">F · STRONG SELL</span></td>
+        <td class="p-3">Terminate negotiations</td>
+        <td class="p-3">Failure probable</td>
+        <td class="p-3">Not recommended</td>
+        <td class="p-3">Immediate termination</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 ---
 
@@ -492,39 +726,56 @@ Grade F Targets: STRONG SELL
 
 ### 4.1 434 AI Agent Coordination
 
-**Multi-Agent Due Diligence Architecture:**
+**Multi-Agent Due Diligence Architecture — 434 specialized agents:**
+
+```mermaid
+pie title 434-Agent Allocation Across DD Phases
+    "Analysis (150)" : 150
+    "Validation (100)" : 100
+    "Reporting (75)" : 75
+    "Monitoring (59)" : 59
+    "Reconnaissance (50)" : 50
 ```
-AI AGENT COORDINATION FOR M&A DUE DILIGENCE
 
-Reconnaissance Agents (50 agents):
-├─ Public Records Mining: Corporate registries, court filings
-├─ Financial Intelligence: Credit reports, financial databases
-├─ Regulatory Research: Compliance databases, enforcement actions
-└─ Competitive Intelligence: Market research, competitor analysis
+```mermaid
+graph TD
+    Recon[Reconnaissance · 50 agents]:::team
+    Recon --> R1[Public records mining]
+    Recon --> R2[Financial intelligence]
+    Recon --> R3[Regulatory research]
+    Recon --> R4[Competitive intelligence]
 
-Analysis Agents (150 agents):
-├─ Financial Analysis: Statement analysis, ratio calculations
-├─ Risk Assessment: Multi-domain risk quantification
-├─ Compliance Validation: Regulatory requirement mapping
-└─ Integration Planning: Synergy identification and quantification
+    Anal[Analysis · 150 agents]:::process
+    Anal --> A1[Financial analysis]
+    Anal --> A2[Risk assessment]
+    Anal --> A3[Compliance validation]
+    Anal --> A4[Integration planning]
 
-Validation Agents (100 agents):
-├─ Cross-Reference Validation: Multi-source fact verification
-├─ Quality Assurance: Data accuracy and completeness validation
-├─ Bias Detection: Analysis neutrality and objectivity verification
-└─ Confidence Scoring: Reliability assessment for all findings
+    Val[Validation · 100 agents]:::success
+    Val --> V1[Cross-reference]
+    Val --> V2[Quality assurance]
+    Val --> V3[Bias detection]
+    Val --> V4[Confidence scoring]
 
-Reporting Agents (75 agents):
-├─ Executive Summary: Key findings and recommendations
-├─ Detailed Reports: Comprehensive analysis documentation
-├─ Visualization: Charts, graphs, and risk dashboards
-└─ Presentation Materials: Investment committee presentations
+    Rep[Reporting · 75 agents]:::team
+    Rep --> P1[Executive summary]
+    Rep --> P2[Detailed reports]
+    Rep --> P3[Visualization]
+    Rep --> P4[IC presentations]
 
-Monitoring Agents (59 agents):
-├─ Real-time Updates: Ongoing target monitoring during deal process
-├─ Change Detection: Material changes in target status
-├─ Alert Generation: Critical issue identification and escalation
-└─ Post-Close Monitoring: Integration progress and success tracking
+    Mon[Monitoring · 59 agents]:::warn
+    Mon --> M1[Real-time updates]
+    Mon --> M2[Change detection]
+    Mon --> M3[Alert generation]
+    Mon --> M4[Post-close tracking]
+
+    Recon --> Anal --> Val --> Rep
+    Val --> Mon
+
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
 ```
 
 ### 4.2 OSINT Source Integration
@@ -559,33 +810,44 @@ Monitoring Agents (59 agents):
 ### 4.3 Cross-Validation & Quality Assurance
 
 **Triple-Validation Framework:**
+
+```mermaid
+flowchart TD
+    Raw[Raw findings]:::process --> L1[Layer 1<br/>Source validation]:::process
+    L1 --> L2[Layer 2<br/>Analysis validation]:::process
+    L2 --> L3[Layer 3<br/>Conclusion validation]:::success
+    L3 --> Final[Validated insight<br/>+ confidence score]:::success
+
+    L1 -.- L1d[3+ sources<br/>freshness · reliability<br/>conflict resolution]
+    L2 -.- L2d[Multi-agent consensus<br/>expert review<br/>bias detection]
+    L3 -.- L3d[Statistical validation<br/>back-testing<br/>IC review]
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
-CROSS-VALIDATION METHODOLOGY
 
-Layer 1: Source Validation (Data Accuracy)
-├─ Multiple Source Confirmation: 3+ independent sources required
-├─ Data Freshness Verification: Timestamp and currency validation
-├─ Source Reliability Scoring: Historical accuracy assessment
-└─ Conflicting Information Resolution: Systematic conflict resolution
-
-Layer 2: Analysis Validation (Methodology Accuracy)
-├─ Multi-Agent Consensus: Independent analysis by multiple AI agents
-├─ Human Expert Review: Critical findings validated by specialists
-├─ Methodology Consistency: Standardized analysis frameworks
-└─ Bias Detection: Systematic bias identification and correction
-
-Layer 3: Conclusion Validation (Decision Quality)
-├─ Risk Model Validation: Statistical model accuracy assessment
-├─ Historical Performance: Back-testing against previous deals
-├─ Stakeholder Review: Investment committee and advisor validation
-└─ Continuous Learning: Model improvement based on outcomes
-
-Confidence Scoring:
-├─ High Confidence (90-100%): 3+ sources, expert validated, low risk
-├─ Medium Confidence (70-89%): 2-3 sources, model validated, moderate risk
-├─ Low Confidence (50-69%): 1-2 sources, limited validation, high risk
-└─ Insufficient Data (<50%): Additional investigation required
-```
+<div class="grid gap-4 lg:grid-cols-4 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">High</div>
+    <div class="text-xl font-bold text-white font-mono">90-100%</div>
+    <div class="text-xs text-gray-400 mt-1">3+ sources · expert · low risk</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Medium</div>
+    <div class="text-xl font-bold text-white font-mono">70-89%</div>
+    <div class="text-xs text-gray-400 mt-1">2-3 sources · model validated</div>
+  </div>
+  <div class="rounded-lg border border-amber-500/30 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Low</div>
+    <div class="text-xl font-bold text-white font-mono">50-69%</div>
+    <div class="text-xs text-gray-400 mt-1">1-2 sources · limited validation</div>
+  </div>
+  <div class="rounded-lg border border-red-500/30 bg-gray-900 p-4">
+    <div class="text-xs uppercase tracking-wider text-red-300 mb-2">Insufficient</div>
+    <div class="text-xl font-bold text-white font-mono">&lt; 50%</div>
+    <div class="text-xs text-gray-400 mt-1">Additional investigation needed</div>
+  </div>
+</div>
 
 ---
 
@@ -593,112 +855,202 @@ Confidence Scoring:
 
 ### 5.1 Automated Integration Roadmaps
 
-**Post-Acquisition Integration Framework:**
+**Post-Acquisition Integration Framework — 100 days:**
+
+```mermaid
+gantt
+    title 100-Day Integration Roadmap
+    dateFormat  X
+    axisFormat  Day %d
+    section Days 1-30 — Foundation
+    Cybersecurity assessment      :f1, 0, 14d
+    Critical compliance alignment :f2, 0, 30d
+    Business continuity check     :f3, 7, 14d
+    Stakeholder comms             :f4, 0, 30d
+    IMO establishment             :f5, 0, 14d
+    section Days 31-60 — Integration
+    Core system integration       :i1, 30, 30d
+    Process harmonization         :i2, 30, 30d
+    Org design + retention        :i3, 30, 25d
+    Customer relationship mgmt    :i4, 35, 25d
+    Vendor consolidation          :i5, 40, 20d
+    section Days 61-100 — Synergy
+    Cost synergies                :s1, 60, 40d
+    Revenue synergies             :s2, 65, 35d
+    Platform modernization        :s3, 60, 40d
+    Cultural integration          :s4, 60, 40d
+    Success measurement           :s5, 80, 20d
 ```
-100-DAY INTEGRATION ROADMAP
 
-Days 1-30: Foundation & Stabilization
-├─ Cybersecurity: Immediate security posture assessment and protection
-├─ Compliance: Critical regulatory requirement alignment
-├─ Operations: Business continuity validation and stabilization
-├─ Communication: Stakeholder communication and change management
-└─ Governance: Integration management office establishment
-
-Days 31-60: System Integration & Process Alignment
-├─ Technology: Core system integration and data migration planning
-├─ Processes: Business process harmonization and optimization
-├─ Teams: Organization design and key personnel retention
-├─ Customers: Customer communication and relationship management
-└─ Suppliers: Vendor relationship consolidation and optimization
-
-Days 61-100: Synergy Realization & Optimization
-├─ Cost Synergies: Operational efficiency improvements and cost reduction
-├─ Revenue Synergies: Cross-selling and market expansion initiatives
-├─ Technology: Platform consolidation and modernization completion
-├─ Culture: Cultural integration and performance management alignment
-└─ Measurement: Success metrics validation and optimization planning
-
-Key Success Metrics:
-├─ Employee Retention: >95% key personnel retained
-├─ Customer Satisfaction: No degradation in customer metrics
-├─ Financial Performance: Synergy targets achieved within 12 months
-├─ Compliance: Zero regulatory violations during integration
-└─ Technology: System integration completed within timeline and budget
+```mermaid
+xychart-beta
+    title "Key Success Metrics — 12-month targets"
+    x-axis ["Employee retention %", "Customer sat. %", "Synergy realization %", "Compliance violations", "Tech on-budget %"]
+    y-axis "Value" 0 --> 100
+    bar [95, 100, 100, 0, 100]
 ```
+
+<div class="grid gap-4 lg:grid-cols-5 my-6">
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Key personnel</div>
+    <div class="text-xl font-bold text-white font-mono">&gt;95%</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Customer sat.</div>
+    <div class="text-xl font-bold text-white font-mono">no drop</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Synergy targets</div>
+    <div class="text-xl font-bold text-white font-mono">12 mo</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Violations</div>
+    <div class="text-xl font-bold text-white font-mono">0</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Tech budget</div>
+    <div class="text-xl font-bold text-white font-mono">on-time</div>
+  </div>
+</div>
 
 ### 5.2 Risk Mitigation Strategies
 
-**Integration Risk Management:**
-```
-POST-MERGER RISK MITIGATION FRAMEWORK
+**Post-Merger Risk Mitigation Framework:**
 
-Cybersecurity Integration Risks:
-├─ Risk: Security gap during system integration
-├─ Mitigation: Parallel security architecture during transition
-├─ Timeline: 6-month security harmonization plan
-├─ Investment: $1.2M cybersecurity integration budget
-└─ Success Metrics: Zero security incidents during integration
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-red-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Cybersecurity Integration</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-red-500/15 text-red-300 border border-red-500/40">6 mo · $1.2M</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Risk</dt><dd>Security gap during system integration</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Mitigation</dt><dd>Parallel security architecture during transition</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Success</dt><dd class="text-emerald-300">0 security incidents during integration</dd></div>
+    </dl>
+  </div>
 
-Regulatory Compliance Risks:
-├─ Risk: Compliance gaps during regulatory harmonization
-├─ Mitigation: Phased compliance alignment with interim measures
-├─ Timeline: 18-month compliance integration roadmap
-├─ Investment: $2.1M compliance alignment budget
-└─ Success Metrics: Zero regulatory violations or penalties
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Regulatory Compliance</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">18 mo · $2.1M</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Risk</dt><dd>Compliance gaps during harmonization</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Mitigation</dt><dd>Phased alignment with interim measures</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Success</dt><dd class="text-emerald-300">0 violations / penalties</dd></div>
+    </dl>
+  </div>
 
-Cultural Integration Risks:
-├─ Risk: Key talent departure and cultural misalignment
-├─ Mitigation: Cultural assessment and targeted retention programs
-├─ Timeline: 24-month cultural integration program
-├─ Investment: $0.8M retention and culture program budget
-└─ Success Metrics: <5% key personnel turnover in first 24 months
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Cultural Integration</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/40">24 mo · $0.8M</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Risk</dt><dd>Key talent departure + misalignment</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Mitigation</dt><dd>Targeted retention + cultural ambassadors</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Success</dt><dd class="text-emerald-300">&lt;5% key turnover in 24 months</dd></div>
+    </dl>
+  </div>
 
-Operational Integration Risks:
-├─ Risk: Business disruption during system integration
-├─ Mitigation: Phased integration with parallel operations
-├─ Timeline: 12-month operational integration plan
-├─ Investment: $1.5M operational continuity budget
-└─ Success Metrics: <1% revenue impact during integration period
-```
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Operational Integration</h4>
+      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/40">12 mo · $1.5M</span>
+    </div>
+    <dl class="space-y-1.5 text-xs text-gray-300">
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Risk</dt><dd>Business disruption during integration</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Mitigation</dt><dd>Phased integration with parallel ops</dd></div>
+      <div class="flex gap-2"><dt class="text-gray-500 w-20 flex-shrink-0">Success</dt><dd class="text-emerald-300">&lt;1% revenue impact</dd></div>
+    </dl>
+  </div>
+</div>
 
 ### 5.3 Success Measurement & Optimization
 
-**Integration Success KPIs:**
+**Post-Merger Success Measurement Framework — weighted KPIs:**
+
+```mermaid
+pie title KPI Weighting (Total = 100%)
+    "Financial Performance (40%)" : 40
+    "Operational Excellence (30%)" : 30
+    "Strategic Objectives (20%)" : 20
+    "Risk Management (10%)" : 10
 ```
-POST-MERGER SUCCESS MEASUREMENT FRAMEWORK
 
-Financial Performance (40% weight):
-├─ Synergy Realization: Target vs. actual synergy achievement
-├─ Revenue Growth: Combined entity revenue performance
-├─ Cost Management: Integration costs vs. budget
-├─ EBITDA Margin: Profitability improvement measurement
-└─ ROI Achievement: Deal IRR vs. investment committee projections
+<div class="grid gap-4 lg:grid-cols-2 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Financial · 40%</h4>
+      <span class="font-mono text-emerald-300">$$$</span>
+    </div>
+    <ul class="space-y-1.5 text-xs text-gray-300">
+      <li>Synergy realization (target vs. actual)</li>
+      <li>Combined revenue growth</li>
+      <li>Integration cost vs. budget</li>
+      <li>EBITDA margin improvement</li>
+      <li>Deal IRR vs. IC projections</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Operational · 30%</h4>
+      <span class="font-mono text-blue-300">⚙</span>
+    </div>
+    <ul class="space-y-1.5 text-xs text-gray-300">
+      <li>Customer retention + satisfaction</li>
+      <li>Employee engagement + productivity</li>
+      <li>Process efficiency + automation</li>
+      <li>Service quality standards</li>
+      <li>System performance + adoption</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Strategic · 20%</h4>
+      <span class="font-mono text-purple-300">★</span>
+    </div>
+    <ul class="space-y-1.5 text-xs text-gray-300">
+      <li>Combined market position</li>
+      <li>R&amp;D effectiveness</li>
+      <li>Geographic expansion</li>
+      <li>Sustainable differentiation</li>
+      <li>Future growth optionality</li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="text-base font-bold text-white">Risk · 10%</h4>
+      <span class="font-mono text-amber-300">⚠</span>
+    </div>
+    <ul class="space-y-1.5 text-xs text-gray-300">
+      <li>Compliance maintenance</li>
+      <li>Cyber risk profile + incidents</li>
+      <li>Reputation protection</li>
+      <li>Stakeholder confidence</li>
+      <li>Identified risk resolution</li>
+    </ul>
+  </div>
+</div>
 
-Operational Excellence (30% weight):
-├─ Customer Retention: Customer satisfaction and retention rates
-├─ Employee Engagement: Team satisfaction and productivity metrics
-├─ Process Efficiency: Operational improvement and automation
-├─ Quality Metrics: Service quality and performance standards
-└─ Technology Integration: System performance and user adoption
-
-Strategic Objectives (20% weight):
-├─ Market Position: Combined entity competitive positioning
-├─ Innovation Capability: R&D effectiveness and product development
-├─ Geographic Expansion: Market expansion and penetration success
-├─ Competitive Advantage: Sustainable differentiation achievement
-└─ Strategic Option Value: Platform for future growth and acquisitions
-
-Risk Management (10% weight):
-├─ Compliance Status: Regulatory compliance maintenance
-├─ Cybersecurity Posture: Security risk profile and incident prevention
-├─ Reputation Management: Brand and reputation protection
-├─ Stakeholder Confidence: Investor, customer, and employee confidence
-└─ Risk Mitigation: Identified risk resolution and management
-
-Success Threshold: 80% overall score for successful integration
-Review Frequency: Monthly for first 12 months, quarterly thereafter
-Optimization Approach: Continuous improvement based on performance data
-```
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Success threshold</div>
+    <div class="text-2xl font-bold text-white font-mono">≥ 80%</div>
+    <div class="text-xs text-gray-400 mt-1">Composite score</div>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Review cadence</div>
+    <div class="text-xl font-bold text-white">Monthly</div>
+    <div class="text-xs text-gray-400 mt-1">first 12 mo · quarterly after</div>
+  </div>
+  <div class="rounded-xl border border-purple-500/30 bg-gray-900 p-5 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Optimization</div>
+    <div class="text-xl font-bold text-white">Continuous</div>
+    <div class="text-xs text-gray-400 mt-1">data-driven improvement</div>
+  </div>
+</div>
 
 ---
 
@@ -707,113 +1059,177 @@ Optimization Approach: Continuous improvement based on performance data
 ### 6.1 Industry-Specific Due Diligence
 
 **Financial Services M&A:**
+
+```mermaid
+graph TD
+    Reg[Regulatory Framework]:::team
+    Reg --> R1[Basel III]
+    Reg --> R2[Dodd-Frank]
+    Reg --> R3[MiFID II]
+    Reg --> R4[PSD2]
+    Reg --> R5[GDPR Financial]
+
+    Risk[Specialized Risk]:::warn
+    Risk --> RK1[Credit risk]
+    Risk --> RK2[Market risk]
+    Risk --> RK3[Operational risk]
+    Risk --> RK4[Liquidity risk]
+    Risk --> RK5[Compliance risk]
+
+    Tech[Technology DD]:::process
+    Tech --> T1[Core banking systems]
+    Tech --> T2[Payment infrastructure]
+    Tech --> T3[Regulatory reporting]
+    Tech --> T4[Cybersecurity]
+    Tech --> T5[Digital banking]
+
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
 ```
-FINANCIAL SERVICES DUE DILIGENCE SPECIALIZATION
 
-Regulatory Framework:
-├─ Basel III: Capital adequacy and risk management compliance
-├─ Dodd-Frank: Systemically important financial institution requirements
-├─ MiFID II: Investment services and market transparency
-├─ PSD2: Payment services and open banking compliance
-└─ GDPR: Financial data protection and privacy requirements
-
-Specialized Risk Assessment:
-├─ Credit Risk: Portfolio quality and risk concentration analysis
-├─ Market Risk: Trading book risk and market volatility exposure
-├─ Operational Risk: Process risk, fraud risk, and operational resilience
-├─ Liquidity Risk: Funding risk and liquidity coverage assessment
-└─ Compliance Risk: Regulatory examination history and enforcement actions
-
-Technology Due Diligence:
-├─ Core Banking Systems: Legacy system assessment and modernization
-├─ Payment Infrastructure: Payment processing and fraud prevention
-├─ Regulatory Reporting: Automated compliance reporting capabilities
-├─ Cybersecurity: Financial services threat landscape and controls
-└─ Digital Banking: Customer experience and digital transformation
-
-Integration Complexity: High (18-24 months)
-Regulatory Approval Timeline: 12-18 months
-Investment Required: 3-5% of transaction value
-Success Rate: 65% (Complex regulatory environment)
-```
+<div class="grid gap-4 lg:grid-cols-4 my-6">
+  <div class="rounded-lg border border-amber-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Integration complexity</div>
+    <div class="text-xl font-bold text-white">High · 18-24 mo</div>
+  </div>
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Reg. approval</div>
+    <div class="text-xl font-bold text-white">12-18 mo</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Investment</div>
+    <div class="text-xl font-bold text-white">3-5%</div>
+    <div class="text-xs text-gray-400">of transaction value</div>
+  </div>
+  <div class="rounded-lg border border-amber-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Success rate</div>
+    <div class="text-xl font-bold text-white">65%</div>
+    <div class="text-xs text-gray-400">complex reg. env.</div>
+  </div>
+</div>
 
 **Technology Sector M&A:**
+
+```mermaid
+graph LR
+    IP[IP Assessment]:::team
+    IP --> P1[Patent portfolio]
+    IP --> P2[Trade secrets]
+    IP --> P3[Open source compliance]
+    IP --> P4[Licensing]
+    IP --> P5[IP litigation]
+
+    Tech[Tech Stack]:::process
+    Tech --> T1[Architecture / debt]
+    Tech --> T2[Security posture]
+    Tech --> T3[Performance / capacity]
+    Tech --> T4[R&amp;D + roadmap]
+    Tech --> T5[Talent + retention]
+
+    Mkt[Market Position]:::success
+    Mkt --> M1[Product-market fit]
+    Mkt --> M2[Competitive moats]
+    Mkt --> M3[Growth trajectory]
+    Mkt --> M4[Customer concentration]
+    Mkt --> M5[Partnership ecosystem]
+
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
-TECHNOLOGY SECTOR DUE DILIGENCE SPECIALIZATION
 
-Intellectual Property Assessment:
-├─ Patent Portfolio: Patent strength, breadth, and defensive value
-├─ Trade Secrets: Proprietary algorithms and competitive advantages
-├─ Open Source: Open source usage and compliance risks
-├─ Licensing: Inbound and outbound licensing arrangements
-└─ IP Litigation: Patent disputes and infringement risks
+```mermaid
+flowchart LR
+    Syn[Integration Synergies]:::success
+    Syn --> S1[Platform consolidation]
+    Syn --> S2[Product cross-sell]
+    Syn --> S3[R&amp;D + engineering combined]
+    Syn --> S4[Geography + segment expansion]
+    Syn --> S5[Data + analytics combined]
 
-Technology Stack Analysis:
-├─ Architecture: Scalability, maintainability, and technical debt
-├─ Security: Cybersecurity posture and data protection
-├─ Performance: System performance and capacity planning
-├─ Innovation: R&D capability and product roadmap
-└─ Team: Technical talent assessment and retention
-
-Market Position Evaluation:
-├─ Product-Market Fit: Customer adoption and satisfaction
-├─ Competitive Moats: Sustainable competitive advantages
-├─ Growth Trajectory: Revenue growth and market expansion
-├─ Customer Base: Customer concentration and retention
-└─ Partnership Ecosystem: Strategic partnerships and integrations
-
-Integration Synergies:
-├─ Technology Integration: Platform consolidation opportunities
-├─ Product Synergies: Cross-selling and product enhancement
-├─ Talent Synergies: Combined R&D and engineering capabilities
-├─ Market Synergies: Geographic and market segment expansion
-└─ Data Synergies: Combined datasets and analytics capabilities
-
-Integration Complexity: Medium (6-12 months)
-Key Personnel Retention: Critical (90%+ target)
-Synergy Realization: 12-18 months
-Success Rate: 75% (Strong technology fundamentals)
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
 ```
+
+<div class="grid gap-4 lg:grid-cols-4 my-6">
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Integration complexity</div>
+    <div class="text-xl font-bold text-white">Medium · 6-12 mo</div>
+  </div>
+  <div class="rounded-lg border border-red-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-red-300 mb-2">Personnel retention</div>
+    <div class="text-xl font-bold text-white">Critical · 90%+</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Synergy realization</div>
+    <div class="text-xl font-bold text-white">12-18 mo</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Success rate</div>
+    <div class="text-xl font-bold text-white">75%</div>
+  </div>
+</div>
 
 ### 6.2 Cross-Border M&A Expertise
 
-**Multi-Jurisdiction Due Diligence:**
+**Cross-Border M&A Specialization:**
+
+```mermaid
+graph TD
+    Reg[Regulatory Harmonization]:::process
+    Reg --> R1[EU: GDPR · NIS2 · DSA]
+    Reg --> R2[US Federal: SEC · FTC]
+    Reg --> R3[State / Provincial]
+    Reg --> R4[Local: municipal / regional]
+    Reg --> R5[International / multilateral]
+
+    Cul[Cultural DD]:::team
+    Cul --> C1[Business culture / comms]
+    Cul --> C2[Management practices]
+    Cul --> C3[Employee relations]
+    Cul --> C4[Customer expectations]
+    Cul --> C5[Stakeholder management]
+
+    Fin[Tax + Financial]:::success
+    Fin --> F1[Tax optimization · TP]
+    Fin --> F2[Currency risk · hedging]
+    Fin --> F3[Regulatory capital]
+    Fin --> F4[Multi-GAAP reporting]
+    Fin --> F5[Transfer pricing compliance]
+
+    Int[Integration Challenges]:::warn
+    Int --> I1[Legal entity structure]
+    Int --> I2[Operational harmonization]
+    Int --> I3[Data residency]
+    Int --> I4[Cross-cultural change mgmt]
+    Int --> I5[Multi-jurisdiction reg. mgmt]
+
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef warn fill:#1e293b,stroke:#f59e0b,color:#fff
 ```
-CROSS-BORDER M&A SPECIALIZATION
 
-Regulatory Harmonization:
-├─ EU Regulations: GDPR, NIS2, Digital Services Act compliance
-├─ US Federal: SEC, FTC, industry-specific federal requirements
-├─ State/Provincial: Multi-state privacy laws and business regulations
-├─ Local Regulations: Municipal and regional regulatory requirements
-└─ International: Multi-lateral agreements and trade regulations
-
-Cultural Due Diligence:
-├─ Business Culture: Communication styles and decision-making processes
-├─ Management Practices: Leadership styles and organizational structure
-├─ Employee Relations: Labor relations and employment law differences
-├─ Customer Expectations: Cultural preferences and service expectations
-└─ Stakeholder Management: Regulatory relationships and community engagement
-
-Tax & Financial Structure:
-├─ Tax Optimization: Cross-border tax efficiency and transfer pricing
-├─ Currency Risk: Multi-currency exposure and hedging strategies
-├─ Regulatory Capital: Cross-border capital requirements and restrictions
-├─ Reporting Standards: Multi-GAAP reporting and reconciliation
-└─ Transfer Pricing: Intercompany pricing and regulatory compliance
-
-Integration Challenges:
-├─ Legal Structure: Optimal legal entity structure and governance
-├─ Operational Integration: Cross-border process harmonization
-├─ Technology Integration: Multi-jurisdiction data residency requirements
-├─ Cultural Integration: Cross-cultural change management and communication
-└─ Regulatory Management: Multi-jurisdiction regulatory relationship management
-
-Integration Complexity: High (18-36 months)
-Regulatory Approval: Multiple jurisdictions (12-24 months)
-Cultural Integration: 24-36 months for full alignment
-Success Rate: 55% (Complex multi-jurisdiction environment)
-```
+<div class="grid gap-4 lg:grid-cols-4 my-6">
+  <div class="rounded-lg border border-red-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-red-300 mb-2">Integration complexity</div>
+    <div class="text-xl font-bold text-white">High · 18-36 mo</div>
+  </div>
+  <div class="rounded-lg border border-amber-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Reg. approval</div>
+    <div class="text-xl font-bold text-white">12-24 mo</div>
+    <div class="text-xs text-gray-400">multiple jurisdictions</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Cultural integration</div>
+    <div class="text-xl font-bold text-white">24-36 mo</div>
+  </div>
+  <div class="rounded-lg border border-amber-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">Success rate</div>
+    <div class="text-xl font-bold text-white">55%</div>
+    <div class="text-xs text-gray-400">complex multi-juris</div>
+  </div>
+</div>
 
 ---
 
@@ -821,110 +1237,195 @@ Success Rate: 55% (Complex multi-jurisdiction environment)
 
 ### 7.1 Implementation Framework
 
-**M&A Platform Deployment:**
+**M&A Platform Deployment — 6-month plan:**
+
+```mermaid
+gantt
+    title M&A Platform Implementation
+    dateFormat  YYYY-MM-DD
+    axisFormat  M%m
+    section Phase 1 — Foundation
+    Platform install              :p1a, 2026-01-01, 30d
+    OSINT source integration      :p1b, 2026-01-01, 45d
+    434-agent deployment          :p1c, 2026-01-15, 30d
+    Workflow design               :p1d, 2026-01-15, 30d
+    Security + access controls    :p1e, 2026-01-15, 30d
+    Team training                 :p1f, 2026-02-01, 30d
+    section Phase 2 — Customization
+    Industry specialization       :p2a, 2026-03-01, 30d
+    A-F risk calibration          :p2b, 2026-03-01, 30d
+    Report templates              :p2c, 2026-03-15, 30d
+    Integration planning          :p2d, 2026-03-15, 30d
+    Pilot transaction             :p2e, 2026-04-01, 30d
+    section Phase 3 — Production
+    Full activation               :p3a, 2026-05-01, 30d
+    Performance tuning            :p3b, 2026-05-01, 30d
+    Predictive analytics          :p3c, 2026-05-15, 30d
+    Continuous learning           :p3d, 2026-05-15, 45d
+    IC + board integration        :p3e, 2026-06-01, 30d
 ```
-PHASE 1: Foundation Setup (Months 1-2)
-├─ Platform Installation: Core M&A due diligence platform deployment
-├─ Data Source Integration: 122+ OSINT source connectivity and validation
-├─ Agent Configuration: 434 AI agent deployment and specialization
-├─ Workflow Design: Due diligence process automation and orchestration
-├─ Security Setup: Platform security hardening and access controls
-└─ Team Training: M&A team onboarding and platform proficiency
 
-PHASE 2: Customization & Testing (Months 3-4)
-├─ Industry Specialization: Sector-specific due diligence customization
-├─ Risk Model Calibration: A-F grading system calibration and validation
-├─ Report Template Development: Custom executive and committee reporting
-├─ Integration Planning: Post-merger integration roadmap templates
-├─ Quality Assurance: Cross-validation framework implementation
-└─ Pilot Transaction: Initial platform validation with live transaction
-
-PHASE 3: Full Production & Optimization (Months 5-6)
-├─ Production Deployment: Full platform capability activation
-├─ Performance Optimization: Platform performance tuning and acceleration
-├─ Advanced Analytics: Predictive modeling and success forecasting
-├─ Continuous Learning: Machine learning model enhancement and adaptation
-├─ Stakeholder Integration: Investment committee and board integration
-└─ Success Measurement: ROI tracking and platform effectiveness assessment
-
-Total Implementation Timeline: 6 months
-Implementation Investment: $1.2-2.5M (depending on customization)
-Expected ROI: 300-800% within 24 months
-Payback Period: 6-12 months (based on transaction volume)
-```
+<div class="grid gap-4 lg:grid-cols-4 my-6">
+  <div class="rounded-lg border border-blue-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-blue-300 mb-2">Total timeline</div>
+    <div class="text-xl font-bold text-white">6 months</div>
+  </div>
+  <div class="rounded-lg border border-purple-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-purple-300 mb-2">Investment</div>
+    <div class="text-xl font-bold text-white font-mono">$1.2-2.5M</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Expected ROI</div>
+    <div class="text-xl font-bold text-white">300-800%</div>
+    <div class="text-xs text-gray-400">in 24 mo</div>
+  </div>
+  <div class="rounded-lg border border-emerald-500/30 bg-gray-900 p-4 text-center">
+    <div class="text-xs uppercase tracking-wider text-emerald-300 mb-2">Payback</div>
+    <div class="text-xl font-bold text-white">6-12 mo</div>
+  </div>
+</div>
 
 ### 7.2 ROI & Value Creation
 
 **M&A Platform Return on Investment:**
+
+```mermaid
+pie title Annual Value Composition (10 deals/year, $38M total)
+    "Cost savings (75% · $25M)" : 25
+    "Risk mitigation (21% · $8M)" : 8
+    "Revenue acceleration (4% · $5M)" : 5
 ```
-M&A DUE DILIGENCE PLATFORM ROI ANALYSIS
 
-Cost Savings (75% of total value):
-├─ Consulting Fees: $1.5-4M saved per transaction (vs. traditional DD)
-├─ Legal Costs: $0.5-1.5M saved per transaction (automated analysis)
-├─ Time Acceleration: $2-6M value from faster deal completion
-├─ Resource Efficiency: Internal team productivity +400%
-└─ Integration Planning: $0.5-2M saved through automated roadmaps
+<div class="grid gap-4 lg:grid-cols-3 my-6">
+  <div class="rounded-xl border border-emerald-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Cost savings · $25M / yr</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200">
+      <li>Consulting: <span class="font-mono">$1.5-4M / deal</span></li>
+      <li>Legal: <span class="font-mono">$0.5-1.5M / deal</span></li>
+      <li>Time accel: <span class="font-mono">$2-6M / deal</span></li>
+      <li>Productivity: <span class="font-mono">+400%</span></li>
+      <li>Integration plan: <span class="font-mono">$0.5-2M / deal</span></li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-amber-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Risk mitigation · $8M / yr</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200">
+      <li>Integration failures: <span class="font-mono">-40%</span></li>
+      <li>Compliance delays: <span class="font-mono">-90%</span></li>
+      <li>Personnel retention: <span class="font-mono">+25%</span></li>
+      <li>Post-merger cyber incidents: <span class="font-mono">-60%</span></li>
+      <li>Synergy accuracy: <span class="font-mono">+35%</span></li>
+    </ul>
+  </div>
+  <div class="rounded-xl border border-blue-500/30 bg-gray-900 p-5">
+    <h4 class="text-sm font-semibold text-blue-300 uppercase tracking-wider mb-3">Revenue acceleration · $5M / yr</h4>
+    <ul class="space-y-1.5 text-xs text-gray-200">
+      <li>Deal velocity: <span class="font-mono">+85%</span></li>
+      <li>Market entry: <span class="font-mono">6 mo earlier</span></li>
+      <li>Bidding success rate: enhanced</li>
+      <li>Target selection optimization</li>
+      <li>Pipeline management improved</li>
+    </ul>
+  </div>
+</div>
 
-Risk Mitigation Value (20% of total value):
-├─ Post-Acquisition Surprises: 40% reduction in integration failures
-├─ Regulatory Compliance: 90% reduction in compliance-related delays
-├─ Cultural Integration: 25% improvement in key personnel retention
-├─ Cybersecurity Risk: 60% reduction in post-merger security incidents
-└─ Financial Accuracy: 35% improvement in synergy realization accuracy
-
-Revenue Acceleration (5% of total value):
-├─ Deal Velocity: 85% faster transaction completion
-├─ Market Expansion: 6 months earlier market entry
-├─ Competitive Advantage: Enhanced bidding capability and success rate
-├─ Portfolio Optimization: Better target selection and deal sourcing
-└─ Strategic Planning: Enhanced M&A strategy and pipeline management
-
-Annual ROI Calculation (10 transactions/year):
-├─ Cost Savings: $25M annually (Average $2.5M per transaction)
-├─ Risk Mitigation: $8M annually (Avoided integration failures)
-├─ Revenue Acceleration: $5M annually (Faster time-to-value)
-├─ Total Annual Value: $38M
-├─ Platform Investment: $4.5M (Implementation + annual operation)
-├─ Net Annual ROI: 744% ($33.5M net benefit)
-└─ 3-Year NPV: $95M (10% discount rate)
-```
+<div class="rounded-xl border border-emerald-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="text-xs text-gray-400 uppercase tracking-wider mb-3">Annual ROI snapshot — 10 transactions/year</div>
+  <div class="grid gap-4 lg:grid-cols-4">
+    <div>
+      <div class="text-sm text-gray-400">Total annual value</div>
+      <div class="text-2xl font-bold text-emerald-300 font-mono">$38M</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">Platform investment</div>
+      <div class="text-2xl font-bold text-white font-mono">$4.5M</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">Net annual ROI</div>
+      <div class="text-2xl font-bold text-emerald-300 font-mono">744%</div>
+      <div class="text-xs text-gray-400">$33.5M net benefit</div>
+    </div>
+    <div>
+      <div class="text-sm text-gray-400">3-year NPV</div>
+      <div class="text-2xl font-bold text-emerald-300 font-mono">$95M</div>
+      <div class="text-xs text-gray-400">10% discount</div>
+    </div>
+  </div>
+</div>
 
 ### 7.3 Competitive Advantage & Market Position
 
-**M&A Market Differentiation:**
-```
-COMPETITIVE POSITIONING ANALYSIS
+**M&A Market Differentiation — Traditional vs. Prismatic:**
 
-Traditional M&A Due Diligence:
-├─ Timeline: 6-12 months
-├─ Cost: $2-8M per transaction
-├─ Accuracy: 60-70% post-merger success rate
-├─ Coverage: Limited by human expertise and time constraints
-├─ Consistency: High variability based on team and resources
-└─ Integration: Limited post-merger planning and support
+<div class="overflow-x-auto my-6">
+  <table class="w-full text-sm border-collapse">
+    <thead>
+      <tr class="border-b border-gray-700">
+        <th class="text-left p-3 text-gray-300">Dimension</th>
+        <th class="text-left p-3 text-red-300">Traditional</th>
+        <th class="text-left p-3 text-emerald-300">Prismatic</th>
+        <th class="text-left p-3 text-purple-300">Improvement</th>
+      </tr>
+    </thead>
+    <tbody class="text-gray-200">
+      <tr class="border-b border-gray-800">
+        <td class="p-3">Timeline</td>
+        <td class="p-3 font-mono">6-12 months</td>
+        <td class="p-3 font-mono">2-4 weeks</td>
+        <td class="p-3 font-mono text-emerald-300">-85%</td>
+      </tr>
+      <tr class="border-b border-gray-800">
+        <td class="p-3">Cost / deal</td>
+        <td class="p-3 font-mono">$2-8M</td>
+        <td class="p-3 font-mono">$0.5-2M</td>
+        <td class="p-3 font-mono text-emerald-300">-60-75%</td>
+      </tr>
+      <tr class="border-b border-gray-800">
+        <td class="p-3">Post-merger success</td>
+        <td class="p-3 font-mono">60-70%</td>
+        <td class="p-3 font-mono">75-85%</td>
+        <td class="p-3 font-mono text-emerald-300">+15-25 pts</td>
+      </tr>
+      <tr class="border-b border-gray-800">
+        <td class="p-3">Coverage</td>
+        <td class="p-3">Human + time constrained</td>
+        <td class="p-3">122+ sources · 10 topics</td>
+        <td class="p-3 font-mono text-emerald-300">comprehensive</td>
+      </tr>
+      <tr class="border-b border-gray-800">
+        <td class="p-3">Consistency</td>
+        <td class="p-3">High variability</td>
+        <td class="p-3">AI-standardized + QA</td>
+        <td class="p-3 font-mono text-emerald-300">stable</td>
+      </tr>
+      <tr>
+        <td class="p-3">Post-merger planning</td>
+        <td class="p-3">Limited</td>
+        <td class="p-3">Auto 100-day roadmap</td>
+        <td class="p-3 font-mono text-emerald-300">automated</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-Prismatic Platform M&A Solution:
-├─ Timeline: 2-4 weeks (85% reduction)
-├─ Cost: $0.5-2M per transaction (60-75% reduction)
-├─ Accuracy: 75-85% post-merger success rate (+15-25% improvement)
-├─ Coverage: Comprehensive 122+ sources, 10 specialized topics
-├─ Consistency: Standardized AI-driven analysis and quality assurance
-└─ Integration: Automated 100-day integration roadmaps and monitoring
+```mermaid
+graph TD
+    Cap[3-5x Deal Volume Capacity]:::success
+    Cap --> MS[Market share advantage]:::process
+    Cap --> Suc[Higher integration success]:::success
+    Cap --> Moat[Strategic M&amp;A moat]:::team
+    Cap --> Lead[First-mover leadership]:::team
 
-Market Impact:
-├─ Deal Volume: Enable 3-5x increase in transaction capacity
-├─ Market Share: Competitive advantage in fast-moving markets
-├─ Success Rate: Higher integration success and synergy realization
-├─ Strategic Advantage: Enhanced M&A capability as competitive moat
-└─ Industry Leadership: First-mover advantage in autonomous M&A intelligence
+    Stake[Stakeholder Benefits]:::process
+    Stake --> IC[Investment Committees<br/>Better + faster decisions]
+    Stake --> CD[Corporate Development<br/>Enhanced sourcing + execution]
+    Stake --> PE[Private Equity<br/>Better portfolio selection]
+    Stake --> IB[Investment Banking<br/>Differentiated advisory]
+    Stake --> SA[Strategic Acquirers<br/>Sustainable advantage]
 
-Stakeholder Benefits:
-├─ Investment Committees: Better decisions, faster approvals
-├─ Corporate Development: Enhanced deal sourcing and execution
-├─ Private Equity: Improved portfolio company selection and value creation
-├─ Investment Banking: Differentiated advisory capability
-└─ Strategic Acquirers: Sustainable competitive advantage through superior M&A
+    classDef process fill:#0f172a,stroke:#3b82f6,color:#fff
+    classDef success fill:#0f172a,stroke:#10b981,color:#fff
+    classDef team fill:#1e293b,stroke:#a855f7,color:#fff
 ```
 
 ---
