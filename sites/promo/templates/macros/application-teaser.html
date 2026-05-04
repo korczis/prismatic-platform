@@ -110,72 +110,89 @@
 </div>
 
 {% elif teaser_type == "trading-signal" %}
-<!-- Algorithmic Trading & Finance: Live Candlestick Simulation -->
-<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-emerald-900/20 rounded-2xl border border-emerald-500/20 p-6 mb-8 shadow-2xl shadow-emerald-900/20" x-data="{
-    prices: [],
-    chart: null,
-    signal: 'HOLD', sma5: 0, sma20: 0, rsi: 50, vol: 0.02,
+<!-- Algorithmic Trading & Finance: Live Multi-Strategy Simulation -->
+<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-emerald-900/20 rounded-2xl border border-emerald-500/20 p-4 sm:p-6 mb-8 shadow-2xl shadow-emerald-900/20" x-data="{
+    prices: [], pnlHistory: [],
+    priceChart: null, pnlChart: null,
+    sma5: 0, sma20: 0, rsi: 50,
+    signal: 'HOLD', prevSignal: 'HOLD',
+    vol: 0.02, liquidity: 0.7, riskAppetite: 0.5, latency: 100, exposure: 0.5,
+    strategy: 'sma',
+    stressMode: false, stressTicks: 0,
+    position: 0, entryPrice: 0,
+    cash: 100000, equity: 100000,
+    pnl: 0, pnlPct: 0, peakEquity: 100000, drawdown: 0,
+    riskScore: 0, confidence: 0, trades: 0, recentSignals: [],
+    pendingOrder: null,
     running: false, interval: null, ticks: 0,
+    rationale: 'Idle. Adjust controls and press Start.',
+    showAdvanced: false,
     init() {
-        this.prices = [];
-        var p = 100;
+        this.prices = []; var p = 100;
         for (var i = 0; i < 40; i++) { p += (Math.random() - 0.48) * 3; this.prices.push(Math.round(p * 100) / 100); }
+        this.pnlHistory = new Array(40).fill(0);
         this.calculate();
         var self = this;
-        this.$nextTick(function() { self.initChart(); });
+        this.$nextTick(function() { self.initCharts(); });
     },
-    initChart() {
-        if (typeof Chart === 'undefined') { var __cg_self = this; return setTimeout(function(){ __cg_self.initChart(); }, 150); }
+    initCharts() {
+        if (typeof Chart === 'undefined') { var __cg = this; return setTimeout(function(){ __cg.initCharts(); }, 150); }
+        if (!this.$refs.priceCanvas || !this.$refs.pnlCanvas) return;
         var self = this;
-        var ctx = this.$refs.priceCanvas.getContext('2d');
         var labels = this.prices.map(function(_, i) { return i; });
-        this.chart = new Chart(ctx, {
+        this.priceChart = new Chart(this.$refs.priceCanvas.getContext('2d'), {
             type: 'line',
-            data: {
-                labels: labels,
-                datasets: [
-                    { label: 'Price', data: [...self.prices], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.05)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.3 },
-                    { label: 'SMA-5', data: self.getSmaData(5), borderColor: '#60a5fa', borderWidth: 1.5, pointRadius: 0, borderDash: [4,2] },
-                    { label: 'SMA-20', data: self.getSmaData(20), borderColor: '#f472b6', borderWidth: 1.5, pointRadius: 0, borderDash: [6,3] }
-                ]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
-                scales: {
-                    x: { display: false },
-                    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } }
-                },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { backgroundColor: 'rgba(6,78,59,0.95)', borderColor: 'rgba(52,211,153,0.3)', borderWidth: 1 }
-                }
+            data: { labels: labels, datasets: [
+                { label: 'Price', data: [...self.prices], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.05)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.3 },
+                { label: 'SMA-5', data: self.getSma(5), borderColor: '#60a5fa', borderWidth: 1.5, pointRadius: 0, borderDash: [4,2] },
+                { label: 'SMA-20', data: self.getSma(20), borderColor: '#f472b6', borderWidth: 1.5, pointRadius: 0, borderDash: [6,3] }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                scales: { x: { display: false }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(6,78,59,0.95)', borderColor: 'rgba(52,211,153,0.3)', borderWidth: 1 } }
+            }
+        });
+        this.pnlChart = new Chart(this.$refs.pnlCanvas.getContext('2d'), {
+            type: 'line',
+            data: { labels: labels, datasets: [
+                { label: 'P/L', data: [...self.pnlHistory], borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.08)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.3 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                scales: { x: { display: false }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 }, callback: function(v){ return '$' + v.toFixed(0); } } } },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(67,56,202,0.95)', borderColor: 'rgba(167,139,250,0.3)', borderWidth: 1 } }
             }
         });
     },
-    getSmaData(period) {
-        var result = [];
-        for (var i = 0; i < this.prices.length; i++) {
-            if (i < period - 1) { result.push(null); continue; }
-            var sum = 0;
-            for (var j = i - period + 1; j <= i; j++) sum += this.prices[j];
-            result.push(sum / period);
-        }
-        return result;
+    getSma(period) {
+        var r = []; for (var i = 0; i < this.prices.length; i++) {
+            if (i < period - 1) { r.push(null); continue; }
+            var s = 0; for (var j = i-period+1; j <= i; j++) s += this.prices[j];
+            r.push(s / period);
+        } return r;
+    },
+    nextPrice() {
+        var last = this.prices[this.prices.length - 1];
+        var stressMul = this.stressMode ? (1 + 2 * Math.exp(-this.stressTicks / 12)) : 1;
+        var slippage = (1 - this.liquidity) * 0.5 * (Math.random() - 0.5);
+        var drift = (Math.random() - 0.48 + slippage) * (last * this.vol * stressMul);
+        return Math.round((last + drift) * 100) / 100;
     },
     tick() {
-        var last = this.prices[this.prices.length - 1];
-        var next = last + (Math.random() - 0.48) * (last * this.vol);
-        this.prices.push(Math.round(next * 100) / 100);
+        this.prices.push(this.nextPrice());
         if (this.prices.length > 60) this.prices.shift();
-        this.calculate();
         this.ticks++;
-        if (this.chart) {
-            this.chart.data.labels = this.prices.map(function(_, i) { return i; });
-            this.chart.data.datasets[0].data = [...this.prices];
-            this.chart.data.datasets[1].data = this.getSmaData(5);
-            this.chart.data.datasets[2].data = this.getSmaData(20);
-            this.chart.update('none');
+        if (this.stressMode) this.stressTicks++;
+        if (this.pendingOrder && this.ticks >= this.pendingOrder.executeAt) {
+            this.executeOrder(this.pendingOrder);
+            this.pendingOrder = null;
         }
+        this.calculate();
+        this.markToMarket();
+        this.pnlHistory.push(Math.round(this.pnl));
+        if (this.pnlHistory.length > 60) this.pnlHistory.shift();
+        this.maybeTrade();
+        this.computeRationale();
+        this.updateCharts();
     },
     calculate() {
         var n = this.prices.length;
@@ -188,42 +205,255 @@
         }
         var rs = losses === 0 ? 100 : gains / losses;
         this.rsi = Math.round(100 - 100 / (1 + rs));
-        this.signal = this.sma5 > this.sma20 && this.rsi < 70 ? 'BUY' : this.sma5 < this.sma20 && this.rsi > 30 ? 'SELL' : 'HOLD';
+        this.prevSignal = this.signal;
+        this.signal = this.applyStrategy();
+        this.confidence = this.computeConfidence();
+        this.riskScore = this.computeRiskScore();
+        this.recentSignals.push(this.signal);
+        if (this.recentSignals.length > 30) this.recentSignals.shift();
+    },
+    applyStrategy() {
+        var aggressive = 1 + this.riskAppetite;
+        if (this.strategy === 'sma') {
+            if (this.sma5 > this.sma20 * (1 + 0.001 / aggressive) && this.rsi < 70) return 'BUY';
+            if (this.sma5 < this.sma20 * (1 - 0.001 / aggressive) && this.rsi > 30) return 'SELL';
+            return 'HOLD';
+        }
+        if (this.strategy === 'rsi') {
+            if (this.rsi < 30 - 5 * this.riskAppetite) return 'BUY';
+            if (this.rsi > 70 + 5 * this.riskAppetite) return 'SELL';
+            return 'HOLD';
+        }
+        if (this.strategy === 'momentum') {
+            var n = this.prices.length;
+            if (n < 6) return 'HOLD';
+            var delta = this.prices[n-1] - this.prices[n-5];
+            if (delta > this.prices[n-1] * 0.005 / aggressive) return 'BUY';
+            if (delta < -this.prices[n-1] * 0.005 / aggressive) return 'SELL';
+            return 'HOLD';
+        }
+        var dev = (this.prices[this.prices.length-1] - this.sma20) / this.sma20;
+        if (dev < -0.015 / aggressive) return 'BUY';
+        if (dev > 0.015 / aggressive) return 'SELL';
+        return 'HOLD';
+    },
+    computeConfidence() {
+        var spread = Math.abs(this.sma5 - this.sma20) / Math.max(this.sma20, 1) * 1000;
+        var rsiEdge = Math.abs(this.rsi - 50) / 50 * 50;
+        return Math.min(100, Math.round(spread + rsiEdge));
+    },
+    computeRiskScore() {
+        var raw = this.vol * 100 * (1.5 - this.liquidity) * (0.5 + this.exposure) * 8;
+        if (this.stressMode) raw *= 1.6;
+        return Math.min(100, Math.round(raw));
+    },
+    maybeTrade() {
+        if (this.signal === this.prevSignal) return;
+        if (this.signal === 'HOLD') return;
+        var dir = this.signal === 'BUY' ? 1 : -1;
+        if (Math.sign(this.position) === dir) return;
+        var executeAt = this.ticks + Math.max(1, Math.round(this.latency / 80));
+        this.pendingOrder = { dir: dir, signal: this.signal, executeAt: executeAt, signalPrice: this.prices[this.prices.length-1] };
+    },
+    executeOrder(o) {
+        var price = this.prices[this.prices.length - 1];
+        if (this.position !== 0) {
+            this.cash += this.position * price;
+        }
+        var notional = (this.cash + this.position * price) * this.exposure;
+        var shares = Math.floor(notional / price) * o.dir;
+        this.cash -= shares * price;
+        this.position = shares;
+        this.entryPrice = price;
+        this.trades++;
+    },
+    markToMarket() {
+        var price = this.prices[this.prices.length - 1];
+        this.equity = this.cash + this.position * price;
+        this.pnl = this.equity - 100000;
+        this.pnlPct = this.pnl / 100000 * 100;
+        if (this.equity > this.peakEquity) this.peakEquity = this.equity;
+        this.drawdown = (this.peakEquity - this.equity) / this.peakEquity * 100;
+    },
+    computeRationale() {
+        var why = [];
+        if (this.signal !== this.prevSignal && this.signal !== 'HOLD') {
+            why.push('NEW ' + this.signal);
+        }
+        if (this.strategy === 'sma') {
+            why.push(this.sma5 > this.sma20 ? 'SMA-5 > SMA-20 (uptrend)' : 'SMA-5 < SMA-20 (downtrend)');
+            if (this.rsi > 70) why.push('RSI ' + this.rsi + ' (overbought - SELL bias)');
+            else if (this.rsi < 30) why.push('RSI ' + this.rsi + ' (oversold - BUY bias)');
+        } else if (this.strategy === 'rsi') {
+            why.push('RSI ' + this.rsi + (this.rsi > 50 ? ' (bullish bias)' : ' (bearish bias)'));
+        } else if (this.strategy === 'momentum') {
+            var n = this.prices.length, d = n >= 6 ? (this.prices[n-1] - this.prices[n-5]).toFixed(2) : 0;
+            why.push('5-tick price delta $' + d);
+        } else {
+            var dev = ((this.prices[this.prices.length-1] - this.sma20) / this.sma20 * 100).toFixed(2);
+            why.push(dev + '% from SMA-20 mean');
+        }
+        if (this.stressMode) why.push('STRESS MODE active');
+        if (this.pendingOrder) why.push('Order pending (latency)');
+        this.rationale = why.length ? why.join(' · ') : 'Watching market…';
+    },
+    updateCharts() {
+        if (this.priceChart) {
+            var labels = this.prices.map(function(_, i) { return i; });
+            this.priceChart.data.labels = labels;
+            this.priceChart.data.datasets[0].data = [...this.prices];
+            this.priceChart.data.datasets[1].data = this.getSma(5);
+            this.priceChart.data.datasets[2].data = this.getSma(20);
+            this.priceChart.update('none');
+        }
+        if (this.pnlChart) {
+            this.pnlChart.data.labels = this.pnlHistory.map(function(_, i) { return i; });
+            this.pnlChart.data.datasets[0].data = [...this.pnlHistory];
+            this.pnlChart.data.datasets[0].borderColor = this.pnl >= 0 ? '#a78bfa' : '#f87171';
+            this.pnlChart.data.datasets[0].backgroundColor = this.pnl >= 0 ? 'rgba(167,139,250,0.08)' : 'rgba(248,113,113,0.08)';
+            this.pnlChart.update('none');
+        }
     },
     toggle() {
-        if (this.running) { clearInterval(this.interval); this.running = false; }
-        else { var self = this; this.interval = setInterval(function(){ self.tick(); }, 400); this.running = true; }
+        if (this.running) { clearInterval(this.interval); this.running = false; return; }
+        var self = this;
+        this.interval = setInterval(function(){ self.tick(); }, 400);
+        this.running = true;
     },
-    get signalColor() { return this.signal === 'BUY' ? 'text-emerald-400 bg-emerald-900/20 border-emerald-500/30' : this.signal === 'SELL' ? 'text-red-400 bg-red-900/20 border-red-500/30' : 'text-gray-400 bg-gray-700/30 border-gray-600/30'; }
+    reset() {
+        if (this.running) { clearInterval(this.interval); this.running = false; }
+        this.cash = 100000; this.equity = 100000; this.peakEquity = 100000;
+        this.position = 0; this.pnl = 0; this.pnlPct = 0; this.drawdown = 0;
+        this.trades = 0; this.recentSignals = []; this.pendingOrder = null;
+        this.signal = 'HOLD'; this.prevSignal = 'HOLD'; this.ticks = 0; this.stressTicks = 0;
+        this.init();
+    },
+    get tradeFreq() {
+        var changes = 0;
+        for (var i = 1; i < this.recentSignals.length; i++) if (this.recentSignals[i] !== this.recentSignals[i-1]) changes++;
+        return Math.round(changes * 60 / Math.max(1, this.recentSignals.length * 0.4));
+    },
+    get signalColor() { return this.signal === 'BUY' ? 'text-emerald-400 bg-emerald-900/20 border-emerald-500/30' : this.signal === 'SELL' ? 'text-red-400 bg-red-900/20 border-red-500/30' : 'text-gray-300 bg-gray-700/30 border-gray-600/30'; },
+    get pnlColor() { return this.pnl > 0 ? 'text-emerald-400' : this.pnl < 0 ? 'text-red-400' : 'text-gray-300'; },
+    get riskColor() { return this.riskScore >= 70 ? 'text-red-400' : this.riskScore >= 40 ? 'text-amber-400' : 'text-emerald-400'; },
+    get drawdownColor() { return this.drawdown >= 10 ? 'text-red-400' : this.drawdown >= 3 ? 'text-amber-400' : 'text-gray-300'; }
 }">
-    <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
                 <svg aria-hidden="true" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
             </div>
-            <div>
+            <div class="min-w-0">
                 <h3 class="text-sm font-bold text-white">Interactive Demo</h3>
-                <p class="text-xs text-emerald-300/70">Live Trading Signal Generator</p>
+                <p class="text-xs text-emerald-300/70 break-words">Multi-Strategy Trading Simulator</p>
             </div>
         </div>
-        <div class="flex items-center gap-2">
-            <button @click="toggle()" class="px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-lg" :class="running ? 'bg-red-600 hover:bg-red-500 text-white shadow-red-900/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/30'" x-text="running ? 'Stop' : 'Start Simulation'"></button>
-            <span class="inline-flex items-center px-3 py-1.5 text-sm font-black rounded-xl border" :class="signalColor" x-text="signal"></span>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" @click="toggle()" :aria-pressed="running" class="px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-lg focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none" :class="running ? 'bg-red-600 hover:bg-red-500 text-white shadow-red-900/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/30'" x-text="running ? 'Stop' : 'Start'"></button>
+            <button type="button" @click="reset()" class="px-3 py-2 text-xs font-bold rounded-xl bg-gray-700 hover:bg-gray-600 text-gray-200 transition-all focus-visible:ring-2 focus-visible:ring-gray-500/40 focus-visible:outline-none">Reset</button>
+            <button type="button" @click="stressMode = !stressMode; stressTicks = 0" :aria-pressed="stressMode" class="px-3 py-2 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none" :class="stressMode ? 'bg-amber-600 text-white shadow-lg shadow-amber-900/30' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'">Stress</button>
         </div>
     </div>
-    <div class="h-44 mb-4 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="priceCanvas"></canvas></div>
-    <div class="flex items-center gap-3">
-        <span class="text-xs text-gray-400">Volatility:</span>
-        <input type="range" min="0.005" max="0.08" step="0.005" x-model.number="vol" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
-        <span class="text-xs text-emerald-400 font-mono w-12" x-text="(vol * 100).toFixed(1) + '%'"></span>
+
+    <!-- Strategy Selector -->
+    <div class="flex flex-wrap gap-2 mb-3">
+        <template x-for="s in [['sma','SMA Crossover'],['rsi','RSI Mean-Rev'],['momentum','Momentum'],['meanrev','Mean-Reversion']]" :key="s[0]">
+            <button type="button" @click="strategy = s[0]" class="px-3 py-1.5 text-xs font-bold rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none" :class="strategy === s[0] ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-900/30' : 'bg-gray-700/50 text-gray-300 border border-white/5 hover:bg-gray-700'" x-text="s[1]"></button>
+        </template>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Price</div><div class="text-sm font-bold text-white font-mono" x-text="'$' + (prices[prices.length-1] || 0).toFixed(2)"></div></div>
-        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">SMA-5</div><div class="text-sm font-bold text-blue-400 font-mono" x-text="'$' + sma5.toFixed(2)"></div></div>
-        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">RSI</div><div class="text-sm font-bold font-mono" :class="rsi > 70 ? 'text-red-400' : rsi < 30 ? 'text-emerald-400' : 'text-gray-300'" x-text="rsi"></div></div>
-        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Ticks</div><div class="text-sm font-bold text-gray-300 font-mono" x-text="ticks"></div></div>
+
+    <!-- Signal + Confidence + Risk Banner -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="rounded-xl border p-3 text-center" :class="signalColor"><div class="text-[10px] uppercase tracking-wider opacity-70">Signal</div><div class="text-lg font-black" x-text="signal"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Confidence</div><div class="text-lg font-black font-mono text-emerald-300" x-text="confidence + '%'"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">P/L</div><div class="text-lg font-black font-mono" :class="pnlColor" x-text="(pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(0)"></div></div>
+        <div class="rounded-xl border border-white/5 bg-gray-900/50 p-3 text-center"><div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Risk Score</div><div class="text-lg font-black font-mono" :class="riskColor" x-text="riskScore"></div></div>
     </div>
-    <div class="flex items-center gap-4 mt-3 text-[10px] text-gray-500"><span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-400 rounded inline-block"></span> Price</span><span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-400 rounded inline-block border-dashed border-t"></span> SMA-5</span><span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-pink-400 rounded inline-block"></span> SMA-20</span></div>
+
+    <!-- Charts: Price (with SMAs) + P/L curve -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 mb-3">
+        <div class="lg:col-span-3">
+            <div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Price &amp; SMAs</div>
+            <div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="priceCanvas" aria-label="Live price chart with moving averages"></canvas></div>
+        </div>
+        <div class="lg:col-span-2">
+            <div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">Cumulative P/L</div>
+            <div class="h-44 rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2"><canvas x-ref="pnlCanvas" aria-label="Cumulative profit and loss chart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Detail Metrics Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Price</div><div class="text-sm font-bold text-white font-mono" x-text="'$' + (prices[prices.length-1] || 0).toFixed(2)"></div></div>
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Position</div><div class="text-sm font-bold font-mono" :class="position > 0 ? 'text-emerald-400' : position < 0 ? 'text-red-400' : 'text-gray-300'" x-text="position"></div></div>
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">RSI</div><div class="text-sm font-bold font-mono" :class="rsi > 70 ? 'text-red-400' : rsi < 30 ? 'text-emerald-400' : 'text-gray-300'" x-text="rsi"></div></div>
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">PnL %</div><div class="text-sm font-bold font-mono" :class="pnlColor" x-text="(pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(2) + '%'"></div></div>
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Drawdown</div><div class="text-sm font-bold font-mono" :class="drawdownColor" x-text="drawdown.toFixed(1) + '%'"></div></div>
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Trades</div><div class="text-sm font-bold text-gray-200 font-mono" x-text="trades"></div></div>
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Trade/min</div><div class="text-sm font-bold text-gray-200 font-mono" x-text="tradeFreq"></div></div>
+        <div class="bg-gray-900/50 rounded-xl border border-white/5 p-3 text-center"><div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Ticks</div><div class="text-sm font-bold text-gray-200 font-mono" x-text="ticks"></div></div>
+    </div>
+
+    <!-- Sliders (collapsible on mobile) -->
+    <div class="bg-gray-900/40 rounded-xl border border-white/5 overflow-hidden mb-3">
+        <button type="button" @click="showAdvanced = !showAdvanced" :aria-expanded="showAdvanced" class="w-full flex items-center justify-between p-3 text-left hover:bg-gray-800/50 focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none transition-colors">
+            <span class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Market &amp; Strategy Controls</span>
+            <svg aria-hidden="true" class="w-4 h-4 text-gray-400 transition-transform" :class="showAdvanced ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div x-show="showAdvanced" x-transition class="p-3 pt-0 space-y-2 border-t border-white/5">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
+                <label class="text-xs w-24 text-gray-300 flex-shrink-0">Volatility</label>
+                <input type="range" min="0.005" max="0.08" step="0.005" x-model.number="vol" aria-label="Market volatility" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-emerald-500 min-w-0">
+                <span class="text-xs text-emerald-400 font-mono w-12 text-right tabular-nums" x-text="(vol*100).toFixed(1) + '%'"></span>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0"></span>
+                <label class="text-xs w-24 text-gray-300 flex-shrink-0">Liquidity</label>
+                <input type="range" min="0.1" max="1" step="0.05" x-model.number="liquidity" aria-label="Market liquidity" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500 min-w-0">
+                <span class="text-xs text-blue-400 font-mono w-12 text-right tabular-nums" x-text="(liquidity*100).toFixed(0) + '%'"></span>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-purple-400 flex-shrink-0"></span>
+                <label class="text-xs w-24 text-gray-300 flex-shrink-0">Risk Appetite</label>
+                <input type="range" min="0" max="1" step="0.05" x-model.number="riskAppetite" aria-label="Risk appetite" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500 min-w-0">
+                <span class="text-xs text-purple-400 font-mono w-12 text-right tabular-nums" x-text="(riskAppetite*100).toFixed(0) + '%'"></span>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0"></span>
+                <label class="text-xs w-24 text-gray-300 flex-shrink-0">Latency</label>
+                <input type="range" min="0" max="500" step="20" x-model.number="latency" aria-label="Execution latency" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-amber-500 min-w-0">
+                <span class="text-xs text-amber-400 font-mono w-12 text-right tabular-nums" x-text="latency + 'ms'"></span>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-pink-400 flex-shrink-0"></span>
+                <label class="text-xs w-24 text-gray-300 flex-shrink-0">Exposure</label>
+                <input type="range" min="0.1" max="1" step="0.05" x-model.number="exposure" aria-label="Portfolio exposure" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-pink-500 min-w-0">
+                <span class="text-xs text-pink-400 font-mono w-12 text-right tabular-nums" x-text="(exposure*100).toFixed(0) + '%'"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rationale Panel -->
+    <div class="rounded-xl border border-emerald-500/20 bg-emerald-900/10 p-3">
+        <div class="flex items-start gap-2 min-w-0">
+            <svg aria-hidden="true" class="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="min-w-0 flex-1">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-300/70 mb-0.5">Why this signal?</div>
+                <p class="text-xs text-gray-200 break-words leading-relaxed" x-text="rationale"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[10px] text-gray-400">
+        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-400 rounded inline-block"></span> Price</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-400 rounded inline-block"></span> SMA-5</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-pink-400 rounded inline-block"></span> SMA-20</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-400 rounded inline-block"></span> P/L</span>
+        <span class="ml-auto text-gray-500">Educational simulation — not financial advice</span>
+    </div>
 </div>
 
 {% elif teaser_type == "color-harmony" %}
