@@ -23,6 +23,14 @@
 #                     output dirs with ~1100 of 8188 expected pages).
 #   FORCE             1 = kill any stale repo-local Zola before starting. Default: 0 (refuse).
 #   QUIET             1 = suppress stage banners. Default: 0.
+#   RAYON_NUM_THREADS Cap parallelism in Zola's rendering pool. Default: 1.
+#                     Why: per session memory feedback_zola_oom_concurrent_sessions.md,
+#                     unconstrained parallelism produces 8-14 GB peak RSS and OOM-kills
+#                     at ~1200/4366 pages on 16 GB systems. Setting RAYON_NUM_THREADS=1
+#                     keeps peak RSS to ~1.3 GB at the cost of 25-30 min vs 5-10 min
+#                     wall clock. Build success > build speed. Override to N>1 only
+#                     when the runner has confirmed >8 GB free RAM AND nothing else
+#                     concurrent (no other zola, no parallel mix tasks).
 #
 # Exit codes:
 #   0   build succeeded, output verified, no orphans
@@ -55,6 +63,12 @@ ZOLA_MEM_LIMIT_MB="${ZOLA_MEM_LIMIT_MB:-4096}"
 ZOLA_TIMEOUT_SEC="${ZOLA_TIMEOUT_SEC:-1800}"
 FORCE="${FORCE:-0}"
 QUIET="${QUIET:-0}"
+
+# Memory-safe default: single-threaded rendering caps RSS at ~1.3 GB instead
+# of the 8-14 GB peak observed with unconstrained parallelism on this content
+# set. Export to child zola process. Caller can override (e.g. on a CI box
+# with confirmed headroom) by setting RAYON_NUM_THREADS=N before invoking.
+export RAYON_NUM_THREADS="${RAYON_NUM_THREADS:-1}"
 
 if [[ -n "${BASE_URL:-}" ]]; then
     : # explicit override; use as-is
@@ -278,6 +292,7 @@ run_build() {
     log "Starting zola build:"
     log "  target=$TARGET  base_url=${BASE_URL:-<empty>}  output=$OUTPUT_DIR"
     log "  timeout=${ZOLA_TIMEOUT_SEC}s  mem_limit=${ZOLA_MEM_LIMIT_MB}MB  strategy=$STRATEGY"
+    log "  rayon_threads=$RAYON_NUM_THREADS (lower = lower peak RSS, slower wall clock)"
 
     START_EPOCH="$(date +%s)"
 

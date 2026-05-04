@@ -176,16 +176,28 @@ just deploy-promo-safe [target] # doctor → deploy-to-github-pages.sh → orpha
 
 ## Performance triage — known memory ceiling
 
-| Build mode | Peak RSS (4366 pages, 2026-05) | Notes |
-|---|---|---|
-| `STRATEGY=fast`, no link check | ~2.5 GB | Production deploy default |
-| `STRATEGY=thorough`, with `zola check --skip-external-links` | ~3.5 GB | CI validation default |
-| Full external link validation | 8 GB+ (OOM on Mac) | NEVER ENABLE — use `validate-external-links.sh` chunked instead |
+The dominant memory cost is **Zola's parallel rendering pool** (Rayon),
+not the link checker. The wrapper now defaults `RAYON_NUM_THREADS=1`,
+which trades wall-clock for safety. Override only when the runner has
+confirmed headroom AND nothing else is running concurrently.
 
-CI runners (GitHub Actions ubuntu-latest, 7 GB RAM + 14 GB swap) handle
-`STRATEGY=fast` cleanly. Local dev machines should expect ~3 GB peak.
-**The 8 GB+ regime is gone; if you see it again, run `zola-doctor.sh` and
-escalate.**
+| RAYON_NUM_THREADS | Peak RSS (4 744 pages, 2026-05-04) | Wall clock | Recommended for |
+|---|---|---|---|
+| 1 (default) | ~1.3 GB | 25–30 min | Local Mac (16 GB), CI shared runners |
+| 4 | ~5–7 GB | 8–12 min | Dedicated dev box (≥16 GB free) |
+| unset (Rayon picks `nproc`) | **8–14 GB** (OOM on 16 GB) | 5–10 min | NEVER on machines <32 GB |
+
+Confirmed peaks measured with this content set:
+- **14.4 GB peak RSS** observed during real build on macOS dev machine
+  with default Rayon (8 cores) → wrapper now hard-defaults to threads=1.
+- `link_checker.internal_level = "error"` adds ~500 MB on top of whatever
+  Rayon uses — toggle to `"warn"` if you must squeeze further.
+- External link validation is separate: `validate-external-links.sh`
+  (chunked, never run inline with build).
+
+**The 8 GB+ regime is gated behind explicit `RAYON_NUM_THREADS=N` override.
+If you see it again with default settings, run `zola-doctor.sh` and check
+the build banner — `rayon_threads=1` should appear.**
 
 ## Hard rules
 
