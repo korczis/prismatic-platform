@@ -6,6 +6,7 @@ weight = 300
 tags = ["kompendium", "organizational-defense", "operational"]
 categories = ["academic", "organizational", "governance"]
 [extra]
+related_terms = ["***REMOVED***", "3-conflict-of-interest-policy", "31-incident-response-EA", "32-internal-investigation"]
 parent = "kompendium-organizational-defense"
 toc = true
 +++

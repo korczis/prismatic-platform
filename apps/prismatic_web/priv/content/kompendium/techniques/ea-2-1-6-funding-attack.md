@@ -6,6 +6,7 @@ weight = 2106
 tags = ["kompendium", "techniques", "ea-2-1-6", "delegitimizace"]
 categories = ["academic"]
 [extra]
+related_terms = ["***REMOVED***", "***REMOVED***", "ea-2-1-7-institucionalni-vyloucenni", "ea-2-1-8-reputation-laundering-inverze"]
 parent = "kompendium-techniques"
 ea_code = "EA-2.1.6"
 ea_category = "2. Scénáře delegitimizace"

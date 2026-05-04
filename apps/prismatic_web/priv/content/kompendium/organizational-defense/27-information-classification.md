@@ -6,6 +6,7 @@ weight = 270
 tags = ["kompendium", "organizational-defense", "operational"]
 categories = ["academic", "organizational", "governance"]
 [extra]
+related_terms = ["25-vendor-management-EA", "26-contractor-vetting", "28-access-control-EA", "***REMOVED***"]
 parent = "kompendium-organizational-defense"
 toc = true
 +++
