@@ -59,6 +59,19 @@ source "$SCRIPT_DIR/targets.sh"
 TARGET="${TARGET:-github}"
 OUTPUT_DIR="${OUTPUT_DIR:-public}"
 STRATEGY="${STRATEGY:-fast}"
+
+# Resolve $OUTPUT_DIR to an absolute path. When OUTPUT_DIR is absolute (e.g.
+# /private/tmp/prismatic-promo-fresh from deploy-to-github-pages.sh), prefixing
+# it with $PROMO_DIR produces a malformed path with `//` that bash treats as
+# the relative path $PROMO_DIR/<absolute-tail>, which doesn't exist and trips
+# verify_output() with a spurious "verification failed" — even after a
+# successful build (rc=0) and successful git push. Discovered 2026-05-04.
+resolve_out_abs() {
+    case "$OUTPUT_DIR" in
+        /*) echo "$OUTPUT_DIR" ;;
+        *)  echo "$PROMO_DIR/$OUTPUT_DIR" ;;
+    esac
+}
 ZOLA_MEM_LIMIT_MB="${ZOLA_MEM_LIMIT_MB:-4096}"
 ZOLA_TIMEOUT_SEC="${ZOLA_TIMEOUT_SEC:-1800}"
 FORCE="${FORCE:-0}"
@@ -211,7 +224,7 @@ guard_stale_processes() {
 # Recursion guard — refuse to build if output would be ingested as input
 # ───────────────────────────────────────────────────────────────────────────
 guard_recursion() {
-    local out_abs="$PROMO_DIR/$OUTPUT_DIR"
+    local out_abs="$(resolve_out_abs)"
 
     # Reject output paths nested inside content/, static/, or templates/
     case "$out_abs" in
@@ -275,7 +288,7 @@ run_build() {
     cd "$PROMO_DIR"
 
     # Clean output dir before build (refuse if it's outside PROMO_DIR; sanity check)
-    local out_abs="$PROMO_DIR/$OUTPUT_DIR"
+    local out_abs="$(resolve_out_abs)"
     case "$out_abs" in
         "$PROMO_DIR"/*) ;;
         *) die 7 "Resolved OUTPUT_DIR='$out_abs' is outside PROMO_DIR='$PROMO_DIR'. Refusing." ;;
@@ -421,7 +434,7 @@ run_build() {
 # Verify output
 # ───────────────────────────────────────────────────────────────────────────
 verify_output() {
-    local out_abs="$PROMO_DIR/$OUTPUT_DIR"
+    local out_abs="$(resolve_out_abs)"
     if [[ ! -d "$out_abs" ]]; then
         die 5 "verification failed: $out_abs does not exist"
     fi
