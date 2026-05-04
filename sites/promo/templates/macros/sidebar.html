@@ -46,7 +46,7 @@
 {# Collapsible Card #}
 {% macro collapsible_card(title, icon_path, items="", content="", expanded=true) %}
 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
-    x-data="{ expanded: {{ expanded | json_encode }} }">
+    x-data="{ expanded: {{ expanded | json_encode }} }" x-cloak>
     <button @click="expanded = !expanded"
         class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
         <div class="flex items-center gap-2">
@@ -107,7 +107,7 @@
 {# Glossary Card #}
 {% macro glossary_card(glossary_terms) %}
 {% if glossary_terms %}
-<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: true }">
+<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: true }" x-cloak>
     <button @click="expanded = !expanded"
         class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
         <div class="flex items-center gap-2">
@@ -213,7 +213,7 @@
 {# === QUICK LINKS - Explore Platform navigation === #}
 {% macro quick_links(current_path) %}
 {% set s = current_path | trim_start_matches(pat="/") | split(pat="/") | first | default(value="home") %}
-<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden" x-data="{ open: true }">
+<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden" x-data="{ open: true }" x-cloak>
     <button @click="open = !open" class="w-full flex items-center justify-between p-4 text-left">
         <div class="flex items-center gap-2">
             <svg aria-hidden="true" class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
