@@ -78,22 +78,26 @@ Traditional board oversight relied on quarterly presentations with historical da
 
 ### 1.2 Three Lines of Defense Integration
 
-**Enhanced Governance Model:**
+**Enhanced Governance Model — Three Lines of Defense:**
 
-```
-BOARD OF DIRECTORS
-├── Audit Committee (Financial Risk)
-├── Risk Committee (Strategic Risk)
-└── Technology Committee (Operational Risk)
-    │
-    ├── First Line: Business Operations
-    │   └── Prismatic Platform: Autonomous Operations
-    │
-    ├── Second Line: Risk Management
-    │   └── Prismatic Platform: Real-time Risk Analytics
-    │
-    └── Third Line: Internal Audit
-        └── Prismatic Platform: Continuous Audit Evidence
+```mermaid
+graph TD
+  B["BOARD OF DIRECTORS"]
+  B --> AC["Audit Committee<br/>(Financial Risk)"]
+  B --> RC["Risk Committee<br/>(Strategic Risk)"]
+  B --> TC["Technology Committee<br/>(Operational Risk)"]
+
+  TC --> L1["1st Line: Business Operations<br/>━━━━━━━━━━━━━━<br/>Prismatic: Autonomous Operations"]
+  TC --> L2["2nd Line: Risk Management<br/>━━━━━━━━━━━━━━<br/>Prismatic: Real-time Risk Analytics"]
+  TC --> L3["3rd Line: Internal Audit<br/>━━━━━━━━━━━━━━<br/>Prismatic: Continuous Audit Evidence"]
+
+  style B fill:#1e3a8a,stroke:#3b82f6,color:#fff
+  style AC fill:#7c3aed,stroke:#a855f7,color:#fff
+  style RC fill:#9f1239,stroke:#f43f5e,color:#fff
+  style TC fill:#15803d,stroke:#22c55e,color:#fff
+  style L1 fill:#1e40af,stroke:#3b82f6,color:#fff
+  style L2 fill:#a16207,stroke:#facc15,color:#fff
+  style L3 fill:#0e7490,stroke:#06b6d4,color:#fff
 ```
 
 **Prismatic Platform Integration:**
@@ -129,28 +133,40 @@ BOARD OF DIRECTORS
 **Real-time Board Cybersecurity Dashboard:**
 
 **Strategic Risk Indicators:**
-```
-╔══════════════════════════════════════════════════════════════╗
-║                    BOARD CYBERSECURITY DASHBOARD             ║
-╠══════════════════════════════════════════════════════════════╣
-║ Overall Security Posture: 94/100 (↑2 from last quarter)     ║
-║ Critical Risk Exposure: $2.3M (↓45% YoY)                    ║
-║ Regulatory Compliance: 98.7% (SOX: 100%, GDPR: 97%)         ║
-║ Threat Detection Speed: <2 minutes MTTD (↓87% improvement)   ║
-╚══════════════════════════════════════════════════════════════╝
 
-TOP STRATEGIC RISKS                    MITIGATION PROGRESS
-• Supply Chain Security (High)         ████████████████ 89%
-• Insider Threat (Medium)              ████████████     76%
-• Cloud Configuration (Medium)         ████████████████ 94%
-• Third-party Access (Low)             ████████████████ 100%
+<div class="rounded-xl border border-blue-500/40 bg-gray-900 p-6 my-6 shadow-xl">
+  <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+    <h3 class="text-xl font-bold text-white">Board Cybersecurity Dashboard</h3>
+    <div class="text-right">
+      <div class="text-3xl font-bold text-emerald-300 font-mono leading-none">94/100</div>
+      <div class="text-xs text-emerald-400 mt-1">↑2 from last quarter</div>
+    </div>
+  </div>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <ul class="space-y-2 text-sm">
+      <li class="flex justify-between"><span class="text-gray-200">Critical Risk Exposure</span><span class="font-mono text-emerald-300">$2.3M ↓45% YoY</span></li>
+      <li class="flex justify-between"><span class="text-gray-200">Regulatory Compliance</span><span class="font-mono text-emerald-300">98.7% (SOX 100% · GDPR 97%)</span></li>
+      <li class="flex justify-between"><span class="text-gray-200">Threat Detection (MTTD)</span><span class="font-mono text-emerald-300">&lt;2 min ↓87%</span></li>
+    </ul>
+  </div>
+</div>
 
-REGULATORY COMPLIANCE STATUS           AUDIT READINESS
-• SOC 2 Type II: Certified            ████████████████ 100%
-• ISO 27001: Compliant               ████████████████ 98%
-• GDPR: Compliant                    ███████████████  97%
-• NIS2: Ready                        ████████████████ 100%
+```mermaid
+xychart-beta
+  title "Top Strategic Risks — Mitigation Progress (%)"
+  x-axis ["Supply Chain (High)", "Insider Threat (Med)", "Cloud Config (Med)", "Third-party (Low)"]
+  y-axis "Mitigation %" 0 --> 100
+  bar [89, 76, 94, 100]
 ```
+
+**Regulatory Compliance Status / Audit Readiness**:
+
+| Framework | Status | Coverage |
+|-----------|--------|---------:|
+| SOC 2 Type II | ✅ Certified | **100%** |
+| ISO 27001 | ✅ Compliant | 98% |
+| GDPR | ✅ Compliant | 97% |
+| NIS2 | ✅ Ready | **100%** |
 
 **Board Committee-Specific Views:**
 
@@ -395,39 +411,28 @@ class ComplianceMonitor:
 - **Vendor Management**: Third-party risk assessments and monitoring
 - **Business Continuity**: Disaster recovery testing and validation
 
-**Audit Trail Generation:**
-```
-AUDIT EVIDENCE PACKAGE - Q4 2026
+**Audit Evidence Package — Q4 2026 (COSO Framework Coverage):**
 
-CONTROL ENVIRONMENT:
-├── Access Control Matrix (Real-time)
-├── Privileged Account Review (Continuous)
-├── Change Management Logs (Automated)
-└── Security Training Records (Tracked)
+```mermaid
+graph TD
+  A[Audit Evidence Q4 2026] --> CE[Control Environment]
+  A --> RA[Risk Assessment]
+  A --> CA[Control Activities]
+  A --> IC[Information & Communication]
+  A --> M[Monitoring]
 
-RISK ASSESSMENT:
-├── Threat Intelligence Reports (Daily)
-├── Vulnerability Assessments (Continuous)
-├── Risk Register Updates (Real-time)
-└── Third-party Risk Evaluations (Ongoing)
+  CE --> CE1["Access Control Matrix (real-time)<br/>Privileged Account Review (continuous)<br/>Change Mgmt Logs (auto)<br/>Security Training Records (tracked)"]
+  RA --> RA1["Threat Intel Reports (daily)<br/>Vulnerability Assessments (continuous)<br/>Risk Register (real-time)<br/>3rd-party Risk Evals (ongoing)"]
+  CA --> CA1["Security Control Testing (auto)<br/>Incident Response Procedures<br/>DLP Logs (complete)<br/>Backup & Recovery Tests"]
+  IC --> IC1["Board Reporting (quarterly)<br/>Mgmt Dashboards (real-time)<br/>Policy Acknowledgments<br/>Training Effectiveness"]
+  M --> M1["SOC Logs (24/7)<br/>Continuous Control Monitoring<br/>Mgmt Review Evidence<br/>Corrective Action Tracking"]
 
-CONTROL ACTIVITIES:
-├── Security Control Testing (Automated)
-├── Incident Response Procedures (Documented)
-├── Data Loss Prevention Logs (Complete)
-└── Backup and Recovery Tests (Validated)
-
-INFORMATION & COMMUNICATION:
-├── Board Reporting Packages (Quarterly)
-├── Management Dashboards (Real-time)
-├── Policy Acknowledgments (Tracked)
-└── Training Effectiveness (Measured)
-
-MONITORING:
-├── Security Operations Center Logs (24/7)
-├── Continuous Control Monitoring (Automated)
-├── Management Review Evidence (Documented)
-└── Corrective Action Tracking (Complete)
+  style A fill:#1e3a8a,stroke:#3b82f6,color:#fff
+  style CE fill:#15803d,stroke:#22c55e,color:#fff
+  style RA fill:#a16207,stroke:#facc15,color:#fff
+  style CA fill:#7c3aed,stroke:#a855f7,color:#fff
+  style IC fill:#0e7490,stroke:#06b6d4,color:#fff
+  style M fill:#9f1239,stroke:#f43f5e,color:#fff
 ```
 
 ---
