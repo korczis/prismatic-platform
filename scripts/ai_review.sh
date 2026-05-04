@@ -210,8 +210,18 @@ call_claude_api() {
         # claude-3-sonnet-20240229 which reached EOL 2025-07-21 — every commit
         # was failing silently with "Claude CLI call failed or timed out" until
         # the 2>/dev/null swallowed the deprecation error.
-        timeout "$CODEX_TIMEOUT" claude --model sonnet < "$temp_file" 2>/dev/null || {
+        # 2026-05-04: stderr captured to log file (was 2>/dev/null) — silent
+        # error swallowing was masking JSON validation failures and gh remote
+        # push blocks. Errors now surface in $REVIEW_CACHE_DIR/claude_stderr.log.
+        local stderr_log="$REVIEW_CACHE_DIR/claude_stderr.log"
+        timeout "$CODEX_TIMEOUT" claude --model sonnet < "$temp_file" 2>"$stderr_log" || {
             error "Claude CLI call failed or timed out"
+            if [[ -s "$stderr_log" ]]; then
+                error "Claude CLI stderr (first 500 chars):"
+                head -c 500 "$stderr_log" | while IFS= read -r line; do
+                    error "  $line"
+                done
+            fi
             return 1
         }
     elif [[ "$CLAUDE_CLI" == "curl" && -n "${ANTHROPIC_API_KEY:-}" ]]; then
@@ -275,10 +285,19 @@ perform_review() {
         return 1
     }
 
+    # 2026-05-04: Claude CLI wraps JSON in markdown code fences (```json ... ```)
+    # by default. Strip them before jq validation. This was the actual root
+    # cause of "Invalid JSON response" failures blocking gh remote pushes —
+    # the AI review verdict was PASS, just unparseable as raw JSON.
+    review_response=$(printf '%s' "$review_response" | sed -E '/^[[:space:]]*```(json)?[[:space:]]*$/d')
+
     # Validate JSON response
     if ! echo "$review_response" | jq . >/dev/null 2>&1; then
         error "Invalid JSON response from AI review"
-        debug "Response was: $review_response"
+        # 2026-05-04: was `debug` (hidden by default), changed to `error` so
+        # the actual response is visible in pre-push hook output. Truncated to
+        # 500 chars to avoid leaking long error pages.
+        error "Response (first 500 chars): ${review_response:0:500}"
         return 1
     fi
 
