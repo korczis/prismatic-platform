@@ -60,6 +60,23 @@ const ROUTES = [
   '/dd/risk-assessment/',
   '/dd/compliance/',
   '/dd/platform-architecture/',
+  // Applications mobile-first hardening (this cycle): /applications/ uses
+  // applications/list.html (progressive hero scale, sm:grid-cols-2 cards,
+  // sm:flex-row controls). Category pages use applications/category-list.html
+  // (breadcrumbs::page macro, sm:grid-cols-2 lg:grid-cols-3, ssr_total
+  // progress bar). Detail pages use applications/detail.html (variable-depth
+  // breadcrumb with break-words, sidebar revealed on all viewports via
+  // lg:sticky scope, animations dropped, dt/dd alignment fixed). Sample
+  // categories cover different content shapes: academic-research-epistemology
+  // (long category title), engineering-systems-design (largest pages count),
+  // crisis-intervention-negotiation (long page titles).
+  '/applications/',
+  '/applications/academic-research-epistemology/',
+  '/applications/engineering-systems-design/',
+  '/applications/crisis-intervention-negotiation/',
+  '/applications/academic-research-epistemology/agent-society-field-studies/',
+  '/applications/engineering-systems-design/actor-model-verification/',
+  '/applications/crisis-intervention-negotiation/multiple-hostage-taker-negotiation/',
 ];
 
 const VIEWPORT_WIDTHS = [320, 375, 390, 414, 768, 1024, 1280];

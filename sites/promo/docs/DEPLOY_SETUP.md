@@ -7,6 +7,14 @@ into `prismatic-reality-com/prismatic-promo` (deploy repo, served via GitHub
 Pages). Until the key is in place, every workflow run fails at the push step
 with a permission-denied error.
 
+## 🇨🇿 Manažerské shrnutí
+
+**Co skript dělá**: Provede jednorázové provisioning SSH deploy klíče (ed25519) potřebného pro GitHub Actions workflow `deploy-promo.yml`. Vygeneruje pár klíčů, veřejnou půlku zaregistruje jako deploy key na cílovém repozitáři `prismatic-reality-com/prismatic-promo` (s write přístupem), soukromou půlku uloží jako Actions secret `PROMO_DEPLOY_SSH_KEY` na zdrojovém repozitáři `korczis/prismatic-platform`. Bez tohoto kroku každý workflow run končí s `Permission denied (publickey)`.
+
+**Kdy spustit**: (a) Při prvním nastavení deploy pipeline na nové klona/orgu. (b) Při rotaci klíče (nejprve smazat starý secret + starý public key). (c) Když CI začne padat s permission-denied chybou proti deploy repu. **Neběhejte** pokud `gh secret list` už ukazuje `PROMO_DEPLOY_SSH_KEY` — skript je idempotentní a vyskočí čistě, ale rotace vyžaduje nejprve smazání starého klíče (jinak zůstane orphan public key na deploy repu).
+
+**Co vyžaduje**: `gh` CLI autentizovaný uživatelem s **admin přístupem** na obou repozitářích (zdrojový pro zápis Actions secretu, cílový pro přidání deploy key), `ssh-keygen` (standard na macOS/Linux), interaktivní terminál (skript se ptá dvakrát — paste-pak-ENTER, pak volitelný deploy trigger). Soukromý klíč nikdy nepřežije na disku po nastavení secretu (cleanup přes `trap` i při Ctrl-C).
+
 ## When to run
 
 - First-time setup of the deploy pipeline on a new clone or new GitHub org.
