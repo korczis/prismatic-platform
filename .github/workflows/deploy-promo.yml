@@ -109,7 +109,15 @@ jobs:
         working-directory: sites/promo
         # --skip-external-links: 2410 external HTTP probes OOM the runner.
         # External link health is tracked separately by validate-external-links.sh.
-        run: zola check --skip-external-links
+        #
+        # APPROVED CARVE-OUT to the "no direct zola invocation" hard rule
+        # (sites/promo/docs/OPERATIONS_ZOLA.md): `zola check` does NOT render
+        # HTML and does NOT spin up the Rayon pool — it only walks the
+        # internal-link graph. Peak RSS ~500 MB, wall-clock ~89s. Wrapping
+        # it in safe-zola-build.sh would be incorrect (that wrapper assumes
+        # `zola build` semantics: --output-dir, --base-url, output verify).
+        # We bound it here with `timeout` so a runaway check still fails fast.
+        run: timeout --kill-after=10s 180s zola check --skip-external-links
 
       - name: Configure git identity
         run: |

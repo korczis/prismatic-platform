@@ -203,6 +203,12 @@ the build banner — `rayon_threads=1` should appear.**
 
 1. **NEVER** call `zola build` or `zola serve` directly from any automation,
    justfile, npm script, CI workflow, or deploy script.
+   **Carve-out**: `zola check --skip-external-links` IS allowed in CI (one
+   approved location: `.github/workflows/deploy-promo.yml`). Reason: it
+   walks the link graph only — no HTML rendering, no Rayon pool. Peak
+   ~500 MB RSS, ~89s wall-clock. ALWAYS wrap with `timeout --kill-after=10s
+   180s` for fail-fast on runaway. Do NOT wrap in `safe-zola-build.sh`
+   (different semantics — the wrapper expects `--output-dir` + `--base-url`).
 2. **NEVER** background zola with `&` outside of the wrapper's controlled
    monitor loop (the wrapper handles its own backgrounding inside a trap).
 3. **NEVER** add unbounded retries or build loops — the wrapper enforces

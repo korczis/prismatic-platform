@@ -41,7 +41,10 @@ jobs:
       - name: Install Zola
         uses: taiki-e/install-action@v2
         with:
-          tool: zola@v0.19.2
+          # Pinned to match deploy-promo.yml — version skew between E2E and
+          # deploy CI was producing different minifier/link-checker behavior
+          # (0.19 vs 0.22 differ in template features and HTML output).
+          tool: zola@0.22.1
 
       - name: Build site (production URLs, bounded)
         env:
