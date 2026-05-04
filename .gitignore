@@ -601,8 +601,9 @@ benchmark_results/
 .pack/snapshots/
 .pack/snapshot-*/
 
-# Archive manifests
+# Archive manifests (.tar.manifest.json + .tar.gz.manifest.json variants)
 prismatic-platform-*.tar.manifest.json
+prismatic-platform-*.tar.gz.manifest.json
 
 # AI Drift test case data (regeneratable)
 artifacts/ai_drift_cases.jsonl
