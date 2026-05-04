@@ -57,56 +57,72 @@ Prismatic Platform's Investment Portfolio Optimization delivers superior risk-ad
 ### 1.1 Strategic Asset Allocation Model
 
 **Technology Investment Portfolio (40% allocation):**
-```
-Technology Asset Optimization:
-├─ Core Platform: 60% ($24M) - Autonomous intelligence infrastructure
-├─ Emerging Tech: 25% ($10M) - AI/ML, quantum computing, blockchain
-├─ Innovation R&D: 10% ($4M) - Breakthrough technology development
-└─ Strategic Patents: 5% ($2M) - Intellectual property portfolio
 
-Expected Returns: 22% IRR (vs 12% industry average)
-Risk Profile: Medium (Volatility: 18%, Sharpe ratio: 1.4)
-Competitive Advantage: 3-5 year technology leadership
-Strategic Value: Market disruption capability
+```mermaid
+pie title Technology Asset Optimization ($40M, 22% IRR vs 12% industry)
+  "Core Platform ($24M)" : 60
+  "Emerging Tech ($10M)" : 25
+  "Innovation R&D ($4M)" : 10
+  "Strategic Patents ($2M)" : 5
 ```
+
+- **Risk profile**: Medium · Volatility 18% · Sharpe 1.4
+- **Competitive advantage**: 3–5 year technology leadership
+- **Strategic value**: Market disruption capability
 
 **Market Expansion Portfolio (30% allocation):**
-```
-Geographic & Vertical Expansion:
-├─ EU Market Entry: 45% ($13.5M) - European market penetration
-├─ APAC Expansion: 35% ($10.5M) - Asia-Pacific growth strategy
-├─ Vertical Markets: 15% ($4.5M) - Healthcare, manufacturing verticals
-└─ Strategic Partnerships: 5% ($1.5M) - Channel and alliance investments
 
-Expected Returns: 18% IRR (vs 8% organic growth)
-Risk Profile: Medium-High (Market risk, regulatory risk)
-Payback Period: 2.5 years average
-Market Opportunity: $450M addressable market expansion
+```mermaid
+pie title Geographic & Vertical Expansion ($30M, 18% IRR vs 8% organic)
+  "EU Market Entry ($13.5M)" : 45
+  "APAC Expansion ($10.5M)" : 35
+  "Vertical Markets ($4.5M)" : 15
+  "Strategic Partnerships ($1.5M)" : 5
 ```
+
+- **Risk profile**: Medium-High · Market + regulatory risk
+- **Payback period**: 2.5 years average
+- **Market opportunity**: $450M addressable expansion
 
 ### 1.2 Risk-Return Optimization Engine
 
-**Modern Portfolio Theory Implementation:**
+**Modern Portfolio Theory — Risk/Return Efficient Frontier:**
+
+```mermaid
+quadrantChart
+  title Portfolio Optimization — Risk vs. Return
+  x-axis "Low Volatility" --> "High Volatility"
+  y-axis "Low Return" --> "High Return"
+  quadrant-1 "High Risk / High Reward"
+  quadrant-2 "Low Risk / High Reward (target)"
+  quadrant-3 "Low Risk / Low Reward"
+  quadrant-4 "High Risk / Low Reward (avoid)"
+  "Min Variance (12%)": [0.12, 0.35]
+  "Target Risk (15%)": [0.30, 0.55]
+  "Max Sharpe (1.67)": [0.45, 0.75]
+  "Max Return (28%)": [0.85, 0.95]
 ```
-PORTFOLIO OPTIMIZATION ALGORITHM
 
-Risk-Return Efficient Frontier:
-├─ Maximum Sharpe Ratio: 1.67 (Optimal risk-adjusted return portfolio)
-├─ Minimum Variance: 12% volatility (Conservative risk profile)
-├─ Maximum Return: 28% expected return (Aggressive growth profile)
-└─ Target Risk: 15% volatility (Balanced growth and risk management)
+**Asset Correlation Matrix** (Overall portfolio correlation: **0.31** = well-diversified):
 
-Asset Correlation Matrix:
-├─ Technology-Market: 0.25 (Low correlation, good diversification)
-├─ Innovation-Partnership: 0.18 (Excellent diversification benefits)
-├─ Market-Partnership: 0.45 (Moderate correlation, acceptable)
-└─ Overall Portfolio Correlation: 0.31 (Well-diversified portfolio)
+| Pair | Correlation | Diversification |
+|------|------------:|-----------------|
+| Technology ↔ Market | 0.25 | Low — good |
+| Innovation ↔ Partnership | 0.18 | Excellent |
+| Market ↔ Partnership | 0.45 | Moderate — acceptable |
 
-Dynamic Allocation Ranges:
-├─ Technology: 35-45% (Strategic core, moderate flexibility)
-├─ Market Expansion: 25-35% (Growth focus, tactical adjustments)
-├─ Innovation: 15-25% (Future opportunities, higher flexibility)
-└─ Strategic Assets: 10-20% (Opportunistic investments, maximum flexibility)
+**Dynamic Allocation Ranges**:
+
+```mermaid
+graph LR
+  P[Portfolio] --> T["Technology<br/>35–45%"]
+  P --> M["Market Expansion<br/>25–35%"]
+  P --> I["Innovation<br/>15–25%"]
+  P --> S["Strategic Assets<br/>10–20%"]
+  style T fill:#1e40af,stroke:#3b82f6,color:#fff
+  style M fill:#15803d,stroke:#22c55e,color:#fff
+  style I fill:#a16207,stroke:#facc15,color:#fff
+  style S fill:#7c3aed,stroke:#a855f7,color:#fff
 ```
 
 ---
@@ -173,34 +189,23 @@ Dynamic Allocation Ranges:
 ### 2.2 Attribution Analysis
 
 **Performance Attribution Breakdown:**
+
+```mermaid
+pie title Portfolio Alpha +23.4% (vs +12.1% benchmark = +11.3% outperformance)
+  "Asset Allocation Effect" : 8.2
+  "Security Selection Effect" : 7.1
+  "Risk Management Contribution" : 5.2
+  "Interaction Effect" : 2.9
 ```
-INVESTMENT PERFORMANCE ATTRIBUTION ANALYSIS
 
-Asset Allocation Effect: +8.2%
-├─ Technology Overweight: +3.1% (Strong sector performance)
-├─ Market Expansion Timing: +2.8% (Effective market entry timing)
-├─ Innovation Investment: +1.7% (Breakthrough technology success)
-└─ Strategic Asset Selection: +0.6% (Partnership value creation)
+| Effect | Contribution | Top driver |
+|--------|-------------:|------------|
+| Asset Allocation | **+8.2%** | Technology overweight (+3.1%) |
+| Security Selection | **+7.1%** | Technology platform (+3.8%) |
+| Risk Management | **+5.2%** | Volatility reduction (+2.8%) |
+| Interaction | **+2.9%** | Tech-Market synergy (+1.8%) |
 
-Security Selection Effect: +7.1%
-├─ Technology Platform: +3.8% (Superior technology choices)
-├─ Market Selection: +2.1% (Optimal geographic expansion)
-├─ Innovation Portfolio: +0.9% (Successful R&D investments)
-└─ Strategic Partnerships: +0.3% (Value-accretive partnerships)
-
-Interaction Effect: +2.9%
-├─ Technology-Market Synergy: +1.8% (Cross-domain value creation)
-├─ Innovation-Platform Integration: +0.7% (Technology stack synergy)
-└─ Strategic Asset Leverage: +0.4% (Partnership amplification)
-
-Risk Management Contribution: +5.2%
-├─ Volatility Reduction: +2.8% (Lower risk, same return)
-├─ Correlation Management: +1.6% (Diversification benefits)
-└─ Downside Protection: +0.8% (Hedging strategy effectiveness)
-
-Total Portfolio Alpha: +23.4% vs +12.1% benchmark = +11.3% outperformance
-Risk-Adjusted Alpha (Sharpe): 1.52 vs 0.89 benchmark = 0.63 improvement
-```
+**Risk-Adjusted Alpha (Sharpe)**: 1.52 vs 0.89 benchmark = **+0.63 improvement**.
 
 ---
 
@@ -208,69 +213,64 @@ Risk-Adjusted Alpha (Sharpe): 1.52 vs 0.89 benchmark = 0.63 improvement
 
 ### 3.1 Market Intelligence Integration
 
-**Investment Decision Intelligence:**
-```
-STRATEGIC INVESTMENT INTELLIGENCE SYSTEM
+**Strategic Investment Intelligence System:**
 
-Market Opportunity Analysis:
-├─ Addressable Market: $2.8B (Growing 15% annually)
-├─ Competitive Landscape: 23 major players identified and analyzed
-├─ Market Trends: AI adoption, regulatory changes, digital transformation
-├─ Customer Insights: 94% preference for autonomous intelligence solutions
-└─ Pricing Intelligence: 15-20% premium sustainable for technology leadership
+```mermaid
+graph TD
+  S[Investment Decision Intelligence] --> M[Market Opportunity]
+  S --> C[Competitive Analysis]
+  S --> T[Technology Intelligence]
+  S --> R[Regulatory Impact]
 
-Competitive Investment Analysis:
-├─ Competitor A: $85M investment (Technology platform, 12% IRR)
-├─ Competitor B: $120M investment (Market expansion, 8% IRR)
-├─ Competitor C: $45M investment (Innovation R&D, 18% IRR)
-├─ Industry Average: 10.5% IRR (vs our 23.4% performance)
-└─ Competitive Advantage: Superior risk-adjusted returns and strategic positioning
+  M --> M1["$2.8B addressable<br/>+15% annual growth"]
+  M --> M2["23 major players analyzed<br/>94% prefer autonomous intel."]
+  M --> M3["15–20% premium sustainable"]
 
-Technology Investment Intelligence:
-├─ Emerging Technologies: Quantum computing, advanced AI, blockchain
-├─ Technology Maturity: Assessment of technology readiness and adoption
-├─ Patent Landscape: IP opportunities and competitive patent analysis
-├─ Research Partnerships: University and research institution collaboration
-└─ Technology ROI: Expected returns from technology investment portfolio
+  C --> C1["Industry avg: 10.5% IRR<br/>Ours: 23.4% (+12.9% Δ)"]
+  C --> C2["Top 3 competitors:<br/>$85M / $120M / $45M"]
 
-Regulatory Impact Analysis:
-├─ EU AI Act: $2.1M compliance investment, competitive advantage opportunity
-├─ Privacy Regulations: $0.8M adaptation cost, market entry enablement
-├─ Cybersecurity Standards: $1.2M certification, customer trust enhancement
-└─ Industry Regulations: Sector-specific compliance and opportunity analysis
+  T --> T1["Emerging: Quantum, AI, Blockchain"]
+  T --> T2["Patent landscape +<br/>research partnerships"]
+
+  R --> R1["EU AI Act: $2.1M"]
+  R --> R2["Privacy: $0.8M"]
+  R --> R3["Cybersec: $1.2M"]
+
+  style S fill:#1e3a8a,stroke:#3b82f6,color:#fff
+  style M fill:#15803d,stroke:#22c55e,color:#fff
+  style C fill:#a16207,stroke:#facc15,color:#fff
+  style T fill:#7c3aed,stroke:#a855f7,color:#fff
+  style R fill:#9f1239,stroke:#f43f5e,color:#fff
 ```
 
 ### 3.2 Dynamic Portfolio Rebalancing
 
-**Adaptive Portfolio Management:**
+**Adaptive Portfolio Management — Real-Time Rebalancing Engine:**
+
+```mermaid
+flowchart LR
+  M[Market Signal] --> T{Trigger?}
+  T -->|Drift >5%| R1[Rebalance to target]
+  T -->|VaR >$10M| R2[Risk reduction]
+  T -->|Volatility >25%| R3[Defensive positioning]
+  T -->|Alpha >15%| R4[Strategic allocation]
+  T -->|Monthly review| R5[Systematic review]
+
+  R1 & R2 & R3 & R4 & R5 --> A[Adapt to regime]
+  A --> B[Bull: 45/35/15/5]
+  A --> D[Bear: 30/20/25/25]
+  A --> H[High vol: 35/25/20/20]
+  A --> L[Low vol: 50/40/10/0]
+
+  style T fill:#1e3a8a,stroke:#3b82f6,color:#fff
+  style A fill:#7c3aed,stroke:#a855f7,color:#fff
+  style B fill:#15803d,stroke:#22c55e,color:#fff
+  style D fill:#9f1239,stroke:#f43f5e,color:#fff
 ```
-REAL-TIME PORTFOLIO OPTIMIZATION ENGINE
 
-Rebalancing Triggers:
-├─ Allocation Drift: >5% deviation from target triggers rebalancing
-├─ Risk Threshold: Portfolio VaR >$10M triggers risk reduction
-├─ Market Conditions: Volatility >25% triggers defensive positioning
-├─ Opportunity Threshold: Expected alpha >15% triggers strategic allocation
-└─ Performance Review: Monthly systematic rebalancing review
+**Cost & Tax Optimization**: Transaction costs <0.5% annually · Tax-loss harvesting · Smart order routing · Optimal execution timing.
 
-Market Condition Adaptations:
-├─ Bull Market (Current): 45% technology, 35% expansion, 15% innovation, 5% cash
-├─ Bear Market Defense: 30% technology, 20% expansion, 25% innovation, 25% cash
-├─ High Volatility: 35% technology, 25% expansion, 20% innovation, 20% hedging
-└─ Low Volatility: 50% technology, 40% expansion, 10% innovation, 0% cash
-
-Tactical Allocation Adjustments:
-├─ Technology Sector Rotation: Adjust between core platform and emerging tech
-├─ Geographic Rebalancing: Optimize between EU, US, and APAC exposure
-├─ Innovation Timing: Accelerate or delay innovation investments based on readiness
-└─ Strategic Opportunities: Capitalize on partnership and acquisition opportunities
-
-Rebalancing Cost Management:
-├─ Transaction Costs: <0.5% of portfolio value annually
-├─ Tax Efficiency: Tax-loss harvesting and deferral strategies
-├─ Market Impact: Minimize market impact through smart order routing
-└─ Timing Optimization: Optimal execution timing and strategy
-```
+**Tactical Adjustments**: Technology sector rotation (core ↔ emerging) · Geographic rebalancing (EU ↔ US ↔ APAC) · Innovation timing · Strategic partnership opportunities.
 
 ---
 
@@ -278,81 +278,74 @@ Rebalancing Cost Management:
 
 ### 4.1 Investment Performance Results
 
-**Portfolio Performance Achievement:**
+**Portfolio Performance Achievement — 12-Month Results:**
+
+| Financial Metric | Portfolio | Benchmark | Δ Outperformance |
+|------------------|----------:|----------:|------------------:|
+| Total Return | **+23.4%** | +12.1% | **+11.3%** |
+| Sharpe Ratio | **1.52** | 0.89 | **+0.63** |
+| Maximum Drawdown | **-4.1%** | -12.3% | +8.2 (less drop) |
+| Volatility | **14.2%** | 16.8% | -15% (lower risk) |
+
+```mermaid
+xychart-beta
+  title "Asset Class Returns vs. Allocation"
+  x-axis ["Technology", "Market Exp.", "Innovation", "Strategic"]
+  y-axis "Return % / Allocation %" 0 --> 35
+  bar [28.7, 19.4, 31.2, 15.8]
+  line [42, 28, 18, 12]
 ```
-INVESTMENT PORTFOLIO RESULTS (12-MONTH PERFORMANCE)
 
-Financial Performance:
-├─ Total Return: +23.4% (vs +12.1% benchmark = +11.3% outperformance)
-├─ Risk-Adjusted Return: Sharpe ratio 1.52 (vs 0.89 benchmark)
-├─ Alpha Generation: +11.3% annual alpha (Consistent outperformance)
-├─ Maximum Drawdown: -4.1% (vs -12.3% benchmark = Superior downside protection)
-└─ Volatility: 14.2% (vs 16.8% benchmark = 15% lower risk)
+**Risk Management Excellence**:
+- VaR Control: $8.2M actual vs $10M limit (**18% safety margin**)
+- Stress test: portfolio resilient to **20% market decline**
+- Market correlation: **0.67** (excellent diversification)
+- Downside capture: 0.71 (29% less downside) · Upside capture: 1.23 (+23% upside)
 
-Asset Class Performance:
-├─ Technology Portfolio: +28.7% return (42% allocation, top performer)
-├─ Market Expansion: +19.4% return (28% allocation, strong growth)
-├─ Innovation Assets: +31.2% return (18% allocation, breakthrough success)
-└─ Strategic Assets: +15.8% return (12% allocation, steady contribution)
-
-Risk Management Excellence:
-├─ Value-at-Risk Control: $8.2M actual vs $10M limit (18% safety margin)
-├─ Stress Test Results: Portfolio resilient to 20% market decline
-├─ Correlation Management: 0.67 market correlation (excellent diversification)
-├─ Downside Capture: 0.71 (29% less downside than market)
-└─ Upside Capture: 1.23 (23% more upside than market)
-
-Strategic Value Creation:
-├─ Competitive Positioning: Technology leadership extended 3-5 years
-├─ Market Expansion: $450M new addressable market accessed
-├─ Innovation Pipeline: 12 breakthrough technologies in development
-├─ Strategic Partnerships: 8 value-accretive partnerships established
-└─ Intellectual Property: 23 patents filed, 47 total portfolio
-```
+**Strategic Value Creation**: Technology leadership extended 3–5 years · $450M new addressable market accessed · 12 breakthrough technologies in pipeline · 8 value-accretive partnerships · 23 new patents filed (47 total portfolio).
 
 ### 4.2 ROI Analysis & Value Creation
 
 **Investment ROI Calculation:**
+
+| Portfolio Capital | Amount |
+|-------------------|-------:|
+| Initial Portfolio Value | $105M |
+| Additional Investments | $15M |
+| **Total Invested Capital** | **$120M** |
+| Current Portfolio Value | $148.1M |
+| Unrealized Gains | $28.1M |
+| **Net Portfolio Return** | **+23.4%** |
+
+```mermaid
+pie title Value Creation Breakdown — $118.1M total (985% ROI on $120M)
+  "Strategic Value ($45M)" : 45
+  "Capital Appreciation ($28.1M)" : 28.1
+  "Competitive Advantage ($25M)" : 25
+  "Operational Benefits ($12M)" : 12
+  "Risk Mitigation ($8M)" : 8
 ```
-COMPREHENSIVE INVESTMENT ROI ANALYSIS
 
-Portfolio Investment Summary:
-├─ Initial Portfolio Value: $105M (Beginning of period)
-├─ Additional Investments: $15M (New capital deployed)
-├─ Total Invested Capital: $120M
-├─ Current Portfolio Value: $148.1M
-├─ Unrealized Gains: $28.1M
-└─ Net Portfolio Return: +23.4% (Exceptional performance)
+**Benchmark Comparison** (Top-decile performance):
 
-Value Creation Breakdown:
-├─ Capital Appreciation: $28.1M (Portfolio value increase)
-├─ Strategic Value: $45M (Technology leadership, market access)
-├─ Operational Benefits: $12M (Process improvement, efficiency gains)
-├─ Risk Mitigation: $8M (Lower risk profile, insurance savings)
-├─ Competitive Advantage: $25M (Market positioning, pricing power)
-└─ Total Value Creation: $118.1M (985% ROI on invested capital)
+| Index | Return | Sharpe |
+|-------|-------:|-------:|
+| **Prismatic Portfolio** | **+23.4%** | **1.52** |
+| Technology Index | +18.7% | 1.21 |
+| S&P 500 | +12.1% | 0.89 |
+| Industry Avg | +10.5% | 0.76 |
 
-Comparison Analysis:
-├─ Prismatic Portfolio: +23.4% return, 1.52 Sharpe ratio
-├─ S&P 500 Benchmark: +12.1% return, 0.89 Sharpe ratio
-├─ Technology Index: +18.7% return, 1.21 Sharpe ratio
-├─ Industry Average: +10.5% return, 0.76 Sharpe ratio
-└─ Performance Ranking: Top decile (Superior risk-adjusted performance)
+**Strategic Impact**: Market share +15% · Revenue growth +22% (vs +12% without opt.) · Profit margin +3.8% · Customer acquisition +35% · Sustainable 3–5 year technology + market moat.
 
-Strategic Impact Assessment:
-├─ Market Share Growth: +15% (Technology leadership translated to market success)
-├─ Revenue Growth Acceleration: +22% (vs +12% without optimization)
-├─ Profit Margin Expansion: +3.8% (Operational efficiency and pricing power)
-├─ Customer Acquisition: +35% (Enhanced value proposition and capabilities)
-└─ Competitive Moat: Sustainable 3-5 year technology and market advantage
+**5-Year Projected Value**:
 
-5-Year Projected Value:
-├─ Portfolio Value Projection: $385M (Compound growth at 25% annually)
-├─ Strategic Value Accumulation: $150M (Cumulative strategic benefits)
-├─ Total Investment Return: 4,450% (5-year cumulative ROI)
-├─ Annual Value Creation: $95M average (Sustainable competitive advantage)
-└─ Market Leadership: Industry-leading position in autonomous intelligence
-```
+| Projection | 5-Year Outlook |
+|------------|---------------:|
+| Portfolio Value | **$385M** (compound 25% p.a.) |
+| Strategic Value | **+$150M** (cumulative benefits) |
+| Total Investment Return | **4,450%** (5y cumulative ROI) |
+| Annual Value Creation | **$95M avg** (sustainable advantage) |
+| Market Position | **Industry leader** in autonomous intelligence |
 
 ---
 
