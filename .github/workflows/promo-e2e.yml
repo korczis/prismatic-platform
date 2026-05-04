@@ -43,14 +43,33 @@ jobs:
         with:
           tool: zola@v0.19.2
 
-      - name: Build site (production URLs)
-        run: zola build
+      - name: Build site (production URLs, bounded)
+        env:
+          ZOLA_TIMEOUT_SEC: "600"
+          ZOLA_MEM_LIMIT_MB: "4096"
+          STRATEGY: "fast"
+        run: bash scripts/safe-zola-build.sh
 
       - name: Run build output tests
         run: bash scripts/test-template-regression.sh --build
 
-      - name: Build site (test URLs for E2E)
-        run: zola build --base-url http://localhost:8787 --output-dir public-test --force
+      - name: Build site (test URLs for E2E, bounded)
+        env:
+          ZOLA_TIMEOUT_SEC: "600"
+          ZOLA_MEM_LIMIT_MB: "4096"
+          STRATEGY: "fast"
+          BASE_URL: "http://localhost:8787"
+          OUTPUT_DIR: "public-test"
+        run: bash scripts/safe-zola-build.sh
+
+      - name: Verify no orphan zola processes
+        run: |
+          orphans=$(pgrep -x zola || true)
+          if [ -n "$orphans" ]; then
+            echo "FAIL: orphan zola pids after build: $orphans"
+            exit 1
+          fi
+          echo "OK: no orphan zola processes"
 
       - name: Upload build artifact (production)
         uses: actions/upload-artifact@v4

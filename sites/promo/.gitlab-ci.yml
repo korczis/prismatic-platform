@@ -16,10 +16,10 @@ pages:
     # Override via CI/CD variable to retarget the build (e.g. canonical domain).
     PROMO_BASE_URL: "https://korczis.gitlab.io/prismatic-platform"
   script:
-    - cd sites/promo
-    - 'echo "Building promo with BASE_URL=$PROMO_BASE_URL"'
-    - zola build --base-url "$PROMO_BASE_URL" --output-dir public
-    - mv public ../../public
+    - 'echo "Building promo with BASE_URL=$PROMO_BASE_URL (via safe-zola-build.sh)"'
+    - BASE_URL="$PROMO_BASE_URL" OUTPUT_DIR=public ZOLA_TIMEOUT_SEC=600 ZOLA_MEM_LIMIT_MB=4096 STRATEGY=fast bash sites/promo/scripts/safe-zola-build.sh
+    - 'orphans=$(pgrep -x zola || true); test -z "$orphans" || { echo "FAIL: orphan zola: $orphans"; exit 1; }'
+    - mv sites/promo/public public
   artifacts:
     paths:
       - public
@@ -41,9 +41,9 @@ pages:preview:
   stage: deploy
   image: ghcr.io/getzola/zola:v0.19.2
   script:
-    - cd sites/promo
-    - zola build --base-url "https://korczis.gitlab.io/prismatic-platform/-/jobs/${CI_JOB_ID}/artifacts/public" --output-dir public
-    - mv public ../../public
+    - BASE_URL="https://korczis.gitlab.io/prismatic-platform/-/jobs/${CI_JOB_ID}/artifacts/public" OUTPUT_DIR=public ZOLA_TIMEOUT_SEC=600 ZOLA_MEM_LIMIT_MB=4096 STRATEGY=fast bash sites/promo/scripts/safe-zola-build.sh
+    - 'orphans=$(pgrep -x zola || true); test -z "$orphans" || { echo "FAIL: orphan zola: $orphans"; exit 1; }'
+    - mv sites/promo/public public
   artifacts:
     paths:
       - public

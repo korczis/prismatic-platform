@@ -1,35 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# build-with-static.sh — legacy shim → scripts/safe-zola-build.sh.
+#
+# 🇨🇿 Původní script používal `set -e` + přímý `zola build` bez ohraničení.
+#     Nyní deleguje na bezpečný wrapper. Zola už neignoruje static/ — ten se
+#     kopíruje automaticky během buildu, takže žádný post-build `cp` není
+#     potřeba (původní `cp -r static/* public/` byl workaround pro starší bug,
+#     který je dávno opraven).
 
-# Promo site build with static file handling
-# Usage: ./build-with-static.sh
+set -Eeuo pipefail
 
-set -e
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "Building promo site with static files..."
-
-# Clean build
-rm -rf public
-zola build
-
-# Copy static files explicitly (workaround for Zola static file issue)
-echo "Copying static files..."
-cp -r static/* public/
-
-# Verify critical files
-if [ -f "public/js/glossary-data.js" ]; then
-    echo "✅ glossary-data.js copied successfully"
-else
-    echo "❌ glossary-data.js missing"
-    exit 1
-fi
-
-if [ -f "public/js/vendor/alpine.min.js" ]; then
-    echo "✅ alpine.min.js copied successfully"
-else
-    echo "❌ alpine.min.js missing"
-    exit 1
-fi
-
-echo "✅ Build completed successfully with all static assets"
-echo "📊 Built $(find public -name "*.html" | wc -l | tr -d ' ') HTML pages"
-echo "📁 Copied $(find public -name "*.js" | wc -l | tr -d ' ') JavaScript files"
+echo "[build-with-static] DELEGATING to scripts/safe-zola-build.sh"
+exec bash "$SCRIPT_DIR/scripts/safe-zola-build.sh"

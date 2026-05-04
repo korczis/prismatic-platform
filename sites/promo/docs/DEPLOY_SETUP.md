@@ -1,5 +1,11 @@
 # Promo Deploy Setup
 
+> ⚠️ **Build safety**: All Zola builds (local and CI) MUST go through
+> `sites/promo/scripts/safe-zola-build.sh`. Direct calls to `zola build` /
+> `zola serve` are forbidden — they were the root cause of 8 GB+ memory peaks
+> and zombie processes documented in **[OPERATIONS_ZOLA.md](./OPERATIONS_ZOLA.md)**.
+> Run `just zola-doctor` before any production deploy.
+
 One-time provisioning of the SSH deploy key required by
 `.github/workflows/deploy-promo.yml`. The workflow force-pushes the built
 static site from `korczis/prismatic-platform` (source repo, where CI runs)

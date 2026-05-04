@@ -44,11 +44,13 @@ TAILWIND_SIZE=$(wc -c < ./static/css/tailwind.css | tr -d ' ')
 echo "  Done: ${TAILWIND_MS}ms | ${TAILWIND_SIZE} bytes"
 echo ""
 
-# Phase 2: Zola build
+# Phase 2: Zola build (via safe wrapper — bounded, observable, fail-fast)
 echo "[2/3] Building site with Zola..."
 ZOLA_START=$(date +%s%N 2>/dev/null || python3 -c 'import time; print(int(time.time()*1e9))')
 
-zola build
+# Delegate to safe-zola-build.sh: enforces ulimit, timeout, trap cleanup,
+# stale-process guard, recursion guard, peak RSS reporting.
+bash "$SCRIPT_DIR/safe-zola-build.sh"
 
 ZOLA_END=$(date +%s%N 2>/dev/null || python3 -c 'import time; print(int(time.time()*1e9))')
 ZOLA_MS=$(( (ZOLA_END - ZOLA_START) / 1000000 ))

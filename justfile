@@ -3774,18 +3774,45 @@ promo-targets:
 #   just promo-build              # github.io subpath (live)
 #   just promo-build canonical    # canonical domain (build only, DNS dead)
 #   just promo-build local        # local preview (no base_url)
+#
+# 🇨🇿 Vždy přes safe-zola-build.sh — žádný přímý `zola build`. Wrapper hlídá
+#     stale procesy (FORCE=1 zabije), vynucuje timeout (ZOLA_TIMEOUT_SEC),
+#     ulimit (ZOLA_MEM_LIMIT_MB), zaznamenává peak RSS, brání rekurzi.
 [group('promo')]
 promo-build target="github":
-    @bash -c 'source sites/promo/scripts/targets.sh && \
-      BASE_URL=$(resolve_base_url {{target}}) && \
-      echo "[promo-build] target={{target}} base_url=$BASE_URL" && \
-      cd sites/promo && \
-      zola build --base-url "$BASE_URL" --output-dir public'
+    @TARGET={{target}} OUTPUT_DIR=public bash sites/promo/scripts/safe-zola-build.sh
 
-# Local preview server (zola serve, picks up live edits).
+# Local preview server. Bounded — auto-cleanup on Ctrl+C, refuses if stale
+# repo-local zola is running. Use FORCE=1 to evict.
+# Usage:
+#   just promo-preview                # PORT=1111
+#   PORT=8787 just promo-preview      # custom port
+#   FORCE=1 just promo-preview        # kill stale repo-local zola first
 [group('promo')]
 promo-preview:
-    @cd sites/promo && zola serve
+    @bash sites/promo/scripts/safe-zola-serve.sh
+
+# Diagnostic: report active Zola processes, content/static/public sizes,
+# largest static files, recursion detection, memory environment.
+# Run this BEFORE every deploy to catch zombies and leftover output.
+[group('promo')]
+zola-doctor:
+    @bash sites/promo/scripts/zola-doctor.sh
+
+# Safe deploy pipeline: doctor → safe build → orphan check → deploy → verify.
+# Refuses to deploy if zola-doctor finds zombies or recursive output.
+# Usage: just deploy-promo-safe [target]  (default: github)
+[group('promo')]
+deploy-promo-safe target="github":
+    @bash sites/promo/scripts/zola-doctor.sh
+    @TARGET={{target}} bash sites/promo/scripts/deploy-to-github-pages.sh
+    @bash -c 'orphans=$(pgrep -x zola 2>/dev/null | tr "\n" " "); \
+      if [ -n "$orphans" ]; then \
+        echo "[deploy-promo-safe] WARN: zola pids still running after deploy: $orphans"; \
+        echo "[deploy-promo-safe] Run: just zola-doctor"; \
+      else \
+        echo "[deploy-promo-safe] ✅ no orphan zola processes — deploy clean."; \
+      fi'
 
 # Run all promo content/site validation gates locally with per-stage timing.
 # Same gate set CI runs (link-normalize → anchor-check → broken-refs →
