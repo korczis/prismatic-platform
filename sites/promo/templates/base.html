@@ -1117,10 +1117,17 @@
             // Mermaid.js — Zola with [markdown.highlighting] style="class" emits
             // <code data-lang="mermaid">, NOT class="language-mermaid". Match both forms
             // (and let mermaid-init.js do the heavy lifting via the same selector pair).
+            // CSP `script-src 'self'` blocks cdn.jsdelivr.net, so self-host the
+            // vendor bundle and chain mermaid-init.js after onload.
             if (document.querySelector('.mermaid, [data-mermaid], pre code.language-mermaid, pre code[data-lang="mermaid"]')) {
-                var ms = document.createElement('script');
-                ms.src = '{{ config.base_url | safe }}/js/mermaid-init.js';
-                document.body.appendChild(ms);
+                var mlib = document.createElement('script');
+                mlib.src = '{{ config.base_url | safe }}/js/vendor/mermaid-11.min.js';
+                mlib.onload = function () {
+                    var ms = document.createElement('script');
+                    ms.src = '{{ config.base_url | safe }}/js/mermaid-init.js';
+                    document.body.appendChild(ms);
+                };
+                document.body.appendChild(mlib);
             }
             // Code copy buttons (only on pages with code blocks)
             if (document.querySelector('pre > code')) {

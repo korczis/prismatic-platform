@@ -108,6 +108,60 @@ test.describe('Mermaid rendering', () => {
     expect(box?.height ?? 0, 'rendered SVG must have non-zero height').toBeGreaterThan(0);
   });
 
+  test('homepage loads mermaid from same-origin /js/vendor/ (CSP-clean)', async ({ page }) => {
+    // Regression guard for CSP-vs-CDN bug fixed 2026-05-05:
+    // The page's <meta http-equiv="Content-Security-Policy"> declares
+    // `script-src 'self' 'unsafe-inline' 'unsafe-eval'`. mermaid-init.js's
+    // legacy fallback dynamically injected
+    // <script src="https://cdn.jsdelivr.net/npm/mermaid@11/...">
+    // which the browser silently rejected → window.mermaid never defined
+    // → every <div class="mermaid"> rendered as raw graph source text.
+    //
+    // Fix: base.html now pre-loads the self-hosted vendor bundle from
+    // /js/vendor/mermaid-11.min.js BEFORE injecting mermaid-init.js. The
+    // init script's `typeof mermaid !== 'undefined'` short-circuit then
+    // skips the CDN fallback path entirely.
+    //
+    // This test asserts the same-origin invariant: no external mermaid
+    // script tags, vendor bundle present, and no CSP violations logged.
+    const cspViolations: string[] = [];
+    page.on('console', (msg) => {
+      const text = msg.text();
+      if (msg.type() === 'error' && /Content Security Policy|Refused to load/i.test(text)) {
+        cspViolations.push(text);
+      }
+    });
+
+    const response = await page.goto('/');
+    if (response?.status() === 404) {
+      test.skip(true, 'homepage not built (404)');
+    }
+
+    // Wait for diagram render to ensure all script chains fired
+    await expect(page.locator('div.mermaid svg').first()).toBeVisible({ timeout: 15000 });
+
+    // Self-hosted vendor bundle must be on the page
+    const vendorScripts = await page
+      .locator('script[src*="/js/vendor/mermaid-11.min.js"]')
+      .count();
+    expect(
+      vendorScripts,
+      'self-hosted mermaid vendor bundle must be loaded from /js/vendor/',
+    ).toBeGreaterThan(0);
+
+    // No external CDN script tags
+    const cdnScripts = await page
+      .locator('script[src*="cdn.jsdelivr"], script[src*="unpkg.com"], script[src*="cdnjs.cloudflare"]')
+      .count();
+    expect(cdnScripts, 'no external CDN scripts should be injected').toBe(0);
+
+    // No CSP violations in console
+    expect(
+      cspViolations,
+      `unexpected CSP violations: ${cspViolations.join(' | ')}`,
+    ).toHaveLength(0);
+  });
+
   test('pages without mermaid content do NOT load mermaid-init.js', async ({ page }) => {
     // Performance/correctness guard: the conditional loader must skip pages
     // that have no mermaid content. Otherwise we'd be downloading the script
