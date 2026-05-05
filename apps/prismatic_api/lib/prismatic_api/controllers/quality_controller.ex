@@ -187,6 +187,7 @@ defmodule PrismaticApi.Controllers.QualityController do
       # Execute actual mix quality.gates command for real data
       platform_root = get_platform_root()
 
+      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/quality/mutations_real)
       case System.cmd("mix", ["quality.gates", "--json"],
              cd: platform_root,
              stderr_to_stdout: true
@@ -216,6 +217,7 @@ defmodule PrismaticApi.Controllers.QualityController do
       platform_root = get_platform_root()
 
       # Use mix test with coverage JSON export
+      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/quality/coverage_real)
       case System.cmd("mix", ["test", "--cover", "--export-coverage", "default"],
              cd: platform_root,
              stderr_to_stdout: true
@@ -372,6 +374,7 @@ defmodule PrismaticApi.Controllers.QualityController do
   end
 
   defp get_seadf_status(platform_root) do
+    # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/quality/dna_evolution)
     case System.cmd("mix", ["seadf", "status"], cd: platform_root, stderr_to_stdout: true) do
       {output, 0} ->
         parse_seadf_output(output)

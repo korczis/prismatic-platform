@@ -216,6 +216,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   defp get_seadf_framework_status do
     try do
       # Try to execute SEADF status command
+      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/evolution/fitness_current)
       case System.cmd("mix", ["seadf", "status"], stderr_to_stdout: true) do
         {output, 0} ->
           parse_seadf_status_output(output)
@@ -289,6 +290,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   defp get_auto_evolution_metrics do
     try do
       # Try to get auto-evolution system metrics
+      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/evolution/fitness_current)
       case System.cmd("mix", ["autoevolve", "status"], stderr_to_stdout: true) do
         {output, 0} ->
           parse_autoevolve_output(output)

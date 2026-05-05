@@ -120,6 +120,7 @@ defmodule PrismaticApi.SDK.Publisher do
   end
 
   def current_version(:hex) do
+    # NMSC:SUBPROCESS_OK - on-demand HTTP handler, user-triggered version lookup
     case System.cmd("mix", ["hex.info", "prismatic_api_client"], stderr_to_stdout: true) do
       {output, 0} ->
         version =
@@ -280,6 +281,7 @@ defmodule PrismaticApi.SDK.Publisher do
   end
 
   defp run_tests(:hex, build_dir, _opts) do
+    # NMSC:SUBPROCESS_OK - on-demand SDK publish, runs in isolated build_dir
     case System.cmd("mix", ["test"], cd: build_dir, stderr_to_stdout: true) do
       {_, 0} -> :ok
       {output, _} -> {:error, "Elixir tests failed: #{output}"}
@@ -307,6 +309,7 @@ defmodule PrismaticApi.SDK.Publisher do
   end
 
   defp build_package(:hex, build_dir, _opts) do
+    # NMSC:SUBPROCESS_OK - on-demand SDK publish, runs in isolated build_dir
     case System.cmd("mix", ["compile"], cd: build_dir, stderr_to_stdout: true) do
       {_, 0} -> :ok
       {output, _} -> {:error, "Elixir build failed: #{output}"}
@@ -357,6 +360,7 @@ defmodule PrismaticApi.SDK.Publisher do
     with :ok <- validate_credentials(:hex) do
       System.put_env("HEX_API_KEY", System.get_env("HEX_API_KEY"))
 
+      # NMSC:SUBPROCESS_OK - on-demand SDK publish, isolated build_dir, user-triggered
       case System.cmd("mix", ["hex.publish", "--yes"], cd: build_dir, stderr_to_stdout: true) do
         {output, 0} -> {:ok, %{status: :published, output: output}}
         {output, _} -> {:error, "Hex publish failed: #{output}"}
