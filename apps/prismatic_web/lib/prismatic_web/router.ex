@@ -840,11 +840,6 @@ defmodule PrismaticWeb.Router do
       # Investigation Platform - Case Management & Multi-Tenant Architecture (GOLF Wave 2)
       live "/investigations/cases", Investigation.CasesLive, :index
       live "/investigations/cases/:id", Investigation.CaseDetailLive, :show
-      live "/investigations/cases/:case_id/workflow", InvestigationCaseDetailLive, :workflow
-      live "/investigations/cases/:case_id/sources", InvestigationCaseDetailLive, :sources
-      live "/investigations/cases/:case_id/graph", InvestigationCaseDetailLive, :graph
-      live "/investigations/cases/:case_id/evidence", InvestigationCaseDetailLive, :evidence
-      live "/investigations/cases/:case_id/legal", InvestigationCaseDetailLive, :legal
 
       # OSINT Investigation Console - Step 6 of OSINT MVP 7×7 protocol (ARCHER SUPREME)
       live "/investigations/console", InvestigationConsoleLive, :index
