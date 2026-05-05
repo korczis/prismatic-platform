@@ -7,11 +7,23 @@ module.exports = {
     '../priv/static/**/*.html',
     './node_modules/flowbite/**/*.js',
   ],
+  // Promo-aligned safelist (mirrors sites/promo/tailwind.config.js:9-15) so dynamic
+  // grid widths used by macros aren't tree-shaken from the production bundle.
+  safelist: [
+    'lg:grid-cols-4',
+    'lg:col-span-3',
+    'lg:col-span-1',
+    'lg:block',
+    'lg:sticky',
+  ],
   darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
+        // Promo-aligned: Inter is the brand sans-serif (matches sites/promo/tailwind.config.js).
+        // System fallbacks remain for offline/font-load-failure cases.
         sans: [
+          'Inter',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
@@ -41,23 +53,30 @@ module.exports = {
         ],
       },
       colors: {
+        // Promo-aligned: Tailwind default `indigo` palette mapped to `primary`
+        // so Flowbite buttons/badges/alerts render in promo's accent indigo
+        // (matches sites/promo where dropdowns use `text-indigo-300`,
+        // `hover:bg-indigo-500/10`, and active state `bg-indigo-600`).
+        // Previous override pointed `primary` at sky-blue (#0ea5e9), which made
+        // every Flowbite-themed control diverge from promo's visual identity.
         primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-          950: '#082f49',
+          50: '#eef2ff',
+          100: '#e0e7ff',
+          200: '#c7d2fe',
+          300: '#a5b4fc',
+          400: '#818cf8',
+          500: '#6366f1',
+          600: '#4f46e5',
+          700: '#4338ca',
+          800: '#3730a3',
+          900: '#312e81',
+          950: '#1e1b4b',
         },
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
         'fade-in-up': 'fadeInUp 0.6s ease-out',
+        'fade-in-down': 'fadeInDown 0.3s ease-out',
         'slide-in': 'slideIn 0.3s ease-out',
         'pulse-slow': 'pulse 3s infinite',
         'shimmer': 'shimmer 2s infinite linear',
@@ -69,6 +88,11 @@ module.exports = {
         },
         fadeInUp: {
           '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        // Promo-aligned (sites/promo/tailwind.config.js:24-28). Used by dropdown menus.
+        fadeInDown: {
+          '0%': { opacity: '0', transform: 'translateY(-10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         slideIn: {

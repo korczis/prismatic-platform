@@ -14,6 +14,11 @@
 @import './advanced_table.css';
 @import './living-intelligence.css';
 @import './swagger_ui.css';
+/* Promo design parity — ports sites/promo/static/css/prismatic-ui-components.css
+   so .card, .security-rating-grade, .intelligence-row, .threat-score-bar etc.
+   render identically to the promo site. FLLM:CUSTOM_CSS_OK marker preserved
+   inside the source file. */
+@import './promo-ui-components.css';
 
 /* Animations for HAWKEYE expandable panels */
 @keyframes slideDown {
@@ -2176,5 +2181,55 @@ button[data-theme-toggle]:focus-visible {
     height: auto;
     font-size: 11px;
   }
+}
+
+/* ============================================================
+   PROMO PARITY — mirrors sites/promo/static/css/flowbite-custom.css
+   Mobile overflow safety net + navbar glassmorphism enhancement
+   so localhost:4000 visually matches the promo deploy.
+   ============================================================ */
+
+/* Mobile viewport safety: any oversized child element (long URL, wide
+   table, fixed-width SVG) cannot push the document past the viewport.
+   NOTE: `max-width: 100%` was REMOVED — combined with `overflow-x: hidden`
+   it created a clip context that rescoped `position: fixed` `right-N`
+   children (e.g. LiveView disconnect flash overlay) to the body's left
+   edge instead of the viewport, making the toast appear over the sidebar.
+   `overflow-x: hidden` alone is sufficient for the mobile-overflow goal. */
+html,
+body {
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+iframe,
+embed,
+object {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Long unbreakable strings inside prose containers stay contained. */
+.prose,
+.prose p,
+.prose li,
+.prose blockquote,
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Navbar glassmorphism: matches promo's blur(20px) saturate(180%).
+   Tailwind's backdrop-blur-xl gives blur(24px) but no saturation —
+   adding saturate(180%) yields the iridescent dark-glass look. */
+nav.fixed.top-0,
+nav.sticky.top-0 {
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
 }
 
