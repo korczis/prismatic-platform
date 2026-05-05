@@ -306,7 +306,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="py-6">
             <div class="md:flex md:items-center md:justify-between">
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                 <button
                   type="button"
                   phx-click="refresh_investigations"
-                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     ~H"""
     <!-- Metrics Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -508,7 +508,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     </div>
 
     <!-- Investigations Table -->
-    <div class="bg-white/[0.03] shadow overflow-hidden sm:rounded-md">
+    <div class="bg-white/5 shadow overflow-hidden sm:rounded-md">
       <div class="px-4 py-5 sm:px-6 border-b border-white/5">
         <h3 class="text-lg leading-6 font-medium text-white">
           Recent Investigations
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   defp _render_investigation_detail(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow overflow-hidden sm:rounded-lg">
+    <div class="bg-white/5 shadow overflow-hidden sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
         <h3 class="text-lg leading-6 font-medium text-white">
           Investigation Details

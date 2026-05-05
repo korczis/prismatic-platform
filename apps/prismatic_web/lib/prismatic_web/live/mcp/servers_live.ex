@@ -172,7 +172,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Page Header -->
-      <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
+      <div class="bg-white/5 shadow-lg border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
       
     <!-- Controls Bar -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-4">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-4">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
             <!-- Search -->
             <div class="flex-1 w-full sm:w-auto">
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
                     name="search"
                     id="search"
                     value={@search}
-                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
+                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
                     placeholder="Search servers..."
                   />
                 </div>
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
               <.link
                 navigate={~p"/mcp/config"}
-                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
               >
                 <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Add Server
               </.link>
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         </div>
 
         <%= if filter_servers(@servers, @filter, @search) == [] do %>
-          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-12 text-center">
+          <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-12 text-center">
             <.icon name="hero-server" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
             <h3 class="text-lg font-medium text-white mb-2">No servers found</h3>
             <p class="text-sm text-gray-400">
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         "inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-indigo-600 text-white",
-          else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5"
+          else: "text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5"
         )
       ]}
     >
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   # Server card component
   defp server_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 overflow-hidden hover:shadow-xl transition-shadow">
+    <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 overflow-hidden hover:shadow-xl transition-shadow">
       <!-- Header with Priority Badge -->
       <div class="px-6 py-4 border-b border-white/5 bg-gray-50 bg-gray-750">
         <div class="flex items-start justify-between">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
               type="button"
               phx-click="reload_server"
               phx-value-server={@server.name}
-              class="inline-flex items-center p-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+              class="inline-flex items-center p-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
               title="Reload server"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4" />

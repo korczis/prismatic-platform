@@ -205,7 +205,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
     ~H"""
     <div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 from-gray-950 to-gray-900">
       <!-- Header with Organic Pulse -->
-      <div class="bg-white/[0.03] border-b border-white/5 sticky top-0 z-10">
+      <div class="bg-white/5 border-b border-white/5 sticky top-0 z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <!-- Title with Living Network Score -->
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
               <select
                 phx-change="select_view_mode"
                 name="mode"
-                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/5 text-white"
               >
                 <option value="network" selected={@view_mode == :network}>Network View</option>
                 <option value="threads" selected={@view_mode == :threads}>Thread Growth</option>
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       </div>
       
     <!-- Activity Stream Sidebar -->
-      <div class="fixed bottom-0 right-0 w-80 max-h-96 bg-white/[0.03] border-l border-t border-white/5 shadow-lg overflow-hidden">
+      <div class="fixed bottom-0 right-0 w-80 max-h-96 bg-white/5 border-l border-t border-white/5 shadow-lg overflow-hidden">
         <div class="p-4 border-b border-white/5">
           <h3 class="text-sm font-semibold text-white">
             Organic Activity Stream
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Fungal Nodes (Providers) -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-semibold text-white">
             Fungal Nodes (Providers)
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
           <select
             phx-change="filter_health"
             name="health"
-            class="px-2 py-1 text-xs border border-white/10 rounded bg-white/[0.03] text-white"
+            class="px-2 py-1 text-xs border border-white/10 rounded bg-white/5 text-white"
           >
             <option value="all" selected={@filter_health == :all}>All Health States</option>
             <option value="thriving" selected={@filter_health == :thriving}>Thriving</option>
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       </div>
       
     <!-- Network Topology Visualization Placeholder -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Network Topology
         </h2>
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
 
   defp render_thread_growth_view(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm p-6">
       <h2 class="text-lg font-semibold text-white mb-4">
         Conversation Thread Growth
       </h2>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
 
   defp render_spore_activity_view(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm p-6">
       <h2 class="text-lg font-semibold text-white mb-4">
         Context Spore Activity
       </h2>
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
 
   defp render_symbioses_view(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm p-6">
       <h2 class="text-lg font-semibold text-white mb-4">
         Symbiotic Relationships
       </h2>
@@ -623,7 +623,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       </button>
       
     <!-- Provider Detail Card -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center space-x-3">
             <div class={[

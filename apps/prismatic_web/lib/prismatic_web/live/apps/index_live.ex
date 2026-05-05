@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
 
   defp app_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
       <div class="p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center">

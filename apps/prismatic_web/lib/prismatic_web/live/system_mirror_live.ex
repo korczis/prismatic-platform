@@ -89,7 +89,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
             <button
@@ -174,21 +174,21 @@ defmodule PrismaticWeb.SystemMirrorLive do
   defp overview_tab(assigns) do
     ~H"""
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="text-sm font-medium text-gray-400">Processes</div>
         <div class="text-2xl font-bold text-white mt-1">{@assigns.process_count}</div>
       </div>
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="text-sm font-medium text-gray-400">Schedulers</div>
         <div class="text-2xl font-bold text-white mt-1">{@assigns.scheduler_count}</div>
       </div>
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="text-sm font-medium text-gray-400">Atoms Used</div>
         <div class="text-2xl font-bold text-white mt-1">
           {Number.Delimit.number_to_delimited(@assigns.atom_count, precision: 0)}
         </div>
       </div>
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="text-sm font-medium text-gray-400">VM Uptime</div>
         <div class="text-2xl font-bold text-white mt-1">
           {format_uptime(@assigns.uptime_seconds)}
@@ -198,13 +198,13 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <!-- Application Health -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           OTP Application Health
         </h2>
         <div class="space-y-3 max-h-96 overflow-y-auto">
           <%= for {app_name, status} <- @assigns.subsystem_health do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
               <span class="font-medium text-white text-sm">
                 {app_name}
               </span>
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
       </div>
       
     <!-- Memory Overview -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           Memory Usage
         </h2>
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   defp processes_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <h2 class="text-xl font-semibold text-white mb-4">
         Top Processes by Memory
       </h2>
@@ -300,13 +300,13 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   defp memory_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <h2 class="text-xl font-semibold text-white mb-4">
         Detailed Memory Breakdown
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for {category, bytes} <- @assigns.memory_usage do %>
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="text-sm font-medium text-gray-400">{format_memory_label(category)}</div>
             <div class="text-xl font-bold text-white mt-1">{format_bytes(bytes)}</div>
             <div class="text-xs text-gray-500 mt-1">

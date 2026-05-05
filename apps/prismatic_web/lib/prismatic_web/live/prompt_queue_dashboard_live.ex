@@ -246,7 +246,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         <%= if not Enum.empty?(@demo_timeline) do %>
           <div class="mb-8 space-y-6">
             <!-- Demo Scoring Metrics -->
-            <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+            <div class="bg-white/5 rounded-lg shadow-sm p-6">
               <h2 class="text-xl font-semibold text-white mb-4">
                 🎯 Demo Scoring Metrics
               </h2>
@@ -286,13 +286,13 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
             </div>
             
     <!-- Demo Timeline Visualization -->
-            <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+            <div class="bg-white/5 rounded-lg shadow-sm p-6">
               <h2 class="text-xl font-semibold text-white mb-4">
                 🔄 Demo Execution Timeline
               </h2>
               <div class="space-y-4">
                 <%= for step <- @demo_timeline do %>
-                  <div class="flex items-start gap-4 p-4 bg-white/[0.03] rounded-lg">
+                  <div class="flex items-start gap-4 p-4 bg-white/5 rounded-lg">
                     <!-- Step Number -->
                     <div class="flex-shrink-0 w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">
                       {step.step}
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         <% end %>
         
     <!-- Cache Info Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
           <h2 class="text-xl font-semibold text-white mb-4">
             💾 ETS Cache
           </h2>
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         
     <!-- Chart.js Visualizations (A3: Export + Visualization) -->
         <!-- Queue Activity Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
           <h2 class="text-xl font-semibold text-white mb-4">
             📈 Queue Activity Over Time
           </h2>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         </div>
         
     <!-- Score Trending Chart (A3) -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
           <h2 class="text-xl font-semibold text-white mb-4">
             🎯 Quality Score Trending (Last 20 Executions)
           </h2>
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         </div>
         
     <!-- Execution History (A1: Replay Minimal Loop + A3: Export/Visualization) -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <!-- Header with Export Buttons -->
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
             <h2 class="text-xl font-semibold text-white mb-4 sm:mb-0">
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
               <a
                 href="/api/queue/export.json?limit=1000"
                 target="_blank"
-                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-100 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-100 bg-white/5 text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           <% else %>
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left text-gray-400">
-                <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                   <tr>
                     <th scope="col" class="px-6 py-3">UUID</th>
                     <th scope="col" class="px-6 py-3">Source</th>
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                 </thead>
                 <tbody>
                   <%= for item <- @execution_history do %>
-                    <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                    <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                       <td class="px-6 py-4 font-mono text-xs">
                         {String.slice(item.uuid, 0..7)}
                       </td>
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
       |> assign(:icon, icon)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm p-6">
       <div class={"w-12 h-12 rounded-full #{@color_class} flex items-center justify-center mb-4"}>
         <span class="text-2xl text-white">
           {@icon}

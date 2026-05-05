@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Components.SystemStatusComponent do
   @spec metric_card(term()) :: term()
   def metric_card(assigns) do
     ~H"""
-    <div class={["bg-white/[0.03] rounded-lg shadow p-6", @class]}>
+    <div class={["bg-white/5 rounded-lg shadow p-6", @class]}>
       <div class="flex justify-between items-start mb-2">
         <div class="text-sm font-medium text-gray-400">{@label}</div>
         <div :if={@trend} class={["text-xs font-medium", trend_color(@trend)]}>
@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Components.SystemStatusComponent do
   defp status_bg_class(:degraded), do: "bg-yellow-50 bg-yellow-500/20 border-yellow-500/20"
   defp status_bg_class(:warning), do: "bg-orange-50 bg-orange-500/20 border-orange-200 border-orange-800"
   defp status_bg_class(:offline), do: "bg-red-50 bg-red-500/20 border-red-500/20"
-  defp status_bg_class(_), do: "bg-white/[0.03] border-white/5"
+  defp status_bg_class(_), do: "bg-white/5 border-white/5"
 
   defp status_dot_class(:healthy), do: "bg-green-500 animate-pulse"
   defp status_dot_class(:degraded), do: "bg-yellow-500"

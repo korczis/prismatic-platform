@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Components.DD.RiskConsole.Feed do
   @spec risk_event(map()) :: Phoenix.LiveView.Rendered.t()
   def risk_event(assigns) do
     ~H"""
-    <li id={@id} class={["px-5 py-3 hover:bg-white/[0.02] transition-colors", @class]}>
+    <li id={@id} class={["px-5 py-3 hover:bg-white/5 transition-colors", @class]}>
       <div class="flex items-start gap-3">
         <span class={[
           "mt-1.5 h-2 w-2 rounded-full flex-shrink-0",

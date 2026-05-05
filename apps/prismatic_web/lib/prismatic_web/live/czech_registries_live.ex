@@ -248,7 +248,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
         ARES Results ({length(@normalized)} found)
       </h2>
       <%= for company <- @normalized do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-start justify-between">
             <div class="flex-1">
               <h3 class="text-lg font-medium text-white">
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
         Justice.cz Results ({length(@normalized)} found)
       </h2>
       <%= for entry <- @normalized do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-medium text-white">
             {Map.get(entry, :name) || Map.get(entry, "name", "N/A")}
           </h3>
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
         ČÚZK Property Results ({length(@normalized)} found)
       </h2>
       <%= for property <- @normalized do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <dl class="grid grid-cols-1 gap-x-4 gap-y-4 lg:grid-cols-2">
             <%= if Map.get(property, :address) || Map.get(property, "address") do %>
               <div>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
       <h2 class="text-xl font-semibold text-white">Unified Search Results</h2>
       <%= if Map.get(@results, :summary) || Map.get(@results, "summary") do %>
         <% summary = Map.get(@results, :summary) || Map.get(@results, "summary") %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-medium text-white mb-4">Summary</h3>
           <dl class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div>

@@ -468,21 +468,21 @@ defmodule PrismaticWeb.DD.BulkLive do
         
     <!-- Summary Stats -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+          <div class="bg-white/5 border border-white/5 rounded-lg p-4">
             <div class="text-sm text-gray-400">Total Entities</div>
             <div class="text-2xl font-bold text-white mt-1">{format_number(@total_entities)}</div>
           </div>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+          <div class="bg-white/5 border border-white/5 rounded-lg p-4">
             <div class="text-sm text-gray-400">Relationships</div>
             <div class="text-2xl font-bold text-white mt-1">{format_number(@total_relationships)}</div>
           </div>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+          <div class="bg-white/5 border border-white/5 rounded-lg p-4">
             <div class="text-sm text-gray-400">Groups Seeded</div>
             <div class="text-2xl font-bold text-white mt-1">
               {Enum.count(@group_data, &(&1.status == :completed))} / {length(@groups)}
             </div>
           </div>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+          <div class="bg-white/5 border border-white/5 rounded-lg p-4">
             <div class="text-sm text-gray-400">Entity Types</div>
             <div class="text-2xl font-bold text-white mt-1">{map_size(@type_counts)}</div>
           </div>
@@ -490,11 +490,11 @@ defmodule PrismaticWeb.DD.BulkLive do
         
     <!-- Type Breakdown (if any data) -->
         <%= if map_size(@type_counts) > 0 do %>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 mb-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg p-4 mb-6">
             <h3 class="text-sm font-medium text-gray-300 mb-3">Entity Type Distribution</h3>
             <div class="flex flex-wrap gap-3">
               <%= for {type, count} <- Enum.sort_by(@type_counts, fn {_k, v} -> -v end) do %>
-                <div class="flex items-center gap-2 bg-white/[0.03] rounded-md px-3 py-1.5">
+                <div class="flex items-center gap-2 bg-white/5 rounded-md px-3 py-1.5">
                   <span class="text-sm text-gray-400 capitalize">{type}</span>
                   <span class="text-sm font-semibold text-white">{format_number(count)}</span>
                 </div>
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.DD.BulkLive do
             <% is_seeding = group.key in @active_seedings %>
             <% progress = Map.get(@seeding_progress, group.key, %{}) %>
 
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 hover:bg-white/[0.05] hover:border-white/10 transition-all">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-4 hover:bg-white/5 hover:border-white/10 transition-all">
               <!-- Group Header -->
               <div class="flex items-start justify-between mb-3">
                 <.link

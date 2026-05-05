@@ -205,7 +205,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
       ]} />
       
     <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               <button
                 type="button"
                 phx-click="refresh_provider"
-                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
           <!-- Main Content -->
           <div class="lg:col-span-2 space-y-8">
             <!-- Provider Information -->
-            <div class="bg-white/[0.03] shadow rounded-lg">
+            <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">
                   Provider Information
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Categories -->
-            <div class="bg-white/[0.03] shadow rounded-lg">
+            <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">Categories</h3>
               </div>
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Capabilities -->
-            <div class="bg-white/[0.03] shadow rounded-lg">
+            <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">Capabilities</h3>
               </div>
@@ -348,12 +348,12 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Performance Metrics -->
-            <div class="bg-white/[0.03] shadow rounded-lg">
+            <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
                 <h3 class="text-lg font-medium text-white">Performance Metrics</h3>
                 <select
                   phx-change="change_metrics_period"
-                  class="block py-1 px-3 border border-white/10 bg-white/[0.03] text-white rounded-md shadow-sm text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  class="block py-1 px-3 border border-white/10 bg-white/5 text-white rounded-md shadow-sm text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="last_hour" selected={@metrics_period == :last_hour}>
                     Last Hour
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Technical Details -->
-            <div class="bg-white/[0.03] shadow rounded-lg">
+            <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">Technical Details</h3>
               </div>
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             />
             
     <!-- Quick Stats -->
-            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <div class="bg-white/5 shadow rounded-lg p-6">
               <h3 class="text-lg font-medium text-white mb-4">Quick Stats</h3>
               <div class="space-y-3">
                 <div class="flex justify-between">
@@ -560,7 +560,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Support Information -->
-            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <div class="bg-white/5 shadow rounded-lg p-6">
               <h3 class="text-lg font-medium text-white mb-4">Support</h3>
               <div class="space-y-3">
                 <a

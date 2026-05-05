@@ -58,7 +58,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white/[0.03] border-b border-gray-800">
+      <div class="bg-white/5 border-b border-gray-800">
         <div class="max-w-7xl mx-auto px-4">
           <nav class="flex space-x-8">
             <%= for {tab, label} <- [
@@ -117,19 +117,19 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Quick Stats -->
       <div class="lg:col-span-3 grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <div class="text-2xl font-bold text-white">{@api_stats.total_endpoints}</div>
           <div class="text-sm text-gray-400">API Endpoints</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <div class="text-2xl font-bold text-green-400">{@api_stats.response_time}</div>
           <div class="text-sm text-gray-400">Avg Response</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <div class="text-2xl font-bold text-blue-400">{@api_stats.uptime}</div>
           <div class="text-sm text-gray-400">Uptime</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <div class="text-2xl font-bold text-purple-400">{@api_stats.requests_today}</div>
           <div class="text-sm text-gray-400">Requests Today</div>
         </div>
@@ -146,7 +146,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
                 <%= for item <- category.items do %>
                   <.link
                     navigate={item.link}
-                    class="block p-4 bg-white/[0.03] rounded-lg hover:bg-white/[0.05] transition-colors"
+                    class="block p-4 bg-white/5 rounded-lg hover:bg-white/5 transition-colors"
                   >
                     <h4 class="font-medium text-white mb-2">{item.name}</h4>
                     <p class="text-sm text-gray-400">{item.description}</p>
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
         <h2 class="text-2xl font-bold text-white mb-6">Recent Updates</h2>
         <div class="space-y-4">
           <%= for update <- @recent_updates do %>
-            <div class="p-4 bg-white/[0.03] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <div class="text-sm text-gray-400 mb-2">{update.date}</div>
               <h4 class="font-medium text-white mb-2">{update.title}</h4>
               <p class="text-sm text-gray-400">{update.description}</p>
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     ~H"""
     <div class="max-w-4xl">
       <h2 class="text-2xl font-bold text-white mb-6">API Documentation</h2>
-      <div class="bg-white/[0.03] rounded-lg p-6">
+      <div class="bg-white/5 rounded-lg p-6">
         <p class="text-gray-300 mb-4">
           The Prismatic Platform provides a comprehensive REST API for integrating
           intelligence capabilities into your applications.
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     <div class="max-w-4xl">
       <h2 class="text-2xl font-bold text-white mb-6">Software Development Kits</h2>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <h3 class="text-lg font-semibold text-white mb-4">TypeScript SDK</h3>
           <p class="text-gray-400 mb-4">Full-featured client with type safety and auto-completion.</p>
           <code class="block bg-gray-800 p-3 rounded text-sm text-gray-300 mb-4">
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           </code>
           <.link navigate={~p"/sdk"} class="text-blue-400 hover:text-blue-300">View Documentation →</.link>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Python SDK</h3>
           <p class="text-gray-400 mb-4">Async/await support with comprehensive error handling.</p>
           <code class="block bg-gray-800 p-3 rounded text-sm text-gray-300 mb-4">
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     ~H"""
     <div class="max-w-4xl">
       <h2 class="text-2xl font-bold text-white mb-6">Plugin Development</h2>
-      <div class="bg-white/[0.03] rounded-lg p-6">
+      <div class="bg-white/5 rounded-lg p-6">
         <p class="text-gray-300 mb-6">
           Build custom intelligence adapters and extend platform capabilities
           with our plugin development kit.
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     ~H"""
     <div class="max-w-4xl">
       <h2 class="text-2xl font-bold text-white mb-6">UI Components</h2>
-      <div class="bg-white/[0.03] rounded-lg p-6">
+      <div class="bg-white/5 rounded-lg p-6">
         <p class="text-gray-300 mb-6">
           Pre-built UI components for React, Vue, and vanilla JavaScript
           to quickly integrate Prismatic Platform features.
@@ -313,39 +313,39 @@ defmodule PrismaticWeb.DeveloperPortalLive do
     <div class="max-w-4xl">
       <h2 class="text-2xl font-bold text-white mb-6">Security & Compliance</h2>
       <div class="space-y-6">
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Authentication</h3>
           <p class="text-gray-400 mb-4">
             Secure your API access with multiple authentication methods including
             API keys, OAuth 2.0, and JWT tokens.
           </p>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="p-4 bg-white/[0.02] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <h4 class="font-medium text-white mb-2">API Keys</h4>
               <p class="text-sm text-gray-400">Simple authentication for server-to-server</p>
             </div>
-            <div class="p-4 bg-white/[0.02] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <h4 class="font-medium text-white mb-2">OAuth 2.0</h4>
               <p class="text-sm text-gray-400">Secure user authentication and authorization</p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Compliance Frameworks</h3>
           <p class="text-gray-400 mb-4">
             Built-in compliance monitoring for major regulatory frameworks.
           </p>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="p-4 bg-white/[0.02] rounded-lg text-center">
+            <div class="p-4 bg-white/5 rounded-lg text-center">
               <h4 class="font-medium text-white mb-2">GDPR</h4>
               <p class="text-sm text-gray-400">EU privacy regulation</p>
             </div>
-            <div class="p-4 bg-white/[0.02] rounded-lg text-center">
+            <div class="p-4 bg-white/5 rounded-lg text-center">
               <h4 class="font-medium text-white mb-2">SOC 2</h4>
               <p class="text-sm text-gray-400">Security controls</p>
             </div>
-            <div class="p-4 bg-white/[0.02] rounded-lg text-center">
+            <div class="p-4 bg-white/5 rounded-lg text-center">
               <h4 class="font-medium text-white mb-2">ISO 27001</h4>
               <p class="text-sm text-gray-400">Information security</p>
             </div>

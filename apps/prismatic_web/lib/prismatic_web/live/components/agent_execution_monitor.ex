@@ -53,7 +53,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
     ~H"""
     <div id={@id} class="agent-execution-monitor space-y-4">
       <%!-- Agent Header --%>
-      <div class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+      <div class="p-4 bg-white/5 rounded-lg border border-white/5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class={["w-3 h-3 rounded-full flex-shrink-0", status_indicator(@execution_status)]}></div>
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
       </div>
 
       <%!-- Parameter Customization (shown in idle state) --%>
-      <div :if={@execution_status == :idle && @show_params} class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+      <div :if={@execution_status == :idle && @show_params} class="p-4 bg-white/5 rounded-lg border border-white/5">
         <div class="flex items-center justify-between mb-3">
           <span class="text-sm font-medium text-gray-300">Execution Parameters</span>
           <button
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
       <%!-- Collapsed params toggle --%>
       <div
         :if={@execution_status == :idle && !@show_params}
-        class="px-4 py-2 bg-white/[0.02] rounded-lg border border-white/5"
+        class="px-4 py-2 bg-white/5 rounded-lg border border-white/5"
       >
         <button
           type="button"
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
       </div>
 
       <%!-- Phase Progress --%>
-      <div class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+      <div class="p-4 bg-white/5 rounded-lg border border-white/5">
         <div class="flex items-center justify-between mb-3">
           <span class="text-sm font-medium text-gray-300">Execution Phases</span>
           <span class="text-sm font-mono text-blue-400">{@progress}%</span>
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
       </div>
 
       <%!-- Execution Context Summary --%>
-      <div :if={@execution_status != :idle} class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+      <div :if={@execution_status != :idle} class="p-4 bg-white/5 rounded-lg border border-white/5">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm font-medium text-gray-300">Execution Context</span>
           <span class="text-xs text-gray-500">{@agent.agent_id}</span>
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
             </div>
           <% else %>
             <%= for entry <- @log_entries do %>
-              <div class="flex items-start gap-2 py-0.5 hover:bg-white/[0.02]">
+              <div class="flex items-start gap-2 py-0.5 hover:bg-white/5">
                 <span class={"flex-shrink-0 w-4 text-center #{log_level_color(entry.level)}"}>
                   {log_level_symbol(entry.level)}
                 </span>

@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Academy.CasesLive do
           <%= for academy_case <- @cases do %>
             <.link
               navigate={~p"/hub/academy/cases/#{academy_case.slug}"}
-              class="block p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm hover:bg-white/[0.06] transition-colors cursor-pointer"
+              class="block p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm hover:bg-white/10 transition-colors cursor-pointer"
             >
               <div class="flex items-center justify-between mb-3">
                 <h5 class="text-lg font-bold tracking-tight text-white">

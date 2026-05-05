@@ -149,7 +149,7 @@ defmodule PrismaticWeb.ContactLive do
           </a>
           
     <!-- Contact Card -->
-          <div class="w-full bg-white/[0.03] rounded-lg shadow border md:mt-0 sm:max-w-2xl xl:p-0 bg-white/[0.03] border-white/5">
+          <div class="w-full bg-white/5 rounded-lg shadow border md:mt-0 sm:max-w-2xl xl:p-0 bg-white/5 border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
               <h1 class="text-xl font-bold leading-tight tracking-tight text-white md:text-2xl text-white">
                 Kontaktujte nás
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.ContactLive do
 
               <div
                 :if={@submitted}
-                class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 bg-white/[0.03] text-green-400"
+                class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 bg-white/5 text-green-400"
               >
                 <div class="flex items-center">
                   <svg class="flex-shrink-0 w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.ContactLive do
                 <!-- Error Messages -->
                 <div
                   :if={@check_errors and @changeset.errors != []}
-                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400"
+                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/5 text-red-400"
                 >
                   Opravte prosím chyby níže.
                 </div>
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[name]"
                       id="inquiry_name"
                       value={Phoenix.HTML.Form.input_value(@form, :name)}
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="Jan Novák"
                       required
                     />
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[email]"
                       id="inquiry_email"
                       value={Phoenix.HTML.Form.input_value(@form, :email)}
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="jan@example.com"
                       required
                     />
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[company]"
                       id="inquiry_company"
                       value={Phoenix.HTML.Form.input_value(@form, :company)}
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="Vaše společnost s.r.o."
                     />
                   </div>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[phone]"
                       id="inquiry_phone"
                       value={Phoenix.HTML.Form.input_value(@form, :phone)}
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="+420 123 456 789"
                     />
                   </div>
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.ContactLive do
                   <select
                     name="inquiry[inquiry_type]"
                     id="inquiry_inquiry_type"
-                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                    class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     required
                   >
                     <option value="">Vyberte typ dotazu</option>
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.ContactLive do
                     name="inquiry[subject]"
                     id="inquiry_subject"
                     value={Phoenix.HTML.Form.input_value(@form, :subject)}
-                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                    class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Stručný popis vašeho dotazu"
                     required
                   />
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.ContactLive do
                     name="inquiry[message]"
                     id="inquiry_message"
                     rows="6"
-                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                    class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Popište podrobněji váš dotaz nebo požadavek..."
                     required
                   ><%= Phoenix.HTML.Form.input_value(@form, :message) %></textarea>

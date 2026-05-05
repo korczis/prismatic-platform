@@ -102,9 +102,9 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     status_classes =
       case assigns.status do
         :active -> "bg-green-500/50 text-green-400"
-        :inactive -> "bg-white/[0.03] text-gray-500"
+        :inactive -> "bg-white/5 text-gray-500"
         :error -> "bg-red-500/50 text-red-400"
-        _ -> "bg-white/[0.03] text-gray-500"
+        _ -> "bg-white/5 text-gray-500"
       end
 
     assigns = assign(assigns, :icon_classes, icon_classes)
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
           {"Active", "bg-green-500/50 text-green-400"}
 
         :inactive ->
-          {"Inactive", "bg-white/[0.03] text-gray-400"}
+          {"Inactive", "bg-white/5 text-gray-400"}
 
         :error ->
           {"Error", "bg-red-500/50 text-red-400"}
@@ -180,7 +180,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
           {"Connecting", "bg-yellow-500/50 text-yellow-400"}
 
         _ ->
-          {"Unknown", "bg-white/[0.03] text-gray-400"}
+          {"Unknown", "bg-white/5 text-gray-400"}
       end
 
     size_classes =
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     <div class="flex items-center space-x-2">
       <.link
         navigate={~p"/adapters/#{@adapter.id}"}
-        class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+        class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
       >
         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
           <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
         type="button"
         phx-click="test_connection"
         phx-value-adapter_id={@adapter.id}
-        class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+        class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
       >
         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
           <path
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
       <%= if can_edit_adapter?(@current_user, @adapter) do %>
         <.link
           navigate={~p"/adapters/#{@adapter.id}/edit"}
-          class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+          class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
         >
           <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />

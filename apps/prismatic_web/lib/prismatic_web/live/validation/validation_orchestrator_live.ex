@@ -155,7 +155,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         <div class="flex gap-3">
           <button
             phx-click="refresh"
-            class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+            class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 inline mr-2" /> Refresh
           </button>
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
     <!-- Health Status Cards -->
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <!-- Overall Health -->
-        <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
+        <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-400">System Status</h3>
             <%= if Map.get(@health, :status) == :healthy do %>
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         </div>
         
     <!-- Prolog Adapter -->
-        <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
+        <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-400">Prolog Adapter</h3>
             {adapter_status_badge(get_in(@health, [:adapter_states, :prolog]))}
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         </div>
         
     <!-- Lean4 Adapter -->
-        <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
+        <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-400">Lean4 Adapter</h3>
             {adapter_status_badge(get_in(@health, [:adapter_states, :lean]))}
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         </div>
         
     <!-- Nabla Adapter -->
-        <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
+        <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-400">Nabla Adapter</h3>
             {adapter_status_badge(get_in(@health, [:adapter_states, :nabla]))}
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
       </div>
       
     <!-- Recent Sessions -->
-      <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
+      <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-xl font-semibold text-white">
             Active Sessions
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white divide-y divide-white/5 bg-white/[0.03] divide-white/5">
+              <tbody class="bg-white divide-y divide-white/5 bg-white/5 divide-white/5">
                 <%= for session_id <- Enum.take(@sessions, 10) do %>
                   <tr class="hover:bg-white/5">
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">
@@ -302,21 +302,21 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
       
     <!-- Statistics -->
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg bg-white/[0.03] border-white/5">
+        <div class="p-6 bg-white/5 border border-white/5 rounded-lg bg-white/5 border-white/5">
           <h3 class="text-sm font-medium text-gray-400 mb-2">Total Sessions</h3>
           <div class="text-3xl font-bold text-white">
             {Map.get(@health, :total_sessions) || 0}
           </div>
         </div>
 
-        <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg bg-white/[0.03] border-white/5">
+        <div class="p-6 bg-white/5 border border-white/5 rounded-lg bg-white/5 border-white/5">
           <h3 class="text-sm font-medium text-gray-400 mb-2">Active Now</h3>
           <div class="text-3xl font-bold text-white">
             {length(@sessions)}
           </div>
         </div>
 
-        <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg bg-white/[0.03] border-white/5">
+        <div class="p-6 bg-white/5 border border-white/5 rounded-lg bg-white/5 border-white/5">
           <h3 class="text-sm font-medium text-gray-400 mb-2">System Uptime</h3>
           <div class="text-3xl font-bold text-green-600">
             100%
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"></div>
 
           <div
-            class="inline-block overflow-hidden text-left align-bottom transition-all transform bg-white/[0.03] rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full bg-white/[0.03]"
+            class="inline-block overflow-hidden text-left align-bottom transition-all transform bg-white/5 rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full bg-white/5"
             phx-click="stop_propagation"
           >
             <div class="px-6 py-4 border-b border-white/5">
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
             <div class="px-6 py-4 bg-gray-950 flex justify-end gap-3">
               <button
                 phx-click="hide_submit_modal"
-                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5"
+                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5"
               >
                 Cancel
               </button>

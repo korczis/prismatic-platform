@@ -34,8 +34,8 @@ defmodule PrismaticWeb.EnterpriseComponents do
     <div
       id={@id}
       class={[
-        "bg-white/[0.03] rounded-lg border border-white/5 p-6 transition-all duration-200",
-        @clickable && "hover:bg-white/[0.05] cursor-pointer hover:border-white/10",
+        "bg-white/5 rounded-lg border border-white/5 p-6 transition-all duration-200",
+        @clickable && "hover:bg-white/5 cursor-pointer hover:border-white/10",
         @loading && "animate-pulse"
       ]}
       phx-click={@clickable && "metric_clicked"}

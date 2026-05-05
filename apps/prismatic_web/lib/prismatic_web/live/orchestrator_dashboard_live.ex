@@ -231,28 +231,28 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
         
     <!-- Metrics Summary -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Active Jobs</div>
             <div class="text-2xl font-bold text-blue-400 mt-1">
               {@metrics.active_jobs}
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Completed Today</div>
             <div class="text-2xl font-bold text-green-400 mt-1">
               {@metrics.completed_today}
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Avg Completion</div>
             <div class="text-2xl font-bold text-purple-400 mt-1">
               {format_duration(@metrics.avg_completion_ms)}
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Success Rate</div>
             <div class="text-2xl font-bold text-emerald-600 text-emerald-400 mt-1">
               {@metrics.success_rate}%
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
       </div>
       
     <!-- Tab Content -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <%= case @current_tab do %>
           <% "jobs" -> %>
             <.live_component
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
               </p>
               <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
                 <%= for workflow <- @workflows do %>
-                  <div class="bg-white/[0.03] rounded-lg p-4">
+                  <div class="bg-white/5 rounded-lg p-4">
                     <h4 class="font-semibold text-white mb-2">
                       {workflow.name}
                     </h4>
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
                 </div>
               </div>
 
-              <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="bg-white/5 rounded-lg p-4">
                 <h4 class="font-semibold text-white mb-2">System Status</h4>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                   <div>
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
           phx-click="close_job_modal"
         >
           <div
-            class="bg-white/[0.03] rounded-lg shadow-xl p-6 max-w-2xl w-full mx-4"
+            class="bg-white/5 rounded-lg shadow-xl p-6 max-w-2xl w-full mx-4"
             phx-click-away="close_job_modal"
           >
             <div class="flex items-center justify-between mb-4">

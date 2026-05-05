@@ -324,7 +324,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Summary Cards -->
-      <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
         <div class="flex items-center">
           <div class="flex-shrink-0">
             <div class="w-8 h-8 bg-indigo-500/20 rounded-lg flex items-center justify-center">
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
         <div class="flex items-center">
           <div class="flex-shrink-0">
             <div class="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center">
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
         <div class="flex items-center">
           <div class="flex-shrink-0">
             <div class="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center">
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
     </div>
 
     <!-- Recent Activity -->
-    <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6 mt-6">
+    <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6 mt-6">
       <h3 class="text-lg font-medium text-white mb-4">Recent Dependency Changes</h3>
       <div class="space-y-3">
         <%= for activity <- get_recent_activity(@dependency_data) do %>
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
 
   defp dependencies_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
       <h3 class="text-lg font-medium text-white mb-6">Dependency Network</h3>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
           <h4 class="text-sm font-medium text-gray-300 mb-4">Direct Dependencies</h4>
           <div class="space-y-3">
             <%= for dep <- get_direct_dependencies(@dependency_data) do %>
-              <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div class="flex items-center space-x-3">
                   <div class={"w-3 h-3 rounded-full #{dependency_status_color(dep.status)}"}></div>
                   <span class="text-white font-medium">{dep.name}</span>
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
           <h4 class="text-sm font-medium text-gray-300 mb-4">Transitive Dependencies</h4>
           <div class="space-y-3">
             <%= for dep <- get_transitive_dependencies(@dependency_data) do %>
-              <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div class="flex items-center space-x-3">
                   <div class={"w-3 h-3 rounded-full #{dependency_status_color(dep.status)}"}></div>
                   <span class="text-white font-medium">{dep.name}</span>
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
     ~H"""
     <div class="space-y-6">
       <!-- Risk Distribution -->
-      <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-6">Risk Distribution</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="text-center p-4 bg-red-500/10 rounded-lg">
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
       </div>
       
     <!-- Risk Details -->
-      <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-6">Risk Details</h3>
         <div class="space-y-4">
           <%= for risk <- get_risk_details(@risk_analysis) do %>
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
 
   defp critical_paths_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
       <h3 class="text-lg font-medium text-white mb-6">Critical Dependency Paths</h3>
 
       <div class="space-y-6">
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
             <div class="mb-3">
               <div class="flex items-center space-x-2">
                 <%= for {component, index} <- Enum.with_index(path.components) do %>
-                  <span class="text-sm text-white bg-white/[0.05] px-2 py-1 rounded">{component}</span>
+                  <span class="text-sm text-white bg-white/5 px-2 py-1 rounded">{component}</span>
                   <%= if index < length(path.components) - 1 do %>
                     <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

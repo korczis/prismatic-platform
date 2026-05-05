@@ -332,7 +332,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       </div>
       
     <!-- Action Buttons -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Execute Actions</h2>
         <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
           <button
@@ -473,34 +473,34 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       
     <!-- Stats Grid -->
       <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Executions</div>
           <div class="text-2xl font-bold text-white">{@stats[:executions] || 0}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Living Cycles</div>
           <div class="text-2xl font-bold text-white">{@stats[:living_cycles] || 0}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Evolutions</div>
           <div class="text-2xl font-bold text-white">{@stats[:evolutions_triggered] || 0}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Swarms Coordinated</div>
           <div class="text-2xl font-bold text-white">{@stats[:swarms_coordinated] || 0}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Verifications</div>
           <div class="text-2xl font-bold text-white">{@stats[:verifications_performed] || 0}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Consciousness Peaks</div>
           <div class="text-2xl font-bold text-white">{@stats[:consciousness_peaks] || 0}</div>
         </div>
       </div>
       
     <!-- Subsystems Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Subsystems Status</h2>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <%= for {name, status} <- @subsystems do %>
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       </div>
       
     <!-- Execution History -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-bold text-white">Execution History</h2>
           <button
@@ -530,7 +530,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
         </div>
         <div class="space-y-2 max-h-64 overflow-y-auto">
           <%= for entry <- @execution_history do %>
-            <div class="p-2 rounded bg-white/[0.03] flex items-center justify-between gap-2">
+            <div class="p-2 rounded bg-white/5 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class={"px-2 py-0.5 rounded text-xs font-semibold #{history_type_class(entry.type)}"}>
                   {String.upcase(to_string(entry.type))}

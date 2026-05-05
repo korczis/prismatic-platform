@@ -56,7 +56,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
     <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
-        <div class="bg-white/[0.03] shadow-lg border-b border-white/5 rounded-lg mb-6">
+        <div class="bg-white/5 shadow-lg border-b border-white/5 rounded-lg mb-6">
           <div class="px-6 py-4">
             <h1 class="text-2xl font-bold text-white">
               🏥 MCP Health Monitoring
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
         
     <!-- Health Summary Cards -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-400">Total Servers</p>
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-400">Healthy</p>
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-400">Degraded</p>
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-400">Unhealthy</p>
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
         </div>
         
     <!-- Server Health List -->
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h2 class="text-lg font-semibold text-white">Server Health Status</h2>
           </div>

@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
           <div
             id={"#{@id}-container"}
             class={[
-              "relative transform overflow-hidden rounded-lg bg-white/[0.03] text-left shadow-xl transition-all sm:my-8 w-full",
+              "relative transform overflow-hidden rounded-lg bg-white/5 text-left shadow-xl transition-all sm:my-8 w-full",
               modal_size_class(@size)
             ]}
             phx-click-away={@closable && JS.exec("data-cancel", to: "##{@id}")}
@@ -126,13 +126,13 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
             
     <!-- Footer -->
             <%= if @footer do %>
-              <div class="px-6 py-4 bg-white/[0.03] border-t border-white/5">
+              <div class="px-6 py-4 bg-white/5 border-t border-white/5">
                 <div class="flex items-center justify-end space-x-3">
                   <%= if @closable do %>
                     <button
                       phx-click={JS.exec("data-cancel", to: "##{@id}")}
                       type="button"
-                      class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 transition-colors duration-200"
+                      class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/5 text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 transition-colors duration-200"
                     >
                       Cancel
                     </button>
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         multiple={@multiple}
         required={@required}
         disabled={@disabled}
-        class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
+        class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
         {@rest}
       >
         <option :if={@prompt} value="">{@prompt}</option>
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         disabled={@disabled}
         readonly={@readonly}
         placeholder={@placeholder}
-        class="block p-2.5 w-full text-sm text-white bg-white/[0.03] rounded-lg border border-white/10 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
+        class="block p-2.5 w-full text-sm text-white bg-white/5 rounded-lg border border-white/10 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
         {@rest}
       ><%= Phoenix.HTML.Form.normalize_value("textarea", @value) %></textarea>
       <.input_help help={@help} />
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         disabled={@disabled}
         readonly={@readonly}
         placeholder={@placeholder}
-        class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
+        class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
         {@rest}
       />
       <.input_help help={@help} />
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     >
       <div
         class={[
-          "flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white/[0.03] rounded-lg shadow text-gray-400 bg-white/[0.03] border-l-4",
+          "flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white/5 rounded-lg shadow text-gray-400 bg-white/5 border-l-4",
           toast_border_color(@type)
         ]}
         role="alert"
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         <button
           type="button"
           phx-click={hide_toast(@id)}
-          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-4 focus:ring-gray-500/50 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
+          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-4 focus:ring-gray-500/50 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/5 hover:bg-white/5"
         >
           <span class="sr-only">Close</span>
           <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14">

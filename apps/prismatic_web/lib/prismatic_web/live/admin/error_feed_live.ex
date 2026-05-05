@@ -514,32 +514,32 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
 
       <%!-- Summary Cards - Singularity Dashboard --%>
       <div class="mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <div class="text-xs text-gray-400 mb-1">Patterns</div>
           <div class="text-xl font-bold text-blue-400">{@summary.total_patterns}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <div class="text-xs text-gray-400 mb-1">Total Errors</div>
           <div class="text-xl font-bold text-red-400">{@summary.total_errors}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <div class="text-xs text-gray-400 mb-1">Errors (5min)</div>
           <div class={"text-xl font-bold #{if @summary.errors_last_5min > 5, do: "text-red-400 animate-pulse", else: "text-yellow-400"}"}>
             {@summary.errors_last_5min}
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <div class="text-xs text-gray-400 mb-1">New Patterns</div>
           <div class={"text-xl font-bold #{if @summary.new_patterns > 0, do: "text-red-500 animate-pulse", else: "text-green-400"}"}>
             {@summary.new_patterns}
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <div class="text-xs text-gray-400 mb-1">Remediations</div>
           <div class="text-xl font-bold text-purple-400">{Map.get(@remediation_stats, :total_executions, 0)}</div>
           <div class="text-xs text-gray-500">{Map.get(@remediation_stats, :success_rate, 0.0)}% success</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <div class="text-xs text-gray-400 mb-1">Processes</div>
           <div class="text-xl font-bold text-cyan-400">{Map.get(@supervision_summary, :total_processes, 0)}</div>
           <div class="text-xs text-gray-500">
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%!-- Error Feed (2/3 width) --%>
         <div class="lg:col-span-2">
-          <div class="bg-white/[0.03] rounded-lg overflow-hidden">
+          <div class="bg-white/5 rounded-lg overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-lg font-semibold text-white">
                 Live Stream
@@ -617,7 +617,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
               <% else %>
                 <div class="divide-y divide-white/5">
                   <%= for entry <- filtered_feed(@feed, @filter_level, @filter_app, @search_query) do %>
-                    <div class={"px-4 py-3 hover:bg-white/[0.02] #{entry_bg_class(entry.level)}"}>
+                    <div class={"px-4 py-3 hover:bg-white/5 #{entry_bg_class(entry.level)}"}>
                       <div class="flex items-start justify-between">
                         <div class="flex items-center gap-2 min-w-0">
                           <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{level_badge_class(entry.level)}"}>
@@ -650,7 +650,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
         <%!-- Sidebar (1/3 width) --%>
         <div class="space-y-4">
           <%!-- Error Patterns --%>
-          <div class="bg-white/[0.03] rounded-lg overflow-hidden">
+          <div class="bg-white/5 rounded-lg overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-sm font-semibold text-white">Error Patterns</h2>
               <button phx-click="toggle_patterns" class="text-xs text-gray-400 hover:text-white">
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.Admin.ErrorFeedLive do
           </div>
 
           <%!-- SASL / Crash Reports (Singularity Self-Monitoring) --%>
-          <div class="bg-white/[0.03] rounded-lg overflow-hidden">
+          <div class="bg-white/5 rounded-lg overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-sm font-semibold text-white flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-orange-500"></span> SASL / Crashes

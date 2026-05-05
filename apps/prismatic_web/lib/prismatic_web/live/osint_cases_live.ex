@@ -282,7 +282,7 @@ defmodule PrismaticWeb.OsintCasesLive do
           <select
             phx-change="filter"
             name="filter[status]"
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           >
             <option value="">All Statuses</option>
             <option value="initialized">Initialized</option>
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.OsintCasesLive do
           <select
             phx-change="filter"
             name="filter[priority]"
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.OsintCasesLive do
           <select
             phx-change="filter"
             name="filter[identifier_type]"
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           >
             <option value="">All Types</option>
             <option value="email">Email</option>
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     <!-- Cases Table -->
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
         <table class="w-full text-sm text-left text-gray-400">
-          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
             <tr>
               <th
                 scope="col"
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.OsintCasesLive do
               </tr>
             <% else %>
               <%= for case <- @cases do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4 font-medium text-white">
                     <.link navigate={~p"/osint/cases/#{case.id}"} class="hover:underline">
                       {case.identifier}
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.OsintCasesLive do
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" phx-click="close_modal"></div>
-            <div class="inline-block overflow-hidden text-left align-bottom transition-all transform bg-white/[0.03] rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full bg-white/[0.03]">
+            <div class="inline-block overflow-hidden text-left align-bottom transition-all transform bg-white/5 rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full bg-white/5">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">
                   Create New Investigation Case

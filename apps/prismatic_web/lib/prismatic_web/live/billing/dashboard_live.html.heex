@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-gray-950">
   <!-- Page Header -->
-  <div class="bg-white/[0.03] shadow-sm">
+  <div class="bg-white/5 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex items-center justify-between">
         <div>
@@ -34,7 +34,7 @@
       </h2>
 
       <%= if @has_subscription do %>
-        <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg border border-white/5">
+        <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg border border-white/5">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Subscription Status -->
             <div class="text-center">
@@ -172,7 +172,7 @@
     <%= if @has_subscription do %>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
         <!-- Usage Metrics Card -->
-        <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg border border-white/5">
+        <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg border border-white/5">
           <h3 class="text-lg font-semibold text-white mb-6">
             Usage Metrics
           </h3>
@@ -261,7 +261,7 @@
         </div>
         
 <!-- Real-time Usage Chart -->
-        <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg border border-white/5">
+        <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg border border-white/5">
           <h3 class="text-lg font-semibold text-white mb-6">
             Real-time Usage Trends
           </h3>
@@ -273,7 +273,7 @@
 <!-- Real-time Events Section -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-8">
       <!-- Webhook Events Monitoring -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Recent Webhook Events
@@ -350,7 +350,7 @@
       </div>
       
 <!-- Audit Log Monitoring -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Security Audit Log
@@ -362,7 +362,7 @@
 
         <div class="p-4 sm:p-6">
           <div class="space-y-4" id="audit-events" phx-update="stream">
-            <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5/50 rounded-lg">
               <div class="flex items-center">
                 <svg class="w-4 h-4 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -385,7 +385,7 @@
               </span>
             </div>
 
-            <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5/50 rounded-lg">
               <div class="flex items-center">
                 <svg class="w-4 h-4 text-blue-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -408,7 +408,7 @@
               </span>
             </div>
 
-            <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5/50 rounded-lg">
               <div class="flex items-center">
                 <svg class="w-4 h-4 text-orange-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -448,7 +448,7 @@
     <%= if @has_subscription do %>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <!-- Recent Invoices -->
-        <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+        <div class="lg:col-span-2 bg-white/5 rounded-lg shadow-lg border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Recent Invoices
@@ -459,7 +459,7 @@
             <%= if Enum.any?(@invoices) do %>
               <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-white/5">
-                  <thead class="bg-white/[0.03]">
+                  <thead class="bg-white/5">
                     <tr>
                       <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Invoice
@@ -478,7 +478,7 @@
                       </th>
                     </tr>
                   </thead>
-                  <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                  <tbody class="bg-white/5 divide-y divide-white/5">
                     <%= for invoice <- @invoices do %>
                       <tr>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -552,7 +552,7 @@
         </div>
         
 <!-- Subscription Management -->
-        <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Manage Subscription

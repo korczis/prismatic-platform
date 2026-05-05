@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       |> assign(:evidence_count, evidence_count)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+    <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <div class="flex items-center gap-3 mb-2">
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
     ~H"""
     <!-- Quick Stats Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/50">
             <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -504,7 +504,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
           </div>
         </div>
       </div>
-      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-500/50">
             <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
           </div>
         </div>
       </div>
-      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-500/50">
             <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
           </div>
         </div>
       </div>
-      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-500/50">
             <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       <!-- Main Content -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Narrative -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
         
     <!-- Learning Objectives (Full) -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -603,7 +603,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         
     <!-- Evidence Types Required -->
         <%= if @evidence_types != [] do %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+          <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
             <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -651,7 +651,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Case Details Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-4">Case Details</h3>
           <dl class="space-y-3">
             <div class="flex items-center justify-between">
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
         
     <!-- Prerequisites -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
             <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -724,7 +724,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         
     <!-- Success Criteria -->
         <%= if map_size(@success_criteria) > 0 do %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+          <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
             <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
               <svg class="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -750,7 +750,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         <% end %>
         
     <!-- Tags -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
           <div class="flex flex-wrap gap-2">
             <%= for tag <- Map.get(@case_data, :tags, []) do %>
@@ -769,14 +769,14 @@ defmodule PrismaticWeb.Academy.CaseLive do
     ~H"""
     <div class="space-y-6">
       <%= if @loading do %>
-        <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+        <div class="bg-white/5 rounded-lg shadow p-12 text-center">
           <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
           <p class="text-gray-400">Generating learning content...</p>
         </div>
       <% else %>
         <!-- Generated Tutorial Content -->
         <%= if @generated_content do %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-semibold text-white">
                 {@generated_content.title}
@@ -799,7 +799,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </.prose_content>
           </div>
         <% else %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+          <div class="bg-white/5 rounded-lg shadow p-6 text-center">
             <p class="text-gray-400">
               Content generation unavailable. Please try again later.
             </p>
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         
     <!-- Generated Examples -->
         <%= if @generated_examples && @generated_examples.total_examples > 0 do %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-lg font-semibold text-white mb-4">
               Examples
               <span class="text-sm font-normal text-gray-400 ml-2">
@@ -843,7 +843,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Evidence Types Required -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Required Evidence Types
         </h2>
@@ -852,7 +852,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </p>
         <ul class="space-y-3">
           <%= for evidence_type <- Map.get(@case_data, :evidence_types, []) do %>
-            <li class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg">
+            <li class="flex items-center gap-3 p-3 bg-white/5 rounded-lg">
               <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-blue-500/10">
                 <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -878,7 +878,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       
     <!-- Session Status & Progress -->
       <div class="space-y-6">
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Session Status
           </h2>
@@ -935,7 +935,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
         
     <!-- Learning Progress Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -978,7 +978,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
         
     <!-- Evidence Collection Info -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             How Evidence Works
           </h2>

@@ -467,7 +467,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="traits" active_tab={@active_tab} label="Traits" icon="🏷️" />
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Cognitive Health Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cognitive System Health
         </h3>
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
@@ -618,20 +618,20 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           </button>
           <.link
             navigate={~p"/cognition/traits"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-tag" class="w-4 h-4 mr-2" /> Manage Traits
           </.link>
           <.link
             navigate={~p"/cognition/modalities"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" /> Manage Modalities
           </.link>
           <button
             type="button"
             phx-click="refresh_data"
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
@@ -646,7 +646,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Traits Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     <!-- Traits Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for trait <- @available_traits do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+          <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <h4 class="text-lg font-medium text-white">
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-          <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Create New Trait
@@ -815,7 +815,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Modalities Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -866,7 +866,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     <!-- Modalities Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for modality <- @available_modalities do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+          <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <h4 class="text-lg font-medium text-white">
@@ -918,7 +918,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-          <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Create New Modality
@@ -993,7 +993,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Entities Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cognitive Entities
         </h3>
@@ -1031,7 +1031,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Entity State Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
           Real-time Entity States
         </h4>
@@ -1083,7 +1083,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Snapshots Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -1133,7 +1133,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Recent Snapshots -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
           Recent Snapshots
         </h4>
@@ -1184,7 +1184,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Analytics Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cognitive Analytics
         </h3>
@@ -1222,7 +1222,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
       </div>
       
     <!-- Analytics Charts Placeholder -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
           Cognitive Trends
         </h4>
@@ -1366,7 +1366,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   # Custom Stat Card Component
   defp cognitive_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -1407,7 +1407,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   # Activity Card Component
   defp activity_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="bg-white/5 shadow rounded-lg">
       <div class="p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           {@title}
@@ -1430,7 +1430,7 @@ defmodule PrismaticWeb.CognitionDashboardLive do
 
   defp activity_item(assigns) do
     ~H"""
-    <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
       <div class="flex-shrink-0">
         <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
           <span class="text-sm font-medium text-blue-400">C</span>

@@ -108,7 +108,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
     <.kernel_layout current_tab="blackboard" page_title="Blackboard">
       <div class="space-y-6">
         <!-- Status Summary -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-white">
               Blackboard Status
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
         </div>
         
     <!-- Search and Filters -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
             <div class="flex-1">
               <label for="search" class="sr-only">Search entries</label>
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
                   type="text"
                   name="search"
                   id="search"
-                  class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] border-white/5 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/5 border-white/5 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
                   placeholder="Search by key pattern (use * for wildcards)"
                   value={@search_query}
                   phx-change="search"
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             <div class="sm:w-48">
               <select
                 name="namespace"
-                class="block w-full pl-3 pr-10 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] border-white/5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                class="block w-full pl-3 pr-10 py-2 border border-white/10 rounded-md leading-5 bg-white/5 border-white/5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 phx-change="filter_namespace"
               >
                 <option value="">All Namespaces</option>
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             <button
               type="button"
               phx-click="clear_filters"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
             >
               Clear
             </button>
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
     <!-- Namespace Stats -->
         <div
           :if={@namespace_stats && map_size(@namespace_stats) > 0}
-          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6"
+          class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6"
         >
           <h3 class="text-lg font-semibold text-white mb-4">
             Namespace Statistics
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
         </div>
         
     <!-- Recent Entries -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Recent Entries
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
           <div :if={@filtered_entries && @filtered_entries != []} class="overflow-hidden">
             <div class="overflow-x-auto">
               <table class="min-w-full divide-y divide-white/5">
-                <thead class="bg-white/[0.03]">
+                <thead class="bg-white/5">
                   <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Namespace
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                <tbody class="bg-white/5 divide-y divide-white/5">
                   <tr
                     :for={entry <- @filtered_entries}
                     class="hover:bg-white/5"

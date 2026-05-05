@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp unified_header(assigns) do
     ~H"""
-    <header class="bg-white/[0.03] shadow-lg border-b border-white/5 sticky top-0 z-50">
+    <header class="bg-white/5 shadow-lg border-b border-white/5 sticky top-0 z-50">
       <div class="flex h-16 items-center justify-between px-4 lg:px-8">
         <!-- Logo and Controls -->
         <div class="flex items-center space-x-4">
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
               name="query"
               value={@search_query}
               placeholder="Search across all subsystems, agents, metrics, logs..."
-              class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-indigo-500 focus:ring-indigo-400"
+              class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-indigo-500 focus:ring-indigo-400"
             />
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <.icon name="hero-magnifying-glass" class="h-5 w-5 text-gray-400" />
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   defp navigation_sidebar(assigns) do
     ~H"""
     <aside class={[
-      "fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white/[0.03] border-r border-white/5 transition-all duration-200 z-40",
+      "fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white/5 border-r border-white/5 transition-all duration-200 z-40",
       if(@collapsed, do: "w-16", else: "w-64")
     ]}>
       <nav class="h-full overflow-y-auto">
@@ -647,7 +647,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
     ~H"""
     <div class="p-8">
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h1 class="text-2xl font-bold text-white mb-4">
           {@view_name}
         </h1>
@@ -1200,7 +1200,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp context_panel(assigns) do
     ~H"""
-    <aside class="w-80 bg-white/[0.03] border-l border-white/5 h-[calc(100vh-4rem)] overflow-y-auto sticky top-16 self-start">
+    <aside class="w-80 bg-white/5 border-l border-white/5 h-[calc(100vh-4rem)] overflow-y-auto sticky top-16 self-start">
       <div class="p-4">
         <h2 class="text-lg font-semibold text-white mb-4">
           Context & Insights
@@ -1208,7 +1208,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
         <div class="space-y-6">
           <!-- System Health Summary -->
-          <div class="bg-white/[0.03] rounded-lg p-4">
+          <div class="bg-white/5 rounded-lg p-4">
             <h3 class="text-sm font-medium text-white mb-2">System Health</h3>
             <div class="space-y-2">
               <%= for {component, status} <- @system_health.components do %>

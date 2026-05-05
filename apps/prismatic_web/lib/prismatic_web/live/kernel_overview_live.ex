@@ -51,7 +51,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
     <.kernel_layout current_tab="overview" page_title="Kernel Overview">
       <div class="space-y-6">
         <!-- Status Banner -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-lg font-semibold text-white">
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
     <!-- Metrics Grid -->
         <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- VM Metrics -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               BEAM Virtual Machine
             </h3>
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
           </div>
           
     <!-- Memory Breakdown -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               Memory Breakdown
             </h3>
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
           </div>
           
     <!-- Application Status -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               Application Status
             </h3>
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
           </div>
           
     <!-- ETS Tables -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               ETS Tables (Top 5)
             </h3>

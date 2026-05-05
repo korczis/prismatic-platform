@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
   def voice_settings(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-lg border border-white/5 shadow-lg",
+      "bg-white/5 rounded-lg border border-white/5 shadow-lg",
       "transition-all duration-200",
       unless(@open, do: "hidden")
     ]}>
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
           <select
             id="language-select"
             phx-change="update_language"
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="en-US" selected={@language == "en-US"}>English (US)</option>
             <option value="en-GB" selected={@language == "en-GB"}>English (UK)</option>
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
           <select
             id="voice-select"
             phx-change="update_voice"
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="default" selected={@voice == "default"}>Default</option>
             <option value="alloy" selected={@voice == "alloy"}>Alloy</option>
@@ -335,12 +335,12 @@ defmodule PrismaticWeb.Components.VoiceInput do
       </div>
       
     <!-- Footer Actions -->
-      <div class="px-6 py-4 bg-white/[0.03] border-t border-white/5 rounded-b-lg">
+      <div class="px-6 py-4 bg-white/5 border-t border-white/5 rounded-b-lg">
         <div class="flex items-center justify-end gap-3">
           <button
             type="button"
             phx-click="reset_voice_settings"
-            class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5 focus:ring-white/10"
+            class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-gray-200 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5 focus:ring-white/10"
           >
             Reset to Defaults
           </button>

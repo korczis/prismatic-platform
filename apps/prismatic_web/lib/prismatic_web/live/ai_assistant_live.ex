@@ -289,7 +289,7 @@ defmodule PrismaticWeb.AiAssistantLive do
     ~H"""
     <div class="flex flex-col h-screen bg-gray-950">
       <!-- Header -->
-      <div class="flex-shrink-0 border-b border-white/5 bg-white/[0.03] px-4 py-3">
+      <div class="flex-shrink-0 border-b border-white/5 bg-white/5 px-4 py-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-4">
             <h1 class="text-lg font-semibold text-white">AI Assistant</h1>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.AiAssistantLive do
               <select
                 phx-change="select_agent_type"
                 name="type"
-                class="px-3 py-1.5 text-sm border border-white/10 rounded-md bg-white/[0.03] text-white"
+                class="px-3 py-1.5 text-sm border border-white/10 rounded-md bg-white/5 text-white"
               >
                 <option value="conversation" selected={@agent_type == :conversation}>
                   Conversation
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.AiAssistantLive do
               <select
                 phx-change="select_provider"
                 name="provider"
-                class="px-3 py-1.5 text-sm border border-white/10 rounded-md bg-white/[0.03] text-white"
+                class="px-3 py-1.5 text-sm border border-white/10 rounded-md bg-white/5 text-white"
               >
                 <%= for provider <- [:anthropic, :openai, :ollama, :lmstudio] do %>
                   <option value={provider} selected={@current_provider == provider}>
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.AiAssistantLive do
             <div class={
               if message.role == :user,
                 do: "max-w-3xl px-4 py-3 bg-blue-600 text-white rounded-lg shadow-sm",
-                else: "max-w-3xl px-4 py-3 bg-white/[0.03] text-white rounded-lg shadow-sm"
+                else: "max-w-3xl px-4 py-3 bg-white/5 text-white rounded-lg shadow-sm"
             }>
               <div class="flex items-center justify-between mb-1">
                 <div class="text-sm font-semibold">
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.AiAssistantLive do
       </div>
       
     <!-- Input -->
-      <div class="flex-shrink-0 border-t border-white/5 bg-white/[0.03] p-4">
+      <div class="flex-shrink-0 border-t border-white/5 bg-white/5 p-4">
         <form phx-submit="send_message">
           <div class="flex space-x-3">
             <textarea
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.AiAssistantLive do
               value={@input_value}
               placeholder={input_placeholder(@agent_type)}
               disabled={@streaming}
-              class="flex-1 px-4 py-3 border border-white/10 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white/[0.03] text-white resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex-1 px-4 py-3 border border-white/10 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white resize-none disabled:opacity-50 disabled:cursor-not-allowed"
             >
             </textarea>
             <button

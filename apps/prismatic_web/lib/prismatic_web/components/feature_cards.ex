@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Components.FeatureCards do
     ~H"""
     <.link
       navigate={@href}
-      class="block p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow hover:shadow-xl transition-all duration-200 group hover:border-blue-600 hover:scale-[1.02]"
+      class="block p-6 bg-white/5 border border-white/5 rounded-lg shadow hover:shadow-xl transition-all duration-200 group hover:border-blue-600 hover:scale-[1.02]"
     >
       <div class="flex items-center mb-4">
         <div class={"w-12 h-12 rounded-lg bg-gradient-to-br #{@color} flex items-center justify-center mr-4 shadow-md group-hover:shadow-lg transition-shadow duration-200"}>
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.Components.FeatureCards do
     assigns = assign(assigns, badge_classes: "#{colors.bg} #{colors.text}", badge_label: label)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
         <h4 class="text-lg font-semibold text-white">{@title}</h4>
         <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{@badge_classes}"}>
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Components.FeatureCards do
     assigns = assign(assigns, badge_classes: "#{colors.bg} #{colors.text}", badge_label: label)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
         <h4 class="text-lg font-semibold text-white">{@title}</h4>
         <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{@badge_classes}"}>

@@ -311,7 +311,7 @@ defmodule PrismaticWeb.OSINTComponents do
   @spec test_panel(term()) :: term()
   def test_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-4" {@rest}>
+    <div class="bg-white/5 rounded-lg p-4" {@rest}>
       <h4 class="text-sm font-medium text-white mb-2">Test Panel</h4>
       <p class="text-sm text-gray-400">
         Testing provider: {Map.get(@provider, :name) || "Unknown"}

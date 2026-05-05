@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   @spec llm_toolbar(term()) :: term()
   def llm_toolbar(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-4 bg-white/[0.03] border-b border-white/5 bg-white/[0.03] border-white/5">
+    <div class="flex items-center justify-between p-4 bg-white/5 border-b border-white/5 bg-white/5 border-white/5">
       <!-- Left side - Panel toggles and current selection -->
       <div class="flex items-center space-x-4">
         <button
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   def left_panel(assigns) do
     ~H"""
     <div class={[
-      "w-80 bg-white/[0.03] border-r border-white/5 bg-white/[0.03] border-white/5 flex flex-col",
+      "w-80 bg-white/5 border-r border-white/5 bg-white/5 border-white/5 flex flex-col",
       !@show && "hidden"
     ]}>
       <!-- Societies Section -->
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   def right_panel(assigns) do
     ~H"""
     <div class={[
-      "w-80 bg-white/[0.03] border-l border-white/5 bg-white/[0.03] border-white/5 flex flex-col",
+      "w-80 bg-white/5 border-l border-white/5 bg-white/5 border-white/5 flex flex-col",
       !@show && "hidden"
     ]}>
       <!-- Tab navigation -->
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
     <!-- Memory types -->
       <div class="space-y-4">
         <!-- Short-term memory -->
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Short-term</h4>
           <div class="text-xs text-gray-400">
             {Map.get(@memory_stats, :short_term, 0)} items
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Long-term memory -->
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Long-term</h4>
           <div class="text-xs text-gray-400">
             {Map.get(@memory_stats, :long_term, 0)} items
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Vector memory -->
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Vector</h4>
           <div class="text-xs text-gray-400">
             {Map.get(@memory_stats, :vector, 0)} embeddings
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Episodic memory -->
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Episodic</h4>
           <div class="text-xs text-gray-400">
             {Map.get(@memory_stats, :episodic, 0)} episodes
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         <button
           type="button"
           phx-click="clear_short_term_memory"
-          class="w-full px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 bg-white/5 text-white border-white/10 hover:bg-white/5"
+          class="w-full px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5 bg-white/5 text-white border-white/10 hover:bg-white/5"
         >
           Clear Short-term
         </button>
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
       <div class="space-y-3">
         <%= for result <- @search_results do %>
           <div
-            class="bg-white/[0.03] rounded-lg p-3 cursor-pointer hover:bg-white/5"
+            class="bg-white/5 rounded-lg p-3 cursor-pointer hover:bg-white/5"
             phx-click="select_search_result"
             phx-value-result-id={result.id}
           >
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
       
     <!-- Conversation stats -->
       <div class="space-y-4">
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Conversation Stats</h4>
           <div class="space-y-2 text-xs">
             <div class="flex justify-between">
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Performance stats -->
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Performance</h4>
           <div class="space-y-2 text-xs">
             <div class="flex justify-between">
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Model usage -->
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Model Usage</h4>
           <div class="space-y-2 text-xs">
             <%= for {model, count} <- Map.get(@conversation_stats, :model_usage, %{}) do %>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Tool usage -->
-        <div class="bg-white/[0.03] rounded-lg p-3">
+        <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Tool Usage</h4>
           <div class="space-y-2 text-xs">
             <%= for {tool, count} <- Map.get(@conversation_stats, :tool_usage, %{}) do %>
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           type="button"
           phx-click="export_conversation"
           phx-value-format="json"
-          class="w-full px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 bg-white/5 text-white border-white/10 hover:bg-white/5"
+          class="w-full px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5 bg-white/5 text-white border-white/10 hover:bg-white/5"
         >
           Export as JSON
         </button>
@@ -653,7 +653,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           type="button"
           phx-click="export_conversation"
           phx-value-format="markdown"
-          class="w-full px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 bg-white/5 text-white border-white/10 hover:bg-white/5"
+          class="w-full px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5 bg-white/5 text-white border-white/10 hover:bg-white/5"
         >
           Export as Markdown
         </button>
@@ -908,7 +908,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   @spec credits_conservation_summary(term()) :: term()
   def credits_conservation_summary(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
+    <div class="bg-white/5 border border-white/5 rounded-lg p-4">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-semibold text-white">Credits Conservation</h3>
         <span class="px-2 py-1 text-xs font-medium bg-green-500/10 text-green-300 rounded-full">
@@ -942,7 +942,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         </div>
         
     <!-- Cloud Fallback -->
-        <div class="bg-white/[0.03]/50 rounded-lg p-3 text-center">
+        <div class="bg-white/5/50 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-gray-400">
             {@requests_cloud}
           </div>
@@ -971,7 +971,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   # Helper functions for local provider components
 
   defp provider_status_bg(:available, true), do: "bg-green-500/50"
-  defp provider_status_bg(:available, false), do: "bg-white/[0.03]"
+  defp provider_status_bg(:available, false), do: "bg-white/5"
   defp provider_status_bg(:unavailable, _), do: "bg-white/5"
   defp provider_status_bg(:error, _), do: "bg-red-50 bg-red-500/30"
   defp provider_status_bg(_, _), do: "bg-white/5"

@@ -1,6 +1,6 @@
 <div class="prompt-ide-container h-screen flex flex-col bg-gray-950">
   <%!-- Top Navigation Bar --%>
-  <div class="ide-topbar flex items-center justify-between px-4 py-2 bg-white/[0.03] border-b border-white/5">
+  <div class="ide-topbar flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/5">
     <div class="flex items-center space-x-4">
       <h1 class="text-lg font-semibold text-white">
         {@prompt.name}
@@ -130,7 +130,7 @@
       <button
         type="button"
         phx-click="analyze_plan"
-        class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+        class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
       >
         Analyze Plan
       </button>
@@ -182,7 +182,7 @@
       <button
         type="button"
         phx-click="command_palette_open"
-        class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+        class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
         title="Command Palette (Cmd+K)"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -246,7 +246,7 @@
     <%!-- Left Panel: Editor (65%) --%>
     <div class="editor-panel w-[65%] flex flex-col border-r border-white/5">
       <%!-- Editor Header --%>
-      <div class="editor-header flex items-center justify-between px-4 py-2 bg-white/[0.03] border-b border-white/5">
+      <div class="editor-header flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/5">
         <h2 class="text-sm font-medium text-white">Prompt Editor</h2>
         <div class="flex items-center space-x-2 text-xs text-gray-400">
           <span>Lines: {String.split(@prompt.content, "\n") |> length()}</span>
@@ -274,7 +274,7 @@
       <%!-- Tabbed Panels: Plan/Result/Diff --%>
       <div class="tabbed-panels flex-1 flex flex-col">
         <%!-- Tab Navigation --%>
-        <div class="tabs-nav flex border-b border-white/5 bg-white/[0.03]">
+        <div class="tabs-nav flex border-b border-white/5 bg-white/5">
           <%= for panel <- [:plan, :result, :diff] do %>
             <button
               type="button"
@@ -332,7 +332,7 @@
 
   <%!-- Bottom Timeline Drawer (Collapsible) --%>
   <%= if @ui_state.timeline_visible do %>
-    <div class="timeline-drawer h-48 border-t border-white/5 bg-white/[0.03]">
+    <div class="timeline-drawer h-48 border-t border-white/5 bg-white/5">
       <.live_component
         module={TimelineComponent}
         id="timeline"
@@ -349,7 +349,7 @@
       phx-click="command_palette_close"
     >
       <div
-        class="command-palette bg-white/[0.03] rounded-lg shadow-xl w-full max-w-2xl"
+        class="command-palette bg-white/5 rounded-lg shadow-xl w-full max-w-2xl"
         phx-click-away="command_palette_close"
       >
         <%!-- Temporarily disabled: <.command_palette /> --%>

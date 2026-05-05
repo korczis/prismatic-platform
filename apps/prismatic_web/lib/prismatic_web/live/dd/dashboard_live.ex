@@ -319,7 +319,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
     <!-- Charts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <!-- Entity Type Distribution -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-medium text-gray-400">Entity Types</h3>
               <.link navigate={~p"/hub/dd/entities"} class="text-xs text-blue-600 hover:underline text-blue-400">
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </div>
           
     <!-- Case Risk Distribution -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-medium text-gray-400">Risk Levels</h3>
               <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </div>
           
     <!-- Case Status Distribution -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-medium text-gray-400">Case Status</h3>
               <.link navigate={~p"/hub/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-6 mb-6 sm:mb-8">
           <.link
             navigate={~p"/hub/dd/cases"}
-            class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+            class="bg-white/5 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
           >
             <div class="flex items-center gap-4">
               <div class="p-3 bg-blue-500/10 rounded-lg">
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
 
           <.link
             navigate={~p"/hub/dd/entities"}
-            class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+            class="bg-white/5 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
           >
             <div class="flex items-center gap-4">
               <div class="p-3 bg-purple-500/10 rounded-lg">
@@ -539,7 +539,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
 
           <.link
             navigate={~p"/hub/dd/graph"}
-            class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+            class="bg-white/5 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
           >
             <div class="flex items-center gap-4">
               <div class="p-3 bg-cyan-500/10 rounded-lg">
@@ -561,7 +561,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
 
           <.link
             navigate={~p"/hub/dd/dataroom"}
-            class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+            class="bg-white/5 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
           >
             <div class="flex items-center gap-4">
               <div class="p-3 bg-amber-500/10 rounded-lg">
@@ -588,7 +588,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
 
           <.link
             navigate={~p"/hub/dd/pipeline-run"}
-            class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+            class="bg-white/5 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
           >
             <div class="flex items-center gap-4">
               <div class="p-3 bg-emerald-500/10 rounded-lg">
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
           <.link
             navigate={~p"/hub/dashboard"}
-            class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"
+            class="bg-white/5 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">
               <div class="p-3 bg-blue-500/50 rounded-full group-hover:scale-110 transition-transform">
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </.link>
           <.link
             navigate={~p"/hub/perimeter"}
-            class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-green-500/50 transition-all group block"
+            class="bg-white/5 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-green-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">
               <div class="p-3 bg-green-500/50 rounded-full group-hover:scale-110 transition-transform">
@@ -664,7 +664,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </.link>
           <.link
             navigate={~p"/hub/investigations"}
-            class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-amber-500/50 transition-all group block"
+            class="bg-white/5 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-amber-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">
               <div class="p-3 bg-amber-500/50 rounded-full group-hover:scale-110 transition-transform">
@@ -687,7 +687,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </.link>
           <.link
             navigate={~p"/hub/health-dashboard"}
-            class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-red-500/50 transition-all group block"
+            class="bg-white/5 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-red-500/50 transition-all group block"
           >
             <div class="flex flex-col items-center text-center gap-2">
               <div class="p-3 bg-red-500/50 rounded-full group-hover:scale-110 transition-transform">
@@ -711,7 +711,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </div>
         
     <!-- Recent Activity Feed -->
-        <div class="mb-8 bg-white/[0.03] rounded-lg shadow">
+        <div class="mb-8 bg-white/5 rounded-lg shadow">
           <div class="p-4 border-b border-white/5 flex justify-between items-center">
             <h2 class="text-lg font-semibold text-white">Recent Activity</h2>
           </div>
@@ -765,7 +765,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </div>
         
     <!-- Recent Cases -->
-        <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="bg-white/5 rounded-lg shadow">
           <div class="p-4 border-b border-white/5 flex justify-between items-center">
             <h2 class="text-lg font-semibold text-white">Recent Cases</h2>
             <div class="flex items-center gap-3">
@@ -845,7 +845,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </div>
         
     <!-- Recent Entities -->
-        <div class="mt-6 bg-white/[0.03] rounded-lg shadow">
+        <div class="mt-6 bg-white/5 rounded-lg shadow">
           <div class="p-4 border-b border-white/5 flex justify-between items-center">
             <h2 class="text-lg font-semibold text-white">Recent Entities</h2>
             <div class="flex items-center gap-3">

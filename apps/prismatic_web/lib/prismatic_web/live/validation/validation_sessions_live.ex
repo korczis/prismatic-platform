@@ -42,7 +42,7 @@ defmodule PrismaticWeb.ValidationSessionsLive do
           <%= for session_id <- @sessions do %>
             <.link
               navigate={~p"/validation/sessions/#{session_id}"}
-              class="block p-4 bg-white/[0.03] border rounded hover:bg-white/5"
+              class="block p-4 bg-white/5 border rounded hover:bg-white/5"
             >
               <div class="font-mono text-sm">{session_id}</div>
             </.link>

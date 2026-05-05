@@ -283,7 +283,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
       
     <!-- Navigation Tabs - Styled to match page header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab="frames" label="Overview" icon="🏠" />
             <.tab_button tab="frames" active_tab="frames" label="Frames" icon="📄" />
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <!-- Controls Bar -->
-        <div class="bg-white/[0.03] shadow rounded-lg mb-6 p-4">
+        <div class="bg-white/5 shadow rounded-lg mb-6 p-4">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
             <!-- Search and Filters -->
             <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         value={@query}
         phx-keyup="search"
         phx-debounce="300"
-        class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+        class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
       />
     </div>
     """
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
       <div>
         <button
           type="button"
-          class="inline-flex justify-center w-full rounded-md border border-white/10 shadow-sm px-4 py-2 bg-white/[0.03] text-sm font-medium text-gray-200 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex justify-center w-full rounded-md border border-white/10 shadow-sm px-4 py-2 bg-white/5 text-sm font-medium text-gray-200 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           Filters
           <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp blackboard_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-4">
+    <div class="bg-white/5 rounded-lg shadow p-4">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <span class="text-xl">{@icon}</span>
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   defp frame_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-lg shadow-sm border-2 transition-all duration-200 hover:shadow-md",
+      "bg-white/5 rounded-lg shadow-sm border-2 transition-all duration-200 hover:shadow-md",
       if(@selected,
         do: "border-blue-500 bg-blue-50 bg-blue-500/20",
         else: "border-white/5"
@@ -620,9 +620,9 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp frames_list(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+    <div class="bg-white/5 shadow rounded-lg overflow-hidden">
       <table class="min-w-full divide-y divide-white/5">
-        <thead class="bg-white/[0.03]">
+        <thead class="bg-white/5">
           <tr>
             <th class="px-6 py-3 text-left">
               <input
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white/[0.03] divide-y divide-white/5">
+        <tbody class="bg-white/5 divide-y divide-white/5">
           <%= for frame <- @frames do %>
             <tr class={
               if MapSet.member?(@selected, frame.id),
@@ -727,7 +727,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp frames_graph(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <h3 class="text-lg font-medium text-white mb-4">
         Frame Relationship Graph
       </h3>
@@ -750,8 +750,8 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         >
         </div>
 
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-          <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               Create New Frame
             </h3>
@@ -803,7 +803,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
                 <button
                   type="button"
                   phx-click="hide_create_modal"
-                  class="bg-white/[0.03] py-2 px-4 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+                  class="bg-white/5 py-2 px-4 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   Cancel
                 </button>
@@ -832,8 +832,8 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         >
         </div>
 
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
-          <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+          <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div class="flex justify-between items-start mb-4">
               <h3 class="text-lg leading-6 font-medium text-white">
                 Frame Details: {@frame.id}

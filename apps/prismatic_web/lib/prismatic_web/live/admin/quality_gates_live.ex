@@ -268,7 +268,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Overall Quality Score -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Overall Quality Score
           </h2>
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
     <!-- Category Scores -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <%= for {category, score} <- @category_scores do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm p-6">
             <h3 class="text-lg font-semibold text-white capitalize mb-2">
               {category}
             </h3>
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Quality Trend -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">Quality Trend</h2>
           <div class="h-64">
             <canvas
@@ -338,11 +338,11 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Gate Status -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">Gate Status</h2>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <%= for gate <- @gates do %>
-              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                 <div>
                   <div class="font-semibold text-white">{gate.name}</div>
                   <div class="text-sm text-gray-400">{gate.description}</div>
@@ -362,11 +362,11 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Recent Violations -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">Recent Violations</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">Type</th>
                   <th scope="col" class="px-6 py-3">Count</th>
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
               </thead>
               <tbody>
                 <%= for violation <- @violations do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       {violation.type}
                     </td>
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
           navigate={~p"/admin/hygiene"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">🔍 Hygiene Scanner</h3>
           <p class="text-sm text-gray-400">
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
 
         <.link
           navigate={~p"/admin/rollout"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">📊 Rollout Campaign</h3>
           <p class="text-sm text-gray-400">
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
 
         <.link
           navigate={~p"/admin/chaos"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">🔥 Chaos Testing</h3>
           <p class="text-sm text-gray-400">

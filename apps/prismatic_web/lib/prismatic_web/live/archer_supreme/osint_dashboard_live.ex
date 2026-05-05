@@ -56,9 +56,9 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLive do
           <p class="text-sm text-gray-400">Unconfirmed</p>
         </div>
       </div>
-      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <table class="min-w-full">
-          <thead class="bg-white/[0.03]">
+          <thead class="bg-white/5">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Target</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Sources</th>
@@ -66,7 +66,7 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLive do
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Level</th>
             </tr>
           </thead>
-          <tbody class="bg-white/[0.03] divide-y divide-white/5">
+          <tbody class="bg-white/5 divide-y divide-white/5">
             <%= for report <- @intelligence_reports do %>
               <tr>
                 <td class="px-6 py-4 text-sm font-medium text-white">{report.target}</td>

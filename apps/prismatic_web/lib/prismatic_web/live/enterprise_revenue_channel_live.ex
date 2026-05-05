@@ -72,7 +72,7 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Channel Overview -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold text-white">
               Channel Analysis: {@channel_data.name}

@@ -259,28 +259,28 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
       
     <!-- Metrics Summary -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-400">Active Workflows</div>
           <div class="text-2xl font-bold text-blue-400 mt-1">
             {@metrics.active_workflows}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-400">Completed Today</div>
           <div class="text-2xl font-bold text-green-400 mt-1">
             {@metrics.completed_today}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-400">Avg Duration</div>
           <div class="text-2xl font-bold text-purple-400 mt-1">
             {format_duration(@metrics.avg_duration_ms)}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-400">Success Rate</div>
           <div class="text-2xl font-bold text-emerald-600 text-emerald-400 mt-1">
             {format_percentage(@metrics.success_rate)}
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
     <!-- Main Content Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Sessions List -->
-        <div class="lg:col-span-1 bg-white/[0.03] rounded-lg shadow">
+        <div class="lg:col-span-1 bg-white/5 rounded-lg shadow">
           <div class="p-4 border-b border-white/5">
             <h2 class="text-lg font-semibold text-white">Active Sessions</h2>
           </div>
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <div class="lg:col-span-2 space-y-6">
           <%= if @selected_session do %>
             <!-- Selected Session Detail -->
-            <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="bg-white/5 rounded-lg shadow">
               <div class="p-6 border-b border-white/5">
                 <div class="flex items-center justify-between">
                   <div>
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           <% end %>
           
     <!-- Activity Feed -->
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="p-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Activity Feed</h3>
             </div>

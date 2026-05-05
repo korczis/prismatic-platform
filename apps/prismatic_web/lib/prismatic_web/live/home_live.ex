@@ -93,7 +93,7 @@ defmodule PrismaticWeb.HomeLive do
             <.link
               navigate={~p"/hub/dashboard"}
               data-test="cta-start"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-all duration-200 shadow-lg hover:shadow-xl"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/5 rounded-lg hover:bg-white/5 transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.HomeLive do
             <.link
               navigate={~p"/hub/osint"}
               data-test="feature-osint"
-              class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-indigo-500/30 transition-all duration-300"
+              class="group bg-white/5 rounded-xl p-8 border border-white/5 hover:bg-white/10 hover:border-indigo-500/30 transition-all duration-300"
             >
               <div class="w-14 h-14 bg-indigo-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.HomeLive do
             <.link
               navigate={~p"/hub/perimeter"}
               data-test="feature-compliance"
-              class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-purple-500/30 transition-all duration-300"
+              class="group bg-white/5 rounded-xl p-8 border border-white/5 hover:bg-white/10 hover:border-purple-500/30 transition-all duration-300"
             >
               <div class="w-14 h-14 bg-purple-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <svg
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.HomeLive do
             <.link
               navigate={~p"/hub/dd"}
               data-test="feature-diligence"
-              class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-emerald-500/30 transition-all duration-300"
+              class="group bg-white/5 rounded-xl p-8 border border-white/5 hover:bg-white/10 hover:border-emerald-500/30 transition-all duration-300"
             >
               <div class="w-14 h-14 bg-emerald-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <svg
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.HomeLive do
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-6 text-center">
               <div class="w-12 h-12 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.HomeLive do
               <p class="text-sm text-gray-400">M&amp;A due diligence, KYC klientu</p>
             </div>
 
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-6 text-center">
               <div class="w-12 h-12 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg
                   class="w-6 h-6 text-purple-400"
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.HomeLive do
               <p class="text-sm text-gray-400">AML audity, risk assessment</p>
             </div>
 
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-6 text-center">
               <div class="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg
                   class="w-6 h-6 text-emerald-400"
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.HomeLive do
               <p class="text-sm text-gray-400">OSINT, background checks</p>
             </div>
 
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-6 text-center">
               <div class="w-12 h-12 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg
                   class="w-6 h-6 text-amber-400"
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.HomeLive do
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <.link
               navigate={~p"/hub/dashboard"}
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-all duration-200"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/5 rounded-lg hover:bg-white/5 transition-all duration-200"
             >
               Open Platform
             </.link>

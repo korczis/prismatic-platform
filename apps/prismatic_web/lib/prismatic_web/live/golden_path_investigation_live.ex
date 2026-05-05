@@ -380,7 +380,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
         
     <!-- Trust Badges -->
         <div class="flex flex-wrap justify-center gap-4 mb-10">
-          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/[0.03]/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
+          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/5/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
             <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
             </svg>
             <span class="text-sm font-medium text-gray-300">Secure & Encrypted</span>
           </div>
-          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/[0.03]/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
+          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/5/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
             <svg class="w-5 h-5 text-blue-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
             </svg>
             <span class="text-sm font-medium text-gray-300">GDPR Compliant</span>
           </div>
-          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/[0.03]/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
+          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/5/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
             <svg class="w-5 h-5 text-purple-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
             </svg>
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
         <%= if not @processing && not @show_result do %>
           <!-- Premium Investigation Form -->
-          <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden animate-fade-in-up">
+          <div class="bg-white/5 rounded-2xl shadow-xl border border-white/5 overflow-hidden animate-fade-in-up">
             <!-- Form Header -->
             <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
               <h2 class="text-2xl font-bold text-white">Start New Investigation</h2>
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
         <%= if @processing do %>
           <!-- Premium Progress Section -->
-          <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden animate-fade-in-up">
+          <div class="bg-white/5 rounded-2xl shadow-xl border border-white/5 overflow-hidden animate-fade-in-up">
             <!-- Progress Header -->
             <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
               <div class="flex items-center justify-between">
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               </div>
               
     <!-- Agent Activity Display -->
-              <div class="bg-white/[0.03]/50 rounded-xl p-6 mb-6">
+              <div class="bg-white/5/50 rounded-xl p-6 mb-6">
                 <div class="flex items-center mb-4">
                   <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse mr-3"></div>
                   <span class="text-sm font-medium text-gray-300">Active Agent</span>
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
             </div>
             
     <!-- Report Card -->
-            <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden">
+            <div class="bg-white/5 rounded-2xl shadow-xl border border-white/5 overflow-hidden">
               <!-- Report Header -->
               <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
                 <div class="flex items-center justify-between">
@@ -794,17 +794,17 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               <div class="p-8">
                 <!-- Summary Cards -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
-                  <div class="bg-white/[0.03]/50 rounded-xl p-4">
+                  <div class="bg-white/5/50 rounded-xl p-4">
                     <p class="text-sm text-gray-400 mb-1">Target Type</p>
                     <p class="text-lg font-semibold text-white capitalize">{@result.type}</p>
                   </div>
-                  <div class="bg-white/[0.03]/50 rounded-xl p-4">
+                  <div class="bg-white/5/50 rounded-xl p-4">
                     <p class="text-sm text-gray-400 mb-1">Status</p>
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
                       {String.capitalize(@result.status)}
                     </span>
                   </div>
-                  <div class="bg-white/[0.03]/50 rounded-xl p-4">
+                  <div class="bg-white/5/50 rounded-xl p-4">
                     <p class="text-sm text-gray-400 mb-1">Risk Level</p>
                     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " <> risk_level_classes(@result.risk_level)}>
                       <span class={"w-2 h-2 rounded-full mr-1.5 " <> risk_dot_class(@result.risk_level)}></span>
@@ -827,7 +827,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </h3>
                   <ul class="space-y-3">
                     <%= for finding <- @result.key_findings do %>
-                      <li class="flex items-start bg-white/[0.03]/30 rounded-lg p-4">
+                      <li class="flex items-start bg-white/5/30 rounded-lg p-4">
                         <svg
                           class="h-5 w-5 text-green-500 mr-3 mt-0.5 flex-shrink-0"
                           fill="currentColor"

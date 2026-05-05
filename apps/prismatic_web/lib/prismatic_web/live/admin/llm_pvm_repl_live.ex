@@ -434,7 +434,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
 
   defp result_panel_class(%{success: true}), do: "border-green-200 bg-green-50 border-green-500/20 bg-green-500/10"
   defp result_panel_class(%{success: false}), do: "border-red-200 bg-red-50 border-red-500/20 bg-red-500/10"
-  defp result_panel_class(_), do: "border-white/5 bg-white/[0.03] border-white/5 bg-white/[0.03]"
+  defp result_panel_class(_), do: "border-white/5 bg-white/5 border-white/5 bg-white/5"
 
   defp result_icon(%{success: true}), do: "hero-check-circle text-green-500"
   defp result_icon(%{success: false}), do: "hero-x-circle text-red-500"

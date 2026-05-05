@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold mb-4 text-white">
           Quick Actions
         </h2>
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       
     <!-- Running Jobs -->
       <%= if @running_jobs != [] do %>
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-xl font-semibold mb-4 text-white">
             Running Jobs ({length(@running_jobs)})
           </h2>
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       <% end %>
       
     <!-- Queue Stats -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex justify-between items-center mb-4">
           <h2 class="text-xl font-semibold text-white">
             Queue Status
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       </div>
       
     <!-- Crawl History Chart -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold mb-4 text-white">
           Crawl History (Last 50 Jobs)
         </h2>
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       </div>
       
     <!-- Recent Jobs Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="p-6">
           <h2 class="text-xl font-semibold text-white">
             Recent Jobs
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-white/[0.03]">
+            <thead class="bg-white/5">
               <tr>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Type
@@ -527,7 +527,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
   defp crawler_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">

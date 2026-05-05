@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
           <div class="mt-4 flex md:ml-4 md:mt-0 space-x-3">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
     <!-- Statistics Cards -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
       
     <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <!-- Search -->
             <div>
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
           phx-click="hide_create_modal"
         >
           <div
-            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white/[0.03]"
+            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white/5"
             phx-click-away="hide_create_modal"
           >
             <div class="mt-3">
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                   <button
                     type="button"
                     phx-click="hide_create_modal"
-                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                   >
                     Cancel
                   </button>
@@ -607,7 +607,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
 
   defp society_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
       <div class="p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center">

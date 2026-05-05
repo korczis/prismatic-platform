@@ -182,7 +182,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
               <select
                 phx-change="change_time_range"
                 name="range"
-                class="rounded-lg border-white/10 bg-white/[0.03] text-white text-sm"
+                class="rounded-lg border-white/10 bg-white/5 text-white text-sm"
               >
                 <option value="last_1h" selected={@time_range == :last_1h}>Last Hour</option>
                 <option value="last_24h" selected={@time_range == :last_24h}>Last 24 Hours</option>
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
               <div class="relative inline-block text-left">
                 <button
                   type="button"
-                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-200 bg-white/[0.03] hover:bg-white/5"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-200 bg-white/5 hover:bg-white/5"
                   id="export-menu-button"
                   phx-click={JS.toggle(to: "#export-dropdown")}
                 >
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 </button>
                 <div
                   id="export-dropdown"
-                  class="hidden origin-top-right absolute right-0 mt-2 w-40 rounded-md shadow-lg bg-white/[0.03] ring-1 ring-black ring-opacity-5 z-50"
+                  class="hidden origin-top-right absolute right-0 mt-2 w-40 rounded-md shadow-lg bg-white/5 ring-1 ring-black ring-opacity-5 z-50"
                 >
                   <div class="py-1">
                     <button
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       <!-- Key Metrics Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Total Investigations -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-400">Total Investigations</p>
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
         </div>
         
     <!-- Completion Rate -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-400">Completion Rate</p>
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
         </div>
         
     <!-- PDF Exports -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-400">PDF Exports</p>
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
         </div>
         
     <!-- Avg Duration -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-400">Avg Duration</p>
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     <!-- Investigation Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- By Type -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">By Investigation Type</h3>
           <div class="space-y-4">
             <%= for {type, stats} <- @dashboard_data.investigations.by_type || %{} do %>
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
         </div>
         
     <!-- Active Alerts -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Active Alerts</h3>
           <div class="space-y-3">
             <%= for alert <- @dashboard_data.alerts || [] do %>
@@ -586,19 +586,19 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     <div class="space-y-6">
       <!-- Investigation Summary Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Started</p>
           <p class="mt-2 text-3xl font-bold text-blue-400">
             {@dashboard_data.investigations.total_started}
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Completed</p>
           <p class="mt-2 text-3xl font-bold text-green-400">
             {@dashboard_data.investigations.total_completed}
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Failed</p>
           <p class="mt-2 text-3xl font-bold text-red-400">
             {@dashboard_data.investigations.total_failed}
@@ -607,7 +607,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       </div>
       
     <!-- By Type Details -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">Investigation Type Breakdown</h3>
         </div>
@@ -632,7 +632,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for {type, stats} <- @dashboard_data.investigations.by_type || %{} do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -662,7 +662,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       </div>
       
     <!-- Hourly Distribution -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Hourly Distribution</h3>
         <div class="flex items-end justify-between h-32 gap-1">
           <%= for hour <- 0..23 do %>
@@ -690,25 +690,25 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     <div class="space-y-6">
       <!-- Performance Summary -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Average Duration</p>
           <p class="mt-2 text-2xl font-bold text-white">
             {@dashboard_data.performance.investigation_duration.average_ms}ms
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">P50 Duration</p>
           <p class="mt-2 text-2xl font-bold text-green-400">
             {@dashboard_data.performance.investigation_duration.p50_ms}ms
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">P90 Duration</p>
           <p class="mt-2 text-2xl font-bold text-yellow-400">
             {@dashboard_data.performance.investigation_duration.p90_ms}ms
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">P99 Duration</p>
           <p class="mt-2 text-2xl font-bold text-red-400">
             {@dashboard_data.performance.investigation_duration.p99_ms}ms
@@ -717,7 +717,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       </div>
       
     <!-- Agent Performance Table -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">Agent Performance</h3>
         </div>
@@ -742,7 +742,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for {agent_id, metrics} <- @dashboard_data.performance.agent_metrics || %{} do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{agent_id}</td>
@@ -784,7 +784,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       
     <!-- Error Rate & Throughput -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Error Rate</h3>
           <div class="text-center py-4">
             <p class="text-4xl font-bold text-white">
@@ -793,7 +793,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             <p class="text-sm text-gray-400 mt-2">Investigation failure rate</p>
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Throughput</h3>
           <div class="text-center py-4">
             <p class="text-4xl font-bold text-white">
@@ -812,25 +812,25 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     <div class="space-y-6">
       <!-- Session Summary -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Active Sessions</p>
           <p class="mt-2 text-3xl font-bold text-green-400">
             {@dashboard_data.sessions.active_sessions}
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Total Sessions</p>
           <p class="mt-2 text-3xl font-bold text-blue-400">
             {@dashboard_data.sessions.total_sessions}
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Avg Duration</p>
           <p class="mt-2 text-3xl font-bold text-purple-400">
             {@dashboard_data.sessions.average_session_duration_seconds}s
           </p>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <p class="text-sm font-medium text-gray-400">Avg Activities</p>
           <p class="mt-2 text-3xl font-bold text-orange-600 text-orange-400">
             {Float.round(@dashboard_data.sessions.average_activities_per_session || 0.0, 1)}
@@ -839,7 +839,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       </div>
       
     <!-- Session Engagement -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Session Engagement Insights</h3>
         <div class="prose prose-invert max-w-none">
           <p class="text-gray-300">
@@ -860,7 +860,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Funnel Visualization -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-6">Conversion Funnel</h3>
 
         <div class="space-y-4">
@@ -888,7 +888,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
       </div>
       
     <!-- Drop-off Analysis -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Drop-off Analysis</h3>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -922,7 +922,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
   defp render_alerts_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Active Alerts</h3>
 
         <div class="space-y-4">

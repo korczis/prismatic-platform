@@ -292,7 +292,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
     >
       <%= if @show_details && @selected_operation do %>
         <!-- Operation Details View -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 mb-8">
+        <div class="bg-white/5 rounded-lg shadow-md border border-white/5 mb-8">
           <div class="px-6 py-4 border-b border-white/5">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-3">
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
         <!-- Operations List View -->
 
           <!-- Filters and Search -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
             <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
               <!-- Status Filter -->
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
         </div>
         
     <!-- Operations Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-md border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Operations History ({length(@operations)})

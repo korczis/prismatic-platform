@@ -252,7 +252,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
     ## 3. Component Structure Pattern
     ```html
     <!-- Outer container with spacing -->
-    <div class="p-4 bg-white/[0.03] rounded-lg shadow-sm">
+    <div class="p-4 bg-white/5 rounded-lg shadow-sm">
       <!-- Content with proper typography -->
       <h3 class="text-lg font-semibold text-white">Title</h3>
       <p class="text-sm text-gray-400">Description</p>

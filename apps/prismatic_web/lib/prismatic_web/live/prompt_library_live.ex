@@ -270,7 +270,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
         <!-- Left Column: Prompt List -->
         <div class="lg:col-span-1">
           <!-- Search and Filter -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-4 mb-4">
+          <div class="bg-white/5 rounded-lg shadow p-4 mb-4">
             <input
               type="text"
               phx-keyup="search"
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
               name="query"
               value={@search_query}
               placeholder="Search prompts..."
-              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
             />
             
     <!-- Category Filter -->
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
               <select
                 phx-change="filter_category"
                 name="category"
-                class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
               >
                 <option value="all">All Categories</option>
                 <%= for category <- categories(@prompts) do %>
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
           </div>
           
     <!-- Prompt List -->
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="divide-y divide-white/5">
               <%= if @filtered_prompts == [] do %>
                 <div class="p-8 text-center text-gray-400">
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
         <div class="lg:col-span-2">
           <%= if @selected_prompt do %>
             <!-- Prompt Details -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+            <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
               <h2 class="text-2xl font-bold text-white mb-4">
                 {@selected_prompt.name}
               </h2>
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
             
     <!-- Parameters Form -->
             <%= if @selected_prompt.required_params != [] || @selected_prompt.optional_params != [] do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+              <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
                 <h3 class="text-lg font-semibold text-white mb-4">
                   Parameters
                 </h3>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                         phx-blur="update_param"
                         phx-value-param={param}
                         value={Map.get(@params_form, param, "")}
-                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
                       />
                     </div>
                   <% end %>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                         phx-blur="update_param"
                         phx-value-param={param}
                         value={Map.get(@params_form, param, "")}
-                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
                       />
                     </div>
                   <% end %>
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
             
     <!-- Execution Result -->
             <%= if @result do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+              <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
                 <div class="flex justify-between items-start mb-4">
                   <h3 class="text-lg font-semibold text-white">
                     Result
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
             
     <!-- Execution History -->
             <%= if @execution_history != [] do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <div class="bg-white/5 rounded-lg shadow p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">
                   Recent Executions
                 </h3>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
               </div>
             <% end %>
           <% else %>
-            <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+            <div class="bg-white/5 rounded-lg shadow p-12 text-center">
               <.icon name="hero-document-text" class="w-16 h-16 mx-auto mb-4 text-gray-400" />
               <h3 class="text-lg font-medium text-white mb-2">
                 Select a Prompt

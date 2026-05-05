@@ -82,7 +82,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center">
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Investigation Summary -->
       <div class="lg:col-span-2">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center mb-4">
             <.icon name="hero-chart-bar" class="h-5 w-5 text-gray-400 mr-2" />
             <h3 class="text-lg font-semibold text-white">Investigation Progress</h3>
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <!-- Quick Actions & Recommendations -->
       <div class="space-y-6">
         <!-- Recommendations -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center mb-4">
             <.icon name="hero-light-bulb" class="h-5 w-5 text-yellow-500 mr-2" />
             <h3 class="text-lg font-semibold text-white">AI Recommendations</h3>
@@ -333,27 +333,27 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         </div>
         
     <!-- Quick Actions -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
 
           <div class="space-y-2">
             <button
               phx-click="manual_entity_unification"
-              class="w-full px-3 py-2 text-left bg-white/[0.03] hover:bg-white/5 rounded-lg text-sm transition-colors"
+              class="w-full px-3 py-2 text-left bg-white/5 hover:bg-white/5 rounded-lg text-sm transition-colors"
             >
               <.icon name="hero-arrows-right-left" class="h-4 w-4 inline mr-2" /> Unify Entities Manually
             </button>
 
             <button
               phx-click="force_graph_analysis"
-              class="w-full px-3 py-2 text-left bg-white/[0.03] hover:bg-white/5 rounded-lg text-sm transition-colors"
+              class="w-full px-3 py-2 text-left bg-white/5 hover:bg-white/5 rounded-lg text-sm transition-colors"
             >
               <.icon name="hero-chart-bar" class="h-4 w-4 inline mr-2" /> Re-run Graph Analysis
             </button>
 
             <button
               phx-click="export_case_data"
-              class="w-full px-3 py-2 text-left bg-white/[0.03] hover:bg-white/5 rounded-lg text-sm transition-colors"
+              class="w-full px-3 py-2 text-left bg-white/5 hover:bg-white/5 rounded-lg text-sm transition-colors"
             >
               <.icon name="hero-arrow-down-tray" class="h-4 w-4 inline mr-2" /> Download Full Report
             </button>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <!-- Entity List -->
       <div class="lg:col-span-3">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <!-- Entity Filters -->
           <div class="p-4 border-b border-white/5">
             <div class="flex items-center justify-between mb-4">
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
       
     <!-- Entity Details Panel -->
       <div class="lg:col-span-1">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 sticky top-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6 sticky top-6">
           <div :if={@selected_entity} id="entity-details">
             <h3 class="text-lg font-semibold text-white mb-4">Entity Details</h3>
             <!-- Entity details content -->
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     ~H"""
     <div class="space-y-6">
       <!-- Graph Visualization -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Entity Relationship Graph</h3>
           <div class="flex space-x-2">
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         </div>
         
     <!-- Graph Canvas Placeholder -->
-        <div class="h-96 bg-white/[0.03] rounded-lg flex items-center justify-center border-2 border-dashed border-white/10">
+        <div class="h-96 bg-white/5 rounded-lg flex items-center justify-center border-2 border-dashed border-white/10">
           <div class="text-center">
             <.icon name="hero-chart-bar" class="h-12 w-12 text-gray-400 mx-auto mb-2" />
             <p class="text-gray-400">Interactive Graph Visualization</p>
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <!-- Graph Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Communities -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-lg font-semibold text-white mb-4">Detected Communities</h4>
 
           <div :if={Map.get(@investigation_state.graph_analysis, :communities)} class="space-y-3">
@@ -564,7 +564,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         </div>
         
     <!-- Top Entities -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-lg font-semibold text-white mb-4">Most Influential Entities</h4>
 
           <div :if={Map.get(@investigation_state.graph_analysis, :influence_scores)} class="space-y-3">
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
   # Artifacts View
   defp render_artifacts_view(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="p-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Collected Artifacts</h3>
       </div>
@@ -666,7 +666,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
   # Live Logs View
   defp render_logs_view(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-white">Investigation Logs</h3>
@@ -685,7 +685,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               :info -> "bg-blue-50 bg-blue-500/20 text-blue-800 text-blue-300"
               :warn -> "bg-yellow-50 bg-yellow-500/20 text-yellow-300"
               :error -> "bg-red-50 bg-red-500/20 text-red-800 text-red-300"
-              _ -> "bg-white/[0.03] text-gray-200"
+              _ -> "bg-white/5 text-gray-200"
             end
           ]}
         >

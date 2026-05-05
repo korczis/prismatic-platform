@@ -200,8 +200,8 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
             class={[
               "px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors",
               if(@active_tab == tab,
-                do: "bg-white/[0.06] text-white border-b-2 border-blue-500",
-                else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
+                do: "bg-white/10 text-white border-b-2 border-blue-500",
+                else: "text-gray-400 hover:text-white hover:bg-white/5"
               )
             ]}
           >
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
     <%!-- Summary Cards --%>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       <%!-- Total Tests --%>
-      <div class="bg-white/[0.03] border border-white/5 rounded-lg p-5">
+      <div class="bg-white/5 border border-white/5 rounded-lg p-5">
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Tests</p>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
       </div>
 
       <%!-- Pass Rate --%>
-      <div class="bg-white/[0.03] border border-white/5 rounded-lg p-5">
+      <div class="bg-white/5 border border-white/5 rounded-lg p-5">
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Pass Rate</p>
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
       </div>
 
       <%!-- Benchmarks --%>
-      <div class="bg-white/[0.03] border border-white/5 rounded-lg p-5">
+      <div class="bg-white/5 border border-white/5 rounded-lg p-5">
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Benchmarks</p>
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
       </div>
 
       <%!-- Coverage --%>
-      <div class="bg-white/[0.03] border border-white/5 rounded-lg p-5">
+      <div class="bg-white/5 border border-white/5 rounded-lg p-5">
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Avg Coverage</p>
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
     <%!-- Quick Glance: Recent Test Results + Top Benchmarks --%>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <%!-- Recent Test Results --%>
-      <div class="bg-white/[0.03] border border-white/5 rounded-lg p-5">
+      <div class="bg-white/5 border border-white/5 rounded-lg p-5">
         <h3 class="text-lg font-semibold text-white mb-4">Test Results by App</h3>
         <div :if={@tests.apps == []} class="text-gray-500 text-sm py-8 text-center">
           No test data available. Run tests to populate.
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
       </div>
 
       <%!-- Top Benchmarks --%>
-      <div class="bg-white/[0.03] border border-white/5 rounded-lg p-5">
+      <div class="bg-white/5 border border-white/5 rounded-lg p-5">
         <h3 class="text-lg font-semibold text-white mb-4">Top Benchmarks (by IPS)</h3>
         <div :if={@benchmarks == []} class="text-gray-500 text-sm py-8 text-center">
           No benchmark data available. Run benchmarks to populate.
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
           name="query"
           value={@search_query}
           placeholder="Filter apps..."
-          class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg px-3 py-2 w-64 focus:ring-blue-500 focus:border-blue-500"
+          class="bg-white/5 border border-white/10 text-white text-sm rounded-lg px-3 py-2 w-64 focus:ring-blue-500 focus:border-blue-500"
         />
         <span class="text-xs text-gray-400">
           {length(@filtered_apps)} apps | Last run: {format_last_run(@tests.last_run)}
@@ -414,9 +414,9 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
     </div>
 
     <%!-- Test Results Table --%>
-    <div class="bg-white/[0.03] border border-white/5 rounded-lg overflow-hidden">
+    <div class="bg-white/5 border border-white/5 rounded-lg overflow-hidden">
       <table class="w-full text-sm text-left">
-        <thead class="text-xs text-gray-400 uppercase bg-white/[0.02]">
+        <thead class="text-xs text-gray-400 uppercase bg-white/5">
           <tr>
             <th class="px-4 py-3 cursor-pointer hover:text-white" phx-click="sort" phx-value-field="app">
               App {sort_indicator(:app, @sort_field, @sort_dir)}
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
           </tr>
           <tr
             :for={app <- @filtered_apps}
-            class="border-t border-white/5 hover:bg-white/[0.02] transition-colors"
+            class="border-t border-white/5 hover:bg-white/5 transition-colors"
           >
             <td class="px-4 py-3 font-mono text-gray-300">{app.app}</td>
             <td class="px-4 py-3 text-right text-green-400">{Map.get(app, :passed, 0)}</td>
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
             </td>
           </tr>
         </tbody>
-        <tfoot :if={@filtered_apps != []} class="border-t-2 border-white/10 bg-white/[0.02]">
+        <tfoot :if={@filtered_apps != []} class="border-t-2 border-white/10 bg-white/5">
           <tr class="font-semibold">
             <td class="px-4 py-3 text-white">Totals</td>
             <td class="px-4 py-3 text-right text-green-400">{@tests.totals.passed}</td>
@@ -510,9 +510,9 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
     assigns = Map.put(assigns, :sorted_benchmarks, sorted)
 
     ~H"""
-    <div class="bg-white/[0.03] border border-white/5 rounded-lg overflow-hidden">
+    <div class="bg-white/5 border border-white/5 rounded-lg overflow-hidden">
       <table class="w-full text-sm text-left">
-        <thead class="text-xs text-gray-400 uppercase bg-white/[0.02]">
+        <thead class="text-xs text-gray-400 uppercase bg-white/5">
           <tr>
             <th class="px-4 py-3 cursor-pointer hover:text-white" phx-click="sort" phx-value-field="name">
               Benchmark {sort_indicator(:name, @sort_field, @sort_dir)}
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
           </tr>
           <tr
             :for={bench <- @sorted_benchmarks}
-            class="border-t border-white/5 hover:bg-white/[0.02] transition-colors"
+            class="border-t border-white/5 hover:bg-white/5 transition-colors"
           >
             <td class="px-4 py-3 font-mono text-gray-300 max-w-[300px] truncate">
               {bench.name}
@@ -592,9 +592,9 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
       </button>
     </div>
 
-    <div class="bg-white/[0.03] border border-white/5 rounded-lg overflow-hidden">
+    <div class="bg-white/5 border border-white/5 rounded-lg overflow-hidden">
       <table class="w-full text-sm text-left">
-        <thead class="text-xs text-gray-400 uppercase bg-white/[0.02]">
+        <thead class="text-xs text-gray-400 uppercase bg-white/5">
           <tr>
             <th class="px-4 py-3 cursor-pointer hover:text-white" phx-click="sort" phx-value-field="app">
               App {sort_indicator(:app, @sort_field, @sort_dir)}
@@ -620,7 +620,7 @@ defmodule PrismaticWeb.Hub.QualityReportsLive do
           </tr>
           <tr
             :for={cov <- @sorted_coverage}
-            class="border-t border-white/5 hover:bg-white/[0.02] transition-colors"
+            class="border-t border-white/5 hover:bg-white/5 transition-colors"
           >
             <td class="px-4 py-3 font-mono text-gray-300">{cov.app}</td>
             <td class="px-4 py-3">

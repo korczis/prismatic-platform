@@ -116,7 +116,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
       </h1>
       
     <!-- Risk Matrix Visualization -->
-      <div class="bg-white/[0.03] p-6 rounded-lg shadow mb-8">
+      <div class="bg-white/5 p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-6 text-white">Risk / Impact Matrix</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <!-- Headers -->
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
       </div>
       
     <!-- Operations List -->
-      <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+      <div class="bg-white/5 p-6 rounded-lg shadow">
         <h2 class="text-xl font-semibold mb-4 text-white">Operations by Priority</h2>
         <div class="space-y-3">
           <%= for op <- Enum.sort_by(@operations, & &1.priority) do %>

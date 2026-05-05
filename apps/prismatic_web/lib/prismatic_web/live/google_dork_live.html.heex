@@ -17,7 +17,7 @@
   </div>
   
 <!-- Header -->
-  <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+  <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
     <div class="flex items-start justify-between mb-4">
       <div class="flex-1">
         <h1 class="text-3xl font-bold text-white mb-2">{@dork.name}</h1>
@@ -77,7 +77,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     
 <!-- Left Column: Query Template & Variable Inputs -->
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg">
       <h2 class="text-xl font-bold text-white mb-4 flex items-center">
         <svg
           class="w-6 h-6 mr-2 text-indigo-600"
@@ -163,7 +163,7 @@
                     phx-change="update_variable"
                     name="value"
                     phx-value-name={var_name}
-                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500 focus:border-transparent sm:text-sm"
                   >
                     <%= for option <- var_meta["options"] do %>
                       <option
@@ -183,7 +183,7 @@
                     phx-value-name={var_name}
                     value={Map.get(@variable_values, var_name, "")}
                     placeholder={var_meta["example"] || "Enter #{var_name}..."}
-                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-4 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-400 focus:ring-4 focus:ring-blue-500 focus:border-transparent sm:text-sm"
                   />
                 <% end %>
 
@@ -257,13 +257,13 @@
           <label class="block text-sm font-medium text-gray-300">
             Variable Interpolation
           </label>
-          <span class="text-xs text-gray-400 bg-white/[0.03] px-2 py-1 rounded">
+          <span class="text-xs text-gray-400 bg-white/5 px-2 py-1 rounded">
             Real-time
           </span>
         </div>
         
 <!-- Template with highlighted variables -->
-        <div class="bg-white/[0.03] p-4 rounded-lg border border-blue-300 border-blue-600 mb-3">
+        <div class="bg-white/5 p-4 rounded-lg border border-blue-300 border-blue-600 mb-3">
           <code class="text-sm font-mono break-all">
             <%= for part <- String.split(@dork.query_template, ~r/\{\{[^}]+\}\}/, include_captures: true) do %>
               <%= if String.match?(part, ~r/^\{\{[^}]+\}\}$/) do %>
@@ -294,7 +294,7 @@
           <button
             type="button"
             phx-click="copy_query"
-            class="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-300 bg-white/[0.03] border-2 border-blue-300 border-blue-600 rounded-md hover:bg-blue-50 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+            class="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-300 bg-white/5 border-2 border-blue-300 border-blue-600 rounded-md hover:bg-blue-50 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
           >
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -310,7 +310,7 @@
         <div class="relative">
           <code
             id="built-query"
-            class="block text-base bg-white/[0.03] text-blue-900 text-blue-300 p-4 rounded-lg border-2 border-blue-400 border-blue-600 font-mono break-all shadow-inner"
+            class="block text-base bg-white/5 text-blue-900 text-blue-300 p-4 rounded-lg border-2 border-blue-400 border-blue-600 font-mono break-all shadow-inner"
           >
             {@built_query}
           </code>
@@ -376,7 +376,7 @@
         <button
           type="button"
           phx-click="open_google_search"
-          class="inline-flex items-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+          class="inline-flex items-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -412,7 +412,7 @@
   
 <!-- Search Results Section -->
   <%= if @search_results != [] or @execution_error or @last_execution_time do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
       <h2 class="text-xl font-bold text-white mb-4 flex items-center">
         <svg
           class="w-6 h-6 mr-2 text-green-600"
@@ -546,7 +546,7 @@
   
 <!-- Additional Information -->
   <%= if @dork.example_results do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg">
       <h2 class="text-xl font-bold text-white mb-4">Example Results</h2>
       <p class="text-sm text-gray-400">{@dork.example_results}</p>
     </div>

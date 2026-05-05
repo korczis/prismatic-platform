@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950 text-white">
       <!-- Header -->
-      <div class="bg-white/[0.03] border-b border-white/10">
+      <div class="bg-white/5 border-b border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -284,22 +284,22 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <!-- Key Metrics -->
       <div class="lg:col-span-2">
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Security Metrics (Last 24h)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-2xl font-bold text-red-400">{length(@active_incidents)}</div>
               <div class="text-sm text-gray-400">Active Incidents</div>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-2xl font-bold text-yellow-400">{length(@blocked_ips)}</div>
               <div class="text-sm text-gray-400">Blocked IPs</div>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-2xl font-bold text-blue-400">{length(@recent_events)}</div>
               <div class="text-sm text-gray-400">Security Events</div>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-2xl font-bold text-green-400">
                 {if @auto_response_enabled, do: "ON", else: "OFF"}
               </div>
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
       
     <!-- Recent Activity -->
       <div>
-        <div class="bg-white/[0.03] rounded-lg p-6">
+        <div class="bg-white/5 rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Recent Activity</h3>
           <div class="space-y-3">
             <%= for event <- Enum.take(@recent_events, 5) do %>
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
 
   defp render_incidents_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg">
+    <div class="bg-white/5 rounded-lg">
       <div class="px-6 py-4 border-b border-white/10">
         <h3 class="text-lg font-medium text-white">Active Security Incidents</h3>
       </div>
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
         <% else %>
           <div class="space-y-4">
             <%= for incident <- @active_incidents do %>
-              <div class="bg-white/[0.03] rounded-lg p-4 border-l-4 border-red-500">
+              <div class="bg-white/5 rounded-lg p-4 border-l-4 border-red-500">
                 <div class="flex items-start justify-between">
                   <div class="flex-1">
                     <div class="flex items-center">
@@ -399,14 +399,14 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Real-time Event Stream -->
-      <div class="bg-white/[0.03] rounded-lg">
+      <div class="bg-white/5 rounded-lg">
         <div class="px-6 py-4 border-b border-white/10">
           <h3 class="text-lg font-medium text-white">Live Security Events</h3>
         </div>
         <div class="p-6">
           <div class="space-y-3 max-h-96 overflow-y-auto">
             <%= for event <- Enum.take(@recent_events, 20) do %>
-              <div class="flex items-center justify-between py-2 px-3 bg-white/[0.02] rounded">
+              <div class="flex items-center justify-between py-2 px-3 bg-white/5 rounded">
                 <div class="flex items-center space-x-3">
                   <div class={[
                     "w-3 h-3 rounded-full",
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
 
   defp render_blocked_ips_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg">
+    <div class="bg-white/5 rounded-lg">
       <div class="px-6 py-4 border-b border-white/10">
         <h3 class="text-lg font-medium text-white">Blocked IP Addresses</h3>
       </div>
@@ -450,7 +450,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
         <% else %>
           <div class="space-y-3">
             <%= for ip <- @blocked_ips do %>
-              <div class="flex items-center justify-between py-3 px-4 bg-white/[0.02] rounded">
+              <div class="flex items-center justify-between py-3 px-4 bg-white/5 rounded">
                 <div>
                   <span class="text-white font-mono">{ip}</span>
                   <div class="text-xs text-gray-400">
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Threat Trends -->
-      <div class="bg-white/[0.03] rounded-lg p-6">
+      <div class="bg-white/5 rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Threat Trends (24h)</h3>
         <div class="space-y-4">
           <!-- This would integrate with Chart.js for real charts -->
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
       </div>
       
     <!-- Attack Sources -->
-      <div class="bg-white/[0.03] rounded-lg p-6">
+      <div class="bg-white/5 rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Top Attack Sources</h3>
         <div class="space-y-3">
           <!-- This would show real data from SecurityMonitoring -->

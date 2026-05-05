@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
 
   defp render_control_sidebar(assigns) do
     ~H"""
-    <div class="w-80 bg-white/[0.03] border-r border-white/5 overflow-y-auto">
+    <div class="w-80 bg-white/5 border-r border-white/5 overflow-y-auto">
       <!-- Header -->
       <div class="p-6 border-b border-white/5">
         <h1 class="text-xl font-bold text-white">
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
     ~H"""
     <div class="flex-1 flex flex-col">
       <!-- Chat Header -->
-      <div class="bg-white/[0.03] border-b border-white/5 px-6 py-4">
+      <div class="bg-white/5 border-b border-white/5 px-6 py-4">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-lg font-semibold text-white">
@@ -504,7 +504,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
                 <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
               </svg>
             </div>
-            <div class="flex-1 bg-white/[0.03] rounded-lg p-4">
+            <div class="flex-1 bg-white/5 rounded-lg p-4">
               <div class="flex items-center mb-2">
                 <span class="font-medium text-white">Assistant</span>
                 <span class="ml-2 text-xs text-gray-400">
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
       </div>
       
     <!-- Message Input -->
-      <div class="border-t border-white/5 bg-white/[0.03] p-6">
+      <div class="border-t border-white/5 bg-white/5 p-6">
         <form phx-submit="send_message" class="space-y-4">
           <div class="flex space-x-4">
             <div class="flex-1">
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             <% end %>
           </span>
         </div>
-        <div class={"rounded-lg p-4 #{if @message.role == :user, do: "bg-white/[0.03]", else: "bg-blue-50 bg-blue-500/20"}"}>
+        <div class={"rounded-lg p-4 #{if @message.role == :user, do: "bg-white/5", else: "bg-blue-50 bg-blue-500/20"}"}>
           <div class="prose prose-sm prose-invert max-w-none whitespace-pre-wrap">
             {@message.content}
           </div>

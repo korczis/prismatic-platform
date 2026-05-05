@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           <div class="flex items-center justify-between">
             <div>
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-white/[0.03] rounded-lg flex items-center justify-center">
+                <div class="w-12 h-12 bg-white/5 rounded-lg flex items-center justify-center">
                   <span class="text-2xl">🏹</span>
                 </div>
                 <div>
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       </div>
       
     <!-- Mission Status Bar -->
-      <div class="bg-blue-50 bg-white/[0.03] border-b border-blue-200 border-white/5">
+      <div class="bg-blue-50 bg-white/5 border-b border-blue-200 border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div class="flex items-center justify-between text-sm">
             <div class="flex items-center gap-6">
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex gap-8">
             <%= for tab <- @tab_ids do %>
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
     ~H"""
     <div class="space-y-6">
       <!-- Target Entity Card -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h2 class="text-xl font-bold text-white mb-4">
           Target Entity Intelligence
         </h2>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       </div>
       
     <!-- Confidence Matrix -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h2 class="text-xl font-bold text-white mb-4">
           Verification Confidence Matrix
         </h2>
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
 
   defp render_contacts(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="p-6 border-b border-white/5">
         <h2 class="text-xl font-bold text-white">
           Contact Intelligence Library
@@ -626,13 +626,13 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
 
   defp render_relationships(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h2 class="text-xl font-bold text-white mb-4">
         Entity Relationship Graph
       </h2>
       <div class="space-y-4">
         <%= for relationship <- @entity_relationships do %>
-          <div class="p-4 bg-white/[0.03]/50 rounded-lg border border-white/5">
+          <div class="p-4 bg-white/5/50 rounded-lg border border-white/5">
             <div class="flex items-center gap-3 mb-3">
               <span class="px-3 py-1 bg-blue-500/30 text-blue-700 text-blue-400 text-sm font-medium rounded">
                 {relationship.from}
@@ -673,7 +673,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   defp render_verification(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h2 class="text-xl font-bold text-white mb-4">
           Verification Methodology
         </h2>
@@ -711,12 +711,12 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
 
   defp render_audit(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h2 class="text-xl font-bold text-white mb-4">
         Cryptographic Audit Trail
       </h2>
       <div class="space-y-4">
-        <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+        <div class="p-4 bg-white/5/50 rounded-lg">
           <div class="text-sm font-medium text-gray-300 mb-2">
             Generated At
           </div>
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
 
-        <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+        <div class="p-4 bg-white/5/50 rounded-lg">
           <div class="text-sm font-medium text-gray-300 mb-2">
             Evidence Hash (SHA256)
           </div>
@@ -734,7 +734,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
 
-        <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+        <div class="p-4 bg-white/5/50 rounded-lg">
           <div class="text-sm font-medium text-gray-300 mb-2">
             Relationship Hash (SHA256)
           </div>
@@ -743,7 +743,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
 
-        <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+        <div class="p-4 bg-white/5/50 rounded-lg">
           <div class="text-sm font-medium text-gray-300 mb-2">
             Audit Signature (SHA256)
           </div>
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
 
-        <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+        <div class="p-4 bg-white/5/50 rounded-lg">
           <div class="text-sm font-medium text-gray-300 mb-2">
             Data Sources
           </div>
@@ -778,7 +778,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
 
   defp render_export(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h2 class="text-xl font-bold text-white mb-4">
         Evidence Package Export
       </h2>

@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     ~H"""
     <div class="min-h-screen bg-gray-950" data-test="visitor-intelligence-demo-live">
       <!-- Page Header -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center">
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
         </div>
         
     <!-- IP Lookup -->
-        <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <h2 class="text-lg font-semibold text-white mb-4">IP Intelligence Lookup</h2>
           <div class="flex items-center space-x-4 mb-4">
             <input
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
               phx-change="update_ip_input"
               phx-value-value={@ip_lookup_input}
               placeholder="Enter IP address (e.g. 8.8.8.8)"
-              class="flex-1 bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block p-3 placeholder-gray-500"
+              class="flex-1 bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block p-3 placeholder-gray-500"
             />
             <button
               phx-click="lookup_ip"
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             <%= if @lookup_result do %>
               <button
                 phx-click="clear_lookup"
-                class="text-white bg-white/[0.03] border border-white/10 hover:bg-white/5 font-medium rounded-lg text-sm px-4 py-3 inline-flex items-center"
+                class="text-white bg-white/5 border border-white/10 hover:bg-white/5 font-medium rounded-lg text-sm px-4 py-3 inline-flex items-center"
               >
                 <.icon name="hero-x-mark" class="w-4 h-4" />
               </button>
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
         </div>
         
     <!-- Real-time Event Stream -->
-        <div class="bg-white/[0.03] rounded-xl border border-white/5 overflow-hidden">
+        <div class="bg-white/5 rounded-xl border border-white/5 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
             <h2 class="text-lg font-semibold text-white">Live Event Stream</h2>
             <div class="flex items-center space-x-3">
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/5 p-5">
+    <div class="bg-white/5 rounded-xl border border-white/5 p-5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>

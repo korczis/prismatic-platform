@@ -231,7 +231,7 @@ defmodule PrismaticWeb.SystemHealthLive do
       
     <!-- Current Status Overview -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
+        <div class={"bg-white/5 rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-600">Current Usage</p>
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.SystemHealthLive do
         </div>
 
         <%= if @system_type == "cpu" do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Load Average</p>
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Active Cores</p>
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Temperature</p>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.SystemHealthLive do
         <% end %>
 
         <%= if @system_type == "memory" do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Used Memory</p>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Available</p>
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Cache Usage</p>
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.SystemHealthLive do
         <% end %>
 
         <%= if @system_type == "storage" do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Read Speed</p>
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Write Speed</p>
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">IOPS</p>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.SystemHealthLive do
       </div>
       
     <!-- Real-time Chart -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Real-time Usage Trend</h3>
           <div class="flex items-center space-x-2">
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.SystemHealthLive do
       </div>
       
     <!-- Detailed Metrics Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">Detailed Metrics</h3>
         </div>

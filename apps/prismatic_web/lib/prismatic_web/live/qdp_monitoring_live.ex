@@ -113,7 +113,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center space-x-4">
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           
     <!-- Current QDP Card -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
           
     <!-- Campaign Target Card -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
           
     <!-- Progress Card -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
           
     <!-- Status Card -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         </div>
         
     <!-- QDP Breakdown -->
-        <div class="bg-white/[0.03] shadow rounded-lg mb-8">
+        <div class="bg-white/5 shadow rounded-lg mb-8">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               QDP Breakdown
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         
     <!-- Trend Analysis -->
         <%= if @trend_forecast do %>
-          <div class="bg-white/[0.03] shadow rounded-lg mb-8">
+          <div class="bg-white/5 shadow rounded-lg mb-8">
             <div class="px-4 py-5 sm:p-6">
               <h3 class="text-lg leading-6 font-medium text-white mb-4">
                 Trend Analysis & Forecast
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         <% end %>
         
     <!-- Campaign Timeline -->
-        <div class="bg-white/[0.03] shadow rounded-lg">
+        <div class="bg-white/5 shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               Campaign Timeline

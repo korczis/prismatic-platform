@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
     <!-- Audit Controls and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter -->
-        <div class="lg:col-span-1 bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="lg:col-span-1 bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Search & Filter
           </h2>
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
         </div>
         
     <!-- Audit Trail Entries -->
-        <div class="lg:col-span-3 bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="lg:col-span-3 bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Audit Trail Entries
           </h2>
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
     <!-- Compliance Metrics and Timeline -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Compliance Metrics Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Compliance Metrics</h3>
           <div class="relative h-64">
             <canvas
@@ -449,13 +449,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
         </div>
         
     <!-- Regulatory Status -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Regulatory Compliance Status
           </h2>
           <div class="space-y-3">
             <%= for regulation <- @regulatory_status do %>
-              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded">
                 <div>
                   <span class="font-medium text-white">
                     {regulation.name}
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
       </div>
       
     <!-- Critical Events Summary -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Critical Events Summary (Last 24h)
         </h2>

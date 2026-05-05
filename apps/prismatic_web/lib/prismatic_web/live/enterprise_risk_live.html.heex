@@ -25,7 +25,7 @@
         <button
           type="button"
           phx-click="export_report"
-          class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
         </button>
@@ -67,7 +67,7 @@
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-6">
           <!-- Overall Risk Score -->
           <div
-            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
+            class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Overall risk score metric"
           >
@@ -107,7 +107,7 @@
           </div>
           <!-- Financial Risk -->
           <div
-            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
+            class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Financial risk metric"
           >
@@ -139,7 +139,7 @@
           </div>
           <!-- Operational Risk -->
           <div
-            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
+            class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Operational risk metric"
           >
@@ -170,7 +170,7 @@
           </div>
           <!-- Compliance Risk -->
           <div
-            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
+            class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Compliance risk metric"
           >
@@ -202,7 +202,7 @@
           </div>
         </div>
         <!-- Risk Trend Chart -->
-        <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6 mb-6">
+        <div class="bg-white/5 shadow rounded-lg border border-white/5 p-6 mb-6">
           <h3 class="text-lg font-medium text-white mb-4">
             Risk Score Trends
           </h3>
@@ -246,7 +246,7 @@
         <!-- Risk Category Details -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Financial Risk Details -->
-          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow rounded-lg border border-white/5 p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Financial Risk Factors
             </h3>
@@ -264,7 +264,7 @@
             </ul>
           </div>
           <!-- Operational Risk Details -->
-          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow rounded-lg border border-white/5 p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Operational Risk Factors
             </h3>
@@ -286,7 +286,7 @@
         <!-- Threat Analysis -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- External Threats -->
-          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow rounded-lg border border-white/5 p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               External Threats
             </h3>
@@ -320,7 +320,7 @@
             </div>
           </div>
           <!-- Internal Threats -->
-          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 shadow rounded-lg border border-white/5 p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Internal Threats
             </h3>
@@ -358,7 +358,7 @@
         <!-- Compliance Status -->
         <!-- Compliance Overview -->
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -382,7 +382,7 @@
               </div>
             </div>
           </div>
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -403,7 +403,7 @@
               </div>
             </div>
           </div>
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -429,7 +429,7 @@
           </div>
         </div>
         <!-- Compliance Categories -->
-        <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 overflow-hidden">
+        <div class="bg-white/5 shadow rounded-lg border border-white/5 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Compliance Categories
@@ -465,7 +465,7 @@
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
+              <tbody class="bg-white/5 divide-y divide-white/5">
                 <%= for category <- @compliance_status.categories do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -496,7 +496,7 @@
         </div>
       <% "timeline" -> %>
         <!-- Risk Timeline -->
-        <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 shadow rounded-lg border border-white/5 p-6">
           <h3 class="text-lg font-medium text-white mb-6">
             Risk Event Timeline
           </h3>
@@ -551,7 +551,7 @@
         <!-- Mitigation Strategies -->
         <div class="space-y-6">
           <%= for strategy <- @mitigation_strategies do %>
-            <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 overflow-hidden">
+            <div class="bg-white/5 shadow rounded-lg border border-white/5 overflow-hidden">
               <div class="px-6 py-4 bg-gray-950 border-b border-white/5">
                 <div class="flex justify-between items-center">
                   <h3 class="text-lg font-medium text-white">
@@ -685,7 +685,7 @@
           }
         }"
         @risk-assessment-submitted="console.log('Risk assessment data:', $event.detail)"
-        class="bg-white/[0.03] rounded-lg border border-white/5 overflow-hidden"
+        class="bg-white/5 rounded-lg border border-white/5 overflow-hidden"
       >
         <!-- Enhanced Section Header with Alpine.js -->
         <div class="px-6 py-4 border-b border-white/5">

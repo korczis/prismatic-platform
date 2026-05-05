@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- General Settings -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           General Settings
         </h3>
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
       </div>
       
     <!-- Feature Flags -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Feature Flags
         </h3>
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
       </div>
       
     <!-- Environment Variables -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Environment Variables
         </h3>

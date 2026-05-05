@@ -370,7 +370,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     <!-- Provider Cards Grid -->
       <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <%= for provider <- @providers do %>
-          <div class="relative group bg-white/[0.03] overflow-hidden shadow rounded-lg border-2 border-white/5 hover:border-indigo-500 transition-colors duration-200">
+          <div class="relative group bg-white/5 overflow-hidden shadow rounded-lg border-2 border-white/5 hover:border-indigo-500 transition-colors duration-200">
             <div class="p-6">
               <!-- Provider Header -->
               <div class="flex items-center justify-between mb-4">

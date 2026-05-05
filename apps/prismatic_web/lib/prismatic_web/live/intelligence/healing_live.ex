@@ -196,25 +196,25 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       
     <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Total Operations</div>
           <div class="text-3xl font-bold text-white mt-1">{@summary.total_operations}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Success Rate</div>
           <div class={"text-3xl font-bold mt-1 #{success_rate_color(@summary.success_rate)}"}>
             {format_percentage(@summary.success_rate)}
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Active Now</div>
           <div class="text-3xl font-bold text-blue-400 mt-1">{@summary.active_count}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Backlog</div>
           <div class={"text-3xl font-bold mt-1 #{backlog_color(@summary.backlog_count)}"}>{@summary.backlog_count}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Avg Duration</div>
           <div class="text-3xl font-bold text-white mt-1">{@summary.avg_duration_sec}s</div>
         </div>
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       
     <!-- Healing Timeline Chart -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Healing Operations Timeline
           </h2>
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
     <!-- Healing Levels + Agents -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- 5-Level Healing Hierarchy -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Healing Levels
           </h2>
@@ -278,13 +278,13 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
         </div>
         
     <!-- Active Healing Agents -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Healing Agents
           </h2>
           <div class="space-y-4">
             <%= for agent <- @agents do %>
-              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div>
                   <div class="text-sm font-medium text-white">{agent.name}</div>
                   <div class="text-xs text-gray-400">
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       
     <!-- Operations Log -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Recent Operations
             <%= if @selected_level do %>
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </h2>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400" role="table">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">ID</th>
                   <th scope="col" class="px-6 py-3">Level</th>
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
               </thead>
               <tbody>
                 <%= for op <- filtered_operations(@operations, @selected_level, @show_resolved) do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                     <td class="px-6 py-4 font-mono text-xs">{op.id}</td>
                     <td class="px-6 py-4">
                       <span class="font-medium">L{op.level}</span>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
           navigate={~p"/intelligence/quality"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Quality Predictions</h3>
           <p class="text-sm text-gray-400">
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
         </.link>
         <.link
           navigate={~p"/intelligence/debt"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Architecture Debt</h3>
           <p class="text-sm text-gray-400">
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
         </.link>
         <.link
           navigate={~p"/intelligence/integration"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Integration Health</h3>
           <p class="text-sm text-gray-400">

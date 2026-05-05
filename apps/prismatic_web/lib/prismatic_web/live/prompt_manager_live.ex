@@ -470,7 +470,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.PromptManagerLive do
           <!-- Left Panel: Prompt List (4 columns) -->
           <div class="lg:col-span-4 space-y-6">
             <!-- Search and Filters -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="bg-white/5 rounded-lg shadow p-4">
               <h3 class="font-semibold text-white mb-4">Search & Filter</h3>
               
     <!-- Search -->
@@ -508,14 +508,14 @@ defmodule PrismaticWeb.PromptManagerLive do
                 name="query"
                 value={@search_query}
                 placeholder="Search prompts..."
-                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white mb-3"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white mb-3"
               />
               
     <!-- Status Filter -->
               <select
                 phx-change="filter_status"
                 name="status"
-                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
               >
                 <option value="all">All Status</option>
                 <option value="draft" selected={@status_filter == "draft"}>Draft</option>
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.PromptManagerLive do
             </div>
             
     <!-- Prompt List -->
-            <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+            <div class="bg-white/5 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-white/5">
                 <h3 class="font-semibold text-white">
                   Prompts ({@total_prompts})
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.PromptManagerLive do
           <div class="lg:col-span-8">
             <%= if @selected_prompt || @editing do %>
               <!-- Tabs -->
-              <div class="bg-white/[0.03] rounded-lg shadow mb-6">
+              <div class="bg-white/5 rounded-lg shadow mb-6">
                 <div class="border-b border-white/5">
                   <nav class="flex space-x-8 px-6" aria-label="Tabs">
                     <button
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.PromptManagerLive do
               </div>
             <% else %>
               <!-- No Selection -->
-              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+              <div class="bg-white/5 rounded-lg shadow p-12 text-center">
                 <div class="text-gray-400 text-gray-500 mb-4">
                   <svg class="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
@@ -918,7 +918,7 @@ defmodule PrismaticWeb.PromptManagerLive do
           name="prompt[title]"
           value={@form_data["title"]}
           required
-          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
         />
       </div>
 
@@ -929,7 +929,7 @@ defmodule PrismaticWeb.PromptManagerLive do
           name="prompt[slug]"
           value={@form_data["slug"]}
           required
-          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
         />
       </div>
 
@@ -941,7 +941,7 @@ defmodule PrismaticWeb.PromptManagerLive do
           name="prompt[body]"
           rows="10"
           required
-          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white font-mono text-sm"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white font-mono text-sm"
         >{@form_data["body"]}</textarea>
       </div>
 
@@ -951,7 +951,7 @@ defmodule PrismaticWeb.PromptManagerLive do
         </label>
         <select
           name="prompt[status]"
-          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
         >
           <option value="draft" selected={@form_data["status"] == "draft"}>Draft</option>
           <option value="stable" selected={@form_data["status"] == "stable"}>Stable</option>
@@ -999,7 +999,7 @@ defmodule PrismaticWeb.PromptManagerLive do
                 phx-value-name={param_name}
                 name="value"
                 value={param_value}
-                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
               />
             </div>
           <% end %>

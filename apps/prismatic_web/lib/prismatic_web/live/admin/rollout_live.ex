@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
       </div>
       
     <!-- Current Batch Status -->
-      <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="mb-8 bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Current Batch</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
       </div>
       
     <!-- Overall Progress -->
-      <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="mb-8 bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Overall Progress</h2>
         <div class="mb-4">
           <div class="flex justify-between text-sm text-gray-400 mb-2">
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
     <!-- Charts -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Before/After Comparison -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Before/After Comparison
           </h2>
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
         </div>
         
     <!-- Cumulative Trend -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">Cumulative Trend</h2>
           <div class="h-64">
             <canvas
@@ -286,11 +286,11 @@ defmodule PrismaticWeb.Admin.RolloutLive do
       </div>
       
     <!-- Batch Timeline -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Batch Timeline</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Week</th>
                 <th scope="col" class="px-6 py-3">Batch</th>
@@ -303,7 +303,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
             </thead>
             <tbody>
               <%= for batch <- @batches do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4">{batch.week}</td>
                   <td class="px-6 py-4 font-medium text-white">{batch.name}</td>
                   <td class="px-6 py-4">

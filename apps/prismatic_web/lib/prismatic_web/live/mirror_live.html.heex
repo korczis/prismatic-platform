@@ -11,7 +11,7 @@
   
 <!-- Stats Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">HTTP Requests</p>
@@ -37,7 +37,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">SSE Streams</p>
@@ -63,7 +63,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">WebSockets</p>
@@ -89,7 +89,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Total Events</p>
@@ -115,7 +115,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Dropped</p>
@@ -141,7 +141,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Avg Latency</p>
@@ -173,7 +173,7 @@
     <!-- Left Column: Controls -->
     <div class="lg:col-span-1 space-y-6">
       <!-- Chaos Engineering Controls -->
-      <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-6 shadow-lg">
         <h2 class="text-xl font-bold text-white mb-4 flex items-center">
           <svg
             class="w-6 h-6 mr-2 text-orange-500"
@@ -261,7 +261,7 @@
       </div>
       
 <!-- Quick Test Buttons -->
-      <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-6 shadow-lg">
         <h2 class="text-xl font-bold text-white mb-4 flex items-center">
           <svg
             class="w-6 h-6 mr-2 text-blue-500"
@@ -334,7 +334,7 @@
       </div>
       
 <!-- Active Sessions -->
-      <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-6 shadow-lg">
         <h2 class="text-xl font-bold text-white mb-4 flex items-center">
           <svg
             class="w-6 h-6 mr-2 text-green-500"
@@ -362,7 +362,7 @@
         <% else %>
           <div class="space-y-2">
             <%= for {_id, session} <- @active_sessions do %>
-              <div class="p-3 bg-white/[0.03] rounded border border-white/5">
+              <div class="p-3 bg-white/5 rounded border border-white/5">
                 <div class="flex items-center justify-between">
                   <span class="text-sm font-mono text-white">
                     {String.slice(session.id, 0, 12)}...
@@ -380,7 +380,7 @@
     
 <!-- Right Column: Event Stream -->
     <div class="lg:col-span-2">
-      <div class="bg-white/[0.03] rounded-lg shadow">
+      <div class="bg-white/5 rounded-lg shadow">
         <!-- Header -->
         <div class="p-6 border-b border-white/5">
           <div class="flex items-center justify-between mb-4">

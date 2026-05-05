@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
     ~H"""
     <div
       id={@id}
-      class="flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white/[0.03] rounded-lg shadow text-gray-400 bg-white/[0.03] animate-slide-in-right"
+      class="flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white/5 rounded-lg shadow text-gray-400 bg-white/5 animate-slide-in-right"
       role="alert"
       phx-mounted={if @duration > 0, do: auto_dismiss(@id, @duration), else: nil}
     >
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
         <button
           type="button"
           phx-click={dismiss_toast(@id)}
-          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-4 focus:ring-gray-500/50 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
+          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-4 focus:ring-gray-500/50 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/5 hover:bg-white/5"
           aria-label="Close"
         >
           <span class="sr-only">Close</span>

@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-6">
           <!-- Page Header -->
-          <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+          <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
                 <div>
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
                 <div class="flex items-center space-x-3">
                   <button
                     phx-click="refresh"
-                    class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
           </div>
           
     <!-- Filters and Search -->
-          <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+          <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
             <div class="px-6 py-4">
               <AppsComponents.apps_filters_section
                 search_query={@search_query}
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
                       do:
                         "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",
                       else:
-                        "text-gray-300 bg-white/[0.03] border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                        "text-gray-300 bg-white/5 border-white/10 hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                     )
                   ]}
                 >
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
                       do:
                         "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",
                       else:
-                        "text-gray-300 bg-white/[0.03] border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                        "text-gray-300 bg-white/5 border-white/10 hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                     )
                   ]}
                 >
@@ -970,7 +970,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
         phx-change="sort"
         phx-value-field={@sort_by}
         phx-value-order={@sort_order}
-        class="text-sm border-white/10 rounded-md bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+        class="text-sm border-white/10 rounded-md bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
       >
         <option value="name" selected={@sort_by == :name}>Name</option>
         <option value="usage_count" selected={@sort_by == :usage_count}>Usage Count</option>

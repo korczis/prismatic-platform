@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
           <select
             phx-change="filter_status"
             name="status"
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Statuses</option>
             <option value="success">Success</option>
@@ -138,15 +138,15 @@ defmodule PrismaticWeb.Mcp.RunsLive do
             name="search"
             value={@search}
             placeholder="Search by tool name or execution ID..."
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
       
     <!-- Execution History Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
         <table class="min-w-full divide-y divide-white/5">
-          <thead class="bg-white/[0.03]">
+          <thead class="bg-white/5">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Execution ID
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white/[0.03] divide-y divide-white/5">
+          <tbody class="bg-white/5 divide-y divide-white/5">
             <%= for run <- @filtered_runs do %>
               <tr class="hover:bg-white/5">
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">

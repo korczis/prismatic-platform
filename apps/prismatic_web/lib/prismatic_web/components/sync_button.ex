@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Components.SyncButton do
     <!-- Progress indicator (appears below button when syncing) -->
       <div
         :if={@syncing && @progress}
-        class="mt-3 w-80 bg-white/[0.03] border border-white/5 rounded-lg shadow-lg p-4 animate-slide-down"
+        class="mt-3 w-80 bg-white/5 border border-white/5 rounded-lg shadow-lg p-4 animate-slide-down"
         role="status"
         aria-live="polite"
       >

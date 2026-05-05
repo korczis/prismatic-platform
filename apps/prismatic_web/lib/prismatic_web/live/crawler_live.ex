@@ -194,7 +194,7 @@ defmodule PrismaticWeb.CrawlerLive do
     <!-- Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- Current Status Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Current Status</h3>
 
           <%= if @progress do %>
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.CrawlerLive do
         </div>
         
     <!-- Statistics Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Statistics</h3>
 
           <div class="space-y-2">
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.CrawlerLive do
         </div>
         
     <!-- Configuration Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Configuration</h3>
 
           <div class="space-y-2">
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.CrawlerLive do
     <!-- Crawl History Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Articles Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Articles Crawled (Last 20)
           </h3>
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.CrawlerLive do
         </div>
         
     <!-- Success Rate Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Success Rate (Last 20)
           </h3>
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.CrawlerLive do
       
     <!-- Last Crawl Result -->
       <%= if @status.last_crawl do %>
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Last Crawl Result</h3>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">

@@ -220,7 +220,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             <select
               phx-change="set_time_range"
               name="range"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5 bg-white/5 border-white/5 text-white"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5 bg-white/5 border-white/5 text-white"
               aria-label="Time range selector"
             >
               <option value="last_1h" selected={@time_range == :last_1h}>Last 1h</option>
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       
     <!-- Overall Score + Prediction -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-lg font-semibold text-white mb-4">Current Score</h2>
           <div class="flex items-center justify-center">
             <div class="text-center">
@@ -257,13 +257,13 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-white">Prediction</h2>
             <select
               phx-change="set_prediction_horizon"
               name="horizon"
-              class="text-xs bg-white/[0.03] border border-white/10 text-white rounded-lg p-1.5 bg-white/5 border-white/5 text-white"
+              class="text-xs bg-white/5 border border-white/10 text-white rounded-lg p-1.5 bg-white/5 border-white/5 text-white"
               aria-label="Prediction horizon"
             >
               <option value="next_1d" selected={@prediction_horizon == :next_1d}>+1 day</option>
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-lg font-semibold text-white mb-4">Risk Assessment</h2>
           <div class="space-y-3">
             <div class="flex items-center justify-between">
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       
     <!-- Quality Trend Chart -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Quality Score Trend with Prediction
           </h2>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             <button
               phx-click="select_domain"
               phx-value-domain={domain}
-              class={"block w-full text-left p-4 rounded-lg shadow-sm transition-all hover:shadow-md #{if @selected_domain == domain, do: "ring-2 ring-blue-500 bg-blue-50 bg-blue-500/20", else: "bg-white/[0.03]"}"}
+              class={"block w-full text-left p-4 rounded-lg shadow-sm transition-all hover:shadow-md #{if @selected_domain == domain, do: "ring-2 ring-blue-500 bg-blue-50 bg-blue-500/20", else: "bg-white/5"}"}
               aria-label={"Select #{domain} domain, score: #{score}"}
             >
               <div class="flex items-center justify-between">
@@ -377,13 +377,13 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
     <!-- Anomalies -->
       <%= if @anomalies != [] do %>
         <div class="mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Active Anomalies
             </h2>
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left text-gray-400" role="table">
-                <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                   <tr>
                     <th scope="col" class="px-6 py-3">Domain</th>
                     <th scope="col" class="px-6 py-3">Severity</th>
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
                 </thead>
                 <tbody>
                   <%= for anomaly <- @anomalies do %>
-                    <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                    <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                       <td class="px-6 py-4 font-medium text-white capitalize">
                         {format_domain_name(anomaly.domain)}
                       </td>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
           navigate={~p"/intelligence/debt"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Architecture Debt</h3>
           <p class="text-sm text-gray-400">
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
         </.link>
         <.link
           navigate={~p"/intelligence/integration"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Integration Health</h3>
           <p class="text-sm text-gray-400">
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
         </.link>
         <.link
           navigate={~p"/intelligence/healing"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Self-Healing Status</h3>
           <p class="text-sm text-gray-400">

@@ -99,28 +99,28 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
       
     <!-- Statistics and metadata -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-3">
           <div class="text-gray-400 mb-1">Variables</div>
           <div class="text-lg font-semibold text-white">
             {map_size(@variables)}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-3">
           <div class="text-gray-400 mb-1">Characters</div>
           <div class="text-lg font-semibold text-white">
             {@stats.characters}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-3">
           <div class="text-gray-400 mb-1">Words</div>
           <div class="text-lg font-semibold text-white">
             {@stats.words}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-3">
           <div class="text-gray-400 mb-1">Est. Tokens</div>
           <div class="text-lg font-semibold text-white">
             {@stats.estimated_tokens}
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     <!-- Variable status indicators -->
       <div
         :if={map_size(@variables) > 0}
-        class="bg-white/[0.03] rounded-lg border border-white/5 p-3"
+        class="bg-white/5 rounded-lg border border-white/5 p-3"
       >
         <h4 class="text-xs font-medium text-gray-300 mb-2">Variable Status</h4>
         <div class="flex flex-wrap gap-2">
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     ~H"""
     <div class="space-y-2">
       <h4 class="text-xs font-medium text-gray-300">Raw Output</h4>
-      <pre class="whitespace-pre-wrap font-mono text-xs bg-white/[0.03] p-3 rounded border overflow-auto max-h-96">{@content}</pre>
+      <pre class="whitespace-pre-wrap font-mono text-xs bg-white/5 p-3 rounded border overflow-auto max-h-96">{@content}</pre>
     </div>
     """
   end
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     ~H"""
     <div class="space-y-2">
       <h4 class="text-xs font-medium text-gray-300">HTML Output</h4>
-      <div class="bg-white/[0.03] border rounded p-3 max-h-96 overflow-auto">
+      <div class="bg-white/5 border rounded p-3 max-h-96 overflow-auto">
         <div class="prose prose-sm max-w-none prose-invert">
           {Phoenix.HTML.raw(@content)}
         </div>
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     ~H"""
     <div class="space-y-2">
       <h4 class="text-xs font-medium text-gray-300">Rendered Output</h4>
-      <div class="bg-white/[0.03] border rounded p-3 max-h-96 overflow-auto">
+      <div class="bg-white/5 border rounded p-3 max-h-96 overflow-auto">
         <div class="prose prose-sm max-w-none prose-invert">
           <div class="whitespace-pre-wrap text-sm leading-relaxed">
             {Phoenix.HTML.raw(@highlighted_content)}

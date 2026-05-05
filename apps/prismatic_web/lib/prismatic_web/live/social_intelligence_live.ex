@@ -110,7 +110,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header Section -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
                 <select
                   phx-change="update_time_range"
                   name="range"
-                  class="block w-full px-4 py-2 pr-10 text-sm border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500"
+                  class="block w-full px-4 py-2 pr-10 text-sm border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500"
                 >
                   <option value="1h" selected={@time_range == "1h"}>Last Hour</option>
                   <option value="6h" selected={@time_range == "6h"}>Last 6 Hours</option>
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search profiles, pages, or keywords..."
-                  class="block w-full pl-10 pr-3 py-3 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="block w-full pl-10 pr-3 py-3 border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-500 focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
             </form>
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
             <.tab_button
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       </div>
       
     <!-- Activity Timeline Chart -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Activity Timeline
         </h3>
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       </div>
       
     <!-- Engagement Metrics Chart -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Engagement Metrics
         </h3>
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       </div>
       
     <!-- Recent Discoveries -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Recent Discoveries
         </h3>
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   defp facebook_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-8 text-center">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-8 text-center">
         <svg
           class="mx-auto h-12 w-12 text-indigo-500"
           fill="none"
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   # Network tab content - renders an interactive D3.js force-directed network graph
   defp network_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">Network Graph</h3>
       <div
         id="network-graph-chart"
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   # Timeline tab content - renders chronological activity events
   defp timeline_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">
         Activity Timeline
       </h3>
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         <.alert_card alert={alert} />
       <% end %>
       <%= if @alerts == [] do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-8 text-center">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-8 text-center">
           <svg
             class="mx-auto h-12 w-12 text-gray-400"
             fill="none"
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   # Helper components
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 overflow-hidden rounded-lg shadow-sm border border-white/5">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">

@@ -937,7 +937,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="real_time" active_tab={@active_tab} label="Real-time" icon="📊" />
@@ -1000,7 +1000,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Enhanced Diagnostic Controls -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Ultimate Diagnostic Controls
         </h3>
@@ -1064,13 +1064,13 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       </div>
       
     <!-- Recent Diagnostic Results -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Recent Diagnostic Results
         </h3>
         <div class="space-y-4">
           <%= for diagnostic <- Enum.take(@diagnostic_results, 3) do %>
-            <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg border border-white/5">
+            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
               <div>
                 <h4 class="text-sm font-medium text-white">
                   Diagnostic Check - {format_timestamp(diagnostic.timestamp)}
@@ -1113,7 +1113,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Real-time Metrics Dashboard -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📊 Real-time System Metrics
         </h3>
@@ -1121,7 +1121,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     <!-- System Load Metrics -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <%= for {metric, value} <- @real_time_metrics.system_load do %>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium text-gray-300">
                   {String.replace(to_string(metric), "_", " ") |> String.capitalize()}
@@ -1163,7 +1163,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Predictive Health Analysis -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🔮 Predictive Health Analysis
         </h3>
@@ -1212,7 +1212,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Anomaly Detection Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🚨 Anomaly Detection System
         </h3>
@@ -1294,13 +1294,13 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Self-Healing Operations -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🩺 Self-Healing Operations
         </h3>
         
     <!-- Auto-healing Status -->
-        <div class="flex items-center justify-between mb-6 p-4 bg-white/[0.03] rounded-lg">
+        <div class="flex items-center justify-between mb-6 p-4 bg-white/5 rounded-lg">
           <div class="flex items-center space-x-3">
             <span class={[
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
@@ -1364,7 +1364,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Health Reports -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📋 Diagnostic Reports & Documentation
         </h3>
@@ -1443,7 +1443,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
   defp enhanced_metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+    <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>

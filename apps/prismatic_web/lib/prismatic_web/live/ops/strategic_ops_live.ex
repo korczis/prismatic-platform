@@ -468,7 +468,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
           <div class="lg:col-span-1">
-            <div class="bg-white/[0.03] rounded-lg shadow-lg p-4">
+            <div class="bg-white/5 rounded-lg shadow-lg p-4">
               <h2 class="text-lg font-semibold text-white mb-4">
                 Strategic Operations
               </h2>
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     <!-- Operation Planning -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_operation do %>
-              <div class="bg-white/[0.03] rounded-lg shadow-lg">
+              <div class="bg-white/5 rounded-lg shadow-lg">
                 <!-- Operation Header -->
                 <div class="px-6 py-4 border-b border-white/5 bg-gradient-to-r from-indigo-50 to-blue-50 from-indigo-900/20 to-blue-900/20">
                   <h3 class="text-lg font-semibold text-white">
@@ -615,7 +615,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
 
                     <div class="space-y-3">
                       <%= for {phase, index} <- Enum.with_index(@planning_phases) do %>
-                        <div class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
+                        <div class="bg-white/5 rounded-lg p-4 border border-white/5">
                           <div class="flex items-start justify-between">
                             <div class="flex-1">
                               <div class="flex items-center space-x-2">
@@ -665,7 +665,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
               </div>
             <% else %>
               <!-- No Operation Selected -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg p-12 text-center">
+              <div class="bg-white/5 rounded-lg shadow-lg p-12 text-center">
                 <.icon name="hero-map" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h3 class="text-lg font-medium text-white mb-2">
                   Select Strategic Operation

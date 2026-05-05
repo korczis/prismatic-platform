@@ -48,7 +48,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="plan-panel h-full flex flex-col bg-white/[0.03]">
+    <div class="plan-panel h-full flex flex-col bg-white/5">
       <div class="plan-header px-4 py-2 border-b border-white/5">
         <h3 class="text-sm font-medium text-white">Execution Plan</h3>
       </div>
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
                   phx-click="toggle_step"
                   phx-value-step_index={index}
                   phx-target={@myself}
-                  class="w-full flex items-center justify-between px-3 py-2 bg-white/[0.03]/50 hover:bg-white/5/50 transition-colors"
+                  class="w-full flex items-center justify-between px-3 py-2 bg-white/5/50 hover:bg-white/5/50 transition-colors"
                 >
                   <div class="flex items-center space-x-3">
                     <span class="flex items-center justify-center w-6 h-6 text-xs font-semibold text-white bg-blue-600 rounded-full">

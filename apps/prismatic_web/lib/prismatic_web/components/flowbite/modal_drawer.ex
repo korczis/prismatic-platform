@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
     <!-- Drawer -->
       <div
         id={@id}
-        class={"fixed #{drawer_position_classes(@position, @width, @height)} bg-white/[0.03] z-50 overflow-y-auto transition-transform #{if @show, do: drawer_show_classes(@position), else: drawer_hide_classes(@position)} #{@class}"}
+        class={"fixed #{drawer_position_classes(@position, @width, @height)} bg-white/5 z-50 overflow-y-auto transition-transform #{if @show, do: drawer_show_classes(@position), else: drawer_hide_classes(@position)} #{@class}"}
         tabindex="-1"
         aria-labelledby={"#{@id}-label"}
         phx-key="escape"
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
     >
       <div class={"relative #{modal_size_classes(@size)} #{@class}"} phx-click="cancel_backdrop_click">
         <!-- Modal content -->
-        <div class="relative bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <div class="relative bg-white/5 rounded-lg shadow bg-white/5">
           <!-- Header -->
           <div class="flex items-center justify-between p-4 md:p-5 border-b border-white/5 rounded-t">
             <h3 :if={@title} class="text-xl font-semibold text-white">
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       class="fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-full max-h-full bg-gray-900 bg-opacity-50 bg-opacity-80 flex items-center justify-center"
     >
       <div class="relative w-full max-w-md max-h-full">
-        <div class="relative bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <div class="relative bg-white/5 rounded-lg shadow bg-white/5">
           <!-- Close button -->
           <button
             type="button"
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       :if={@show}
       class={"fixed inset-0 bg-gray-900 bg-opacity-75 bg-opacity-90 z-50 flex items-center justify-center #{@class}"}
     >
-      <div class="bg-white/[0.03] rounded-lg p-8 flex flex-col items-center space-y-4">
+      <div class="bg-white/5 rounded-lg p-8 flex flex-col items-center space-y-4">
         <!-- Spinner -->
         <svg class="animate-spin h-12 w-12 text-indigo-600" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

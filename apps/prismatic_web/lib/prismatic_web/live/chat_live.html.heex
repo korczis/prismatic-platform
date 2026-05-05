@@ -6,7 +6,7 @@
   data-provider={@selected_provider}
 >
   <!-- Header -->
-  <div class="bg-white/[0.03] border-b border-white/5 px-4 py-3">
+  <div class="bg-white/5 border-b border-white/5 px-4 py-3">
     <div class="flex items-center justify-between">
       <div class="flex items-center space-x-3">
         <.icon name="hero-chat-bubble-left-right" class="h-6 w-6 text-blue-600" />
@@ -29,7 +29,7 @@
         <!-- Provider Selector -->
         <div class="relative">
           <select
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
             phx-change="select_provider"
             name="provider"
           >
@@ -77,7 +77,7 @@
     
 <!-- Settings Panel -->
     <%= if @show_settings do %>
-      <div class="mt-4 p-4 bg-white/[0.03] rounded-lg">
+      <div class="mt-4 p-4 bg-white/5 rounded-lg">
         <h3 class="text-sm font-medium text-white mb-3">Chat Settings</h3>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -113,7 +113,7 @@
               max="8000"
               step="100"
               value={@max_tokens}
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 bg-white/5 border-white/10 placeholder-gray-500 text-white"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 bg-white/5 border-white/10 placeholder-gray-500 text-white"
               phx-change="update_max_tokens"
               name="max_tokens"
             />
@@ -158,7 +158,7 @@
   
 <!-- Error Display -->
   <%= if @error do %>
-    <div class="mx-4 mt-4 p-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400">
+    <div class="mx-4 mt-4 p-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/5 text-red-400">
       <div class="flex items-center">
         <.icon name="hero-exclamation-circle" class="w-4 h-4 mr-2" />
         {@error}
@@ -234,7 +234,7 @@
             if message.type == :user do
               "bg-blue-600 text-white"
             else
-              "bg-white/[0.03] text-white border border-white/5"
+              "bg-white/5 text-white border border-white/5"
             end
           ]}>
             <!-- Message Content -->
@@ -290,7 +290,7 @@
 <!-- Streaming Response -->
     <%= if @is_streaming && @streaming_response do %>
       <div class="flex justify-start streaming-active">
-        <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-white/[0.03] text-white border border-white/5 streaming">
+        <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-white/5 text-white border border-white/5 streaming">
           <div
             class="text-sm"
             id="streaming-content"
@@ -322,7 +322,7 @@
 <!-- Typing Indicator -->
     <%= if @is_streaming && is_nil(@streaming_response) do %>
       <div class="flex justify-start streaming-active">
-        <div class="max-w-xs px-4 py-2 rounded-lg bg-white/[0.03] border border-white/5">
+        <div class="max-w-xs px-4 py-2 rounded-lg bg-white/5 border border-white/5">
           <div class="flex items-center justify-between text-gray-500">
             <div class="flex items-center space-x-1">
               <div class="typing-indicator">
@@ -347,7 +347,7 @@
   </div>
   
 <!-- Message Input -->
-  <div class="bg-white/[0.03] border-t border-white/5 px-4 py-4">
+  <div class="bg-white/5 border-t border-white/5 px-4 py-4">
     <form phx-submit="send_message" class="flex space-x-2">
       <div class="flex-1 relative">
         <textarea

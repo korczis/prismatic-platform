@@ -574,7 +574,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   defp get_status_bg("passed"), do: "bg-green-500/10 text-green-300"
   defp get_status_bg("warning"), do: "bg-yellow-500/10 text-yellow-300"
   defp get_status_bg("failed"), do: "bg-red-500/10 text-red-300"
-  defp get_status_bg(_), do: "bg-white/[0.03] border-white/5"
+  defp get_status_bg(_), do: "bg-white/5 border-white/5"
 
   defp get_category_icon(:build), do: "hero-wrench-screwdriver"
   defp get_category_icon(:test), do: "hero-beaker"
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       breadcrumbs={[%{label: "Kernel Diagnostics"}]}
     >
       <!-- Quick Actions -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-white">Diagnostic Controls</h3>
           <div class="flex space-x-4">
@@ -629,7 +629,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     <!-- Diagnostic Results -->
       <div class="space-y-6">
         <%= for diagnostic <- @diagnostic_results do %>
-          <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 #{get_status_bg(diagnostic.overall_status)}"}>
+          <div class={"bg-white/5 rounded-lg shadow-md border-2 p-6 #{get_status_bg(diagnostic.overall_status)}"}>
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center space-x-3">
                 <.icon
@@ -682,7 +682,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
         <% end %>
 
         <%= if @diagnostic_results == [] do %>
-          <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+          <div class="text-center py-12 bg-white/5 rounded-lg shadow-md border border-white/5">
             <.icon
               name="hero-clipboard-document-check"
               class="w-12 h-12 text-gray-400 mx-auto mb-4"
@@ -721,7 +721,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
         </.link>
       </:actions>
       <!-- Summary Card -->
-      <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
+      <div class={"bg-white/5 rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center space-x-3">
             <.icon
@@ -817,7 +817,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {category, checks} <- @selected_diagnostic.categories do %>
           <% check = List.first(checks) %>
-          <div class={"p-6 bg-white/[0.03] rounded-lg shadow border-l-4 #{if(check.status == "passed", do: "border-green-500", else: if(check.status == "warning", do: "border-yellow-500", else: "border-red-500"))}"}>
+          <div class={"p-6 bg-white/5 rounded-lg shadow border-l-4 #{if(check.status == "passed", do: "border-green-500", else: if(check.status == "warning", do: "border-yellow-500", else: "border-red-500"))}"}>
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center space-x-2">
                 <.icon name={get_category_icon(category)} class="w-5 h-5 text-gray-500" />
@@ -850,9 +850,9 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       </div>
       
     <!-- System Health Chart Placeholder -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Health Trend</h3>
-        <div class="h-64 flex items-center justify-center bg-white/[0.03] rounded-lg">
+        <div class="h-64 flex items-center justify-center bg-white/5 rounded-lg">
           <p class="text-gray-500">Health trend chart will be displayed here</p>
         </div>
       </div>
@@ -867,7 +867,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Category Summary -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center space-x-3">
             <.icon name={get_category_icon(@category)} class="w-6 h-6 text-indigo-500" />

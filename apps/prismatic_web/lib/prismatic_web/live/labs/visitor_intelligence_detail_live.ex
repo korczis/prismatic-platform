@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumb Navigation -->
-      <nav class="bg-white/[0.03] border-b border-white/5" aria-label="Breadcrumb">
+      <nav class="bg-white/5 border-b border-white/5" aria-label="Breadcrumb">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <ol class="flex items-center space-x-2 text-sm">
             <li>
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
       </nav>
       
     <!-- Header -->
-      <header class="bg-white/[0.03] shadow-sm border-b border-white/5 sticky top-0 z-10">
+      <header class="bg-white/5 shadow-sm border-b border-white/5 sticky top-0 z-10">
         <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between flex-wrap gap-4">
             <div class="flex items-center gap-4">
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
         <!-- Stats Overview Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <!-- Risk Score -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Risk Score</span>
               <.icon name="hero-shield-exclamation" class={"w-5 h-5 #{risk_color(@risk_score)}"} />
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
           
     <!-- Uniqueness Score -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Uniqueness</span>
               <.icon name="hero-finger-print" class="w-5 h-5 text-cyan-600 text-cyan-400" />
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
           
     <!-- Total Events -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Total Events
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
           
     <!-- Fingerprints -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Fingerprints
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
         
     <!-- Tab Navigation -->
         <div
-          class="flex items-center gap-1 p-1 bg-white/[0.03] rounded-lg shadow-sm border border-white/5 mb-6 overflow-x-auto"
+          class="flex items-center gap-1 p-1 bg-white/5 rounded-lg shadow-sm border border-white/5 mb-6 overflow-x-auto"
           role="tablist"
           aria-label="Visitor detail tabs"
         >
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
       <!-- Left Column: Visitor Profile & Fingerprint Summary -->
       <div class="space-y-6">
         <!-- Visitor Profile Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50">
             <h2 class="text-lg font-semibold text-white flex items-center gap-2">
               <.icon name="hero-identification" class="w-5 h-5 text-cyan-600 text-cyan-400" /> Visitor Profile
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
         
     <!-- Fingerprint Summary Card -->
         <%= if @fingerprints != [] do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
             <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50">
               <h2 class="text-lg font-semibold text-white flex items-center gap-2">
                 <.icon name="hero-finger-print" class="w-5 h-5 text-purple-400" /> Fingerprint Summary
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             </div>
           </div>
         <% else %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-8 text-center">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-8 text-center">
             <div class="w-16 h-16 bg-gray-100 bg-gray-950/50 rounded-full flex items-center justify-center mx-auto mb-4">
               <.icon name="hero-finger-print" class="w-8 h-8 text-gray-400 text-gray-500" />
             </div>
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
       </div>
       
     <!-- Middle Column: Live Events -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-white flex items-center gap-2">
             <.icon name="hero-bolt" class="w-5 h-5 text-green-400" /> Live Events
@@ -647,7 +647,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
       </div>
       
     <!-- Right Column: Event History -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-white flex items-center gap-2">
             <.icon name="hero-clock" class="w-5 h-5 text-blue-400" /> Event History
@@ -709,7 +709,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
     ~H"""
     <div role="tabpanel" id="tabpanel-fingerprint" aria-labelledby="tab-fingerprint">
       <%= if @fingerprints != [] do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50">
             <h2 class="text-lg font-semibold text-white flex items-center gap-2">
               <.icon name="hero-cpu-chip" class="w-5 h-5 text-purple-400" /> Fingerprint Components (Panopticlick Analysis)
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
         </div>
       <% else %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-12 text-center">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-12 text-center">
           <div class="w-20 h-20 bg-gray-100 bg-gray-950/50 rounded-full flex items-center justify-center mx-auto mb-6">
             <.icon name="hero-finger-print" class="w-10 h-10 text-gray-400 text-gray-500" />
           </div>
@@ -819,7 +819,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6" role="tabpanel" id="tabpanel-events" aria-labelledby="tab-events">
       <!-- Event Stats Sidebar -->
       <div class="lg:col-span-1 space-y-4">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-5">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-5">
           <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
             Event Statistics
           </h3>

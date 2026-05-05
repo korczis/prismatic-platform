@@ -348,7 +348,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                 <button
                   type="button"
                   phx-click="discard_changes"
-                  class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                  class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                 >
                   <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Discard
                 </button>
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.PromptEditorLive do
               "lg:col-span-3",
               "metadata-panel" in @collapsed_panels && "hidden lg:block"
             ]}>
-              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+              <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
                 <div class="px-4 py-3 border-b border-white/5">
                   <div class="flex items-center justify-between">
                     <h3 class="text-sm font-medium text-white">
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.PromptEditorLive do
             
     <!-- Center Panel: Editor -->
             <div class="lg:col-span-6">
-              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+              <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
                 <div class="px-4 py-3 border-b border-white/5">
                   <h3 class="text-sm font-medium text-white">
                     Prompt Editor
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.PromptEditorLive do
               </div>
               
     <!-- Preview Panel -->
-              <div class="mt-6 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+              <div class="mt-6 bg-white/5 rounded-lg shadow-sm border border-white/5">
                 <div class="px-4 py-3 border-b border-white/5">
                   <div class="flex items-center justify-between">
                     <h3 class="text-sm font-medium text-white">
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.PromptEditorLive do
               "lg:col-span-3",
               "variables-panel" in @collapsed_panels && "hidden lg:block"
             ]}>
-              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+              <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
                 <div class="px-4 py-3 border-b border-white/5">
                   <div class="flex items-center justify-between">
                     <h3 class="text-sm font-medium text-white">

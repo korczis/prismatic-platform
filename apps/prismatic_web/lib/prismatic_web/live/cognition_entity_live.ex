@@ -154,7 +154,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="traits" active_tab={@active_tab} label="Traits" icon="🏷️" />
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Entity Information -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -276,13 +276,13 @@ defmodule PrismaticWeb.CognitionEntityLive do
       </div>
       
     <!-- Current Modality States -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Current Modality States
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for {modality, value} <- @current_modalities do %>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-sm font-medium text-gray-300">
                   {String.capitalize(modality)}
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
       </div>
       
     <!-- Assigned Traits -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Assigned Traits
         </h3>
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <% else %>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for trait <- @assigned_traits do %>
-              <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="bg-white/5 rounded-lg p-4">
                 <div class="flex items-center justify-between mb-2">
                   <h4 class="text-sm font-medium text-white">
                     {trait.name}
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Traits Management -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Management
         </h3>
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
         </p>
         
     <!-- Trait Assignment Form -->
-        <div class="bg-white/[0.03] rounded-lg p-4 mb-6">
+        <div class="bg-white/5 rounded-lg p-4 mb-6">
           <h4 class="text-base font-medium text-white mb-4">
             Assign New Trait
           </h4>
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Modalities Control -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Modality Control Panel
         </h3>
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     <!-- Modality Controls Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <%= for {modality, value} <- @current_modalities do %>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-4">
                 <h4 class="text-base font-medium text-white">
                   {String.capitalize(modality)}
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- History Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Entity State History
         </h3>
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Cognitive Profile -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cognitive Profile
         </h3>
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-medium text-white">

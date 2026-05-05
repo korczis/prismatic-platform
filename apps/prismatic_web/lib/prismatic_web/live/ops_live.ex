@@ -50,7 +50,7 @@ defmodule PrismaticWeb.OpsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -64,7 +64,7 @@ defmodule PrismaticWeb.OpsLive do
 
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-white/[0.03] hover:bg-white/5"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-white/5 hover:bg-white/5"
             >
               <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -136,9 +136,9 @@ defmodule PrismaticWeb.OpsLive do
             </span>
           </div>
 
-          <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+          <div class="bg-white/5 shadow rounded-lg overflow-hidden">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Playbook
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.OpsLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
+              <tbody class="bg-white/5 divide-y divide-white/5">
                 <PlaybookRunRow.playbook_run_row :for={run <- @playbook_runs} run={run} />
 
                 <tr :if={Enum.empty?(@playbook_runs)}>
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.OpsLive do
             </span>
           </div>
 
-          <div class="bg-white/[0.03] shadow rounded-lg divide-y divide-white/5">
+          <div class="bg-white/5 shadow rounded-lg divide-y divide-white/5">
             <div :for={mr <- @pending_mrs} class="p-6 hover:bg-white/5">
               <div class="flex items-center justify-between">
                 <div class="flex-1">
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.OpsLive do
           <p class="text-sm text-blue-700 text-blue-300 mb-4">
             Execute playbooks safely with dry-run mode:
           </p>
-          <div class="bg-white/[0.03] rounded p-4 font-mono text-sm space-y-2">
+          <div class="bg-white/5 rounded p-4 font-mono text-sm space-y-2">
             <div class="text-gray-200">
               <code>mix ops.run lint_sweep --dry-run</code>
             </div>

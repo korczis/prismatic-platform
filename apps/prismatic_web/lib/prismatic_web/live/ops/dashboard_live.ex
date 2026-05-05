@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Key Metrics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm text-gray-300">Total Operations</p>
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
             </p>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm text-gray-300">Success Rate</p>
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
             </p>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm text-gray-300">Active Operations</p>
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
             </p>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm text-gray-300">Avg Duration</p>
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- Operation Stats by Category -->
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">
                 Operations by Category
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
           </div>
           
     <!-- Active Operations -->
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">
                 Active Operations
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
               <% else %>
                 <div class="space-y-4">
                   <%= for operation <- @active_operations do %>
-                    <div class="p-3 bg-white/[0.03] rounded-lg">
+                    <div class="p-3 bg-white/5 rounded-lg">
                       <div class="flex items-center justify-between mb-2">
                         <span class="text-sm font-medium text-white">
                           {operation.name}
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
         </div>
         
     <!-- Recent Operations -->
-        <div class="mt-8 bg-white/[0.03] rounded-lg shadow">
+        <div class="mt-8 bg-white/5 rounded-lg shadow">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Recent Operations

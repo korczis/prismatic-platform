@@ -37,7 +37,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
           <!-- Email Investigation -->
           <.link
             navigate={~p"/osint/public/email"}
-            class="group bg-white/[0.03] rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden"
+            class="group bg-white/5 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden"
           >
             <div class="p-8">
               <div class="text-5xl mb-4">📧</div>
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
           </.link>
           
     <!-- Coming Soon: Domain Analysis -->
-          <div class="bg-white/[0.03] rounded-xl shadow-lg overflow-hidden opacity-60">
+          <div class="bg-white/5 rounded-xl shadow-lg overflow-hidden opacity-60">
             <div class="p-8">
               <div class="text-5xl mb-4">🌐</div>
               <h3 class="text-2xl font-bold text-white mb-3">
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
           </div>
           
     <!-- Coming Soon: IP Intelligence -->
-          <div class="bg-white/[0.03] rounded-xl shadow-lg overflow-hidden opacity-60">
+          <div class="bg-white/5 rounded-xl shadow-lg overflow-hidden opacity-60">
             <div class="p-8">
               <div class="text-5xl mb-4">🖥️</div>
               <h3 class="text-2xl font-bold text-white mb-3">
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
         
     <!-- Platform Stats -->
         <div class="max-w-4xl mx-auto">
-          <div class="bg-white/[0.03] rounded-xl shadow-lg p-8">
+          <div class="bg-white/5 rounded-xl shadow-lg p-8">
             <h3 class="text-2xl font-bold text-center text-white mb-8">
               Platform Capabilities
             </h3>

@@ -238,7 +238,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           %{
             id: 2,
             content:
-              ~s{Excellent! I'll help you create an amazing UX with Flowbite mastery. Let's focus on:\n\n- **Three-panel layout** with proper spacing\n- **Modern chat bubbles** with smooth animations\n- **Responsive design** for all devices\n- **Accessibility** compliance (WCAG 2.1 AA)\n\nHere's a code example:\n\n```html\n<div class="bg-white/[0.03]-lg rounded-lg border border-white/5">\n  <div class="px-6 py-4 border-b border-white/5">\n    <h3 class="text-lg font-semibold text-white">Enhanced UI</h3>\n  </div>\n  <div class="p-6">Content with proper Flowbite styling</div>\n</div>\n```},
+              ~s{Excellent! I'll help you create an amazing UX with Flowbite mastery. Let's focus on:\n\n- **Three-panel layout** with proper spacing\n- **Modern chat bubbles** with smooth animations\n- **Responsive design** for all devices\n- **Accessibility** compliance (WCAG 2.1 AA)\n\nHere's a code example:\n\n```html\n<div class="bg-white/5-lg rounded-lg border border-white/5">\n  <div class="px-6 py-4 border-b border-white/5">\n    <h3 class="text-lg font-semibold text-white">Enhanced UI</h3>\n  </div>\n  <div class="p-6">Content with proper Flowbite styling</div>\n</div>\n```},
             role: "assistant",
             timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1700, :second),
             streaming: false
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   <button
                     phx-click="agent:select"
                     phx-value-id={agent.id}
-                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_agent && @current_agent.id == agent.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
+                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_agent && @current_agent.id == agent.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/20 border-indigo-500/20", else: "bg-white/5 border-white/5 hover:bg-white/5 border-white/5 hover:bg-white/5"}"}
                   >
                     <div class="flex items-start space-x-3">
                       <div class="flex-shrink-0 relative">
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   <button
                     phx-click="conversation:select"
                     phx-value-id={conversation.id}
-                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_conversation && @current_conversation.id == conversation.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
+                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_conversation && @current_conversation.id == conversation.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/20 border-indigo-500/20", else: "bg-white/5 border-white/5 hover:bg-white/5 border-white/5 hover:bg-white/5"}"}
                   >
                     <div class="flex items-start justify-between">
                       <div class="flex-1 min-w-0">
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
       <main class="flex-1 flex flex-col bg-gray-950">
         <%= if @current_conversation do %>
           <!-- Chat Header -->
-          <header class="px-6 py-4 border-b border-white/5 bg-white/[0.03]/50">
+          <header class="px-6 py-4 border-b border-white/5 bg-white/5/50">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-3">
                 <div class="w-8 h-8 bg-gradient-to-br from-indigo-100 to-purple-100 from-indigo-900/30 to-purple-900/30 rounded-lg flex items-center justify-center">
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                       </div>
                     </div>
                     <!-- Message Bubble -->
-                    <div class={"relative rounded-2xl px-4 py-3 shadow-sm #{if message.role == "user", do: "bg-indigo-600 text-white", else: "bg-white/[0.03] text-white"}"}>
+                    <div class={"relative rounded-2xl px-4 py-3 shadow-sm #{if message.role == "user", do: "bg-indigo-600 text-white", else: "bg-white/5 text-white"}"}>
                       <div class="prose prose-sm max-w-none text-current">
                         <%= if String.contains?(message.content, "```") do %>
                           <!-- Render with syntax highlighting -->
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 <button
                   type="button"
                   phx-click="prompt_picker:toggle"
-                  class="inline-flex items-center px-6 py-3 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5 focus:ring-white/10 shadow-lg transition-colors"
+                  class="inline-flex items-center px-6 py-3 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5 focus:ring-white/10 shadow-lg transition-colors"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -707,7 +707,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           phx-click="command_palette:toggle"
         >
           <div
-            class="bg-white/[0.03] rounded-xl shadow-2xl w-96 max-h-96 overflow-hidden border border-white/5"
+            class="bg-white/5 rounded-xl shadow-2xl w-96 max-h-96 overflow-hidden border border-white/5"
             phx-click-away="command_palette:toggle"
           >
             <div class="p-4 border-b border-white/5">
@@ -748,7 +748,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           phx-click="prompt_picker:toggle"
         >
           <div
-            class="bg-white/[0.03] rounded-xl shadow-2xl w-full max-w-4xl max-h-3/4 overflow-hidden border border-white/5"
+            class="bg-white/5 rounded-xl shadow-2xl w-full max-w-4xl max-h-3/4 overflow-hidden border border-white/5"
             phx-click-away="prompt_picker:toggle"
           >
             <div class="p-6 border-b border-white/5">

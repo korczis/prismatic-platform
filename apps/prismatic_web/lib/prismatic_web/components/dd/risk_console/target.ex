@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Components.DD.RiskConsole.Target do
   def target_banner(assigns) do
     ~H"""
     <section class={[
-      "bg-white/[0.03] border border-white/5 rounded-lg shadow-sm p-5 mb-6",
+      "bg-white/5 border border-white/5 rounded-lg shadow-sm p-5 mb-6",
       @class
     ]}>
       <div class="flex items-start justify-between gap-4 flex-wrap">

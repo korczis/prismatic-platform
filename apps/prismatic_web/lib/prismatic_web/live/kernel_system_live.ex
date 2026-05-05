@@ -76,7 +76,7 @@ defmodule PrismaticWeb.KernelSystemLive do
     <.kernel_layout current_tab="system" page_title="System Metrics">
       <div class="space-y-6">
         <!-- Status Banner -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-lg font-semibold text-white">
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.KernelSystemLive do
     <!-- Metrics Grid -->
         <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Scheduler Metrics -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               BEAM Schedulers
             </h3>
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.KernelSystemLive do
           </div>
           
     <!-- Resource Usage -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               Resource Usage
             </h3>
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.KernelSystemLive do
           </div>
           
     <!-- Distribution -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               Distributed Erlang
             </h3>
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.KernelSystemLive do
           </div>
           
     <!-- I/O and GC -->
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               I/O & Garbage Collection
             </h3>

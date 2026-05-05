@@ -338,19 +338,19 @@ defmodule PrismaticWeb.DD.PipelineLive do
 
         <%!-- Summary Strip --%>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-4">
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2">
+          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
             <div class="text-[10px] uppercase tracking-wider text-gray-500">Entities</div>
             <div class="text-lg font-bold text-white">{format_number(@total_entities)}</div>
           </div>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2">
+          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
             <div class="text-[10px] uppercase tracking-wider text-gray-500">Sources</div>
             <div class="text-lg font-bold text-white">{@total_sources}</div>
           </div>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2">
+          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
             <div class="text-[10px] uppercase tracking-wider text-gray-500">Groups</div>
             <div class="text-lg font-bold text-white">{length(@source_groups)}</div>
           </div>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2">
+          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
             <div class="text-[10px] uppercase tracking-wider text-gray-500">Scheduler</div>
             <div class={"text-lg font-bold #{if @scheduler_paused, do: "text-amber-400", else: if(@scheduler_enabled, do: "text-emerald-400", else: "text-gray-500")}"}>
               {cond do
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
               end}
             </div>
           </div>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2">
+          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
             <div class="text-[10px] uppercase tracking-wider text-gray-500">Running</div>
             <div class={"text-lg font-bold #{if MapSet.size(@active_operations) > 0, do: "text-blue-400", else: "text-gray-500"}"}>
               {MapSet.size(@active_operations)}
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
             <%= for group <- @group_data do %>
               <div
-                class={"relative bg-white/[0.03] border rounded-lg p-3 transition-all cursor-pointer hover:bg-white/[0.05] #{if @selected_group == group.key, do: "border-blue-500/40 ring-1 ring-blue-500/20", else: "border-white/5 hover:border-white/10"}"}
+                class={"relative bg-white/5 border rounded-lg p-3 transition-all cursor-pointer hover:bg-white/5 #{if @selected_group == group.key, do: "border-blue-500/40 ring-1 ring-blue-500/20", else: "border-white/5 hover:border-white/10"}"}
                 phx-click="select_group"
                 phx-value-group={group.key}
               >
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
           </div>
         <% else %>
           <%!-- Table View --%>
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg overflow-hidden mb-4">
+          <div class="bg-white/5 border border-white/5 rounded-lg overflow-hidden mb-4">
             <table class="w-full text-left">
               <thead>
                 <tr class="border-b border-white/5">
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
               </thead>
               <tbody class="divide-y divide-white/5">
                 <%= for group <- @group_data do %>
-                  <tr class="hover:bg-white/[0.02] transition-colors">
+                  <tr class="hover:bg-white/5 transition-colors">
                     <td class="px-3 py-2">
                       <div class="flex items-center gap-2">
                         <div class={"w-6 h-6 rounded flex items-center justify-center #{icon_bg(group.color)}"}>
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
         <%= if @selected_group do %>
           <% group = Enum.find(@group_data, &(&1.key == @selected_group)) %>
           <%= if group do %>
-            <div class={"bg-white/[0.03] border rounded-lg p-4 mb-4 #{color_class(group.color)}"}>
+            <div class={"bg-white/5 border rounded-lg p-4 mb-4 #{color_class(group.color)}"}>
               <div class="flex items-center justify-between mb-3">
                 <div class="flex items-center gap-3">
                   <div class={"w-10 h-10 rounded-lg flex items-center justify-center #{icon_bg(group.color)}"}>

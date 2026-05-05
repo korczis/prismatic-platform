@@ -9,26 +9,26 @@
     
 <!-- Real-time Metrics Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg">
         <h3 class="text-lg font-semibold text-gray-300">Total Requests/min</h3>
         <p class="text-2xl sm:text-3xl font-bold text-blue-600">
           {Enum.sum(Enum.map(@route_metrics, & &1.requests_per_minute))}
         </p>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg">
         <h3 class="text-lg font-semibold text-gray-300">Avg Response Time</h3>
         <p class="text-2xl sm:text-3xl font-bold text-green-600">{avg_response_time(@route_metrics)}ms</p>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg">
         <h3 class="text-lg font-semibold text-gray-300">Error Rate</h3>
         <p class="text-2xl sm:text-3xl font-bold text-red-600">
           {calculate_overall_error_rate(@route_metrics)}%
         </p>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg">
         <h3 class="text-lg font-semibold text-gray-300">Active Connections</h3>
         <p class="text-2xl sm:text-3xl font-bold text-purple-600">{@active_connections}</p>
       </div>
@@ -36,7 +36,7 @@
     
 <!-- System Health Overview -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-      <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg">
         <h3 class="text-lg font-semibold text-gray-300">System Health</h3>
         <div class="mt-4 space-y-2">
           <div class="flex justify-between">
@@ -56,7 +56,7 @@
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg">
         <h3 class="text-lg font-semibold text-gray-300">Response Times</h3>
         <div class="mt-4 space-y-2">
           <div class="flex justify-between">
@@ -76,7 +76,7 @@
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg p-4 sm:p-6 shadow-lg">
+      <div class="bg-white/5 rounded-lg p-4 sm:p-6 shadow-lg">
         <h3 class="text-lg font-semibold text-gray-300">Cache Performance</h3>
         <div class="mt-4 space-y-2">
           <div class="flex justify-between">
@@ -101,7 +101,7 @@
     </div>
     
 <!-- Route-specific Metrics Table -->
-    <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
+    <div class="bg-white/5 rounded-lg shadow-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-xl font-semibold">Route Performance Metrics</h2>
       </div>
@@ -215,7 +215,7 @@
     </div>
     
 <!-- Performance Alerts -->
-    <div class="mt-8 bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
+    <div class="mt-8 bg-white/5 rounded-lg shadow-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-xl font-semibold">Performance Alerts</h2>
       </div>

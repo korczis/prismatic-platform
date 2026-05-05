@@ -250,7 +250,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
         <.operation_tabs active_tab={@active_tab} operation={@operation} />
         
     <!-- Tab Content -->
-        <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
           <%= case @active_tab do %>
             <% :overview -> %>
               <.overview_tab
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   # Component functions
   defp operation_header(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+    <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
       <div class="px-6 py-4">
         <div class="flex items-start justify-between">
           <div class="flex-1">

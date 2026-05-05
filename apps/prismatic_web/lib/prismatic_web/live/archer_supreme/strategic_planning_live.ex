@@ -139,15 +139,15 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
       
     <!-- Strategic Assessment -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <div class="bg-white/5 p-6 rounded-lg shadow">
           <h3 class="text-lg font-semibold mb-2 text-white">Overall Confidence</h3>
           <p class="text-3xl font-bold text-blue-600">{trunc(@strategic_assessment.overall_confidence * 100)}%</p>
         </div>
-        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <div class="bg-white/5 p-6 rounded-lg shadow">
           <h3 class="text-lg font-semibold mb-2 text-white">Risk Level</h3>
           <p class="text-3xl font-bold text-green-600">{String.upcase(to_string(@strategic_assessment.risk_level))}</p>
         </div>
-        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <div class="bg-white/5 p-6 rounded-lg shadow">
           <h3 class="text-lg font-semibold mb-2 text-white">Success Probability</h3>
           <p class="text-3xl font-bold text-purple-600">{trunc(@strategic_assessment.success_probability * 100)}%</p>
         </div>
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
     <!-- Tactical Plan Phases -->
       <div class="space-y-6">
         <%= for {phase_key, phase} <- [phase_1: @tactical_plan.phase_1, phase_2: @tactical_plan.phase_2, phase_3: @tactical_plan.phase_3] do %>
-          <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+          <div class="bg-white/5 p-6 rounded-lg shadow">
             <h3 class="text-xl font-semibold mb-4 text-white">{phase.name}</h3>
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
               <div>

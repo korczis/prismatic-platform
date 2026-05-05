@@ -50,13 +50,13 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLive do
     ~H"""
     <div class="min-h-screen bg-gray-950 p-8">
       <h1 class="text-3xl font-bold mb-4 text-white">Quality Gates Dashboard</h1>
-      <div class="bg-white/[0.03] p-8 rounded-lg shadow mb-8 text-center">
+      <div class="bg-white/5 p-8 rounded-lg shadow mb-8 text-center">
         <h2 class="text-2xl font-semibold mb-2 text-gray-300">Quality Score</h2>
         <p class="text-6xl font-bold text-green-600">{@quality_score}%</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for gate <- @gates do %>
-          <div class="bg-white/[0.03] p-6 rounded-lg shadow border-l-4 border-green-500">
+          <div class="bg-white/5 p-6 rounded-lg shadow border-l-4 border-green-500">
             <div class="flex items-center justify-between mb-2">
               <h3 class="font-semibold text-white">{gate.name}</h3>
               <span class="px-2 py-1 bg-green-500/10 text-green-800 text-green-300 text-xs font-bold rounded">

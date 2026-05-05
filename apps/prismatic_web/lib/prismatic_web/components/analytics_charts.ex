@@ -383,7 +383,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
       <% end %>
       
     <!-- D3.js Heatmap Implementation (PLAT-STEROID5-028) -->
-      <div class="heatmap-container bg-white/[0.03] rounded-lg shadow p-4">
+      <div class="heatmap-container bg-white/5 rounded-lg shadow p-4">
         <%= if @title do %>
           <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
         <% end %>

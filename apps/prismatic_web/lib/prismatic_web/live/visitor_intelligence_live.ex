@@ -367,7 +367,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search visitors..."
-                  class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500 focus:border-transparent"
+                  class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500 focus:border-transparent"
                 />
                 <svg
                   class="absolute left-3 top-2.5 w-5 h-5 text-gray-400"
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               <div class="relative" data-dropdown-toggle="export-dropdown">
                 <button
                   type="button"
-                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500"
+                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500"
                 >
                   <span class="flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     <!-- Main Content -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Visitor List -->
-          <div class="lg:col-span-2 bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+          <div class="lg:col-span-2 bg-white/5 rounded-xl shadow-sm border border-white/5">
             <div class="p-4 border-b border-white/5">
               <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold text-white">
@@ -560,7 +560,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             <% end %>
             
     <!-- High Intent Visitors -->
-            <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+            <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
               <div class="p-4 border-b border-white/5">
                 <div class="flex items-center space-x-2">
                   <span class="flex h-2 w-2 relative">
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </div>
             
     <!-- Intent Distribution -->
-            <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+            <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
               <div class="p-4 border-b border-white/5">
                 <h3 class="text-lg font-semibold text-white">
                   Intent Distribution
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </div>
             
     <!-- Device Breakdown -->
-            <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+            <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
               <div class="p-4 border-b border-white/5">
                 <h3 class="text-lg font-semibold text-white">
                   Device Breakdown
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     assigns = assign(assigns, :color_classes, color_classes)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-4 group relative">
+    <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-4 group relative">
       <div class="flex items-center justify-between">
         <div class={["p-2 rounded-lg", @color_classes]}>
           <.stat_icon icon={@icon} />
@@ -1027,7 +1027,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         </span>
         
     <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+        <div class="inline-block align-bottom bg-white/5 rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-6">
               <h3 class="text-xl font-bold text-white" id="modal-title">
@@ -1053,13 +1053,13 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             <div class="space-y-6">
               <!-- Basic Info -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-4 bg-white/[0.03] rounded-lg">
+                <div class="p-4 bg-white/5 rounded-lg">
                   <p class="text-sm text-gray-400">Session ID</p>
                   <p class="text-sm font-mono text-white">
                     {@session.session_id}
                   </p>
                 </div>
-                <div class="p-4 bg-white/[0.03] rounded-lg">
+                <div class="p-4 bg-white/5 rounded-lg">
                   <p class="text-sm text-gray-400">IP Address</p>
                   <p class="text-sm font-mono text-white">
                     {@session.visitor.ip_address}
@@ -1133,7 +1133,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </h4>
                   <div class="space-y-2">
                     <%= for action <- @session.recommended_actions do %>
-                      <div class="flex items-center space-x-2 p-2 bg-white/[0.03] rounded-lg">
+                      <div class="flex items-center space-x-2 p-2 bg-white/5 rounded-lg">
                         <svg
                           class="w-4 h-4 text-blue-500"
                           fill="none"
@@ -1160,7 +1160,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   <h4 class="text-sm font-semibold text-white mb-3">
                     Enrichment Data
                   </h4>
-                  <div class="bg-white/[0.03] rounded-lg p-4">
+                  <div class="bg-white/5 rounded-lg p-4">
                     <%= if @session.geo do %>
                       <div class="flex items-center space-x-2 mb-2">
                         <svg

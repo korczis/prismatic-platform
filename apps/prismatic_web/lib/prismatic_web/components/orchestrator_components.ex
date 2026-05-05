@@ -195,7 +195,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
 
   def node_status_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-4 border-l-4 border-l-blue-500">
+    <div class="bg-white/5 rounded-lg shadow p-4 border-l-4 border-l-blue-500">
       <div class="flex items-start justify-between mb-2">
         <div class="flex-1">
           <h4 class="text-sm font-semibold text-white truncate">
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
   def workflow_step_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-lg p-4 border-2 transition-all",
+      "bg-white/5 rounded-lg p-4 border-2 transition-all",
       step_border_class(@step.status)
     ]}>
       <div class="flex items-center justify-between mb-2">
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
   defp step_icon_bg_class(:completed), do: "bg-green-500/10"
   defp step_icon_bg_class(:running), do: "bg-blue-500/10"
   defp step_icon_bg_class(:failed), do: "bg-red-500/10"
-  defp step_icon_bg_class(_), do: "bg-white/[0.03]"
+  defp step_icon_bg_class(_), do: "bg-white/5"
 
   defp step_icon_color_class(:completed), do: "text-green-400"
   defp step_icon_color_class(:running), do: "text-blue-400"

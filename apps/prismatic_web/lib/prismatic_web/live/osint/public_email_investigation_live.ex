@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                 value={@email_input}
                 placeholder="Enter email address (e.g., example@domain.com)"
                 disabled={@investigation_running}
-                class="flex-1 px-4 py-3 rounded-lg border-2 border-white/10 bg-white/[0.03] text-white placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 disabled:opacity-50"
+                class="flex-1 px-4 py-3 rounded-lg border-2 border-white/10 bg-white/5 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 disabled:opacity-50"
                 required
               />
               <button
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
     <!-- Progress Bar -->
         <%= if @investigation_running do %>
           <div class="max-w-2xl mx-auto mb-8">
-            <div class="bg-white/[0.03] rounded-lg shadow-lg p-6">
+            <div class="bg-white/5 rounded-lg shadow-lg p-6">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium text-gray-300">Investigation Progress</span>
                 <span class="text-sm font-medium text-blue-400">{@progress}%</span>
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
     <!-- Results -->
         <%= if @results do %>
           <div class="max-w-4xl mx-auto">
-            <div class="bg-white/[0.03] rounded-lg shadow-xl overflow-hidden">
+            <div class="bg-white/5 rounded-lg shadow-xl overflow-hidden">
               <!-- Results Header -->
               <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
                 <div class="flex items-center justify-between">
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                             <a
                               href={profile["url"]}
                               target="_blank"
-                              class="block p-2 bg-white/[0.03] rounded hover:bg-white/5 transition-colors"
+                              class="block p-2 bg-white/5 rounded hover:bg-white/5 transition-colors"
                             >
                               <span class="text-sm font-medium text-white">{profile["platform"]}</span>
                               <span class="text-xs text-gray-400 ml-2">
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                         <h4 class="font-semibold text-white mb-3">Google Dorking Queries</h4>
                         <div class="space-y-2">
                           <%= for dork <- @results["findings"]["google_dorks"] do %>
-                            <div class="p-2 bg-white/[0.03] rounded">
+                            <div class="p-2 bg-white/5 rounded">
                               <code class="text-xs text-gray-300">{dork}</code>
                             </div>
                           <% end %>
@@ -426,21 +426,21 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
               Multi-Engine OSINT Capabilities
             </h3>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+              <div class="bg-white/5 rounded-lg p-6 shadow-lg">
                 <div class="text-3xl mb-3">🔍</div>
                 <h4 class="font-semibold text-white mb-2">50+ OSINT Engines</h4>
                 <p class="text-sm text-gray-400">
                   Parallel execution across multiple intelligence platforms for comprehensive coverage
                 </p>
               </div>
-              <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+              <div class="bg-white/5 rounded-lg p-6 shadow-lg">
                 <div class="text-3xl mb-3">🛡️</div>
                 <h4 class="font-semibold text-white mb-2">Breach Intelligence</h4>
                 <p class="text-sm text-gray-400">
                   Check exposure in data breaches across public databases and paste sites
                 </p>
               </div>
-              <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+              <div class="bg-white/5 rounded-lg p-6 shadow-lg">
                 <div class="text-3xl mb-3">🌐</div>
                 <h4 class="font-semibold text-white mb-2">Domain Analysis</h4>
                 <p class="text-sm text-gray-400">

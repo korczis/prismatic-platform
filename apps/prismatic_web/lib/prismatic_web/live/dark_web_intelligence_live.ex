@@ -798,7 +798,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     >
       
     <!-- Sub-navigation Tabs -->
-      <div class="bg-white/[0.03]-sm border-b border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-sm border-b border-white/5 bg-white/5 border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Dark Web Intelligence Navigation">
             <.nav_tab
@@ -955,7 +955,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Monitoring Performance -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Real-time Threat Timeline Chart -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Threat Timeline (24h)</h3>
           </div>
@@ -971,14 +971,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Source Health Status -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Source Health</h3>
           </div>
           <div class="p-6">
             <div class="space-y-3">
               <%= for source <- Map.get(@monitoring_data, :source_health, []) do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                   <div class="flex items-center space-x-3">
                     <div class={[
                       "w-3 h-3 rounded-full",
@@ -1000,7 +1000,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Recent Alerts -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">Recent Threat Alerts</h3>
         </div>
@@ -1071,7 +1071,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Threat Actor Profiles -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             High-Priority Threat Actors
@@ -1080,7 +1080,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         <div class="p-6">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Actor
@@ -1102,7 +1102,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
+              <tbody class="bg-white/5 divide-y divide-white/5">
                 <%= for actor <- Map.get(@threat_actors, :actor_profiles, []) do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap">
@@ -1152,7 +1152,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Campaign Analysis -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Active Campaign Analysis
@@ -1227,7 +1227,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Price Trends and Category Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Category Breakdown Chart -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Category Breakdown</h3>
           </div>
@@ -1243,14 +1243,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Price Trends -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Price Trends</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for trend <- Map.get(@marketplace_intelligence, :price_trends, []) do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                   <div>
                     <p class="font-medium text-white">{trend.category}</p>
                     <p class="text-sm text-gray-400">Avg: ${trend.avg_price}</p>
@@ -1273,7 +1273,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Vendor Activity -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Vendor Activity Analysis
@@ -1282,7 +1282,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         <div class="p-6">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Vendor
@@ -1304,7 +1304,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
+              <tbody class="bg-white/5 divide-y divide-white/5">
                 <%= for vendor <- Map.get(@marketplace_intelligence, :vendor_activity, []) do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -1390,7 +1390,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Leak Timeline and Domain Impact -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Leak Timeline Chart -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Leak Timeline (30 days)
@@ -1408,7 +1408,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Credential Types Breakdown -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Credential Types</h3>
           </div>
@@ -1439,7 +1439,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Recent Breaches -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Recent Credential Breaches
@@ -1495,14 +1495,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Domain Impact Analysis -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">Domain Impact Analysis</h3>
         </div>
         <div class="p-6">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Domain
@@ -1521,7 +1521,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
+              <tbody class="bg-white/5 divide-y divide-white/5">
                 <%= for domain <- Map.get(@credential_leaks, :domain_impact, []) do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -1589,14 +1589,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Forum Activity and Trending Topics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Forum Activity -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Forum Activity</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for forum <- Map.get(@forum_intelligence, :forum_activity, []) do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                   <div>
                     <p class="font-medium text-white">{forum.forum}</p>
                     <p class="text-sm text-gray-400">
@@ -1628,14 +1628,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Trending Topics -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Trending Topics</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for topic <- Map.get(@forum_intelligence, :trending_topics, []) do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                   <div>
                     <p class="font-medium text-white">{topic.topic}</p>
                     <p class="text-sm text-gray-400">
@@ -1672,7 +1672,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Sentiment Analysis -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Sentiment Distribution -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Sentiment Analysis</h3>
           </div>
@@ -1688,14 +1688,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Key Forum Actors -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Key Forum Actors</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for actor <- Map.get(@forum_intelligence, :key_actors, []) do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                   <div>
                     <p class="font-medium text-white">{actor.actor}</p>
                     <p class="text-sm text-gray-400">
@@ -1755,7 +1755,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Export Controls -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Export Threat Intelligence Reports
@@ -1793,7 +1793,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Analytics Metrics and Case Outcomes -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Analytics Performance -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Analytics Performance</h3>
           </div>
@@ -1854,7 +1854,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Case Outcomes -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Case Outcomes</h3>
           </div>
@@ -1871,14 +1871,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Investigation Pipeline -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">Investigation Pipeline</h3>
         </div>
         <div class="p-6">
           <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
             <%= for stage <- @threat_analytics.investigation_pipeline do %>
-              <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+              <div class="text-center p-4 bg-white/5 rounded-lg">
                 <h4 class="font-medium text-white">{stage.stage}</h4>
                 <div class="mt-2">
                   <div class="text-2xl font-bold text-indigo-400">
@@ -1901,7 +1901,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Threat Correlation Analysis -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Threat Correlation Analysis
@@ -1946,7 +1946,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   # Reusable metric card component
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+    <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
       <div class="p-6">
         <div class="flex items-center justify-between">
           <div>

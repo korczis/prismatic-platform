@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center">
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Export Configuration -->
       <div class="lg:col-span-2">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h2 class="text-xl font-semibold text-white">
               🚀 Configure Intelligence Export
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                 <select
                   phx-change="update_model"
                   name="model"
-                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  class="block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
                 >
                   <%= for {model, description} <- target_models() do %>
                     <option value={model} selected={@selected_model == model}>
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
               </button>
 
               <%= if @show_advanced_options do %>
-                <div class="mt-4 space-y-4 p-4 bg-white/[0.03] rounded-lg">
+                <div class="mt-4 space-y-4 p-4 bg-white/5 rounded-lg">
                   <label class="flex items-center">
                     <input
                       type="checkbox"
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
       <div class="space-y-6">
         <!-- Active Exports -->
         <%= if map_size(@active_exports) > 0 do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-medium text-white">
                 ⚡ Active Exports
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
         <% end %>
         
     <!-- System Status -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               📊 System Status
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
 
   defp render_export_history(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-xl font-semibold text-white">
           📚 Export History
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
       </div>
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-white/5">
-          <thead class="bg-white/[0.03]">
+          <thead class="bg-white/5">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Export ID
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white/[0.03] divide-y divide-white/5">
+          <tbody class="bg-white/5 divide-y divide-white/5">
             <%= for export <- @export_history do %>
               <tr>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
 
   defp render_export_preview(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-xl font-semibold text-white">
           👁️ Export Preview: {@preview_export_id}

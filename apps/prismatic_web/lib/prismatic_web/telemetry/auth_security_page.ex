@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <h4 class="text-sm font-semibold mb-3">Tokens Deleted by Type</h4>
           <div class="grid grid-cols-3 gap-4">
             <%= for {type, count} <- @cleanup.deleted_by_type do %>
-              <div class="text-center p-3 bg-white/[0.03] rounded">
+              <div class="text-center p-3 bg-white/5 rounded">
                 <div class="text-lg font-semibold">{count}</div>
                 <div class="text-xs text-gray-600">{format_token_type(type)}</div>
               </div>
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   defp custom_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-6">
+    <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold mb-4">{@title}</h3>
       {render_slot(@inner_block)}
     </div>
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   defp stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-4">
+    <div class="bg-white/5 rounded-lg p-4">
       <div class="text-sm text-gray-600">{@title}</div>
       <div class="text-2xl font-bold mt-1">{@value}</div>
       <%= if Map.get(assigns, :subtitle) do %>

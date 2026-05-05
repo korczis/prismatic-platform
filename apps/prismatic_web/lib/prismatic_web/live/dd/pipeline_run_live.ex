@@ -151,7 +151,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
           Due Diligence – pipeline
         </.header>
 
-        <section class="mt-8 rounded-lg border border-white/10 bg-white/[0.03] p-6">
+        <section class="mt-8 rounded-lg border border-white/10 bg-white/5 p-6">
           <.simple_form
             for={@form}
             id="dd-pipeline-form"
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
 
   defp report_summary(assigns) do
     ~H"""
-    <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-lg border border-white/10 bg-white/5 p-6">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="text-lg font-semibold text-white">{@report.summary.headline}</h2>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
 
   defp report_findings(assigns) do
     ~H"""
-    <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-lg border border-white/10 bg-white/5 p-6">
       <h3 class="text-base font-semibold text-white">Klíčová zjištění</h3>
       <ul :if={@report.summary.key_findings != []} class="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-300">
         <li :for={finding <- @report.summary.key_findings}>{finding}</li>
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
 
   defp report_signals(assigns) do
     ~H"""
-    <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-lg border border-white/10 bg-white/5 p-6">
       <h3 class="text-base font-semibold text-white" id="dd-signals-heading">Signály</h3>
       <div :if={@signals == []} class="mt-3 text-sm text-gray-400">Žádné signály.</div>
       <div :if={@signals != []} class="mt-3 overflow-x-auto">
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
 
   defp report_sources(assigns) do
     ~H"""
-    <div class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-lg border border-white/10 bg-white/5 p-6">
       <h3 class="text-base font-semibold text-white">Zdroje</h3>
       <div :if={@sources == []} class="mt-3 text-sm text-gray-400">Žádné zdroje nekontaktovány.</div>
       <ul :if={@sources != []} class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
 
   defp report_flags(assigns) do
     ~H"""
-    <div :if={@flags != []} class="rounded-lg border border-white/10 bg-white/[0.03] p-6" data-test="dd-flags">
+    <div :if={@flags != []} class="rounded-lg border border-white/10 bg-white/5 p-6" data-test="dd-flags">
       <h3 class="text-base font-semibold text-white">Příznaky</h3>
       <ul class="mt-3 space-y-1 text-sm">
         <li :for={flag <- @flags} class="flex items-start gap-2">
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.DD.PipelineRunLive do
 
   defp report_reasoning(assigns) do
     ~H"""
-    <details :if={@reasoning != []} class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
+    <details :if={@reasoning != []} class="rounded-lg border border-white/10 bg-white/5 p-6">
       <summary class="cursor-pointer text-base font-semibold text-white">Stopa uvažování</summary>
       <ol class="mt-3 space-y-2 text-sm">
         <li :for={entry <- @reasoning} class="border-l-2 border-indigo-500/40 pl-3">

@@ -14,13 +14,13 @@
       <div class="flex space-x-3">
         <a
           href={~p"/czech-entities/export/csv?q=#{@search_query}&type=#{@selected_type}"}
-          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-arrow-down-tray" class="w-4 h-4 inline-block mr-1" /> Export CSV
         </a>
         <a
           href={~p"/czech-entities/export/json?q=#{@search_query}&type=#{@selected_type}"}
-          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-code-bracket" class="w-4 h-4 inline-block mr-1" /> Export JSON
         </a>
@@ -30,7 +30,7 @@
   
 <!-- Statistics Cards -->
   <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-8">
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg border border-white/5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Total Entities</p>
@@ -40,7 +40,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg border border-white/5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Legal</p>
@@ -50,7 +50,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg border border-white/5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Corporate</p>
@@ -60,7 +60,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg border border-white/5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Financial</p>
@@ -70,7 +70,7 @@
       </div>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg border border-white/5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">Real Estate</p>
@@ -82,7 +82,7 @@
   </div>
   
 <!-- Search and Filter Section -->
-  <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg border border-white/5 mb-8">
+  <div class="bg-white/5 rounded-lg p-6 shadow-lg border border-white/5 mb-8">
     <form phx-submit="search" class="space-y-4">
       <!-- Search Input -->
       <div>
@@ -155,7 +155,7 @@
 <!-- Results Grid -->
       <div class="grid grid-cols-1 gap-4 mb-8">
         <%= for entity <- @entities do %>
-          <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg border border-white/5 hover:shadow-xl transition-shadow">
+          <div class="bg-white/5 rounded-lg p-6 shadow-lg border border-white/5 hover:shadow-xl transition-shadow">
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <div class="flex items-center gap-2 mb-2">
@@ -205,11 +205,11 @@
       </div>
       
 <!-- Pagination -->
-      <div class="flex items-center justify-between bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
+      <div class="flex items-center justify-between bg-white/5 rounded-lg p-4 shadow-lg border border-white/5">
         <button
           phx-click="prev_page"
           disabled={@page == 1}
-          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page == 1, do: "text-gray-400 bg-gray-100 cursor-not-allowed bg-white/5", else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"}"}
+          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page == 1, do: "text-gray-400 bg-gray-100 cursor-not-allowed bg-white/5", else: "text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"}"}
         >
           <.icon name="hero-chevron-left" class="w-4 h-4 inline-block mr-1" /> Previous
         </button>
@@ -221,13 +221,13 @@
         <button
           phx-click="next_page"
           disabled={@page >= total_pages(@total_count)}
-          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page >= total_pages(@total_count), do: "text-gray-400 bg-gray-100 cursor-not-allowed bg-white/5", else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"}"}
+          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page >= total_pages(@total_count), do: "text-gray-400 bg-gray-100 cursor-not-allowed bg-white/5", else: "text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"}"}
         >
           Next <.icon name="hero-chevron-right" class="w-4 h-4 inline-block ml-1" />
         </button>
       </div>
     <% else %>
-      <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="text-center py-12 bg-white/5 rounded-lg shadow-lg border border-white/5">
         <.icon name="hero-magnifying-glass" class="w-16 h-16 mx-auto mb-4 text-gray-400" />
         <h3 class="text-lg font-medium text-white mb-2">No entities found</h3>
         <p class="text-sm text-gray-400">
@@ -242,8 +242,8 @@
 <!-- Entity Detail Modal -->
   <%= if @selected_entity do %>
     <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div class="bg-white/[0.03] rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div class="sticky top-0 bg-white/[0.03] border-b border-white/5 p-6 flex items-center justify-between">
+      <div class="bg-white/5 rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="sticky top-0 bg-white/5 border-b border-white/5 p-6 flex items-center justify-between">
           <h2 class="text-2xl font-bold text-white">Entity Details</h2>
           <button
             phx-click="close_detail"
@@ -284,7 +284,7 @@
               <h3 class="text-sm font-medium text-gray-300 mb-2">
                 Extracted Text
               </h3>
-              <div class="p-4 bg-white/[0.03] rounded-lg">
+              <div class="p-4 bg-white/5 rounded-lg">
                 <p class="text-sm text-white whitespace-pre-wrap">
                   {@selected_entity.extracted_text}
                 </p>
@@ -295,7 +295,7 @@
 <!-- Metadata -->
           <div>
             <h3 class="text-sm font-medium text-gray-300 mb-2">Metadata</h3>
-            <div class="p-4 bg-white/[0.03] rounded-lg space-y-2">
+            <div class="p-4 bg-white/5 rounded-lg space-y-2">
               <%= for {key, value} <- @selected_entity.meta do %>
                 <div class="flex items-start">
                   <span class="text-sm font-medium text-gray-400 min-w-[150px]">

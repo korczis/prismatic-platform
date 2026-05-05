@@ -103,12 +103,12 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
         </button>
       </div>
 
-      <div class="bg-white/[0.03] p-6 rounded-lg border">
+      <div class="bg-white/5 p-6 rounded-lg border">
         <h2 class="text-xl font-semibold mb-4">Configuration</h2>
         <pre class="bg-gray-100 bg-gray-950 p-4 rounded overflow-auto"><%= Jason.encode!(@server_config, pretty: true) %></pre>
       </div>
 
-      <div class="bg-white/[0.03] p-6 rounded-lg border">
+      <div class="bg-white/5 p-6 rounded-lg border">
         <h2 class="text-xl font-semibold mb-4">Health Status</h2>
         <p class="text-lg">{inspect(@server_health)}</p>
       </div>

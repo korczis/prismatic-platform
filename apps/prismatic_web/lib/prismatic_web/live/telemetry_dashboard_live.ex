@@ -210,7 +210,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
           <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <div
               :for={adapter <- @storage_adapters}
-              class="bg-white/[0.03] rounded-lg shadow p-4"
+              class="bg-white/5 rounded-lg shadow p-4"
             >
               <div class="flex items-center justify-between mb-2">
                 <div class={["w-3 h-3 rounded-full", adapter_dot_class(adapter.status)]} />
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             />
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <h3 class="text-sm font-medium text-gray-300 mb-3">
               Recent Completions
             </h3>
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {# System Health Timeline #}
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 System Health Timeline
               </h3>
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             </div>
 
             {# Memory Usage #}
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Memory Usage
               </h3>
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             </div>
 
             {# Adapter Availability #}
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Storage Adapter Availability
               </h3>
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             </div>
 
             {# Crawler Throughput #}
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Crawler Throughput
               </h3>

@@ -1,6 +1,6 @@
 <!-- Inspector Component -->
 <div
-  class="flex flex-col h-full bg-white/[0.03]"
+  class="flex flex-col h-full bg-white/5"
   id="inspector"
   phx-hook="IdeInspector"
 >
@@ -218,7 +218,7 @@
   <div class="space-y-4">
     <!-- Front Matter Editor -->
     <div class="border border-white/5 rounded-lg border-white/5">
-      <div class="px-3 py-2 bg-white/[0.03] border-b border-white/5 bg-white/[0.03] border-white/5">
+      <div class="px-3 py-2 bg-white/5 border-b border-white/5 bg-white/5 border-white/5">
         <h4 class="text-sm font-medium">Front Matter</h4>
       </div>
       <div class="p-3">
@@ -232,7 +232,7 @@
     
 <!-- Prompt Body Editor -->
     <div class="border border-white/5 rounded-lg border-white/5">
-      <div class="flex items-center justify-between px-3 py-2 bg-white/[0.03] border-b border-white/5 bg-white/[0.03] border-white/5">
+      <div class="flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/5 bg-white/5 border-white/5">
         <h4 class="text-sm font-medium">Prompt Body</h4>
         <div class="flex space-x-2">
           <%= if assigns.edit_mode do %>
@@ -325,7 +325,7 @@
   <div class="space-y-4">
     <div
       id="relations-graph"
-      class="w-full h-64 bg-white/[0.03] border border-white/5 rounded bg-gray-950 border-white/5"
+      class="w-full h-64 bg-white/5 border border-white/5 rounded bg-gray-950 border-white/5"
     >
       <!-- Mini graph will be rendered here via hook -->
     </div>
@@ -336,7 +336,7 @@
         <h4 class="text-sm font-medium mb-2">Incoming</h4>
         <div class="space-y-2">
           <%= for relation <- Map.get(assigns.relations_data, :incoming, []) do %>
-            <div class="p-2 bg-white/[0.03] rounded text-sm bg-white/[0.03]">
+            <div class="p-2 bg-white/5 rounded text-sm bg-white/5">
               <span class="font-medium">{relation.label}</span>
               <span class="text-gray-500 ml-2">({relation.type})</span>
             </div>
@@ -349,7 +349,7 @@
         <h4 class="text-sm font-medium mb-2">Outgoing</h4>
         <div class="space-y-2">
           <%= for relation <- Map.get(assigns.relations_data, :outgoing, []) do %>
-            <div class="p-2 bg-white/[0.03] rounded text-sm bg-white/[0.03]">
+            <div class="p-2 bg-white/5 rounded text-sm bg-white/5">
               <span class="font-medium">{relation.label}</span>
               <span class="text-gray-500 ml-2">({relation.type})</span>
             </div>
@@ -366,7 +366,7 @@
     <!-- Usage Stats -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <%= for {key, value} <- Map.get(assigns.telemetry_data, :usage_stats, %{}) do %>
-        <div class="p-3 bg-white/[0.03] rounded-lg bg-white/[0.03]">
+        <div class="p-3 bg-white/5 rounded-lg bg-white/5">
           <div class="text-xs text-gray-500 uppercase tracking-wide">
             {String.replace(to_string(key), "_", " ")}
           </div>

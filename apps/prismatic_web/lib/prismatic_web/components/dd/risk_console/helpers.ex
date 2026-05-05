@@ -87,7 +87,7 @@ defmodule PrismaticWeb.Components.DD.RiskConsole.Helpers do
   def tint_ring_class(:green), do: "ring-1 ring-emerald-500/30 bg-emerald-500/5"
   def tint_ring_class(:blue), do: "ring-1 ring-sky-500/30 bg-sky-500/5"
   def tint_ring_class(:indigo), do: "ring-1 ring-indigo-500/30 bg-indigo-500/5"
-  def tint_ring_class(_), do: "ring-1 ring-white/10 bg-white/[0.03]"
+  def tint_ring_class(_), do: "ring-1 ring-white/10 bg-white/5"
 
   @doc "Text color class matching a tint atom (used for the big number)."
   @spec tint_text_class(tint() | atom()) :: String.t()

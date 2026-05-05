@@ -192,7 +192,7 @@ defmodule PrismaticWeb.System.HealthLive do
               <div :if={@last_test} class="space-y-3">
                 <div
                   :for={check <- @last_test.checks}
-                  class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg"
+                  class="flex items-center justify-between p-3 bg-white/5 rounded-lg"
                 >
                   <div class="flex items-center space-x-3">
                     <div class={"w-3 h-3 rounded-full #{if check.ok?, do: "bg-green-500", else: "bg-red-500"}"} />
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.System.HealthLive do
     <!-- Overall Status -->
               <div
                 :if={@health_summary.status != :unknown}
-                class="mt-4 p-4 bg-white/[0.03] rounded-lg"
+                class="mt-4 p-4 bg-white/5 rounded-lg"
               >
                 <div class="flex items-center justify-between">
                   <span class="text-sm font-medium text-gray-300">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.System.HealthLive do
 
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-white/[0.03]">
+            <thead class="bg-white/5">
               <tr>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Timestamp
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.System.HealthLive do
               <tr
                 :for={test <- @test_history}
                 id={"test-details-#{test.timestamp |> DateTime.to_unix()}"}
-                class="hidden bg-white/[0.03]"
+                class="hidden bg-white/5"
               >
                 <td colspan="5" class="px-6 py-4">
                   <div class="space-y-2">

@@ -325,7 +325,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               <select
                 phx-change="select_provider"
                 name="provider"
-                class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                class="px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
               >
                 <option value="ollama" selected={@selected_provider == "ollama"}>🦙 Ollama</option>
                 <option value="openai" selected={@selected_provider == "openai"}>🤖 OpenAI</option>
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               <select
                 phx-change="select_model"
                 name="model"
-                class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                class="px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
               >
                 <%= for model <- get_models_for_provider(@selected_provider) do %>
                   <option value={model} selected={@selected_model == model}>{model}</option>
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
           <!-- Left Panel: Prompt Browser -->
           <div class="lg:col-span-1 space-y-6">
             <!-- Search and Filters -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h2 class="text-lg font-semibold text-white mb-4">
                 🔍 Search & Filter
               </h2>
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search prompts..."
-                  class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                  class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
                 />
               </div>
               
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                 <select
                   phx-change="filter_country"
                   name="country"
-                  class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                  class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
                 >
                   <option value="all">All Countries</option>
                   <%= for country <- get_countries() do %>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                 <select
                   phx-change="filter_category"
                   name="category"
-                  class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                  class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
                 >
                   <option value="all">All Categories</option>
                   <%= for category <- get_categories() do %>
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
             </div>
             
     <!-- Prompt List -->
-            <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+            <div class="bg-white/5 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-white/5">
                 <h3 class="font-semibold text-white">
                   Available Prompts ({@total_prompts})
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                     phx-click="page_change"
                     phx-value-page={@page - 1}
                     disabled={@page == 1}
-                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Previous
                   </button>
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                     phx-click="page_change"
                     phx-value-page={@page + 1}
                     disabled={@page >= ceil(@total_prompts / @per_page)}
-                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Next
                   </button>
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_prompt do %>
               <!-- Prompt Details -->
-              <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <div class="bg-white/5 rounded-lg shadow p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">
                   📝 Selected Prompt
                 </h2>
@@ -530,7 +530,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                             name="value"
                             value={var_value}
                             placeholder={"Enter " <> var_name}
-                            class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                            class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
                           />
                         </div>
                       <% end %>
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               
     <!-- Response Panel -->
               <%= if @show_response_panel do %>
-                <div class="bg-white/[0.03] rounded-lg shadow p-6">
+                <div class="bg-white/5 rounded-lg shadow p-6">
                   <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-semibold text-white">
                       💬 Response
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               <% end %>
             <% else %>
               <!-- No Prompt Selected -->
-              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+              <div class="bg-white/5 rounded-lg shadow p-12 text-center">
                 <div class="text-gray-400 text-gray-500 mb-4">
                   <svg class="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path

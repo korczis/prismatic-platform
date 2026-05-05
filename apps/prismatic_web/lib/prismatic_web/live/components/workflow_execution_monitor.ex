@@ -37,7 +37,7 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitor do
     ~H"""
     <div id={@id} class="workflow-execution-monitor space-y-4">
       <%!-- Workflow Header --%>
-      <div class="p-5 bg-white/[0.03] rounded-lg border border-white/5">
+      <div class="p-5 bg-white/5 rounded-lg border border-white/5">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-3">
             <div class={["w-3 h-3 rounded-full flex-shrink-0", workflow_status_indicator(@workflow_status.status)]}></div>
@@ -107,12 +107,12 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitor do
       </div>
 
       <%!-- Per-Agent Status List --%>
-      <div class="p-5 bg-white/[0.03] rounded-lg border border-white/5">
+      <div class="p-5 bg-white/5 rounded-lg border border-white/5">
         <h4 class="text-sm font-semibold text-white mb-3">Agent Execution</h4>
 
         <div class="space-y-2">
           <%= for {agent_id, agent_status} <- Enum.sort_by(@workflow_status.agent_statuses, fn {id, _} -> agent_order(id, @workflow_status.execution_plan) end) do %>
-            <div class="flex items-center justify-between py-2 px-3 rounded-lg bg-white/[0.02]">
+            <div class="flex items-center justify-between py-2 px-3 rounded-lg bg-white/5">
               <div class="flex items-center gap-3">
                 <div class={["w-2.5 h-2.5 rounded-full flex-shrink-0", agent_status_dot(agent_status)]}></div>
                 <span class="text-sm text-gray-300 font-mono">{agent_id}</span>

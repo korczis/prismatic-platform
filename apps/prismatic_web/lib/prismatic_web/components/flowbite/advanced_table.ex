@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             </button>
             <div
               id={"#{@id}-export-dropdown"}
-              class="hidden absolute right-0 z-10 mt-2 w-44 bg-white/[0.03] rounded-lg shadow-lg bg-white/5"
+              class="hidden absolute right-0 z-10 mt-2 w-44 bg-white/5 rounded-lg shadow-lg bg-white/5"
             >
               <ul class="py-1 text-sm text-gray-200">
                 <li>
@@ -166,14 +166,14 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
         <!-- Loading Skeleton -->
         <div :if={@loading} class="animate-pulse">
           <div class="h-12 bg-white/10 mb-2"></div>
-          <div class="h-12 bg-white/[0.03] mb-2"></div>
-          <div class="h-12 bg-white/[0.03] mb-2"></div>
-          <div class="h-12 bg-white/[0.03] mb-2"></div>
+          <div class="h-12 bg-white/5 mb-2"></div>
+          <div class="h-12 bg-white/5 mb-2"></div>
+          <div class="h-12 bg-white/5 mb-2"></div>
         </div>
         
     <!-- Actual Table -->
         <table :if={!@loading} class="w-full text-sm text-left text-gray-400">
-          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
             <tr>
               <!-- Selection Checkbox -->
               <th :if={@selectable} scope="col" class="p-4">
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
 
           <tbody>
             <!-- Empty State -->
-            <tr :if={@rows == []} class="bg-white/[0.03]">
+            <tr :if={@rows == []} class="bg-white/5">
               <td :if={@selectable} class="p-4"></td>
               <td
                 colspan={length(@col)}
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
     <!-- Data Rows -->
             <tr
               :for={row <- @rows}
-              class="bg-white/[0.03] border-b border-white/5 hover:bg-white/5"
+              class="bg-white/5 border-b border-white/5 hover:bg-white/5"
             >
               <!-- Selection Checkbox -->
               <td :if={@selectable} class="w-4 p-4">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               phx-click="change_page"
               phx-value-page={@page - 1}
               disabled={@page == 1}
-              class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-400 bg-white/[0.03] rounded-l-lg border border-white/10 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-400 bg-white/5 rounded-l-lg border border-white/10 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span class="sr-only">Previous</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                     do:
                       "flex items-center justify-center text-sm py-2 px-3 leading-tight text-white bg-white/5 border border-white/5",
                     else:
-                      "flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-400 bg-white/[0.03] border border-white/10 hover:bg-white/5 hover:text-white"
+                      "flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-400 bg-white/5 border border-white/10 hover:bg-white/5 hover:text-white"
                 }
               >
                 {page_num}
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               phx-click="change_page"
               phx-value-page={@page + 1}
               disabled={@page * @per_page >= @total_count}
-              class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-gray-500 bg-white/[0.03] rounded-r-lg border border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-gray-500 bg-white/5 rounded-r-lg border border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/5 border-white/5 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span class="sr-only">Next</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">

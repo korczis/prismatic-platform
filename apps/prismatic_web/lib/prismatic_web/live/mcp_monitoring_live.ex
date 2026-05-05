@@ -187,7 +187,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
     >
       <:actions>
         <div class="w-80">
-          <div class="bg-white/[0.03] rounded-lg border border-white/5 p-4">
+          <div class="bg-white/5 rounded-lg border border-white/5 p-4">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-semibold text-white">MCP Overview</h3>
               <.icon name="hero-server-stack" class="w-4 h-4 text-gray-400" />
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <!-- Active Instances Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
             </div>
           </div>
           <!-- Available Tools Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
             </div>
           </div>
           <!-- Executions/min Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
             </div>
           </div>
           <!-- Events/sec Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-amber-100 border border-amber-200">
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
           <!-- Tool Executions Chart -->
           <.link
             navigate={~p"/mcp/tools"}
-            class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+            class="bg-white/5-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
           >
             <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
           <!-- Event Stream Chart -->
           <.link
             navigate={~p"/mcp/events"}
-            class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+            class="bg-white/5-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
           >
             <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Active Instances -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Active Instances</h3>
               <button
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
             </div>
           </div>
           <!-- Available Tools -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">Available Tools</h3>
               <.link
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
       </div>
       <!-- 7. RECENT EVENTS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5">
           <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
             <h3 class="text-lg font-semibold text-white">Recent Events</h3>
             <.link

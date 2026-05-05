@@ -215,7 +215,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
       <!-- Main Content Area -->
       <div class="ml-64 pt-16 min-h-screen">
         <!-- Header -->
-        <div class="sticky top-16 z-20 bg-white/[0.03] border-b border-white/5 px-6 py-4">
+        <div class="sticky top-16 z-20 bg-white/5 border-b border-white/5 px-6 py-4">
           <div class="flex items-center justify-between">
             <div>
               <h1 class="text-2xl font-bold text-white">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
               <!-- Summary Stats Cards -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <%= for stat <- @summary_stats do %>
-                  <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
+                  <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
                     <div class="flex items-center justify-between">
                       <div>
                         <p class="text-sm font-medium text-gray-400">
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                 <% end %>
               </div>
               <!-- Quick Actions -->
-              <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-sm p-6">
+              <div class="bg-white/5 border border-white/5 rounded-lg shadow-sm p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">
                   Quick Actions
                 </h2>
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                   <%= for action <- @quick_actions do %>
                     <.link
                       navigate={action.href}
-                      class="flex items-center gap-3 p-4 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5 transition-colors group"
+                      class="flex items-center gap-3 p-4 border border-white/5 rounded-lg hover:bg-white/5 border-white/5 hover:bg-white/5 transition-colors group"
                     >
                       <div class={[
                         "flex items-center justify-center w-10 h-10 rounded-lg group-hover:scale-110 transition-transform",
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
               <!-- Recent Activity Feed -->
               <section
                 aria-labelledby="recent-activity-heading"
-                class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6 hover:shadow-md transition-shadow duration-200"
+                class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6 hover:shadow-md transition-shadow duration-200"
               >
                 <header class="flex items-center justify-between mb-6">
                   <div class="flex items-center gap-3">
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                           </time>
                           
     <!-- Activity Type Indicator -->
-                          <span class="hidden sm:flex items-center gap-1 px-2 py-0.5 bg-white/[0.03] rounded-full text-gray-300">
+                          <span class="hidden sm:flex items-center gap-1 px-2 py-0.5 bg-white/5 rounded-full text-gray-300">
                             <%= case activity.status do %>
                               <% :complete -> %>
                                 <svg
@@ -568,10 +568,10 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                 </div>
                 
     <!-- Cases Table -->
-                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5 overflow-hidden">
+                <div class="bg-white/5 shadow-sm rounded-lg border border-white/5 overflow-hidden">
                   <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left text-gray-400">
-                      <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                      <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                         <tr>
                           <th scope="col" class="px-6 py-3">Identifier</th>
                           <th scope="col" class="px-6 py-3">Type</th>
@@ -611,7 +611,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                         <% else %>
                           <%= for case <- @cases do %>
                             <tr
-                              class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5 cursor-pointer"
+                              class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5 cursor-pointer"
                               phx-click="view_case"
                               phx-value-case_id={case.id}
                             >
@@ -706,7 +706,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
         >
           <div class="relative w-full max-w-2xl max-h-full" onclick="event.stopPropagation()">
             <!-- Modal content -->
-            <div class="relative bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+            <div class="relative bg-white/5 rounded-lg shadow bg-white/5">
               <!-- Modal header -->
               <div class="flex items-start justify-between p-4 border-b rounded-t border-white/5">
                 <h3 class="text-xl font-semibold text-white">
@@ -756,7 +756,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                       id="identifier"
                       name="case[identifier]"
                       value={Phoenix.HTML.Form.input_value(@form, :identifier)}
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
                       placeholder="e.g., john@example.com, 12345678, https://example.com"
                       required
                     />
@@ -777,7 +777,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                     <select
                       id="identifier_type"
                       name="case[identifier_type]"
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
                       required
                     >
                       <option value="">Select type...</option>
@@ -847,7 +847,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                     <select
                       id="priority"
                       name="case[priority]"
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
                     >
                       <option
                         value="low"
@@ -895,7 +895,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                           tags -> tags
                         end
                       }
-                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+                      class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
                       placeholder="osint, urgent, customer-request (comma-separated)"
                     />
                     <p class="mt-2 text-sm text-gray-400">
@@ -907,7 +907,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                     <button
                       type="button"
                       phx-click="hide_modal"
-                      class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-white/5 text-sm font-medium px-5 py-2.5 hover:text-white focus:z-10 bg-white/[0.03] text-gray-400 border-white/5 hover:text-white hover:bg-white/5"
+                      class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-white/5 text-sm font-medium px-5 py-2.5 hover:text-white focus:z-10 bg-white/5 text-gray-400 border-white/5 hover:text-white hover:bg-white/5"
                     >
                       Cancel
                     </button>
@@ -928,7 +928,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     <!-- AI Chat Panel (conditional rendering) -->
       <%= if @ai_chat_open do %>
         <div class="fixed bottom-4 right-4 z-50">
-          <div class="bg-white/[0.03] rounded-2xl shadow-2xl border border-white/5 overflow-hidden w-96 h-96">
+          <div class="bg-white/5 rounded-2xl shadow-2xl border border-white/5 overflow-hidden w-96 h-96">
             <!-- Chat Header -->
             <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-4 flex items-center justify-between">
               <div>
@@ -968,7 +968,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                       "inline-block px-4 py-2 rounded-lg max-w-xs",
                       if(message.role == :user,
                         do: "bg-blue-600 text-white",
-                        else: "bg-white/[0.03] text-white border border-white/5"
+                        else: "bg-white/5 text-white border border-white/5"
                       )
                     ]}>
                       <p class="text-sm">{message.content}</p>

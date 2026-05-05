@@ -368,7 +368,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       </div>
       
     <!-- Investigation Form -->
-      <div class="mb-8 bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="mb-8 bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           {investigation_title(@investigation_type)}
         </h2>
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       
     <!-- Real-Time Progress Indicator -->
       <%= if @investigation_running do %>
-        <div class="mb-8 bg-white/[0.03] shadow rounded-lg p-6 border-l-4 border-blue-500">
+        <div class="mb-8 bg-white/5 shadow rounded-lg p-6 border-l-4 border-blue-500">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white flex items-center">
               <svg
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           
     <!-- Agent Status Grid -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center p-3 bg-white/5 rounded-lg">
               <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :isir))}></div>
               <div>
                 <div class="text-xs text-gray-400">ISIR</div>
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 </div>
               </div>
             </div>
-            <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center p-3 bg-white/5 rounded-lg">
               <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :court_cases))}></div>
               <div>
                 <div class="text-xs text-gray-400">Court Cases</div>
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 </div>
               </div>
             </div>
-            <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center p-3 bg-white/5 rounded-lg">
               <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :executors))}></div>
               <div>
                 <div class="text-xs text-gray-400">Executors</div>
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 </div>
               </div>
             </div>
-            <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center p-3 bg-white/5 rounded-lg">
               <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :commercial_register))}>
               </div>
               <div>
@@ -567,7 +567,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for example <- @examples do %>
-            <div class="bg-white/[0.03] shadow rounded-lg p-4 border border-white/5">
+            <div class="bg-white/5 shadow rounded-lg p-4 border border-white/5">
               <h3 class="text-lg font-medium text-white mb-2">
                 {example.name}
               </h3>
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       
     <!-- Investigation Result -->
       <%= if @investigation_result do %>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-semibold text-white">
               Investigation Results

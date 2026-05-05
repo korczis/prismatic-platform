@@ -533,7 +533,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp agent_sidebar(assigns) do
     ~H"""
-    <div class="w-64 bg-white/[0.03] border-r border-white/5 flex flex-col">
+    <div class="w-64 bg-white/5 border-r border-white/5 flex flex-col">
       <div class="p-4 border-b border-white/5">
         <h2 class="text-lg font-semibold text-white">
           Agents
@@ -560,7 +560,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp agent_card(assigns) do
     ~H"""
-    <div class="p-3 bg-white/[0.03] rounded-lg">
+    <div class="p-3 bg-white/5 rounded-lg">
       <div class="flex items-center justify-between mb-2">
         <span class="text-sm font-medium text-white">
           {@agent_id}
@@ -622,7 +622,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp chat_header(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] border-b border-white/5 p-4">
+    <div class="bg-white/5 border-b border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-xl font-bold text-white">
@@ -696,7 +696,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
           :user -> "bg-blue-600 text-white"
           :system -> "bg-white/10 text-white"
           :agent -> "bg-green-500/10 text-white"
-          _ -> "bg-white/[0.03] text-white"
+          _ -> "bg-white/5 text-white"
         end
       ]}>
         <div class="flex items-center space-x-2 mb-1">
@@ -715,7 +715,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp chat_input(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] border-t border-white/5 p-4">
+    <div class="bg-white/5 border-t border-white/5 p-4">
       <form phx-submit={@on_send} class="flex space-x-2">
         <input
           id="society-chat-input"
@@ -744,7 +744,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp progress_panel(assigns) do
     ~H"""
-    <div class="w-80 bg-white/[0.03] border-l border-white/5 flex flex-col">
+    <div class="w-80 bg-white/5 border-l border-white/5 flex flex-col">
       <div class="p-4 border-b border-white/5">
         <h2 class="text-lg font-semibold text-white">
           Workflow Progress
@@ -776,7 +776,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       "p-3 rounded-lg border",
       if(@completed,
         do: "bg-green-50 border-green-200 bg-green-500/10 border-green-700",
-        else: "bg-white/[0.03] border-white/5 bg-white/5 border-white/5"
+        else: "bg-white/5 border-white/5 bg-white/5 border-white/5"
       )
     ]}>
       <div class="flex items-center space-x-2">

@@ -412,7 +412,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search entities..."
-                  class="w-full px-3 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white placeholder-gray-500 focus:ring-1 focus:ring-violet-500 focus:border-violet-500"
+                  class="w-full px-3 py-2 text-sm bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:ring-1 focus:ring-violet-500 focus:border-violet-500"
                 />
                 <button
                   type="submit"
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               <select
                 phx-change="filter_changed"
                 name="type"
-                class="px-2 py-1.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white"
+                class="px-2 py-1.5 text-sm bg-white/5 border border-white/10 rounded-lg text-white"
               >
                 <option value="all" selected={@filter_type == "all"}>All Types</option>
                 <option value="person" selected={@filter_type == "person"}>Persons</option>
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               <select
                 phx-change="layout_changed"
                 name="layout"
-                class="px-2 py-1.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white"
+                class="px-2 py-1.5 text-sm bg-white/5 border border-white/10 rounded-lg text-white"
               >
                 <option value="cose" selected={@layout_type == "cose"}>Force-Directed</option>
                 <option value="breadthfirst" selected={@layout_type == "breadthfirst"}>Hierarchical</option>
@@ -660,7 +660,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               <.kg_stat_card label="Total Nodes" value={@analytics.statistics.node_count} color="violet" />
               <.kg_stat_card label="Total Edges" value={@analytics.statistics.edge_count} color="blue" />
               <.kg_stat_card label="Communities" value={@analytics.communities.community_count} color="green" />
-              <div class="bg-white/[0.03] rounded-lg border border-white/5 p-4">
+              <div class="bg-white/5 rounded-lg border border-white/5 p-4">
                 <p class="text-xs text-gray-400 mb-1">Avg. Degree</p>
                 <p class="text-2xl font-bold text-orange-400">
                   {Float.round(@analytics.statistics.avg_degree, 1)}
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               </h3>
               <div class="space-y-2">
                 <%= for {community_id, member_ids} <- Enum.take(@analytics.communities.communities, 10) do %>
-                  <div class="bg-white/[0.03] rounded-lg border border-white/5 px-4 py-3 flex items-center justify-between">
+                  <div class="bg-white/5 rounded-lg border border-white/5 px-4 py-3 flex items-center justify-between">
                     <span class="text-sm text-gray-300">Community {@community_id + 1}</span>
                     <span class="text-sm font-medium text-violet-400">
                       {length(member_ids)} entities
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               <h3 class="text-sm font-semibold text-gray-300 mb-3">Top Entities by PageRank</h3>
               <div class="space-y-2">
                 <%= for {entity_id, score} <- @analytics.pagerank.top_10 do %>
-                  <div class="bg-white/[0.03] rounded-lg border border-white/5 px-4 py-3 flex items-center justify-between">
+                  <div class="bg-white/5 rounded-lg border border-white/5 px-4 py-3 flex items-center justify-between">
                     <span class="text-xs font-mono text-gray-400 truncate max-w-xs">{entity_id}</span>
                     <div class="flex items-center gap-3">
                       <div class="w-24 bg-white/10 rounded-full h-1.5">
@@ -717,7 +717,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               <h3 class="text-sm font-semibold text-gray-300 mb-3">Entity Type Distribution</h3>
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <%= for {type, count} <- @analytics.statistics.entity_type_distribution do %>
-                  <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3 text-center">
+                  <div class="bg-white/5 rounded-lg border border-white/5 p-3 text-center">
                     <p class="text-xs text-gray-500 mb-1">{type}</p>
                     <p class="text-xl font-bold text-white">{count}</p>
                   </div>
@@ -745,7 +745,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                   name="query"
                   rows="5"
                   placeholder="MATCH (n:COMPANY) RETURN n.canonical_name, n.id LIMIT 10"
-                  class="w-full px-3 py-2 text-sm font-mono bg-white/[0.03] border border-white/10 rounded-lg text-green-400 placeholder-gray-600 focus:ring-1 focus:ring-violet-500 focus:border-violet-500"
+                  class="w-full px-3 py-2 text-sm font-mono bg-white/5 border border-white/10 rounded-lg text-green-400 placeholder-gray-600 focus:ring-1 focus:ring-violet-500 focus:border-violet-500"
                 >{@cypher_query}</textarea>
               </div>
               <div class="flex items-center gap-3">
@@ -770,7 +770,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           <% end %>
 
           <%= if @query_results do %>
-            <div class="bg-white/[0.03] rounded-lg border border-white/5 p-4">
+            <div class="bg-white/5 rounded-lg border border-white/5 p-4">
               <h3 class="text-xs font-semibold text-gray-400 mb-3">
                 Query Results ({length(@query_results)} rows)
               </h3>
@@ -816,7 +816,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
 
   defp kg_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5 p-4">
+    <div class="bg-white/5 rounded-lg border border-white/5 p-4">
       <p class="text-xs text-gray-400 mb-1">{@label}</p>
       <p class={"text-2xl font-bold " <> stat_color(@color)}>{@value}</p>
     </div>
@@ -829,7 +829,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
   defp sample_query(assigns) do
     ~H"""
     <div
-      class="bg-white/[0.03] rounded-lg border border-white/5 p-3 cursor-pointer hover:border-violet-500/30 transition-colors"
+      class="bg-white/5 rounded-lg border border-white/5 p-3 cursor-pointer hover:border-violet-500/30 transition-colors"
       phx-click="run_cypher_query"
       phx-value-query={@query}
     >

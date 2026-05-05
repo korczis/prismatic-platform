@@ -20,7 +20,7 @@
         </button>
         <button
           phx-click="monitor_pipeline"
-          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-chart-bar" class="w-4 h-4 inline-block mr-1" /> Monitor Pipeline
         </button>
@@ -30,7 +30,7 @@
   
 <!-- Advanced Filters Section -->
   <div class="mb-6">
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg border border-white/5">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-semibold text-white">
           <.icon name="hero-funnel" class="w-5 h-5 inline-block mr-2 text-blue-600" /> Filters
@@ -150,7 +150,7 @@
             </button>
             <button
               phx-click="reset_filters"
-              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               Reset
             </button>
@@ -192,7 +192,7 @@
   <% else %>
     <!-- Pipeline Health Overview -->
     <div class="mb-8">
-      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             <.icon name="hero-heart" class="w-5 h-5 inline-block mr-2 text-red-500" /> Pipeline Health
@@ -233,14 +233,14 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <!-- Sources Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             <.icon name="hero-server-stack" class="w-5 h-5 inline-block mr-2 text-blue-500" /> Data Sources
           </h3>
           <div class="space-y-4">
             <%= for {source_name, source_data} <- @dashboard_data.sources do %>
-              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                 <div class="flex items-center">
                   <div class="w-3 h-3 rounded-full bg-green-500 mr-3"></div>
                   <div>
@@ -273,14 +273,14 @@
       </div>
       
 <!-- Queue Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             <.icon name="hero-queue-list" class="w-5 h-5 inline-block mr-2 text-green-500" /> Job Queues
           </h3>
           <div class="space-y-4">
             <%= for {queue_type, queue_data} <- @dashboard_data.pipeline.queues do %>
-              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                 <div>
                   <h4 class="font-medium text-white">
                     {queue_type_display(to_string(queue_type))}
@@ -305,14 +305,14 @@
     
 <!-- Rate Limiting Status -->
     <div class="mt-8">
-      <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
         <div class="p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-yellow-500" /> Rate Limiting Status
           </h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <%= for {source_name, rate_data} <- @dashboard_data.rate_limiting do %>
-              <div class="p-4 bg-white/[0.03] rounded-lg">
+              <div class="p-4 bg-white/5 rounded-lg">
                 <div class="flex items-center justify-between mb-2">
                   <h4 class="font-medium text-white">
                     {source_display_name(source_name)}
@@ -359,9 +359,9 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         <!-- Entity Timeline Chart -->
-        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg border border-white/5 relative">
+        <div class="bg-white/5 rounded-lg p-6 shadow-lg border border-white/5 relative">
           <%= if @chart_loading do %>
-            <div class="absolute inset-0 bg-white/80 bg-white/[0.03]/80 flex items-center justify-center rounded-lg z-10">
+            <div class="absolute inset-0 bg-white/80 bg-white/5/80 flex items-center justify-center rounded-lg z-10">
               <div class="flex flex-col items-center">
                 <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                 <span class="mt-2 text-sm text-gray-400">
@@ -380,9 +380,9 @@
         </div>
         
 <!-- Source Activity Chart -->
-        <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg border border-white/5 relative">
+        <div class="bg-white/5 rounded-lg p-6 shadow-lg border border-white/5 relative">
           <%= if @chart_loading do %>
-            <div class="absolute inset-0 bg-white/80 bg-white/[0.03]/80 flex items-center justify-center rounded-lg z-10">
+            <div class="absolute inset-0 bg-white/80 bg-white/5/80 flex items-center justify-center rounded-lg z-10">
               <div class="flex flex-col items-center">
                 <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                 <span class="mt-2 text-sm text-gray-400">
@@ -401,7 +401,7 @@
         </div>
         
 <!-- Rate Limit Gauge Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <canvas
             id="rate-limit-gauge-chart"
             phx-hook="RateLimitGaugeChart"
@@ -412,7 +412,7 @@
         </div>
         
 <!-- Processing Performance Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <canvas
             id="processing-performance-chart"
             phx-hook="ProcessingPerformanceChart"
@@ -426,14 +426,14 @@
 
     <%= if @dashboard_data.recent_activities != [] do %>
       <div class="mt-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
           <div class="p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               <.icon name="hero-clock" class="w-5 h-5 inline-block mr-2 text-purple-500" /> Recent Activities
             </h3>
             <div class="space-y-3">
               <%= for activity <- Enum.take(@dashboard_data.recent_activities, 10) do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                   <div class="flex items-center">
                     <div class={"w-2 h-2 rounded-full mr-3 #{if activity.status == :success, do: "bg-green-500", else: "bg-red-500"}"}>
                     </div>

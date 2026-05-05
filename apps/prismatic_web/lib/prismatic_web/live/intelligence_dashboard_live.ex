@@ -253,7 +253,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Page Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="px-6 py-8">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center space-x-4">
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: System Health Card
   defp system_health_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
           <div class="p-2 bg-emerald-100 bg-emerald-500/10 rounded-lg">
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Application Registry Card
   defp application_registry_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
           <div class="p-2 bg-indigo-500/10 rounded-lg">
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
             </h3>
             <div class="space-y-2">
               <%= for app <- @registry.applications do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5/50 rounded-lg">
                   <span class="text-sm text-gray-300 font-mono">
                     {app}
                   </span>
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Telemetry Metrics Card
   defp telemetry_metrics_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
           <div class="p-2 bg-purple-500/10 rounded-lg">
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Blackboard Activity Card
   defp blackboard_activity_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
           <div class="p-2 bg-blue-500/10 rounded-lg">
@@ -517,13 +517,13 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         
     <!-- Frame Types -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="text-center p-4 bg-white/[0.03]/50 rounded-lg">
+          <div class="text-center p-4 bg-white/5/50 rounded-lg">
             <div class="text-xl font-bold text-white">
               {@activity.knowledge_sources}
             </div>
             <div class="text-xs text-gray-400 mt-1">Sources</div>
           </div>
-          <div class="text-center p-4 bg-white/[0.03]/50 rounded-lg">
+          <div class="text-center p-4 bg-white/5/50 rounded-lg">
             <div class="text-xl font-bold text-white">
               {map_size(@activity.frame_types)}
             </div>
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: MCP Status Card
   defp mcp_status_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
           <div class="p-2 bg-cyan-500/10 rounded-lg">
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
 
       <div class="space-y-4">
         <!-- Server Status -->
-        <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+        <div class="p-4 bg-white/5/50 rounded-lg">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-medium text-gray-300">Status</span>
             <span class={"text-sm font-medium #{if @status.server_running, do: "text-emerald-600 text-emerald-400", else: "text-gray-400"}"}>
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         
     <!-- PID Information -->
         <%= if @status.pid do %>
-          <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+          <div class="p-4 bg-white/5/50 rounded-lg">
             <div class="text-xs text-gray-400 mb-1">Process ID</div>
             <div class="text-sm font-mono text-gray-300">{@status.pid}</div>
           </div>
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Agent Coordination Card
   defp agent_coordination_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
           <div class="p-2 bg-orange-500/10 rounded-lg">
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Recent Events Card
   defp recent_events_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
           <div class="p-2 bg-white/5 rounded-lg">
@@ -644,7 +644,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
       <%= if @events != [] do %>
         <div class="space-y-2 max-h-96 overflow-y-auto">
           <%= for event <- @events do %>
-            <div class="flex items-start space-x-3 p-4 bg-white/[0.03]/50 rounded-lg hover:bg-white/5 transition-colors">
+            <div class="flex items-start space-x-3 p-4 bg-white/5/50 rounded-lg hover:bg-white/5 transition-colors">
               <div class={"flex-shrink-0 mt-1 w-2 h-2 rounded-full #{severity_color(event.severity)}"}></div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between">

@@ -219,7 +219,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         </div>
         
     <!-- Enhanced Search Bar with Glassmorphism -->
-        <div class="bg-white/80 bg-white/[0.03]/80 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/50 border-white/5/50 p-4 sm:p-6 mb-6 transition-all duration-300 hover:shadow-2xl">
+        <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/50 border-white/5/50 p-4 sm:p-6 mb-6 transition-all duration-300 hover:shadow-2xl">
           <form phx-submit="search" phx-change="search" class="space-y-4">
             <div class="relative group">
               <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none transition-colors duration-200 group-focus-within:text-indigo-500">
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         
     <!-- Enhanced Loading State with Animation -->
         <%= if @loading do %>
-          <div class="bg-white/80 bg-white/[0.03]/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-12 text-center transition-all duration-300">
+          <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-12 text-center transition-all duration-300">
             <div class="relative inline-flex items-center justify-center">
               <div class="absolute animate-ping rounded-full h-12 w-12 bg-indigo-400 opacity-20"></div>
               <div class="animate-spin rounded-full h-10 w-10 border-b-3 border-t-3 border-indigo-600 border-indigo-400">
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         
     <!-- Enhanced Empty State -->
         <%= if !@loading && @query != "" && @results == [] && !@error do %>
-          <div class="bg-white/80 bg-white/[0.03]/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-12 text-center transition-all duration-300">
+          <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-12 text-center transition-all duration-300">
             <div class="relative inline-flex items-center justify-center mb-6">
               <div class="absolute rounded-full h-24 w-24 bg-white/10 opacity-20"></div>
               <svg
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
         
     <!-- Enhanced Search History -->
         <%= if @query == "" && @search_history != [] do %>
-          <div class="bg-white/80 bg-white/[0.03]/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-6 transition-all duration-300">
+          <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-6 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-white flex items-center gap-2">
                 <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
           do:
             "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105",
           else:
-            "bg-white/[0.03] text-gray-300 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600"
+            "bg-white/5 text-gray-300 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600"
         )
       ]}
       aria-pressed={@active}
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
     <.link
       navigate={result_url(@result)}
       class={[
-        "group block bg-white/80 bg-white/[0.03]/80 backdrop-blur-sm rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 sm:p-6 border border-gray-200/50 border-white/5/50 hover:border-indigo-300 hover:border-indigo-600 transform hover:-translate-y-1",
+        "group block bg-white/80 bg-white/5/80 backdrop-blur-sm rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 sm:p-6 border border-gray-200/50 border-white/5/50 hover:border-indigo-300 hover:border-indigo-600 transform hover:-translate-y-1",
         if(@selected,
           do: "ring-2 ring-indigo-500 ring-indigo-400 ring-offset-2 ring-offset-gray-900"
         )
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
       |> assign(:has_next, assigns.page < total_pages)
 
     ~H"""
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 px-4 py-4 bg-white/50 bg-white/[0.03]/50 rounded-xl">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 px-4 py-4 bg-white/50 bg-white/5/50 rounded-xl">
       <div class="text-sm text-gray-300 order-2 sm:order-1">
         Showing
         <span class="font-semibold text-indigo-400">
@@ -748,8 +748,8 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 shadow-sm",
             if(@has_prev,
               do:
-                "bg-white/[0.03] text-gray-300 hover:bg-indigo-50 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600 transform hover:-translate-x-0.5",
-              else: "bg-white/[0.03] text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
+                "bg-white/5 text-gray-300 hover:bg-indigo-50 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600 transform hover:-translate-x-0.5",
+              else: "bg-white/5 text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
             )
           ]}
           aria-label="Previous page"
@@ -774,8 +774,8 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 shadow-sm",
             if(@has_next,
               do:
-                "bg-white/[0.03] text-gray-300 hover:bg-indigo-50 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600 transform hover:translate-x-0.5",
-              else: "bg-white/[0.03] text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
+                "bg-white/5 text-gray-300 hover:bg-indigo-50 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600 transform hover:translate-x-0.5",
+              else: "bg-white/5 text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
             )
           ]}
           aria-label="Next page"

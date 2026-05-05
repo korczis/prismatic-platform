@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
 
   defp performance_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
         <h3 class="text-sm font-medium text-gray-400">{@title}</h3>
         <.icon name={@icon} class={"w-5 h-5 #{@icon_color}"} />
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
 
   defp operations_table(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+    <div class="bg-white/5 rounded-lg shadow overflow-hidden">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-medium text-white">
           Performance by Operation Type
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-400">
-          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
             <tr>
               <th scope="col" class="px-6 py-3">Operation</th>
               <th scope="col" class="px-6 py-3">Count</th>
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
               </tr>
             <% else %>
               <%= for {operation, stats} <- @operations do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4 font-medium text-white capitalize">
                     {operation}
                   </td>
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
 
   defp empty_state(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+    <div class="bg-white/5 rounded-lg shadow p-6 text-center">
       <p class="text-gray-400">{@message}</p>
     </div>
     """

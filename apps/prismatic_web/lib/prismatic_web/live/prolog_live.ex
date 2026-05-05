@@ -163,7 +163,7 @@ defmodule PrismaticWeb.PrologLive do
                 name="query"
                 value={@query}
                 placeholder="Enter Prolog query (e.g., parent(tom, ?X))"
-                class="flex-1 bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+                class="flex-1 bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
                 phx-change="update_query"
               />
               <button
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.PrologLive do
               <button
                 type="button"
                 phx-click="clear_results"
-                class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
               >
                 Clear
               </button>
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.PrologLive do
       
     <!-- Results Display -->
       <div :if={@results != []} class="mb-8">
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
+        <div class="bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.PrologLive do
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">#</th>
                   <th scope="col" class="px-6 py-3">Bindings</th>
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.PrologLive do
               </thead>
               <tbody>
                 <%= for {result, idx} <- Enum.with_index(@results, 1) do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       {idx}
                     </td>
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.PrologLive do
         <div class="mt-4">
           <!-- Facts Tab -->
           <div :if={@active_tab == "facts"} class="space-y-2">
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 bg-white/[0.03] border-white/5">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-4 bg-white/5 border-white/5">
               <h4 class="text-md font-semibold text-white mb-3">
                 Facts in Knowledge Base
               </h4>
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.PrologLive do
           </div>
           <!-- Rules Tab -->
           <div :if={@active_tab == "rules"} class="space-y-2">
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 bg-white/[0.03] border-white/5">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-4 bg-white/5 border-white/5">
               <h4 class="text-md font-semibold text-white mb-3">
                 Rules in Knowledge Base
               </h4>
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.PrologLive do
           </div>
           <!-- History Tab -->
           <div :if={@active_tab == "history"} class="space-y-2">
-            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4 bg-white/[0.03] border-white/5">
+            <div class="bg-white/5 border border-white/5 rounded-lg p-4 bg-white/5 border-white/5">
               <div class="flex items-center justify-between mb-3">
                 <h4 class="text-md font-semibold text-white">
                   Query History
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.PrologLive do
               <% else %>
                 <ul class="space-y-2">
                   <%= for {query, solutions, time} <- Enum.reverse(@history) do %>
-                    <li class="flex items-center justify-between p-2 bg-white/[0.03] rounded-lg bg-white/5">
+                    <li class="flex items-center justify-between p-2 bg-white/5 rounded-lg bg-white/5">
                       <div class="flex-1">
                         <div class="font-mono text-sm text-white">
                           {query}

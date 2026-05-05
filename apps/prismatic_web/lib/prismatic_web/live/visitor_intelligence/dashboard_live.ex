@@ -165,7 +165,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
         <div
           data-testid="recent-persons-panel"
           class={[
-            "bg-white/[0.03] border-r border-white/5",
+            "bg-white/5 border-r border-white/5",
             if(@panel_expanded, do: "w-full lg:w-96", else: "w-0 overflow-hidden")
           ]}
         >
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   <div
                     phx-click="view_session"
                     phx-value-session_id={person.session_id}
-                    class="p-3 bg-white/[0.03] rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
+                    class="p-3 bg-white/5 rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
                   >
                     <!-- Person Name and Role -->
                     <div class="mb-2">
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
         <div
           data-testid="recent-companies-panel"
           class={[
-            "bg-white/[0.03] border-r border-white/5",
+            "bg-white/5 border-r border-white/5",
             if(@panel_expanded, do: "w-full lg:w-96", else: "w-full")
           ]}
         >
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   <div
                     phx-click="view_session"
                     phx-value-session_id={company.session_id}
-                    class="p-3 bg-white/[0.03] rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
+                    class="p-3 bg-white/5 rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
                   >
                     <!-- Company Name and Domain -->
                     <div class="mb-2">
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
     <!-- Main Dashboard Content -->
       <div class="flex-1 overflow-y-auto">
         <!-- Header -->
-        <div class="bg-white/[0.03] shadow">
+        <div class="bg-white/5 shadow">
           <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between py-6">
               <div>
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
           <!-- Key Metrics -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <!-- Total Sessions -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <div class="flex items-center">
                 <div class="flex-1">
                   <p class="text-sm font-medium text-gray-400">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
             </div>
             
     <!-- Recent Sessions (Last Hour) -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <div class="flex items-center">
                 <div class="flex-1">
                   <p class="text-sm font-medium text-gray-400">
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
             </div>
             
     <!-- Companies Identified -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <div class="flex items-center">
                 <div class="flex-1">
                   <p class="text-sm font-medium text-gray-400">
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
           </div>
           
     <!-- Visitor Activity Timeline -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Visitor Activity (Last 24 Hours)
             </h3>
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
           </div>
           
     <!-- Session Details (when selected) -->
-          <div :if={@selected_session} class="mt-8 bg-white/[0.03] rounded-lg shadow p-6">
+          <div :if={@selected_session} class="mt-8 bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Session Details
             </h3>

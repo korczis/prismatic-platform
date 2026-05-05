@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               <% end %>
               <button
                 phx-click="reset_defaults"
-                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5"
+                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5"
               >
                 Reset Defaults
               </button>
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
             <button
@@ -542,7 +542,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
 
   defp render_orchestration_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="bg-white/5 shadow rounded-lg">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-lg font-medium text-white">
           Orchestration Settings
@@ -564,7 +564,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               value={@orchestration_config.max_concurrent_runs}
               min="1"
               max="50"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Maximum number of investigation runs that can execute simultaneously
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               min="30000"
               max="600000"
               step="30000"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Maximum time allowed for each investigation phase ({@orchestration_config.phase_timeout_ms / 1000}s)
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               min="5000"
               max="120000"
               step="5000"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Interval between telemetry metric emissions ({@orchestration_config.telemetry_interval_ms / 1000}s)
@@ -617,7 +617,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               value={@orchestration_config.max_retry_attempts}
               min="0"
               max="10"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Number of retry attempts for failed operations
@@ -635,7 +635,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               min="1000"
               max="60000"
               step="1000"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Delay between retry attempts ({@orchestration_config.retry_delay_ms / 1000}s)
@@ -651,7 +651,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Configuration -->
-      <div class="bg-white/[0.03] shadow rounded-lg">
+      <div class="bg-white/5 shadow rounded-lg">
         <div class="px-6 py-4 border-b border-white/5">
           <h2 class="text-lg font-medium text-white">
             Circuit Breaker Configuration
@@ -673,7 +673,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 value={@circuit_breaker_config.failure_threshold}
                 min="1"
                 max="20"
-                class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
               <p class="mt-1 text-xs text-gray-400">
                 Consecutive failures before circuit opens
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 min="30000"
                 max="600000"
                 step="30000"
-                class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
               <p class="mt-1 text-xs text-gray-400">
                 Time before attempting recovery ({@circuit_breaker_config.reset_timeout_ms / 60000} min)
@@ -708,7 +708,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 value={@circuit_breaker_config.half_open_requests}
                 min="1"
                 max="10"
-                class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
               <p class="mt-1 text-xs text-gray-400">
                 Test requests allowed in half-open state
@@ -719,7 +719,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
       </div>
       
     <!-- Status Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg">
+      <div class="bg-white/5 shadow rounded-lg">
         <div class="px-6 py-4 border-b border-white/5">
           <h2 class="text-lg font-medium text-white">
             Circuit Breaker Status
@@ -765,7 +765,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
 
   defp render_rate_limits_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="bg-white/5 shadow rounded-lg">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-lg font-medium text-white">
           Rate Limiting Configuration
@@ -787,7 +787,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               value={@rate_limit_config.global_limit}
               min="10"
               max="1000"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Maximum requests across all sources per window
@@ -804,7 +804,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               value={@rate_limit_config.per_source_limit}
               min="5"
               max="100"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Maximum requests per individual source per window
@@ -822,7 +822,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               min="10000"
               max="300000"
               step="10000"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Rate limit window duration ({@rate_limit_config.window_size_ms / 1000}s)
@@ -839,7 +839,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
               value={@rate_limit_config.burst_allowance}
               min="0"
               max="50"
-              class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             />
             <p class="mt-1 text-xs text-gray-400">
               Additional requests allowed for burst traffic
@@ -853,7 +853,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
             Effective Limits
           </h3>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-2xl font-bold text-indigo-400">
                 {@rate_limit_config.global_limit + @rate_limit_config.burst_allowance}
               </div>
@@ -861,7 +861,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 Max global requests/window (with burst)
               </div>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-2xl font-bold text-indigo-400">
                 {Float.round(@rate_limit_config.global_limit * 1000 / @rate_limit_config.window_size_ms, 1)}
               </div>
@@ -869,7 +869,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 Requests/second (avg)
               </div>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-2xl font-bold text-indigo-400">
                 {length(@source_categories) * @rate_limit_config.per_source_limit}
               </div>
@@ -886,7 +886,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
 
   defp render_sources_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="bg-white/5 shadow rounded-lg">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-lg font-medium text-white">
           Source Configuration
@@ -912,7 +912,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                   ]}
                 >
                   <span class={[
-                    "pointer-events-none inline-block h-5 w-5 rounded-full bg-white/[0.03] transform ring-0 transition ease-in-out duration-200",
+                    "pointer-events-none inline-block h-5 w-5 rounded-full bg-white/5 transform ring-0 transition ease-in-out duration-200",
                     if(Map.get(config, :enabled, true), do: "translate-x-5", else: "translate-x-0")
                   ]}>
                   </span>
@@ -953,7 +953,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                     value={Map.get(config, :rate_limit, 20)}
                     min="1"
                     max="100"
-                    class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                   />
                 </div>
                 <div>
@@ -969,7 +969,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                     min="5000"
                     max="120000"
                     step="5000"
-                    class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                   />
                 </div>
                 <div>
@@ -984,7 +984,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                     value={Map.get(config, :priority, 5)}
                     min="1"
                     max="10"
-                    class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                   />
                 </div>
                 <div class="flex items-end">

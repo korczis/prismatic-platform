@@ -163,7 +163,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
             <div class="flex gap-2">
               <button
                 phx-click="refresh_metrics"
-                class="inline-flex items-center px-4 py-2 bg-white/[0.03] text-gray-300 rounded-lg shadow-sm hover:bg-white/5 transition-all"
+                class="inline-flex items-center px-4 py-2 bg-white/5 text-gray-300 rounded-lg shadow-sm hover:bg-white/5 transition-all"
               >
                 <svg
                   class="w-5 h-5 mr-2"
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
           
     <!-- Recent Queries -->
           <%= if @recent_queries != [] do %>
-            <div class="bg-white/[0.03] rounded-2xl shadow-lg border border-white/5 p-6 mb-8">
+            <div class="bg-white/5 rounded-2xl shadow-lg border border-white/5 p-6 mb-8">
               <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
                 <svg
                   class="w-5 h-5 mr-2 text-indigo-500"
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
           <% end %>
           
     <!-- System Information -->
-          <div class="bg-white/[0.03] rounded-2xl shadow-lg border border-white/5 p-6">
+          <div class="bg-white/5 rounded-2xl shadow-lg border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               System Information
             </h3>
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-shadow">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-shadow">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400 mb-1">
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
 
   defp database_composition_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-2xl shadow-lg border border-white/5 p-6">
+    <div class="bg-white/5 rounded-2xl shadow-lg border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">
         Database Composition
       </h3>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
 
   defp performance_stats_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-2xl shadow-lg border border-white/5 p-6">
+    <div class="bg-white/5 rounded-2xl shadow-lg border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">
         Performance Statistics
       </h3>
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
 
   defp query_row(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/5/50 rounded-lg">
       <div class="flex-1 min-w-0">
         <p class="text-sm font-medium text-white truncate">
           {Map.get(@query, :sql, "Unknown query")}

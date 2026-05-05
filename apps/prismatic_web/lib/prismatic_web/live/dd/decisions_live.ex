@@ -129,7 +129,7 @@ defmodule PrismaticWeb.DD.DecisionsLive do
         </div>
 
         <%!-- Create form --%>
-        <div :if={@show_create} class="bg-white/[0.03] rounded-lg border border-white/10 p-6">
+        <div :if={@show_create} class="bg-white/5 rounded-lg border border-white/10 p-6">
           <h3 class="text-base font-semibold text-white mb-4">Create Decision Case</h3>
           <form phx-submit="create_case" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.DD.DecisionsLive do
           <%= for dc <- @cases do %>
             <.link
               navigate={~p"/hub/dd/decisions/#{dc.id}"}
-              class="block bg-white/[0.03] rounded-lg border border-white/5 hover:border-white/10 p-4 transition-colors"
+              class="block bg-white/5 rounded-lg border border-white/5 hover:border-white/10 p-4 transition-colors"
             >
               <div class="flex items-start justify-between">
                 <div class="flex-1 min-w-0">

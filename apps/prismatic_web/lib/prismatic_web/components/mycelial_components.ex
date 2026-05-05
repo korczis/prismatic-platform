@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
   def editor_connection(assigns) do
     ~H"""
     <div
-      class={"p-4 rounded-lg border transition-all #{if @connected, do: "border-green-200 bg-green-50 border-green-500/20 bg-green-500/20", else: "border-white/5 bg-white/[0.03] border-white/5 bg-white/[0.03]"} #{if @on_click, do: "cursor-pointer hover:shadow-md", else: ""}"}
+      class={"p-4 rounded-lg border transition-all #{if @connected, do: "border-green-200 bg-green-50 border-green-500/20 bg-green-500/20", else: "border-white/5 bg-white/5 border-white/5 bg-white/5"} #{if @on_click, do: "cursor-pointer hover:shadow-md", else: ""}"}
       phx-click={@on_click}
       phx-value-editor={@editor}
     >
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
     ~H"""
     <div class="space-y-2">
       <%= for flow <- @flows do %>
-        <div class={"flex items-center gap-2 p-2 rounded-lg #{if flow.active, do: "bg-blue-50 bg-blue-500/20", else: "bg-white/[0.03]"}"}>
+        <div class={"flex items-center gap-2 p-2 rounded-lg #{if flow.active, do: "bg-blue-50 bg-blue-500/20", else: "bg-white/5"}"}>
           <!-- Source -->
           <span class="text-sm font-medium text-gray-300 w-24 text-right">
             {flow.source |> to_string() |> String.replace("_", " ") |> String.capitalize()}
@@ -541,14 +541,14 @@ defmodule PrismaticWeb.Components.MycelialComponents do
     "#{base_class} #{fill_class}"
   end
 
-  defp status_styles(:idle), do: {"bg-white/[0.03]", "text-gray-400", :idle}
+  defp status_styles(:idle), do: {"bg-white/5", "text-gray-400", :idle}
 
   defp status_styles(:propagating), do: {"bg-blue-500/20", "text-blue-400", :propagating}
 
   defp status_styles(:completed), do: {"bg-green-500/20", "text-green-400", :completed}
 
   defp status_styles(:failed), do: {"bg-red-500/20", "text-red-400", :failed}
-  defp status_styles(_), do: {"bg-white/[0.03]", "text-gray-400", :idle}
+  defp status_styles(_), do: {"bg-white/5", "text-gray-400", :idle}
 
   defp health_styles(:healthy), do: {"bg-green-500/10", "text-green-800 text-green-300", "bg-green-500"}
 

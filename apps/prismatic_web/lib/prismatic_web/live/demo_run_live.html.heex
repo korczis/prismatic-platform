@@ -13,7 +13,7 @@
   </div>
   
 <!-- Scenario Selection -->
-  <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+  <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
     <h2 class="text-2xl font-semibold mb-6 text-white">
       Select Demo Scenario
     </h2>
@@ -37,7 +37,7 @@
             </h3>
             <%= if @selected_scenario == key do %>
               <div class="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                <div class="w-2 h-2 bg-white/[0.03] rounded-full"></div>
+                <div class="w-2 h-2 bg-white/5 rounded-full"></div>
               </div>
             <% end %>
           </div>
@@ -108,7 +108,7 @@
   
 <!-- Real-time Progress Bar -->
   <%= if @execution_status == :running && @progress.total > 0 do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-semibold text-white">
           Execution Progress
@@ -176,7 +176,7 @@
   
 <!-- Timeline Visualization (Chart.js) -->
   <%= if @heatmap_data do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-2xl font-semibold text-white">
           Performance Heatmap
@@ -200,7 +200,7 @@
   
 <!-- Correlation Analysis -->
   <%= if @correlation_data do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-2xl font-semibold text-white">
           Multi-Metric Correlation Analysis
@@ -236,7 +236,7 @@
           </div>
           <div class="text-xs text-amber-600 text-amber-400 mt-1">Outliers</div>
         </div>
-        <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+        <div class="text-center p-3 bg-white/5 rounded-lg">
           <div class="text-lg font-bold text-gray-400">
             {@correlation_stats.sample_size}
           </div>
@@ -256,7 +256,7 @@
       </div>
       
 <!-- Interpretation Guide -->
-      <div class="mt-4 p-4 bg-white/[0.03] rounded-lg">
+      <div class="mt-4 p-4 bg-white/5 rounded-lg">
         <h4 class="font-semibold text-white mb-2">📊 Interpretation Guide</h4>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm text-gray-400">
           <div>
@@ -293,7 +293,7 @@
   
 <!-- Scoring Results -->
   <%= if @scores do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
       <h2 class="text-2xl font-semibold mb-6 text-white">
         Performance Metrics
       </h2>
@@ -339,7 +339,7 @@
   
 <!-- Timeline Details -->
   <%= if @timeline do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg mb-6">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg mb-6">
       <h2 class="text-2xl font-semibold mb-6 text-white">
         Execution Timeline
       </h2>
@@ -379,7 +379,7 @@
           <h3 class="text-lg font-semibold text-white mb-4">Steps</h3>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for {step, index} <- Enum.with_index(@timeline.steps) do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded text-xs">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded text-xs">
                 <span class="font-medium text-white">
                   {index + 1}. {step[:name] || "Step #{index + 1}"}
                 </span>

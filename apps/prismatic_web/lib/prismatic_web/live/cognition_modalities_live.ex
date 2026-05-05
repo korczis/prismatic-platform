@@ -190,7 +190,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="definitions" active_tab={@active_tab} label="Definitions" icon="📝" />
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
@@ -305,19 +305,19 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
           </button>
           <.link
             navigate={~p"/cognition/modalities?tab=definitions"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Manage Definitions
           </.link>
           <.link
             navigate={~p"/cognition/modalities?tab=states"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-bolt" class="w-4 h-4 mr-2" /> Live States
           </.link>
           <button
             phx-click="refresh_data"
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     ~H"""
     <div class="space-y-6">
       <!-- Definitions Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     <!-- Modalities Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for modality <- @available_modalities do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+          <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between mb-4">
               <div class="flex-1">
                 <h4 class="text-lg font-medium text-white">
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     ~H"""
     <div class="space-y-6">
       <!-- Live States Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Real-time Modality States
         </h3>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     <!-- Entity State Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for entity <- @monitored_entities do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+          <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h4 class="text-lg font-medium text-white">
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     ~H"""
     <div class="space-y-6">
       <!-- History Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Modality State History
         </h3>
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     ~H"""
     <div class="space-y-6">
       <!-- Analytics Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Modality Analytics
         </h3>
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-medium text-white">
@@ -764,7 +764,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
 
   defp modality_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -804,7 +804,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
 
   defp activity_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="bg-white/5 shadow rounded-lg">
       <div class="p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           {@title}
@@ -816,7 +816,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
             </div>
           <% else %>
             <%= for item <- Enum.take(@items, 10) do %>
-              <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
+              <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
                 <div class="flex-shrink-0">
                   <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-purple-500/10">
                     <span class="text-sm font-medium text-purple-400">M</span>

@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Components.DD.ConfidenceLens.Helpers do
   @spec accent_ring_class(accent() | atom()) :: String.t()
   def accent_ring_class(:model), do: "ring-1 ring-sky-500/30 bg-sky-500/5"
   def accent_ring_class(:reality), do: "ring-1 ring-red-500/30 bg-red-500/5"
-  def accent_ring_class(_), do: "ring-1 ring-white/10 bg-white/[0.03]"
+  def accent_ring_class(_), do: "ring-1 ring-white/10 bg-white/5"
 
   # ---------------------------------------------------------------------------
   # SVG geometry — sparkline

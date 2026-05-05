@@ -132,7 +132,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
     <.kernel_layout current_tab="agents" page_title="Agents">
       <div class="space-y-6">
         <!-- Status Summary -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-white">
               Agent Registry Status
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
         </div>
         
     <!-- Filters -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
             <div class="sm:w-48">
               <label
@@ -230,7 +230,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
               <select
                 id="status-filter"
                 name="status"
-                class="block w-full pl-3 pr-10 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] border-white/5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                class="block w-full pl-3 pr-10 py-2 border border-white/10 rounded-md leading-5 bg-white/5 border-white/5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 phx-change="filter_status"
               >
                 <option value="">All Status</option>
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
               <select
                 id="health-filter"
                 name="health"
-                class="block w-full pl-3 pr-10 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] border-white/5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                class="block w-full pl-3 pr-10 py-2 border border-white/10 rounded-md leading-5 bg-white/5 border-white/5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 phx-change="filter_health"
               >
                 <option value="">All Health</option>
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
               <button
                 type="button"
                 phx-click="clear_filters"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 Clear Filters
               </button>
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
         </div>
         
     <!-- Agents Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Agent Registry
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
           <div :if={@filtered_agents && @filtered_agents != []} class="overflow-hidden">
             <div class="overflow-x-auto">
               <table class="min-w-full divide-y divide-white/5">
-                <thead class="bg-white/[0.03]">
+                <thead class="bg-white/5">
                   <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Agent
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                <tbody class="bg-white/5 divide-y divide-white/5">
                   <tr :for={agent <- @filtered_agents} class="hover:bg-white/5">
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="flex items-center">

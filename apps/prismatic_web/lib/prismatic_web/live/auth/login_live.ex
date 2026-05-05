@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
           </a>
           
     <!-- Login Card -->
-          <div class="w-full bg-white/[0.03] rounded-lg shadow border md:mt-0 sm:max-w-md xl:p-0 bg-white/[0.03] border-white/5">
+          <div class="w-full bg-white/5 rounded-lg shadow border md:mt-0 sm:max-w-md xl:p-0 bg-white/5 border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
               <h1 class="text-xl font-bold leading-tight tracking-tight text-white md:text-2xl text-white">
                 Sign in to your account
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <!-- Error Message -->
                 <div
                   :if={@error_message}
-                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400"
+                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/5 text-red-400"
                 >
                   {@error_message}
                 </div>
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     name="email"
                     id="email"
                     value={@email}
-                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                    class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="jan@example.com"
                     required
                   />
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     id="password"
                     value={@password}
                     placeholder="••••••••"
-                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                    class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     required
                   />
                 </div>

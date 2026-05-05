@@ -139,7 +139,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     <!-- Command Execution Section -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Commands -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Quick System Commands
           </h2>
@@ -184,13 +184,13 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
         </div>
         
     <!-- Running Services -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Running Services
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for service <- @running_services do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     <!-- Real-time Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- CPU Usage Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">CPU Usage</h3>
           <div class="relative h-64">
             <canvas
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
         </div>
         
     <!-- Memory Usage Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Memory Usage</h3>
           <div class="relative h-64">
             <canvas
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       </div>
       
     <!-- Recent Command History -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Recent Command History
         </h2>
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
         <% else %>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for command <- @recent_commands do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",

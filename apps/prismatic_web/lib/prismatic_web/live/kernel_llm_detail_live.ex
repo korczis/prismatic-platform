@@ -117,7 +117,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           </.link>
         </div>
         <!-- Backend Header -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h1 class="text-2xl font-bold text-white">
@@ -163,15 +163,15 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           </div>
 
           <div :if={@backend_info} class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-sm text-gray-400 mb-1">Status</div>
               <.backend_status_badge status={@backend_info.status} />
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-sm text-gray-400 mb-1">Configuration</div>
               <.backend_config_badge config={@backend_info.config_status} />
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-sm text-gray-400 mb-1">Response Time</div>
               <div class="text-lg font-semibold text-white">
                 {if @backend_info.response_time_ms,
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
                   else: "N/A"}
               </div>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="text-sm text-gray-400 mb-1">Success Rate</div>
               <div class="text-lg font-semibold text-white">
                 {if @backend_info.success_rate, do: "#{@backend_info.success_rate}%", else: "N/A"}
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           </div>
         </div>
         <!-- Configuration Details -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Configuration
           </h2>
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           </div>
         </div>
         <!-- Performance Metrics -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Performance Metrics
           </h2>
@@ -235,14 +235,14 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           </div>
         </div>
         <!-- Test Playground -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-white">
               Test Playground
             </h2>
             <button
               phx-click="toggle_test_mode"
-              class="inline-flex items-center px-3 py-1.5 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+              class="inline-flex items-center px-3 py-1.5 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
             >
               {if @test_mode, do: "Hide", else: "Show"} Playground
             </button>
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
               </div>
             </form>
 
-            <div :if={@test_result} class="mt-4 p-4 bg-white/[0.03] rounded-md">
+            <div :if={@test_result} class="mt-4 p-4 bg-white/5 rounded-md">
               <h3 class="text-sm font-medium text-white mb-2">Result:</h3>
               <pre class="text-xs text-gray-300 whitespace-pre-wrap">
                 {@test_result}
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
         <!-- Error Log -->
         <div
           :if={@backend_info && @backend_info.last_error}
-          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6"
+          class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6"
         >
           <h2 class="text-lg font-semibold text-white mb-4">
             Last Error

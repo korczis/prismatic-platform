@@ -1,6 +1,6 @@
 <div class="space-y-6">
   <!-- Health Summary -->
-  <div class="bg-white/[0.03] rounded-lg">
+  <div class="bg-white/5 rounded-lg">
     <div class="px-4 py-5 sm:p-6">
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg leading-6 font-medium text-white">
@@ -22,7 +22,7 @@
             <select
               phx-change="export_report"
               name="format"
-              class="bg-white/[0.03] border border-white/10 rounded-md px-3 py-2 text-sm"
+              class="bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm"
             >
               <option value="">Export As...</option>
               <option value="csv">CSV</option>
@@ -85,13 +85,13 @@
         </div>
 
         <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-white/[0.03] p-3 rounded">
+          <div class="bg-white/5 p-3 rounded">
             <p class="text-sm text-gray-600">Link Success Rate</p>
             <p class="text-lg font-semibold text-white">
               {@health_report.summary.link_success_rate}%
             </p>
           </div>
-          <div class="bg-white/[0.03] p-3 rounded">
+          <div class="bg-white/5 p-3 rounded">
             <p class="text-sm text-gray-600">Last Updated</p>
             <p class="text-lg font-semibold text-white">
               {Calendar.strftime(@health_report.generated_at, "%Y-%m-%d %H:%M:%S UTC")}
@@ -118,7 +118,7 @@
 
   <%= if @health_report do %>
     <!-- Filters and Controls -->
-    <div class="bg-white/[0.03] rounded-lg">
+    <div class="bg-white/5 rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
           <div class="flex space-x-2">
@@ -172,7 +172,7 @@
     </div>
     
 <!-- Documentation Table -->
-    <div class="bg-white/[0.03] rounded-lg">
+    <div class="bg-white/5 rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-white/5">

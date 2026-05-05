@@ -413,7 +413,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
           :for={template <- @templates}
           phx-click="select_template"
           phx-value-template_id={template.id}
-          class="bg-white/[0.03] rounded-lg shadow-sm p-6 cursor-pointer hover:shadow-md transition-shadow border-2 border-transparent hover:border-blue-500 hover:border-blue-400"
+          class="bg-white/5 rounded-lg shadow-sm p-6 cursor-pointer hover:shadow-md transition-shadow border-2 border-transparent hover:border-blue-500 hover:border-blue-400"
         >
           <div class="flex items-start">
             <.icon
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
     <!-- Configuration Editor (if template selected) -->
       <div :if={@selected_template != nil} class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Configuration Form -->
-        <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="lg:col-span-2 bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-xl font-semibold text-white">
               Configure {get_in(@selected_template, [:name])}
@@ -594,7 +594,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
         </div>
         
     <!-- Template Info -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Template Information
           </h3>

@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
               <select
                 phx-change="select_adr"
                 name="adr_id"
-                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500"
+                class="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500"
                 disabled={@run_status != :idle}
               >
                 <option value="">-- Select an ADR --</option>
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
                 name="params"
                 rows="4"
                 placeholder="Enter parameters as JSON or key=value pairs (one per line)"
-                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500"
+                class="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-500"
                 disabled={@run_status != :idle}
               ><%= @params %></textarea>
             </div>
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
           <h4 class="text-sm font-medium text-gray-300 mb-2">
             Execution Logs
           </h4>
-          <div class="bg-white/[0.03] rounded-lg p-4 max-h-48 overflow-y-auto">
+          <div class="bg-white/5 rounded-lg p-4 max-h-48 overflow-y-auto">
             <pre class="text-xs font-mono text-gray-300"><%= Enum.join(@current_run_data.logs, "\n") %></pre>
           </div>
         </div>
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
 
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-white/[0.03]">
+            <thead class="bg-white/5">
               <tr>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   ADR

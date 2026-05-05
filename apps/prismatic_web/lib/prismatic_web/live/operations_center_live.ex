@@ -120,7 +120,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <header class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <header class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
           
     <!-- Operations Grid -->
           <div class="col-span-12 lg:col-span-9">
-            <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
               <div class="mb-6">
                 <h2 class="text-xl font-semibold text-white">
                   {get_category_display(@category)}
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   # Component: Category Navigation
   defp category_nav(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4">
       <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">
         Categories
       </h3>
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
   defp execution_modal(assigns) do
     ~H"""
     <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div class="bg-white/[0.03] rounded-lg shadow-xl max-w-2xl w-full p-6">
+      <div class="bg-white/5 rounded-lg shadow-xl max-w-2xl w-full p-6">
         <div class="flex items-start justify-between mb-4">
           <div class="flex items-center space-x-3">
             <div class="p-2 bg-green-500/10 rounded-lg">
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
           </button>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg p-4">
+        <div class="bg-white/5 rounded-lg p-4">
           <pre class="text-xs text-gray-300 overflow-auto max-h-96"><%= Jason.encode!(@result, pretty: true) %></pre>
         </div>
 

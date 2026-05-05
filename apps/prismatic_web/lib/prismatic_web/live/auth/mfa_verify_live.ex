@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
         <% end %>
         
     <!-- Verification Form -->
-        <div class="bg-white/[0.03]-xl rounded-lg p-8">
+        <div class="bg-white/5-xl rounded-lg p-8">
           <form phx-submit="verify_code" class="space-y-6">
             <div>
               <label for="code" class="sr-only">

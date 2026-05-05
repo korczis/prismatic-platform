@@ -833,7 +833,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Navbar Component
   defp navbar(assigns) do
     ~H"""
-    <nav class="bg-white/[0.03] border-b border-white/5 px-4 py-3">
+    <nav class="bg-white/5 border-b border-white/5 px-4 py-3">
       <div class="flex items-center justify-between">
         <!-- Left: Logo and Workspace -->
         <div class="flex items-center space-x-4">
@@ -904,7 +904,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Browser Pane Component
   defp browser_pane(assigns) do
     ~H"""
-    <div class="w-1/4 bg-white/[0.03] border-r border-white/5 flex flex-col overflow-hidden">
+    <div class="w-1/4 bg-white/5 border-r border-white/5 flex flex-col overflow-hidden">
       <!-- Browser Header -->
       <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between mb-3">
@@ -928,7 +928,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             name="query"
             value={@tree_filter}
             placeholder="Search entities..."
-            class="w-full pl-10 pr-4 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-lg focus:ring-4 focus:ring-indigo-500 focus:border-transparent"
+            class="w-full pl-10 pr-4 py-2 text-sm bg-white/5 border border-white/10 rounded-lg focus:ring-4 focus:ring-indigo-500 focus:border-transparent"
           />
         </div>
       </div>
@@ -1001,7 +1001,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Inspector Pane Component
   defp inspector_pane(assigns) do
     ~H"""
-    <div class="flex-1 bg-white/[0.03] flex flex-col overflow-hidden">
+    <div class="flex-1 bg-white/5 flex flex-col overflow-hidden">
       <!-- Inspector Header -->
       <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between mb-4">
@@ -1040,7 +1040,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
               class={[
                 "flex-1 px-3 py-2 text-sm font-medium rounded-md transition-all duration-200",
                 if(@active_tab == tab,
-                  do: "bg-white/[0.03] text-indigo-400 shadow-sm",
+                  do: "bg-white/5 text-indigo-400 shadow-sm",
                   else: "text-gray-400 hover:text-white"
                 )
               ]}
@@ -1075,7 +1075,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Transcript Pane Component
   defp transcript_pane(assigns) do
     ~H"""
-    <div class="w-1/4 bg-white/[0.03] border-l border-white/5 flex flex-col overflow-hidden">
+    <div class="w-1/4 bg-white/5 border-l border-white/5 flex flex-col overflow-hidden">
       <!-- Transcript Header -->
       <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between mb-3">
@@ -1097,7 +1097,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           <select
             phx-change="filter_events"
             name="filter[severity]"
-            class="flex-1 text-xs bg-white/[0.03] border border-white/10 rounded-lg px-2 py-1.5"
+            class="flex-1 text-xs bg-white/5 border border-white/10 rounded-lg px-2 py-1.5"
           >
             <option value="all">All Levels</option>
             <option value="info">Info</option>
@@ -1134,7 +1134,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
   defp event_item(assigns) do
     ~H"""
-    <div class="p-3 bg-white/[0.03] rounded-lg border border-white/5">
+    <div class="p-3 bg-white/5 rounded-lg border border-white/5">
       <div class="flex items-start space-x-2">
         <div class={[
           "flex-shrink-0 w-2 h-2 mt-1.5 rounded-full",
@@ -1165,7 +1165,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       <%= if @entity_data do %>
         <div class="space-y-3">
           <%= for {key, value} <- @entity_data.properties do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
               <span class="text-sm font-medium text-gray-400">
                 {String.capitalize(to_string(key))}
               </span>
@@ -1258,7 +1258,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg p-8 text-center">
+      <div class="bg-white/5 rounded-lg p-8 text-center">
         <canvas
           id="relations-graph"
           phx-hook="ChartJS"
@@ -1319,7 +1319,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       </div>
       
     <!-- Operations Chart -->
-      <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
         <h4 class="text-sm font-semibold text-white mb-4">Operations Timeline</h4>
         <div class="h-48">
           <canvas
@@ -1355,7 +1355,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       <h3 class="text-lg font-semibold text-white mb-4">Version History</h3>
 
       <div class="space-y-3">
-        <div class="p-4 bg-white/[0.03] rounded-lg border-l-4 border-indigo-500">
+        <div class="p-4 bg-white/5 rounded-lg border-l-4 border-indigo-500">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-medium text-white">Current Version</span>
             <span class="px-2 py-1 text-xs font-medium bg-indigo-500/10 text-indigo-800 text-indigo-300 rounded-full">
@@ -1382,7 +1382,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       phx-click="toggle_command_palette"
     >
       <div
-        class="bg-white/[0.03] rounded-xl shadow-2xl w-full max-w-2xl mx-4"
+        class="bg-white/5 rounded-xl shadow-2xl w-full max-w-2xl mx-4"
         phx-click-away="toggle_command_palette"
       >
         <!-- Search Input -->
@@ -1432,7 +1432,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         </div>
         
     <!-- Footer -->
-        <div class="px-4 py-3 bg-white/[0.03]/50 border-t border-white/5 flex items-center justify-between text-xs text-gray-400">
+        <div class="px-4 py-3 bg-white/5/50 border-t border-white/5 flex items-center justify-between text-xs text-gray-400">
           <div class="flex items-center space-x-4">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>

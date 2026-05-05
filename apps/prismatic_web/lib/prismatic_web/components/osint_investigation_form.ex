@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             type="text"
             placeholder="email@example.com, https://example.com, 12345678, etc."
             required
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
           />
           <p class="mt-1 text-sm text-gray-400">
             Enter email, URL, IČO, domain, phone, IP address, or person name
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               {"IP Address", :ip}
             ]}
             required
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           />
         </div>
         
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               {"High", :high},
               {"Critical", :critical}
             ]}
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           />
         </div>
         
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
         </div>
         
     <!-- Advanced Options (Collapsible) -->
-        <div :if={@show_advanced} class="space-y-4 p-4 bg-white/[0.03] rounded-lg">
+        <div :if={@show_advanced} class="space-y-4 p-4 bg-white/5 rounded-lg">
           <!-- Title -->
           <div>
             <label for="case_title" class="block mb-2 text-sm font-medium text-white">
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               field={@changeset[:title]}
               type="text"
               placeholder="Descriptive title for this investigation"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
           </div>
           
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               type="textarea"
               placeholder="Additional context or notes about this investigation"
               rows="3"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
           </div>
           
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               field={@changeset[:tags]}
               type="text"
               placeholder="comma, separated, tags"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
             <p class="mt-1 text-xs text-gray-400">
               Comma-separated list of tags for categorization

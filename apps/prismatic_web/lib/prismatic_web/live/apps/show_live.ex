@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
       </div>
       
     <!-- Performance Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Performance Overview
         </h3>
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
@@ -163,17 +163,17 @@ defmodule PrismaticWeb.Apps.ShowLive do
           </.link>
           <.link
             navigate={~p"/apps/#{@app_id}/telemetry"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" /> Telemetry
           </.link>
           <button
             phx-click="refresh_data"
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
-          <button class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5">
+          <button class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5">
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Restart
           </button>
         </div>
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
 
   defp app_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">

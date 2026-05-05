@@ -307,7 +307,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
       <div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 from-gray-950 to-slate-900">
         <!-- Header with Real-time Status -->
-        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
+        <div class="bg-white/5 shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: System Health Heatmap
   defp system_health_heatmap(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 h-full">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 h-full">
       <div class="p-6">
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-lg font-semibold text-white flex items-center">
@@ -508,7 +508,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Active Incidents Panel
   defp active_incidents_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 h-full">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 h-full">
       <div class="p-6">
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-lg font-semibold text-white flex items-center">
@@ -548,7 +548,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     ~H"""
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       <%= for kpi <- @kpi_metrics do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-400">{kpi.label}</p>
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Operations Queue Viewer
   defp ops_queue_viewer(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-lg font-semibold text-white flex items-center">
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         >
           <%= for {operation, index} <- Enum.with_index(@queue) do %>
             <div
-              class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg border-l-4 border-blue-500"
+              class="flex items-center justify-between p-4 bg-white/5 rounded-lg border-l-4 border-blue-500"
               data-operation-id={operation.id}
               data-index={index}
               draggable="true"
@@ -652,7 +652,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Resource Allocation Console
   defp resource_allocation_console(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
         <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-cpu-chip" class="h-5 w-5 mr-2 text-purple-600" /> Resource Allocation
@@ -731,7 +731,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <%= for {category, count} <- @active_operations do %>
-                <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+                <div class="text-center p-3 bg-white/5 rounded-lg">
                   <div class="text-lg font-bold text-white">{count}</div>
                   <div class="text-xs text-gray-400">
                     {category |> to_string() |> String.replace("_", " ") |> String.capitalize()}
@@ -749,7 +749,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Cost & Quota Monitor
   defp cost_quota_monitor(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
         <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-currency-dollar" class="h-5 w-5 mr-2 text-green-600" /> Cost & Quota Monitor
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           <h4 class="text-sm font-medium text-gray-300 mb-3">Quota Usage</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <%= for {quota_type, usage} <- @cost_data.quota_usage do %>
-              <div class="p-3 bg-white/[0.03] rounded-lg">
+              <div class="p-3 bg-white/5 rounded-lg">
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-sm font-medium text-gray-300">
                     {quota_type |> to_string() |> String.capitalize()}
@@ -842,14 +842,14 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Compliance Snapshot
   defp compliance_snapshot(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
         <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-shield-check" class="h-5 w-5 mr-2 text-green-600" /> Compliance Snapshot
         </h3>
         
     <!-- Overall Compliance Score -->
-        <div class="text-center p-6 bg-white/[0.03] rounded-lg mb-6">
+        <div class="text-center p-6 bg-white/5 rounded-lg mb-6">
           <div class="text-4xl font-bold text-green-600">{@compliance_data.overall_score}%</div>
           <div class="text-sm text-gray-400">Overall Compliance Score</div>
           <canvas
@@ -887,7 +887,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           </h4>
           <div class="space-y-2 max-h-40 overflow-y-auto">
             <%= for event <- Enum.take(@recent_events, 5) do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center space-x-2">
                   <.audit_event_icon type={event.event_type} />
                   <span class="text-sm text-gray-300">{event.description}</span>
@@ -1501,7 +1501,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       :high -> "border-orange-500 bg-orange-50 bg-orange-500/10"
       :medium -> "border-yellow-500 bg-yellow-50 bg-yellow-500/10"
       :low -> "border-blue-500 bg-blue-50 bg-blue-500/10"
-      _ -> "border-white/10 bg-white/[0.03]"
+      _ -> "border-white/10 bg-white/5"
     end
   end
 

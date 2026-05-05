@@ -105,7 +105,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
       </div>
       
     <!-- Specialists Deployed -->
-      <div class="bg-white/[0.03] p-6 rounded-lg shadow mb-8">
+      <div class="bg-white/5 p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-4 text-white">Specialists Deployed</h2>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <%= for specialist <- @specialists_deployed do %>
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
       </div>
       
     <!-- Recovery Operations -->
-      <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+      <div class="bg-white/5 p-6 rounded-lg shadow">
         <h2 class="text-xl font-semibold mb-4 text-white">Recovery Operations</h2>
         <div class="space-y-4">
           <%= for op <- @recovery_operations do %>

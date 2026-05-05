@@ -116,7 +116,7 @@ defmodule PrismaticWeb.RouteStatusLive do
     <div class="min-h-screen bg-gray-950 py-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow p-6 mb-8">
           <div class="flex items-center justify-between">
             <div>
               <h1 class="text-2xl font-bold text-white">
@@ -187,9 +187,9 @@ defmodule PrismaticWeb.RouteStatusLive do
         </div>
         
     <!-- Routes Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <table class="min-w-full divide-y divide-white/5">
-            <thead class="bg-white/[0.03]">
+            <thead class="bg-white/5">
               <tr>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Status
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.RouteStatusLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for route <- @routes do %>
                 <tr class="hover:bg-white/5">
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.RouteStatusLive do
         </div>
         
     <!-- Legend -->
-        <div class="mt-8 bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="mt-8 bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-sm font-medium text-white mb-4">
             Status Legend
           </h3>

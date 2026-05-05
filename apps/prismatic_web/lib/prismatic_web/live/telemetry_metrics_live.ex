@@ -266,7 +266,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
         <ConnectionHeartbeatComponent.connection_heartbeat
           connected={@connected}
           last_heartbeat={@last_updated}
-          class="px-4 py-2 bg-white/[0.03] rounded-lg shadow-sm border border-white/5"
+          class="px-4 py-2 bg-white/5 rounded-lg shadow-sm border border-white/5"
         />
       </div>
 
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     <!-- Auto-Refresh Control Panel -->
       <RefreshControlComponent.refresh_control
         current_interval={@refresh_interval}
-        class="px-4 py-2 bg-white/[0.03] rounded-lg shadow-sm border border-white/5"
+        class="px-4 py-2 bg-white/5 rounded-lg shadow-sm border border-white/5"
       />
     </div>
     """

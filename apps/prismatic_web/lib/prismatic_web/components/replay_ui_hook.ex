@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
 
   def replay_ui_hook(assigns) do
     ~H"""
-    <div class="replay-ui-hook bg-white/[0.03] border border-white/5 rounded-lg shadow-sm p-4 mb-4">
+    <div class="replay-ui-hook bg-white/5 border border-white/5 rounded-lg shadow-sm p-4 mb-4">
       <!-- Replay Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center space-x-3">
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         <div class="flex items-center space-x-2">
           <button
             type="button"
-            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5"
+            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5"
             phx-click={@on_replay_action.({:step})}
             disabled={@replay_session.status != :paused}
           >
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
 
           <button
             type="button"
-            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5"
+            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5"
             phx-click={@on_replay_action.({:reset})}
             disabled={@replay_session.status == :playing}
           >

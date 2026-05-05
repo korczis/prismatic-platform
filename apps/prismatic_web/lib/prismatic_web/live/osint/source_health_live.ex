@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Summary Stats -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-green-500/10">
                 <svg
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-yellow-500/10">
                 <svg
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-red-500/10">
                 <svg class="h-6 w-6 text-red-600 text-red-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-blue-500/10">
                 <svg class="h-6 w-6 text-blue-600 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <%= for source <- category.sources do %>
                   <% health = Map.get(@health_data, source.id, %{}) %>
-                  <div class="bg-white/[0.03] rounded-lg shadow p-4">
+                  <div class="bg-white/5 rounded-lg shadow p-4">
                     <div class="flex items-center justify-between mb-3">
                       <div class="flex items-center">
                         <div class={["w-3 h-3 rounded-full mr-3", status_color(Map.get(health, :status))]}></div>
@@ -657,9 +657,9 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               </div>
             <% else %>
               <!-- List View -->
-              <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+              <div class="bg-white/5 shadow rounded-lg overflow-hidden">
                 <table class="min-w-full divide-y divide-white/5">
-                  <thead class="bg-white/[0.03]">
+                  <thead class="bg-white/5">
                     <tr>
                       <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Source
@@ -681,7 +681,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                       </th>
                     </tr>
                   </thead>
-                  <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                  <tbody class="bg-white/5 divide-y divide-white/5">
                     <%= for source <- category.sources do %>
                       <% health = Map.get(@health_data, source.id, %{}) %>
                       <tr>

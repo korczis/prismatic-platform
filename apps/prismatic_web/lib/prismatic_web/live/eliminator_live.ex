@@ -515,7 +515,7 @@ defmodule PrismaticWeb.EliminatorLive do
             <button
               type="button"
               phx-click="refresh"
-              class="ml-3 inline-flex items-center rounded-lg border border-white/10 bg-white px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500/50 border-white/5 bg-white/[0.03] text-gray-400 hover:bg-white/5 hover:text-white"
+              class="ml-3 inline-flex items-center rounded-lg border border-white/10 bg-white px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500/50 border-white/5 bg-white/5 text-gray-400 hover:bg-white/5 hover:text-white"
             >
               <svg
                 class="mr-2 h-4 w-4"
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.EliminatorLive do
       </div>
       <!-- Filters and Controls -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-4">
+        <div class="bg-white/5 rounded-lg shadow-sm p-4">
           <div class="flex items-center space-x-4">
             <label
               for="filter-status"
@@ -566,10 +566,10 @@ defmodule PrismaticWeb.EliminatorLive do
       </div>
       <!-- Execution History Table -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div class="bg-white/[0.03] shadow-sm rounded-lg overflow-hidden">
+        <div class="bg-white/5 shadow-sm rounded-lg overflow-hidden">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th
                     scope="col"
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.EliminatorLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-white/5 bg-white divide-white/5 bg-white/[0.03]">
+              <tbody class="divide-y divide-white/5 bg-white divide-white/5 bg-white/5">
                 <%= for execution <- @executions do %>
                   <tr class="hover:bg-white/5">
                     <td class="whitespace-nowrap px-6 py-4 text-sm text-white">
@@ -661,7 +661,7 @@ defmodule PrismaticWeb.EliminatorLive do
                     <button
                       phx-click="page"
                       phx-value-page={@page - 1}
-                      class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
+                      class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 text-gray-300 border-white/5"
                     >
                       Previous
                     </button>
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.EliminatorLive do
                     <button
                       phx-click="page"
                       phx-value-page={@page + 1}
-                      class="ml-3 relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
+                      class="ml-3 relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 text-gray-300 border-white/5"
                     >
                       Next
                     </button>
@@ -692,7 +692,7 @@ defmodule PrismaticWeb.EliminatorLive do
                             if p == @page do
                               "z-10 bg-blue-50 border-blue-500 text-blue-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium bg-blue-500/10 text-blue-300"
                             else
-                              "bg-white/[0.03] border-white/10 text-gray-500 hover:bg-white/5 relative inline-flex items-center px-4 py-2 border text-sm font-medium bg-white/[0.03] border-white/5 text-gray-400"
+                              "bg-white/5 border-white/10 text-gray-500 hover:bg-white/5 relative inline-flex items-center px-4 py-2 border text-sm font-medium bg-white/5 border-white/5 text-gray-400"
                             end
                           }
                         >
@@ -712,9 +712,9 @@ defmodule PrismaticWeb.EliminatorLive do
         <div class="fixed inset-0 z-50 overflow-y-auto">
           <div class="flex min-h-screen items-center justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
-            <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
               <form phx-submit="start_execution">
-                <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   <div class="sm:flex sm:items-start">
                     <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
                       <h3 class="text-lg leading-6 font-medium text-white">
@@ -788,7 +788,7 @@ defmodule PrismaticWeb.EliminatorLive do
                     </div>
                   </div>
                 </div>
-                <div class="bg-white/[0.03] px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                <div class="bg-white/5 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                   <button
                     type="submit"
                     class="inline-flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 sm:ml-3 sm:w-auto sm:text-sm"
@@ -798,7 +798,7 @@ defmodule PrismaticWeb.EliminatorLive do
                   <button
                     type="button"
                     phx-click="hide_new_execution"
-                    class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:mt-0 sm:w-auto sm:text-sm"
+                    class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 bg-white/5 border-white/5 text-gray-300 hover:bg-white/5 sm:mt-0 sm:w-auto sm:text-sm"
                   >
                     Cancel
                   </button>
@@ -813,8 +813,8 @@ defmodule PrismaticWeb.EliminatorLive do
         <div class="fixed inset-0 z-50 overflow-y-auto">
           <div class="flex min-h-screen items-center justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
-            <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-              <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+              <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <div class="sm:flex sm:items-start">
                   <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
                     <h3 class="text-lg leading-6 font-medium text-white">
@@ -826,11 +826,11 @@ defmodule PrismaticWeb.EliminatorLive do
                   </div>
                 </div>
               </div>
-              <div class="bg-white/[0.03] px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+              <div class="bg-white/5 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                 <button
                   type="button"
                   phx-click="hide_result_modal"
-                  class="inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:w-auto sm:text-sm"
+                  class="inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 bg-white/5 border-white/5 text-gray-300 hover:bg-white/5 sm:w-auto sm:text-sm"
                 >
                   Close
                 </button>

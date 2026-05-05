@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
     <!-- Authorization Queue and Controls -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- Authorization Queue -->
-        <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="lg:col-span-2 bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Authorization Queue
           </h2>
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
         </div>
         
     <!-- Authorization Controls -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Quick Actions
           </h2>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
     <!-- Authorization Metrics and Recent Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Authorization Metrics Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Authorization Metrics</h3>
           <div class="relative h-64">
             <canvas
@@ -395,13 +395,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
         </div>
         
     <!-- Recent Approvals -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Recent Approvals
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for approval <- @recent_approvals do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
       </div>
       
     <!-- Approval Chain Visualization -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Approval Chain Status
         </h2>

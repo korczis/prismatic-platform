@@ -82,7 +82,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
     <!-- System Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <!-- Investigation Performance -->
-        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <div class="bg-white/5 p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Investigations</h3>
             <svg
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           </div>
         </div>
         <!-- Signal Processing -->
-        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <div class="bg-white/5 p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Signal Processing</h3>
             <svg
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           </div>
         </div>
         <!-- Detection Engine -->
-        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <div class="bg-white/5 p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Detection Engine</h3>
             <svg
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           </div>
         </div>
         <!-- Coordination -->
-        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <div class="bg-white/5 p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Coordination</h3>
             <svg
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
         </div>
       </div>
       <!-- Recent Investigations Feed -->
-      <div class="bg-white/[0.03] rounded-lg shadow">
+      <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">
           <h2 class="text-xl font-semibold text-white">
             Recent Investigations

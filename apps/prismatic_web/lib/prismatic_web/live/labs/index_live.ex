@@ -935,7 +935,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
       <% end %>
       
     <!-- Footer CTA -->
-      <div class="bg-white/[0.03] border-t border-white/5">
+      <div class="bg-white/5 border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="lg:flex lg:items-center lg:justify-between">
             <div>
@@ -956,7 +956,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
               <.link
                 href="https://docs.prismatic.io"
                 target="_blank"
-                class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center justify-center"
+                class="text-white bg-white/5 border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/5 text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center justify-center"
               >
                 <.icon name="hero-book-open" class="w-4 h-4 mr-2" /> Documentation
               </.link>
@@ -979,7 +979,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-shadow duration-200">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-shadow duration-200">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>
@@ -1004,7 +1004,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <div class="lg:hidden py-4">
           <button
             phx-click="toggle_mobile_controls"
-            class="w-full flex items-center justify-between text-white py-2 px-4 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-colors"
+            class="w-full flex items-center justify-between text-white py-2 px-4 bg-white/5 rounded-lg hover:bg-white/5 transition-colors"
           >
             <div class="flex items-center gap-2">
               <.icon name="hero-beaker" class="w-5 h-5 text-indigo-400" />
@@ -1343,7 +1343,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
   defp control_function_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-4 border border-white/10 hover:border-white/20 transition-colors">
+    <div class="bg-white/5 rounded-lg p-4 border border-white/10 hover:border-white/20 transition-colors">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <div class={"w-8 h-8 bg-#{@color}-500/10 rounded-lg flex items-center justify-center"}>
@@ -1447,7 +1447,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
   defp result_card(assigns) do
     ~H"""
-    <div class={"bg-white/[0.03] rounded-xl border border-#{@color}-500/20 p-6"}>
+    <div class={"bg-white/5 rounded-xl border border-#{@color}-500/20 p-6"}>
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
           <div class={"w-8 h-8 bg-#{@color}-500/10 rounded-lg flex items-center justify-center"}>
@@ -1470,7 +1470,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <div class="text-red-300">{@tile_state.error}</div>
           </div>
         <% else %>
-          <div class="bg-white/[0.03] rounded-lg p-3">
+          <div class="bg-white/5 rounded-lg p-3">
             <%= case @tile_key do %>
               <% :visitor_intelligence -> %>
                 <.visitor_intelligence_result
@@ -1534,7 +1534,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
   defp empty_results_state(assigns) do
     ~H"""
     <div class="text-center py-12">
-      <div class="w-16 h-16 bg-white/[0.03] rounded-xl flex items-center justify-center mx-auto mb-4">
+      <div class="w-16 h-16 bg-white/5 rounded-xl flex items-center justify-center mx-auto mb-4">
         <.icon name="hero-beaker" class="w-8 h-8 text-gray-400" />
       </div>
       <h3 class="text-lg font-medium text-white mb-2">No results yet</h3>
@@ -1588,7 +1588,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
     assigns = Map.put(assigns, :tile_state, tile_state)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-3">
+    <div class="bg-white/5 rounded-lg p-3">
       <h4 class="font-medium text-white mb-2">{@title}</h4>
       <form phx-submit="unified_execute" phx-value-function={@function} class="space-y-2">
         <%= case @function do %>
@@ -1781,7 +1781,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile: Entity Classification - classify entities from DD case using Labs.entity_to_signal
   defp tile_dd_classify(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-orange-500/20 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-orange-500/20 p-6 hover:shadow-xl transition-all duration-200">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
           <div class="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
@@ -1860,7 +1860,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <% entity_type = Map.get(signal, :entity_type, :unknown) %>
         <% confidence = Map.get(signal, :confidence, 0.0) %>
         <% signal_list = Map.get(signal, :signals, []) %>
-        <div class="bg-white/[0.03] rounded-lg p-4 space-y-3">
+        <div class="bg-white/5 rounded-lg p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-sm font-medium text-gray-300">Type Detected</span>
             <span class={[
@@ -1904,7 +1904,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile: Entity list from DD case
   defp tile_dd_entities(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
           <div class="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
@@ -1919,7 +1919,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
       <div class="space-y-2 max-h-96 overflow-y-auto">
         <%= for entity <- @dd_entities do %>
-          <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5 hover:border-white/10 transition-colors">
+          <div class="bg-white/5 rounded-lg p-3 border border-white/5 hover:border-white/10 transition-colors">
             <div class="flex items-start justify-between">
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2">
@@ -1963,7 +1963,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile: Agent task execution
   defp tile_dd_agent_tasks(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-purple-500/20 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-purple-500/20 p-6 hover:shadow-xl transition-all duration-200">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
           <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
@@ -2050,7 +2050,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Agent Result -->
       <%= if @tile_state.result && Map.has_key?(@tile_state.result, :task_type) do %>
-        <div class="bg-white/[0.03] rounded-lg p-4">
+        <div class="bg-white/5 rounded-lg p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs text-gray-400">Task: {@tile_state.result.task_type}</span>
             <span class="text-xs text-gray-500">
@@ -2059,7 +2059,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
               <% end %>
             </span>
           </div>
-          <div class="text-sm text-gray-300 font-mono bg-white/[0.03] rounded p-2 max-h-40 overflow-y-auto">
+          <div class="text-sm text-gray-300 font-mono bg-white/5 rounded p-2 max-h-40 overflow-y-auto">
             <pre class="whitespace-pre-wrap text-xs">{inspect(Map.get(@tile_state.result, :result, %{}), pretty: true, limit: 500)}</pre>
           </div>
         </div>

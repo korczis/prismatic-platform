@@ -225,7 +225,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
     <!-- Health Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- CPU Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">CPU</h3>
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_color(@metrics.cpu.status)}"}>
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
         </div>
         
     <!-- Memory Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Memory</h3>
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_color(@metrics.memory.status)}"}>
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
         </div>
         
     <!-- Storage Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Storage</h3>
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_color(@metrics.storage.status)}"}>
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
     <!-- Trending Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- CPU Trend Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6" data-system-type="cpu">
+        <div class="bg-white/5 rounded-lg shadow p-6" data-system-type="cpu">
           <h3 class="text-lg font-semibold text-white mb-4">
             CPU Utilization Trend
           </h3>
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
         </div>
         
     <!-- Memory Trend Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6" data-system-type="memory">
+        <div class="bg-white/5 rounded-lg shadow p-6" data-system-type="memory">
           <h3 class="text-lg font-semibold text-white mb-4">Memory Usage Trend</h3>
           <div class="h-64">
             <canvas
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
         </div>
         
     <!-- Storage Trend Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6" data-system-type="storage">
+        <div class="bg-white/5 rounded-lg shadow p-6" data-system-type="storage">
           <h3 class="text-lg font-semibold text-white mb-4">
             Storage Capacity Trend
           </h3>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
       </div>
       
     <!-- System Information -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-white mb-4">System Information</h3>
 
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">

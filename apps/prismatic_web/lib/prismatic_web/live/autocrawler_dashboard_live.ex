@@ -147,7 +147,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     ~H"""
     <div class="min-h-screen">
       <!-- Header -->
-      <div class="bg-white/[0.03]">
+      <div class="bg-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
             <div class="flex items-center">
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   defp active_runs_grid(assigns) do
     ~H"""
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div :for={run <- @runs} class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div :for={run <- @runs} class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -349,35 +349,35 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp system_performance_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           System Performance
         </h3>
 
         <dl class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
+          <div class="px-4 py-5 bg-white/5 rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Fetch Workers</dt>
             <dd class="mt-1 text-3xl font-semibold text-white">
               {Map.get(@stats, :active_workers, 0)}
             </dd>
           </div>
 
-          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
+          <div class="px-4 py-5 bg-white/5 rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Queue Size</dt>
             <dd class="mt-1 text-3xl font-semibold text-white">
               {Map.get(@stats, :queue_size, 0)}
             </dd>
           </div>
 
-          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
+          <div class="px-4 py-5 bg-white/5 rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Success Rate</dt>
             <dd class="mt-1 text-3xl font-semibold text-green-600">
               {Map.get(@stats, :success_rate, "0.0")}%
             </dd>
           </div>
 
-          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
+          <div class="px-4 py-5 bg-white/5 rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Avg Response</dt>
             <dd class="mt-1 text-3xl font-semibold text-white">
               {Map.get(@stats, :avg_response_time, 0)}ms
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp ml_performance_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           ML Model Performance
@@ -457,7 +457,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp evidence_quality_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Evidence & Quality
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp realtime_metrics_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Real-time Activity
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp evidence_timeline_chart(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <div id="evidence-timeline" class="h-64" phx-hook="EvidenceTimeline">
           <!-- Timeline will be rendered by JavaScript hook -->

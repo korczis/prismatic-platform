@@ -43,7 +43,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950 p-8">
       <h1 class="text-3xl font-bold mb-8 text-white">Optimization Dashboard</h1>
-      <div class="bg-white/[0.03] p-6 rounded-lg shadow mb-8">
+      <div class="bg-white/5 p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-4 text-white">Convergence Metrics</h2>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div>
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLive do
       </div>
       <div class="space-y-4">
         <%= for opt <- @active_optimizations do %>
-          <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+          <div class="bg-white/5 p-6 rounded-lg shadow">
             <div class="flex justify-between items-center mb-4">
               <div>
                 <h3 class="text-lg font-semibold text-white">{opt.name}</h3>

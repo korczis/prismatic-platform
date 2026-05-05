@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
     <Layouts.app flash={@flash} current_user={@current_user}>
       <div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mx-auto">
-          <div class="bg-white/[0.03]-lg rounded-lg overflow-hidden">
+          <div class="bg-white/5-lg rounded-lg overflow-hidden">
             <!-- Header -->
             <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8">
               <h1 class="text-3xl font-bold text-white">Multi-Factor Authentication</h1>
@@ -274,14 +274,14 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
           Scan this QR code with your authenticator app:
         </p>
 
-        <div class="flex justify-center bg-white/[0.03] p-8 border-2 border-white/5 rounded-lg">
+        <div class="flex justify-center bg-white/5 p-8 border-2 border-white/5 rounded-lg">
           {Phoenix.HTML.raw(@qr_code)}
         </div>
       </div>
 
       <div>
         <h3 class="text-lg font-medium text-white mb-2">Or enter this code manually:</h3>
-        <div class="bg-white/[0.03] p-4 rounded-lg border border-white/5">
+        <div class="bg-white/5 p-4 rounded-lg border border-white/5">
           <code class="text-lg font-mono text-white tracking-wider">{@secret}</code>
         </div>
       </div>
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
 
       <div>
         <h3 class="text-lg font-medium text-white mb-4">Your Backup Codes</h3>
-        <div class="bg-white/[0.03] p-6 rounded-lg border-2 border-white/5">
+        <div class="bg-white/5 p-6 rounded-lg border-2 border-white/5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-lg">
             <%= for code <- MFA.format_backup_codes(@backup_codes) do %>
               <div class="bg-white px-4 py-3 rounded border border-white/10 text-center">
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] p-6 rounded-lg">
+      <div class="bg-white/5 p-6 rounded-lg">
         <dl class="space-y-4">
           <div>
             <dt class="text-sm font-medium text-gray-500">Status</dt>

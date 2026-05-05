@@ -165,7 +165,7 @@ defmodule PrismaticWeb.DD.CalibrationLive do
 
         <section
           :if={@recent_cases != []}
-          class="bg-white/[0.03] rounded-lg p-5 border border-white/5"
+          class="bg-white/5 rounded-lg p-5 border border-white/5"
         >
           <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-gray-300 mb-3">
             Recent Decided Cases

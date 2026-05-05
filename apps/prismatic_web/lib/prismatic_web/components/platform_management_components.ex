@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   def stat_card(assigns) do
     ~H"""
     <div class={[
-      "p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5",
+      "p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5",
       @class
     ]}>
       <div class="flex items-center justify-between mb-2">
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
         "inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-indigo-600 text-white",
-          else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5"
+          else: "text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5"
         ),
         @class
       ]}
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
           name={@name}
           id={@name}
           value={@value}
-          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
+          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
           placeholder={@placeholder}
         />
       </div>

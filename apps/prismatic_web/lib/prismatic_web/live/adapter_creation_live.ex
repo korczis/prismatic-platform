@@ -245,13 +245,13 @@ defmodule PrismaticWeb.AdapterCreationLive do
       
     <!-- Action Buttons -->
       <%= unless @show_confirmation do %>
-        <div class="px-6 py-4 bg-white/[0.03]/50 border-t border-white/5 flex justify-between">
+        <div class="px-6 py-4 bg-white/5/50 border-t border-white/5 flex justify-between">
           <div>
             <%= if @current_step > 1 do %>
               <button
                 type="button"
                 phx-click="previous_step"
-                class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+                class="inline-flex items-center text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
               >
                 <svg class="w-4 h-4 mr-2 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <button
               type="button"
               phx-click="cancel_creation"
-              class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+              class="inline-flex items-center text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
             >
               Cancel
             </button>
@@ -1083,7 +1083,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         />
         
     <!-- Connection Test Section -->
-        <div class="border border-white/5 rounded-lg p-6 bg-white/[0.03]/50">
+        <div class="border border-white/5 rounded-lg p-6 bg-white/5/50">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-lg font-medium text-white">Connection Test</h3>
@@ -1955,7 +1955,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     <!-- Summary Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Basic Information -->
-        <div class="bg-white/[0.03]/50 rounded-lg p-6">
+        <div class="bg-white/5/50 rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4 flex items-center">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -1970,7 +1970,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           <dl class="space-y-3">
             <div>
               <dt class="text-sm font-medium text-gray-400">Name</dt>
-              <dd class="text-sm text-white font-mono bg-white/[0.03] px-2 py-1 rounded border">
+              <dd class="text-sm text-white font-mono bg-white/5 px-2 py-1 rounded border">
                 {@form_data.name}
               </dd>
             </div>
@@ -1992,7 +1992,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         </div>
         
     <!-- Configuration -->
-        <div class="bg-white/[0.03]/50 rounded-lg p-6">
+        <div class="bg-white/5/50 rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4 flex items-center">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -2017,7 +2017,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                   <dt class="text-sm font-medium text-gray-400">
                     {String.capitalize(String.replace(key, "_", " "))}
                   </dt>
-                  <dd class="text-sm text-white font-mono bg-white/[0.03] px-2 py-1 rounded border">
+                  <dd class="text-sm text-white font-mono bg-white/5 px-2 py-1 rounded border">
                     <%= if String.contains?(key, "password") or String.contains?(key, "key") do %>
                       ••••••••
                     <% else %>

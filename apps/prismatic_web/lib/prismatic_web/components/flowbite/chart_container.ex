@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
     assigns = assign_defaults(assigns)
 
     ~H"""
-    <div class={"bg-white/[0.03] rounded-lg shadow-lg border border-white/5 #{@class}"}>
+    <div class={"bg-white/5 rounded-lg shadow-lg border border-white/5 #{@class}"}>
       <!-- Header -->
       <div class="flex items-center justify-between p-6 border-b border-white/5">
         <div>

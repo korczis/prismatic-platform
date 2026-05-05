@@ -141,7 +141,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header Section -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="py-4">
             <div class="flex items-center justify-between">
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     ~H"""
     <div class="space-y-6">
       <!-- Session Information Card -->
-      <div class="bg-white/[0.03] shadow rounded-lg">
+      <div class="bg-white/5 shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <h3 class="text-lg leading-6 font-medium text-white">
             Session Information
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             <%= if @session.metadata && map_size(@session.metadata) > 0 do %>
               <div class="mt-6">
                 <h4 class="text-sm font-medium text-white">Session Metadata</h4>
-                <div class="mt-2 bg-white/[0.03] rounded-md p-3">
+                <div class="mt-2 bg-white/5 rounded-md p-3">
                   <pre class="text-xs text-gray-300 overflow-auto max-h-32">
     <%= Jason.encode!(@session.metadata, pretty: true) %></pre>
                 </div>
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     <!-- Progress Summary Cards -->
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <!-- Jobs Summary -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           </div>
           <%= if @jobs do %>
-            <div class="bg-white/[0.03] px-5 py-3">
+            <div class="bg-white/5 px-5 py-3">
               <div class="text-sm">
                 <span class="text-green-600 font-medium">
                   {Enum.count(@jobs, &(&1.status == :completed))} completed
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
         </div>
         
     <!-- Artifacts Summary -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           </div>
           <%= if @artifacts do %>
-            <div class="bg-white/[0.03] px-5 py-3">
+            <div class="bg-white/5 px-5 py-3">
               <div class="text-sm text-gray-300">
                 {@artifacts |> Enum.map(& &1.kind) |> Enum.uniq() |> Enum.join(", ")}
               </div>
@@ -450,7 +450,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
         </div>
         
     <!-- Execution Time -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           </div>
           <%= if @session && @session.metadata && Map.get(@session.metadata, :total_duration_ms) do %>
-            <div class="bg-white/[0.03] px-5 py-3">
+            <div class="bg-white/5 px-5 py-3">
               <div class="text-sm text-gray-300">
                 Total: {@session.metadata.total_duration_ms}ms
               </div>
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   def render_jobs_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow overflow-hidden sm:rounded-md">
+      <div class="bg-white/5 shadow overflow-hidden sm:rounded-md">
         <div class="px-4 py-5 sm:px-6">
           <h3 class="text-lg leading-6 font-medium text-white">
             Job Execution Status
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                   <%= if @selected_job == job.id do %>
                     <div class="mt-4 border-t border-white/5 pt-4">
                       <h4 class="text-sm font-medium text-white mb-2">Job Specification</h4>
-                      <div class="bg-white/[0.03] rounded-md p-3">
+                      <div class="bg-white/5 rounded-md p-3">
                         <pre class="text-xs text-gray-300 overflow-auto max-h-48">
     <%= Jason.encode!(job.spec, pretty: true) %></pre>
                       </div>
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   def render_artifacts_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow overflow-hidden sm:rounded-md">
+      <div class="bg-white/5 shadow overflow-hidden sm:rounded-md">
         <div class="px-4 py-5 sm:px-6">
           <h3 class="text-lg leading-6 font-medium text-white">
             Session Artifacts
@@ -650,14 +650,14 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                   <%= if @selected_artifact == artifact.id do %>
                     <div class="mt-4 border-t border-white/5 pt-4">
                       <h4 class="text-sm font-medium text-white mb-2">Artifact Data Preview</h4>
-                      <div class="bg-white/[0.03] rounded-md p-3">
+                      <div class="bg-white/5 rounded-md p-3">
                         <pre class="text-xs text-gray-300 overflow-auto max-h-64">
     <%= preview_artifact_data(artifact.data) %></pre>
                       </div>
 
                       <%= if artifact.metadata && map_size(artifact.metadata) > 0 do %>
                         <h4 class="text-sm font-medium text-white mt-4 mb-2">Metadata</h4>
-                        <div class="bg-white/[0.03] rounded-md p-3">
+                        <div class="bg-white/5 rounded-md p-3">
                           <pre class="text-xs text-gray-300 overflow-auto max-h-32">
     <%= Jason.encode!(artifact.metadata, pretty: true) %></pre>
                         </div>
@@ -688,7 +688,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     ~H"""
     <div class="space-y-6">
       <!-- Export Options -->
-      <div class="bg-white/[0.03] shadow rounded-lg">
+      <div class="bg-white/5 shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <h3 class="text-lg leading-6 font-medium text-white">
             Export Session Data
@@ -756,7 +756,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
       </div>
       
     <!-- Export History -->
-      <div class="bg-white/[0.03] shadow rounded-lg">
+      <div class="bg-white/5 shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <h3 class="text-lg leading-6 font-medium text-white">
             Export History

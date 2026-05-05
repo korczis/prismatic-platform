@@ -48,7 +48,7 @@ defmodule PrismaticWeb.SourceTemplateDetailLive do
         </p>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg p-6 mb-6">
+      <div class="bg-white/5 rounded-lg p-6 mb-6">
         <div class="text-sm font-medium text-gray-400 mb-2">
           Template ID
         </div>

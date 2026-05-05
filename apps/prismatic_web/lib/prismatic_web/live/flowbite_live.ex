@@ -212,7 +212,7 @@ defmodule PrismaticWeb.FlowbiteLive do
             id="generate-panel"
             aria-labelledby="generate-tab"
           >
-            <div class="bg-white/[0.03] rounded-lg p-6">
+            <div class="bg-white/5 rounded-lg p-6">
               <h2 class="text-lg font-medium text-white mb-4">Generate New Component</h2>
 
               <form id="generate-form" phx-submit="generate_component" class="space-y-4">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.FlowbiteLive do
             id="analyze-panel"
             aria-labelledby="analyze-tab"
           >
-            <div class="bg-white/[0.03] rounded-lg p-6">
+            <div class="bg-white/5 rounded-lg p-6">
               <h2 class="text-lg font-medium text-white mb-4">Analyze Existing Component</h2>
 
               <form phx-submit="analyze_component" class="space-y-4">
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.FlowbiteLive do
             id="browse-panel"
             aria-labelledby="browse-tab"
           >
-            <div class="bg-white/[0.03] rounded-lg p-6">
+            <div class="bg-white/5 rounded-lg p-6">
               <h2 class="text-lg font-medium text-white mb-4">Component Categories</h2>
 
               <div class="space-y-4">
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.FlowbiteLive do
     <!-- Results Panel -->
           <div class="space-y-6">
             <!-- Generated Component Result -->
-            <div :if={@generated_component} class="bg-white/[0.03] rounded-lg overflow-hidden">
+            <div :if={@generated_component} class="bg-white/5 rounded-lg overflow-hidden">
               <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex items-center justify-between">
                   <h3 class="text-lg font-medium text-white">Generated Component</h3>
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.FlowbiteLive do
             </div>
             
     <!-- Analysis Result -->
-            <div :if={@analysis_result} class="bg-white/[0.03] rounded-lg overflow-hidden">
+            <div :if={@analysis_result} class="bg-white/5 rounded-lg overflow-hidden">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">Analysis Results</h3>
               </div>
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.FlowbiteLive do
     <!-- Default help text -->
             <div
               :if={!@generated_component and !@analysis_result and !@loading}
-              class="bg-white/[0.03] rounded-lg p-6"
+              class="bg-white/5 rounded-lg p-6"
             >
               <div class="text-center text-gray-500">
                 <svg

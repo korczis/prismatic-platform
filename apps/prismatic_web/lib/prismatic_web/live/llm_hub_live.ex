@@ -1204,7 +1204,7 @@ defmodule PrismaticWeb.LlmHubLive do
         page_title="LLM Hub"
       />
 
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <.page_header subtitle="Central hub for agent societies, LLM chat, prompt management, and intelligent automation">
             <:title_content>
@@ -1239,7 +1239,7 @@ defmodule PrismaticWeb.LlmHubLive do
     <!-- Main 3-Column Layout -->
       <div class="flex-1 flex overflow-hidden">
         <!-- LEFT: Societies & Agents Tree (25%) -->
-        <div class="w-1/4 border-r border-white/5 bg-white/[0.03] overflow-y-auto">
+        <div class="w-1/4 border-r border-white/5 bg-white/5 overflow-y-auto">
           <div class="p-4 space-y-4">
             <!-- Societies Section -->
             <div>
@@ -1381,7 +1381,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       "max-w-3xl rounded-lg px-4 py-3",
                       if(turn.role == :user,
                         do: "bg-blue-600 text-white",
-                        else: "bg-white/[0.03] text-white border border-white/5"
+                        else: "bg-white/5 text-white border border-white/5"
                       )
                     ]}>
                       <div class="flex items-start space-x-3">
@@ -1426,7 +1426,7 @@ defmodule PrismaticWeb.LlmHubLive do
 
               <%= if @status == :thinking do %>
                 <div class="flex justify-start">
-                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white/[0.03] border border-white/5">
+                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white/5 border border-white/5">
                     <div class="flex items-center space-x-3">
                       <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-medium">
                         A
@@ -1443,7 +1443,7 @@ defmodule PrismaticWeb.LlmHubLive do
             </div>
             
     <!-- Input Area -->
-            <div class="border-t border-white/5 bg-white/[0.03] p-4">
+            <div class="border-t border-white/5 bg-white/5 p-4">
               <form phx-submit="send_message" class="flex space-x-2">
                 <input
                   type="text"
@@ -1490,7 +1490,7 @@ defmodule PrismaticWeb.LlmHubLive do
         </div>
         
     <!-- RIGHT: Stats & Info (25%) -->
-        <div class="w-1/4 border-l border-white/5 bg-white/[0.03] overflow-y-auto">
+        <div class="w-1/4 border-l border-white/5 bg-white/5 overflow-y-auto">
           <div class="p-4 space-y-6">
             <!-- Agent Info -->
             <%= if @current_agent do %>

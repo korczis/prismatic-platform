@@ -424,7 +424,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center">
             <div>
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             <div class="flex gap-2">
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5"
+                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-200 bg-white/5 hover:bg-white/5"
               >
                 <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -505,7 +505,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             <button
               phx-click="change_period"
               phx-value-period={period}
-              class={"px-4 py-2 text-sm font-medium rounded-md #{if @selected_period == period, do: "bg-blue-600 text-white", else: "bg-white/[0.03] text-gray-200 border border-white/10"}"}
+              class={"px-4 py-2 text-sm font-medium rounded-md #{if @selected_period == period, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-200 border border-white/10"}"}
             >
               {String.capitalize(to_string(period) |> String.replace("_", " "))}
             </button>
@@ -519,7 +519,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
           <div class="animate-pulse">
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <%= for _ <- 1..4 do %>
-                <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg h-32"></div>
+                <div class="bg-white/5 overflow-hidden shadow rounded-lg h-32"></div>
               <% end %>
             </div>
           </div>
@@ -529,7 +529,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <!-- Total Requests -->
-            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+            <div class="bg-white/5 overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
             
     <!-- Total Tokens -->
-            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+            <div class="bg-white/5 overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
             
     <!-- Prompt Tokens -->
-            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+            <div class="bg-white/5 overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
             
     <!-- Total Cost -->
-            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+            <div class="bg-white/5 overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -652,7 +652,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
         
     <!-- Provider Breakdown -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div class="bg-white/[0.03] shadow rounded-lg">
+          <div class="bg-white/5 shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <h3 class="text-lg leading-6 font-medium text-white">
                 Provider Breakdown
@@ -661,7 +661,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 <%= if @provider_breakdown != nil && map_size(@provider_breakdown) > 0 do %>
                   <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-white/5">
-                      <thead class="bg-white/[0.03]">
+                      <thead class="bg-white/5">
                         <tr>
                           <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                             Provider
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                           </th>
                         </tr>
                       </thead>
-                      <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                      <tbody class="bg-white/5 divide-y divide-white/5">
                         <%= for {provider, models} <- @provider_breakdown do %>
                           <%= for {model, data} <- models do %>
                             <tr>
@@ -715,7 +715,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
         
     <!-- Chart Placeholder -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <div class="bg-white/[0.03] shadow rounded-lg">
+          <div class="bg-white/5 shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <h3 class="text-lg leading-6 font-medium text-white">
                 Usage Trends

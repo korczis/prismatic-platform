@@ -470,7 +470,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp health_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">{@title}</p>
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-400">{@title}</p>
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
   defp overview_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold mb-4">System Overview</h3>
         <p class="text-gray-400">
           Operational dashboard showing real-time platform metrics and health status.
@@ -536,9 +536,9 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp processes_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow">
+    <div class="bg-white/5 rounded-lg shadow">
       <table class="w-full">
-        <thead class="bg-white/[0.03]">
+        <thead class="bg-white/5">
           <tr>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
               Process
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
   defp resources_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold mb-4">Resource Utilization</h3>
         <div class="space-y-4">
           <div>
@@ -597,7 +597,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp alerts_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <h3 class="text-lg font-semibold mb-4">Active Alerts</h3>
       <%= if Enum.empty?(@alerts) do %>
         <p class="text-gray-400">No active alerts</p>

@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Components.ProgressBar do
     ~H"""
     <div
       class={[
-        "w-full bg-white/[0.08] rounded-full overflow-hidden",
+        "w-full bg-white/10 rounded-full overflow-hidden",
         size_class(@size),
         @class
       ]}

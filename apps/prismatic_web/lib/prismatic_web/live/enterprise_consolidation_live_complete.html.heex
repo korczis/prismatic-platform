@@ -1,7 +1,7 @@
 <!-- Enterprise Consolidation Platform -->
 <div class="min-h-screen">
   <!-- Header Section -->
-  <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 mb-8">
+  <div class="bg-white/5-lg rounded-lg border border-white/5 mb-8">
     <div class="px-6 py-4 border-b border-white/5">
       <div class="flex justify-between items-center">
         <div>
@@ -43,7 +43,7 @@
   </div>
   
 <!-- Tab Navigation - Clean OSINT Design -->
-  <div class="bg-white/[0.03] border-b border-white/5 mb-8">
+  <div class="bg-white/5 border-b border-white/5 mb-8">
     <div class="px-6">
       <nav role="tablist" class="flex gap-x-6 -mb-px" aria-label="Tabs">
         <%= for {tab_id, tab_name} <- [
@@ -86,25 +86,25 @@
         <!-- Overview Tab Content -->
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <!-- Key Metrics Cards -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5-lg rounded-lg border border-white/5 p-6">
             <dt class="text-sm font-medium text-gray-500 truncate">Total Consolidations</dt>
             <dd class="mt-1 text-3xl font-semibold text-white">
               {@consolidation_metrics.total_consolidations}
             </dd>
           </div>
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5-lg rounded-lg border border-white/5 p-6">
             <dt class="text-sm font-medium text-gray-500 truncate">Active Consolidations</dt>
             <dd class="mt-1 text-3xl font-semibold text-green-600">
               {@consolidation_metrics.active_consolidations}
             </dd>
           </div>
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5-lg rounded-lg border border-white/5 p-6">
             <dt class="text-sm font-medium text-gray-500 truncate">Total Transaction Value</dt>
             <dd class="mt-1 text-3xl font-semibold text-white">
               {@consolidation_metrics.total_transaction_value}
             </dd>
           </div>
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5-lg rounded-lg border border-white/5 p-6">
             <dt class="text-sm font-medium text-gray-500 truncate">Avg Synergy Realization</dt>
             <dd class="mt-1 text-3xl font-semibold text-green-600">
               {@consolidation_metrics.average_synergy_realization}
@@ -115,7 +115,7 @@
 <!-- Charts Row -->
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <!-- Consolidation Timeline Chart -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Consolidation Timeline</h3>
             </div>
@@ -125,7 +125,7 @@
           </div>
           
 <!-- Synergy Realization Chart -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Synergy Realization</h3>
             </div>
@@ -136,7 +136,7 @@
         </div>
       <% "active" -> %>
         <!-- Active Consolidations Tab -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">Active Consolidations</h3>
           </div>
@@ -243,7 +243,7 @@
       <% "due_diligence" -> %>
         <!-- Due Diligence Tab -->
         <div class="space-y-6">
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Due Diligence Activities</h3>
             </div>
@@ -305,7 +305,7 @@
         <!-- Integration Planning Tab -->
         <div class="space-y-6">
           <%= for plan <- @integration_plans do %>
-            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+            <div class="bg-white/5-lg rounded-lg border border-white/5">
               <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex justify-between items-center">
                   <h3 class="text-lg font-semibold text-white">{plan.consolidation_name}</h3>
@@ -393,7 +393,7 @@
         <!-- Risk Assessment Tab -->
         <div class="space-y-6">
           <%= for risk_assessment <- @risk_assessments do %>
-            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+            <div class="bg-white/5-lg rounded-lg border border-white/5">
               <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex justify-between items-center">
                   <h3 class="text-lg font-semibold text-white">
@@ -494,7 +494,7 @@
         <!-- Performance Tracking Tab -->
         <div class="space-y-6">
           <!-- Synergy Realization -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Synergy Realization</h3>
             </div>
@@ -554,7 +554,7 @@
           </div>
           
 <!-- Integration Progress by Workstream -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">
                 Integration Progress by Workstream
@@ -599,7 +599,7 @@
       <% "reporting" -> %>
         <!-- Reporting Tab -->
         <div class="space-y-6">
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <div class="flex justify-between items-center">
                 <h3 class="text-lg font-semibold text-white">Reports and Analytics</h3>
@@ -683,7 +683,7 @@
       >
       </div>
       <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
-      <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+      <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             <%= case @modal_type do %>

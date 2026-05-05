@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950" data-test="labs-sessions-live">
       <!-- Page Header -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center">
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
             </div>
             <button
               phx-click="refresh_data"
-              class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
+              class="text-white bg-white/5 border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 bg-white/5 text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
             <.tab_button tab="active" active_tab={@active_tab} label="Active Sessions" count={@active_sessions_count} />
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       </div>
       
     <!-- Sessions List -->
-      <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
           <h3 class="text-lg font-semibold text-white">
             Running Sessions
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
   # Completed Sessions Tab
   defp completed_sessions_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+    <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">
           Completed Sessions
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
   # Failed Sessions Tab
   defp failed_sessions_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+    <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">
           Failed Sessions
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
   # Analytics Tab
   defp analytics_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+    <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">
           Session Analytics
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-5 hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-5 hover:shadow-lg transition-shadow duration-200">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>
@@ -437,15 +437,15 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       
     <!-- Resource Usage -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">CPU</p>
           <p class="text-sm font-semibold text-white">{@session.cpu_usage}%</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">Memory</p>
           <p class="text-sm font-semibold text-white">{@session.memory_usage}%</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">ETA</p>
           <p class="text-sm font-semibold text-white">{@session.eta_minutes}m</p>
         </div>
@@ -483,7 +483,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       <!-- Stats Grid Skeleton -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <%= for _i <- 1..4 do %>
-          <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-5">
+          <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-5">
             <div class="flex items-center justify-between">
               <div class="space-y-3">
                 <div class="h-4 bg-white/10 rounded w-20"></div>
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       </div>
       
     <!-- Sessions Card Skeleton -->
-      <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <div class="h-6 bg-white/10 rounded w-48"></div>
         </div>
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
               <div class="h-2.5 bg-white/10 rounded-full mb-4"></div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <%= for _j <- 1..3 do %>
-                  <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+                  <div class="bg-white/5 rounded-lg p-3 border border-white/5">
                     <div class="h-3 bg-white/10 rounded w-12 mb-2"></div>
                     <div class="h-4 bg-white/10 rounded w-8"></div>
                   </div>

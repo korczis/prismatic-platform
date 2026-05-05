@@ -226,7 +226,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
     ~H"""
     <div class="min-h-screen">
       <!-- Header -->
-      <div class="bg-white/[0.03]-sm border-b border-white/5">
+      <div class="bg-white/5-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-4">
             <div class="flex items-center space-x-4">
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
     ~H"""
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <!-- Orchestrator Status -->
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       </div>
       
     <!-- Health Score -->
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       </div>
       
     <!-- Active Servers -->
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       </div>
       
     <!-- Failed Servers -->
-      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp servers_grid(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden sm:rounded-md">
+    <div class="bg-white/5 overflow-hidden sm:rounded-md">
       <div class="px-4 py-5 sm:px-6">
         <h3 class="text-lg leading-6 font-medium text-white">MCP Servers</h3>
         <p class="mt-1 max-w-2xl text-sm text-gray-500">
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp health_chart(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden sm:rounded-lg">
+    <div class="bg-white/5 overflow-hidden sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
         <h3 class="text-lg leading-6 font-medium text-white">Health Overview</h3>
         <p class="mt-1 max-w-2xl text-sm text-gray-500">
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp system_resources_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden sm:rounded-lg">
+    <div class="bg-white/5 overflow-hidden sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
         <h3 class="text-lg leading-6 font-medium text-white">System Resources</h3>
       </div>

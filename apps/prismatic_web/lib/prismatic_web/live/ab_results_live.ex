@@ -135,7 +135,7 @@ defmodule PrismaticWeb.AbResultsLive do
     <!-- Results table -->
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
         <table class="w-full text-sm text-left text-gray-400">
-          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
             <tr>
               <th scope="col" class="px-6 py-3">Run ID</th>
               <th scope="col" class="px-6 py-3">Cohort</th>
@@ -148,14 +148,14 @@ defmodule PrismaticWeb.AbResultsLive do
           </thead>
           <tbody>
             <%= if Enum.empty?(filter_runs(@runs, @filter)) do %>
-              <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+              <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                 <td colspan="7" class="px-6 py-4 text-center text-gray-400">
                   No results found. Launch an A/B test to see results here.
                 </td>
               </tr>
             <% else %>
               <%= for run <- filter_runs(@runs, @filter) do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4 font-medium text-white">
                     {String.slice(run.run_id, 0..7)}
                   </td>
@@ -207,28 +207,28 @@ defmodule PrismaticWeb.AbResultsLive do
       
     <!-- Summary stats -->
       <div class="mt-6 grid grid-cols-1 lg:grid-cols-4 gap-4">
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Total Runs</div>
           <div class="text-2xl font-bold text-white">
             {length(@runs)}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Avg Latency</div>
           <div class="text-2xl font-bold text-white">
             {avg_latency(@runs)} ms
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Completed</div>
           <div class="text-2xl font-bold text-green-400">
             {count_by_status(@runs, "completed")}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Running</div>
           <div class="text-2xl font-bold text-yellow-400">
             {count_by_status(@runs, "running")}

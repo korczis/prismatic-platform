@@ -85,7 +85,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         </div>
         
     <!-- Status Bar -->
-        <div class="mb-6 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="mb-6 bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="p-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-6">
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.EvoStatsLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Fitness Chart -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Fitness Evolution
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.EvoStatsLive do
       </div>
       
     <!-- Diversity Chart -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Population Diversity
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.EvoStatsLive do
       </div>
       
     <!-- Convergence Analysis -->
-      <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="lg:col-span-2 bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Convergence Analysis
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   defp population_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="p-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">
           Population Scatter Plot
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   defp pareto_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="p-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">
           Pareto Frontier
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.EvoStatsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Agent Performance -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             AIAD Agent Performance
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         <div class="p-4">
           <div class="space-y-3">
             <%= for agent_type <- [:population_reviewer, :parameter_recommender, :stagnation_diagnostician] do %>
-              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div class="flex items-center space-x-3">
                   <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
                   <span class="font-medium text-white">
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.EvoStatsLive do
       </div>
       
     <!-- Recent Recommendations -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             Recent Recommendations
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   defp config_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="p-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">
           Evolution Configuration
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                   min="10"
                   max="500"
                   disabled={@running}
-                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
                 />
               </div>
 
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                   max="0.5"
                   step="0.01"
                   disabled={@running}
-                  class="block w-full rounded-md border-white/10 bg-white/[0.03] disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/5 disabled:opacity-50"
                 />
                 <span class="text-sm text-gray-400">
                   {@config.mutation_rate}
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                   max="1.0"
                   step="0.05"
                   disabled={@running}
-                  class="block w-full rounded-md border-white/10 bg-white/[0.03] disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/5 disabled:opacity-50"
                 />
                 <span class="text-sm text-gray-400">
                   {@config.crossover_rate}
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                   max="100000"
                   step="100"
                   disabled={@running}
-                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
                 />
               </div>
 
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                 <select
                   name="evaluator_type"
                   disabled={@running}
-                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
                 >
                   <option value="osint" selected={@config.evaluator_type == :osint}>OSINT Quality</option>
                   <option value="risk" selected={@config.evaluator_type == :risk}>Risk Assessment</option>

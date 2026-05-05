@@ -105,7 +105,7 @@ defmodule PrismaticWeb.DevCodeLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-4">
             <div>
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.DevCodeLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
             <%= for tab <- ["workspace", "workers", "blackboard", "history"] do %>
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.DevCodeLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Prompt Input -->
       <div class="lg:col-span-2">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.DevCodeLive do
     <!-- Quick Stats & Active Tasks -->
       <div class="space-y-6">
         <!-- Quick Stats -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Cluster Stats</h3>
           <div class="space-y-4">
             <div class="flex justify-between">
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.DevCodeLive do
         </div>
         
     <!-- Active Tasks -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Active Tasks</h3>
           <%= if @active_tasks == [] do %>
             <p class="text-sm text-gray-400 italic">No active tasks</p>
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.DevCodeLive do
     ~H"""
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for {worker_id, worker} <- @workers do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex justify-between items-start mb-4">
             <h3 class="text-lg font-semibold text-white">{worker_id}</h3>
             <span class={[
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.DevCodeLive do
               <span class="text-white">{format_time(worker.started_at)}</span>
             </div>
             <%= if worker.current_task do %>
-              <div class="mt-3 p-2 bg-white/[0.03] rounded">
+              <div class="mt-3 p-2 bg-white/5 rounded">
                 <span class="text-xs font-medium text-gray-300">Current Task:</span>
                 <p class="text-xs text-gray-400 truncate">{worker.current_task}</p>
               </div>
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.DevCodeLive do
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <!-- Recent Frames -->
       <div class="lg:col-span-3">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Recent DevCode Frames</h3>
 
           <%= if @recent_frames == [] do %>
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.DevCodeLive do
       
     <!-- Frame Stats -->
       <div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Frame Stats</h3>
           <div class="space-y-4">
             <div class="flex justify-between">
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.DevCodeLive do
 
   defp render_history(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">Completed Tasks</h3>
 
       <%= if @completed_tasks == [] do %>

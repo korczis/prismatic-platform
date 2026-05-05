@@ -213,7 +213,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp form_panel(assigns) do
     ~H"""
-    <section class="rounded-xl border border-white/10 bg-white/[0.03] p-6 space-y-6">
+    <section class="rounded-xl border border-white/10 bg-white/5 p-6 space-y-6">
       <div>
         <h2 class="text-lg font-semibold text-white">Run an assessment</h2>
         <p class="text-sm text-gray-400 mt-1">
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
     ~H"""
     <section class="space-y-6" id="cfo-cyber-risk-result" phx-hook="CfoDemoDownload">
       <%= if @assessment do %>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6 space-y-2">
+        <div class="rounded-xl border border-white/10 bg-white/5 p-6 space-y-2">
           <div class="flex items-center justify-between gap-4">
             <div>
               <h2 class="text-xl font-semibold text-white">
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp score_summary_block(assigns) do
     ~H"""
-    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-xl border border-white/10 bg-white/5 p-6">
       <h3 class="text-sm font-semibold text-gray-300 mb-4 uppercase tracking-wide">
         Quantified outcome
       </h3>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp executive_block(assigns) do
     ~H"""
-    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
+    <div class="rounded-xl border border-white/10 bg-white/5 p-6 space-y-4">
       <div>
         <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wide">Executive summary</h3>
         <p class="text-sm text-gray-200 mt-2 whitespace-pre-line">
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp findings_block(assigns) do
     ~H"""
-    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-xl border border-white/10 bg-white/5 p-6">
       <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">Top findings</h3>
       <%= if @summary.top_findings == [] do %>
         <p class="text-sm text-gray-500 italic">No material findings recorded.</p>
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp capability_block(assigns) do
     ~H"""
-    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-xl border border-white/10 bg-white/5 p-6">
       <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-3">
         Why trust this — capability trace
       </h3>
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp raw_pipeline_block(assigns) do
     ~H"""
-    <details class="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs text-gray-400">
+    <details class="rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-400">
       <summary class="cursor-pointer text-gray-300 select-none">
         Raw pipeline trace (engineer view)
       </summary>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp export_block(assigns) do
     ~H"""
-    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6">
+    <div class="rounded-xl border border-white/10 bg-white/5 p-6">
       <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-3">Export</h3>
       <div class="flex flex-wrap gap-2">
         <button
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.CfoDemo.CyberRiskLive do
 
   defp board_card_classes("Reject"), do: "border-red-500/30 bg-red-500/5 text-red-100"
 
-  defp board_card_classes(_), do: "border-white/10 bg-white/[0.03] text-gray-200"
+  defp board_card_classes(_), do: "border-white/10 bg-white/5 text-gray-200"
 
   defp short_id(nil), do: "—"
 

@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
       
     <!-- Stats Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-purple-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
       </div>
       
     <!-- Search and Filter Bar -->
-      <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-4">
+      <div class="mb-6 bg-white/5 rounded-lg shadow p-4">
         <div class="flex flex-col md:flex-row gap-4">
           <!-- Search Input -->
           <div class="flex-1">
@@ -403,10 +403,10 @@ defmodule PrismaticWeb.Admin.TraitsLive do
       </div>
       
     <!-- Traits Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
               <tr>
                 <th
                   scope="col"
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
             </thead>
             <tbody>
               <%= for trait <- @traits do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <th
                     scope="row"
                     class="px-6 py-4 font-medium text-white whitespace-nowrap text-white"
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
         
     <!-- Pagination -->
         <%= if @total_pages > 1 do %>
-          <div class="flex items-center justify-between px-6 py-4 bg-white/[0.03]">
+          <div class="flex items-center justify-between px-6 py-4 bg-white/5">
             <div class="text-sm text-gray-400">
               Showing <span class="font-medium">{(@current_page - 1) * @items_per_page + 1}</span>
               to <span class="font-medium">{min(@current_page * @items_per_page, @total_count)}</span>
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                   <li>
                     <.link
                       patch={build_path(assigns, page: @current_page - 1)}
-                      class="block px-3 py-2 ml-0 leading-tight text-gray-500 bg-white/[0.03] border border-white/10 rounded-l-lg hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"
+                      class="block px-3 py-2 ml-0 leading-tight text-gray-500 bg-white/5 border border-white/10 rounded-l-lg hover:bg-white/5 hover:text-gray-300 bg-white/5 border-white/5 text-gray-400 hover:bg-white/5"
                     >
                       Previous
                     </.link>
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                   <li>
                     <.link
                       patch={build_path(assigns, page: page)}
-                      class={"block px-3 py-2 leading-tight border #{if page == @current_page, do: "text-blue-600 bg-blue-50 border-blue-300 bg-white/5 text-white", else: "text-gray-500 bg-white/[0.03] border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"}"}
+                      class={"block px-3 py-2 leading-tight border #{if page == @current_page, do: "text-blue-600 bg-blue-50 border-blue-300 bg-white/5 text-white", else: "text-gray-500 bg-white/5 border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/5 border-white/5 text-gray-400 hover:bg-white/5"}"}
                     >
                       {page}
                     </.link>
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                   <li>
                     <.link
                       patch={build_path(assigns, page: @current_page + 1)}
-                      class="block px-3 py-2 leading-tight text-gray-500 bg-white/[0.03] border border-white/10 rounded-r-lg hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"
+                      class="block px-3 py-2 leading-tight text-gray-500 bg-white/5 border border-white/10 rounded-r-lg hover:bg-white/5 hover:text-gray-300 bg-white/5 border-white/5 text-gray-400 hover:bg-white/5"
                     >
                       Next
                     </.link>

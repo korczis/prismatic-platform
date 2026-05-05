@@ -182,7 +182,7 @@ defmodule PrismaticWeb.LandingLive do
 
           <.link
             navigate={~p"/osint"}
-            class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white/90 hover:bg-white/[0.03] rounded-2xl shadow-2xl backdrop-blur-md transform hover:scale-105 transition-all duration-300"
+            class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white/90 hover:bg-white/5 rounded-2xl shadow-2xl backdrop-blur-md transform hover:scale-105 transition-all duration-300"
           >
             <svg
               class="w-6 h-6 mr-3 group-hover:scale-110 transition-transform"
@@ -1311,7 +1311,7 @@ defmodule PrismaticWeb.LandingLive do
 
   defp comparison_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden hover:shadow-2xl transition-all duration-300">
+    <div class="bg-white/5 rounded-2xl shadow-xl border border-white/5 overflow-hidden hover:shadow-2xl transition-all duration-300">
       <!-- Card Header -->
       <div class="bg-gradient-to-r from-gray-50 to-gray-100 from-gray-950 to-gray-900 px-6 py-4 border-b border-white/5">
         <h4 class="text-lg font-bold text-white text-center">
@@ -1412,7 +1412,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="flex flex-col sm:flex-row gap-6 justify-center">
               <.link
                 navigate={~p"/dashboard"}
-                class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white hover:bg-white/[0.03] rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-300"
+                class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white hover:bg-white/5 rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-300"
               >
                 <svg
                   class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform"
@@ -1493,7 +1493,7 @@ defmodule PrismaticWeb.LandingLive do
 
   defp benefit_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-2xl p-8 border border-white/5 shadow-lg">
+    <div class="bg-white/5 rounded-2xl p-8 border border-white/5 shadow-lg">
       <div class={"w-12 h-12 rounded-xl flex items-center justify-center mb-6 #{get_color_class(@color, "bg")}"}>
         {raw(get_icon(@icon, "w-6 h-6 text-white"))}
       </div>
@@ -1557,7 +1557,7 @@ defmodule PrismaticWeb.LandingLive do
 
   defp tech_badge(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl p-4 border border-white/5 shadow-sm hover:shadow-lg transition-all duration-200 text-center">
+    <div class="bg-white/5 rounded-xl p-4 border border-white/5 shadow-sm hover:shadow-lg transition-all duration-200 text-center">
       <div class="text-lg font-bold text-white mb-1">
         {@name}
       </div>

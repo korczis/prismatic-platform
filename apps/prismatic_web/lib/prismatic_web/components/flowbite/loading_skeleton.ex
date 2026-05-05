@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
       
     <!-- Rows -->
       <%= for _ <- 1..@rows do %>
-        <div class="flex space-x-4 mb-3 p-4 bg-white/[0.03] border-b border-white/5">
+        <div class="flex space-x-4 mb-3 p-4 bg-white/5 border-b border-white/5">
           <%= for _ <- 1..@columns do %>
             <div class="flex-1 h-4 bg-white/10 rounded"></div>
           <% end %>
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
     ~H"""
     <div class={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 #{@class}"}>
       <%= for _ <- 1..@count do %>
-        <div class="animate-pulse bg-white/[0.03] rounded-lg shadow-lg p-6">
+        <div class="animate-pulse bg-white/5 rounded-lg shadow-lg p-6">
           <!-- Header -->
           <div class="flex items-center justify-between mb-4">
             <div class="h-6 bg-white/10 rounded w-1/3"></div>
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
   @spec chart_skeleton(term()) :: term()
   def chart_skeleton(assigns) do
     ~H"""
-    <div class={"animate-pulse bg-white/[0.03] rounded-lg shadow-lg p-6 #{@class}"}>
+    <div class={"animate-pulse bg-white/5 rounded-lg shadow-lg p-6 #{@class}"}>
       <!-- Chart Title -->
       <div class="flex items-center justify-between mb-6">
         <div class="h-6 bg-white/10 rounded w-1/3"></div>
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
     ~H"""
     <div class={"space-y-3 #{@class}"}>
       <%= for _ <- 1..@items do %>
-        <div class="animate-pulse flex items-center space-x-4 p-4 bg-white/[0.03] rounded-lg shadow">
+        <div class="animate-pulse flex items-center space-x-4 p-4 bg-white/5 rounded-lg shadow">
           <!-- Avatar -->
           <div :if={@avatar} class="rounded-full bg-white/10 h-12 w-12"></div>
           

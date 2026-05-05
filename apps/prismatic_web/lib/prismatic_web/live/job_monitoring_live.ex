@@ -129,7 +129,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
               name="query"
               value={@search_query}
               placeholder="Search jobs by ID, name, or workflow..."
-              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500"
+              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500"
             />
           </form>
         </div>
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
           <select
             phx-change="filter_status"
             name="status"
-            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+            class="px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
           >
             <option value="all" selected={@filter_status == "all"}>All Status</option>
             <option value="pending" selected={@filter_status == "pending"}>Pending</option>
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
       <% else %>
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-white/5">
-            <thead class="bg-white/[0.03]">
+            <thead class="bg-white/5">
               <tr>
                 <th class="px-3 py-3 text-left">
                   <input
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for job <- @filtered_jobs do %>
                 <tr class="hover:bg-white/5 transition-colors">
                   <td class="px-3 py-4">

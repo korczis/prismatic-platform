@@ -156,7 +156,7 @@ defmodule PrismaticWeb.SocietyChatLive do
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for society <- @societies do %>
               <.link navigate={~p"/hub/societies/#{society.id}/room"} class="block">
-                <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 hover:shadow-md transition">
+                <div class="bg-white/5 rounded-lg shadow-sm p-6 hover:shadow-md transition">
                   <h3 class="text-xl font-semibold text-white">
                     #{society.name}
                   </h3>
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   defp render_society_chat(assigns) do
     ~H"""
     <!-- Member Sidebar -->
-    <div class="w-64 bg-white/[0.03] border-r border-white/5">
+    <div class="w-64 bg-white/5 border-r border-white/5">
       <div class="p-4 border-b border-white/5">
         <h2 class="text-lg font-semibold text-white">
           #{@society.name}
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.SocietyChatLive do
     ~H"""
     <div class="flex-1 flex flex-col">
       <!-- Header -->
-      <div class="bg-white/[0.03] border-b border-white/5 p-4">
+      <div class="bg-white/5 border-b border-white/5 p-4">
         <h2 class="text-lg font-semibold text-white">
           Direct Message with @{@other_agent_id}
         </h2>

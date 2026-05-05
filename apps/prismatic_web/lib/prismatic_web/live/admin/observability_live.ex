@@ -221,36 +221,36 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
       </div>
 
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Events/sec</div>
           <div class="text-3xl font-bold text-blue-400">
             {@metrics.events_per_second}
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">P95 Latency</div>
           <div class="text-3xl font-bold text-green-400">
             {@metrics.p95_latency} ms
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">P99 Latency</div>
           <div class="text-3xl font-bold text-yellow-400">
             {@metrics.p99_latency} ms
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Error Rate</div>
           <div class="text-3xl font-bold text-red-400">{@metrics.error_rate}%</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Active Alerts</div>
           <div class="text-3xl font-bold text-orange-600 text-orange-400">{length(@alerts)}</div>
         </div>
       </div>
 
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Event Rate Over Time
           </h2>
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Event Types Distribution
           </h2>
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
         </div>
       </div>
 
-      <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="mb-8 bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Active Alerts</h2>
         <%= if Enum.empty?(@alerts) do %>
           <div class="text-center py-8 text-gray-400">
@@ -307,13 +307,13 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
         <% end %>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h2 class="text-xl font-semibold text-white">Recent Events</h2>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Timestamp</th>
                 <th scope="col" class="px-6 py-3">Type</th>
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
             </thead>
             <tbody>
               <%= for event <- @events do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                   <td class="px-6 py-4 text-xs">{Calendar.strftime(event.timestamp, "%H:%M:%S")}</td>
                   <td class="px-6 py-4 font-mono text-xs">{event.type}</td>
                   <td class="px-6 py-4">

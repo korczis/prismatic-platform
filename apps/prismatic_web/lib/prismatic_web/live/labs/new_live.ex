@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Labs.NewLive do
     ~H"""
     <div class="min-h-screen bg-gray-950" data-test="labs-new-live">
       <!-- Page Header -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div class="flex items-center">
             <.link
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Labs.NewLive do
       
     <!-- Progress Indicator -->
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center space-x-3">
               <%= for step_num <- 1..@total_steps do %>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Labs.NewLive do
       
     <!-- Main Content -->
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+        <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
           <div class="p-6 sm:p-8">
             <%= case @step do %>
               <% 1 -> %>
@@ -215,14 +215,14 @@ defmodule PrismaticWeb.Labs.NewLive do
               <%= if @step > 1 do %>
                 <button
                   phx-click="prev_step"
-                  class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
+                  class="text-white bg-white/5 border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/5 text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
                 >
                   <.icon name="hero-arrow-left" class="w-4 h-4 mr-2" /> Previous
                 </button>
               <% else %>
                 <button
                   phx-click="cancel_creation"
-                  class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
+                  class="text-white bg-white/5 border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/5 text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
                 >
                   <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> Cancel
                 </button>
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.Labs.NewLive do
             phx-change="update_form"
             phx-value-field="name"
             value={Map.get(@form_data, "name", "")}
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
             placeholder="e.g., Advanced OSINT Cognitive Model"
           />
         </div>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Labs.NewLive do
             phx-change="update_form"
             phx-value-field="description"
             rows="4"
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
             placeholder="Describe the purpose and goals of this experimental lab"
           >{Map.get(@form_data, "description", "")}</textarea>
         </div>
@@ -303,7 +303,7 @@ defmodule PrismaticWeb.Labs.NewLive do
             <select
               phx-change="update_form"
               phx-value-field="domain"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">Select a domain</option>
               <option value="osint" selected={Map.get(@form_data, "domain") == "osint"}>
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.Labs.NewLive do
             <select
               phx-change="update_form"
               phx-value-field="priority"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="low" selected={Map.get(@form_data, "priority") == "low"}>
                 Low Priority
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                   "relative border-2 rounded-xl p-5 cursor-pointer transition-all duration-200 hover:shadow-md",
                   if(Map.get(@form_data, "model") == model.id,
                     do: "border-blue-500 bg-blue-50 bg-blue-500/20 ring-2 ring-blue-500/20",
-                    else: "border-white/5 hover:border-white/10 bg-white/[0.03]"
+                    else: "border-white/5 hover:border-white/10 bg-white/5"
                   )
                 ]}
                 phx-click="update_form"
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                 step="0.001"
                 min="0"
                 max="1"
-                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/[0.03] border-white/5 placeholder-gray-500 text-white"
+                class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
               />
             </div>
             <div>
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                 value={Map.get(@form_data, "batch_size", "32")}
                 min="1"
                 max="1024"
-                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/[0.03] border-white/5 placeholder-gray-500 text-white"
+                class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
               />
             </div>
           </div>
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           <select
             phx-change="update_form"
             phx-value-field="experiment_type"
-            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white"
+            class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 placeholder-gray-500 text-white"
           >
             <option value="">Select experiment type</option>
             <option value="training" selected={Map.get(@form_data, "experiment_type") == "training"}>
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                 value={Map.get(@form_data, "cpu_cores", "4")}
                 min="1"
                 max="32"
-                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/[0.03] border-white/5 text-white"
+                class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
               />
             </div>
             <div>
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                 value={Map.get(@form_data, "memory_gb", "8")}
                 min="1"
                 max="128"
-                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/[0.03] border-white/5 text-white"
+                class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
               />
             </div>
           </div>
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Labs.NewLive do
             <select
               phx-change="update_form"
               phx-value-field="storage"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 text-white"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 text-white"
             >
               <option value="1gb" selected={Map.get(@form_data, "storage") == "1gb"}>1 GB</option>
               <option value="5gb" selected={Map.get(@form_data, "storage") == "5gb"}>5 GB</option>
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.Labs.NewLive do
             <select
               phx-change="update_form"
               phx-value-field="duration"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 text-white"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 bg-white/5 border-white/5 text-white"
             >
               <option value="1h" selected={Map.get(@form_data, "duration") == "1h"}>1 Hour</option>
               <option value="4h" selected={Map.get(@form_data, "duration") == "4h"}>4 Hours</option>
@@ -580,7 +580,7 @@ defmodule PrismaticWeb.Labs.NewLive do
       </div>
 
       <div class="bg-gray-950/50 rounded-xl border border-white/5 overflow-hidden">
-        <div class="px-5 py-4 bg-white/[0.03] border-b border-white/5">
+        <div class="px-5 py-4 bg-white/5 border-b border-white/5">
           <h4 class="text-base font-semibold text-white">
             Lab Configuration Summary
           </h4>

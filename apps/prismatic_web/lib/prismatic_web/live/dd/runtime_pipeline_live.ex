@@ -186,7 +186,7 @@ defmodule PrismaticWeb.DD.RuntimePipelineLive do
           </button>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg border border-white/10 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/10 p-6">
           <form phx-submit="run_pipeline" phx-change="update_input">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div>
@@ -303,7 +303,7 @@ defmodule PrismaticWeb.DD.RuntimePipelineLive do
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="bg-white/[0.03] rounded-lg border border-white/10 p-4">
+            <div class="bg-white/5 rounded-lg border border-white/10 p-4">
               <h4 class="text-sm font-semibold text-white mb-3">Source Reliability</h4>
               <div class="space-y-2">
                 <div class="flex justify-between text-sm">
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.DD.RuntimePipelineLive do
               </div>
             </div>
 
-            <div class="bg-white/[0.03] rounded-lg border border-white/10 p-4">
+            <div class="bg-white/5 rounded-lg border border-white/10 p-4">
               <h4 class="text-sm font-semibold text-white mb-3">Anomalies</h4>
               <div class="space-y-2">
                 <div class="flex justify-between text-sm">
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.DD.RuntimePipelineLive do
               </div>
             </div>
 
-            <div class="bg-white/[0.03] rounded-lg border border-white/10 p-4">
+            <div class="bg-white/5 rounded-lg border border-white/10 p-4">
               <h4 class="text-sm font-semibold text-white mb-3">Uncertainty</h4>
               <div class="space-y-2">
                 <div class="flex justify-between text-sm">
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.DD.RuntimePipelineLive do
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div
                 :for={profile <- @result.actor_profiles}
-                class="bg-white/[0.03] rounded-lg border border-white/10 p-4"
+                class="bg-white/5 rounded-lg border border-white/10 p-4"
               >
                 <div class="flex items-center justify-between mb-2">
                   <h4 class="text-sm font-semibold text-white">{profile.actor_name}</h4>
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.DD.RuntimePipelineLive do
 
           <div>
             <h3 class="text-sm font-semibold text-gray-300 mb-3">Reasoning Trace (10 stages)</h3>
-            <div class="bg-white/[0.03] rounded-lg border border-white/10 p-4">
+            <div class="bg-white/5 rounded-lg border border-white/10 p-4">
               <ol class="space-y-2">
                 <li
                   :for={{step, idx} <- Enum.with_index(@result.reasoning_trace, 1)}
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.DD.RuntimePipelineLive do
   @spec stat_tile(map()) :: Phoenix.LiveView.Rendered.t()
   defp stat_tile(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-3 border border-white/5">
       <p class="text-xs text-gray-400">{@label}</p>
       <p class={"text-xl font-bold text-#{@color}-300"}>{@value}</p>
     </div>

@@ -510,7 +510,7 @@ defmodule PrismaticWeb.KernelAdrLive do
       breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "ADRs"}]}
     >
       <!-- Search and Filters -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
           <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
             <!-- Search -->
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.KernelAdrLive do
     <!-- ADR List -->
       <div class="space-y-6">
         <%= for adr <- @adrs do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 hover:shadow-lg transition-shadow">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 hover:shadow-lg transition-shadow">
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <div class="flex items-center space-x-3 mb-3">
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.KernelAdrLive do
         <% end %>
 
         <%= if @adrs == [] do %>
-          <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+          <div class="text-center py-12 bg-white/5 rounded-lg shadow-md border border-white/5">
             <.icon name="hero-document-text" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
             <h3 class="text-sm font-medium text-white mb-2">No ADRs found</h3>
             <p class="text-sm text-gray-500">
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.KernelAdrLive do
         </.link>
       </:actions>
       <!-- ADR Summary Card -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center space-x-3">
             <.icon name={get_category_icon(@selected_adr.category)} class="w-8 h-8 text-indigo-500" />
@@ -742,12 +742,12 @@ defmodule PrismaticWeb.KernelAdrLive do
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Context and Decision -->
         <div class="space-y-6">
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Context</h3>
             <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.context}</p>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Decision</h3>
             <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.decision}</p>
           </div>
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.KernelAdrLive do
         
     <!-- Consequences and Analysis -->
         <div class="space-y-6">
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Consequences</h3>
             <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.consequences}</p>
           </div>
@@ -811,7 +811,7 @@ defmodule PrismaticWeb.KernelAdrLive do
     ~H"""
     <div class="space-y-6">
       <!-- Analysis Controls -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-white">
             {String.capitalize(to_string(@analysis_tab))} Analysis
@@ -839,7 +839,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
           <div class="space-y-4">
             <%= for {section, data} <- analysis do %>
-              <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="bg-white/5 rounded-lg p-4">
                 <h5 class="text-sm font-medium text-blue-800 mb-3">
                   {String.capitalize(to_string(section))}
                 </h5>
@@ -864,7 +864,7 @@ defmodule PrismaticWeb.KernelAdrLive do
           </div>
         </div>
       <% else %>
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg p-8 text-center">
+        <div class="bg-white/5 border border-white/5 rounded-lg p-8 text-center">
           <.icon name="hero-magnifying-glass" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h4 class="text-sm font-medium text-white mb-2">No Deep Analysis Available</h4>
           <p class="text-sm text-gray-500 mb-4">

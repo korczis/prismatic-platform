@@ -681,7 +681,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       <div class="max-w-2xl">
         <h1 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Create New Entity</h1>
 
-        <form phx-submit="create_entity" class="bg-white/[0.03] rounded-lg shadow p-4 sm:p-6 space-y-4">
+        <form phx-submit="create_entity" class="bg-white/5 rounded-lg shadow p-4 sm:p-6 space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-1">
               Entity Type *
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </nav>
       
     <!-- Header Card -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-4 sm:p-6 mb-4 sm:mb-6">
+      <div class="bg-white/5 rounded-lg shadow p-4 sm:p-6 mb-4 sm:mb-6">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div class="flex items-center gap-4">
             <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
@@ -885,7 +885,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </div>
       
     <!-- Tab Content -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-6">
+      <div class="bg-white/5 rounded-lg shadow p-3 sm:p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
             <.entity_overview
@@ -959,7 +959,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             value={@search_query}
             phx-debounce="300"
             placeholder="Search entities by name..."
-            class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
       </form>
@@ -981,7 +981,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       
     <!-- Entities Grid -->
       <%= if Enum.empty?(@entities) do %>
-        <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+        <div class="bg-white/5 rounded-lg shadow p-12 text-center">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -1008,7 +1008,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         <% total = length(@entities) %>
         <% total_pages = max(ceil(total / @per_page), 1) %>
         <% page_entities = @entities |> Enum.drop((@page - 1) * @per_page) |> Enum.take(@per_page) %>
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <table class="min-w-full divide-y divide-white/5">
             <thead class="bg-gray-950">
               <tr>
@@ -1491,7 +1491,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                       <span class="text-xs text-gray-500">{format_date(data.analyzed_at)}</span>
                     <% end %>
                   </div>
-                  <pre class="text-xs text-gray-400 bg-white/[0.03] rounded p-3 overflow-x-auto">{Jason.encode!(data, pretty: true)}</pre>
+                  <pre class="text-xs text-gray-400 bg-white/5 rounded p-3 overflow-x-auto">{Jason.encode!(data, pretty: true)}</pre>
                 </div>
               <% end %>
             </div>

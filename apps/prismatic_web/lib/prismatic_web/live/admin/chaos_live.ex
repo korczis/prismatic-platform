@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
             </button>
             <button
               phx-click="view_playbook"
-              class="text-white bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5"
+              class="text-white bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg px-5 py-2.5 bg-white/5 text-white border-white/5 hover:bg-white/5"
             >
               📖 View Playbook
             </button>
@@ -145,23 +145,23 @@ defmodule PrismaticWeb.Admin.ChaosLive do
       </div>
 
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Total Scenarios</div>
           <div class="text-3xl font-bold text-white">{@stats.total_scenarios}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Passed</div>
           <div class="text-3xl font-bold text-green-400">{@stats.passed}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Partial</div>
           <div class="text-3xl font-bold text-yellow-400">{@stats.partial}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Failed</div>
           <div class="text-3xl font-bold text-red-400">{@stats.failed}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400 mb-1">Resilience Score</div>
           <div class="text-3xl font-bold text-blue-400">
             {@stats.resilience_score}%
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
         </div>
       </div>
 
-      <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="mb-8 bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           Test Results by Scenario
         </h2>
@@ -183,10 +183,10 @@ defmodule PrismaticWeb.Admin.ChaosLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Scenario</th>
                 <th scope="col" class="px-6 py-3">Passed</th>
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Admin.ChaosLive do
             </thead>
             <tbody>
               <%= for scenario <- @scenarios do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4 font-medium text-white">{scenario.name}</td>
                   <td class="px-6 py-4 text-green-400">{scenario.passed}</td>
                   <td class="px-6 py-4 text-red-400">{scenario.failed}</td>

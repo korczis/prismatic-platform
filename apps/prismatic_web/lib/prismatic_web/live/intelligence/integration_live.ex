@@ -206,19 +206,19 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       
     <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Overall Health</div>
           <div class={"text-3xl font-bold mt-1 #{health_color(@summary.overall_health)}"}>{@summary.overall_health}%</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Active Connections</div>
           <div class="text-3xl font-bold text-white mt-1">{@summary.active_connections}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">PubSub Channels</div>
           <div class="text-3xl font-bold text-white mt-1">{@summary.pubsub_channels}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-400">Avg Latency</div>
           <div class={"text-3xl font-bold mt-1 #{latency_color(@summary.avg_latency_ms)}"}>{@summary.avg_latency_ms}ms</div>
         </div>
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       
     <!-- Integration Map / Channel View / Latency View -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <%= if @view_mode == :overview do %>
             <h2 class="text-xl font-semibold text-white mb-4">
               Application Integration Map
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
             </h2>
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left text-gray-400" role="table">
-                <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                   <tr>
                     <th scope="col" class="px-6 py-3">Channel</th>
                     <th scope="col" class="px-6 py-3">Status</th>
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
                 </thead>
                 <tbody>
                   <%= for channel <- @channels do %>
-                    <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                    <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                       <td class="px-6 py-4 font-medium text-white">
                         {channel.name}
                       </td>
@@ -303,7 +303,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       
     <!-- Application Connections -->
       <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Application Connections
           </h2>
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
     <!-- Integration Alerts -->
       <%= if @alerts != [] do %>
         <div class="mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Integration Alerts
             </h2>
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link
           navigate={~p"/intelligence/quality"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Quality Predictions</h3>
           <p class="text-sm text-gray-400">
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
         </.link>
         <.link
           navigate={~p"/intelligence/debt"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Architecture Debt</h3>
           <p class="text-sm text-gray-400">
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
         </.link>
         <.link
           navigate={~p"/intelligence/healing"}
-          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <h3 class="text-lg font-semibold text-white mb-2">Self-Healing</h3>
           <p class="text-sm text-gray-400">
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
 
   defp alert_border_color("critical"), do: "border-red-500 bg-red-50 bg-red-500/10"
   defp alert_border_color("warning"), do: "border-yellow-500 bg-yellow-50 bg-yellow-500/10"
-  defp alert_border_color(_), do: "border-white/10 bg-white/[0.03]"
+  defp alert_border_color(_), do: "border-white/10 bg-white/5"
 
   defp format_timestamp(%DateTime{} = dt) do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S UTC")

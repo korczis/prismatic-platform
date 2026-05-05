@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Dashboard Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between py-6">
             <div>
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
               </button>
               <button
                 phx-click="refresh_dashboard"
-                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
             <%= for {tab, label} <- [overview: "Overview", fingerprint: "Fingerprint Analysis", privacy: "Privacy Assessment", osint: "OSINT Risk", history: "Historical Data"] do %>
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Privacy Score Card -->
       <div class="lg:col-span-2">
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-medium text-white">Privacy Protection Score</h3>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-300">
@@ -299,11 +299,11 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       
     <!-- Active Sessions -->
       <div>
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-medium text-white mb-4">Active Sessions</h3>
           <div class="space-y-3">
             <%= for session <- @active_sessions do %>
-              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div>
                   <p class="text-sm font-medium text-white">
                     {String.slice(session.id, 0, 8)}...
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       
     <!-- Risk Distribution -->
       <div class="lg:col-span-3">
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-medium text-white mb-4">OSINT Risk Distribution</h3>
           <div id="risk-distribution-chart" phx-hook="RiskDistributionChart" class="h-64"></div>
         </div>
@@ -340,13 +340,13 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
       <!-- Fingerprint Vectors -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Fingerprint Vectors</h3>
         <div id="vector-analysis-chart" phx-hook="VectorAnalysisChart" class="h-96"></div>
       </div>
       
     <!-- Uniqueness Score -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Browser Uniqueness</h3>
         <div class="text-center">
           <div class="text-6xl font-bold text-blue-400 mb-2">
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="space-y-8">
       <!-- Privacy Protection Summary -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-6">Privacy Protection Assessment</h3>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <%= for {category, data} <- @privacy_trends do %>
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       </div>
       
     <!-- Protection Details -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Protection Analysis</h3>
         <div id="protection-timeline-chart" phx-hook="ProtectionTimelineChart" class="h-64"></div>
       </div>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       <!-- Risk Level Summary -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <%= for {risk_level, count} <- @risk_distribution do %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+          <div class="bg-white/5 rounded-lg shadow p-6 text-center">
             <div class="text-2xl font-bold mb-2" class={risk_level_color(risk_level)}>
               {count}
             </div>
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       </div>
       
     <!-- OSINT Risk Analysis -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Operational Security Assessment</h3>
         <div id="osint-risk-chart" phx-hook="OSINTRiskChart" class="h-80"></div>
       </div>
@@ -433,13 +433,13 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="space-y-8">
       <!-- Historical Trends -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Historical Analysis</h3>
         <div id="historical-trends-chart" phx-hook="HistoricalTrendsChart" class="h-96"></div>
       </div>
       
     <!-- Recent Analyses Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-medium text-white">Recent Analyses</h3>
         </div>
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for analysis <- @recent_analyses do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">

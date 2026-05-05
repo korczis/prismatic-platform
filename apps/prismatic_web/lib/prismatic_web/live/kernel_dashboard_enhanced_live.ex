@@ -573,7 +573,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="predictive" active_tab={@active_tab} label="Predictive" icon="🔮" />
@@ -658,13 +658,13 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       </div>
       
     <!-- Multi-dimensional Health Metrics -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Multi-dimensional Health Analysis
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for {dimension, score} <- @enhanced_health_status.dimensions do %>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium text-gray-300">
                   {String.replace(to_string(dimension), "_", " ") |> String.capitalize()}
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       </div>
       
     <!-- Ultimate Healing Controls -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Ultimate Healing Controls
         </h3>
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       
     <!-- Active Healing Operations -->
       <%= if @active_healing_operations != [] do %>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg leading-6 font-medium text-white mb-4">
             🔄 Active Healing Operations
           </h3>
@@ -757,13 +757,13 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       <% end %>
       
     <!-- System Performance Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📊 Real-time Performance Metrics
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <%= for {metric, data} <- @system_performance do %>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium text-gray-300">
                   {String.replace(to_string(metric), "_", " ") |> String.capitalize()}
@@ -838,13 +838,13 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       
     <!-- Risk Assessment -->
       <%= if Map.get(@predictive_insights, :risk_assessment) do %>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-white mb-4">
             ⚠️ Risk Assessment
           </h4>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <%= for {timeframe, risk} <- @predictive_insights.risk_assessment do %>
-              <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+              <div class="text-center p-4 bg-white/5 rounded-lg">
                 <div class={[
                   "text-2xl font-bold mb-2",
                   cond do
@@ -866,7 +866,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       
     <!-- Predicted Issues -->
       <%= if Map.get(@predictive_insights, :predicted_issues) do %>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-white mb-4">
             🔍 Predicted Issues
           </h4>
@@ -897,7 +897,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Healing Operations Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🩺 Advanced Healing Operations
         </h3>
@@ -941,10 +941,10 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           >
             🚀 Ultimate Heal
           </button>
-          <button class="inline-flex items-center justify-center px-6 py-4 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5">
+          <button class="inline-flex items-center justify-center px-6 py-4 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5">
             🔧 Targeted Repair
           </button>
-          <button class="inline-flex items-center justify-center px-6 py-4 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5">
+          <button class="inline-flex items-center justify-center px-6 py-4 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5">
             🛡️ Preventive Maintenance
           </button>
         </div>
@@ -957,7 +957,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Self-Documentation Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📚 Self-Documentation System
         </h3>
@@ -1016,7 +1016,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Learning System Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🧠 Kernel Learning System
         </h3>
@@ -1060,7 +1060,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Recovery System Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           ⏪ Recovery & Rollback System
         </h3>
@@ -1071,7 +1071,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     <!-- Rollback Checkpoints -->
         <div class="space-y-4">
           <%= for checkpoint <- @rollback_checkpoints do %>
-            <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg border border-white/5">
+            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
               <div>
                 <h4 class="text-sm font-medium text-white">
                   {checkpoint.name}
@@ -1141,7 +1141,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   defp enhanced_metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+    <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>

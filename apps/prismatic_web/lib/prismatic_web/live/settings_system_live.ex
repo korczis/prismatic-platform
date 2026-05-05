@@ -73,7 +73,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
     <!-- Settings Content -->
       <%= case @active_tab do %>
         <% "general" -> %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">General Settings</h3>
 
             <form phx-submit="save_general_settings" class="space-y-6">
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
             </form>
           </div>
         <% "storage" -> %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">Storage Settings</h3>
 
             <form phx-submit="save_storage_settings" class="space-y-6">
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
             </form>
           </div>
         <% "performance" -> %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Performance Settings
             </h3>
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
             </form>
           </div>
         <% "logging" -> %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">Logging Settings</h3>
 
             <form phx-submit="save_logging_settings" class="space-y-6">

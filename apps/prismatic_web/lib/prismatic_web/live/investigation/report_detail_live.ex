@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         </div>
       <% else %>
         <!-- Report Header -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+        <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
               <h1 class="text-2xl font-bold text-white">
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
               <button
                 phx-click="export"
                 phx-value-format="json"
-                class="inline-flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
+                class="inline-flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 text-gray-300 border-white/5"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
               <button
                 phx-click="export"
                 phx-value-format="csv"
-                class="inline-flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
+                class="inline-flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 text-gray-300 border-white/5"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         </div>
         
     <!-- Executive Summary -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+        <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
           <h2 class="text-lg font-medium text-white mb-4">
             Executive Summary
           </h2>
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         
     <!-- Risk Assessment -->
         <%= if @report.risk_assessment do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+          <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
             <h2 class="text-lg font-medium text-white mb-4">
               Risk Assessment
             </h2>
@@ -400,14 +400,14 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         
     <!-- Evidence Grid -->
         <%= if @report.evidence && @report.evidence != [] do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+          <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
             <h2 class="text-lg font-medium text-white mb-4">
               Evidence
             </h2>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <%= for evidence <- @report.evidence do %>
-                <div class="bg-white/[0.03] rounded-lg p-4">
+                <div class="bg-white/5 rounded-lg p-4">
                   <div class="flex items-start justify-between">
                     <div class="flex-1">
                       <h3 class="text-sm font-medium text-white">
@@ -432,14 +432,14 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         
     <!-- Sources List -->
         <%= if @report.sources && @report.sources != [] do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+          <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
             <h2 class="text-lg font-medium text-white mb-4">
               Sources
             </h2>
 
             <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 rounded-lg">
               <table class="min-w-full divide-y divide-white/5">
-                <thead class="bg-white/[0.03]">
+                <thead class="bg-white/5">
                   <tr>
                     <th
                       scope="col"
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                <tbody class="bg-white/5 divide-y divide-white/5">
                   <%= for source <- @report.sources do %>
                     <tr>
                       <td class="px-4 py-3 whitespace-nowrap text-sm text-white">
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
     <!-- Recommendations -->
         <% recommendations = get_recommendations(@report) %>
         <%= if recommendations != [] do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="bg-white/5 shadow rounded-lg p-6">
             <h2 class="text-lg font-medium text-white mb-4">
               Recommendations
             </h2>

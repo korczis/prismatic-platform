@@ -220,7 +220,7 @@ defmodule PrismaticWeb.CerResultsLive do
     assigns = Map.put(assigns, :filtered_reports, filtered_reports)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow">
+    <div class="bg-white/5 rounded-lg shadow">
       <%= if @loading do %>
         <div class="p-8 text-center">
           <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.CerResultsLive do
         <% else %>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">Jméno firmy</th>
                   <th scope="col" class="px-6 py-3">IČO</th>
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.CerResultsLive do
               </thead>
               <tbody>
                 <%= for report <- @filtered_reports do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       {get_company_name(report)}
                     </td>
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.CerResultsLive do
         </button>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="mb-6 border-b pb-4">
           <h2 class="text-2xl font-bold text-white">
             {get_company_name(@report)}
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.CerResultsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Risk Overview -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Přehled rizik
         </h3>
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.CerResultsLive do
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               Prahy shody
             </h4>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-400">V souladu</span>
                 <span class="text-sm font-medium text-green-400">≤ 0.5</span>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.CerResultsLive do
         </div>
       </div>
       <!-- Epistemic Decision Factors -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Epistemické rizikové faktory
         </h3>
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.CerResultsLive do
   # Helper: risk level item with badge and compliance status
   defp risk_level_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
       <div class="flex items-center">
         <.risk_badge level={@level} />
         <span class="ml-2 text-sm text-gray-400">{@description}</span>
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.CerResultsLive do
   # Helper: epistemic risk factor card
   defp risk_factor_card(assigns) do
     ~H"""
-    <div class="p-4 bg-white/[0.03] rounded-lg">
+    <div class="p-4 bg-white/5 rounded-lg">
       <div class="flex items-center mb-2">
         <.risk_factor_icon icon={@icon} />
         <span class="ml-2 font-medium text-white">{@name}</span>

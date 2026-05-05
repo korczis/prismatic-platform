@@ -13,7 +13,7 @@
     
 <!-- Billing Toggle -->
     <div class="flex justify-center mb-12">
-      <div class="bg-white/[0.03] rounded-lg p-1 flex gap-1 shadow-sm">
+      <div class="bg-white/5 rounded-lg p-1 flex gap-1 shadow-sm">
         <button
           phx-click="toggle_interval"
           phx-value-interval="monthly"
@@ -37,7 +37,7 @@
 <!-- Pricing Cards -->
     <div class="grid lg:grid-cols-3 gap-8 mb-16">
       <%= for tier <- @pricing_tiers do %>
-        <div class={"relative bg-white/[0.03] rounded-lg shadow-lg p-8 transition-transform hover:scale-105 #{if tier[:popular], do: "ring-2 ring-blue-600"}"}>
+        <div class={"relative bg-white/5 rounded-lg shadow-lg p-8 transition-transform hover:scale-105 #{if tier[:popular], do: "ring-2 ring-blue-600"}"}>
           <!-- Popular Badge -->
           <%= if tier[:badge] do %>
             <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
@@ -120,7 +120,7 @@
     </div>
     
 <!-- Features Comparison Section -->
-    <div class="bg-white/[0.03] rounded-lg shadow-lg p-8 mb-12">
+    <div class="bg-white/5 rounded-lg shadow-lg p-8 mb-12">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">
         Compare All Features
       </h2>
@@ -216,7 +216,7 @@
     </div>
     
 <!-- FAQ Section -->
-    <div class="bg-white/[0.03] rounded-lg shadow-lg p-8">
+    <div class="bg-white/5 rounded-lg shadow-lg p-8">
       <h2 class="text-3xl font-bold text-white mb-8 text-center">
         Frequently Asked Questions
       </h2>

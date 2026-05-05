@@ -175,7 +175,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Revenue Overview Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center">
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
         
     <!-- Revenue Channels -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
             <h3 class="text-lg font-medium text-white mb-6">Revenue by Channel</h3>
             <div class="space-y-4">
               <div class="flex items-center justify-between">
@@ -306,10 +306,10 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
             <h3 class="text-lg font-medium text-white mb-6">Top Performing Products</h3>
             <div class="space-y-4">
-              <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div>
                   <div class="text-white font-medium">OSINT Intelligence Suite</div>
                   <div class="text-xs text-gray-400">Enterprise intelligence platform</div>
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
                   <div class="text-xs text-gray-400">+18.2%</div>
                 </div>
               </div>
-              <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div>
                   <div class="text-white font-medium">Perimeter Security Analysis</div>
                   <div class="text-xs text-gray-400">External attack surface monitoring</div>
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
                   <div class="text-xs text-gray-400">+24.8%</div>
                 </div>
               </div>
-              <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div>
                   <div class="text-white font-medium">Due Diligence Platform</div>
                   <div class="text-xs text-gray-400">Comprehensive entity analysis</div>
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
         </div>
         
     <!-- Revenue Forecast -->
-        <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
             <h3 class="text-lg font-medium text-white">Revenue Forecast - Next 6 Months</h3>
             <div class="flex items-center space-x-2 text-sm">
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
               {"May 2026", "$1.15M", "+6.8%"},
               {"Jun 2026", "$1.23M", "+7.1%"}
             ] do %>
-              <div class="text-center p-3 bg-white/[0.02] rounded-lg">
+              <div class="text-center p-3 bg-white/5 rounded-lg">
                 <div class="text-xs text-gray-400 mb-1">{month}</div>
                 <div class="text-white font-bold">{amount}</div>
                 <div class="text-xs text-green-400">{growth}</div>
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
         </div>
         
     <!-- Recent Transactions -->
-        <div class="bg-white/[0.03] rounded-lg shadow border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
           <h3 class="text-lg font-medium text-white mb-6">Recent High-Value Transactions</h3>
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-700">
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
                   %{customer: "Security Solutions Inc", product: "Perimeter Analysis", amount: "$28,750", date: "2026-03-08", status: "processing"},
                   %{customer: "Enterprise Systems", product: "Full Intelligence Suite", amount: "$67,200", date: "2026-03-07", status: "completed"}
                 ] do %>
-                  <tr class="hover:bg-white/[0.02]">
+                  <tr class="hover:bg-white/5">
                     <td class="px-6 py-4 whitespace-nowrap text-white">{transaction.customer}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-gray-300">{transaction.product}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-green-400 font-medium">{transaction.amount}</td>

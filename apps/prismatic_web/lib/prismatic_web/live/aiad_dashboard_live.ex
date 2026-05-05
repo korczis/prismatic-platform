@@ -182,7 +182,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="flex h-16 justify-between items-center">
             <div class="flex items-center">
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
             <%= for {tab, label, icon} <- [
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Quick Actions
         </h3>
@@ -335,14 +335,14 @@ defmodule PrismaticWeb.AiadDashboardLive do
 
           <button
             phx-click="validate_agents"
-            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
           >
             <.icon name="hero-check-circle" class="h-5 w-5 mr-2" /> Validate Agents
           </button>
 
           <button
             phx-click="refresh_agents"
-            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+            class="flex items-center justify-center px-4 py-3 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
           >
             <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Refresh Data
           </button>
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
               "flex items-center justify-center px-4 py-3 border text-sm font-medium rounded-md focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500",
               if(@watch_mode,
                 do: "border-transparent text-white bg-green-600 hover:bg-green-700",
-                else: "border-white/10 text-gray-300 bg-white/[0.03] hover:bg-white/5"
+                else: "border-white/10 text-gray-300 bg-white/5 hover:bg-white/5"
               )
             ]}
           >
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- Recent Activity -->
-      <div class="bg-white/[0.03] rounded-lg shadow">
+      <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-medium text-white">
             Recent Activity
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Agent Creation Form -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Create New Agent
         </h3>
@@ -453,14 +453,14 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- Agents List -->
-      <div class="bg-white/[0.03] rounded-lg shadow">
+      <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
           <h3 class="text-lg font-medium text-white">
             Active Agents ({@agent_count})
           </h3>
           <button
             phx-click="refresh_agents"
-            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
           </button>
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Sync Control Panel -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Synchronization Control
         </h3>
@@ -581,7 +581,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- Sync History -->
-      <div class="bg-white/[0.03] rounded-lg shadow">
+      <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
           <h3 class="text-lg font-medium text-white">
             Synchronization History
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- Performance Chart Placeholder -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Performance Trends
         </h3>
@@ -701,7 +701,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Watch Mode Settings -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Watch Mode Settings
         </h3>
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
               ]}
             >
               <span class={[
-                "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white/[0.03] ring-0 transition duration-200 ease-in-out",
+                "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white/5 ring-0 transition duration-200 ease-in-out",
                 if(@watch_mode, do: "translate-x-5", else: "translate-x-0")
               ]}>
               </span>
@@ -733,7 +733,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- Export Settings -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Export Settings
         </h3>
@@ -741,21 +741,21 @@ defmodule PrismaticWeb.AiadDashboardLive do
           <button
             phx-click="export_registry"
             phx-value-format="json"
-            class="flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="h-4 w-4 mr-2" /> Export as JSON
           </button>
           <button
             phx-click="export_registry"
             phx-value-format="yaml"
-            class="flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="h-4 w-4 mr-2" /> Export as YAML
           </button>
           <button
             phx-click="export_registry"
             phx-value-format="markdown"
-            class="flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="h-4 w-4 mr-2" /> Export as Markdown
           </button>
@@ -763,7 +763,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       </div>
       
     <!-- System Information -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           System Information
         </h3>
@@ -804,7 +804,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
   # Component helpers
   defp status_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class={[
           "rounded-md p-3",
@@ -844,7 +844,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">

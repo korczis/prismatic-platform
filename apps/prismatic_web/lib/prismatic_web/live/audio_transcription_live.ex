@@ -349,7 +349,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
           <%!-- Left Panel: Controls --%>
           <div class="lg:col-span-1 space-y-4">
             <%!-- Recording Control --%>
-            <div class="bg-white/[0.03] rounded-lg shadow p-5">
+            <div class="bg-white/5 rounded-lg shadow p-5">
               <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
                 Recording
               </h2>
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
             </div>
 
             <%!-- Provider Selection --%>
-            <div class="bg-white/[0.03] rounded-lg shadow p-5">
+            <div class="bg-white/5 rounded-lg shadow p-5">
               <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
                 Provider
               </h2>
@@ -371,7 +371,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                       if(@selected_provider == provider,
                         do: "bg-blue-500/40 text-blue-800 text-blue-300 ring-1 ring-blue-300 ring-blue-700",
-                        else: "bg-white/[0.03]/50 text-gray-300 hover:bg-white/5"
+                        else: "bg-white/5/50 text-gray-300 hover:bg-white/5"
                       ),
                       if(@recording, do: "opacity-60 cursor-not-allowed", else: "cursor-pointer")
                     ]}
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
             </div>
 
             <%!-- Language Selection --%>
-            <div class="bg-white/[0.03] rounded-lg shadow p-5">
+            <div class="bg-white/5 rounded-lg shadow p-5">
               <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
                 Language
               </h2>
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                 name="language"
                 disabled={@recording}
                 class={[
-                  "w-full rounded-lg border-white/10 bg-white/[0.03] text-white text-sm focus:ring-blue-500 focus:border-blue-500",
+                  "w-full rounded-lg border-white/10 bg-white/5 text-white text-sm focus:ring-blue-500 focus:border-blue-500",
                   if(@recording, do: "opacity-60 cursor-not-allowed", else: "")
                 ]}
               >
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
             <%!-- Audio Visualization --%>
             <%= if @recording do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-5">
+              <div class="bg-white/5 rounded-lg shadow p-5">
                 <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                   Audio
                 </h2>
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
             <%!-- Session Stats --%>
             <%= if @session_stats do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-5">
+              <div class="bg-white/5 rounded-lg shadow p-5">
                 <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                   Session
                 </h2>
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
             </div>
 
             <%!-- Transcript Panel --%>
-            <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="bg-white/5 rounded-lg shadow">
               <%!-- Panel Header --%>
               <div class="flex items-center justify-between px-5 py-3 border-b border-white/5">
                 <h2 class="text-sm font-semibold text-white">
@@ -681,7 +681,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
   defp audio_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow px-4 py-3">
+    <div class="bg-white/5 rounded-lg shadow px-4 py-3">
       <dt class="text-xs font-medium text-gray-400 truncate">
         {@label}
       </dt>

@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)}>
       <div class="min-h-screen">
         <!-- Header -->
-        <div class="bg-white/[0.03]-sm border-b">
+        <div class="bg-white/5-sm border-b">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center py-4">
               <div class="flex items-center space-x-4">
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex">
             <!-- Left Navigation -->
-            <nav class="w-64 bg-white/[0.03] rounded-lg shadow-sm p-4 mr-6">
+            <nav class="w-64 bg-white/5 rounded-lg shadow-sm p-4 mr-6">
               <ul class="space-y-2">
                 <li>
                   <.nav_link active={@active_tab == "commands"} href={~p"/ops/core?tab=commands"}>
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp commands_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm">
+    <div class="bg-white/5 rounded-lg shadow-sm">
       <div class="p-6 border-b border-white/5">
         <div class="flex justify-between items-center">
           <h2 class="text-lg font-medium text-white">Commands Queue</h2>
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
         <section class="absolute inset-y-0 right-0 pl-10 max-w-full flex">
           <div class="w-screen max-w-2xl">
-            <div class="h-full flex flex-col bg-white/[0.03]-xl">
+            <div class="h-full flex flex-col bg-white/5-xl">
               <div class="px-4 py-6 bg-gray-50 sm:px-6">
                 <div class="flex items-center justify-between">
                   <h2 class="text-lg font-medium text-white">
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                     <h3 class="text-sm font-medium text-white mb-2">Audit Trail</h3>
                     <div class="space-y-2">
                       <%= for event <- @command_data.audit_events do %>
-                        <div class="bg-white/[0.03] p-3 rounded-md">
+                        <div class="bg-white/5 p-3 rounded-md">
                           <div class="flex justify-between items-start">
                             <span class="text-sm font-medium text-white">
                               {event.event_type}
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp audit_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm p-6">
       <h2 class="text-lg font-medium text-white mb-4">Audit Bundles</h2>
       <p class="text-gray-500">Audit bundle management coming soon...</p>
     </div>
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp policies_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm p-6">
       <h2 class="text-lg font-medium text-white mb-4">Policy Management</h2>
       <p class="text-gray-500">Policy management interface coming soon...</p>
     </div>
@@ -622,7 +622,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp rbac_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm p-6">
       <h2 class="text-lg font-medium text-white mb-4">RBAC Management</h2>
       <p class="text-gray-500">RBAC management interface coming soon...</p>
     </div>

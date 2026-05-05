@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
       </div>
       
     <!-- Filters -->
-      <div class="mb-6 p-4 bg-white/[0.03] rounded-lg">
+      <div class="mb-6 p-4 bg-white/5 rounded-lg">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
     <!-- Operations Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <%= for operation <- @filtered_operations do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-md p-6 border border-white/5">
+          <div class="bg-white/5 rounded-lg shadow-md p-6 border border-white/5">
             <div class="flex justify-between items-start mb-4">
               <h3 class="text-xl font-semibold text-white">
                 {operation.name}
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
       
     <!-- Operation Result -->
       <%= if @operation_result do %>
-        <div class="mb-8 p-6 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+        <div class="mb-8 p-6 bg-white/5 rounded-lg shadow-md border border-white/5">
           <h2 class="text-2xl font-bold text-white mb-4">
             Operation Result
           </h2>
@@ -405,23 +405,23 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
       
     <!-- Statistics -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div class="bg-white/[0.03] rounded-lg shadow-md p-6">
+        <div class="bg-white/5 rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-blue-600">{length(@operations)}</div>
           <div class="text-gray-400">Total Operations</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-md p-6">
+        <div class="bg-white/5 rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-green-600">
             {Enum.count(@operations, &(&1.authorization_level == :L2))}
           </div>
           <div class="text-gray-400">L2 Operations</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-md p-6">
+        <div class="bg-white/5 rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-yellow-600">
             {Enum.count(@operations, &(&1.authorization_level == :L3))}
           </div>
           <div class="text-gray-400">L3 Operations</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-md p-6">
+        <div class="bg-white/5 rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-red-600">
             {Enum.count(@operations, &(&1.authorization_level == :L4))}
           </div>

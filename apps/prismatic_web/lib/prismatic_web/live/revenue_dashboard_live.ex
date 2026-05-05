@@ -133,7 +133,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center">
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
             <%= for {tab_name, tab_key} <- [{"Overview", :overview}, {"Conversion", :conversion},
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       </div>
       
     <!-- Revenue Trend Chart -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">Revenue Trend</h3>
           <div class="flex items-center space-x-2">
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     <!-- Quick Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Optimization Recommendations -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Top Recommendations</h3>
           <div class="space-y-4">
             <%= for {recommendation, index} <- Enum.with_index(@optimization_recommendations |> Enum.take(3)) do %>
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         </div>
         
     <!-- Customer Health Summary -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Customer Health</h3>
           <div class="space-y-4">
             <div class="flex items-center justify-between">
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Conversion Funnel -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-6">Conversion Funnel</h3>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {render_funnel_stage(%{
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       
     <!-- Conversion Optimization Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Conversion Bottlenecks</h3>
           <div class="space-y-4">
             <div class="border-l-4 border-red-400 bg-red-50 bg-red-500/20 p-4">
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Top Sources</h3>
           <div class="space-y-3">
             <%= for source <- @conversion_metrics.top_conversion_sources do %>
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     <!-- Customer Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- CLV Distribution -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">
             Customer Lifetime Value Distribution
           </h3>
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         </div>
         
     <!-- Churn Prediction -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Churn Risk Analysis</h3>
           <div class="space-y-4">
             <div class="flex items-center justify-between">
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Forecast Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">12-Month Revenue Forecast</h3>
           <div class="flex items-center space-x-4">
@@ -508,7 +508,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       
     <!-- Forecast Assumptions & Risks -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Key Assumptions</h3>
           <ul class="space-y-2 text-sm text-gray-400">
             <li class="flex items-start">
@@ -530,7 +530,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </ul>
         </div>
 
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Risk Factors</h3>
           <div class="space-y-3">
             <div class="flex items-center justify-between">
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Executive Summary -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Executive Summary</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="text-center">
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       
     <!-- Strategic Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Strategic Insights</h3>
           <div class="space-y-4">
             <div class="border-l-4 border-blue-400 bg-blue-50 bg-blue-500/20 p-4">
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Investment Recommendations</h3>
           <div class="space-y-4">
             <div class="flex items-start justify-between">
@@ -667,7 +667,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     assigns = %{metric: metric}
 
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/5 shadow rounded-lg p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <.icon name={@metric.icon} class="w-8 h-8 text-blue-600" />
@@ -719,7 +719,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     assigns = %{segment: segment}
 
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/5 shadow rounded-lg p-6">
       <div class="flex items-center justify-between mb-4">
         <h4 class="text-lg font-medium text-white">
           {@segment.title}

@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
         </div>
         
     <!-- Main Header -->
-        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
+        <div class="bg-white/5 shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
             <!-- Left Panel - Operations List -->
             <div class="xl:col-span-1">
               <!-- Statistics Panel -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-4 mb-6">
                 <h3 class="text-sm font-semibold text-white mb-3">
                   Operation Statistics
                 </h3>
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
               </div>
               
     <!-- Category Selector -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-4 mb-6">
                 <h3 class="text-sm font-semibold text-white mb-3">
                   Category Filter
                 </h3>
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
                           do: "bg-red-500/30 text-red-900 text-red-300 font-medium",
-                          else: "bg-white/[0.03] text-gray-300 hover:bg-white/5"
+                          else: "bg-white/5 text-gray-300 hover:bg-white/5"
                         )
                       ]}
                     >
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
                         do: "bg-red-500/30 text-red-900 text-red-300 font-medium",
-                        else: "bg-white/[0.03] text-gray-300 hover:bg-white/5"
+                        else: "bg-white/5 text-gray-300 hover:bg-white/5"
                       )
                     ]}
                   >
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
               </div>
               
     <!-- Operations List -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">
                   {category_display_name(@selected_category)}
                 </h2>
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                     phx-change="search_operations"
                     name="query"
                     value={@search_query}
-                    class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white"
+                    class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/5 text-white"
                   />
                 </div>
 
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     <!-- Right Panel - Operation Details -->
             <div class="xl:col-span-2 space-y-6">
               <%= if @selected_operation do %>
-                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">
                     {@selected_operation.name}
                   </h3>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                   <% end %>
                 </div>
               <% else %>
-                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-12 text-center">
+                <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-12 text-center">
                   <.icon name="hero-shield-exclamation" class="h-16 w-16 text-red-400 mx-auto mb-4" />
                   <h3 class="text-lg font-medium text-white mb-2">
                     No Operation Selected

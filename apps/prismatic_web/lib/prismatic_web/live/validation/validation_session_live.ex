@@ -38,13 +38,13 @@ defmodule PrismaticWeb.ValidationSessionLive do
       <%= if @result do %>
         <div class="space-y-6">
           <!-- Status -->
-          <div class="p-4 bg-white/[0.03] border rounded">
+          <div class="p-4 bg-white/5 border rounded">
             <h2 class="text-lg font-semibold mb-2">Status</h2>
             <p class="text-sm">{@result.status}</p>
           </div>
           
     <!-- Overall Confidence -->
-          <div class="p-4 bg-white/[0.03] border rounded">
+          <div class="p-4 bg-white/5 border rounded">
             <h2 class="text-lg font-semibold mb-2">Overall Confidence</h2>
             <p class="text-3xl font-bold text-blue-600">
               {Float.round(@result.overall_confidence * 100, 1)}%
@@ -53,30 +53,30 @@ defmodule PrismaticWeb.ValidationSessionLive do
           
     <!-- Individual Results -->
           <%= if @result.individual_results.prolog do %>
-            <div class="p-4 bg-white/[0.03] border rounded">
+            <div class="p-4 bg-white/5 border rounded">
               <h3 class="font-semibold mb-2">Prolog Result</h3>
-              <pre class="text-xs bg-white/[0.03] p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.prolog, pretty: true) %></pre>
+              <pre class="text-xs bg-white/5 p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.prolog, pretty: true) %></pre>
             </div>
           <% end %>
 
           <%= if @result.individual_results.lean do %>
-            <div class="p-4 bg-white/[0.03] border rounded">
+            <div class="p-4 bg-white/5 border rounded">
               <h3 class="font-semibold mb-2">Lean4 Result</h3>
-              <pre class="text-xs bg-white/[0.03] p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.lean, pretty: true) %></pre>
+              <pre class="text-xs bg-white/5 p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.lean, pretty: true) %></pre>
             </div>
           <% end %>
 
           <%= if @result.individual_results.nabla do %>
-            <div class="p-4 bg-white/[0.03] border rounded">
+            <div class="p-4 bg-white/5 border rounded">
               <h3 class="font-semibold mb-2">Nabla Result</h3>
-              <pre class="text-xs bg-white/[0.03] p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.nabla, pretty: true) %></pre>
+              <pre class="text-xs bg-white/5 p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.nabla, pretty: true) %></pre>
             </div>
           <% end %>
           
     <!-- Metadata -->
-          <div class="p-4 bg-white/[0.03] border rounded">
+          <div class="p-4 bg-white/5 border rounded">
             <h2 class="text-lg font-semibold mb-2">Metadata</h2>
-            <pre class="text-xs bg-white/[0.03] p-2 rounded overflow-auto"><%= Jason.encode!(@result.metadata, pretty: true) %></pre>
+            <pre class="text-xs bg-white/5 p-2 rounded overflow-auto"><%= Jason.encode!(@result.metadata, pretty: true) %></pre>
           </div>
         </div>
       <% else %>

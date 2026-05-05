@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
           type="button"
           phx-click="cancel_stream"
           phx-target={@myself}
-          class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-200 border-white/5 hover:bg-white/5"
+          class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-200 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-x-mark" class="w-4 h-4 mr-1" /> Cancel
         </button>

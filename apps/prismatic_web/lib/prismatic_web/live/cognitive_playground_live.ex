@@ -324,7 +324,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     <Layouts.app flash={@flash} current_page={@current_page}>
       <div class="min-h-screen bg-gray-950">
         <%!-- Header --%>
-        <div class="bg-white/[0.03] shadow">
+        <div class="bg-white/5 shadow">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center py-6">
               <div>
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
                     "inline-flex items-center px-3 py-2 border rounded-md text-sm font-medium transition-colors duration-200",
                     if(@replay_mode,
                       do: "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-500/10 text-purple-300",
-                      else: "border-white/10 text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
+                      else: "border-white/10 text-gray-300 bg-white hover:bg-white/5 text-gray-300 border-white/5"
                     )
                   ]}
                 >
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
             <%!-- Inspector Panel (25%) --%>
             <%= if @inspector_open && @selected_entity do %>
-              <div class="w-96 bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+              <div class="w-96 bg-white/5 rounded-lg shadow-lg border border-white/5">
                 <.inspector_panel
                   entity={@selected_entity}
                   replay_mode={@replay_mode}
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp agent_network_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-lg font-semibold text-white">Agent Network</h2>
         <p class="text-sm text-gray-400">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp modalities_heatmap_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <div class="flex justify-between items-center">
           <div>
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp blackboard_stream_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <div class="flex justify-between items-center">
           <div>
@@ -650,7 +650,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp analytics_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h2 class="text-lg font-semibold text-white">System Analytics</h2>
         <p class="text-sm text-gray-400">

@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Components.Ops.StatsCard do
   @spec stats_card(term()) :: term()
   def stats_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-medium text-gray-400">
           {@title}

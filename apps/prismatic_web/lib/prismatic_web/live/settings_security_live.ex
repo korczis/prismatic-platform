@@ -35,7 +35,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
     <div class="p-6">
       <!-- Security Status Cards -->
       <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-4">
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
       <%= case @active_tab do %>
         <% "authentication" -> %>
           <div class="space-y-6">
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Authentication Policies
               </h3>
@@ -264,14 +264,14 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             </div>
           </div>
         <% "permissions" -> %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Role-Based Access Control
             </h3>
 
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left text-gray-400">
-                <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                   <tr>
                     <th scope="col" class="px-6 py-3">Permission</th>
                     <th scope="col" class="px-6 py-3">Administrator</th>
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       System Administration
                     </td>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
                   </tr>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       User Management
                     </td>
@@ -299,14 +299,14 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
                   </tr>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                     <td class="px-6 py-4 font-medium text-white">Data Access</td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                   </tr>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       Data Modification
                     </td>
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             </div>
           </div>
         <% "encryption" -> %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Encryption Settings
             </h3>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             </form>
           </div>
         <% "audit" -> %>
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">Audit & Monitoring</h3>
 
             <form phx-submit="save_audit_settings" class="space-y-6">

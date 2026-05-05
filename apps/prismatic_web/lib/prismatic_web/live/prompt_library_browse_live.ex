@@ -96,18 +96,18 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           Browse, search, and execute prompts from GARDEN legacy, platform patterns, and reusable fragments.
         </p>
         <div class="mt-4 flex flex-wrap gap-3">
-          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+          <div class="px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 flex items-center gap-2">
             <.icon name="hero-document-text" class="w-4 h-4 text-gray-500" />
             <span class="text-sm text-gray-400">Total</span>
             <span class="text-sm font-semibold text-white">{length(@all_prompts)}</span>
           </div>
-          <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+          <div class="px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 flex items-center gap-2">
             <.icon name="hero-rectangle-group" class="w-4 h-4 text-gray-500" />
             <span class="text-sm text-gray-400">Categories</span>
             <span class="text-sm font-semibold text-white">{length(@categories)}</span>
           </div>
           <%= for {cat, count} <- Enum.take(@category_stats, 6) do %>
-            <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+            <div class="px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 flex items-center gap-2">
               <span class={["w-2 h-2 rounded-full", category_dot_class(cat)]}></span>
               <span class="text-xs text-gray-400 capitalize">{cat}</span>
               <span class="text-xs font-semibold text-white">{count}</span>
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
               phx-keyup="search"
               phx-debounce="300"
               placeholder="Search prompts, tags, variables..."
-              class="block w-full p-2.5 pl-10 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 placeholder-gray-500"
+              class="block w-full p-2.5 pl-10 text-sm text-white bg-white/5 border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 placeholder-gray-500"
             />
           </div>
         </div>
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <select
             name="category"
             phx-change="filter_category"
-            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full p-2.5 text-sm text-white bg-white/5 border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="">All Categories</option>
             <%= for cat <- @category_options do %>
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <select
             name="type"
             phx-change="filter_type"
-            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full p-2.5 text-sm text-white bg-white/5 border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="">All Types</option>
             <%= for t <- @type_options do %>
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <select
             name="provider"
             phx-change="filter_provider"
-            class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full p-2.5 text-sm text-white bg-white/5 border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="">All AI</option>
             <%= for p <- @provider_options do %>
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
               "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
               if(@view_mode == "table",
                 do: "bg-indigo-500/20 text-indigo-300",
-                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+                else: "bg-white/5 text-gray-400 hover:text-white"
               )
             ]}
           >
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
               "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors border-x border-white/10",
               if(@view_mode == "grid",
                 do: "bg-indigo-500/20 text-indigo-300",
-                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+                else: "bg-white/5 text-gray-400 hover:text-white"
               )
             ]}
           >
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
               "px-3 py-2.5 text-sm flex items-center gap-1.5 transition-colors",
               if(@view_mode == "list",
                 do: "bg-indigo-500/20 text-indigo-300",
-                else: "bg-white/[0.03] text-gray-400 hover:text-white"
+                else: "bg-white/5 text-gray-400 hover:text-white"
               )
             ]}
           >
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           <select
             name="sort_field"
             phx-change="change_sort_field"
-            class="px-3 py-2.5 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0"
+            class="px-3 py-2.5 text-sm text-white bg-white/5 border-0 focus:ring-indigo-500 focus:ring-0"
           >
             <option value="title" selected={@sort_field == :title}>Title</option>
             <option value="category" selected={@sort_field == :category}>Category</option>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           </select>
           <button
             phx-click="toggle_sort_direction"
-            class="px-2 py-2.5 text-gray-400 hover:text-white bg-white/[0.03] border-l border-white/10 transition-colors"
+            class="px-2 py-2.5 text-gray-400 hover:text-white bg-white/5 border-l border-white/10 transition-colors"
           >
             <%= if @sort_direction == :asc do %>
               <.icon name="hero-bars-arrow-up" class="w-4 h-4" />
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
     ~H"""
     <div class="overflow-x-auto rounded-lg border border-white/5">
       <table class="w-full text-sm text-left">
-        <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/5">
+        <thead class="text-xs text-gray-400 uppercase bg-white/5 border-b border-white/5">
           <tr>
             <th class="px-4 py-3">
               <button
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
               phx-value-id={prompt.id}
               class={[
                 "border-b border-white/5 cursor-pointer transition-colors",
-                if(@selected_prompt_id == prompt.id, do: "bg-indigo-500/[0.08]", else: "hover:bg-white/[0.05]")
+                if(@selected_prompt_id == prompt.id, do: "bg-indigo-500/[0.08]", else: "hover:bg-white/5")
               ]}
             >
               <td class="px-4 py-3">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
             "p-4 rounded-lg border transition-all cursor-pointer",
             if(@selected_prompt_id == prompt.id,
               do: "bg-indigo-500/[0.05] border-indigo-500/30",
-              else: "bg-white/[0.03] border-white/10 hover:border-indigo-500/30"
+              else: "bg-white/5 border-white/10 hover:border-indigo-500/30"
             )
           ]}
         >
@@ -476,10 +476,10 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
             "px-4 py-3 flex items-center gap-4 cursor-pointer transition-colors border-b border-white/5 last:border-b-0",
             cond do
               @selected_prompt_id == prompt.id -> "bg-indigo-500/[0.08]"
-              rem(idx, 2) == 1 -> "bg-white/[0.02]"
-              true -> "bg-white/[0.01]"
+              rem(idx, 2) == 1 -> "bg-white/5"
+              true -> "bg-white/5"
             end,
-            "hover:bg-white/[0.05]"
+            "hover:bg-white/5"
           ]}
         >
           <div class="flex-1 min-w-0">
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
 
   defp sidebar_detail(assigns) do
     ~H"""
-    <div class="sticky top-6 p-5 rounded-lg border border-white/10 bg-white/[0.02] space-y-5">
+    <div class="sticky top-6 p-5 rounded-lg border border-white/10 bg-white/5 space-y-5">
       <div>
         <h2 class="text-xl font-bold text-white mb-1">{@prompt.title}</h2>
         <p class="text-sm text-gray-400">{@prompt.description}</p>
@@ -622,7 +622,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
   defp empty_state(assigns) do
     ~H"""
     <div class="text-center py-16">
-      <div class="mx-auto w-16 h-16 rounded-full bg-white/[0.03] flex items-center justify-center mb-4">
+      <div class="mx-auto w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
         <.icon name="hero-document-text" class="w-8 h-8 text-gray-600" />
       </div>
       <%= if @db_empty do %>
@@ -657,7 +657,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           "px-3 py-2 text-sm rounded-lg transition-colors",
           if(@page <= 1,
             do: "text-gray-700 cursor-not-allowed",
-            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+            else: "text-gray-400 hover:text-white hover:bg-white/5"
           )
         ]}
       >
@@ -675,7 +675,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
                 "px-3 py-2 text-sm rounded-lg transition-colors",
                 if(num == @page,
                   do: "bg-indigo-500/20 text-indigo-300 font-medium",
-                  else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+                  else: "text-gray-400 hover:text-white hover:bg-white/5"
                 )
               ]}
             >
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.PromptLibraryBrowseLive do
           "px-3 py-2 text-sm rounded-lg transition-colors",
           if(@page >= @total_pages,
             do: "text-gray-700 cursor-not-allowed",
-            else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+            else: "text-gray-400 hover:text-white hover:bg-white/5"
           )
         ]}
       >

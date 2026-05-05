@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             <div class="flex items-center space-x-4">
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/[0.03] text-white border-white/5"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 text-white border-white/5"
               >
                 <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
     <!-- Stats Grid -->
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
           <!-- Data Deletions -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
           </div>
           
     <!-- Data Exports -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
           </div>
           
     <!-- Consent Grants -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
           </div>
           
     <!-- Suppression List -->
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -369,14 +369,14 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
         </div>
         
     <!-- GDPR Articles Overview -->
-        <div class="bg-white/[0.03] shadow rounded-lg mb-8">
+        <div class="bg-white/5 shadow rounded-lg mb-8">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               GDPR Article Compliance Status
             </h3>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <%= for article <- gdpr_articles() do %>
-                <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center p-3 bg-white/5 rounded-lg">
                   <div class="flex-shrink-0">
                     <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-500/10 text-green-300">
                       <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
         </div>
         
     <!-- Recent Activity -->
-        <div class="bg-white/[0.03] shadow rounded-lg">
+        <div class="bg-white/5 shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               Recent GDPR Activity
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
   defp compliance_status_class(:compliant), do: "bg-green-50 bg-green-500/20 text-green-800 text-green-300"
   defp compliance_status_class(:warning), do: "bg-yellow-50 bg-yellow-500/20 text-yellow-300"
   defp compliance_status_class(:critical), do: "bg-red-50 bg-red-500/20 text-red-800 text-red-300"
-  defp compliance_status_class(_), do: "bg-white/[0.03] text-gray-200"
+  defp compliance_status_class(_), do: "bg-white/5 text-gray-200"
 
   defp compliance_status_icon(:compliant) do
     Phoenix.HTML.raw("""

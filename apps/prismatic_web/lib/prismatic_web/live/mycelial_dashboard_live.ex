@@ -302,35 +302,35 @@ defmodule PrismaticWeb.MycelialDashboardLive do
       
     <!-- Main Metrics Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Inflight</div>
           <div class="text-3xl font-bold text-blue-400 mt-2">
             {@metrics.inflight}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Success</div>
           <div class="text-3xl font-bold text-green-400 mt-2">
             {@metrics.ok}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Failed</div>
           <div class="text-3xl font-bold text-red-400 mt-2">
             {@metrics.failed}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Timeout</div>
           <div class="text-3xl font-bold text-orange-600 text-orange-400 mt-2">
             {@metrics.timeout}
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="text-sm text-gray-400">Avg Latency</div>
           <div class="text-3xl font-bold text-purple-400 mt-2">
             {safe_round(@metrics.avg_latency_ms)}<span class="text-sm">ms</span>
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold mb-4 text-white">Performance Metrics</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
           <div>
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-bold text-white">
             Event Stream ({length(@events)} / {length(@all_events)} total)
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             <select
               phx-change="set_filter"
               name="filter"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
             >
               <option value="all" selected={@filter == "all"}>All Types</option>
               <option value="run" selected={@filter == "run"}>Run Events</option>
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             <select
               phx-change="set_orchestrator_filter"
               name="orchestrator"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_orchestrator == "all"}>All Orchestrators</option>
               <%= for orch <- get_unique_orchestrators(@all_events) do %>
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             <select
               phx-change="set_event_type_filter"
               name="event_type"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_event_type == "all"}>All Details</option>
               <%= for evt <- get_unique_event_types(@all_events) do %>
@@ -566,7 +566,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
 
         <div class="space-y-1 max-h-96 overflow-y-auto font-mono text-xs">
           <%= for event <- @events do %>
-            <div class="p-2 rounded bg-white/[0.03] flex items-center justify-between gap-2">
+            <div class="p-2 rounded bg-white/5 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-1">
                 <span class="text-gray-500 text-[10px]">{format_time(event.timestamp)}</span>
                 <span class={"font-semibold #{event_color(event)}"}>

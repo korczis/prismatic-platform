@@ -290,7 +290,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Operational Mode -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Operational Mode</h3>
         <div class="space-y-4">
           <div>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Health Check Configuration -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Health Check Configuration</h3>
         <div class="space-y-4">
           <div>
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Safety Configuration -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Safety Configuration</h3>
         <div class="space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Notification Configuration -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Notification Settings</h3>
         <div class="space-y-4">
           <div class="space-y-3">
@@ -623,7 +623,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Advanced Configuration -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Advanced Settings</h3>
         <div class="space-y-4">
           <div class="space-y-3">
@@ -701,7 +701,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
       </div>
       
     <!-- Export Configuration -->
-      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Configuration Export</h3>
         <div class="flex space-x-4">
           <button

@@ -106,7 +106,7 @@ defmodule PrismaticWeb.AgentDetailLive do
       
     <!-- Agent Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-start justify-between">
             <div class="flex items-center space-x-4">
               <div class="h-16 w-16 rounded-full bg-blue-500/10 flex items-center justify-center">
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.AgentDetailLive do
               </div>
             </div>
             <div class="flex space-x-3">
-              <button class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5">
+              <button class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5">
                 <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" /> Configure
               </button>
               <button class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.AgentDetailLive do
       <div class="lg:col-span-2 space-y-6">
         <!-- Mission Statement -->
         <%= if @agent.mission_statement do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               Mission Statement
             </h3>
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.AgentDetailLive do
         
     <!-- Capabilities -->
         <%= if @agent.capabilities && @agent.capabilities != [] do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
               Core Capabilities
             </h3>
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.AgentDetailLive do
         
     <!-- Primary Sources -->
         <%= if @agent.primary_sources && @agent.primary_sources != [] do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Primary Sources</h3>
             <div class="space-y-2">
               <%= for source <- @agent.primary_sources do %>
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.AgentDetailLive do
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Agent Details -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Agent Details</h3>
           <dl class="space-y-3">
             <div>
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.AgentDetailLive do
         
     <!-- Success Metrics -->
         <%= if @agent.success_metrics && @agent.success_metrics != [] do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Success Metrics</h3>
             <div class="space-y-2">
               <%= for metric <- @agent.success_metrics do %>
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   defp chat_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 h-96 flex flex-col">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 h-96 flex flex-col">
       <!-- Chat Header -->
       <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
         <h3 class="text-lg font-semibold text-white">Chat with {@agent.name}</h3>
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.AgentDetailLive do
     ~H"""
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <%= for metric <- @metrics do %>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class={[
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.AgentDetailLive do
       <% end %>
     </div>
 
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">Performance Overview</h3>
       <div class="text-center py-12 text-gray-400">
         <.icon name="hero-chart-bar" class="w-12 h-12 mx-auto mb-2 opacity-50" />
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   defp history_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Interaction History</h3>
       </div>

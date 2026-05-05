@@ -130,7 +130,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
       </div>
       
     <!-- Token Pool Status -->
-      <div class="mb-6 p-4 bg-white/[0.03] rounded-lg">
+      <div class="mb-6 p-4 bg-white/5 rounded-lg">
         <h2 class="text-lg font-semibold text-white mb-3">
           Token Pool Status
         </h2>
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
       </div>
       
     <!-- Test Area -->
-      <div class="mb-6 p-4 bg-white/[0.03] rounded-lg">
+      <div class="mb-6 p-4 bg-white/5 rounded-lg">
         <h2 class="text-lg font-semibold text-white mb-3">
           3. Test Selected Model
         </h2>
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
               phx-change="update_prompt"
               name="prompt"
               rows="3"
-              class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
               placeholder="Enter a test prompt to verify the model works..."
             ><%= @test_prompt %></textarea>
           </div>

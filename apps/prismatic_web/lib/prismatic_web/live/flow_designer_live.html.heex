@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-gray-950">
   <!-- Header -->
-  <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+  <div class="bg-white/5 shadow-sm border-b border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center h-16">
         <div class="flex items-center">
@@ -14,7 +14,7 @@
           <!-- Refresh Button -->
           <button
             phx-click="refresh_stats"
-            class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-500"
+            class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-500"
           >
             <.icon name="arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
@@ -22,7 +22,7 @@
 <!-- Toggle History -->
           <button
             phx-click="toggle_flow_history"
-            class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-500"
+            class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-500"
           >
             <.icon name="clock" class="w-4 h-4 mr-2" /> History
           </button>
@@ -37,7 +37,7 @@
 <!-- Stats Cards -->
       <div class="lg:col-span-4 grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <!-- Total Requests -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -58,7 +58,7 @@
         </div>
         
 <!-- Average Latency -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -79,7 +79,7 @@
         </div>
         
 <!-- Success Rate -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -100,7 +100,7 @@
         </div>
         
 <!-- Active Sessions -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -123,7 +123,7 @@
       
 <!-- Main Flow Diagram -->
       <div class="lg:col-span-3">
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               LLM Request Flow
@@ -259,7 +259,7 @@
       <div class="lg:col-span-1 space-y-6">
         
 <!-- Provider Health -->
-        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-white mb-4">
               Provider Health
@@ -288,7 +288,7 @@
         
 <!-- Selected Node Details -->
         <%= if @selected_node do %>
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <div class="flex justify-between items-start mb-4">
                 <h3 class="text-lg leading-6 font-medium text-white">
@@ -332,7 +332,7 @@
         
 <!-- Active Flows -->
         <%= if map_size(@active_flows) > 0 do %>
-          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+          <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <h3 class="text-lg leading-6 font-medium text-white mb-4">
                 Active Flows
@@ -340,7 +340,7 @@
 
               <div class="space-y-2">
                 <%= for {session_id, flow} <- @active_flows do %>
-                  <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+                  <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                     <div>
                       <div class="text-sm font-medium text-white">
                         Session {String.slice(session_id, 0, 8)}...

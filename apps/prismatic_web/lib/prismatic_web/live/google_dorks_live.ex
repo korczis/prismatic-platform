@@ -270,7 +270,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
             <div class="flex space-x-3">
               <button
                 phx-click="toggle_advanced"
-                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
+                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5"
               >
                 {if @show_advanced, do: "Hide Advanced", else: "Show Advanced"}
               </button>
@@ -299,14 +299,14 @@ defmodule PrismaticWeb.GoogleDorksLive do
           <!-- Left Panel: Dork Templates -->
           <div class="lg:col-span-1 space-y-6">
             <!-- Category Filter -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h2 class="text-lg font-semibold text-white mb-4">
                 📂 Categories
               </h2>
               <select
                 phx-change="filter_category"
                 name="category"
-                class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
               >
                 <option value="all">All Categories</option>
                 <%= for category <- get_categories() do %>
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
             </div>
             
     <!-- Dork Templates -->
-            <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+            <div class="bg-white/5 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-white/5">
                 <h3 class="font-semibold text-white">
                   Dork Templates ({length(@filtered_dorks)})
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     <!-- Center & Right Panel: Query Builder and Results -->
           <div class="lg:col-span-3 space-y-6">
             <!-- Query Builder -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h2 class="text-lg font-semibold text-white mb-4">
                 ⚙️ Query Builder
               </h2>
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                     name="query"
                     rows="4"
                     placeholder="Enter your Google dork query..."
-                    class="w-full px-4 py-3 border border-white/10 rounded-lg bg-white/[0.03] text-white font-mono text-sm"
+                    class="w-full px-4 py-3 border border-white/10 rounded-lg bg-white/5 text-white font-mono text-sm"
                   >{@custom_query}</textarea>
                 </div>
                 
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                 <div class="flex justify-between items-center">
                   <button
                     phx-click="clear_results"
-                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5"
                   >
                     Clear Results
                   </button>
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
             
     <!-- Search Results -->
             <%= if @results_count > 0 || @executing do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <div class="bg-white/5 rounded-lg shadow p-6">
                 <div class="flex items-center justify-between mb-4">
                   <h2 class="text-lg font-semibold text-white">
                     📊 Search Results
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                       <select
                         phx-change="export_results"
                         name="format"
-                        class="px-3 py-1 text-sm border border-white/10 rounded bg-white/[0.03] text-white"
+                        class="px-3 py-1 text-sm border border-white/10 rounded bg-white/5 text-white"
                       >
                         <option value="">Export as...</option>
                         <option value="json">JSON</option>

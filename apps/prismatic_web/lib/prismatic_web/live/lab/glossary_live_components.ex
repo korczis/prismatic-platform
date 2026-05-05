@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     ~H"""
     <div class="space-y-6">
       <!-- Advanced Search Interface -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/10 p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-xl font-semibold text-white flex items-center">
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     ~H"""
     <div class="space-y-6">
       <!-- Cross-Reference Testing Interface -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/10 p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-xl font-semibold text-white flex items-center">
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </label>
 
             <%= if @selected_terms == [] do %>
-              <div class="text-center py-12 rounded-lg border border-dashed border-white/10 bg-white/[0.02]">
+              <div class="text-center py-12 rounded-lg border border-dashed border-white/10 bg-white/5">
                 <.icon name="hero-link" class="w-12 h-12 mx-auto mb-3 text-gray-600" />
                 <p class="text-gray-400 font-medium">No terms selected</p>
                 <p class="text-sm text-gray-500 mt-1">Select terms from the Search tab to test their cross-references</p>
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     ~H"""
     <div class="space-y-6">
       <!-- Quality Analysis Interface -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/10 p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-xl font-semibold text-white flex items-center">
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     ~H"""
     <div class="space-y-6">
       <!-- Network Visualization Controls -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/10 p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-xl font-semibold text-white flex items-center">
@@ -457,7 +457,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
         <% end %>
         
     <!-- Visualization Controls -->
-        <div class="flex items-center justify-between p-4 bg-white/[0.02] rounded-lg border border-white/5">
+        <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
           <div class="flex items-center space-x-4">
             <div>
               <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-1.5">Layout</label>
@@ -503,12 +503,12 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       </div>
       
     <!-- Network Visualization Canvas -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
+      <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
         <div id="network-visualization" class="w-full h-96 bg-gray-900/50" phx-hook="NetworkVisualization">
           <%= if @network_data.nodes == [] do %>
             <div class="flex items-center justify-center h-full">
               <div class="text-center">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/[0.03] border border-white/5 mb-4">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/5 border border-white/5 mb-4">
                   <.icon name="hero-squares-2x2" class="w-10 h-10 text-gray-600" />
                 </div>
                 <p class="text-gray-400 text-lg font-medium">Network Visualization</p>
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     ~H"""
     <div class="space-y-6">
       <!-- Performance Testing Interface -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/10 p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-xl font-semibold text-white flex items-center">
@@ -561,7 +561,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
         
     <!-- Performance Test Controls -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white/[0.02] rounded-lg border border-white/5 p-5 hover:border-yellow-500/20 transition-all group">
+          <div class="bg-white/5 rounded-lg border border-white/5 p-5 hover:border-yellow-500/20 transition-all group">
             <div class="flex items-center mb-3">
               <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-yellow-500/10 mr-3 group-hover:bg-yellow-500/20 transition-colors">
                 <.icon name="hero-magnifying-glass" class="w-5 h-5 text-yellow-400" />
@@ -580,7 +580,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </button>
           </div>
 
-          <div class="bg-white/[0.02] rounded-lg border border-white/5 p-5 hover:border-orange-500/20 transition-all group">
+          <div class="bg-white/5 rounded-lg border border-white/5 p-5 hover:border-orange-500/20 transition-all group">
             <div class="flex items-center mb-3">
               <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-orange-500/10 mr-3 group-hover:bg-orange-500/20 transition-colors">
                 <.icon name="hero-bolt" class="w-5 h-5 text-orange-400" />
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </button>
           </div>
 
-          <div class="bg-white/[0.02] rounded-lg border border-white/5 p-5 hover:border-red-500/20 transition-all group">
+          <div class="bg-white/5 rounded-lg border border-white/5 p-5 hover:border-red-500/20 transition-all group">
             <div class="flex items-center mb-3">
               <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-red-500/10 mr-3 group-hover:bg-red-500/20 transition-colors">
                 <.icon name="hero-cpu-chip" class="w-5 h-5 text-red-400" />
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
     ~H"""
     <div class="space-y-6">
       <!-- Integrity Check Interface -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/10 p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-xl font-semibold text-white flex items-center">
@@ -776,7 +776,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
 
   defp search_results_display(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/10 p-6">
+    <div class="bg-white/5 rounded-xl border border-white/10 p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-semibold text-white flex items-center">
           <.icon name="hero-document-magnifying-glass" class="w-5 h-5 text-indigo-400 mr-2" /> Search Results
@@ -816,7 +816,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       "rounded-lg p-4 transition-all border cursor-pointer",
       if(@selected,
         do: "bg-indigo-500/10 border-indigo-500/30",
-        else: "bg-white/5 border-white/5 hover:bg-white/[0.07] hover:border-white/10"
+        else: "bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/10"
       )
     ]}>
       <div class="flex items-start justify-between">
@@ -1072,7 +1072,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       |> assign(:health_status, health_status)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
+    <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
@@ -1207,7 +1207,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       |> assign(:grade, grade)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
+    <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
@@ -1257,7 +1257,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </h4>
             <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
               <%= for score <- Enum.take(@term_scores, 25) do %>
-                <div class="flex items-center space-x-3 px-3 py-2 bg-white/[0.02] rounded-md">
+                <div class="flex items-center space-x-3 px-3 py-2 bg-white/5 rounded-md">
                   <span class="text-sm text-white font-medium w-40 truncate">{Map.get(score, :term_id, "unknown")}</span>
                   <div class="flex-1">
                     <div class="w-full bg-gray-700/50 rounded-full h-1.5">
@@ -1348,7 +1348,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       |> assign(:avg_degree, avg_degree)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
+    <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
@@ -1396,7 +1396,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             <% else %>
               <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 <%= for {node, idx} <- Enum.with_index(Enum.take(@hub_nodes, 10)) do %>
-                  <div class="flex items-center justify-between px-3 py-2 bg-white/[0.03] rounded-md hover:bg-white/[0.05] transition-colors">
+                  <div class="flex items-center justify-between px-3 py-2 bg-white/5 rounded-md hover:bg-white/5 transition-colors">
                     <div class="flex items-center">
                       <span class="text-xs font-bold text-gray-500 w-6 tabular-nums">{idx + 1}.</span>
                       <span class="text-sm text-white font-medium">
@@ -1480,7 +1480,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       |> assign(:gc_count, gc_count)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
+    <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
@@ -1568,7 +1568,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </h4>
             <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
               <%= for bench <- @benchmarks do %>
-                <div class="flex items-center justify-between px-4 py-3 bg-white/[0.02] rounded-md border border-white/5 hover:border-white/10 transition-colors">
+                <div class="flex items-center justify-between px-4 py-3 bg-white/5 rounded-md border border-white/5 hover:border-white/10 transition-colors">
                   <div class="flex items-center">
                     <.icon name={benchmark_icon(Map.get(bench, :type, :generic))} class="w-4 h-4 text-gray-500 mr-3" />
                     <div>
@@ -1648,7 +1648,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
       |> assign(:timestamp, timestamp)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
+    <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
       <!-- Header -->
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-white flex items-center">
@@ -1782,7 +1782,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
         :passed -> {"text-green-400", "hero-check-circle", "bg-green-500/5 border-green-500/10"}
         :failed -> {"text-red-400", "hero-x-circle", "bg-red-500/5 border-red-500/10"}
         :warning -> {"text-yellow-400", "hero-exclamation-triangle", "bg-yellow-500/5 border-yellow-500/10"}
-        _ -> {"text-gray-400", "hero-clock", "bg-white/[0.02] border-white/5"}
+        _ -> {"text-gray-400", "hero-clock", "bg-white/5 border-white/5"}
       end
 
     assigns =
@@ -1875,7 +1875,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
         :passed -> {"hero-check-circle", "text-green-400", "bg-green-500/5"}
         :failed -> {"hero-x-circle", "text-red-400", "bg-red-500/5"}
         :warning -> {"hero-exclamation-triangle", "text-amber-400", "bg-amber-500/5"}
-        _ -> {"hero-minus-circle", "text-gray-400", "bg-white/[0.02]"}
+        _ -> {"hero-minus-circle", "text-gray-400", "bg-white/5"}
       end
 
     assigns =
@@ -1984,7 +1984,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
   defp issue_severity_classes(:high), do: "bg-orange-500/5 border-orange-500/10"
   defp issue_severity_classes(:medium), do: "bg-yellow-500/5 border-yellow-500/10"
   defp issue_severity_classes(:low), do: "bg-blue-500/5 border-blue-500/10"
-  defp issue_severity_classes(_), do: "bg-white/[0.02] border-white/5"
+  defp issue_severity_classes(_), do: "bg-white/5 border-white/5"
 
   defp issue_severity_icon(:critical), do: "hero-x-circle"
   defp issue_severity_icon(:high), do: "hero-exclamation-triangle"

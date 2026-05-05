@@ -598,7 +598,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
           <:actions>
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -623,7 +623,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                   Active Coordination
                 </h2>
 
-                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
                   <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
                     <div>
                       <p class="text-sm font-medium text-gray-400">Mission</p>
@@ -682,28 +682,28 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                 <button
                   phx-click="filter_by_phase"
                   phx-value-phase="all"
-                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :all, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :all, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/5 text-gray-300 border-white/5"}
                 >
                   All Phases
                 </button>
                 <button
                   phx-click="filter_by_phase"
                   phx-value-phase="reconnaissance_agents"
-                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :reconnaissance_agents, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :reconnaissance_agents, do: "bg-blue-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/5 text-gray-300 border-white/5"}
                 >
                   Reconnaissance
                 </button>
                 <button
                   phx-click="filter_by_phase"
                   phx-value-phase="tactical_agents"
-                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :tactical_agents, do: "bg-purple-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :tactical_agents, do: "bg-purple-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/5 text-gray-300 border-white/5"}
                 >
                   Tactical
                 </button>
                 <button
                   phx-click="filter_by_phase"
                   phx-value-phase="specialist_agents"
-                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :specialist_agents, do: "bg-green-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/[0.03] text-gray-300 border-white/5"}
+                  class={"px-4 py-2 rounded-lg text-sm font-medium #{if @phase_filter == :specialist_agents, do: "bg-green-600 text-white", else: "bg-white text-gray-300 border border-white/10 hover:bg-white/5"} bg-white/5 text-gray-300 border-white/5"}
                 >
                   Specialist
                 </button>
@@ -713,7 +713,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <!-- AGENT NETWORK VISUALIZATION (Left - 2/3 width) -->
               <div class="lg:col-span-2">
-                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
                   <h3 class="text-lg font-semibold text-white mb-4">
                     Agent Network Topology
                   </h3>
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
     <!-- AGENT DETAILS (Right - 1/3 width) -->
               <div class="lg:col-span-1">
                 <%= if @selected_agent do %>
-                  <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                  <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
                     <div class="flex items-start justify-between mb-4">
                       <h3 class="text-lg font-semibold text-white">
                         Agent Details
@@ -823,7 +823,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                         <p class="text-sm font-medium text-gray-400 mb-2">Connections</p>
                         <div class="space-y-1">
                           <%= for connection_id <- @selected_agent.connections do %>
-                            <div class="text-xs font-mono text-gray-300 bg-white/[0.03] rounded px-2 py-1">
+                            <div class="text-xs font-mono text-gray-300 bg-white/5 rounded px-2 py-1">
                               {connection_id}
                             </div>
                           <% end %>
@@ -832,7 +832,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                     </div>
                   </div>
                 <% else %>
-                  <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6 text-center">
+                  <div class="bg-white/5 rounded-lg border border-white/5 p-6 text-center">
                     <.icon name="hero-cursor-arrow-ripple" class="w-12 h-12 mx-auto mb-3 text-gray-400" />
                     <p class="text-sm text-gray-400">
                       Click on an agent in the network to view details
@@ -849,7 +849,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               </h2>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
                   <div class="flex items-center justify-between">
                     <div>
                       <p class="text-sm font-medium text-gray-400">Total Agents</p>
@@ -861,7 +861,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                   </div>
                 </div>
 
-                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
                   <div class="flex items-center justify-between">
                     <div>
                       <p class="text-sm font-medium text-gray-400">Active Agents</p>
@@ -873,7 +873,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                   </div>
                 </div>
 
-                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
                   <div class="flex items-center justify-between">
                     <div>
                       <p class="text-sm font-medium text-gray-400">Tasks Completed</p>
@@ -885,7 +885,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                   </div>
                 </div>
 
-                <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
                   <div class="flex items-center justify-between">
                     <div>
                       <p class="text-sm font-medium text-gray-400">Communication Efficiency</p>
@@ -905,9 +905,9 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                 Recent Communication Flows
               </h2>
 
-              <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 overflow-hidden">
+              <div class="bg-white/5 rounded-lg shadow-md border border-white/5 overflow-hidden">
                 <table class="min-w-full divide-y divide-white/5">
-                  <thead class="bg-white/[0.03]">
+                  <thead class="bg-white/5">
                     <tr>
                       <th
                         scope="col"
@@ -941,7 +941,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                       </th>
                     </tr>
                   </thead>
-                  <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                  <tbody class="bg-white/5 divide-y divide-white/5">
                     <%= for flow <- @communication_flows do %>
                       <tr class="hover:bg-white/5">
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">

@@ -50,7 +50,7 @@ defmodule PrismaticWeb.HealthLive do
       <%= if @health_result do %>
         <!-- Overall Status Card -->
         <div class="mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm p-6">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-xl font-semibold text-white mb-1">
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.HealthLive do
         </div>
         
     <!-- Component Status Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Component Status
@@ -76,7 +76,7 @@ defmodule PrismaticWeb.HealthLive do
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">Component</th>
                   <th scope="col" class="px-6 py-3">Status</th>
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.HealthLive do
               </thead>
               <tbody>
                 <%= for component <- @health_result.components do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                     <th
                       scope="row"
                       class="px-6 py-4 font-medium text-white whitespace-nowrap text-white"
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.HealthLive do
       <% else %>
         <!-- Loading State -->
         <div class="mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm p-6">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-xl font-semibold text-white mb-1">
@@ -146,7 +146,7 @@ defmodule PrismaticWeb.HealthLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">
               Component Status

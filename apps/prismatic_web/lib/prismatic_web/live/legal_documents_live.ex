@@ -45,7 +45,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
       <div class="p-6">
         <%= if @preview_document do %>
           <!-- Document Preview Container -->
-          <div class="bg-white/[0.03] rounded-lg shadow-lg p-6 mb-6">
+          <div class="bg-white/5 rounded-lg shadow-lg p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
               <.link
                 navigate={~p"/legal/documents"}
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
           </button>
           <button
             type="button"
-            class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 hover:border-white/10 focus:ring-white/10"
+            class="text-white bg-white/5 border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/5 text-white border-white/5 hover:bg-white/5 hover:border-white/10 focus:ring-white/10"
             phx-click="create_template"
           >
             <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
         </div>
         
     <!-- Filters Section -->
-        <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="mb-6 bg-white/5 rounded-lg shadow p-4">
           <div class="flex flex-wrap gap-4">
             <div>
               <label
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
               </label>
               <select
                 id="type-filter"
-                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                 phx-change="filter_by_type"
               >
                 <option value="all">All Types</option>
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
               </label>
               <select
                 id="status-filter"
-                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+                class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                 phx-change="filter_by_status"
               >
                 <option value="all">All Status</option>
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
     <!-- Documents Grid -->
         <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-3">
           <%= for document <- @documents do %>
-            <div class="bg-white/[0.03] rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
+            <div class="bg-white/5 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
               <div class="p-6">
                 <div class="flex items-start justify-between mb-4">
                   <div class="flex-1">

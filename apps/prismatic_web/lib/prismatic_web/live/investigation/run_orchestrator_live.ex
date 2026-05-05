@@ -208,7 +208,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -245,7 +245,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
           </div>
         <% else %>
           <%= if Enum.empty?(@cases) do %>
-            <div class="bg-white/[0.03] shadow rounded-lg p-12 text-center">
+            <div class="bg-white/5 shadow rounded-lg p-12 text-center">
               <svg
                 class="mx-auto h-12 w-12 text-gray-400"
                 fill="none"
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <%= for case_record <- @cases do %>
                 <% run = Map.get(@runs, case_record.id) %>
-                <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border-2 border-white/5 hover:border-indigo-500 hover:border-indigo-500 transition-colors duration-200">
+                <div class="bg-white/5 overflow-hidden shadow rounded-lg border-2 border-white/5 hover:border-indigo-500 hover:border-indigo-500 transition-colors duration-200">
                   <div class="px-4 py-5 sm:p-6">
                     <!-- Case Header -->
                     <div class="flex items-center justify-between mb-4">
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
 
                       <.link
                         navigate={~p"/investigations/cases/#{case_record.id}"}
-                        class="inline-flex justify-center items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="inline-flex justify-center items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Details
                       </.link>

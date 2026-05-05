@@ -510,7 +510,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
     variant_classes =
       case assigns.variant do
         :default -> ""
-        :card -> "bg-white/[0.03] border border-white/5 rounded-lg"
+        :card -> "bg-white/5 border border-white/5 rounded-lg"
         :highlight -> "bg-blue-500/5 border border-blue-500/10 rounded-lg"
       end
 
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
     <nav
       :if={length(@filtered_headings) > 1}
       class={[
-        "bg-white/[0.03] border border-white/5 rounded-lg p-5",
+        "bg-white/5 border border-white/5 rounded-lg p-5",
         if(@sticky, do: "sticky top-20", else: ""),
         @class
       ]}

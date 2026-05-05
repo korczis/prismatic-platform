@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Components.Marketing do
     <!-- Carousel Container -->
         <div class="relative" data-carousel="slide">
           <!-- Carousel Wrapper -->
-          <div class="relative h-96 overflow-hidden rounded-3xl shadow-2xl bg-white/[0.03]">
+          <div class="relative h-96 overflow-hidden rounded-3xl shadow-2xl bg-white/5">
             <%= for {item, index} <- Enum.with_index(@items) do %>
               <div
                 class={[
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Components.Marketing do
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
                   </div>
                   <!-- Text Content Column -->
-                  <div class="flex flex-col justify-center p-8 md:p-12 bg-white/[0.03]">
+                  <div class="flex flex-col justify-center p-8 md:p-12 bg-white/5">
                     <!-- Principle Number -->
                     <div class="inline-block w-12 h-12 rounded-full bg-indigo-500/10 text-indigo-400 font-bold text-xl flex items-center justify-center mb-6">
                       {index + 1}
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Components.Marketing do
             data-carousel-prev
             aria-label="Previous slide"
           >
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/30 bg-white/[0.03]/30 group-hover:bg-white/50 group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white group-focus:ring-gray-800/70 backdrop-blur-sm">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/30 bg-white/5/30 group-hover:bg-white/50 group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white group-focus:ring-gray-800/70 backdrop-blur-sm">
               <svg
                 class="w-4 h-4 text-white text-gray-200 rtl:rotate-180"
                 aria-hidden="true"
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Components.Marketing do
             data-carousel-next
             aria-label="Next slide"
           >
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/30 bg-white/[0.03]/30 group-hover:bg-white/50 group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white group-focus:ring-gray-800/70 backdrop-blur-sm">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/30 bg-white/5/30 group-hover:bg-white/50 group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white group-focus:ring-gray-800/70 backdrop-blur-sm">
               <svg
                 class="w-4 h-4 text-white text-gray-200 rtl:rotate-180"
                 aria-hidden="true"

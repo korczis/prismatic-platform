@@ -48,7 +48,7 @@ defmodule PrismaticWeb.Components.StatTile do
     ~H"""
     <.link
       navigate={@navigate}
-      class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
+      class="bg-white/5 rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
     >
       <div class="flex items-center justify-between">
         <div class="text-sm text-gray-400">{@label}</div>

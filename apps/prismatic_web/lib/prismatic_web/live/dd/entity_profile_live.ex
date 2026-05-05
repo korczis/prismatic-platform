@@ -278,7 +278,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
       |> assign(:risk_level, risk_level)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-6 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-6 border border-white/5">
       <div class="flex items-start justify-between">
         <div>
           <div class="flex items-center gap-3 mb-2">
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     assigns = assign(assigns, :hypotheses, hypotheses)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-5 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-5 border border-white/5">
       <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
         Hypotheses
       </h3>
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     assigns = assign(assigns, :dimensions, dimensions)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-5 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-5 border border-white/5">
       <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
         Trait Vector
       </h3>
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
       |> assign(:noise_val, noise)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-5 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-5 border border-white/5">
       <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
         Signal Analysis
       </h3>
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     assigns = assign(assigns, :sources, sources)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-5 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-5 border border-white/5">
       <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
         Data Sources
       </h3>
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     assigns = assign(assigns, :actions, actions)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-5 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-5 border border-white/5">
       <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
         Recommended Actions
       </h3>
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
     assigns = assign(assigns, :outcomes, hypotheses)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-5 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-5 border border-white/5">
       <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
         Expected Outcomes
       </h3>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.DD.EntityProfileLive do
       |> assign(:reducibility, reducibility)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-5 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-5 border border-white/5">
       <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
         Model Diagnostics
       </h3>

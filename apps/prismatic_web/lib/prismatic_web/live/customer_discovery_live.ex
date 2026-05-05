@@ -26,28 +26,28 @@ defmodule PrismaticWeb.CustomerDiscoveryLive do
       </h1>
 
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <p class="text-sm text-gray-400">Total Prospects</p>
           <p class="text-3xl font-bold text-white">{@stats.total}</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <p class="text-sm text-gray-400">Contacted</p>
           <p class="text-3xl font-bold text-white">{@stats.contacted}</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <p class="text-sm text-gray-400">Responded</p>
           <p class="text-3xl font-bold text-white">{@stats.responded}</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <p class="text-sm text-gray-400">Interviews</p>
           <p class="text-3xl font-bold text-white">{@stats.interviews}</p>
         </div>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Prospect Pipeline</h2>
         <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase bg-white/[0.03]">
+          <thead class="text-xs uppercase bg-white/5">
             <tr>
               <th class="px-6 py-3">Company</th>
               <th class="px-6 py-3">Contact</th>

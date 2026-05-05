@@ -43,7 +43,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
 
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-xl shadow-sm border border-white/5",
+      "bg-white/5 rounded-xl shadow-sm border border-white/5",
       @class
     ]}>
       <div class="p-4 border-b border-white/5">
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
           </div>
           
     <!-- Accuracy Notice -->
-          <div class="mt-4 p-3 bg-white/[0.03]/50 rounded-lg">
+          <div class="mt-4 p-3 bg-white/5/50 rounded-lg">
             <div class="flex items-start">
               <svg
                 class="w-4 h-4 text-gray-400 mt-0.5 mr-2 flex-shrink-0"
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
       |> assign(:score_color, score_color)
 
     ~H"""
-    <div class="p-4 bg-white/[0.03]/50 rounded-lg border border-white/5 hover:shadow-md transition-shadow">
+    <div class="p-4 bg-white/5/50 rounded-lg border border-white/5 hover:shadow-md transition-shadow">
       <div class="flex items-start justify-between">
         <div class="flex items-start gap-3 flex-1">
           <!-- Rank Badge -->

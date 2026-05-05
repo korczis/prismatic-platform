@@ -77,7 +77,7 @@ defmodule PrismaticWeb.AcademyComponents do
   defp topic_card(assigns) do
     ~H"""
     <div
-      class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-all duration-300 flex flex-col group hover:bg-white/[0.05]"
+      class="bg-white/5 rounded-lg shadow hover:shadow-lg transition-all duration-300 flex flex-col group hover:bg-white/5"
       x-data="{ showInterconnections: false }"
       @mouseenter="showInterconnections = true"
       @mouseleave="showInterconnections = false"
@@ -166,14 +166,14 @@ defmodule PrismaticWeb.AcademyComponents do
           </.link>
 
           <button
-            class="p-2 text-gray-400 hover:text-white hover:bg-white/[0.05] rounded-lg transition-colors"
+            class="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
             title="Bookmark topic"
           >
             <.icon name="hero-bookmark" class="w-4 h-4" />
           </button>
 
           <button
-            class="p-2 text-gray-400 hover:text-white hover:bg-white/[0.05] rounded-lg transition-colors"
+            class="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
             title="Share topic"
           >
             <.icon name="hero-share" class="w-4 h-4" />
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.AcademyComponents do
 
   defp topic_list_item(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-4 flex items-center gap-4 hover:bg-white/[0.05] transition-all duration-300 group">
+    <div class="bg-white/5 rounded-lg p-4 flex items-center gap-4 hover:bg-white/5 transition-all duration-300 group">
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 mb-1">
           <.difficulty_badge difficulty={@topic.difficulty} />
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.AcademyComponents do
     ~H"""
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left text-gray-300">
-        <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/[0.05]">
+        <thead class="text-xs text-gray-400 uppercase bg-white/5 border-b border-white/5">
           <tr>
             <th scope="col" class="px-6 py-3">Topic</th>
             <th scope="col" class="px-6 py-3">Category</th>
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.AcademyComponents do
         </thead>
         <tbody>
           <%= for topic <- @topics do %>
-            <tr class="border-b border-white/[0.05] hover:bg-white/[0.03] transition-colors">
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
               <td class="px-6 py-4 font-medium text-white">
                 <.highlight_search text={topic.title} query={@search_query} />
               </td>
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.AcademyComponents do
 
   defp interconnections_mini_graph(assigns) do
     ~H"""
-    <div class="mt-3 p-3 bg-white/[0.02] rounded-lg border border-white/[0.05]">
+    <div class="mt-3 p-3 bg-white/5 rounded-lg border border-white/5">
       <h5 class="text-xs font-medium text-gray-300 mb-3 flex items-center gap-2">
         <.icon name="hero-share" class="w-3 h-3" /> Topic Connections
       </h5>
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.AcademyComponents do
   defp progress_bar(assigns) do
     ~H"""
     <div class={[
-      "w-full bg-white/[0.08] rounded-full overflow-hidden",
+      "w-full bg-white/10 rounded-full overflow-hidden",
       case @size do
         "sm" -> "h-1.5"
         "md" -> "h-2"
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.AcademyComponents do
                 name="search[query]"
                 x-model="filters.search"
                 placeholder="Search topics, tags, or content..."
-                class="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-4 focus:ring-blue-500 focus:border-transparent transition-colors"
+                class="w-full pl-10 pr-4 py-2.5 bg-white/5 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:ring-4 focus:ring-blue-500 focus:border-transparent transition-colors"
               />
               <div class="absolute inset-y-0 left-0 flex items-center pl-3">
                 <.icon name="hero-magnifying-glass" class="h-4 w-4 text-gray-400" />
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.AcademyComponents do
               "flex items-center gap-2 px-3 py-2 rounded-lg transition-colors",
               if(@filters_expanded,
                 do: "bg-blue-600 text-white",
-                else: "bg-white/[0.05] text-gray-300 hover:text-white hover:bg-white/[0.08]"
+                else: "bg-white/5 text-gray-300 hover:text-white hover:bg-white/10"
               )
             ]}
           >
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.AcademyComponents do
           </button>
           
     <!-- View Mode Toggle -->
-          <div class="flex items-center bg-white/[0.05] rounded-lg p-1">
+          <div class="flex items-center bg-white/5 rounded-lg p-1">
             <%= for {mode, icon} <- [{"grid", "hero-squares-2x2"}, {"list", "hero-list-bullet"}, {"table", "hero-table-cells"}] do %>
               <button
                 phx-click="change_view_mode"
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.AcademyComponents do
                   "p-1.5 rounded transition-colors",
                   if(Map.get(assigns, :view_mode) == mode,
                     do: "bg-blue-600 text-white",
-                    else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+                    else: "text-gray-400 hover:text-white hover:bg-white/5"
                   )
                 ]}
                 title={String.capitalize(mode) <> " view"}
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.AcademyComponents do
       
     <!-- Expanded Filters -->
       <%= if @filters_expanded do %>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-white/[0.02] rounded-lg border border-white/[0.05] fade-in-up">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-white/5 rounded-lg border border-white/5 fade-in-up">
           <!-- Category Filter -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">Category</label>
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.AcademyComponents do
               phx-change="filter_category"
               name="category"
               x-model="filters.category"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/5 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="all">All categories</option>
               <%= for category <- @filter_options.categories || [] do %>
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.AcademyComponents do
               phx-change="filter_difficulty"
               name="difficulty"
               x-model="filters.difficulty"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/5 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="all">All levels</option>
               <%= for difficulty <- @filter_options.difficulties || [] do %>
@@ -580,7 +580,7 @@ defmodule PrismaticWeb.AcademyComponents do
               phx-change="filter_duration"
               name="duration_range"
               x-model="filters.duration"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/5 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="all">All durations</option>
               <%= for range <- @filter_options.duration_ranges || [] do %>
@@ -597,7 +597,7 @@ defmodule PrismaticWeb.AcademyComponents do
             <select
               phx-change="sort"
               name="field"
-              class="w-full appearance-none bg-white/[0.05] border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
+              class="w-full appearance-none bg-white/5 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-4 focus:ring-blue-500"
             >
               <option value="">Default order</option>
               <option value="title" selected={Map.get(assigns, :sort_by) == "title"}>Title</option>

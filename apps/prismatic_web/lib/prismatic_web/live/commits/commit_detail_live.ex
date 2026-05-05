@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
       >
         
     <!-- Not Found State -->
-        <div :if={is_nil(@commit)} class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+        <div :if={is_nil(@commit)} class="bg-white/5 rounded-lg shadow p-12 text-center">
           <svg
             class="mx-auto h-12 w-12 text-gray-400"
             fill="none"
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
     <!-- Commit Detail -->
         <div :if={@commit} class="space-y-6">
           <!-- Header Card -->
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="p-6">
               <h1 class="text-xl font-bold text-white mb-4">
                 {@commit.subject}
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           </div>
           
     <!-- Commit Message (Markdown rendered) -->
-          <div :if={@commit.body != ""} class="bg-white/[0.03] rounded-lg shadow">
+          <div :if={@commit.body != ""} class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
               <h2 class="text-sm font-semibold text-white flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           </div>
           
     <!-- Stats Card -->
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-sm font-semibold text-white flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">

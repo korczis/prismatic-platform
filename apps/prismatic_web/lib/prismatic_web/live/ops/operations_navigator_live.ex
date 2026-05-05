@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
       <div class="min-h-screen bg-gradient-to-br from-indigo-50 to-white from-gray-950 to-indigo-900">
         <!-- Header with Search -->
-        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
+        <div class="bg-white/5 shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
           <div class="fixed inset-0 z-50 overflow-hidden">
             <div class="absolute inset-0 bg-black bg-opacity-50" phx-click="close_command_palette"></div>
             <div class="relative mx-auto mt-24 max-w-2xl">
-              <div class="bg-white/[0.03] rounded-lg shadow-xl border border-white/5">
+              <div class="bg-white/5 rounded-lg shadow-xl border border-white/5">
                 <div class="p-4 border-b border-white/5">
                   <input
                     type="text"
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
             <!-- Left Sidebar - Categories & Favorites -->
             <div class="lg:col-span-1 space-y-6">
               <!-- Categories Filter -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Categories</h3>
                 <div class="space-y-2">
                   <%= for {category, count} <- get_category_counts() do %>
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
               </div>
               
     <!-- Favorites Panel -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">
                   Quick Access
                   <span class="text-sm text-gray-400 font-normal">
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                       <% operation = get_operation_by_id(operation_id) %>
                       <%= if operation do %>
                         <div
-                          class="flex items-center space-x-3 p-3 bg-white/[0.03] rounded-lg group"
+                          class="flex items-center space-x-3 p-3 bg-white/5 rounded-lg group"
                           data-operation-id={operation_id}
                           data-index={index}
                         >
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
               </div>
               
     <!-- Recent Operations -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">
                   Recent Operations
                 </h3>
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                 <%= if @recent_operations != [] do %>
                   <div class="space-y-3">
                     <%= for execution <- Enum.take(@recent_operations, 10) do %>
-                      <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                      <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                         <div class="flex items-center space-x-3 flex-1 min-w-0">
                           <.execution_status_badge status={execution.status} />
                           <div class="min-w-0">
@@ -701,7 +701,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
 
   defp operations_grid(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg shadow-lg border border-white/5">
       <div class="p-6 border-b border-white/5">
         <h2 class="text-lg font-semibold text-white">
           {if @view_mode == :grid, do: "Operations Grid", else: "Operations List"}
@@ -799,7 +799,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
 
   defp operation_list_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-colors">
+    <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg hover:bg-white/5 transition-colors">
       <div class="flex items-center space-x-4 flex-1 min-w-0">
         <.icon name={@operation.icon} class="h-6 w-6 text-indigo-400" />
         <div class="flex-1 min-w-0">

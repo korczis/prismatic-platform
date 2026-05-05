@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
     ~H"""
     <div class="space-y-6">
       <!-- Investigations Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
       </div>
       
     <!-- Active Investigations -->
-      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+      <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-base font-medium text-white">Active Investigations</h4>
         </div>
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-medium text-white">
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
 
   defp investigation_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">

@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
           <select
             phx-change="filter_priority"
             name="priority"
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
             name="search"
             value={@search}
             placeholder="Search by key or value..."
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
     <!-- Entries Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for entry <- @filtered_entries do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4">
             <div class="flex items-start justify-between mb-3">
               <div class="flex-1 min-w-0">
                 <h3 class="font-semibold text-white text-sm truncate">

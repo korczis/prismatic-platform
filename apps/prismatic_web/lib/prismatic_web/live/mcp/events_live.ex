@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
           <select
             phx-change="filter_type"
             name="type"
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Types</option>
             <option value="system">System</option>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
           <select
             phx-change="filter_priority"
             name="priority"
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -215,13 +215,13 @@ defmodule PrismaticWeb.Mcp.EventsLive do
             name="search"
             value={@search}
             placeholder="Search by message or data..."
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
       
     <!-- Event Stream -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="max-h-[600px] overflow-y-auto">
           <%= if Enum.empty?(@filtered_events) do %>
             <div class="text-center py-12">

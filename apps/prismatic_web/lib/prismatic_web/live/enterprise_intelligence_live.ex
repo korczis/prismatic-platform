@@ -285,7 +285,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         
     <!-- Financial Intelligence Operational Control Panel -->
       <%= if @operation_status in [:ready, :cancelled] do %>
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6 mb-8">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 p-6 mb-8">
           <h3 class="text-lg font-semibold text-white mb-4">
             Deploy Financial Intelligence Operation
           </h3>
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         <!-- Financial Intelligence Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- Investment Analysis Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
           
     <!-- Business Transition Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
           
     <!-- Risk Assessment Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 border border-yellow-200">
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
           
     <!-- Czech Registry Card -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <!-- Real-time Financial Charts Dashboard -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Financial Timeline Chart -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Financial Timeline Analysis</h3>
               <p class="text-sm text-gray-600">OVB employment to restaurant ownership transition</p>
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
           
     <!-- Investment Flow Chart -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Investment Flow Analysis</h3>
               <p class="text-sm text-gray-600">Capital sources and deployment patterns</p>
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
           
     <!-- Risk Assessment Radar -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Risk Assessment Matrix</h3>
               <p class="text-sm text-gray-600">Multi-dimensional risk analysis</p>
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
           
     <!-- Business Performance Projection -->
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+          <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">Business Performance Projection</h3>
               <p class="text-sm text-gray-600">Revenue forecasting and trend analysis</p>
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
       
     <!-- Active Operation Monitoring Panel -->
       <%= if @operation_status == :active do %>
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6 mb-8">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">
               Active Financial Intelligence Operation
@@ -631,7 +631,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="col-span-2">
               <h4 class="text-sm font-medium text-gray-300 mb-2">Operation Status</h4>
-              <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="bg-white/5 rounded-lg p-4">
                 <div class="flex items-center">
                   <div class="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                   <span class="ml-3 text-sm text-white">

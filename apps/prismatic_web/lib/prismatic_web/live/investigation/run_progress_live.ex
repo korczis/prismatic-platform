@@ -289,7 +289,7 @@ defmodule PrismaticWeb.RunProgressLive do
         </div>
       <% else %>
         <!-- Run Header -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+        <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
               <div class="flex items-center gap-3">
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.RunProgressLive do
                   phx-click="cancel_run"
                   disabled={@cancelling}
                   data-confirm="Are you sure you want to cancel this run?"
-                  class="inline-flex items-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white/[0.03] text-red-400 hover:bg-red-900"
+                  class="inline-flex items-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white/5 text-red-400 hover:bg-red-900"
                 >
                   <%= if @cancelling do %>
                     <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.RunProgressLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <!-- Progress Chart -->
           <div class="lg:col-span-1">
-            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <div class="bg-white/5 shadow rounded-lg p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Progress
               </h3>
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.RunProgressLive do
           
     <!-- Phase Pipeline -->
           <div class="lg:col-span-2">
-            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <div class="bg-white/5 shadow rounded-lg p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Pipeline Phases
               </h3>
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.RunProgressLive do
                         </svg>
                       <% else %>
                         <%= if status == :current do %>
-                          <div class="w-3 h-3 bg-white/[0.03] rounded-full" />
+                          <div class="w-3 h-3 bg-white/5 rounded-full" />
                         <% else %>
                           <div class="w-3 h-3 bg-current rounded-full opacity-50" />
                         <% end %>
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.RunProgressLive do
     <!-- Agent Activity & Results -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Agent Activity -->
-          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="bg-white/5 shadow rounded-lg p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Agent Activity
             </h3>
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.RunProgressLive do
           </div>
           
     <!-- IR Results Feed -->
-          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="bg-white/5 shadow rounded-lg p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Results Feed
             </h3>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.RunProgressLive do
             <% else %>
               <div class="space-y-3 max-h-96 overflow-y-auto">
                 <%= for result <- Enum.take(@ir_results, 10) do %>
-                  <div class="bg-white/[0.03] rounded-lg p-3">
+                  <div class="bg-white/5 rounded-lg p-3">
                     <div class="flex items-start justify-between">
                       <div class="flex-1">
                         <p class="text-sm font-medium text-white">

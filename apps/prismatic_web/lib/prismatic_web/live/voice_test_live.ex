@@ -147,7 +147,7 @@ defmodule PrismaticWeb.VoiceTestLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%!-- Control Panel --%>
         <div class="lg:col-span-1">
-          <div class="bg-white/[0.03] rounded-lg shadow-lg p-6">
+          <div class="bg-white/5 rounded-lg shadow-lg p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Controls
             </h2>
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                         <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Speaking
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/[0.03] text-gray-400">
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-gray-400">
                         <span class="w-2 h-2 mr-2 bg-gray-400 rounded-full"></span> Listening
                       </span>
                     <% end %>
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.VoiceTestLive do
 
         <%!-- Transcriptions Panel --%>
         <div class="lg:col-span-2">
-          <div class="bg-white/[0.03] rounded-lg shadow-lg p-6">
+          <div class="bg-white/5 rounded-lg shadow-lg p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Transcriptions
               <%= if @transcriptions != [] do %>

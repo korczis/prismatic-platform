@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Ops.ReconOpsLive do
         </p>
       </div>
 
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           Operations Dashboard
         </h2>

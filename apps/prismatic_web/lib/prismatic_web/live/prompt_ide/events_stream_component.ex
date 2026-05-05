@@ -89,7 +89,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="events-stream h-full flex flex-col bg-white/[0.03]">
+    <div class="events-stream h-full flex flex-col bg-white/5">
       <%!-- Events Header with Controls --%>
       <div class="events-header px-4 py-2 border-b border-white/5">
         <div class="flex items-center justify-between mb-2">
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
                 if(@auto_scroll,
                   do: "text-white bg-blue-600 hover:bg-blue-700",
                   else:
-                    "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                    "text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                 )
               ]}
               title="Auto-scroll"
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
               type="button"
               phx-click="clear_events"
               phx-target={@myself}
-              class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+              class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
               title="Clear events"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
             <div class="relative" data-dropdown-toggle="export-menu">
               <button
                 type="button"
-                class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                 title="Export events"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
 
               <div
                 id="export-menu"
-                class="hidden absolute right-0 mt-2 w-32 bg-white/[0.03] rounded-lg shadow-lg border border-white/5 z-10"
+                class="hidden absolute right-0 mt-2 w-32 bg-white/5 rounded-lg shadow-lg border border-white/5 z-10"
               >
                 <button
                   type="button"
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
             phx-change="filter_events"
             phx-target={@myself}
             name="filter"
-            class="text-xs px-2 py-1 border border-white/10 rounded bg-white/[0.03] text-gray-300"
+            class="text-xs px-2 py-1 border border-white/10 rounded bg-white/5 text-gray-300"
           >
             <option value="all" selected={@filter == :all}>All Events</option>
             <option value="info" selected={@filter == :info}>Info</option>
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
             name="query"
             value={@search_query}
             placeholder="Search events..."
-            class="flex-1 text-xs px-2 py-1 border border-white/10 rounded bg-white/[0.03] text-gray-300 placeholder-gray-500"
+            class="flex-1 text-xs px-2 py-1 border border-white/10 rounded bg-white/5 text-gray-300 placeholder-gray-500"
           />
         </div>
       </div>

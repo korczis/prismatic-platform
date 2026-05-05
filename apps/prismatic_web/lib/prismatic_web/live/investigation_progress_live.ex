@@ -273,7 +273,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         </div>
         
     <!-- Progress Bar -->
-        <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="mb-6 bg-white/5 rounded-lg shadow p-6">
           <div class="flex justify-between mb-2">
             <span class="text-sm font-medium text-gray-300">Overall Progress</span>
             <span class="text-sm font-medium text-white">
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
     <!-- Main Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <!-- Active Agents -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
               <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
           </div>
           
     <!-- Artifacts Collected -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
               <svg class="w-5 h-5 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         </div>
         
     <!-- Activity Feed -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white flex items-center">
               <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         <button
           phx-click="cancel_run"
           data-confirm="Are you sure you want to cancel this investigation?"
-          class="inline-flex items-center px-4 py-2 border border-red-300 border-red-600 text-sm font-medium rounded-md text-red-700 text-red-400 bg-white/[0.03] hover:bg-red-50 hover:bg-red-900/20 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500"
+          class="inline-flex items-center px-4 py-2 border border-red-300 border-red-600 text-sm font-medium rounded-md text-red-700 text-red-400 bg-white/5 hover:bg-red-50 hover:bg-red-900/20 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-red-500"
         >
           <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       <%= if active_agents = get_active_agents(@run) do %>
         <%= if active_agents != [] do %>
           <%= for agent <- active_agents do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5/50 rounded-lg">
               <div class="flex items-center">
                 <span class="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse"></span>
                 <span class="text-sm font-medium text-white">{agent}</span>
@@ -568,25 +568,25 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       
     <!-- Artifact type breakdown -->
       <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        <div class="p-2 bg-white/[0.03] rounded">
+        <div class="p-2 bg-white/5 rounded">
           <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :osint_data)}
           </span>
           <span class="text-gray-400">OSINT Data</span>
         </div>
-        <div class="p-2 bg-white/[0.03] rounded">
+        <div class="p-2 bg-white/5 rounded">
           <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :analysis)}
           </span>
           <span class="text-gray-400">Analysis</span>
         </div>
-        <div class="p-2 bg-white/[0.03] rounded">
+        <div class="p-2 bg-white/5 rounded">
           <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :evidence)}
           </span>
           <span class="text-gray-400">Evidence</span>
         </div>
-        <div class="p-2 bg-white/[0.03] rounded">
+        <div class="p-2 bg-white/5 rounded">
           <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :metadata)}
           </span>
@@ -789,9 +789,9 @@ defmodule PrismaticWeb.InvestigationProgressLive do
 
   defp phase_circle_class(:completed), do: "bg-blue-600 border-blue-600 text-white"
 
-  defp phase_circle_class(:current), do: "bg-white/[0.03] border-blue-600"
+  defp phase_circle_class(:current), do: "bg-white/5 border-blue-600"
 
-  defp phase_circle_class(:pending), do: "bg-white/[0.03] border-white/10"
+  defp phase_circle_class(:pending), do: "bg-white/5 border-white/10"
 
   defp phase_label_class(:completed), do: "text-blue-400"
   defp phase_label_class(:current), do: "text-blue-400 font-semibold"

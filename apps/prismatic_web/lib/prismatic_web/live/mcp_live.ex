@@ -242,7 +242,7 @@ defmodule PrismaticWeb.McpLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div class="bg-white/[0.03] rounded-lg border border-white/5">
+        <div class="bg-white/5 rounded-lg border border-white/5">
           <nav
             class="flex flex-wrap gap-x-2 px-4 py-3 border-b border-white/5"
             aria-label="Tabs"
@@ -365,14 +365,14 @@ defmodule PrismaticWeb.McpLive do
     ~H"""
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <!-- Connected Instances Card -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-sm font-medium text-gray-400">Connected Instances</h3>
         <p class="mt-2 text-3xl font-bold text-indigo-400">{length(@instances)}</p>
         <p class="mt-1 text-xs text-gray-500">Active Claude instances</p>
       </div>
       
     <!-- Blackboard Messages Card -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-sm font-medium text-gray-400">Blackboard Messages</h3>
         <p class="mt-2 text-3xl font-bold text-emerald-400">
           {total_blackboard_messages(@blackboard_stats)}
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.McpLive do
       </div>
       
     <!-- Recent Events Card -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-sm font-medium text-gray-400">Recent Events</h3>
         <p class="mt-2 text-3xl font-bold text-purple-400">{length(@recent_events)}</p>
         <p class="mt-1 text-xs text-gray-500">Last 100 events</p>
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.McpLive do
     </div>
 
     <!-- System Status -->
-    <div class="mt-6 bg-white/[0.03] rounded-xl border border-white/5 p-6">
+    <div class="mt-6 bg-white/5 rounded-xl border border-white/5 p-6">
       <h3 class="text-sm font-medium text-white mb-4">System Status</h3>
       <div class="space-y-3">
         <div class="flex items-center justify-between">
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.McpLive do
 
   defp render_instances(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/5">
+    <div class="bg-white/5 rounded-xl border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-sm font-medium text-white">Connected Instances</h3>
       </div>
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.McpLive do
 
   defp render_agents(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+    <div class="bg-white/5 rounded-xl border border-white/5 p-6">
       <h3 class="text-sm font-medium text-white mb-4">Agent Activity</h3>
       <p class="text-sm text-gray-400">Agent invocation tracking will appear here in real-time.</p>
     </div>
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.McpLive do
 
   defp render_tasks(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/5">
+    <div class="bg-white/5 rounded-xl border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-white">Task Queue</h3>
@@ -704,7 +704,7 @@ defmodule PrismaticWeb.McpLive do
 
   defp render_coordination(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/5">
+    <div class="bg-white/5 rounded-xl border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-white">Coordination Messages</h3>
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.McpLive do
           </div>
         <% else %>
           <%= for msg <- @coordination_messages do %>
-            <div class="flex items-start space-x-3 p-3 rounded-lg bg-white/[0.03]">
+            <div class="flex items-start space-x-3 p-3 rounded-lg bg-white/5">
               <div class="flex-shrink-0">
                 <div class="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center">
                   <span class="text-purple-300 text-sm font-semibold">
@@ -771,7 +771,7 @@ defmodule PrismaticWeb.McpLive do
 
   defp render_artifacts(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/5">
+    <div class="bg-white/5 rounded-xl border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-white">Shared Artifacts</h3>
@@ -793,7 +793,7 @@ defmodule PrismaticWeb.McpLive do
         <% else %>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for artifact <- @artifacts do %>
-              <div class="border border-white/5 rounded-lg p-4 hover:shadow-md transition-shadow bg-white/[0.03]">
+              <div class="border border-white/5 rounded-lg p-4 hover:shadow-md transition-shadow bg-white/5">
                 <div class="flex items-start space-x-3">
                   <div class="flex-shrink-0">
                     <div class="w-10 h-10 rounded bg-white/5 flex items-center justify-center">
@@ -844,7 +844,7 @@ defmodule PrismaticWeb.McpLive do
       <!-- System Overview Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- CPU Usage -->
-        <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-medium text-gray-400">CPU Usage</h4>
             <span class="text-2xl">💻</span>
@@ -858,7 +858,7 @@ defmodule PrismaticWeb.McpLive do
         </div>
         
     <!-- Memory Usage -->
-        <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-medium text-gray-400">Memory</h4>
             <span class="text-2xl">🧠</span>
@@ -872,7 +872,7 @@ defmodule PrismaticWeb.McpLive do
         </div>
         
     <!-- Process Count -->
-        <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-medium text-gray-400">Processes</h4>
             <span class="text-2xl">⚙️</span>
@@ -886,7 +886,7 @@ defmodule PrismaticWeb.McpLive do
         </div>
         
     <!-- Active Connections -->
-        <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-medium text-gray-400">Connections</h4>
             <span class="text-2xl">🔌</span>
@@ -901,7 +901,7 @@ defmodule PrismaticWeb.McpLive do
       </div>
       
     <!-- Real-time Charts -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-4">Real-time Performance</h3>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- CPU & Memory Chart -->
@@ -939,7 +939,7 @@ defmodule PrismaticWeb.McpLive do
       </div>
       
     <!-- System Information -->
-      <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-4">System Information</h3>
         <dl class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="border-b border-white/5 pb-3">

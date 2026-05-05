@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
   @spec society_orchestration_form(term()) :: term()
   def society_orchestration_form(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between mb-6">
         <h3 class="text-lg font-semibold text-white">
           Society Orchestration
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
           <label class="block text-sm font-medium text-gray-300 mb-2">
             Selected Agents ({length(@selected_agents)})
           </label>
-          <div class="border border-white/10 rounded-lg p-3 max-h-40 overflow-y-auto bg-white/[0.03]">
+          <div class="border border-white/10 rounded-lg p-3 max-h-40 overflow-y-auto bg-white/5">
             <%= if @selected_agents == [] do %>
               <p class="text-sm text-gray-400 italic">No agents selected</p>
             <% else %>
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
               phx-debounce="300"
               class="w-full text-sm rounded border-white/10 bg-white/5"
             />
-            <div class="mt-2 border border-white/5 rounded max-h-32 overflow-y-auto bg-white/[0.03]">
+            <div class="mt-2 border border-white/5 rounded max-h-32 overflow-y-auto bg-white/5">
               <div
                 :for={agent <- Enum.take(@available_agents, 10)}
                 class="p-2 hover:bg-white/5 cursor-pointer border-b border-white/5 last:border-b-0"
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             <div class="space-y-2 max-h-32 overflow-y-auto">
               <div
                 :for={diff <- Enum.take(@diff_queue, 5)}
-                class="flex items-center justify-between p-2 bg-white/[0.03] rounded border"
+                class="flex items-center justify-between p-2 bg-white/5 rounded border"
               >
                 <div class="text-sm">
                   <span class="font-medium">{Map.get(diff, "agent") || Map.get(diff, :agent)}</span>

@@ -121,7 +121,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow border-b border-white/5">
+      <div class="bg-white/5 shadow border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="flex h-16 items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
             <.tab_button
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <.action_button
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Recent Activity -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Recent Activity</h3>
         <div class="space-y-3">
           <%= for activity <- recent_activity() do %>
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Documentation Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Generated Documentation</h3>
           <button
@@ -395,19 +395,19 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-          <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+          <div class="text-center p-4 bg-white/5 rounded-lg">
             <div class="text-2xl font-bold text-indigo-400">
               {@documentation_status.total_modules}
             </div>
             <div class="text-sm text-gray-300">Total Modules</div>
           </div>
-          <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+          <div class="text-center p-4 bg-white/5 rounded-lg">
             <div class="text-2xl font-bold text-green-400">
               {@documentation_status.documented_modules}
             </div>
             <div class="text-sm text-gray-300">Documented</div>
           </div>
-          <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+          <div class="text-center p-4 bg-white/5 rounded-lg">
             <div class="text-2xl font-bold text-blue-400">
               {@documentation_status.completion_percentage}%
             </div>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Module Documentation List -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-lg font-medium text-white">Module Documentation</h4>
         </div>
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Test Suite Controls -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Test Execution</h3>
           <div class="flex space-x-2">
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               phx-click="run_tests"
               phx-value-suite="unit"
               disabled={@test_running}
-              class="inline-flex items-center px-3 py-2 border border-white/10 text-sm leading-4 font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 transition-colors duration-200"
+              class="inline-flex items-center px-3 py-2 border border-white/10 text-sm leading-4 font-medium rounded-md text-gray-200 bg-white/5 hover:bg-white/5 disabled:opacity-50 transition-colors duration-200"
             >
               Unit Tests
             </button>
@@ -483,7 +483,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               phx-click="run_tests"
               phx-value-suite="integration"
               disabled={@test_running}
-              class="inline-flex items-center px-3 py-2 border border-white/10 text-sm leading-4 font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 transition-colors duration-200"
+              class="inline-flex items-center px-3 py-2 border border-white/10 text-sm leading-4 font-medium rounded-md text-gray-200 bg-white/5 hover:bg-white/5 disabled:opacity-50 transition-colors duration-200"
             >
               Integration
             </button>
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Detailed Test Results -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-lg font-medium text-white">Test Details</h4>
         </div>
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Coverage Overview -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Code Coverage Overview
         </h3>
@@ -691,13 +691,13 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </div>
 
           <div class="space-y-3">
-            <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+            <div class="text-center p-3 bg-white/5 rounded-lg">
               <div class="text-lg font-bold text-white">
                 {@coverage_report.lines_covered}
               </div>
               <div class="text-sm text-gray-300">Lines Covered</div>
             </div>
-            <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+            <div class="text-center p-3 bg-white/5 rounded-lg">
               <div class="text-lg font-bold text-white">
                 {@coverage_report.total_lines}
               </div>
@@ -708,7 +708,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- File Coverage Details -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-lg font-medium text-white">File Coverage</h4>
         </div>
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Benchmark Controls -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-white">Performance Benchmarks</h3>
           <button
@@ -790,7 +790,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <!-- Benchmark Results Summary -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <%= for benchmark <- @performance_benchmarks.summary do %>
-            <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+            <div class="text-center p-4 bg-white/5 rounded-lg">
               <div class="text-2xl font-bold text-indigo-400">
                 {benchmark.score}
               </div>
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <!-- Detailed Benchmark Results -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for category <- @performance_benchmarks.categories do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h4 class="text-lg font-medium text-white">
                 {category.name}
@@ -851,7 +851,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- API Overview -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Blackboard API Documentation
         </h3>
@@ -879,7 +879,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- API Endpoints -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-lg font-medium text-white">REST API Endpoints</h4>
         </div>
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- WebSocket Events -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-lg font-medium text-white">WebSocket Events</h4>
         </div>
@@ -972,7 +972,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   defp status_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>

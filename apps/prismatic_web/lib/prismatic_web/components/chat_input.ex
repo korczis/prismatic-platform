@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Components.ChatInput do
     <div class="space-y-3">
       <!-- Advanced options (collapsible) -->
       <%= if @show_advanced do %>
-        <div class="bg-white/[0.03] rounded-lg p-3 space-y-3">
+        <div class="bg-white/5 rounded-lg p-3 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-white">Advanced Options</h4>
             <button

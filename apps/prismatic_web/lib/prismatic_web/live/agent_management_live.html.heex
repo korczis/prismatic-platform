@@ -32,7 +32,7 @@
       </button>
       <button
         phx-click="refresh_agents"
-        class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+        class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
       >
         Refresh
       </button>
@@ -40,7 +40,7 @@
   </div>
 
   <%= if @show_create_form do %>
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg">
       <h2 class="text-xl font-semibold text-white mb-4">Create New Agent</h2>
       <form phx-submit="create_agent" class="space-y-4">
         <div>
@@ -92,7 +92,7 @@
           <button
             type="button"
             phx-click="hide_create_form"
-            class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300"
+            class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300"
           >
             Cancel
           </button>
@@ -101,7 +101,7 @@
     </div>
   <% end %>
 
-  <div class="bg-white/[0.03] rounded-lg shadow">
+  <div class="bg-white/5 rounded-lg shadow">
     <div class="p-4 border-b border-white/5">
       <h2 class="text-lg font-semibold text-white">
         Active Agents ({length(@agents)})
@@ -109,7 +109,7 @@
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left text-gray-400">
-        <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+        <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
           <tr>
             <th class="px-6 py-3">Agent ID</th>
             <th class="px-6 py-3">Type</th>
@@ -121,7 +121,7 @@
         </thead>
         <tbody>
           <%= for agent <- @agents do %>
-            <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+            <tr class="bg-white/5 border-b bg-white/5 border-white/5">
               <td class="px-6 py-4 font-medium text-white">
                 {agent.agent_key}
               </td>
@@ -149,15 +149,15 @@
   
 <!-- Agent Statistics -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <h3 class="text-sm font-medium text-gray-400">Total Agents</h3>
       <p class="text-2xl font-bold text-white">{@stats.total_agents || 0}</p>
     </div>
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <h3 class="text-sm font-medium text-gray-400">Active Tasks</h3>
       <p class="text-2xl font-bold text-white">{@stats.active_tasks || 0}</p>
     </div>
-    <div class="bg-white/[0.03] rounded-lg p-4 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-4 shadow-lg">
       <h3 class="text-sm font-medium text-gray-400">Completed Tasks</h3>
       <p class="text-2xl font-bold text-white">
         {@stats.completed_tasks || 0}

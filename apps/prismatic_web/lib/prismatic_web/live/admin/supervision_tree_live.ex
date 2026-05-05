@@ -142,19 +142,19 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
       </div>
 
       <div class="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-white/[0.03] rounded-lg p-4">
+        <div class="bg-white/5 rounded-lg p-4">
           <div class="text-xs text-gray-400 mb-1">Total Processes</div>
           <div class="text-2xl font-bold text-cyan-400">{Map.get(@summary, :total_processes, 0)}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-4">
+        <div class="bg-white/5 rounded-lg p-4">
           <div class="text-xs text-gray-400 mb-1">Supervisors</div>
           <div class="text-2xl font-bold text-blue-400">{Map.get(@summary, :total_supervisors, 0)}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-4">
+        <div class="bg-white/5 rounded-lg p-4">
           <div class="text-xs text-gray-400 mb-1">Workers</div>
           <div class="text-2xl font-bold text-green-400">{Map.get(@summary, :total_workers, 0)}</div>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-4">
+        <div class="bg-white/5 rounded-lg p-4">
           <div class="text-xs text-gray-400 mb-1">Restarts (1h)</div>
           <div class={"text-2xl font-bold #{if Map.get(@summary, :restarts_1h, 0) > 0, do: "text-red-400 animate-pulse", else: "text-green-400"}"}>
             {Map.get(@summary, :restarts_1h, 0)}
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2">
-          <div class="bg-white/[0.03] rounded-lg overflow-hidden">
+          <div class="bg-white/5 rounded-lg overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5">
               <h2 class="text-lg font-semibold text-white">Process Hierarchy</h2>
             </div>
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
         </div>
 
         <div class="space-y-4">
-          <div class="bg-white/[0.03] rounded-lg overflow-hidden">
+          <div class="bg-white/5 rounded-lg overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
               <h2 class="text-sm font-semibold text-white">Process Detail</h2>
               <%= if @selected_process do %>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
           </div>
 
           <%= if map_size(@restart_stats) > 0 do %>
-            <div class="bg-white/[0.03] rounded-lg overflow-hidden">
+            <div class="bg-white/5 rounded-lg overflow-hidden">
               <div class="px-4 py-3 border-b border-white/5">
                 <h2 class="text-sm font-semibold text-white flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-red-500"></span> Crash Patterns
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Admin.SupervisionTreeLive do
   defp tree_node(assigns) do
     ~H"""
     <div class={"#{if @depth > 0, do: "ml-4 border-l border-white/5 pl-3", else: ""}"}>
-      <div class="flex items-center gap-2 py-1 hover:bg-white/[0.02] rounded px-2 group">
+      <div class="flex items-center gap-2 py-1 hover:bg-white/5 rounded px-2 group">
         <%= if @node.type == :supervisor && @node.children != [] do %>
           <button
             phx-click="toggle_node"

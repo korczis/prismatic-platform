@@ -109,7 +109,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="definitions" active_tab={@active_tab} label="Definitions" icon="📝" />
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
@@ -229,19 +229,19 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           </button>
           <.link
             navigate={~p"/cognition/traits?tab=definitions"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Manage Definitions
           </.link>
           <.link
             navigate={~p"/cognition/traits?tab=assignments"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-link" class="w-4 h-4 mr-2" /> View Assignments
           </.link>
           <button
             phx-click="refresh_data"
-            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Definitions Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     <!-- Traits Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for trait <- @available_traits do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+          <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between mb-4">
               <div class="flex-1">
                 <h4 class="text-lg font-medium text-white">
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Assignments Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Assignments
         </h3>
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       </div>
       
     <!-- Assignment List -->
-      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+      <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-base font-medium text-white">Current Assignments</h4>
         </div>
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           <% else %>
             <div class="space-y-4">
               <%= for assignment <- @trait_assignments do %>
-                <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                   <div>
                     <h5 class="text-sm font-medium text-white">
                       {assignment.trait_name} → {assignment.entity_type}:{assignment.entity_id}
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Categories Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Categories
         </h3>
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     <!-- Category Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <%= for category <- @trait_categories do %>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-3">
                 <h4 class="text-lg font-medium text-white">
                   {category.name}
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Analytics Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Analytics
         </h3>
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-medium text-white">
@@ -631,7 +631,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-medium text-white">
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
 
   defp trait_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -780,7 +780,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
 
   defp activity_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="bg-white/5 shadow rounded-lg">
       <div class="p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           {@title}
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
             </div>
           <% else %>
             <%= for item <- Enum.take(@items, 10) do %>
-              <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
+              <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
                 <div class="flex-shrink-0">
                   <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
                     <span class="text-sm font-medium text-blue-400">T</span>

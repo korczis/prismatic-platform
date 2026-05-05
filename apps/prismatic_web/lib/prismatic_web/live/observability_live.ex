@@ -939,7 +939,7 @@ defmodule PrismaticWeb.ObservabilityLive do
     <!-- Main Metrics Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Latency Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center">
               <.icon name="hero-clock" class="h-6 w-6 text-blue-600 mr-2" />
@@ -988,7 +988,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         </div>
         
     <!-- Throughput Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center">
               <.icon name="hero-arrow-trending-up" class="h-6 w-6 text-green-600 mr-2" />
@@ -1033,7 +1033,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         </div>
         
     <!-- Error Rate Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center">
               <.icon name="hero-exclamation-triangle" class="h-6 w-6 text-red-600 mr-2" />
@@ -1075,7 +1075,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         </div>
         
     <!-- Circuit Breakers Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center">
               <.icon name="hero-shield-check" class="h-6 w-6 text-purple-600 mr-2" />
@@ -1122,7 +1122,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       </div>
       
     <!-- Active Alerts Section -->
-      <div :if={@active_alerts != []} class="bg-white/[0.03] rounded-lg shadow">
+      <div :if={@active_alerts != []} class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white flex items-center">
             <.icon name="hero-bell" class="h-5 w-5 text-red-500 mr-2" /> Active Alerts ({length(@active_alerts)})

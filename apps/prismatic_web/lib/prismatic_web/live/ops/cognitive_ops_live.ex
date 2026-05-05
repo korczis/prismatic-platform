@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
         </div>
         
     <!-- Main Header -->
-        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
+        <div class="bg-white/5 shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
             <!-- Left Panel - Operations List -->
             <div class="xl:col-span-1">
               <!-- Statistics Panel -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-4 mb-6">
                 <h3 class="text-sm font-semibold text-white mb-3">
                   Operation Statistics
                 </h3>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
               </div>
               
     <!-- Category Selector -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-4 mb-6">
                 <h3 class="text-sm font-semibold text-white mb-3">
                   Category Filter
                 </h3>
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
                           do: "bg-blue-500/30 text-blue-900 text-blue-300 font-medium",
-                          else: "bg-white/[0.03] text-gray-300 hover:bg-white/5"
+                          else: "bg-white/5 text-gray-300 hover:bg-white/5"
                         )
                       ]}
                     >
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
                         do: "bg-blue-500/30 text-blue-900 text-blue-300 font-medium",
-                        else: "bg-white/[0.03] text-gray-300 hover:bg-white/5"
+                        else: "bg-white/5 text-gray-300 hover:bg-white/5"
                       )
                     ]}
                   >
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
               </div>
               
     <!-- Operations List -->
-              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+              <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">
                   {category_display_name(@selected_category)}
                 </h2>
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     phx-change="search_operations"
                     name="query"
                     value={@search_query}
-                    class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white"
+                    class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/5 text-white"
                   />
                 </div>
 
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
             <div class="xl:col-span-2 space-y-6">
               <%= if @selected_operation do %>
                 <!-- Operation Header -->
-                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                   <div class="flex items-start justify-between mb-4">
                     <div>
                       <h3 class="text-lg font-semibold text-white mb-2">
@@ -379,25 +379,25 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                   
     <!-- Resource Requirements -->
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                    <div class="bg-white/5 p-3 rounded-lg">
                       <div class="text-xs text-gray-400 mb-1">GPU Memory</div>
                       <div class="text-lg font-semibold text-white">
                         {@selected_operation.gpu_memory_required} GB
                       </div>
                     </div>
-                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                    <div class="bg-white/5 p-3 rounded-lg">
                       <div class="text-xs text-gray-400 mb-1">CPU Cores</div>
                       <div class="text-lg font-semibold text-white">
                         {@selected_operation.cpu_cores_required}
                       </div>
                     </div>
-                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                    <div class="bg-white/5 p-3 rounded-lg">
                       <div class="text-xs text-gray-400 mb-1">Duration</div>
                       <div class="text-lg font-semibold text-white">
                         {format_duration(@selected_operation.estimated_duration_minutes)}
                       </div>
                     </div>
-                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                    <div class="bg-white/5 p-3 rounded-lg">
                       <div class="text-xs text-gray-400 mb-1">Distributed</div>
                       <div class="text-lg font-semibold text-white">
                         {if @selected_operation.supports_distributed, do: "Yes", else: "No"}
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     </h4>
                     <div class="space-y-2">
                       <%= for stage <- @selected_operation.stages do %>
-                        <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+                        <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                           <span class="text-sm text-gray-300">{stage.name}</span>
                           <span class="text-xs text-gray-400">
                             ~{stage.duration_estimate_minutes}min
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                         <summary class="cursor-pointer text-sm font-medium text-blue-400">
                           View Full Results
                         </summary>
-                        <pre class="mt-2 text-xs text-gray-300 overflow-auto max-h-64 p-2 bg-white/[0.03] rounded">{Jason.encode!(@selected_operation.execution_result.data, pretty: true)}</pre>
+                        <pre class="mt-2 text-xs text-gray-300 overflow-auto max-h-64 p-2 bg-white/5 rounded">{Jason.encode!(@selected_operation.execution_result.data, pretty: true)}</pre>
                       </details>
                     </div>
                   <% end %>
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                 
     <!-- Resource Allocation (if active) -->
                 <%= if @resource_allocation do %>
-                  <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                  <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                     <h4 class="font-medium text-white mb-4 flex items-center">
                       <.icon name="hero-chart-bar" class="h-5 w-5 mr-2 text-blue-600" /> Resource Utilization
                     </h4>
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                   </div>
                 <% end %>
               <% else %>
-                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-12 text-center">
+                <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-12 text-center">
                   <.icon name="hero-cpu-chip" class="h-16 w-16 text-blue-400 mx-auto mb-4" />
                   <h3 class="text-lg font-medium text-white mb-2">
                     No Operation Selected

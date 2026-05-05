@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
 
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-xl shadow-sm border border-white/5",
+      "bg-white/5 rounded-xl shadow-sm border border-white/5",
       @class
     ]}>
       <div class="p-4 border-b border-white/5">
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
       |> assign(:bar_width, bar_width)
 
     ~H"""
-    <div class="p-4 bg-white/[0.03]/50 rounded-lg border border-white/5">
+    <div class="p-4 bg-white/5/50 rounded-lg border border-white/5">
       <div class="flex items-start justify-between mb-3">
         <div>
           <h4 class="font-medium text-white">

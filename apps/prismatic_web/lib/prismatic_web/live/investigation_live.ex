@@ -471,7 +471,7 @@ defmodule PrismaticWeb.InvestigationLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.InvestigationLive do
 
       <%= if @creating do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold mb-4 text-white">
               Create New Investigation
             </h2>
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.InvestigationLive do
 
       <%= if @active_investigation do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-xl font-semibold text-white">
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.InvestigationLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold mb-4 text-white">
               Investigation Phases
             </h3>
@@ -805,7 +805,7 @@ defmodule PrismaticWeb.InvestigationLive do
           </div>
 
           <%= if @anomalies != [] do %>
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-semibold mb-4 text-white">
                 🚨 Detected Anomalies
               </h3>
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.InvestigationLive do
             </div>
           <% end %>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold mb-4 text-white">
               📊 Investigation Findings Stream
             </h3>

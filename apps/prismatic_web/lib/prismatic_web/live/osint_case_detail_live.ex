@@ -196,25 +196,25 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
         
     <!-- Case Details Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <p class="text-sm text-gray-400">Type</p>
             <p class="mt-1 text-lg font-semibold text-white capitalize">
               {@case.identifier_type}
             </p>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <p class="text-sm text-gray-400">Status</p>
             <p class="mt-1">
               {render_status_badge(@case.status)}
             </p>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <p class="text-sm text-gray-400">Priority</p>
             <p class="mt-1">
               {render_priority_badge(@case.priority)}
             </p>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <p class="text-sm text-gray-400">Total Runs</p>
             <p class="mt-1 text-lg font-semibold text-white">
               {length(@runs)}
@@ -224,14 +224,14 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
       </div>
       
     <!-- Runs Section -->
-      <div class="bg-white/[0.03] rounded-lg shadow">
+      <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">
           <h2 class="text-xl font-semibold text-white">Investigation Runs</h2>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Run ID</th>
                 <th scope="col" class="px-6 py-3">Status</th>
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
                 </tr>
               <% else %>
                 <%= for run <- @runs do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       {String.slice(run.id, 0..7)}...
                     </td>

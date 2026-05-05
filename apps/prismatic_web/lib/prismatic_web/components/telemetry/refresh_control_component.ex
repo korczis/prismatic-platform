@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
       # Inactive interval - secondary color
       [
         base_classes,
-        "bg-white hover:bg-white/5 text-gray-300 border-white/5 bg-white/[0.03] hover:bg-white/5 text-gray-300 border-white/5"
+        "bg-white hover:bg-white/5 text-gray-300 border-white/5 bg-white/5 hover:bg-white/5 text-gray-300 border-white/5"
       ]
     end
   end

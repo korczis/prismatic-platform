@@ -177,7 +177,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Canon Input -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Canon (BASE) - Read Only
           </h2>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
                 id="canon"
                 name="canon"
                 rows="12"
-                class="block w-full rounded-lg border border-white/10 bg-white/[0.03] p-2.5 text-sm text-white focus:border-blue-500 focus:ring-blue-500 border-white/5 bg-white/5 text-white placeholder-gray-500 focus:border-blue-500 focus:ring-blue-500"
+                class="block w-full rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-white focus:border-blue-500 focus:ring-blue-500 border-white/5 bg-white/5 text-white placeholder-gray-500 focus:border-blue-500 focus:ring-blue-500"
                 placeholder='{"agent": {"name": "example", "version": 1}}'
               ><%= @canon %></textarea>
             </div>
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
         </div>
         
     <!-- Plan Input -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Mendel/Mycelium Plan (PATCH)
           </h2>
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
                 id="plan"
                 name="plan"
                 rows="12"
-                class="block w-full rounded-lg border border-white/10 bg-white/[0.03] p-2.5 text-sm text-white focus:border-blue-500 focus:ring-blue-500 border-white/5 bg-white/5 text-white placeholder-gray-500 focus:border-blue-500 focus:ring-blue-500"
+                class="block w-full rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-white focus:border-blue-500 focus:ring-blue-500 border-white/5 bg-white/5 text-white placeholder-gray-500 focus:border-blue-500 focus:ring-blue-500"
                 placeholder='{"agent": {"name": "example", "version": 2, "new_field": "value"}}'
               ><%= @plan_input %></textarea>
             </div>
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
       </div>
       
     <!-- Diff Preview/Apply Section -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           Diff Preview & Apply
         </h2>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
         </div>
 
         <%= if @conflicts != [] do %>
-          <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400">
+          <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/5 text-red-400">
             <span class="font-medium">Conflicts detected:</span>
             <ul class="mt-2 list-disc list-inside">
               <%= for path <- @conflicts do %>
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
       </div>
       
     <!-- Launch Buttons -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           Launch A/B Testing
         </h2>

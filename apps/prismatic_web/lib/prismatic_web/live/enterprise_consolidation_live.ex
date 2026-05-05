@@ -579,7 +579,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   # Chart Container Component
   defp chart_container(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">{@title}</h3>
       </div>
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   # Active Consolidations Table Component
   defp active_consolidations_table(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Active Consolidations</h3>
       </div>
@@ -692,7 +692,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   # Form Components for different tabs
   defp due_diligence_panel(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg border border-white/5">
+    <div class="bg-white/5 rounded-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Due Diligence</h3>
       </div>
@@ -807,11 +807,11 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     ~H"""
     <div class="space-y-6">
       <!-- Integration Timeline -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Integration Timeline</h3>
         <div class="space-y-4">
           <%= for phase <- get_integration_phases() do %>
-            <div class="flex items-center justify-between p-4 bg-white/[0.02] rounded-lg border border-white/5">
+            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
               <div class="flex items-center space-x-4">
                 <div class={"w-3 h-3 rounded-full #{get_phase_status_color(phase.status)}"}></div>
                 <div>
@@ -830,17 +830,17 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       
     <!-- Key Integration Metrics -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-6">
           <h4 class="font-medium text-white mb-2">Synergy Target</h4>
           <p class="text-2xl font-bold text-green-400">€12.5M</p>
           <p class="text-sm text-gray-400">Annual cost savings</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-6">
           <h4 class="font-medium text-white mb-2">Employee Impact</h4>
           <p class="text-2xl font-bold text-blue-400">1,200</p>
           <p class="text-sm text-gray-400">Employees affected</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-6">
           <h4 class="font-medium text-white mb-2">Systems Integration</h4>
           <p class="text-2xl font-bold text-orange-400">24</p>
           <p class="text-sm text-gray-400">IT systems to merge</p>
@@ -848,11 +848,11 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Integration Workstreams -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Active Workstreams</h3>
         <div class="space-y-3">
           <%= for workstream <- get_integration_workstreams() do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded border border-white/5">
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded border border-white/5">
               <div class="flex items-center space-x-3">
                 <div class={"w-2 h-2 rounded-full #{get_workstream_status_color(workstream.status)}"}></div>
                 <span class="text-white">{workstream.name}</span>
@@ -900,7 +900,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Risk Heat Map -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Risk Heat Map</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-1 mb-4">
           <%= for impact <- 5..1//-1 do %>
@@ -918,11 +918,11 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Critical Risks -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Critical Risks</h3>
         <div class="space-y-4">
           <%= for risk <- get_critical_risks() do %>
-            <div class="p-4 bg-white/[0.02] rounded-lg border border-white/5">
+            <div class="p-4 bg-white/5 rounded-lg border border-white/5">
               <div class="flex items-start justify-between mb-2">
                 <h4 class="font-medium text-white">{risk.title}</h4>
                 <span class={"px-2 py-1 text-xs font-medium rounded #{get_risk_badge_color(risk.level)}"}>
@@ -957,7 +957,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     <div class="space-y-6">
       <!-- Performance KPIs -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <h4 class="font-medium text-white">Revenue Synergies</h4>
             <span class="text-green-400 text-sm">+18.5%</span>
@@ -969,7 +969,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <h4 class="font-medium text-white">Cost Savings</h4>
             <span class="text-green-400 text-sm">+12.3%</span>
@@ -981,7 +981,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <h4 class="font-medium text-white">Employee Retention</h4>
             <span class="text-orange-400 text-sm">-8.2%</span>
@@ -993,7 +993,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <h4 class="font-medium text-white">Customer Satisfaction</h4>
             <span class="text-green-400 text-sm">+3.1%</span>
@@ -1007,11 +1007,11 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Performance Trends -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Performance Trends</h3>
         <div class="space-y-4">
           <%= for metric <- get_performance_metrics() do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.02] rounded border border-white/5">
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded border border-white/5">
               <div class="flex items-center space-x-3">
                 <div class={"w-3 h-3 rounded-full #{get_trend_color(metric.trend)}"}></div>
                 <span class="text-white">{metric.name}</span>
@@ -1029,7 +1029,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Integration Scorecard -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Integration Scorecard</h3>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
@@ -1076,11 +1076,11 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     ~H"""
     <div class="space-y-6">
       <!-- Quick Reports -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Quick Reports</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for report <- get_quick_reports() do %>
-            <button class="p-4 bg-white/[0.02] rounded-lg border border-white/5 text-left hover:bg-white/[0.05] transition-colors">
+            <button class="p-4 bg-white/5 rounded-lg border border-white/5 text-left hover:bg-white/5 transition-colors">
               <h4 class="font-medium text-white mb-2">{report.name}</h4>
               <p class="text-sm text-gray-400 mb-3">{report.description}</p>
               <div class="flex items-center justify-between">
@@ -1101,7 +1101,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Custom Report Builder -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Custom Report Builder</h3>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Report Configuration -->
@@ -1110,7 +1110,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
             <div class="space-y-4">
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">Report Type</label>
-                <select class="w-full bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white">
+                <select class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white">
                   <option>Executive Summary</option>
                   <option>Detailed Analysis</option>
                   <option>Financial Report</option>
@@ -1122,8 +1122,8 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">Time Period</label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input type="date" class="bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
-                  <input type="date" class="bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+                  <input type="date" class="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+                  <input type="date" class="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
                 </div>
               </div>
 
@@ -1151,7 +1151,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     <!-- Report Preview -->
           <div>
             <h4 class="font-medium text-white mb-3">Report Preview</h4>
-            <div class="bg-white/[0.02] rounded-lg border border-white/5 p-4 min-h-64">
+            <div class="bg-white/5 rounded-lg border border-white/5 p-4 min-h-64">
               <div class="text-center text-gray-400 mt-16">
                 <svg class="mx-auto w-12 h-12 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -1170,7 +1170,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Scheduled Reports -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Scheduled Reports</h3>
         <div class="overflow-x-auto">
           <table class="min-w-full">
@@ -1208,31 +1208,31 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Export Options -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Export Options</h3>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+          <button class="flex flex-col items-center p-4 bg-white/5 rounded-lg border border-white/5 hover:bg-white/5 transition-colors">
             <svg class="w-8 h-8 text-red-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8.267 14.68c-.184 0-.308.018-.372.036v1.178c.076.018.171.018.283.018.188 0 .308-.018.372-.036.064-.018.125-.072.125-.18.001-.125-.08-.2-.216-.2-.092 0-.17.018-.192.018v-.834zm3.383.219c-.13 0-.216.036-.265.08-.064.062-.08.133-.08.199v.001c0 .132.016.198.08.256.065.062.134.098.265.098.13 0 .216-.036.265-.098.064-.058.08-.124.08-.256v-.001c0-.066-.016-.137-.08-.199-.049-.044-.135-.08-.265-.08zm-.095-8.999c-.46 0-.92.08-1.36.239-.735.265-1.39.724-1.903 1.333-.513.609-.838 1.34-.947 2.12-.069.494-.044.999.074 1.479.118.48.325.926.605 1.314.28.388.628.719 1.02.973.392.254.828.431 1.283.522.455.091.924.095 1.386.012.462-.083.91-.257 1.315-.51.405-.253.764-.584 1.062-.977.298-.393.533-.838.69-1.31.157-.472.234-.97.227-1.468-.007-.498-.099-.992-.271-1.456-.172-.464-.427-.892-.75-1.263-.323-.371-.709-.679-1.135-.908-.426-.229-.89-.364-1.366-.39-.238-.013-.478 0-.716.026-.24.025-.478.074-.714.148z" />
             </svg>
             <span class="text-white text-sm">Export PDF</span>
           </button>
 
-          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+          <button class="flex flex-col items-center p-4 bg-white/5 rounded-lg border border-white/5 hover:bg-white/5 transition-colors">
             <svg class="w-8 h-8 text-green-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
               <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
             </svg>
             <span class="text-white text-sm">Export Excel</span>
           </button>
 
-          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+          <button class="flex flex-col items-center p-4 bg-white/5 rounded-lg border border-white/5 hover:bg-white/5 transition-colors">
             <svg class="w-8 h-8 text-blue-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
               <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
             </svg>
             <span class="text-white text-sm">Export CSV</span>
           </button>
 
-          <button class="flex flex-col items-center p-4 bg-white/[0.02] rounded-lg border border-white/5 hover:bg-white/[0.05] transition-colors">
+          <button class="flex flex-col items-center p-4 bg-white/5 rounded-lg border border-white/5 hover:bg-white/5 transition-colors">
             <svg class="w-8 h-8 text-purple-400 mb-2" fill="currentColor" viewBox="0 0 24 24">
               <path d="M5,3C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19H5V5H12V3H5M17.78,4C17.61,4 17.43,4.07 17.3,4.2L16.08,5.41L18.58,7.91L19.8,6.7C20.06,6.44 20.06,6 19.8,5.75L18.25,4.2C18.12,4.07 17.95,4 17.78,4M15.37,6.12L8,13.5V16H10.5L17.87,8.62L15.37,6.12Z" />
             </svg>
@@ -1264,7 +1264,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     <!-- Enterprise Consolidation Platform -->
     <div class="min-h-screen">
       <!-- Header Section -->
-      <div class="bg-white/[0.03] rounded-lg border border-white/5 mb-8">
+      <div class="bg-white/5 rounded-lg border border-white/5 mb-8">
         <div class="px-6 py-4 border-b border-white/5">
           <div class="flex justify-between items-center">
             <div>
@@ -1292,7 +1292,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       </div>
       
     <!-- Tab Navigation - Clean Design with Alpine.js -->
-      <div class="bg-white/[0.03] border-b border-white/5 mb-8">
+      <div class="bg-white/5 border-b border-white/5 mb-8">
         <div class="px-6">
           <nav class="flex gap-x-6 -mb-px" aria-label="Tabs">
             <%= for {tab_id, tab_name} <- [
@@ -1428,7 +1428,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
             <.reporting_panel />
           <% _ -> %>
             <!-- Default fallback -->
-            <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+            <div class="bg-white/5 rounded-lg border border-white/5 p-6">
               <p class="text-gray-400">Tab content not implemented yet.</p>
             </div>
         <% end %>

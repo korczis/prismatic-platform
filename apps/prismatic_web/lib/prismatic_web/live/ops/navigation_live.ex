@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           <div class="lg:col-span-1">
             <!-- Favorites -->
             <%= if @favorites != [] do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-4 mb-4">
+              <div class="bg-white/5 rounded-lg shadow p-4 mb-4">
                 <h2 class="text-lg font-semibold text-white mb-4">
                   Favorites
                 </h2>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
               </div>
             <% end %>
             <!-- Recent Operations -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="bg-white/5 rounded-lg shadow p-4">
               <h2 class="text-lg font-semibold text-white mb-4">
                 Recent
               </h2>
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                   </p>
                 <% else %>
                   <%= for op <- @recent_operations do %>
-                    <div class="p-2 rounded-lg bg-white/[0.03]">
+                    <div class="p-2 rounded-lg bg-white/5">
                       <div class="text-sm text-gray-300">
                         {op.name}
                       </div>
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           <div class="lg:col-span-3">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <%= for category <- filter_categories(@categories, @search_query) do %>
-                <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow">
+                <div class="bg-white/5 rounded-lg shadow hover:shadow-lg transition-shadow">
                   <div class="p-6">
                     <div class="flex items-start justify-between mb-4">
                       <div class="flex items-center space-x-3">

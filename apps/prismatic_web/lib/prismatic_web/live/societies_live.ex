@@ -394,7 +394,7 @@ defmodule PrismaticWeb.SocietiesLive do
             
     <!-- Active Runs Status -->
             <%= if @active_runs != [] do %>
-              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+              <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">
                   Active Runs ({length(@active_runs)})
                 </h3>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.SocietiesLive do
                 <div class="space-y-3">
                   <div
                     :for={run <- @active_runs}
-                    class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg"
+                    class="flex items-center justify-between p-3 bg-white/5 rounded-lg"
                   >
                     <div class="flex items-center gap-3">
                       <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
           <%= if @active_tab == "results" do %>
             <!-- A/B Results Panel -->
-            <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
               <div class="flex items-center justify-between mb-6">
                 <h3 class="text-lg font-semibold text-white">
                   A/B Test Results
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.SocietiesLive do
               <% else %>
                 <div class="overflow-x-auto">
                   <table class="w-full text-sm text-left text-gray-400">
-                    <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                    <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                       <tr>
                         <th class="px-6 py-3">Society</th>
                         <th class="px-6 py-3">Agent</th>
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.SocietiesLive do
                     <tbody>
                       <tr
                         :for={result <- @ab_results}
-                        class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5"
+                        class="bg-white/5 border-b bg-white/5 border-white/5"
                       >
                         <td class="px-6 py-4 font-medium text-white">
                           {result.society}
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
           <%= if @active_tab == "audit" do %>
             <!-- Audit Trail Panel -->
-            <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
               <div class="flex items-center justify-between mb-6">
                 <h3 class="text-lg font-semibold text-white">
                   Audit Trail

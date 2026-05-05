@@ -572,7 +572,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Integration Health -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Integration Health Overview
         </h3>
@@ -601,7 +601,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Quick Actions
         </h3>
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     ~H"""
     <div class="space-y-6">
       <!-- Automation Status -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">
             Automation Workflows
@@ -767,7 +767,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Recent Optimizations -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Recent Optimizations
         </h3>
@@ -779,7 +779,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Resource Utilization Chart -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Resource Utilization
         </h3>
@@ -814,7 +814,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     ~H"""
     <div class="space-y-6">
       <!-- Integration Status Matrix -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           Cross-System Integration Status
         </h3>
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   # Component helpers
   defp system_status_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/5 shadow rounded-lg p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <.icon name={@icon} class="w-8 h-8 text-indigo-400" />
@@ -945,7 +945,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
             "border-purple-300 hover:border-purple-500 hover:bg-purple-50 border-purple-700 hover:border-purple-500 hover:bg-purple-900/20"
 
           _ ->
-            "border-white/10 hover:border-gray-500 hover:bg-white/[0.03] border-white/5 hover:border-gray-500 hover:bg-gray-900/20"
+            "border-white/10 hover:border-gray-500 hover:bg-white/5 border-white/5 hover:border-gray-500 hover:bg-gray-900/20"
         end
       ]}
     >
@@ -958,7 +958,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp system_control_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/5 shadow rounded-lg p-6">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-medium text-white">{@title}</h3>
@@ -989,7 +989,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp workflow_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+    <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
       <div class="flex items-center space-x-3">
         <div class={[
           "w-3 h-3 rounded-full",
@@ -1021,7 +1021,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp automation_control(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/5 shadow rounded-lg p-6">
       <h3 class="text-lg font-medium text-white mb-2">{@title}</h3>
       <p class="text-sm text-gray-400 mb-4">{@description}</p>
       <div class="space-y-2">
@@ -1040,7 +1040,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/5 shadow rounded-lg p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <.icon
@@ -1070,7 +1070,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp optimization_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
       <div>
         <p class="text-sm font-medium text-white">{@optimization.system}</p>
         <p class="text-xs text-gray-400">{@optimization.type}</p>
@@ -1128,7 +1128,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     ~H"""
     <div class="overflow-x-auto">
       <table class="min-w-full divide-y divide-white/5">
-        <thead class="bg-white/[0.03]">
+        <thead class="bg-white/5">
           <tr>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               System
@@ -1202,7 +1202,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp integration_detail_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <div class="bg-white/5 shadow rounded-lg p-6">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-medium text-white">{@title}</h3>

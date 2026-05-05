@@ -66,7 +66,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
 
       <%= if @not_found do %>
         <div class="text-center py-16">
-          <div class="mx-auto w-16 h-16 rounded-full bg-white/[0.03] flex items-center justify-center mb-4">
+          <div class="mx-auto w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
             <.icon name="hero-document-magnifying-glass" class="w-8 h-8 text-gray-600" />
           </div>
           <h3 class="text-lg font-medium text-gray-300 mb-2">Result not found</h3>
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
           </div>
 
           <%!-- Metrics Bar --%>
-          <div class="mb-6 p-4 rounded-lg border border-white/10 bg-white/[0.02] flex flex-wrap gap-6">
+          <div class="mb-6 p-4 rounded-lg border border-white/10 bg-white/5 flex flex-wrap gap-6">
             <div>
               <p class="text-xs text-gray-500 mb-0.5">Status</p>
               <p class={["text-sm font-medium", status_text_color(@run.status)]}>
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
 
           <%!-- Variables Used --%>
           <%= if is_map(@run.vars) && map_size(@run.vars) > 0 do %>
-            <div class="mb-6 p-4 rounded-lg border border-white/10 bg-white/[0.02]">
+            <div class="mb-6 p-4 rounded-lg border border-white/10 bg-white/5">
               <h3 class="text-sm font-semibold text-white mb-3">Variables Used</h3>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <%= for {key, value} <- @run.vars do %>
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
           <% end %>
 
           <%!-- Response Output --%>
-          <div class="mb-6 p-5 rounded-lg border border-white/10 bg-white/[0.02]">
+          <div class="mb-6 p-5 rounded-lg border border-white/10 bg-white/5">
             <h3 class="text-sm font-semibold text-white mb-3">Response</h3>
             <div class="p-4 bg-gray-900/50 rounded-lg border border-white/5">
               <pre class="text-sm text-gray-200 whitespace-pre-wrap font-mono">{@run.output || "(no output)"}</pre>
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.PromptLibraryResultLive do
 
           <%!-- Resolved Prompt --%>
           <%= if @run.rendered_content do %>
-            <details class="mb-6 rounded-lg border border-white/10 bg-white/[0.02]">
+            <details class="mb-6 rounded-lg border border-white/10 bg-white/5">
               <summary class="p-4 text-sm font-semibold text-white cursor-pointer hover:text-indigo-300 transition-colors">
                 Resolved Prompt
               </summary>

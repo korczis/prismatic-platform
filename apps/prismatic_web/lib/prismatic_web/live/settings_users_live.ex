@@ -37,7 +37,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
     <div class="p-6">
       <!-- User Statistics Cards -->
       <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-4">
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -55,7 +55,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="mb-2 text-sm font-medium text-gray-400">
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
             </label>
             <select
               id="role-filter"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_role"
             >
               <option value="all">All Roles</option>
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
             </label>
             <select
               id="status-filter"
-              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
+              class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_status"
             >
               <option value="all">All Status</option>
@@ -180,10 +180,10 @@ defmodule PrismaticWeb.SettingsUsersLive do
       </div>
       
     <!-- Users Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">User</th>
                 <th scope="col" class="px-6 py-3">Role</th>
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
             </thead>
             <tbody>
               <%= for user <- @users do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4">
                     <div class="flex items-center">
                       <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">

@@ -422,7 +422,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <h2 class="text-sm font-semibold text-white mb-3">Progress</h2>
               <div class="space-y-2">
                 <%= for entity <- @case_entities, Map.has_key?(@progress, entity.id) do %>
-                  <div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02]">
+                  <div class="flex items-center justify-between p-2 rounded-lg bg-white/5">
                     <span class="text-sm text-gray-300">{entity.name}</span>
                     <span class={progress_badge_class(@progress[entity.id])}>
                       {progress_label(@progress[entity.id])}
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
                   </h3>
                   <div class="space-y-2">
                     <%= for finding <- entity_findings do %>
-                      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                      <div class="p-3 rounded-lg bg-white/5 border border-white/5">
                         <div class="flex items-start justify-between gap-3">
                           <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2">
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
                 </span>
               </h2>
               <div class="space-y-3">
-                <div class="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5">
                   <div>
                     <span class="text-xs text-gray-500 uppercase tracking-wider">Selected Hypothesis</span>
                     <p class="text-sm font-medium text-white mt-0.5">

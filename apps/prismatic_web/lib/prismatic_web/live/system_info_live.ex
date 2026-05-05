@@ -126,7 +126,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div class="md:flex md:items-center md:justify-between">
             <div class="min-w-0 flex-1">
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.SystemInfoLive do
       </div>
       
     <!-- Tabs Navigation -->
-      <div class="border-b border-white/5 bg-white/[0.03]">
+      <div class="border-b border-white/5 bg-white/5">
         <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mb-px flex space-x-8" aria-label="Tabs">
           <button
             phx-click="select_tab"
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     ~H"""
     <div class="space-y-6">
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0 rounded-md bg-blue-500 p-3">
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.SystemInfoLive do
           </div>
         </div>
 
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0 rounded-md bg-purple-500 p-3">
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.SystemInfoLive do
           </div>
         </div>
 
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0 rounded-md bg-green-500 p-3">
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.SystemInfoLive do
         </div>
       </div>
 
-      <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+      <div class="overflow-hidden rounded-lg bg-white/5 shadow">
         <div class="px-6 py-5">
           <h3 class="text-lg font-medium leading-6 text-white">
             Build Information
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.SystemInfoLive do
   @spec changelog_panel(term()) :: term()
   def changelog_panel(assigns) do
     ~H"""
-    <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+    <div class="overflow-hidden rounded-lg bg-white/5 shadow">
       <div class="px-6 py-5 border-b border-white/5">
         <h3 class="text-lg font-medium leading-6 text-white">
           Release History
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     ~H"""
     <div class="space-y-6">
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-4">
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-400">Total Tests</dt>
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             </div>
           </div>
         </div>
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="text-center">
               <dt class="text-sm font-medium text-green-400">Passed</dt>
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             </div>
           </div>
         </div>
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="text-center">
               <dt class="text-sm font-medium text-red-400">Failed</dt>
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             </div>
           </div>
         </div>
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="text-center">
               <dt class="text-sm font-medium text-yellow-400">Skipped</dt>
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     ~H"""
     <div class="space-y-6">
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-400">Total Coverage</dt>
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             </div>
           </div>
         </div>
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-400">Files Covered</dt>
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             </div>
           </div>
         </div>
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow">
           <div class="p-6">
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-400">Lines Covered</dt>
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.SystemInfoLive do
     ~H"""
     <div class="space-y-4">
       <%= for link <- @links do %>
-        <div class="overflow-hidden rounded-lg bg-white/[0.03] shadow hover:shadow-lg transition-shadow">
+        <div class="overflow-hidden rounded-lg bg-white/5 shadow hover:shadow-lg transition-shadow">
           <a href={link.path} class="block p-6">
             <div class="flex items-center justify-between">
               <div class="flex-1">

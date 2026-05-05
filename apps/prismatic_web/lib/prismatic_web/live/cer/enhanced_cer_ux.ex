@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
       
     <!-- Modal -->
       <div class="flex min-h-full items-center justify-center p-4">
-        <div class="relative bg-white/[0.03] rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+        <div class="relative bg-white/5 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
           
     <!-- Header with loading state -->
           <div class="px-6 py-4 border-b border-white/5">
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
               <h4 class="font-semibold text-white mb-3">Beneficial Owners</h4>
               <div class="space-y-2">
                 <%= for owner <- @vetting.beneficial_owners do %>
-                  <div class="flex items-center justify-between bg-white/[0.03] rounded-lg p-3">
+                  <div class="flex items-center justify-between bg-white/5 rounded-lg p-3">
                     <div>
                       <div class="font-medium text-white">{owner.name}</div>
                     </div>

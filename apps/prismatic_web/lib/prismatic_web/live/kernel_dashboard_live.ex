@@ -348,13 +348,13 @@ defmodule PrismaticWeb.KernelDashboardLive do
   defp get_status_bg(:warning), do: "bg-yellow-50 border-yellow-200"
   defp get_status_bg(:critical), do: "bg-orange-50 border-orange-200"
   defp get_status_bg(:error), do: "bg-red-50 border-red-200"
-  defp get_status_bg(_), do: "bg-white/[0.03] border-white/5"
+  defp get_status_bg(_), do: "bg-white/5 border-white/5"
 
   defp get_alert_color("success"), do: "bg-green-50 border-green-200 text-green-800"
   defp get_alert_color("warning"), do: "bg-yellow-50 border-yellow-200 text-yellow-800"
   defp get_alert_color("error"), do: "bg-red-50 border-red-200 text-red-800"
   defp get_alert_color("critical"), do: "bg-red-100 border-red-300 text-red-900"
-  defp get_alert_color(_), do: "bg-white/[0.03] border-white/5 text-gray-200"
+  defp get_alert_color(_), do: "bg-white/5 border-white/5 text-gray-200"
 
   defp format_timestamp(timestamp) do
     timestamp
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <!-- Status Overview -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- System Health -->
-          <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 #{get_status_bg(Map.get(@health_status, :status))}"}>
+          <div class={"bg-white/5 rounded-lg shadow-md border-2 p-6 #{get_status_bg(Map.get(@health_status, :status))}"}>
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">System Health</p>
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
           
     <!-- Current Mode -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Operational Mode</p>
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
           
     <!-- Active Operations -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Active Operations</p>
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
           
     <!-- System Uptime -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">System Uptime</p>
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
         </div>
         
     <!-- Quick Actions -->
-        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+        <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <!-- System Metrics and Recent Operations -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- System Metrics -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">System Metrics</h3>
             </div>
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
           
     <!-- Recent Operations -->
-          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+          <div class="bg-white/5 rounded-lg shadow-md border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
                 <h3 class="text-lg font-semibold text-white">Recent Operations</h3>

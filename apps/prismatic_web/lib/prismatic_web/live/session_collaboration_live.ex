@@ -120,7 +120,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     ~H"""
     <div class="collaboration-container h-full flex flex-col bg-gray-950">
       <!-- Header with collaboration status -->
-      <div class="collaboration-header flex items-center justify-between p-4 border-b border-white/5 bg-white/[0.03]">
+      <div class="collaboration-header flex items-center justify-between p-4 border-b border-white/5 bg-white/5">
         <div class="flex items-center space-x-4">
           <h1 class="text-lg font-semibold text-white">
             Session {@session_id}
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     <!-- Session content textarea -->
           <textarea
             id="session-content"
-            class="session-textarea w-full h-full p-4 border border-white/10 rounded-lg bg-white/[0.03] text-white font-mono text-sm resize-none focus:outline-none focus:ring-4 focus:ring-blue-500"
+            class="session-textarea w-full h-full p-4 border border-white/10 rounded-lg bg-white/5 text-white font-mono text-sm resize-none focus:outline-none focus:ring-4 focus:ring-blue-500"
             phx-hook="SessionEditor"
             phx-debounce="300"
           ><%= @collaboration.content %></textarea>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
         </div>
         
     <!-- Sidebar with decisions and annotations -->
-        <div class="collaboration-sidebar w-80 border-l border-white/5 bg-white/[0.03] flex flex-col">
+        <div class="collaboration-sidebar w-80 border-l border-white/5 bg-white/5 flex flex-col">
           <!-- Decisions section -->
           <div class="decisions-section flex-1 p-4">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     <!-- Decision list -->
             <div class="decisions-list space-y-3 max-h-60 overflow-y-auto">
               <%= for decision <- @collaboration.decisions do %>
-                <div class="decision-card bg-white/[0.03] rounded-lg p-3 border border-white/5">
+                <div class="decision-card bg-white/5 rounded-lg p-3 border border-white/5">
                   <div class="decision-header flex items-center justify-between mb-2">
                     <span class="decision-type text-xs font-medium px-2 py-1 rounded bg-blue-500/10 text-blue-800 text-blue-300">
                       {decision["type"]}
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     <!-- Conflicts modal -->
       <%= if @show_conflict_modal do %>
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div class="conflict-modal bg-white/[0.03] rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+          <div class="conflict-modal bg-white/5 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
             <div class="modal-header flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-white">
                 Merge Conflict Detected
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
       "voting" -> "bg-blue-500/10 text-blue-800 text-blue-300"
       "approved" -> "bg-green-500/10 text-green-800 text-green-300"
       "rejected" -> "bg-red-500/10 text-red-800 text-red-300"
-      _ -> "bg-white/[0.03] text-gray-200"
+      _ -> "bg-white/5 text-gray-200"
     end
   end
 

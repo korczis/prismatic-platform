@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   def operation_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-lg shadow-sm border border-white/5 hover:shadow-md transition-all duration-200",
+      "bg-white/5 rounded-lg shadow-sm border border-white/5 hover:shadow-md transition-all duration-200",
       @class
     ]}>
       <!-- Card Header -->
@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
       </div>
       
     <!-- Card Footer -->
-      <div class="px-4 py-3 bg-white/[0.03]/50 rounded-b-lg">
+      <div class="px-4 py-3 bg-white/5/50 rounded-b-lg">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3">
             <%= if @operation.status == :in_progress do %>
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   @spec ops_stat_card(term()) :: term()
   def ops_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-center">
         <div class={[
           "flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center",
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           phx-value-query={@search_query}
           value={@search_query}
           placeholder="Search operations..."
-          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
       
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           <select
             phx-change="filter_taxonomy"
             phx-value-taxonomy={@selected_taxonomy}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Categories</option>
             <%= for taxonomy <- @user_permissions.accessible_taxonomies do %>
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           <select
             phx-change="filter_status"
             phx-value-status={@selected_status}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Statuses</option>
             <option value="pending" selected={@selected_status == :pending}>Pending</option>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           <select
             phx-change="filter_priority"
             phx-value-priority={@selected_priority}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Priorities</option>
             <option value="low" selected={@selected_priority == :low}>Low</option>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           <select
             phx-change="filter_classification"
             phx-value-classification={@selected_classification}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Classifications</option>
             <%= for classification <- @user_permissions.accessible_classifications do %>
@@ -399,9 +399,9 @@ defmodule PrismaticWeb.Components.OpsComponents do
   @spec operations_table(term()) :: term()
   def operations_table(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5 overflow-hidden">
+    <div class="bg-white/5 shadow-sm rounded-lg border border-white/5 overflow-hidden">
       <table class="min-w-full divide-y divide-white/5">
-        <thead class="bg-white/[0.03]">
+        <thead class="bg-white/5">
           <tr>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Operation
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white/[0.03] divide-y divide-white/5">
+        <tbody class="bg-white/5 divide-y divide-white/5">
           <%= for operation <- @operations do %>
             <tr class="hover:bg-white/5">
               <td class="px-6 py-4 whitespace-nowrap">

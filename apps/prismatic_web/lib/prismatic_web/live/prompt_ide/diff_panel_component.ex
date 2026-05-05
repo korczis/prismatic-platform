@@ -52,7 +52,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="diff-panel h-full flex flex-col bg-white/[0.03]">
+    <div class="diff-panel h-full flex flex-col bg-white/5">
       <div class="diff-header px-4 py-2 border-b border-white/5 flex items-center justify-between">
         <h3 class="text-sm font-medium text-white">Changes</h3>
 
@@ -61,7 +61,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
             type="button"
             phx-click="toggle_diff_mode"
             phx-target={@myself}
-            class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+            class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
           >
             {if @diff_mode == :side_by_side, do: "Unified View", else: "Side-by-Side"}
           </button>
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
         <div class="diff-content flex-1 overflow-y-auto">
           <%!-- Diff Summary --%>
           <%= if @diff_summary do %>
-            <div class="diff-summary px-4 py-3 bg-white/[0.03]/50 border-b border-white/5">
+            <div class="diff-summary px-4 py-3 bg-white/5/50 border-b border-white/5">
               <div class="flex items-center space-x-4 text-sm">
                 <div class="flex items-center space-x-1">
                   <span class="font-medium text-gray-300">Files:</span>
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
                   phx-click="toggle_file"
                   phx-value-file_path={change.file_path}
                   phx-target={@myself}
-                  class="w-full flex items-center justify-between px-3 py-2 bg-white/[0.03]/50 hover:bg-white/5/50 transition-colors"
+                  class="w-full flex items-center justify-between px-3 py-2 bg-white/5/50 hover:bg-white/5/50 transition-colors"
                 >
                   <div class="flex items-center space-x-3">
                     <%= case change.type do %>

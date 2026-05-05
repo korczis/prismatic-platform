@@ -288,7 +288,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
         </div>
 
         <%!-- Add evidence form --%>
-        <div :if={@show_add_evidence} class="bg-white/[0.03] rounded-lg border border-white/10 p-5">
+        <div :if={@show_add_evidence} class="bg-white/5 rounded-lg border border-white/10 p-5">
           <h3 class="text-sm font-semibold text-white mb-3">Add Evidence</h3>
           <form phx-submit="add_evidence" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
             <button
               phx-click="switch_panel"
               phx-value-panel={panel}
-              class={"px-3 py-2 text-sm rounded-t-lg #{if @active_panel == panel, do: "bg-white/[0.05] text-white font-medium", else: "text-gray-400 hover:text-gray-300"}"}
+              class={"px-3 py-2 text-sm rounded-t-lg #{if @active_panel == panel, do: "bg-white/5 text-white font-medium", else: "text-gray-400 hover:text-gray-300"}"}
             >
               {label}
               {panel_badge(panel, @dc)}
@@ -431,19 +431,19 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
 
       <%!-- Quick stats --%>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">Evidence</p>
           <p class="text-xl font-bold text-white">{length(@dc.evidence_items)}</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">Hypotheses</p>
           <p class="text-xl font-bold text-white">{length(@dc.hypotheses)}</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">Score Versions</p>
           <p class="text-xl font-bold text-white">{length(@dc.score_cards)}</p>
         </div>
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <p class="text-xs text-gray-400">Outcomes</p>
           <p class="text-xl font-bold text-white">{length(@dc.outcome_records)}</p>
         </div>
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
         <p>No evidence items yet. Add evidence manually or import from DD findings.</p>
       </div>
       <%= for e <- @evidence do %>
-        <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class={"w-2 h-2 rounded-full #{direction_dot(e.direction)}"}></span>
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
         <p>No hypotheses generated. Click "Generate Hypotheses" to create competing assessments.</p>
       </div>
       <%= for h <- @hypotheses do %>
-        <div class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-4 border border-white/5">
           <div class="flex items-start justify-between">
             <div class="flex-1">
               <div class="flex items-center gap-2">
@@ -529,7 +529,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
     </div>
     <div :if={@sc} class="space-y-4">
       <%!-- Overall score --%>
-      <div class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
+      <div class="bg-white/5 rounded-lg p-4 border border-white/5">
         <div class="flex items-center justify-between mb-3">
           <span class="text-sm font-semibold text-white">Overall Risk Score</span>
           <span class={"text-2xl font-bold #{score_color(@sc.overall_score)}"}>{@sc.overall_score}/100</span>
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
       </div>
 
       <%!-- Top drivers --%>
-      <div :if={@sc.top_drivers != []} class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
+      <div :if={@sc.top_drivers != []} class="bg-white/5 rounded-lg p-4 border border-white/5">
         <h4 class="text-sm font-semibold text-white mb-2">Top Risk Drivers</h4>
         <div class="space-y-1">
           <%= for driver <- @sc.top_drivers do %>
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
       </div>
 
       <%!-- Record decision form --%>
-      <div :if={@show_outcome_form && @outcome == nil} class="bg-white/[0.03] rounded-lg p-5 border border-white/10">
+      <div :if={@show_outcome_form && @outcome == nil} class="bg-white/5 rounded-lg p-5 border border-white/10">
         <h3 class="text-sm font-semibold text-white mb-3">Record Your Decision</h3>
         <form phx-submit="record_decision" class="space-y-3">
           <div>
@@ -632,7 +632,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
 
       <%!-- Existing outcome --%>
       <div :if={@outcome} class="space-y-4">
-        <div class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
+        <div class="bg-white/5 rounded-lg p-4 border border-white/5">
           <h4 class="text-sm font-semibold text-white mb-3">Decision Record</h4>
           <div class="grid grid-cols-2 gap-3 text-sm">
             <div>
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
         </div>
 
         <%!-- Record actual outcome --%>
-        <div :if={@outcome.actual_outcome == nil} class="bg-white/[0.03] rounded-lg p-4 border border-white/10">
+        <div :if={@outcome.actual_outcome == nil} class="bg-white/5 rounded-lg p-4 border border-white/10">
           <h4 class="text-sm font-semibold text-white mb-3">Record Actual Outcome</h4>
           <form phx-submit="record_outcome" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -704,7 +704,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
 
   defp dimension_bar(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-3 border border-white/5">
       <div class="flex items-center justify-between mb-1">
         <span class="text-xs font-medium text-gray-300">{@label}</span>
         <span class={"text-sm font-bold #{score_color(@score)}"}>{@score}/100</span>
@@ -774,7 +774,7 @@ defmodule PrismaticWeb.DD.DecisionDetailLive do
   defp verdict_border("proceed_with_conditions"), do: "border-amber-700 bg-amber-900/20"
   defp verdict_border("caution"), do: "border-orange-700 bg-orange-900/20"
   defp verdict_border("halt"), do: "border-red-700 bg-red-900/20"
-  defp verdict_border(_), do: "border-white/10 bg-white/[0.03]"
+  defp verdict_border(_), do: "border-white/10 bg-white/5"
 
   defp score_color(score) when score <= 30, do: "text-emerald-400"
   defp score_color(score) when score <= 50, do: "text-amber-400"

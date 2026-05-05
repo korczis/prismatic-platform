@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
       ...>   temperature: 0.3
       ...> )
       {:ok, %{
-        html: "<div class=\\"bg-white/[0.03] rounded-lg shadow-md p-6\\">...</div>",
+        html: "<div class=\\"bg-white/5 rounded-lg shadow-md p-6\\">...</div>",
         description: "Responsive dashboard card featuring key metrics...",
         components_used: ["card", "badge", "button"]
       }}
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
       iex> PrismaticWeb.Flowbite.LLM.analyze_and_improve(html)
       {:ok, %{
         improvements: ["Add Flowbite card classes", "Improve responsive design"],
-        improved_html: "<div class=\\"bg-white/[0.03] rounded-lg shadow p-6\\">...</div>"
+        improved_html: "<div class=\\"bg-white/5 rounded-lg shadow p-6\\">...</div>"
       }}
   """
   @spec analyze_and_improve(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}

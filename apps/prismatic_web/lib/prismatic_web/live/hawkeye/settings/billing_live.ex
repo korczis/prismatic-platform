@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
       </div>
       
     <!-- Loading State -->
-      <div :if={@loading} class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div :if={@loading} class="bg-white/5 rounded-lg shadow p-6">
         <div class="animate-pulse space-y-4">
           <div class="h-4 bg-white/10 rounded w-1/4"></div>
           <div class="h-8 bg-white/10 rounded w-1/2"></div>
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
     <!-- Billing Summary Card -->
       <div :if={not @loading and @billing_summary} class="space-y-6">
         <!-- Current Plan Section -->
-        <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="bg-white/5 rounded-lg shadow">
           <div class="p-6 border-b border-white/5">
             <h2 class="text-xl font-semibold text-white">Current Plan</h2>
           </div>
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
         </div>
         
     <!-- TASK F.5: Available Plans Section -->
-        <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="bg-white/5 rounded-lg shadow">
           <div class="p-6 border-b border-white/5">
             <h2 class="text-xl font-semibold text-white">Available Plans</h2>
             <p class="text-gray-400 mt-1">Choose the plan that fits your visitor tracking needs</p>
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                     :if={@billing_summary.plan != :starter}
                     phx-click="upgrade_plan"
                     phx-value-plan="starter"
-                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md border border-white/10 text-gray-300 bg-white/[0.03] hover:bg-white/5 transition-colors duration-200"
+                    class="w-full mt-4 px-4 py-2 text-sm font-medium rounded-md border border-white/10 text-gray-300 bg-white/5 hover:bg-white/5 transition-colors duration-200"
                   >
                     Downgrade
                   </button>
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
         </div>
         
     <!-- Usage Section -->
-        <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="bg-white/5 rounded-lg shadow">
           <div class="p-6 border-b border-white/5">
             <h2 class="text-xl font-semibold text-white">
               Monthly Usage - {@billing_summary.year_month}
@@ -519,7 +519,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           </p>
           <button
             phx-click="refresh_billing"
-            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
+            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-950 transition-colors duration-200"
           >
             <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
           </button>

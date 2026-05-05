@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Applications List -->
           <div class="lg:col-span-1">
-            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="bg-white/5 rounded-lg shadow p-4">
               <h2 class="text-lg font-semibold text-white mb-4">
                 Applications
               </h2>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     <!-- Prompt Selection and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_app do %>
-              <div class="bg-white/[0.03] rounded-lg shadow">
+              <div class="bg-white/5 rounded-lg shadow">
                 <!-- App Header -->
                 <div class="px-6 py-4 border-b border-white/5">
                   <div class="flex items-start justify-between">
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
               </div>
             <% else %>
               <!-- No App Selected -->
-              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+              <div class="bg-white/5 rounded-lg shadow p-12 text-center">
                 <.icon name="hero-cursor-arrow-rays" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h3 class="text-lg font-medium text-white mb-2">
                   Select an Application
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
             {raw(Earmark.as_html!(@rendered.content))}
           </div>
         <% :json -> %>
-          <pre class="text-xs bg-white/[0.03] p-3 rounded overflow-x-auto">
+          <pre class="text-xs bg-white/5 p-3 rounded overflow-x-auto">
             <code>{Jason.encode!(@rendered.content, pretty: true)}</code>
           </pre>
         <% :table -> %>

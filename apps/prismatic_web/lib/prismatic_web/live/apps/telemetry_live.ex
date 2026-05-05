@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
       </div>
       
     <!-- Performance Charts -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Performance Trends
         </h3>
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
       </div>
       
     <!-- System Health -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           System Health
         </h3>
@@ -204,13 +204,13 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
       </div>
       
     <!-- Recent Events -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Recent Telemetry Events
         </h3>
         <div class="space-y-3 max-h-64 overflow-y-auto">
           <%= for event <- @recent_events do %>
-            <div class="flex items-center space-x-3 p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-lg">
               <div class="flex-shrink-0">
                 <span class={[
                   "inline-flex items-center justify-center h-8 w-8 rounded-full",
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
 
   defp telemetry_metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">

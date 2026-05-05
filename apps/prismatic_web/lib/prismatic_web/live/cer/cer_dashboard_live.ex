@@ -689,7 +689,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -704,7 +704,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <!-- Language Toggle -->
               <button
                 phx-click="toggle_language"
-                class="inline-flex items-center px-3 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -737,7 +737,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="border-b border-white/5 bg-white/[0.03]">
+      <div class="border-b border-white/5 bg-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
             <.tab_button tab="overview" active_tab={@active_tab} label={t(@locale, :tab_overview)} />
@@ -871,7 +871,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Risk Distribution -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :risk_distribution)}
         </h3>
@@ -885,7 +885,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Recent Alerts -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :recent_alerts)}
         </h3>
@@ -903,7 +903,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :quick_actions)}
         </h3>
@@ -987,7 +987,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Screening Form -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :employee_screening_title)}
         </h3>
@@ -1035,7 +1035,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </label>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <!-- Minimal Mode Option -->
-              <label class="relative flex cursor-pointer rounded-lg border border-white/10 bg-white/[0.03] p-4 shadow-sm hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
+              <label class="relative flex cursor-pointer rounded-lg border border-white/10 bg-white/5 p-4 shadow-sm hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <input
                   type="radio"
                   name="mode"
@@ -1066,7 +1066,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </label>
               
     <!-- Detailed Mode Option (Default) -->
-              <label class="relative flex cursor-pointer rounded-lg border border-white/10 bg-white/[0.03] p-4 shadow-sm hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
+              <label class="relative flex cursor-pointer rounded-lg border border-white/10 bg-white/5 p-4 shadow-sm hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <input
                   type="radio"
                   name="mode"
@@ -1124,7 +1124,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       <% end %>
       
     <!-- Recent Screenings -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :recent_screenings)}
         </h3>
@@ -1188,7 +1188,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Vetting Form -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :supplier_vetting_title)}
         </h3>
@@ -1246,7 +1246,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       <% end %>
       
     <!-- Recent Vettings -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">
             {t(@locale, :recent_vettings)}
@@ -1342,7 +1342,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Risk Overview -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :risk_overview)}
         </h3>
@@ -1371,7 +1371,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               {t(@locale, :compliance_thresholds)}
             </h4>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-gray-400">{t(@locale, :compliant)}</span>
                 <span class="text-sm font-medium text-green-400">≤ 0.5</span>
@@ -1393,11 +1393,11 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Risk Distribution Chart Placeholder -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :risk_distribution_analysis)}
         </h3>
-        <div class="h-64 flex items-center justify-center bg-white/[0.03] rounded-lg">
+        <div class="h-64 flex items-center justify-center bg-white/5 rounded-lg">
           <div class="text-center">
             <svg class="w-12 h-12 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -1415,7 +1415,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Epistemic Decision Factors -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :epistemic_factors)}
         </h3>
@@ -1455,7 +1455,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Start Monitoring Form -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :continuous_monitoring_title)}
         </h3>
@@ -1532,7 +1532,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Active Monitors -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :active_monitors_title)}
         </h3>
@@ -1593,7 +1593,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       </div>
       
     <!-- Monitoring Sources -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           {t(@locale, :monitored_sources)}
         </h3>
@@ -1624,7 +1624,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["gray"]))
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class={"p-3 rounded-lg #{@color_class}"}>
           <.metric_icon icon={@icon} />
@@ -1796,7 +1796,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     assigns = assign(assigns, :mode_badge_color, mode_badge_color)
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-medium text-white">
           {t(@locale, :screening_result)}
@@ -1829,7 +1829,7 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   defp vetting_result(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <h3 class="text-lg font-medium text-white mb-4">
         {t(@locale, :vetting_result)}
       </h3>
@@ -1857,7 +1857,7 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   defp risk_level_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
       <div class="flex items-center">
         <.risk_badge level={@level} />
         <span class="ml-2 text-sm text-gray-400">{@description}</span>
@@ -1888,7 +1888,7 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   defp risk_factor_card(assigns) do
     ~H"""
-    <div class="p-4 bg-white/[0.03] rounded-lg">
+    <div class="p-4 bg-white/5 rounded-lg">
       <div class="flex items-center mb-2">
         <.risk_factor_icon icon={@icon} />
         <span class="ml-2 font-medium text-white">{@name}</span>
@@ -1979,7 +1979,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     assigns = assign(assigns, :status_label, status_label)
 
     ~H"""
-    <div class="p-4 bg-white/[0.03] rounded-lg">
+    <div class="p-4 bg-white/5 rounded-lg">
       <div class="flex items-center justify-between mb-2">
         <span class="font-medium text-white">{@name}</span>
         <span class={"px-2 py-1 text-xs rounded-full #{@status_class}"}>{@status_label}</span>
@@ -2013,7 +2013,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       phx-click="close_modal"
     >
       <div
-        class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white/[0.03]"
+        class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white/5"
         phx-click-away="close_modal"
       >
         <!-- Modal Header -->
@@ -2045,7 +2045,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Basic Information -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-white/[0.03] p-4 rounded-lg">
+            <div class="bg-white/5 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-2">
                 {if @locale == "cs", do: "Základní informace", else: "Basic Information"}
               </h4>
@@ -2102,7 +2102,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
           
     <!-- Risk Assessment -->
-          <div class="bg-white/[0.03] p-4 rounded-lg">
+          <div class="bg-white/5 p-4 rounded-lg">
             <h4 class="font-medium text-white mb-3">
               {if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment"}
             </h4>
@@ -2139,7 +2139,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
           
     <!-- Sources Checked -->
-          <div class="bg-white/[0.03] p-4 rounded-lg">
+          <div class="bg-white/5 p-4 rounded-lg">
             <h4 class="font-medium text-white mb-3">
               {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
             </h4>
@@ -2154,7 +2154,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           
     <!-- Findings -->
           <%= if @screening.findings != [] do %>
-            <div class="bg-white/[0.03] p-4 rounded-lg">
+            <div class="bg-white/5 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-3">
                 {if @locale == "cs", do: "Nálezy", else: "Findings"}
                 <span class="ml-2 text-sm text-gray-300">
@@ -2163,7 +2163,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </h4>
               <div class="space-y-2 max-h-40 overflow-y-auto">
                 <%= for finding <- @screening.findings do %>
-                  <div class={"flex items-start space-x-3 p-2 bg-white/[0.03] rounded border-l-4 #{finding_severity_color(finding.severity)}"}>
+                  <div class={"flex items-start space-x-3 p-2 bg-white/5 rounded border-l-4 #{finding_severity_color(finding.severity)}"}>
                     <div class="flex-shrink-0">
                       {finding_severity_icon(finding.severity)}
                     </div>
@@ -2413,8 +2413,8 @@ defmodule PrismaticWeb.CerDashboardLive do
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
         
     <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-6xl sm:w-full">
-          <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-6xl sm:w-full">
+          <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div class="flex items-center justify-center py-12">
               <svg
                 class="animate-spin h-12 w-12 text-blue-600"
@@ -2458,8 +2458,8 @@ defmodule PrismaticWeb.CerDashboardLive do
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
         
     <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-          <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div class="sm:flex sm:items-start">
               <!-- Error Icon -->
               <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-500/10 sm:mx-0 sm:h-10 sm:w-10">
@@ -2488,7 +2488,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             </div>
           </div>
-          <div class="bg-white/[0.03] px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+          <div class="bg-white/5 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
             <button
               type="button"
               phx-click="close_modal"
@@ -2503,7 +2503,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             <button
               type="button"
               phx-click="retry_vetting_load"
-              class="mt-3 w-full inline-flex justify-center rounded-md border border-white/10 shadow-sm px-4 py-2 bg-white/[0.03] text-base font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+              class="mt-3 w-full inline-flex justify-center rounded-md border border-white/10 shadow-sm px-4 py-2 bg-white/5 text-base font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
             >
               <%= if @locale == "cs" do %>
                 Zkusit znovu
@@ -2525,7 +2525,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" phx-click="close_modal">
       <div
-        class="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white/[0.03]"
+        class="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white/5"
         onclick="event.stopPropagation()"
       >
         <div class="flex justify-between items-center pb-4 mb-4 border-b">
@@ -2562,7 +2562,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       phx-click="close_modal"
     >
       <div
-        class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white/[0.03]"
+        class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white/5"
         phx-click-away="close_modal"
         onclick="event.stopPropagation()"
       >
@@ -2595,7 +2595,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Company Information -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-white/[0.03] p-4 rounded-lg">
+            <div class="bg-white/5 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-2">
                 {if @locale == "cs", do: "Informace o společnosti", else: "Company Information"}
               </h4>
@@ -2624,7 +2624,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
             
     <!-- Risk Assessment -->
-            <div class="bg-white/[0.03] p-4 rounded-lg">
+            <div class="bg-white/5 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-2">
                 {if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment"}
               </h4>
@@ -2660,7 +2660,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
           
     <!-- Sources Checked -->
-          <div class="bg-white/[0.03] p-4 rounded-lg">
+          <div class="bg-white/5 p-4 rounded-lg">
             <h4 class="font-medium text-white mb-3">
               {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
             </h4>
@@ -2676,7 +2676,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Legal Issues -->
           <% legal_issues = safe_legal_issues(@vetting) %>
           <%= if legal_issues != [] do %>
-            <div class="bg-white/[0.03] p-4 rounded-lg">
+            <div class="bg-white/5 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-3">
                 {if @locale == "cs", do: "Právní problémy", else: "Legal Issues"}
                 <span class="ml-2 text-sm text-gray-300">
@@ -2685,7 +2685,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </h4>
               <div class="space-y-2 max-h-40 overflow-y-auto">
                 <%= for issue <- legal_issues do %>
-                  <div class="p-2 bg-white/[0.03] rounded border-l-4 border-red-400">
+                  <div class="p-2 bg-white/5 rounded border-l-4 border-red-400">
                     <div class="text-sm font-medium text-white">
                       {issue.description}
                     </div>
@@ -2728,7 +2728,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Beneficial Owners -->
           <% beneficial_owners = safe_beneficial_owners(@vetting) %>
           <%= if beneficial_owners != [] do %>
-            <div class="bg-white/[0.03] p-4 rounded-lg">
+            <div class="bg-white/5 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-3">
                 {if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners"}
                 <span class="ml-2 text-sm text-gray-300">
@@ -2749,7 +2749,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                     "p-2 rounded relative",
                     if(is_probable_ubo,
                       do: "bg-blue-50 border-2 border-blue-200 bg-blue-500/20 border-blue-700",
-                      else: "bg-white/[0.03] border border-white/5 bg-white/[0.03] border-white/5"
+                      else: "bg-white/5 border border-white/5 bg-white/5 border-white/5"
                     )
                   ]}>
                     <%= if is_probable_ubo do %>

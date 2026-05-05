@@ -26,7 +26,7 @@
     <%= for provider <- @providers do %>
       <% health =
         Map.get(@health_status, provider, %{health_check: :unknown, circuit_breaker: :unknown}) %>
-      <div class="overflow-hidden rounded-lg bg-white/[0.03] bg-white/[0.03]">
+      <div class="overflow-hidden rounded-lg bg-white/5 bg-white/5">
         <div class="p-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center">
@@ -127,7 +127,7 @@
           <button
             type="button"
             phx-click="clear_results"
-            class="inline-flex items-center rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/[0.03] text-white ring-white/10 hover:bg-white/5"
+            class="inline-flex items-center rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/5 text-white ring-white/10 hover:bg-white/5"
           >
             <.icon name="hero-x-mark" class="w-5 h-5 mr-2" /> Clear Results
           </button>
@@ -179,7 +179,7 @@
             <% response = @responses[provider] %>
             <% metric = @metrics[provider] %>
 
-            <div class="overflow-hidden rounded-lg bg-white/[0.03] bg-white/[0.03] ring-1 ring-white/10">
+            <div class="overflow-hidden rounded-lg bg-white/5 bg-white/5 ring-1 ring-white/10">
               <!-- Response Header -->
               <div class="border-b border-white/5 bg-gray-950 px-6 py-4">
                 <div class="flex items-center justify-between">
@@ -256,7 +256,7 @@
     
 <!-- Performance Comparison Chart Section -->
     <div class="mt-8">
-      <div class="rounded-lg bg-white/[0.03] bg-white/[0.03] p-6">
+      <div class="rounded-lg bg-white/5 bg-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Performance Comparison
         </h3>

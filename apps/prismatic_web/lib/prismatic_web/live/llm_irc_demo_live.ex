@@ -165,7 +165,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     ~H"""
     <div class="flex flex-col h-screen bg-gray-950">
       <!-- Top toolbar -->
-      <div class="flex-none bg-white/[0.03] border-b border-white/5">
+      <div class="flex-none bg-white/5 border-b border-white/5">
         <div class="p-4 flex items-center justify-between">
           <div class="flex items-center gap-4">
             <h1 class="text-xl font-bold text-white">

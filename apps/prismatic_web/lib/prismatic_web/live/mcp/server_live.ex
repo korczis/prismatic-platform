@@ -165,7 +165,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
       </div>
       
     <!-- Page Header -->
-      <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
+      <div class="bg-white/5 shadow-lg border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-start justify-between">
             <div class="flex-1">
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
                 <button
                   type="button"
                   phx-click="test_connection"
-                  class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
                 >
                   <.icon name="hero-signal" class="w-4 h-4 mr-2" /> Test Connection
                 </button>
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
       
     <!-- Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav
             class="flex flex-wrap gap-x-2 px-6 py-4 border-b border-white/5"
             aria-label="Tabs"
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Status Card -->
-      <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Status</h3>
 
         <dl class="space-y-3">
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
       </div>
       
     <!-- Connection Info -->
-      <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6 lg:col-span-2">
+      <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6 lg:col-span-2">
         <h3 class="text-lg font-semibold text-white mb-4">
           Connection Information
         </h3>
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   # Configuration tab
   defp render_configuration(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+    <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Configuration</h3>
       </div>
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   # Capabilities tab
   defp render_capabilities(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+    <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Capabilities</h3>
       </div>
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
     ~H"""
     <div class="space-y-6">
       <!-- Health Status -->
-      <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Health Status</h3>
 
         <div class="text-center py-8">
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
       </div>
       
     <!-- Metrics -->
-      <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+      <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Metrics</h3>
 
         <p class="text-sm text-gray-400">
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
   # Logs tab
   defp render_logs(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+    <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
       <div class="px-6 py-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white">Server Logs</h3>
       </div>

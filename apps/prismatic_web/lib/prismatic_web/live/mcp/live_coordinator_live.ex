@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
     <!-- Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
         <!-- Live Reload Status -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Live Reload</h3>
             <div class={[
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
         </div>
         
     <!-- Claude Connection -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Claude Connection</h3>
             <div class={[
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
         </div>
         
     <!-- API Consistency -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">API Consistency</h3>
             <div class={[
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
         </div>
         
     <!-- Active Tools -->
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-white">Active Tools</h3>
             <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -567,11 +567,11 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       </div>
       
     <!-- MCP Servers Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">MCP Servers Status</h3>
         <div class="space-y-3">
           <%= for {server_name, status} <- @mcp_servers do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
               <span class="font-medium text-white">{server_name}</span>
               <div class="flex items-center space-x-2">
                 <div class={[
@@ -593,7 +593,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       </div>
       
     <!-- Coordination State -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">Coordination State</h3>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="text-center">
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       </div>
       
     <!-- Real-time Metrics -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+      <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">Real-time Metrics</h3>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 text-center">
           <div>

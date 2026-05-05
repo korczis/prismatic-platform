@@ -228,7 +228,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-l-lg",
                     if(@view_mode == "grid",
                       do: "bg-blue-600 text-white",
-                      else: "bg-white text-gray-300 hover:bg-white/[0.03] text-gray-200"
+                      else: "bg-white text-gray-300 hover:bg-white/5 text-gray-200"
                     )
                   ]}
                 >
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-r-lg",
                     if(@view_mode == "list",
                       do: "bg-blue-600 text-white",
-                      else: "bg-white text-gray-300 hover:bg-white/[0.03] text-gray-200"
+                      else: "bg-white text-gray-300 hover:bg-white/5 text-gray-200"
                     )
                   ]}
                 >
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
       
     <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <!-- Search -->
             <div>
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp ops_card(assigns) do
     ~H"""
     <div
-      class="bg-white/[0.03] rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer group"
+      class="bg-white/5 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer group"
       phx-click="launch_ops"
       phx-value-ops_id={@ops.id}
     >
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp ops_list_item(assigns) do
     ~H"""
     <div
-      class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer"
+      class="bg-white/5 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer"
       phx-click="launch_ops"
       phx-value-ops_id={@ops.id}
     >

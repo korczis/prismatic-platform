@@ -168,7 +168,7 @@ defmodule PrismaticWeb.OsintReportsLive do
       </div>
       
     <!-- Filters and Search -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Search - 1/3 -->
           <div class="col-span-1">
@@ -228,10 +228,10 @@ defmodule PrismaticWeb.OsintReportsLive do
       </div>
       
     <!-- Reports Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow">
+      <div class="bg-white/5 rounded-lg shadow">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Target</th>
                 <th scope="col" class="px-6 py-3">Type</th>
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.OsintReportsLive do
             </thead>
             <tbody>
               <%= for report <- @reports do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4">
                     <div class="font-medium text-white">
                       {report.target}
@@ -352,12 +352,12 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
           <div class="flex space-x-2">
             <button
-              class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"
+              class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 border-white/5 text-gray-400 hover:bg-white/5"
               disabled={@page == 1}
             >
               Previous
             </button>
-            <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5">
+            <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 border-white/5 text-gray-400 hover:bg-white/5">
               Next
             </button>
           </div>
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.OsintReportsLive do
         <!-- Main Content -->
         <div class="space-y-6">
           <!-- Summary -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Executive Summary
             </h2>
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
           
     <!-- Findings -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Key Findings
             </h2>
@@ -450,7 +450,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
           
     <!-- Raw Data -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Raw Data
             </h2>
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Report Info -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Report Information
             </h2>
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
           
     <!-- Sources -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
               Data Sources
             </h2>
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.OsintReportsLive do
       </div>
       
     <!-- Edit Form -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <.form for={%{}} as={:report} class="space-y-6">
           <div>
             <.input

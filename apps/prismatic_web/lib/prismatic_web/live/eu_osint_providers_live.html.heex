@@ -35,7 +35,7 @@
 <!-- 3. MAIN CONTENT -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -63,7 +63,7 @@
         </div>
       </div>
 
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -91,7 +91,7 @@
         </div>
       </div>
 
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -117,7 +117,7 @@
         </div>
       </div>
 
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -147,7 +147,7 @@
   
 <!-- 🔍 Advanced Search & Filters -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5 mb-6">
+    <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5 mb-6">
       <div class="p-6">
         <!-- Search Bar with Flowbite styling -->
         <div class="mb-6">
@@ -189,7 +189,7 @@
                 id="search-suggestions"
                 role="listbox"
                 phx-click-away="hide_suggestions"
-                class="absolute z-10 mt-1 w-full bg-white/[0.03] shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm"
+                class="absolute z-10 mt-1 w-full bg-white/5 shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm"
               >
                 <%= for suggestion <- @search_suggestions do %>
                   <div
@@ -258,7 +258,7 @@
               id="country-select"
               name="country"
               phx-change="filter_change"
-              class="block w-full px-3 py-2 border border-white/10 bg-white/[0.03] rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 bg-white/5 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
             >
               <option value="">All Countries</option>
               <%= for country <- @countries do %>
@@ -284,7 +284,7 @@
               id="tier-select"
               name="tier"
               phx-change="filter_change"
-              class="block w-full px-3 py-2 border border-white/10 bg-white/[0.03] rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 bg-white/5 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
             >
               <option value="">All Tiers</option>
               <%= for tier <- @tiers do %>
@@ -310,7 +310,7 @@
               id="category-select"
               name="category"
               phx-change="filter_change"
-              class="block w-full px-3 py-2 border border-white/10 bg-white/[0.03] rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 bg-white/5 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
             >
               <option value="">All Categories</option>
               <%= for category <- @categories do %>
@@ -336,7 +336,7 @@
               id="health-select"
               name="health_status"
               phx-change="filter_change"
-              class="block w-full px-3 py-2 border border-white/10 bg-white/[0.03] rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 bg-white/5 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 text-white focus:ring-indigo-500"
             >
               <option value="">All Status</option>
               <%= for status <- @health_statuses do %>
@@ -385,7 +385,7 @@
             <button
               type="button"
               phx-click="clear_filters"
-              class="inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/[0.03] text-gray-300 ring-white/10 hover:bg-white/5"
+              class="inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/5 text-gray-300 ring-white/10 hover:bg-white/5"
             >
               <svg
                 class="inline-block w-[1em] h-[1em] -ml-0.5 align-text-bottom"
@@ -410,7 +410,7 @@
       <!-- 💀 Loading Skeleton -->
       <div class="space-y-4">
         <%= for _i <- 1..@pagination.per_page do %>
-          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5 animate-pulse">
+          <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5 animate-pulse">
             <div class="p-6">
               <div class="flex items-start space-x-4">
                 <div class="w-12 h-12 bg-white/10 rounded-lg bg-white/5"></div>
@@ -426,7 +426,7 @@
       </div>
     <% else %>
       <!-- Results Header -->
-      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5 mb-6">
+      <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5 mb-6">
         <div class="px-6 py-4 border-b border-white/5">
           <div class="flex items-center justify-between">
             <div>
@@ -461,7 +461,7 @@
             <div class="flex items-center space-x-3">
               <!-- macOS Finder-style View Switcher -->
               <div
-                class="inline-flex rounded-lg border border-white/5 bg-white/[0.03] shadow-sm"
+                class="inline-flex rounded-lg border border-white/5 bg-white/5 shadow-sm"
                 role="group"
                 aria-label="View options"
               >
@@ -619,7 +619,7 @@
       
 <!-- Empty State -->
       <%= if @providers == [] do %>
-        <div class="bg-white/[0.03]-lg rounded-lg border-2 border-dashed border-white/10 bg-white/[0.03] border-white/5 p-12">
+        <div class="bg-white/5-lg rounded-lg border-2 border-dashed border-white/10 bg-white/5 border-white/5 p-12">
           <div class="text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
@@ -669,7 +669,7 @@
         >
           <%= for provider <- @providers do %>
             <div
-              class="bg-white/[0.03] rounded-lg border border-white/5 hover:border-white/10 hover:shadow-lg transition-all duration-200 bg-white/[0.03] border-white/5 hover:border-white/10 cursor-pointer aspect-square flex flex-col"
+              class="bg-white/5 rounded-lg border border-white/5 hover:border-white/10 hover:shadow-lg transition-all duration-200 bg-white/5 border-white/5 hover:border-white/10 cursor-pointer aspect-square flex flex-col"
               role="gridcell"
               tabindex="0"
               phx-click="select_provider"
@@ -715,10 +715,10 @@
 
       <%= if @providers != [] && @view_mode == "table" do %>
         <!-- Table View -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5 overflow-hidden">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th
                     scope="col"
@@ -764,7 +764,7 @@
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white divide-y divide-white/5 bg-white/[0.03] divide-white/5">
+              <tbody class="bg-white divide-y divide-white/5 bg-white/5 divide-white/5">
                 <%= for provider <- @providers do %>
                   <tr
                     class="hover:bg-white/5 cursor-pointer"
@@ -877,7 +877,7 @@
 
       <%= if @providers != [] && @view_mode == "list" do %>
         <!-- Compact Title List View -->
-        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="divide-y divide-white/5">
             <%= for provider <- @providers do %>
               <div
@@ -1001,7 +1001,7 @@
       &#8203;
     </span>
 
-    <div class="inline-block align-bottom bg-white/[0.03] rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+    <div class="inline-block align-bottom bg-white/5 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
       <div>
         <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-indigo-500/10">
           <svg

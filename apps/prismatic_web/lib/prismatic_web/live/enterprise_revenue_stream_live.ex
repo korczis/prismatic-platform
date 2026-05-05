@@ -319,7 +319,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
       
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <p class="text-gray-400">
             Revenue stream analytics - Full implementation pending
           </p>

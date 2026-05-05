@@ -149,7 +149,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="sessions" active_tab={@active_tab} label="Sessions" icon="🔗" />
@@ -260,13 +260,13 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Server Capabilities -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Server Capabilities
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {capability, enabled} <- @server_capabilities do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
               <span class="text-sm font-medium text-white">
                 {String.capitalize(to_string(capability))}
               </span>
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Sessions Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           <button
             type="button"
             phx-click="refresh_data"
-            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
@@ -341,13 +341,13 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Sessions Table -->
-      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+      <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h4 class="text-base font-medium text-white">Session Details</h4>
         </div>
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-white/5">
-            <thead class="bg-white/[0.03]">
+            <thead class="bg-white/5">
               <tr>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Session
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for session <- @active_sessions do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Tools Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           MCP Tools Registry
         </h3>
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     <!-- Tools Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @available_tools do %>
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
+          <div class="bg-white/5 shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <h4 class="text-lg font-medium text-white">
@@ -502,7 +502,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Introspection Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           BEAM VM Introspection
         </h3>
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     <!-- Introspection Tools -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Module Analysis -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-white mb-4">
             Module Analysis
           </h4>
@@ -561,7 +561,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         </div>
         
     <!-- Process Inspector -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-white mb-4">
             Process Inspector
           </h4>
@@ -594,7 +594,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Events Header -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg leading-6 font-medium text-white">
@@ -642,13 +642,13 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Event Stream -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
           Live Event Stream
         </h4>
         <div class="space-y-3 max-h-96 overflow-y-auto">
           <%= for event <- Enum.take(@recent_events, 20) do %>
-            <div class="flex items-start space-x-3 p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-start space-x-3 p-3 bg-white/5 rounded-lg">
               <div class="flex-shrink-0">
                 <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
                   <span class="text-sm font-medium text-blue-400">E</span>
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Performance Overview -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           MCP Gateway Performance Metrics
         </h3>
@@ -713,13 +713,13 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Client Metrics -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Client Operation Metrics
         </h3>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Execute Tool -->
-          <div class="bg-white/[0.03] rounded-lg p-4">
+          <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               Tool Execution
             </h4>
@@ -752,7 +752,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
           
     <!-- List Tools -->
-          <div class="bg-white/[0.03] rounded-lg p-4">
+          <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               Tool List Requests
             </h4>
@@ -785,7 +785,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
           
     <!-- Describe -->
-          <div class="bg-white/[0.03] rounded-lg p-4">
+          <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               Server Description
             </h4>
@@ -820,13 +820,13 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Worker Metrics -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Worker Pool & Circuit Breaker
         </h3>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- HTTP Worker Metrics -->
-          <div class="bg-white/[0.03] rounded-lg p-4">
+          <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               HTTP Worker Requests
             </h4>
@@ -865,7 +865,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
           
     <!-- Circuit Breaker Status -->
-          <div class="bg-white/[0.03] rounded-lg p-4">
+          <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
               Circuit Breaker Events
             </h4>
@@ -894,7 +894,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Cache Metrics -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cache Performance
         </h3>
@@ -932,7 +932,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </h4>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <%= for {type, stats} <- Map.get(@gateway_metrics.cache, :by_type, %{}) do %>
-              <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="bg-white/5 rounded-lg p-4">
                 <h5 class="text-xs font-medium text-gray-400 mb-2">
                   {String.capitalize(to_string(type))}
                 </h5>
@@ -957,7 +957,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Discovery Metrics -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Instance Discovery & Health
         </h3>
@@ -1014,7 +1014,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   # MCP Stat Card Component
   defp mcp_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -1055,7 +1055,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   # Activity Card Component
   defp activity_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="bg-white/5 shadow rounded-lg">
       <div class="p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           {@title}
@@ -1078,7 +1078,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
 
   defp activity_item(assigns) do
     ~H"""
-    <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
       <div class="flex-shrink-0">
         <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
           <span class="text-sm font-medium text-blue-400">A</span>

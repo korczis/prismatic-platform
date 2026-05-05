@@ -558,7 +558,7 @@ defmodule PrismaticWeb.CatchLive do
       </div>
       
     <!-- Trust Score Demo Section -->
-      <div class="py-16 bg-white/[0.03]">
+      <div class="py-16 bg-white/5">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-12">
             <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
@@ -639,14 +639,14 @@ defmodule PrismaticWeb.CatchLive do
             </p>
           </div>
 
-          <div class="bg-white/[0.03] rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
+          <div class="bg-white/5 rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
             <!-- Chat Header -->
             <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-6">
               <div class="flex items-center justify-between">
                 <div class="flex items-center">
                   <button
                     phx-click="open_settings"
-                    class="w-12 h-12 bg-white/[0.03] rounded-full flex items-center justify-center mr-4 hover:bg-white/5 hover:scale-105 transition-all duration-200 cursor-pointer group"
+                    class="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mr-4 hover:bg-white/5 hover:scale-105 transition-all duration-200 cursor-pointer group"
                     title="Click to configure AI Assistant settings"
                     aria-label="Open AI Assistant settings"
                   >
@@ -708,7 +708,7 @@ defmodule PrismaticWeb.CatchLive do
                     if message.role == :user do
                       "bg-blue-600 text-white"
                     else
-                      "bg-white/[0.03] text-white border border-white/5"
+                      "bg-white/5 text-white border border-white/5"
                     end}>
                     <%= if message.role == :assistant do %>
                       <div class="flex items-center gap-2 mb-2">
@@ -732,7 +732,7 @@ defmodule PrismaticWeb.CatchLive do
 
               <%= if @chat_loading do %>
                 <div class="flex justify-start" role="status" aria-label="AI asistent přemýšlí">
-                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white/[0.03] border border-white/5 shadow-sm">
+                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white/5 border border-white/5 shadow-sm">
                     <div class="flex items-center gap-3">
                       <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 text-blue-400" />
                       <div class="flex space-x-2" aria-hidden="true">
@@ -748,7 +748,7 @@ defmodule PrismaticWeb.CatchLive do
             </div>
             
     <!-- Chat Input -->
-            <div class="border-t border-white/5 p-4 bg-white/[0.03]">
+            <div class="border-t border-white/5 p-4 bg-white/5">
               <form
                 phx-submit="send_message"
                 class="flex gap-2"
@@ -800,7 +800,7 @@ defmodule PrismaticWeb.CatchLive do
           phx-click="close_settings"
         >
           <div
-            class="bg-white/[0.03] rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl"
+            class="bg-white/5 rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl"
             phx-click-away="close_settings"
             onclick="event.stopPropagation()"
           >
@@ -829,7 +829,7 @@ defmodule PrismaticWeb.CatchLive do
                 <%= if @loading_providers do %>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <%= for _ <- 1..4 do %>
-                      <div class="p-3 rounded-lg border-2 border-white/5 bg-white/[0.03] animate-pulse">
+                      <div class="p-3 rounded-lg border-2 border-white/5 bg-white/5 animate-pulse">
                         <div class="h-4 bg-white/10 rounded mb-2"></div>
                         <div class="h-3 bg-gray-200 bg-gray-500 rounded w-3/4"></div>
                       </div>
@@ -854,7 +854,7 @@ defmodule PrismaticWeb.CatchLive do
                             if @current_llm_provider == provider_key do
                               "border-blue-500 bg-blue-50 bg-blue-500/20 text-blue-300"
                             else
-                              "border-white/5 bg-white/[0.03] text-gray-300 hover:border-blue-300 hover:border-blue-400"
+                              "border-white/5 bg-white/5 text-gray-300 hover:border-blue-300 hover:border-blue-400"
                             end
                           ]}
                         >
@@ -890,7 +890,7 @@ defmodule PrismaticWeb.CatchLive do
                 <select
                   phx-change="change_model"
                   name="model"
-                  class="w-full p-3 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+                  class="w-full p-3 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <%= if @current_llm_provider && @available_providers[@current_llm_provider] do %>
                     <%= for model <- @available_providers[@current_llm_provider].models do %>
@@ -905,7 +905,7 @@ defmodule PrismaticWeb.CatchLive do
               </div>
               
     <!-- Current Configuration Display -->
-              <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="bg-white/5 rounded-lg p-4">
                 <h4 class="font-medium text-white mb-2">Current Configuration</h4>
                 <div class="text-sm text-gray-400 space-y-1">
                   <div>

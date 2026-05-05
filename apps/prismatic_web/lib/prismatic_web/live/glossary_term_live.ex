@@ -161,7 +161,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 </span>
                 
     <!-- Last Updated -->
-                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-white/[0.05] text-gray-300">
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-white/5 text-gray-300">
                   <.icon name="hero-clock" class="w-4 h-4 mr-2" /> Updated {format_date(@term.date_updated)}
                 </span>
               </div>
@@ -653,7 +653,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
       "intermediate" -> "bg-blue-500/20 text-blue-300"
       "advanced" -> "bg-orange-500/20 text-orange-300"
       "expert" -> "bg-red-500/20 text-red-300"
-      _ -> "bg-white/[0.05] text-gray-300"
+      _ -> "bg-white/5 text-gray-300"
     end
   end
 

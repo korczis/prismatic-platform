@@ -53,7 +53,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     <div
       id="voice-io-container"
       class={[
-        "flex flex-col space-y-3 p-4 bg-white/[0.03] rounded-lg border border-white/5",
+        "flex flex-col space-y-3 p-4 bg-white/5 rounded-lg border border-white/5",
         @class
       ]}
       phx-hook="VoiceIO"

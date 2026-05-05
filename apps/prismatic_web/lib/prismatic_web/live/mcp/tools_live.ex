@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
           <select
             phx-change="filter_server"
             name="server"
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Servers</option>
             <option value="prismatic-mcp">Prismatic MCP</option>
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
             name="search"
             value={@search}
             placeholder="Search by name or description..."
-            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
     <!-- Tools Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for tool <- @filtered_tools do %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow">
             <div class="flex items-start justify-between mb-3">
               <h3 class="font-semibold text-white text-sm">
                 {tool["name"]}

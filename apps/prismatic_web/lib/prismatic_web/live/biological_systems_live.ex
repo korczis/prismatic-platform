@@ -364,7 +364,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
             <div class="flex items-center space-x-4">
               <button
                 phx-click="refresh_metrics"
-                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/5"
               >
                 🔄 Refresh
               </button>
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- NutrientFlow Card -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">🌊 NutrientFlow</h3>
         </div>
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
       </div>
       
     <!-- Energy Card -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">⚡ Energy</h3>
           <%= if @energy.energy_saving_mode do %>
@@ -547,7 +547,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
       </div>
       
     <!-- Symbiosis Card -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">🤝 Symbiosis</h3>
           <span class={[
@@ -587,25 +587,25 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     <div class="space-y-6">
       <!-- Flow Statistics -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Active Flows</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
             {@nutrient_flow.total_flows}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Completed</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
             {@nutrient_flow.completed_flows}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Avg Lifespan</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
             {@nutrient_flow.avg_lifespan_ms}<span class="text-sm">ms</span>
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Common Pathways</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
             {length(@nutrient_flow.common_pathways)}
@@ -614,7 +614,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
       </div>
       
     <!-- Recent Flows -->
-      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+      <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-medium text-white">Recent Flows</h3>
         </div>
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for flow <- @nutrient_flow.recent_flows do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -666,25 +666,25 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     <div class="space-y-6">
       <!-- Energy Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Total Energy</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
             {Float.round(@energy.total_energy, 0)}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Reserves</dt>
           <dd class="mt-2 text-3xl font-bold text-green-600">
             {Float.round(@energy.reserves, 1)}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Allocated</dt>
           <dd class="mt-2 text-3xl font-bold text-blue-600">
             {Float.round(@energy.allocated, 1)}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Consumed</dt>
           <dd class="mt-2 text-3xl font-bold text-red-600">
             {Float.round(@energy.consumed, 1)}
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
       </div>
       
     <!-- Component Allocation -->
-      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+      <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-medium text-white">Component Allocation</h3>
         </div>
@@ -730,31 +730,31 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     <div class="space-y-6">
       <!-- Ecosystem Health -->
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Total</dt>
           <dd class="mt-2 text-3xl font-bold text-white">
             {@symbiosis.total_relationships}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Healthy</dt>
           <dd class="mt-2 text-3xl font-bold text-green-600">
             {@symbiosis.healthy}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Degraded</dt>
           <dd class="mt-2 text-3xl font-bold text-yellow-600">
             {@symbiosis.degraded}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Unhealthy</dt>
           <dd class="mt-2 text-3xl font-bold text-orange-600">
             {@symbiosis.unhealthy}
           </dd>
         </div>
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <dt class="text-sm text-gray-400">Broken</dt>
           <dd class="mt-2 text-3xl font-bold text-red-600">
             {@symbiosis.broken}
@@ -763,7 +763,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
       </div>
       
     <!-- Relationships -->
-      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+      <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-medium text-white">Relationship Details</h3>
         </div>
@@ -791,7 +791,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for {{comp_a, comp_b}, rel} <- @symbiosis.relationships do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">

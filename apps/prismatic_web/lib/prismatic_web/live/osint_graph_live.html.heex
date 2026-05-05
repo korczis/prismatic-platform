@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-gray-950 flex flex-col">
   <!-- 1. BREADCRUMBS & HEADER BAR -->
-  <div class="bg-white/[0.03] border-b border-white/5">
+  <div class="bg-white/5 border-b border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
       <.auto_breadcrumb
         current_page={:osint}
@@ -39,7 +39,7 @@
       :if={@loading_state.visible}
       class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center"
     >
-      <div class="bg-white/[0.03] rounded-lg p-6 shadow-xl flex items-center space-x-3">
+      <div class="bg-white/5 rounded-lg p-6 shadow-xl flex items-center space-x-3">
         <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
         <span class="text-white font-medium">{@loading_state.message}</span>
       </div>
@@ -51,7 +51,7 @@
       <div class="relative">
         <button
           phx-click={JS.toggle(to: "#layout-panel")}
-          class="bg-white/[0.03] hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
+          class="bg-white/5 hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
           title="Layout Options (Ctrl+L)"
         >
           <.icon name="hero-squares-2x2" class="w-5 h-5 text-gray-300" />
@@ -60,7 +60,7 @@
         <div
           id="layout-panel"
           class={[
-            "absolute top-12 left-0 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-3 w-48 z-50",
+            "absolute top-12 left-0 bg-white/5 border border-white/10 rounded-lg shadow-lg p-3 w-48 z-50",
             unless(@toolbar_state.layout_panel_open, do: "hidden")
           ]}
         >
@@ -89,7 +89,7 @@
       <div class="relative">
         <button
           phx-click={JS.toggle(to: "#search-panel")}
-          class="bg-white/[0.03] hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
+          class="bg-white/5 hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
           title="Search Entities (Ctrl+F)"
         >
           <.icon name="hero-magnifying-glass" class="w-5 h-5 text-gray-300" />
@@ -98,7 +98,7 @@
         <div
           id="search-panel"
           class={[
-            "absolute top-12 left-0 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-3 w-64 z-50",
+            "absolute top-12 left-0 bg-white/5 border border-white/10 rounded-lg shadow-lg p-3 w-64 z-50",
             unless(@toolbar_state.search_panel_open, do: "hidden")
           ]}
         >
@@ -106,7 +106,7 @@
           <input
             type="text"
             placeholder="Search by label, type, or property..."
-            class="w-full px-3 py-2 border border-white/10 rounded-md text-sm bg-white/[0.03] text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md text-sm bg-white/5 text-white placeholder-gray-500 focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
           />
           <div class="mt-2 space-y-1">
             <label class="flex items-center">
@@ -134,7 +134,7 @@
       <div class="relative">
         <button
           phx-click={JS.toggle(to: "#filter-panel")}
-          class="bg-white/[0.03] hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
+          class="bg-white/5 hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
           title="Filter Entities"
         >
           <.icon name="hero-funnel" class="w-5 h-5 text-gray-300" />
@@ -143,7 +143,7 @@
         <div
           id="filter-panel"
           class={[
-            "absolute top-12 left-0 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-3 w-64 z-50",
+            "absolute top-12 left-0 bg-white/5 border border-white/10 rounded-lg shadow-lg p-3 w-64 z-50",
             unless(@toolbar_state.filter_panel_open, do: "hidden")
           ]}
         >
@@ -190,7 +190,7 @@
       </div>
       
 <!-- View Controls -->
-      <div class="flex items-center space-x-1 bg-white/[0.03] border border-white/10 rounded-lg p-1 shadow-sm">
+      <div class="flex items-center space-x-1 bg-white/5 border border-white/10 rounded-lg p-1 shadow-sm">
         <button
           phx-click="toggle_minimap"
           class={[
@@ -237,7 +237,7 @@
     
 <!-- Graph Stats -->
     <div class="absolute top-4 right-4 z-40">
-      <div class="bg-white/[0.03] border border-white/10 rounded-lg p-3 shadow-sm">
+      <div class="bg-white/5 border border-white/10 rounded-lg p-3 shadow-sm">
         <div class="text-xs text-gray-400 space-y-1">
           <div>
             Nodes: <span class="font-medium text-white">{length(@graph_nodes)}</span>
@@ -449,7 +449,7 @@
 <!-- Minimap -->
     <div
       :if={@minimap_visible}
-      class="absolute bottom-4 right-4 w-48 h-32 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg overflow-hidden z-40"
+      class="absolute bottom-4 right-4 w-48 h-32 bg-white/5 border border-white/10 rounded-lg shadow-lg overflow-hidden z-40"
     >
       <div class="h-6 bg-white/5 border-b border-white/10 flex items-center justify-between px-2">
         <span class="text-xs font-medium text-gray-300">Overview</span>
@@ -472,7 +472,7 @@
       phx-click="close_keyboard_shortcuts"
     >
       <div
-        class="bg-white/[0.03] rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto"
+        class="bg-white/5 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto"
         phx-click="stop_propagation"
       >
         <div class="p-6">
@@ -566,7 +566,7 @@
 <!-- Selection Info Panel -->
     <div
       :if={@selected_nodes != []}
-      class="absolute bottom-4 left-4 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-4 max-w-sm z-40"
+      class="absolute bottom-4 left-4 bg-white/5 border border-white/10 rounded-lg shadow-lg p-4 max-w-sm z-40"
     >
       <h3 class="font-medium text-white mb-2">
         Selected Entities ({length(@selected_nodes)})

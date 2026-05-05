@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
     <!-- Evidence Search and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter Controls -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Search & Filter
           </h2>
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
         </div>
         
     <!-- Evidence Items List -->
-        <div class="lg:col-span-3 bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="lg:col-span-3 bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Evidence Items
           </h2>
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
     <!-- Storage Analytics and Access Log -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Storage Usage Chart -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Storage Usage</h3>
           <div class="relative h-64">
             <canvas
@@ -493,13 +493,13 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
         </div>
         
     <!-- Recent Access Log -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Recent Access Log
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for access <- @access_log do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
       </div>
       
     <!-- Integrity Status Summary -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Evidence Integrity Status
         </h2>

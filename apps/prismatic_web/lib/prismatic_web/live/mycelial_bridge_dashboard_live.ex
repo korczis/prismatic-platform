@@ -469,7 +469,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         </div>
         
     <!-- Editor Status Grid -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+        <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
           <h2 class="text-xl font-bold mb-4 text-white">Editor Connections</h2>
           <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <%= if bridge_offline?(@bridge_status) do %>
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <!-- Two Column Layout: Emergence + History -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Emergent Patterns -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
               <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </div>
           
     <!-- Propagation History -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
               <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -546,7 +546,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         <%= if @selected_editor && !bridge_offline?(@bridge_status) && @bridge_status do %>
           <% editor_status = get_in_safe(@bridge_status, [:editors, @selected_editor]) %>
           <%= if editor_status do %>
-            <div class="mt-6 bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="mt-6 bg-white/5 rounded-lg shadow p-6">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold text-white">
                   {@selected_editor |> to_string() |> String.replace("_", " ") |> String.capitalize()} Details
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Status Card
   defp status_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
         <span class="text-sm text-gray-400">{@title}</span>
         <.card_icon icon={@icon} color={@color} />
@@ -632,7 +632,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <div
       phx-click={@on_click}
       phx-value-editor={@editor}
-      class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected, do: "border-blue-500 bg-blue-50 bg-blue-500/20", else: "border-white/5 hover:border-white/10 bg-white/[0.03]"}"}
+      class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected, do: "border-blue-500 bg-blue-50 bg-blue-500/20", else: "border-white/5 hover:border-white/10 bg-white/5"}"}
     >
       <div class="flex items-center justify-between mb-2">
         <span class="font-semibold text-white capitalize">
@@ -689,7 +689,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Propagation Entry
   defp propagation_entry(assigns) do
     ~H"""
-    <div class="p-2 rounded bg-white/[0.03] flex items-center justify-between">
+    <div class="p-2 rounded bg-white/5 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="text-xs text-gray-400">
           {format_time(Map.get(@entry, :timestamp, Map.get(@entry, "timestamp")))}

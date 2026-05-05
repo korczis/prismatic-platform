@@ -85,7 +85,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header with Stats -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="py-6">
             <div class="flex justify-between items-center mb-6">
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     <!-- Filters and Deal List -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Filters Card -->
-        <div class="bg-white/[0.03] rounded-lg shadow mb-6">
+        <div class="bg-white/5 rounded-lg shadow mb-6">
           <div class="px-6 py-4 border-b border-white/5">
             <h2 class="text-lg font-medium text-white">Deal Pipeline</h2>
           </div>
@@ -203,10 +203,10 @@ defmodule PrismaticWeb.MA.MADashboardLive do
         </div>
         
     <!-- Deal Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th
                     scope="col"
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
+              <tbody class="bg-white/5 divide-y divide-white/5">
                 <%= for deal <- @deals do %>
                   <tr class="hover:bg-white/5 transition-colors duration-200">
                     <td class="px-6 py-4 whitespace-nowrap">
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>

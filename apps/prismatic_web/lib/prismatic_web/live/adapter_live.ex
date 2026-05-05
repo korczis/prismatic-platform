@@ -356,7 +356,7 @@ defmodule PrismaticWeb.AdapterLive do
         <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th
                     scope="col"
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.AdapterLive do
                                 "bg-red-500/50 border border-red-200 border-red-700"
 
                               _ ->
-                                "bg-white/[0.03] border border-white/5"
+                                "bg-white/5 border border-white/5"
                             end
                           ]}>
                             <%= case adapter.type do %>
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.AdapterLive do
                       <div class="flex items-center space-x-2">
                         <.link
                           navigate={~p"/adapters/#{adapter.id}"}
-                          class="inline-flex items-center px-2.5 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
+                          class="inline-flex items-center px-2.5 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-indigo-400 transition-all duration-200"
                           onclick="event.stopPropagation()"
                         >
                           <svg
@@ -712,7 +712,7 @@ defmodule PrismaticWeb.AdapterLive do
         <button
           type="button"
           phx-click="test_connection"
-          class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
+          class="inline-flex items-center text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
         >
           Test Connection
         </button>
@@ -736,7 +736,7 @@ defmodule PrismaticWeb.AdapterLive do
     <!-- Enhanced BI Metrics Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- Operations Card - Enhanced BI Style -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100">
@@ -773,7 +773,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
           
     <!-- Average Latency Card - Enhanced BI Style -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100">
@@ -810,7 +810,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
           
     <!-- Memory Usage Card - Enhanced BI Style -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100">
@@ -847,7 +847,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
           
     <!-- Hit Rate Card - Enhanced BI Style -->
-          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+          <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100">
@@ -886,7 +886,7 @@ defmodule PrismaticWeb.AdapterLive do
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Recent Operations -->
-          <div class="bg-white/[0.03] rounded-lg">
+          <div class="bg-white/5 rounded-lg">
             <div class="px-4 py-5 sm:px-6">
               <h3 class="text-lg leading-6 font-medium text-white">Recent Operations</h3>
               <p class="mt-1 max-w-2xl text-sm text-gray-500">
@@ -926,7 +926,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
           
     <!-- Configuration -->
-          <div class="bg-white/[0.03] rounded-lg">
+          <div class="bg-white/5 rounded-lg">
             <div class="px-4 py-5 sm:px-6">
               <h3 class="text-lg leading-6 font-medium text-white">Configuration</h3>
               <p class="mt-1 max-w-2xl text-sm text-gray-500">
@@ -1847,7 +1847,7 @@ defmodule PrismaticWeb.AdapterLive do
         <button
           type="button"
           phx-click="test_connection"
-          class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
+          class="inline-flex items-center text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

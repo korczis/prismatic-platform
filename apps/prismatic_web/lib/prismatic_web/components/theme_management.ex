@@ -513,7 +513,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
     <!-- Dropdown menu -->
       <div
         id={@id}
-        class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-48 bg-white/[0.03] divide-white/5 border border-white/5"
+        class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-48 bg-white/5 divide-white/5 border border-white/5"
         data-popper-placement={@placement}
       >
         <div class="px-4 py-3">
@@ -615,7 +615,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   def theme_preview(assigns) do
     theme_classes =
       case assigns.theme do
-        "light" -> "bg-white/[0.03] border-white/5"
+        "light" -> "bg-white/5 border-white/5"
         "dark" -> "bg-gray-900 border-gray-700"
         "system" -> "bg-gradient-to-br from-white to-gray-900 border-gray-400"
       end

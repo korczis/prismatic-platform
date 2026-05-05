@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   def heartbeat_detailed(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-lg border border-white/5 p-4",
+      "bg-white/5 rounded-lg border border-white/5 p-4",
       @class
     ]}>
       <div class="flex items-center justify-between mb-3">

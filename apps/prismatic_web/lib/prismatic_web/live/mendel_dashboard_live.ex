@@ -229,7 +229,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="px-6 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
     <!-- Refresh interval selector -->
               <select
                 phx-change="set_refresh_interval"
-                class="rounded-md border-white/10 bg-white/[0.03] text-sm"
+                class="rounded-md border-white/10 bg-white/5 text-sm"
               >
                 <option value="1000" selected={@refresh_interval == 1000}>1s</option>
                 <option value="2000" selected={@refresh_interval == 2000}>2s</option>
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
     <!-- Manual refresh button -->
               <button
                 phx-click="force_refresh"
-                class="inline-flex items-center px-3 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+                class="inline-flex items-center px-3 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
               >
                 <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_health_overview(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-semibold text-white">🌵 Kaktus Health</h3>
         <div class={"text-2xl font-bold #{health_score_color(@health_data.overall_score)}"}>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_performance_metrics(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">⚡ Performance</h3>
 
       <div class="space-y-4">
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_active_processes(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">🔄 Active Processes</h3>
 
       <div class="space-y-3">
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_circuit_breakers(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">🛡️ Circuit Breakers</h3>
 
       <div class="space-y-3">
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_task_queue(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">📋 Task Queue</h3>
 
       <div class="space-y-4">
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_assignment_metrics(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">🎯 Assignment Engine</h3>
 
       <div class="space-y-4">
@@ -640,7 +640,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_learning_progress(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">🧠 Learning Progress</h3>
 
       <div class="space-y-4">
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_mcp_tools(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">🔧 MCP Tools Network</h3>
 
       <div class="space-y-4">
@@ -750,7 +750,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_llm_adapters(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">🤖 LLM Adapters</h3>
 
       <div class="space-y-4">
@@ -798,7 +798,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_telemetry_overview(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">📊 Telemetry Overview</h3>
 
       <div class="space-y-4">
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_active_alerts(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+    <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-4">🚨 Active Alerts</h3>
 
       <div class="space-y-4">
@@ -887,7 +887,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
           <div class="space-y-2">
             <div class="text-sm font-medium text-gray-300">Recent Alerts</div>
             <%= for alert <- Enum.take(@telemetry_data.active_alerts, 3) do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center space-x-2">
                   <div class={"w-2 h-2 rounded-full #{alert_severity_color(alert.severity)}"}></div>
                   <span class="text-sm text-white">

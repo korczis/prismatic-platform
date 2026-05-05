@@ -132,7 +132,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
         </div>
         
     <!-- Controls Panel -->
-        <div class="px-6 py-4 bg-white/[0.03] border-b border-white/5">
+        <div class="px-6 py-4 bg-white/5 border-b border-white/5">
           <div class="flex items-center justify-between">
             <!-- Filter Controls -->
             <div class="flex items-center space-x-4">
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               <select
                 phx-change="filter_changed"
                 name="type"
-                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-4 focus:ring-blue-500"
+                class="px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white text-sm focus:ring-4 focus:ring-blue-500"
               >
                 <option value="all" selected={@filter_type == "all"}>All Entities</option>
                 <option value="person" selected={@filter_type == "person"}>People</option>
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               <select
                 phx-change="layout_changed"
                 name="layout"
-                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-4 focus:ring-blue-500"
+                class="px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white text-sm focus:ring-4 focus:ring-blue-500"
               >
                 <option value="force-directed" selected={@layout_type == "force-directed"}>
                   Force-Directed
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
         
     <!-- Graph Visualization -->
         <div class="p-6">
-          <div class="relative bg-white/[0.03] border-2 border-white/5 rounded-xl overflow-hidden">
+          <div class="relative bg-white/5 border-2 border-white/5 rounded-xl overflow-hidden">
             <div
               id="intelligence-graph"
               phx-hook="IntelligenceGraph"

@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
           <h1 class="text-2xl font-bold text-white mb-4">
             MCP Server Configuration
           </h1>

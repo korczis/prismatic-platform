@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
               :if={@search != ""}
               type="button"
               phx-click="clear_search"
-              class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+              class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               Clear
             </button>
@@ -130,10 +130,10 @@ defmodule PrismaticWeb.Commits.CommitsLive do
         </div>
         
     <!-- Commits Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-4 py-3 w-28">SHA</th>
                   <th scope="col" class="px-4 py-3">Message</th>
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
     <!-- Pagination -->
           <div
             :if={@total_pages > 1}
-            class="flex items-center justify-between px-4 py-3 bg-white/[0.03]/50 border-t border-white/5"
+            class="flex items-center justify-between px-4 py-3 bg-white/5/50 border-t border-white/5"
           >
             <div class="text-sm text-gray-300">
               Page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
@@ -201,13 +201,13 @@ defmodule PrismaticWeb.Commits.CommitsLive do
               <.link
                 :if={@page > 1}
                 patch={build_path(@page - 1, @search)}
-                class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
               >
                 Previous
               </.link>
               <span
                 :if={@page <= 1}
-                class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
+                class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/5 text-gray-500 border-white/5 cursor-not-allowed"
               >
                 Previous
               </span>
@@ -215,13 +215,13 @@ defmodule PrismaticWeb.Commits.CommitsLive do
               <.link
                 :if={@page < @total_pages}
                 patch={build_path(@page + 1, @search)}
-                class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
               >
                 Next
               </.link>
               <span
                 :if={@page >= @total_pages}
-                class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
+                class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/5 text-gray-500 border-white/5 cursor-not-allowed"
               >
                 Next
               </span>

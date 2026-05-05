@@ -212,7 +212,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       <header class={[
         "sticky top-0 z-50 border-b",
         @dark_mode && "bg-gray-800 border-gray-700",
-        !@dark_mode && "bg-white/[0.03] border-white/5"
+        !@dark_mode && "bg-white/5 border-white/5"
       ]}>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp query_interface(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 mb-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+    <div class={["rounded-xl p-6 mb-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/5-lg"]}>
       <h2 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         AI-Powered Metric Query
       </h2>
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               class={[
                 "w-full px-4 py-3 rounded-lg border transition-colors focus:ring-4 focus:ring-blue-500 focus:border-transparent",
                 @dark_mode && "bg-gray-700 border-gray-600 text-white placeholder-gray-400",
-                !@dark_mode && "bg-white/[0.03] border-white/10 text-white placeholder-gray-500"
+                !@dark_mode && "bg-white/5 border-white/10 text-white placeholder-gray-500"
               ]}
             />
             
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               <div class={[
                 "absolute z-10 w-full mt-1 rounded-lg border max-h-60 overflow-auto",
                 @dark_mode && "bg-gray-700 border-gray-600",
-                !@dark_mode && "bg-white/[0.03] border-white/5 shadow-lg"
+                !@dark_mode && "bg-white/5 border-white/5 shadow-lg"
               ]}>
                 <%= for suggestion <- @suggestions do %>
                   <button
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp metric_selector(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/5-lg"]}>
       <h2 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         Select Metric for Analysis
       </h2>
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp three_nl_panel(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/5-lg"]}>
       <div class="flex items-center justify-between mb-4">
         <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
           3NL Intelligence
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp nabla_panel(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/5-lg"]}>
       <div class="flex items-center justify-between mb-4">
         <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
           NABLA Epistemic Status
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp analysis_details(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 mt-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+    <div class={["rounded-xl p-6 mt-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/5-lg"]}>
       <h3 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         Detailed Analysis
       </h3>
@@ -817,7 +817,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp empty_state(assigns) do
     ~H"""
-    <div class={["rounded-xl p-12 text-center mt-8", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+    <div class={["rounded-xl p-12 text-center mt-8", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/5-lg"]}>
       <svg
         class={["w-16 h-16 mx-auto mb-4", @dark_mode && "text-gray-600", !@dark_mode && "text-gray-300"]}
         fill="none"

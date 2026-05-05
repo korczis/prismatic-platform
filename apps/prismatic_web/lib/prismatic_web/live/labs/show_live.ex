@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
     ~H"""
     <div class="min-h-screen bg-gray-950" data-test="labs-show-live">
       <!-- Lab Header -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center">
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
             <div class="flex items-center space-x-3">
               <button
                 phx-click="refresh_data"
-                class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
+                class="text-white bg-white/5 border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 bg-white/5 text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
           
     <!-- Resource Utilization -->
-          <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6 mb-8">
+          <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-6 mb-8">
             <h3 class="text-lg font-semibold text-white mb-6">
               Resource Utilization
             </h3>
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
           
     <!-- Running Experiments -->
-          <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+          <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-white">
                 Running Experiments
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-5 hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-5 hover:shadow-lg transition-shadow duration-200">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       <!-- Stats Grid Skeleton -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <%= for _i <- 1..4 do %>
-          <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-5">
+          <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-5">
             <div class="flex items-center justify-between">
               <div class="space-y-3">
                 <div class="h-4 bg-white/10 rounded w-20"></div>
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       </div>
       
     <!-- Resource Card Skeleton -->
-      <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-6">
         <div class="h-6 bg-white/10 rounded w-48 mb-6"></div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <%= for _i <- 1..3 do %>
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       </div>
       
     <!-- Experiments Card Skeleton -->
-      <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+      <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <div class="h-6 bg-white/10 rounded w-48"></div>
         </div>

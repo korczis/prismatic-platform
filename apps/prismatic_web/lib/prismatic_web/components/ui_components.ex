@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Components.UIComponents do
 
     card_classes =
       [
-        "bg-white/[0.03] rounded-lg",
+        "bg-white/5 rounded-lg",
         padding_classes,
         shadow_classes,
         border_classes,
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Components.UIComponents do
 
   defp variant_classes(:secondary),
     do:
-      "text-white bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-gray-100 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
+      "text-white bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-gray-100 bg-white/5 text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
 
   defp variant_classes(:success),
     do: "text-white bg-green-600 hover:bg-green-700 focus:ring-green-100 focus:ring-green-900"

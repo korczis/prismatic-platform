@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
           <div class="lg:col-span-1">
-            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="bg-white/5 rounded-lg shadow p-4">
               <h2 class="text-lg font-semibold text-white mb-4">
                 Available Operations
               </h2>
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     <!-- Operation Details and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_operation do %>
-              <div class="bg-white/[0.03] rounded-lg shadow">
+              <div class="bg-white/5 rounded-lg shadow">
                 <!-- Operation Header -->
                 <div class="px-6 py-4 border-b border-white/5">
                   <div class="flex items-start justify-between">
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
               </div>
             <% else %>
               <!-- No Operation Selected -->
-              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+              <div class="bg-white/5 rounded-lg shadow p-12 text-center">
                 <.icon name="hero-cursor-arrow-rays" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h3 class="text-lg font-medium text-white mb-2">
                   Select an Operation
@@ -1165,7 +1165,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
             {@result.summary.low}
           </div>
         </div>
-        <div class="bg-white/[0.03] p-3 rounded-lg">
+        <div class="bg-white/5 p-3 rounded-lg">
           <div class="text-xs text-gray-400">Info</div>
           <div class="text-2xl font-bold text-gray-300">
             {@result.summary.informational}
@@ -1179,7 +1179,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </h6>
         <div class="space-y-2">
           <%= for finding <- @result.findings do %>
-            <div class="bg-white/[0.03] p-3 rounded-lg">
+            <div class="bg-white/5 p-3 rounded-lg">
               <div class="flex items-start justify-between mb-2">
                 <div class="flex-1">
                   <span class={[
@@ -1225,19 +1225,19 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="bg-white/[0.03] p-3 rounded-lg">
+        <div class="bg-white/5 p-3 rounded-lg">
           <div class="text-xs text-gray-400">Threats</div>
           <div class="text-lg font-bold text-white">
             {@result.threats_neutralized}
           </div>
         </div>
-        <div class="bg-white/[0.03] p-3 rounded-lg">
+        <div class="bg-white/5 p-3 rounded-lg">
           <div class="text-xs text-gray-400">Systems</div>
           <div class="text-lg font-bold text-white">
             {@result.systems_affected}
           </div>
         </div>
-        <div class="bg-white/[0.03] p-3 rounded-lg">
+        <div class="bg-white/5 p-3 rounded-lg">
           <div class="text-xs text-gray-400">Response</div>
           <div class="text-lg font-bold text-white capitalize">
             {@result.response_level}
@@ -1335,7 +1335,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
             {@result.vulnerabilities.low}
           </div>
         </div>
-        <div class="bg-white/[0.03] p-2 rounded text-center">
+        <div class="bg-white/5 p-2 rounded text-center">
           <div class="text-xs text-gray-400">Total</div>
           <div class="text-lg font-bold text-gray-300">
             {@result.vulnerabilities.total}
@@ -1349,7 +1349,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </h6>
         <div class="space-y-2">
           <%= for risk <- @result.top_risks do %>
-            <div class="bg-white/[0.03] p-2 rounded">
+            <div class="bg-white/5 p-2 rounded">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-sm font-medium text-white">
                   {risk.risk}
@@ -1421,7 +1421,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </h6>
         <div class="space-y-1">
           <%= for action <- @result.actions_completed do %>
-            <div class="flex items-center justify-between bg-white/[0.03] p-2 rounded">
+            <div class="flex items-center justify-between bg-white/5 p-2 rounded">
               <div class="flex items-center space-x-2">
                 <.icon name="hero-check-circle" class="h-4 w-4 text-green-500" />
                 <span class="text-sm text-gray-300">
@@ -1512,7 +1512,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </h6>
         <div class="space-y-2">
           <%= for {area, improvement} <- @result.security_improvements do %>
-            <div class="flex items-start bg-white/[0.03] p-2 rounded">
+            <div class="flex items-start bg-white/5 p-2 rounded">
               <.icon
                 name="hero-check-circle"
                 class="h-4 w-4 mr-2 text-green-500 flex-shrink-0 mt-0.5"
@@ -1572,7 +1572,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
             {@result.findings.low}
           </div>
         </div>
-        <div class="bg-white/[0.03] p-2 rounded text-center">
+        <div class="bg-white/5 p-2 rounded text-center">
           <div class="text-xs text-gray-400">Info</div>
           <div class="text-lg font-bold text-gray-300">
             {@result.findings.informational}
@@ -1586,7 +1586,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </h6>
         <div class="space-y-2">
           <%= for vuln <- @result.exploited_vulnerabilities do %>
-            <div class="bg-white/[0.03] p-2 rounded">
+            <div class="bg-white/5 p-2 rounded">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-sm font-medium text-white">
                   {vuln.name}
@@ -1612,7 +1612,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         </h6>
         <div class="space-y-2">
           <%= for rec <- @result.recommendations do %>
-            <div class="flex items-start bg-white/[0.03] p-2 rounded">
+            <div class="flex items-start bg-white/5 p-2 rounded">
               <span class={[
                 "text-xs px-2 py-0.5 rounded mr-2 flex-shrink-0",
                 priority_badge_class(rec.priority)
@@ -1635,7 +1635,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
 
     ~H"""
     <div class="text-sm text-gray-300">
-      <pre class="bg-white/[0.03] p-3 rounded overflow-x-auto">
+      <pre class="bg-white/5 p-3 rounded overflow-x-auto">
         <code>{Jason.encode!(@result, pretty: true)}</code>
       </pre>
     </div>

@@ -64,7 +64,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="timeline-component h-full flex flex-col bg-white/[0.03]">
+    <div class="timeline-component h-full flex flex-col bg-white/5">
       <%!-- Timeline Header --%>
       <div class="timeline-header px-4 py-2 border-b border-white/5 flex items-center justify-between">
         <h3 class="text-sm font-medium text-white">Execution Timeline</h3>
@@ -76,7 +76,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
               phx-click="prev_page"
               phx-target={@myself}
               disabled={@page == 1}
-              class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+              class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
               phx-click="next_page"
               phx-target={@myself}
               disabled={@page == @total_pages}
-              class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+              class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
                     "timeline-item relative pl-10 pr-4 py-3 w-full text-left rounded-lg border transition-all",
                     if(@selected == execution.id,
                       do: "bg-blue-50 bg-blue-500/20 border-blue-500 shadow-md",
-                      else: "bg-white/[0.03] border-white/5 hover:border-white/10"
+                      else: "bg-white/5 border-white/5 hover:border-white/10"
                     )
                   ]}
                 >

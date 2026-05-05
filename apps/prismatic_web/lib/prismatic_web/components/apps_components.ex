@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   def app_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-xl shadow-sm border border-white/5 hover:shadow-lg transition-all duration-300 group h-full flex flex-col",
+      "bg-white/5 rounded-xl shadow-sm border border-white/5 hover:shadow-lg transition-all duration-300 group h-full flex flex-col",
       @class
     ]}>
       <!-- Card Header -->
@@ -80,13 +80,13 @@ defmodule PrismaticWeb.Components.AppsComponents do
       <div class="px-6 flex-1 flex flex-col justify-between">
         <!-- Metrics -->
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <div class="text-center p-3 bg-white/[0.03]/50 rounded-lg">
+          <div class="text-center p-3 bg-white/5/50 rounded-lg">
             <div class="text-xl font-bold text-white">
               {@app.usage_count}
             </div>
             <div class="text-xs text-gray-400 mt-1">Uses</div>
           </div>
-          <div class="text-center p-3 bg-white/[0.03]/50 rounded-lg">
+          <div class="text-center p-3 bg-white/5/50 rounded-lg">
             <%= if @app.user_rating do %>
               <div class="text-xl font-bold text-white">
                 {Float.round(@app.user_rating, 1)}
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
       </div>
       
     <!-- Card Footer -->
-      <div class="px-6 py-4 bg-white/[0.03]/50 rounded-b-xl border-t border-white/5 flex-shrink-0">
+      <div class="px-6 py-4 bg-white/5/50 rounded-b-xl border-t border-white/5 flex-shrink-0">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3 text-xs text-gray-400">
             <span class="font-medium">v{@app.version}</span>
@@ -176,9 +176,9 @@ defmodule PrismaticWeb.Components.AppsComponents do
   @spec apps_table(term()) :: term()
   def apps_table(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5 overflow-hidden">
+    <div class="bg-white/5 shadow-sm rounded-lg border border-white/5 overflow-hidden">
       <table class="min-w-full divide-y divide-white/5">
-        <thead class="bg-white/[0.03]">
+        <thead class="bg-white/5">
           <tr>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Application
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white/[0.03] divide-y divide-white/5">
+        <tbody class="bg-white/5 divide-y divide-white/5">
           <%= for app <- @apps do %>
             <tr class="hover:bg-white/5">
               <td class="px-6 py-4 whitespace-nowrap">
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           phx-value-query={@search_query}
           value={@search_query}
           placeholder="Search apps by name, summary, or tags..."
-          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
       
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <select
             phx-change="filter_capability"
             phx-value-capability={@selected_capability}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Capabilities</option>
             <%= for capability <- @user_permissions.accessible_capabilities do %>
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <select
             phx-change="filter_status"
             phx-value-status={@selected_status}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Statuses</option>
             <option value="active" selected={@selected_status == :active}>Active</option>
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <select
             phx-change="filter_classification"
             phx-value-classification={@selected_classification}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Classifications</option>
             <%= for classification <- @user_permissions.accessible_classifications do %>
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <select
             phx-change="filter_health"
             phx-value-health={@selected_health}
-            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/5 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Health States</option>
             <option value="healthy" selected={@selected_health == :healthy}>Healthy</option>

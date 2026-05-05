@@ -497,7 +497,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
         </div>
         
     <!-- Export & Actions Panel -->
-        <div class="mt-12 bg-white/[0.03] rounded-xl border border-white/10 p-6">
+        <div class="mt-12 bg-white/5 rounded-xl border border-white/10 p-6">
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-lg font-semibold text-white">Export Results</h3>
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
+    <div class="bg-white/5 rounded-xl border border-white/5 p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">{@title}</p>

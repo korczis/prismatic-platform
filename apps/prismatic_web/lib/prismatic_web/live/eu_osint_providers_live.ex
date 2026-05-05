@@ -677,12 +677,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         <%= if @current_page > 1 do %>
           <.link
             patch={@path_builder.(@current_page - 1)}
-            class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5"
+            class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5 border-white/5 text-gray-300 hover:bg-white/5"
           >
             Previous
           </.link>
         <% else %>
-          <span class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-400 bg-white/[0.03] border border-white/10 rounded-md cursor-not-allowed bg-white/[0.03] border-white/5">
+          <span class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-400 bg-white/5 border border-white/10 rounded-md cursor-not-allowed bg-white/5 border-white/5">
             Previous
           </span>
         <% end %>
@@ -690,12 +690,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         <%= if @current_page < @total_pages do %>
           <.link
             patch={@path_builder.(@current_page + 1)}
-            class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5"
+            class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-white/5 border-white/5 text-gray-300 hover:bg-white/5"
           >
             Next
           </.link>
         <% else %>
-          <span class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-400 bg-white/[0.03] border border-white/10 rounded-md cursor-not-allowed bg-white/[0.03] border-white/5">
+          <span class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-400 bg-white/5 border border-white/10 rounded-md cursor-not-allowed bg-white/5 border-white/5">
             Next
           </span>
         <% end %>

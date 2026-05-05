@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Apps.AppLive do
           >
             
     <!-- App Header -->
-            <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+            <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
               <div class="px-6 py-6">
                 <div class="flex items-start justify-between">
                   <div class="flex-1">
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                     </button>
                     <button
                       phx-click="refresh"
-                      class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+                      class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                     </button>
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Apps.AppLive do
               <div class="lg:col-span-2 space-y-6">
                 <!-- Description -->
                 <%= if @app.description do %>
-                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
                     <div class="px-6 py-4 border-b border-white/5">
                       <h2 class="text-lg font-semibold text-white">Description</h2>
                     </div>
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                 <% end %>
                 
     <!-- Usage Metrics -->
-                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
                   <div class="px-6 py-4 border-b border-white/5">
                     <h2 class="text-lg font-semibold text-white">Usage Metrics</h2>
                   </div>
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                 
     <!-- Tags -->
                 <%= if @app.tags && @app.tags != [] do %>
-                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
                     <div class="px-6 py-4 border-b border-white/5">
                       <h2 class="text-lg font-semibold text-white">Tags</h2>
                     </div>
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.Apps.AppLive do
     <!-- Sidebar -->
               <div class="space-y-6">
                 <!-- App Information -->
-                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
                   <div class="px-6 py-4 border-b border-white/5">
                     <h2 class="text-lg font-semibold text-white">Information</h2>
                   </div>
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                 
     <!-- Requirements -->
                 <%= if @app.requires_auth do %>
-                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
                     <div class="px-6 py-4 border-b border-white/5">
                       <h2 class="text-lg font-semibold text-white">Requirements</h2>
                     </div>
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                 
     <!-- Configuration -->
                 <%= if @app.config && map_size(@app.config) > 0 do %>
-                  <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
                     <div class="px-6 py-4 border-b border-white/5">
                       <h2 class="text-lg font-semibold text-white">Configuration</h2>
                     </div>

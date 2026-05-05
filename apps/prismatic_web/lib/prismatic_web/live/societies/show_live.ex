@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white/[0.03] border-b border-white/5">
+      <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
             <button
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
       <!-- Main Info -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Society Details -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Society Details
           </h2>
@@ -324,13 +324,13 @@ defmodule PrismaticWeb.Societies.ShowLive do
         </div>
         
     <!-- Recent Activity -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
             Recent Activity
           </h2>
           <div class="space-y-3">
             <%= for run <- Enum.take(@runs, 5) do %>
-              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                 <div>
                   <div class="font-medium text-white">{run.topic}</div>
                   <div class="text-sm text-gray-300">
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Quick Actions -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Quick Actions
           </h3>
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
         </div>
         
     <!-- Stats -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Statistics
           </h3>
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
     ~H"""
     <div class="space-y-6">
       <!-- Add Agent Form -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
           Add New Agent (MCP Integration)
         </h2>
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
             <button
               type="button"
               phx-click="refresh_agents"
-              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
+              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               Refresh Agents
             </button>
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
       </div>
       
     <!-- Current Agents List -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold text-white">
             Society Agents ({length(@members)})
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
         <% else %>
           <div class="space-y-3">
             <%= for agent <- @members do %>
-              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                 <div class="flex items-center space-x-4">
                   <div class="w-10 h-10 bg-indigo-500/10 rounded-full flex items-center justify-center">
                     <.icon name="hero-user" class="w-5 h-5 text-indigo-400" />
@@ -563,13 +563,13 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
   defp investigations_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <h2 class="text-xl font-semibold text-white mb-4">
         Investigation Runs
       </h2>
       <div class="space-y-3">
         <%= for run <- @runs do %>
-          <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+          <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
             <div>
               <div class="font-medium text-white">{run.topic}</div>
               <div class="text-sm text-gray-300">
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
   defp artifacts_tab(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <h2 class="text-xl font-semibold text-white mb-4">
         Investigation Artifacts
       </h2>

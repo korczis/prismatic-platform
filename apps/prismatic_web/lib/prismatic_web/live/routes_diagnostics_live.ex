@@ -256,21 +256,21 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
       <div :if={@selected_tab == :snapshot} class="space-y-6">
         <!-- Summary Cards -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-400">Total Routes</div>
             <div class="mt-2 text-3xl font-bold text-white">
               {(@snapshot_data && @snapshot_data.total_routes) || 0}
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-400">Generated At</div>
             <div class="mt-2 text-sm font-medium text-white">
               {(@snapshot_data && format_timestamp(@snapshot_data.generated_at)) || "N/A"}
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-400">Actions</div>
             <div class="mt-2 space-x-2">
               <button
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
         </div>
         
     <!-- Routes Table -->
-        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-semibold text-white">All Routes</h3>
           </div>
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white/[0.03] divide-y divide-white/5">
+              <tbody class="bg-white/5 divide-y divide-white/5">
                 <%= if @snapshot_data && @snapshot_data.routes do %>
                   <%= for route <- Enum.take(@snapshot_data.routes, 100) do %>
                     <tr>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
       <div :if={@selected_tab == :coverage} class="space-y-6">
         <!-- Coverage Summary Cards -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-400">Total Routes</div>
             <div class="mt-2 text-3xl font-bold text-white">
               {(@coverage_data && @coverage_data.total_routes) || 0}
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
         </div>
         
     <!-- Actions -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="space-x-2">
             <button
               phx-click="refresh_coverage"
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
         
     <!-- Missing Tests -->
         <%= if @coverage_data && @coverage_data.uncovered_routes > 0 do %>
-          <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+          <div class="bg-white/5 rounded-lg shadow overflow-hidden">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-semibold text-white">
                 Routes Without Tests ({@coverage_data.uncovered_routes})
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                <tbody class="bg-white/5 divide-y divide-white/5">
                   <%= for route <- @coverage_data.missing_tests do %>
                     <tr>
                       <td class="px-6 py-4 whitespace-nowrap">

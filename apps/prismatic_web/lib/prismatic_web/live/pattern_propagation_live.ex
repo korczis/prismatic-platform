@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
             <div class="flex items-center">
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     <!-- Charts Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Throughput Chart -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Pattern Propagation Throughput
             </h3>
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
           </div>
           
     <!-- Domain Distribution -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Domain Distribution
             </h3>
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     <!-- Success Rates & Top Patterns -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Success Rates by Domain -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Success Rates by Domain
             </h3>
@@ -261,13 +261,13 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
           </div>
           
     <!-- Top Performing Patterns -->
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
               Top Performing Patterns
             </h3>
             <div class="space-y-3">
               <%= for pattern <- Enum.take(@dashboard_state.top_patterns, 8) do %>
-                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
                   <div class="flex items-center space-x-3">
                     <div class="flex-shrink-0">
                       <span class="text-sm font-mono bg-blue-500/10 text-blue-800 text-blue-300 px-2 py-1 rounded">
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
         </div>
         
     <!-- Real-time Events -->
-        <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="bg-white/5 rounded-lg shadow">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Real-time Events
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   # Component for metric cards
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+    <div class="bg-white/5 rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <span class="text-2xl">{@icon}</span>

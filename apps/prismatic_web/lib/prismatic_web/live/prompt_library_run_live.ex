@@ -134,7 +134,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
 
           <%!-- Variable Inputs --%>
           <%= if @variables != [] do %>
-            <div class="p-4 rounded-lg border border-white/10 bg-white/[0.02]">
+            <div class="p-4 rounded-lg border border-white/10 bg-white/5">
               <h3 class="text-sm font-semibold text-white mb-3">Variables</h3>
               <form phx-change="update_variables" class="space-y-3">
                 <%= for var <- @variables do %>
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
           <% end %>
 
           <%!-- Provider/Model Selection --%>
-          <div class="p-4 rounded-lg border border-white/10 bg-white/[0.02]">
+          <div class="p-4 rounded-lg border border-white/10 bg-white/5">
             <h3 class="text-sm font-semibold text-white mb-3">AI Provider</h3>
             <div class="space-y-3">
               <div>
@@ -220,14 +220,14 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
 
           <%!-- Resolved Preview --%>
           <%= if @show_preview do %>
-            <div class="p-4 rounded-lg border border-white/10 bg-white/[0.02]">
+            <div class="p-4 rounded-lg border border-white/10 bg-white/5">
               <h3 class="text-sm font-semibold text-white mb-2">Resolved Prompt</h3>
               <pre class="text-xs text-gray-300 whitespace-pre-wrap font-mono max-h-64 overflow-y-auto">{@resolved_prompt}</pre>
             </div>
           <% end %>
 
           <%!-- Prompt Content (collapsible) --%>
-          <details class="rounded-lg border border-white/10 bg-white/[0.02]">
+          <details class="rounded-lg border border-white/10 bg-white/5">
             <summary class="p-4 text-sm font-semibold text-white cursor-pointer hover:text-indigo-300 transition-colors">
               Prompt Template ({@prompt.content_length} chars)
             </summary>
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.PromptLibraryRunLive do
 
         <%!-- Right: Output Panel --%>
         <div class="lg:col-span-2">
-          <div class="sticky top-6 p-5 rounded-lg border border-white/10 bg-white/[0.02] min-h-[400px] flex flex-col">
+          <div class="sticky top-6 p-5 rounded-lg border border-white/10 bg-white/5 min-h-[400px] flex flex-col">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-semibold text-white">Output</h2>
               <%= if @completed && @run_id do %>

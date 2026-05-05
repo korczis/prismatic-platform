@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
     <!-- Synthesis Operations Control Panel -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Synthesis Actions -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Synthesis Control
           </h2>
@@ -227,13 +227,13 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
         </div>
         
     <!-- Synthesis Queue Status -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Synthesis Queue
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for job <- @synthesis_queue do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
     <!-- Correlation Matrix Visualization -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Correlation Heatmap -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Correlation Matrix</h3>
           <div class="relative h-64">
             <div
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
         </div>
         
     <!-- Confidence Distribution -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Confidence Distribution</h3>
           <div class="relative h-64">
             <canvas
@@ -326,13 +326,13 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
     <!-- Pattern Matches and Cross-References -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Recent Pattern Matches -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Recent Pattern Matches
           </h2>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for pattern <- @pattern_matches do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -362,13 +362,13 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
         </div>
         
     <!-- Cross-Reference Network -->
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
             Cross-Reference Network
           </h2>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for ref <- @cross_references do %>
-              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+              <div class="flex items-center justify-between p-2 bg-white/5 rounded">
                 <div class="flex items-center">
                   <span class="text-sm font-medium text-white">
                     {ref.source_type} ↔ {ref.target_type}
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
       </div>
       
     <!-- Performance Metrics -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">
           Synthesis Performance Metrics
         </h2>

@@ -191,7 +191,7 @@ defmodule PrismaticWeb.MigrationLive do
         </button>
       </:actions>
       <!-- Active Migrations -->
-      <div class="bg-white/[0.03] rounded-lg mb-8">
+      <div class="bg-white/5 rounded-lg mb-8">
         <div class="px-4 py-5 sm:px-6">
           <h3 class="text-lg leading-6 font-medium text-white">Active Migrations</h3>
           <p class="mt-1 max-w-2xl text-sm text-gray-500">Currently running data migrations</p>
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.MigrationLive do
       </div>
       
     <!-- Migration History -->
-      <div class="bg-white/[0.03] rounded-lg">
+      <div class="bg-white/5 rounded-lg">
         <div class="px-4 py-5 sm:px-6">
           <h3 class="text-lg leading-6 font-medium text-white">Migration History</h3>
           <p class="mt-1 max-w-2xl text-sm text-gray-500">
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.MigrationLive do
         </.link>
       </:actions>
       <!-- Migration Overview -->
-      <div class="bg-white/[0.03] rounded-lg mb-8">
+      <div class="bg-white/5 rounded-lg mb-8">
         <div class="px-4 py-5 sm:px-6">
           <h3 class="text-lg leading-6 font-medium text-white">Migration Overview</h3>
           <p class="mt-1 max-w-2xl text-sm text-gray-500">Migration ID: {@migration_id}</p>
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.MigrationLive do
       </div>
       
     <!-- Real-time Logs -->
-      <div class="bg-white/[0.03] rounded-lg">
+      <div class="bg-white/5 rounded-lg">
         <div class="px-4 py-5 sm:px-6">
           <h3 class="text-lg leading-6 font-medium text-white">Real-time Logs</h3>
           <p class="mt-1 max-w-2xl text-sm text-gray-500">Live migration progress and events</p>

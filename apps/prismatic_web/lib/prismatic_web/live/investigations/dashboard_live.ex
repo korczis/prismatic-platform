@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       
     <!-- Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Status</div>
           <div class="text-2xl font-bold">
             <span class={status_color(@investigation.status)}>
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Progress</div>
           <div class="text-2xl font-bold">{@investigation.progress_percentage}%</div>
           <div class="w-full bg-white/10 rounded-full h-2 mt-2">
@@ -159,12 +159,12 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Current Stage</div>
           <div class="text-lg font-semibold">{@investigation.current_stage || "Pending"}</div>
         </div>
 
-        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+        <div class="bg-white/5 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Due Date</div>
           <div class="text-lg font-semibold">
             <%= if @investigation.due_at do %>
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       </div>
       
     <!-- Target Information -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Target Information</h2>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <%= for {key, value} <- @investigation.target_data do %>
@@ -190,11 +190,11 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       </div>
       
     <!-- Data Sources Status -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Data Sources</h2>
         <div class="space-y-3">
           <%= for source <- @data_sources do %>
-            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
               <div class="flex items-center gap-3">
                 <div class={[
                   "w-3 h-3 rounded-full",
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       
     <!-- Findings Summary -->
       <%= if map_size(@investigation.findings) > 0 do %>
-        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold mb-4">Key Findings</h2>
           <div class="space-y-4">
             <%= for {section_id, findings} <- @investigation.findings do %>

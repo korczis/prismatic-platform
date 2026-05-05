@@ -12,7 +12,7 @@
     </div>
     
 <!-- Demo Status Card -->
-    <div class="bg-white/[0.03] rounded-lg shadow-lg p-6 mb-6">
+    <div class="bg-white/5 rounded-lg shadow-lg p-6 mb-6">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-xl font-semibold text-white mb-2">Demo Status</h2>
@@ -40,7 +40,7 @@
 <!-- Main Demo Interface -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
       <!-- Input Panel -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg p-6">
+      <div class="bg-white/5 rounded-lg shadow-lg p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           📝 Demo Input
         </h3>
@@ -55,7 +55,7 @@
               <button
                 phx-click="load_example"
                 phx-value-example={example.key}
-                class="inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 {example.title}
               </button>
@@ -105,7 +105,7 @@
             <button
               type="button"
               phx-click="clear_demo"
-              class="inline-flex justify-center items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex justify-center items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500"
             >
               🗑️ Clear
             </button>
@@ -114,7 +114,7 @@
       </div>
       
 <!-- Performance Metrics -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg p-6">
+      <div class="bg-white/5 rounded-lg shadow-lg p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           📊 Performance Metrics
         </h3>
@@ -176,7 +176,7 @@
 <!-- Real-time Activity Stream -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Streaming Output -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg">
+      <div class="bg-white/5 rounded-lg shadow-lg">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             🌊 Real-time Stream
@@ -190,7 +190,7 @@
           <div class="space-y-3 max-h-96 overflow-y-auto">
             <%= if @streaming_chunks != [] do %>
               <%= for chunk <- Enum.reverse(@streaming_chunks) do %>
-                <div class="flex items-start space-x-3 p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex items-start space-x-3 p-3 bg-white/5 rounded-lg">
                   <div class="text-lg">
                     {chunk_type_icon(chunk.type)}
                   </div>
@@ -215,7 +215,7 @@
       </div>
       
 <!-- Society Tasks -->
-      <div class="bg-white/[0.03] rounded-lg shadow-lg">
+      <div class="bg-white/5 rounded-lg shadow-lg">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             ⚙️ Society Tasks
@@ -268,7 +268,7 @@
     
 <!-- LLM Analysis Results (shown when available) -->
     <%= if @llm_analysis do %>
-      <div class="mt-6 bg-white/[0.03] rounded-lg shadow-lg">
+      <div class="mt-6 bg-white/5 rounded-lg shadow-lg">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-semibold text-white">
             🧠 LLM Analysis Results
@@ -302,7 +302,7 @@
     <% end %>
     
 <!-- Technical Details (expandable) -->
-    <div class="mt-6 bg-white/[0.03] rounded-lg shadow-lg">
+    <div class="mt-6 bg-white/5 rounded-lg shadow-lg">
       <div
         class="px-6 py-4 border-b border-white/5 cursor-pointer"
         phx-click={JS.toggle(to: "#technical-details")}
@@ -324,21 +324,21 @@
             <div class="space-y-2">
               <button
                 phx-click="get_blackboard_status"
-                class="inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5"
+                class="inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/5 hover:bg-white/5"
               >
                 Refresh Blackboard Status
               </button>
 
               <button
                 phx-click="get_society_status"
-                class="ml-2 inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/[0.03] hover:bg-white/5"
+                class="ml-2 inline-flex items-center px-3 py-1.5 border border-white/10 text-xs font-medium rounded text-gray-300 bg-white/5 hover:bg-white/5"
               >
                 Refresh Society Status
               </button>
             </div>
 
             <%= if @blackboard_status do %>
-              <div class="mt-3 p-3 bg-white/[0.03] rounded-lg">
+              <div class="mt-3 p-3 bg-white/5 rounded-lg">
                 <div class="text-xs font-medium text-gray-300">
                   Blackboard Health
                 </div>
@@ -349,7 +349,7 @@
             <% end %>
 
             <%= if @society_stats != %{} do %>
-              <div class="mt-3 p-3 bg-white/[0.03] rounded-lg">
+              <div class="mt-3 p-3 bg-white/5 rounded-lg">
                 <div class="text-xs font-medium text-gray-300">
                   Society Statistics
                 </div>

@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                 x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="opacity-0 max-h-0"
                 x-transition:enter-end="opacity-100 max-h-32"
-                class="mt-3 p-3 bg-white/[0.03] rounded-lg border border-green-500/20"
+                class="mt-3 p-3 bg-white/5 rounded-lg border border-green-500/20"
               >
                 <div class="flex flex-wrap gap-2">
                   <template x-for="(step, index) in recommendedPath.slice(0, 3)">
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           <div class="flex items-center gap-3">
             <button
               @click="toggleInterconnectionView()"
-              class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+              class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 rounded-lg hover:bg-white/10 hover:text-white transition-colors"
               title="Toggle interconnection view"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -195,25 +195,25 @@ defmodule PrismaticWeb.Academy.DashboardLive do
         </div>
         <!-- Stats Grid -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Total Cases</div>
             <div class="text-2xl font-bold text-white mt-1">
               {@stats.total_cases}
             </div>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Active Sessions</div>
             <div class="text-2xl font-bold text-blue-600 mt-1">
               {@stats.active_sessions}
             </div>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="text-sm text-gray-400">Completion Rate</div>
             <div class="text-2xl font-bold text-green-600 mt-1">
               {@stats.completion_rate}
             </div>
           </div>
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="flex items-center justify-between">
               <div class="text-sm text-gray-400">Health</div>
               <span class={health_indicator_class(@stats.health_status)}>
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           
     <!-- Interactive Topic Grid with Alpine.js Integration -->
           <%= if Map.get(assigns, :filtered_cases) && Enum.empty?(@filtered_cases) do %>
-            <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+            <div class="bg-white/5 rounded-lg shadow p-12 text-center">
               <svg
                 class="mx-auto h-12 w-12 text-gray-400"
                 fill="none"
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           <% else %>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
               <%= for academy_case <- (assigns[:filtered_cases] || @cases || []) do %>
-                <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow flex flex-col">
+                <div class="bg-white/5 rounded-lg shadow hover:shadow-lg transition-shadow flex flex-col">
                   <div class="p-6 flex-1">
                     <!-- Difficulty + Lab Type -->
                     <div class="flex items-center gap-2 mb-3">
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                     <button
                       phx-click="paginate"
                       phx-value-page={@pagination.page - 1}
-                      class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-gray-700 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+                      class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-gray-700 rounded-lg hover:bg-white/10 hover:text-white transition-colors"
                     >
                       Previous
                     </button>
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                       <button
                         phx-click="paginate"
                         phx-value-page={page_num}
-                        class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-gray-700 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+                        class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-gray-700 rounded-lg hover:bg-white/10 hover:text-white transition-colors"
                       >
                         {page_num}
                       </button>
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                     <button
                       phx-click="paginate"
                       phx-value-page={@pagination.page + 1}
-                      class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.05] border border-gray-700 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors"
+                      class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-gray-700 rounded-lg hover:bg-white/10 hover:text-white transition-colors"
                     >
                       Next
                     </button>
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
         <%= if @analytics do %>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Learning Effectiveness -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-sm font-medium text-gray-400 mb-4">
                 Learning Effectiveness
               </h3>
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
               </div>
             </div>
             <!-- User Engagement -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-sm font-medium text-gray-400 mb-4">
                 User Engagement
               </h3>
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
               </div>
             </div>
             <!-- Case Completion Rates -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-sm font-medium text-gray-400 mb-4">
                 Case Completion Rates
               </h3>

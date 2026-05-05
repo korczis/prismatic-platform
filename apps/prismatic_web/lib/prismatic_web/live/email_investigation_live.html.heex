@@ -54,7 +54,7 @@
     
 <!-- Investigation Configuration Panel -->
     <div class="lg:col-span-1">
-      <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
+      <div class="bg-white/5 overflow-hidden shadow-lg rounded-lg">
         <div class="px-6 py-4 border-b border-white/5">
           <h3 class="text-lg font-medium text-white">
             Investigation Configuration
@@ -320,14 +320,14 @@
       
 <!-- Investigation Log -->
       <%= if @investigation_log != [] do %>
-        <div class="mt-6 bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
+        <div class="mt-6 bg-white/5 overflow-hidden shadow-lg rounded-lg">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">Investigation Log</h3>
           </div>
           <div class="px-6 py-4">
             <div class="space-y-2 max-h-64 overflow-y-auto">
               <%= for log_entry <- @investigation_log do %>
-                <div class="text-xs font-mono text-gray-400 bg-white/[0.03] px-3 py-2 rounded">
+                <div class="text-xs font-mono text-gray-400 bg-white/5 px-3 py-2 rounded">
                   {log_entry}
                 </div>
               <% end %>
@@ -341,7 +341,7 @@
     <div class="lg:col-span-2">
       <!-- Progress Panel -->
       <%= if @investigation_state == :running do %>
-        <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg mb-6">
+        <div class="bg-white/5 overflow-hidden shadow-lg rounded-lg mb-6">
           <div class="px-6 py-4 border-b border-white/5">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-medium text-white">
@@ -423,7 +423,7 @@
       
 <!-- Investigation Results -->
       <%= if @investigation_state == :completed && @investigation_results.summary != %{} do %>
-        <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow-lg rounded-lg">
           <div class="px-6 py-4 border-b border-white/5">
             <h3 class="text-lg font-medium text-white">
               Investigation Results
@@ -527,7 +527,7 @@
                     Social Media Profiles
                   </h4>
                   <%= for {platform, data} <- @investigation_results.social_intelligence do %>
-                    <div class="bg-white/[0.03] p-4 rounded-lg">
+                    <div class="bg-white/5 p-4 rounded-lg">
                       <div class="flex items-center justify-between">
                         <span class="font-medium text-white capitalize">
                           {platform}
@@ -556,7 +556,7 @@
       
 <!-- Ready State Message -->
       <%= if @investigation_state == :ready do %>
-        <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
+        <div class="bg-white/5 overflow-hidden shadow-lg rounded-lg">
           <div class="px-6 py-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"

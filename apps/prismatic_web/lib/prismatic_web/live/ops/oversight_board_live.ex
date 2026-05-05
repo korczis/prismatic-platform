@@ -291,7 +291,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <%= if @selected_tab == "overview" do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Governance Trends Chart -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Governance Performance Trends
               </h3>
@@ -306,13 +306,13 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </div>
             
     <!-- Risk Heat Map -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Risk Assessment Heat Map
               </h3>
               <div class="space-y-2">
                 <%= for risk <- @risk_heat_map do %>
-                  <div class="flex items-center justify-between p-3 rounded-lg bg-white/[0.03]">
+                  <div class="flex items-center justify-between p-3 rounded-lg bg-white/5">
                     <div class="flex items-center space-x-3">
                       <div class={[
                         "w-3 h-3 rounded-full",
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </div>
           
     <!-- Strategic Initiatives -->
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-medium text-white">
                 Strategic Initiatives
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             <div class="p-6">
               <div class="space-y-4">
                 <%= for initiative <- @strategic_initiatives do %>
-                  <div class="flex items-center justify-between p-4 rounded-lg bg-white/[0.03]">
+                  <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
                     <div class="flex-1">
                       <div class="flex items-center space-x-3">
                         <h4 class="font-medium text-white">
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <% end %>
 
         <%= if @selected_tab == "approvals" do %>
-          <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
               <h3 class="text-lg font-medium text-white">
                 Active Approval Workflows
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white/[0.03] divide-y divide-white/5">
+                <tbody class="bg-white/5 divide-y divide-white/5">
                   <%= for workflow <- @approval_workflows do %>
                     <tr>
                       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <%= if @selected_tab == "compliance" do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Compliance Metrics Chart -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Compliance Score Trends
               </h3>
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </div>
             
     <!-- Policy Effectiveness -->
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
                 Policy Effectiveness
               </h3>
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <%= if @selected_tab == "meetings" do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Upcoming Meetings -->
-            <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="bg-white/5 rounded-lg shadow">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">
                   Upcoming Board Meetings
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               <div class="p-6">
                 <div class="space-y-4">
                   <%= for meeting <- @upcoming_meetings do %>
-                    <div class="flex items-center justify-between p-4 rounded-lg bg-white/[0.03]">
+                    <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
                       <div class="flex-1">
                         <h4 class="font-medium text-white">
                           {meeting.title}
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </div>
             
     <!-- Board Member Status -->
-            <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="bg-white/5 rounded-lg shadow">
               <div class="px-6 py-4 border-b border-white/5">
                 <h3 class="text-lg font-medium text-white">
                   Board Member Status

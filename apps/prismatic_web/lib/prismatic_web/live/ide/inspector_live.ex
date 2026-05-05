@@ -973,7 +973,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="h-full border-l border-white/5 bg-white/[0.03]">
+    <div class="h-full border-l border-white/5 bg-white/5">
       <div class="p-4">
         <h3 class="text-lg font-semibold text-white">Inspector</h3>
         <p class="text-sm text-gray-400">Properties, memory, and telemetry</p>

@@ -352,7 +352,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
+      <div class="bg-white/5 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
           <div class="lg:col-span-1">
-            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="bg-white/5 rounded-lg shadow p-4">
               <h2 class="text-lg font-semibold text-white mb-4">
                 Operations
               </h2>
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
     <!-- Operation Configuration and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_operation do %>
-              <div class="bg-white/[0.03] rounded-lg shadow">
+              <div class="bg-white/5 rounded-lg shadow">
                 <!-- Operation Header -->
                 <div class="px-6 py-4 border-b border-white/5">
                   <h3 class="text-lg font-semibold text-white">
@@ -573,7 +573,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
               </div>
             <% else %>
               <!-- No Operation Selected -->
-              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+              <div class="bg-white/5 rounded-lg shadow p-12 text-center">
                 <.icon name="hero-cursor-arrow-rays" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h3 class="text-lg font-medium text-white mb-2">
                   Select an Operation

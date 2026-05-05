@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
   defp alert_color(:info), do: "border-blue-200 bg-blue-50 border-blue-500/20 bg-blue-500/10"
   defp alert_color(:warning), do: "border-yellow-200 bg-yellow-50 border-yellow-500/20 bg-yellow-500/10"
   defp alert_color(:error), do: "border-red-200 bg-red-50 border-red-500/20 bg-red-500/10"
-  defp alert_color(_), do: "border-white/5 bg-white/[0.03] border-white/5 bg-gray-950"
+  defp alert_color(_), do: "border-white/5 bg-white/5 border-white/5 bg-gray-950"
 
   defp alert_icon(:info), do: "heroicon-o-information-circle text-blue-400"
   defp alert_icon(:warning), do: "heroicon-o-exclamation-triangle text-yellow-400"

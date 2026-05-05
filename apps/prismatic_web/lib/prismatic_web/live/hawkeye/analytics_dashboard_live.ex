@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
               <select
                 phx-change="change_time_range"
                 name="range"
-                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-4 focus:ring-indigo-500"
+                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-indigo-500"
               >
                 <option value="1h" selected={@time_range == "1h"}>Last Hour</option>
                 <option value="6h" selected={@time_range == "6h"}>Last 6 Hours</option>
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 <button
                   type="button"
                   phx-click={JS.toggle(to: "#export-menu")}
-                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
+                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5"
                 >
                   <span class="flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 </button>
                 <div
                   id="export-menu"
-                  class="hidden absolute right-0 mt-2 w-48 bg-white/[0.03] rounded-lg shadow-lg border border-white/5 z-50"
+                  class="hidden absolute right-0 mt-2 w-48 bg-white/5 rounded-lg shadow-lg border border-white/5 z-50"
                 >
                   <button
                     phx-click="export_analytics"
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Intent Distribution -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Intent Distribution
           </h3>
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
         </div>
         
     <!-- Device Breakdown -->
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Device Breakdown
           </h3>
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Top Pages -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Top Pages
         </h3>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Engagement Distribution -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Engagement Level Distribution
         </h3>
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Page View Distribution -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Page Views per Session
         </h3>
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Intent by Traffic Source -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Intent Score by Traffic Source
         </h3>
@@ -746,7 +746,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     <div class="space-y-6">
       <!-- Peak Times -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-2">
             Peak Hour
           </h3>
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
             <p class="text-gray-400">No data</p>
           <% end %>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-2">
             Peak Day
           </h3>
@@ -779,7 +779,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Day of Week Distribution -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Activity by Day of Week
         </h3>
@@ -806,7 +806,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     <div class="space-y-6">
       <!-- Entry/Exit Pages -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Entry Pages
           </h3>
@@ -823,7 +823,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
             <% end %>
           </div>
         </div>
-        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
             Exit Pages
           </h3>
@@ -843,7 +843,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Page Transitions -->
-      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+      <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
           Top Page Transitions
         </h3>
@@ -896,7 +896,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-4">
+    <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div class={["p-2 rounded-lg", bg_color(@color)]}>
           <.metric_icon icon={@icon} />
