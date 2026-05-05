@@ -18,6 +18,11 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   alias Prismatic.Investigations
   alias PrismaticWeb.Investigation.Components.CaseForm
 
+  # CDUP doctrine: status_badge_class/1 + priority_badge_class/1 imported
+  # from shared module (was byte-identical inline defp before).
+  import PrismaticWeb.Components.CaseBadges,
+    only: [status_badge_class: 1, priority_badge_class: 1]
+
   require Logger
 
   @impl true
@@ -184,17 +189,8 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   defp maybe_add_param(params, _key, ""), do: params
   defp maybe_add_param(params, key, value), do: ["#{key}=#{value}" | params]
 
-  defp status_badge_class(:pending), do: "bg-yellow-500/10 text-yellow-300"
-  defp status_badge_class(:active), do: "bg-blue-500/10 text-blue-300"
-  defp status_badge_class(:completed), do: "bg-green-500/10 text-green-300"
-  defp status_badge_class(:archived), do: "bg-gray-950 text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-950 text-gray-300"
-
-  defp priority_badge_class(:low), do: "bg-gray-950 text-gray-300"
-  defp priority_badge_class(:normal), do: "bg-blue-500/10 text-blue-300"
-  defp priority_badge_class(:high), do: "bg-orange-500/10 text-orange-300"
-  defp priority_badge_class(:urgent), do: "bg-red-500/10 text-red-300"
-  defp priority_badge_class(_), do: "bg-gray-950 text-gray-300"
+  # status_badge_class/1 + priority_badge_class/1 — imported from
+  # PrismaticWeb.Components.CaseBadges (CDUP doctrine).
 
   @impl true
   @spec render(term()) :: term()
