@@ -1,6 +1,7 @@
 defmodule PrismaticWeb.Components.PrismaticLayoutTest do
   use ExUnit.Case, async: true
 
+  import Phoenix.Component
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.PrismaticLayout
 
