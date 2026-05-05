@@ -87,7 +87,7 @@
             <div class="hidden lg:block sticky top-4 space-y-6 self-start">
                 <!-- Card 1: Section Topics -->
                 <div x-data="{ expanded: true }" x-cloak class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                    <button type="button" @click="expanded = !expanded"
+                    <button type="button" @click="expanded = !expanded" :aria-expanded="expanded.toString()"
                         class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
                         <div class="flex items-center gap-2">
                             <svg aria-hidden="true" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -119,7 +119,7 @@
 
                 <!-- Card 2: Section Statistics -->
                 <div x-data="{ expanded: true }" x-cloak class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                    <button type="button" @click="expanded = !expanded"
+                    <button type="button" @click="expanded = !expanded" :aria-expanded="expanded.toString()"
                         class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
                         <div class="flex items-center gap-2">
                             <svg aria-hidden="true" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,7 +155,7 @@
 
                 <!-- Card 3: Quick Navigation -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: true }" x-cloak>
-                    <button type="button" @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-700/50 transition-colors">
+                    <button type="button" @click="expanded = !expanded" :aria-expanded="expanded.toString()" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-700/50 transition-colors">
                         <div class="flex items-center gap-3">
                             <svg aria-hidden="true" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
