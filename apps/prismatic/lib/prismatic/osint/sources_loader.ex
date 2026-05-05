@@ -569,13 +569,124 @@ defmodule Prismatic.OSINT.SourcesLoader do
         sortable_attributes: ["country_code", "category_id", "indexed_at"]
       )
 
-    # Verify Meilisearch connection health before proceeding
+    # Verify Meilisearch connection health before proceeding. When the index
+    # is missing (404 → :index_not_found), auto-create it with proper settings
+    # so the caller can immediately seed it. This is the canonical "auto-init
+    # if missing" pattern — Meilisearch is reachable, the data just isn't
+    # there yet, so we create + return adapter so seeding can proceed.
     case check_meilisearch_health(adapter, 3) do
       :ok ->
         {:ok, adapter}
 
+      {:error, :index_not_found} ->
+        Logger.info(
+          "[OSINT Sources] Meilisearch reachable but index '#{@index_name}' missing — " <>
+            "auto-creating with settings (will trigger filesystem seed)"
+        )
+
+        case ensure_osint_index_exists(adapter) do
+          :ok ->
+            {:ok, adapter}
+
+          {:error, create_reason} ->
+            Logger.warning(
+              "[OSINT Sources] Auto-create failed for '#{@index_name}': #{inspect(create_reason)}"
+            )
+
+            {:error, {:meilisearch_unavailable, create_reason}}
+        end
+
       {:error, reason} ->
         {:error, {:meilisearch_unavailable, reason}}
+    end
+  end
+
+  # Auto-create the OSINT sources index with proper settings. Idempotent:
+  # 409 (already exists) is treated as success. Settings PATCH is non-fatal
+  # — if it fails, the index still exists and seeding can proceed; settings
+  # can be re-applied later. Direct HTTP via Req to bypass adapter overhead.
+  defp ensure_osint_index_exists(adapter) do
+    base_url = adapter.host
+    api_key = adapter.api_key
+
+    auth_headers =
+      case api_key do
+        nil -> []
+        "" -> []
+        key -> [{"Authorization", "Bearer #{key}"}]
+      end
+
+    create_payload = %{uid: @index_name, primaryKey: "id"}
+
+    with :ok <- create_index_request(base_url, create_payload, auth_headers),
+         :ok <- apply_index_settings(base_url, auth_headers) do
+      Logger.info("[OSINT Sources] Index '#{@index_name}' ready (created + settings applied)")
+      :ok
+    end
+  end
+
+  defp create_index_request(base_url, payload, headers) do
+    case Req.post("#{base_url}/indexes", json: payload, headers: headers, retry: false) do
+      {:ok, %{status: status}} when status in [200, 201, 202] ->
+        Logger.info("[OSINT Sources] Created Meilisearch index '#{@index_name}'")
+        :ok
+
+      {:ok, %{status: 409}} ->
+        Logger.info("[OSINT Sources] Index '#{@index_name}' already exists (409)")
+        :ok
+
+      {:ok, %{status: status, body: body}} ->
+        {:error, {:create_index_http, status, body}}
+
+      {:error, reason} ->
+        {:error, {:create_index_transport, reason}}
+    end
+  end
+
+  defp apply_index_settings(base_url, headers) do
+    settings = %{
+      searchableAttributes: [
+        "source_name",
+        "category_name",
+        "subcategory_name",
+        "country_name",
+        "content"
+      ],
+      filterableAttributes: [
+        "country_code",
+        "category_id",
+        "subcategory_id",
+        "application_id",
+        "status",
+        "access_level",
+        "reliability",
+        "data_formats"
+      ],
+      sortableAttributes: ["country_code", "category_id", "indexed_at"]
+    }
+
+    url = "#{base_url}/indexes/#{@index_name}/settings"
+
+    case Req.patch(url, json: settings, headers: headers, retry: false) do
+      {:ok, %{status: status}} when status in [200, 202] ->
+        :ok
+
+      {:ok, %{status: status, body: body}} ->
+        # Non-fatal: index exists, settings can be retried. Log + proceed.
+        Logger.warning(
+          "[OSINT Sources] Index settings PATCH returned #{status}: #{inspect(body)} — " <>
+            "proceeding with seed; settings can be re-applied later"
+        )
+
+        :ok
+
+      {:error, reason} ->
+        Logger.warning(
+          "[OSINT Sources] Index settings PATCH transport error: #{inspect(reason)} — " <>
+            "proceeding with seed; settings can be re-applied later"
+        )
+
+        :ok
     end
   end
 
@@ -625,10 +736,10 @@ defmodule Prismatic.OSINT.SourcesLoader do
       {:error, reason} when attempts > 1 ->
         attempt_num = 4 - attempts
 
-        Logger.warning("""
-        [OSINT Sources] Meilisearch health check failed (attempt #{attempt_num}/3): #{inspect(reason)}
-        Retrying in #{delay}ms...
-        """)
+        Logger.debug(fn ->
+          "[OSINT Sources] Meilisearch health check failed (attempt #{attempt_num}/3): " <>
+            "#{inspect(reason)}; retrying in #{delay}ms..."
+        end)
 
         # ARCHER SUPREME FIX: Use receive/after instead of blocking sleep
         receive do
@@ -640,16 +751,23 @@ defmodule Prismatic.OSINT.SourcesLoader do
         end
 
       {:error, reason} ->
-        Logger.warning(
-          "[OSINT Sources] Meilisearch health check failed after 3 attempts: #{inspect(reason)}"
-        )
+        # Optional service in dev — demote to info when MEILISEARCH_OPTIONAL=1
+        # (default), keep warning when explicitly required.
+        if System.get_env("MEILISEARCH_OPTIONAL", "1") == "1" do
+          Logger.info("[OSINT Sources] Meilisearch unavailable, falling back: #{inspect(reason)}")
+        else
+          Logger.warning(
+            "[OSINT Sources] Meilisearch health check failed after 3 attempts: #{inspect(reason)}"
+          )
+        end
 
         {:error, reason}
 
       unexpected ->
-        Logger.warning(
-          "[OSINT Sources] Meilisearch health check returned unexpected result: #{inspect(unexpected)}"
-        )
+        Logger.debug(fn ->
+          "[OSINT Sources] Meilisearch health check returned unexpected result: " <>
+            inspect(unexpected)
+        end)
 
         {:error, {:unexpected_response, unexpected}}
     end

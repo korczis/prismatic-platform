@@ -68,36 +68,95 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   ## Server Callbacks
 
   @impl true
-  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @spec init(list()) :: {:ok, term()} | {:stop, term()}
   def init(_opts) do
     db_path = get_db_path()
     Logger.debug("Starting DuckDB connection pool: #{db_path}")
 
-    with {:ok, db} <- Duckdbex.open(db_path),
-         {:ok, conn} <- Duckdbex.connection(db) do
-      # Initialize schema if needed
-      initialize_schema(conn)
+    case open_db_with_fallback(db_path) do
+      {:ok, db, conn, effective_path, in_memory?} ->
+        initialize_schema(conn)
 
-      state = %{
-        db: db,
-        conn: conn,
-        db_path: db_path,
-        query_count: 0,
-        error_count: 0,
-        start_time: System.monotonic_time(:millisecond),
-        last_query_time: nil
-      }
+        state = %{
+          db: db,
+          conn: conn,
+          db_path: effective_path,
+          in_memory_fallback: in_memory?,
+          query_count: 0,
+          error_count: 0,
+          start_time: System.monotonic_time(:millisecond),
+          last_query_time: nil
+        }
 
-      # Schedule periodic health checks
-      schedule_health_check()
+        schedule_health_check()
+        {:ok, state}
 
-      {:ok, state}
-    else
       {:error, reason} ->
-        Logger.error("Failed to open DuckDB: #{inspect(reason)}")
+        Logger.error("Failed to open DuckDB even in :memory: mode: #{inspect(reason)}")
         {:stop, reason}
     end
   end
+
+  # Opens DuckDB at db_path. If the file is locked by another BEAM (concurrent
+  # mix run / second phx.server / mix test alongside phx.server in dev),
+  # gracefully falls back to `:memory:` mode so the app can still boot.
+  # Knowledge queries work; persisted writes are lost on restart, which is
+  # acceptable for a read-mostly knowledge index in dev. In :memory: fallback
+  # the app refuses to retry the file path — the fallback is permanent for
+  # this BEAM lifetime to avoid lock-thrash. Restart the conflicting BEAM
+  # to recover full persistence.
+  defp open_db_with_fallback(db_path) do
+    case Duckdbex.open(db_path) do
+      {:ok, db} ->
+        case Duckdbex.connection(db) do
+          {:ok, conn} -> {:ok, db, conn, db_path, false}
+          {:error, reason} -> {:error, reason}
+        end
+
+      {:error, reason} ->
+        cond do
+          db_path == ":memory:" ->
+            # Already in-memory and still failed — real error, not lock conflict.
+            {:error, reason}
+
+          lock_conflict?(reason) ->
+            Logger.warning(
+              "[DuckDB] File lock conflict on #{db_path}: #{inspect(reason)}. " <>
+                "Falling back to :memory: mode — knowledge queries will work but " <>
+                "writes won't persist across restart. Restart any concurrent BEAM " <>
+                "instance (mix test / second phx.server) to regain persistence."
+            )
+
+            with {:ok, db} <- Duckdbex.open(":memory:"),
+                 {:ok, conn} <- Duckdbex.connection(db) do
+              {:ok, db, conn, ":memory:", true}
+            else
+              {:error, mem_reason} -> {:error, mem_reason}
+            end
+
+          true ->
+            {:error, reason}
+        end
+    end
+  end
+
+  # DuckDB lock errors come back as JSON-encoded strings or charlists. Match
+  # both the explicit "Could not set lock" wording and the "Conflicting lock"
+  # follow-up.
+  defp lock_conflict?(reason) when is_binary(reason) do
+    String.contains?(reason, "Could not set lock") or
+      String.contains?(reason, "Conflicting lock")
+  end
+
+  defp lock_conflict?(reason) when is_list(reason) do
+    case List.to_string(reason) do
+      str -> lock_conflict?(str)
+    end
+  rescue
+    _ -> false
+  end
+
+  defp lock_conflict?(_), do: false
 
   @impl true
   def handle_call({:query, sql, params}, _from, state) do

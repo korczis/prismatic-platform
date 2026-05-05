@@ -39,19 +39,26 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "live_intelligence:critical_threats")
     end
 
-    # Initialize state (modules may not be available yet)
+    # Stats come from optional GenServer modules; each call has a 5s default
+    # timeout. Running 4× during the dead-render path makes initial HTTP
+    # response take ~12s. Defer to the connected-mount pass so dead-render
+    # is fast (<100ms); the LV socket reconnect picks up the real values.
     {orchestrator_stats, correlator_stats, workflow_stats, threat_stats} =
-      try do
-        {
-          safe_stats(PrismaticLiveIntelligence.LiveOrchestrator),
-          safe_stats(PrismaticLiveIntelligence.EventCorrelator),
-          safe_stats(PrismaticLiveIntelligence.AdaptiveWorkflow),
-          safe_stats(PrismaticLiveIntelligence.ThreatAssessment)
-        }
-      rescue
-        e ->
-          Logger.warning("LiveCommandCenterLive mount data load failed: #{inspect(e)}")
-          {%{}, %{}, %{}, %{}}
+      if connected?(socket) do
+        try do
+          {
+            safe_stats(PrismaticLiveIntelligence.LiveOrchestrator),
+            safe_stats(PrismaticLiveIntelligence.EventCorrelator),
+            safe_stats(PrismaticLiveIntelligence.AdaptiveWorkflow),
+            safe_stats(PrismaticLiveIntelligence.ThreatAssessment)
+          }
+        rescue
+          e ->
+            Logger.warning("LiveCommandCenterLive mount data load failed: #{inspect(e)}")
+            {%{}, %{}, %{}, %{}}
+        end
+      else
+        {%{}, %{}, %{}, %{}}
       end
 
     socket =
@@ -104,7 +111,14 @@ defmodule PrismaticWeb.Intelligence.LiveCommandCenterLive do
 
   @impl true
   def handle_event("change_tab", %{"tab" => tab}, socket) do
-    {:noreply, push_patch(socket, to: ~p"/intelligence/live?tab=#{tab}")}
+    # push_navigate (not push_patch) because /intelligence/live may live in a
+    # different live_session than the one currently mounted (Phoenix routes
+    # group LiveViews into live_sessions; push_patch only works within the
+    # same group). push_navigate triggers a clean re-mount which works across
+    # live_session boundaries — slight UX cost (full re-render) but no crash.
+    # Original error: `cannot push_patch/2 to URI ... because the given path
+    # does not point to the current root view`.
+    {:noreply, push_navigate(socket, to: ~p"/intelligence/live?tab=#{tab}")}
   end
 
   @impl true

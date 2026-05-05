@@ -49,7 +49,21 @@ defmodule PrismaticDd.Entity.Store do
     |> then(fn entities ->
       if type, do: Enum.filter(entities, &(&1.type == type)), else: entities
     end)
-    |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
+    |> sort_by_updated_at_desc()
+  end
+
+  # Safe DateTime descending sort. The naive `Enum.sort_by(&1.updated_at,
+  # {:desc, DateTime})` form raises FunctionClauseError when any entity has
+  # `updated_at = nil` (legacy ETS rows from before the timestamp was a
+  # required field). Partition into "has DateTime" + "missing", sort the
+  # former, append the latter at the end so they're still visible in the UI.
+  defp sort_by_updated_at_desc(entities) do
+    {with_ts, without_ts} =
+      Enum.split_with(entities, fn entity ->
+        match?(%DateTime{}, Map.get(entity, :updated_at))
+      end)
+
+    Enum.sort_by(with_ts, & &1.updated_at, {:desc, DateTime}) ++ without_ts
   end
 
   @doc """

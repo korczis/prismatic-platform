@@ -21,13 +21,25 @@ defmodule PrismaticWeb.DD.GraphLive do
   @doc false
   @impl true
   def mount(_params, _session, socket) do
+    # `PrismaticDd.list_entities/0` walks EntityStore (~1.6s cold). Defer to
+    # connected-mount; dead-render shows empty entity sidebar. Search/filter
+    # handlers re-query on user input so initial empty list is fine.
     entities =
-      try do
-        PrismaticDd.list_entities()
-      rescue
-        e in [ArgumentError, RuntimeError, ErlangError] ->
-          Logger.warning("DD Graph mount failed: #{inspect(e)}")
-          []
+      if connected?(socket) do
+        try do
+          PrismaticDd.list_entities()
+        rescue
+          # FunctionClauseError covers DateTime.compare/2 raises when ETS rows
+          # have nil/non-DateTime `updated_at`. Source is fixed in
+          # PrismaticDd.Entity.Store.sort_by_updated_at_desc/1 but the rescue
+          # provides defense-in-depth for any future sort/comparator that
+          # encounters mixed types in legacy data.
+          e in [ArgumentError, RuntimeError, ErlangError, FunctionClauseError] ->
+            Logger.warning("DD Graph mount failed: #{inspect(e)}")
+            []
+        end
+      else
+        []
       end
 
     # Subscribe to real-time entity and relationship changes
@@ -386,7 +398,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <!-- Entity Selector (Left Panel) -->
         <div class="lg:col-span-1">
-          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="bg-white/5 rounded-lg shadow p-4">
             <h2 class="text-lg font-semibold text-white mb-2">
               Entities <span class="text-sm font-normal text-gray-400">({length(@all_entities)})</span>
             </h2>
@@ -440,12 +452,12 @@ defmodule PrismaticWeb.DD.GraphLive do
     <!-- Graph Visualization (Main Panel) -->
         <div class="lg:col-span-3">
           <%= if @exploration do %>
-            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <div class="bg-white/5 rounded-lg shadow p-6">
               <.graph_view exploration={@exploration} depth={@depth} />
             </div>
           <% else %>
             <%= if @all_entities != [] do %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <div class="bg-white/5 rounded-lg shadow p-6">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="text-lg font-medium text-white">Overview</h3>
                   <span class="text-xs text-gray-400">Showing up to 50 entities. Click a node to explore.</span>
@@ -458,7 +470,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                 />
               </div>
             <% else %>
-              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+              <div class="bg-white/5 rounded-lg shadow p-12 text-center">
                 <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
@@ -882,7 +894,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     if active do
       classes <> " ring-2 ring-offset-1 ring-offset-gray-900"
     else
-      "bg-gray-500/10 text-gray-400 bg-white/[0.03] text-gray-500"
+      "bg-gray-500/10 text-gray-400 bg-white/5 text-gray-500"
     end
   end
 end
