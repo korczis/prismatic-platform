@@ -60,6 +60,18 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   # Exhausted servers can be re-enabled by restarting the orchestrator.
   @max_recovery_attempts 5
 
+  # Phoenix readiness wait — eliminates chicken-and-egg econnrefused warnings
+  # for the 5 prismatic-* HTTP MCP servers. Foundation phase completes fast,
+  # but Phase 2 (priority HTTP servers) tries to reach localhost:4000/api/mcp/*
+  # BEFORE phx.server has finished booting. We poll port 4000 with a TCP
+  # connect (fast, no Req startup overhead) every @phoenix_wait_interval ms,
+  # up to @phoenix_wait_max_attempts. After max attempts, we proceed anyway
+  # and let the per-server retry/exhaust logic handle persistent failures.
+  @phoenix_wait_interval 1_000
+  @phoenix_wait_max_attempts 60
+  @phoenix_probe_port 4000
+  @phoenix_probe_timeout 500
+
   @type phase ::
           :dormant
           | :idle
@@ -81,7 +93,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       :startup_ref,
       :config,
       :started_at,
-      :errors
+      :errors,
+      phoenix_wait_attempts: 0
     ]
 
     @type t :: %__MODULE__{
@@ -91,7 +104,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
             startup_ref: reference() | nil,
             config: map(),
             started_at: DateTime.t() | nil,
-            errors: list()
+            errors: list(),
+            phoenix_wait_attempts: non_neg_integer()
           }
   end
 
@@ -341,14 +355,73 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   def handle_info(:execute_foundation_phase, state) do
     case execute_foundation_phase(state) do
       {:ok, updated_state} ->
-        # Schedule next phase
-        startup_ref = Process.send_after(self(), :execute_priority_servers_phase, 2_000)
+        # Wait for phx.server to be ready before Phase 2 (priority HTTP servers
+        # need localhost:4000). Eliminates 5x prismatic-* econnrefused warnings
+        # at boot. See @phoenix_wait_* module attributes for tuning.
+        startup_ref = Process.send_after(self(), :wait_for_phoenix, 2_000)
         {:noreply, %{updated_state | startup_ref: startup_ref}}
 
       {:error, reason} ->
         Logger.error("[MCP.AutoBootOrchestrator] Foundation phase failed: #{inspect(reason)}")
         error_state = %{state | phase: :error, errors: [reason | state.errors]}
         {:noreply, error_state}
+    end
+  end
+
+  def handle_info(:wait_for_phoenix, state) do
+    case probe_phoenix_ready(state.phoenix_wait_attempts) do
+      :ready ->
+        elapsed = state.phoenix_wait_attempts * @phoenix_wait_interval
+
+        if state.phoenix_wait_attempts > 0 do
+          Logger.info(
+            "[MCP.AutoBootOrchestrator] Phoenix ready after #{elapsed}ms wait — " <>
+              "proceeding to Priority Servers phase"
+          )
+        end
+
+        startup_ref = Process.send_after(self(), :execute_priority_servers_phase, 100)
+        {:noreply, %{state | startup_ref: startup_ref}}
+
+      :waiting ->
+        startup_ref = Process.send_after(self(), :wait_for_phoenix, @phoenix_wait_interval)
+
+        {:noreply,
+         %{
+           state
+           | startup_ref: startup_ref,
+             phoenix_wait_attempts: state.phoenix_wait_attempts + 1
+         }}
+
+      :timeout ->
+        Logger.warning(
+          "[MCP.AutoBootOrchestrator] Phoenix not ready after " <>
+            "#{@phoenix_wait_max_attempts * @phoenix_wait_interval}ms — proceeding anyway. " <>
+            "prismatic-* HTTP servers will fail initial load + retry via health checks. " <>
+            "After 5 failed retries each, they transition to :exhausted."
+        )
+
+        startup_ref = Process.send_after(self(), :execute_priority_servers_phase, 100)
+        {:noreply, %{state | startup_ref: startup_ref}}
+    end
+  end
+
+  # TCP-probe localhost:4000. Returns :ready / :waiting / :timeout based on
+  # connect success and attempts so far. TCP probe avoids Req+SSL startup
+  # overhead — phoenix is up if the port is listening, full HTTP roundtrip
+  # not needed.
+  defp probe_phoenix_ready(attempts) when attempts >= @phoenix_wait_max_attempts, do: :timeout
+
+  defp probe_phoenix_ready(_attempts) do
+    case :gen_tcp.connect(~c"localhost", @phoenix_probe_port, [:binary, active: false],
+           @phoenix_probe_timeout
+         ) do
+      {:ok, sock} ->
+        :gen_tcp.close(sock)
+        :ready
+
+      {:error, _reason} ->
+        :waiting
     end
   end
 
