@@ -398,11 +398,15 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     port: String.to_integer(System.get_env("PORT") || "4000")
   ],
   check_origin: false,
-  # Code reloader was locking the dev request pipeline (router.ex
-  # recompile blocked indefinitely, 0-byte responses on every request).
-  # Opt in via PHX_CODE_RELOADER=1 when you need hot reload; otherwise
-  # use `recompile` inside `iex -S mix phx.server`.
-  code_reloader: System.get_env("PHX_CODE_RELOADER") == "1",
+  # Code reloader: ON by default so the live_reload iframe + WS upgrade
+  # land for browsers (matches Phoenix convention; required for the
+  # `/phoenix/live_reload/socket/websocket` route to be mounted, since
+  # `Application.compile_env(:prismatic_web, [..., :code_reloader])` is
+  # captured into the Endpoint BEAM at compile time).
+  # Escape hatch: set PHX_CODE_RELOADER=0 if router.ex recompile blocks
+  # the dev pipeline again (past incident: 0-byte responses on every
+  # request) and use `recompile` inside `iex -S mix phx.server` instead.
+  code_reloader: System.get_env("PHX_CODE_RELOADER") != "0",
   debug_errors: true,
   secret_key_base: "***REMOVED***",
   # Optimized asset watchers with faster compilation
