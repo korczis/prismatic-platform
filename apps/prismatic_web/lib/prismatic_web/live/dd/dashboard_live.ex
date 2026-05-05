@@ -15,6 +15,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
   # OTEL:NO_LOGGING_OK - Dashboard LiveView, telemetry emitted via PrismaticDd backend
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.StatTile, only: [stat_tile: 1]
+
   require Logger
 
   @impl true
@@ -255,108 +257,41 @@ defmodule PrismaticWeb.DD.DashboardLive do
         
     <!-- Stats Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mb-6 sm:mb-8">
-          <.link
-            navigate={~p"/hub/dd/cases"}
-            class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
-          >
-            <div class="flex items-center justify-between">
-              <div class="text-sm text-gray-400">Cases</div>
-              <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <div class="text-xl sm:text-2xl font-bold text-white">{@stats.total_cases}</div>
-          </.link>
-          <.link
+          <.stat_tile label="Cases" value={@stats.total_cases} navigate={~p"/hub/dd/cases"} />
+          <.stat_tile
+            label="Active"
+            value={@stats.active_cases}
             navigate={~p"/hub/dd/cases?status=active"}
-            class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
-          >
-            <div class="flex items-center justify-between">
-              <div class="text-sm text-gray-400">Active</div>
-              <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-green-500 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <div class="text-xl sm:text-2xl font-bold text-green-600">{@stats.active_cases}</div>
-          </.link>
-          <.link
+            value_color="text-green-600"
+            chevron_color="green-500"
+          />
+          <.stat_tile
+            label="Entities"
+            value={@stats.total_entities}
             navigate={~p"/hub/dd/entities"}
-            class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
-          >
-            <div class="flex items-center justify-between">
-              <div class="text-sm text-gray-400">Entities</div>
-              <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <div class="text-xl sm:text-2xl font-bold text-blue-600">{@stats.total_entities}</div>
-          </.link>
-          <.link
+            value_color="text-blue-600"
+          />
+          <.stat_tile
+            label="Persons"
+            value={@stats.persons}
             navigate={~p"/hub/dd/entities?type=person"}
-            class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
-          >
-            <div class="flex items-center justify-between">
-              <div class="text-sm text-gray-400">Persons</div>
-              <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-purple-500 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <div class="text-xl sm:text-2xl font-bold text-purple-600">{@stats.persons}</div>
-          </.link>
-          <.link
+            value_color="text-purple-600"
+            chevron_color="purple-500"
+          />
+          <.stat_tile
+            label="Companies"
+            value={@stats.companies}
             navigate={~p"/hub/dd/entities?type=company"}
-            class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
-          >
-            <div class="flex items-center justify-between">
-              <div class="text-sm text-gray-400">Companies</div>
-              <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-orange-500 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <div class="text-xl sm:text-2xl font-bold text-orange-600">{@stats.companies}</div>
-          </.link>
-          <.link
+            value_color="text-orange-600"
+            chevron_color="orange-500"
+          />
+          <.stat_tile
+            label="Relationships"
+            value={@stats.total_relationships}
             navigate={~p"/hub/dd/graph"}
-            class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 hover:shadow-lg transition-shadow cursor-pointer group block active:scale-[0.98]"
-          >
-            <div class="flex items-center justify-between">
-              <div class="text-sm text-gray-400">Relationships</div>
-              <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <div class="text-xl sm:text-2xl font-bold text-cyan-600">{@stats.total_relationships}</div>
-          </.link>
+            value_color="text-cyan-600"
+            chevron_color="cyan-500"
+          />
         </div>
         
     <!-- Quick Create -->
