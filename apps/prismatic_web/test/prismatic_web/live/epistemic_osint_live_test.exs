@@ -3,7 +3,7 @@ defmodule PrismaticWeb.EpistemicOsintLiveTest do
   LiveView tests for Epistemic OSINT MVP UI components.
 
   Tests coverage for:
-  - InvestigationsDashboardLive (existing - Cases tab)
+  - InvestigationLive (existing - /investigations index)
   - CaseDetailLive (Wave 2 - pending implementation)
   - EpistemicRunLive (Wave 2 - pending implementation)
 
@@ -30,7 +30,7 @@ defmodule PrismaticWeb.EpistemicOsintLiveTest do
   # INVESTIGATIONS DASHBOARD LIVE (Existing - Wave 1)
   # ============================================================================
 
-  describe "InvestigationsDashboardLive - index" do
+  describe "InvestigationLive - index" do
     test "displays investigations dashboard", %{conn: conn} do
       # Create test case
       {:ok, case_record} =
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.EpistemicOsintLiveTest do
     end
   end
 
-  describe "InvestigationsDashboardLive - statistics" do
+  describe "InvestigationLive - statistics" do
     test "displays investigation statistics", %{conn: conn} do
       # Create cases with different statuses
       {:ok, _case1} =
