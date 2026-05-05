@@ -1,0 +1,367 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://prismatic.platform/schemas/canonical_dd_case-1.0.json",
+  "title": "Canonical DD Case (v1.0)",
+  "description": "Union schema bridging PrismaticDd.Case struct and cases/<slug>/manifest.json files. Implemented by PrismaticDd.CanonicalCase.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source_format",
+    "case_id",
+    "title",
+    "subject",
+    "context",
+    "status",
+    "display",
+    "key_findings",
+    "deliverables",
+    "migration_metadata"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "source_format": {
+      "type": "string",
+      "enum": [
+        "static_manifest",
+        "stub_manifest",
+        "dynamic_struct"
+      ]
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Slug — must match cases/<slug>/ directory name"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "$ref": "#/definitions/subject"
+    },
+    "context": {
+      "type": "string"
+    },
+    "doctrine": {
+      "type": "string",
+      "default": "AIAD-DD"
+    },
+    "language": {
+      "type": "string",
+      "default": "cs-CZ"
+    },
+    "created_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verdict": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "risk_score": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "description": "atom-as-string: draft|active|review|research_only|ready_for_client_action|closed|archived|stub|demo, or any other manifest-supplied string"
+    },
+    "display": {
+      "$ref": "#/definitions/display"
+    },
+    "key_findings": {
+      "$ref": "#/definitions/key_findings"
+    },
+    "deliverables": {
+      "type": "object"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "candidates_disambiguation": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "key_corrections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "graph": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "nodes",
+            "edges"
+          ],
+          "properties": {
+            "nodes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "edges": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "tools_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "extras": {
+      "type": "object"
+    },
+    "migration_metadata": {
+      "$ref": "#/definitions/migration_metadata"
+    }
+  },
+  "definitions": {
+    "subject": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "person",
+            "organization",
+            "cluster",
+            "ma_target",
+            null
+          ]
+        },
+        "ico": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branch_office": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "established_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data_box_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "court_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contact": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "founder": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "extras": {
+          "type": "object"
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "required": [
+        "dashboard_path"
+      ],
+      "properties": {
+        "headline": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "risk_grade": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            null
+          ]
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entity_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "graph_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verification_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dashboard_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "key_findings": {
+      "type": "object",
+      "required": [
+        "positive",
+        "yellow_flags",
+        "red_flags_blocking"
+      ],
+      "properties": {
+        "positive": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "yellow_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "red_flags_blocking": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "migration_metadata": {
+      "type": "object",
+      "required": [
+        "canonicalized_at",
+        "schema_version",
+        "unsupported_legacy_fields",
+        "source"
+      ],
+      "properties": {
+        "canonicalized_at": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "unsupported_legacy_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "static_manifest",
+            "stub_manifest",
+            "dynamic_struct"
+          ]
+        }
+      }
+    }
+  }
+}
