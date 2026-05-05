@@ -7,13 +7,18 @@ import Config
 # MEMORY MANAGEMENT OPTIMIZATIONS
 # ============================================================================
 
-# Reduce logger message size to prevent memory buildup
+# Reduce logger message size to prevent memory buildup.
+#
+# NOTE: handle_otp_reports / handle_sasl_reports were previously set to
+# `true` here, but those keys control REPORT INCLUSION, not memory. They
+# turn on SASL "progress" reports which dump every supervisor child's full
+# config struct on startup (e.g. 100 lines per ThousandIsland acceptor pool,
+# each ~700 chars). Phoenix's dev convention is `handle_sasl_reports: false`
+# (the OTP default). Removed the lines — the actual memory-related keys
+# (`truncate`, `discard_threshold`) stay.
 config :logger,
   # Reduce truncate from 8KB to 4KB for memory efficiency
   truncate: 4096,
-  # Increase minimum flush timeout to batch writes
-  handle_otp_reports: true,
-  handle_sasl_reports: true,
   # Optimize logger disk writes
   discard_threshold: 1000
 

@@ -687,10 +687,15 @@ config :prismatic_web,
   # Use FakeStripeClient from test/support in development for testing without real API calls
   stripe_client: PrismaticWeb.Billing.FakeStripeClient
 
-# ✨ SASL reports for OTP supervision tree debugging
+# SASL: log ONLY errors, not progress reports. The previous
+# `errlog_type: :all` + `:tty` flooded the dev console with one ~700-char
+# ServerConfig dump per supervisor child (100+ lines per ThousandIsland
+# acceptor pool — pure noise that buried real signals). Phoenix dev
+# convention is errors-only. To temporarily debug a supervision tree
+# issue: set `errlog_type: :all` locally + restart, but do not commit.
 config :sasl,
   sasl_error_logger: :tty,
-  errlog_type: :all
+  errlog_type: :error
 
 # ============================================================================
 # SPARKLINE DATABASE CONFIGURATION (DEVELOPMENT)
