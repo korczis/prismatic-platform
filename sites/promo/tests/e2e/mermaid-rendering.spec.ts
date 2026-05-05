@@ -162,6 +162,45 @@ test.describe('Mermaid rendering', () => {
     ).toHaveLength(0);
   });
 
+  test('homepage falls back to source-pre when vendor mermaid bundle 404s', async ({ page }) => {
+    // Regression guard for the 404-fallback bug surfaced by code review 2026-05-05:
+    // Originally, base.html had only `mlib.onload` — if /js/vendor/mermaid-11.min.js
+    // returned 404 (deploy artifact missing), `mermaid-init.js` was never injected,
+    // the .mermaid div kept its raw graph text, and the user saw the EXACT
+    // bug we just fixed (raw graph source bleed). Same failure mode, silent.
+    //
+    // Fix: base.html now has `mlib.onerror` that injects mermaid-init.js anyway.
+    // mermaid-init.js's loadMermaid() detects mermaid is undefined, then replaces
+    // .mermaid div content with a <pre> showing the source. This test mocks the
+    // vendor URL to 404 and asserts the user sees a non-empty pre instead of
+    // raw text content.
+    await page.route('**/js/vendor/mermaid-11.min.js', (route) => route.fulfill({ status: 404, body: '' }));
+
+    const response = await page.goto('/');
+    if (response?.status() === 404) {
+      test.skip(true, 'homepage not built (404)');
+    }
+
+    // Wait for the fallback path to run
+    await page.waitForLoadState('networkidle');
+
+    // mermaid-init.js MUST still have loaded (via mlib.onerror chain)
+    const initScript = await page.locator('script[src*="/js/mermaid-init.js"]').count();
+    expect(initScript, 'mermaid-init.js must load even when vendor 404s').toBeGreaterThan(0);
+
+    // The .mermaid div MUST be marked processed (loadMermaid ran the fallback)
+    const processedDiv = page.locator('div.mermaid[data-processed="true"]').first();
+    await expect(processedDiv, '.mermaid div must be marked processed').toBeVisible({
+      timeout: 10000,
+    });
+
+    // The processed div MUST contain a <pre> with the source (not raw text)
+    await expect(
+      processedDiv.locator('pre'),
+      'processed .mermaid must wrap source in <pre> (graceful fallback)',
+    ).toBeVisible();
+  });
+
   test('pages without mermaid content do NOT load mermaid-init.js', async ({ page }) => {
     // Performance/correctness guard: the conditional loader must skip pages
     // that have no mermaid content. Otherwise we'd be downloading the script

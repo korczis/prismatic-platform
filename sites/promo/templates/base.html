@@ -1071,11 +1071,19 @@
     <!-- On-demand: p5.js, Chart.js, Three.js, Mermaid - only loaded when page needs them -->
     <script>
         (function() {
-            // p5.js Creative Manager
+            // p5.js Creative Manager — self-hosted vendor (CSP `script-src 'self'`
+            // blocks cdnjs.cloudflare.com, same bug class as mermaid was).
             if (document.querySelector('[data-p5-sketch], [data-p5-data]')) {
                 var p5Script = document.createElement('script');
-                p5Script.src = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js';
+                p5Script.src = '{{ config.base_url | safe }}/js/vendor/p5-1.7.0.min.js';
                 p5Script.onload = function() {
+                    var m = document.createElement('script');
+                    m.src = '{{ config.base_url | safe }}/js/p5-creative-manager.js';
+                    document.body.appendChild(m);
+                };
+                p5Script.onerror = function() {
+                    // Vendor 404 fallback: load manager anyway so it can show
+                    // a graceful empty-state instead of leaving sketches dead.
                     var m = document.createElement('script');
                     m.src = '{{ config.base_url | safe }}/js/p5-creative-manager.js';
                     document.body.appendChild(m);
@@ -1123,6 +1131,15 @@
                 var mlib = document.createElement('script');
                 mlib.src = '{{ config.base_url | safe }}/js/vendor/mermaid-11.min.js';
                 mlib.onload = function () {
+                    var ms = document.createElement('script');
+                    ms.src = '{{ config.base_url | safe }}/js/mermaid-init.js';
+                    document.body.appendChild(ms);
+                };
+                mlib.onerror = function () {
+                    // Vendor 404 fallback: load init script anyway so it can
+                    // run processMermaidBlocks() and present source-view via
+                    // .diagram-toggle-wrapper. Without this, raw graph text
+                    // would leak to the user — exactly the bug we just fixed.
                     var ms = document.createElement('script');
                     ms.src = '{{ config.base_url | safe }}/js/mermaid-init.js';
                     document.body.appendChild(ms);

@@ -12,7 +12,11 @@
 (function () {
     'use strict';
 
-    var MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    // Mermaid loads via base.html's chained loader (vendor bundle + this script).
+    // No CDN constant: keeping a CDN URL string here would be a footgun under the
+    // page's `script-src 'self'` CSP — silently blocked, hard to diagnose. If the
+    // vendor bundle fails to load, base.html's mlib.onerror still injects this
+    // script so processMermaidBlocks() runs and source-view fallback renders.
     var MERMAID_LOADED = false;
     var DIAGRAM_COUNTER = 0;
 
@@ -279,41 +283,49 @@
         });
     }
 
-    // Load mermaid from CDN
+    // Verify the mermaid library loaded by base.html's chained loader. If the
+    // vendor bundle is missing (404 deploy artifact), present source-view
+    // fallback for every diagram wrapper.
     function loadMermaid(callback) {
         if (MERMAID_LOADED || typeof mermaid !== 'undefined') {
+            MERMAID_LOADED = true;
             if (callback) callback();
             return;
         }
 
-        var script = document.createElement('script');
-        script.src = MERMAID_CDN;
-        script.async = true;
-        script.onload = function () {
-            MERMAID_LOADED = true;
-            if (callback) callback();
-        };
-        script.onerror = function () {
-            // Fallback: show source view for all diagram wrappers
-            var wrappers = document.querySelectorAll('.diagram-toggle-wrapper');
-            wrappers.forEach(function (wrapper) {
-                var sourceView = wrapper.querySelector('.diagram-source');
-                var interactiveView = wrapper.querySelector('.diagram-interactive');
-                var btnSource = wrapper.querySelector('[data-view="source"]');
-                var btnInteractive = wrapper.querySelector('[data-view="interactive"]');
-                if (sourceView && interactiveView) {
-                    sourceView.classList.remove('hidden');
-                    interactiveView.classList.add('hidden');
-                    if (btnSource) btnSource.classList.add('active');
-                    if (btnInteractive) {
-                        btnInteractive.classList.remove('active');
-                        btnInteractive.disabled = true;
-                        btnInteractive.title = 'Mermaid library unavailable';
-                    }
+        // Vendor not loaded — base.html mlib.onerror injected us anyway.
+        // Mark wrappers as source-only so the user sees the diagram source
+        // instead of a silent empty render.
+        var wrappers = document.querySelectorAll('.diagram-toggle-wrapper');
+        wrappers.forEach(function (wrapper) {
+            var sourceView = wrapper.querySelector('.diagram-source');
+            var interactiveView = wrapper.querySelector('.diagram-interactive');
+            var btnSource = wrapper.querySelector('[data-view="source"]');
+            var btnInteractive = wrapper.querySelector('[data-view="interactive"]');
+            if (sourceView && interactiveView) {
+                sourceView.classList.remove('hidden');
+                interactiveView.classList.add('hidden');
+                if (btnSource) btnSource.classList.add('active');
+                if (btnInteractive) {
+                    btnInteractive.classList.remove('active');
+                    btnInteractive.disabled = true;
+                    btnInteractive.title = 'Mermaid library unavailable';
                 }
-            });
-        };
-        document.head.appendChild(script);
+            }
+        });
+        // Direct <div class="mermaid"> elements (template-emitted) have no
+        // wrapper. Replace their content with a <pre> showing the source so
+        // users see something meaningful instead of raw graph text bleeding.
+        var directDivs = document.querySelectorAll('.mermaid:not([data-processed])');
+        directDivs.forEach(function (div) {
+            var src = div.textContent.trim();
+            div.setAttribute('data-processed', 'true');
+            // Build pre/text via DOM API — never innerHTML with user content
+            var pre = document.createElement('pre');
+            pre.className = 'text-xs text-gray-400 overflow-x-auto';
+            pre.textContent = src;
+            div.replaceChildren(pre);
+        });
     }
 
     // Check if page has any mermaid content
