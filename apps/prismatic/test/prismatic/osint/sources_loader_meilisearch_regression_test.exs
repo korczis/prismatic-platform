@@ -103,4 +103,40 @@ defmodule Prismatic.OSINT.SourcesLoaderMeilisearchRegressionTest do
       assert result == :ok or match?({:error, _}, result)
     end
   end
+
+  describe "maybe_create_index/2 (regression for Protocol.UndefinedError)" do
+    # Original bug (sources_loader.ex:789, fixed in commit after 3591bc1e3d):
+    # `PrismaticStorageMeilisearch.count(adapter, :all)` was called with
+    # the {:ok, %{config: ...}} adapter tuple as first arg, but count/2
+    # expects an INDEX NAME STRING. Internally count → get_stats → URL
+    # interpolation → `(Protocol.UndefinedError) protocol String.Chars
+    # not implemented for Tuple`. SourcesInitializer Task crashed.
+    #
+    # Fix: pass the @index_name module attribute directly, bypassing the
+    # adapter (which has nothing to do with the index name string).
+
+    test "does not raise Protocol.UndefinedError when called from load_all_sources" do
+      # The bug surfaced via load_all_sources → maybe_create_index path.
+      # Calling load_all_sources/1 with progress: false to suppress logs.
+      # Either succeeds (Meilisearch available + index exists) OR returns
+      # {:error, _} (Meilisearch unavailable in test env). Neither path
+      # should raise Protocol.UndefinedError.
+      result =
+        try do
+          SourcesLoader.load_all_sources(progress: false, force_reload: false)
+        rescue
+          Protocol.UndefinedError ->
+            flunk(
+              "REGRESSION: load_all_sources raised Protocol.UndefinedError. " <>
+                "maybe_create_index/2 should pass index_name string to count/2, " <>
+                "not the adapter tuple."
+            )
+
+          err in [Req.TransportError] ->
+            {:error, err}
+        end
+
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
 end

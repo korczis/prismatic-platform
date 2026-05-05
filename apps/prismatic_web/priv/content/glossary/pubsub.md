@@ -59,6 +59,7 @@ Phoenix.PubSub Supervisor
             |-- PG2: Erlang process groups (default)
             |-- Redis: External message broker
             |-- Custom: User-defined adapters
+```
 
 ## Advanced PubSub Patterns and Implementation
 

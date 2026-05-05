@@ -785,8 +785,14 @@ defmodule Prismatic.OSINT.SourcesLoader do
     {:ok, :index_ready}
   end
 
-  defp maybe_create_index(adapter, false = _force_reload) do
-    case PrismaticStorageMeilisearch.count(adapter, :all) do
+  defp maybe_create_index(_adapter, false = _force_reload) do
+    # `PrismaticStorageMeilisearch.count/2` takes (index_name, opts) — first arg
+    # is a STRING, not an adapter struct. Passing the {:ok, %{config: %{...}}}
+    # adapter tuple raised `(Protocol.UndefinedError) protocol String.Chars
+    # not implemented for Tuple` when count internally interpolated it into
+    # the GET /indexes/<name>/stats URL. Use the module constant directly —
+    # adapter shape is irrelevant here, the index name is fixed.
+    case PrismaticStorageMeilisearch.count(@index_name, []) do
       {:ok, count} when count > 0 ->
         Logger.info("[OSINT Sources] Index exists with #{count} documents - skipping reload")
         {:ok, :already_loaded}
