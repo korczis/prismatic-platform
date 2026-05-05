@@ -16,6 +16,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   alias Phoenix.LiveView.Socket
   alias PrismaticAgents.Health.Monitor
+  alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.AgentRegistryCache
 
   # Allow dependency injection for testing - default to cache for performance
@@ -115,6 +116,17 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
     {:ok,
      socket
+     |> assign(
+       UnifiedTable.unified_seo(
+         page_title: "Agent Registry — Prismatic",
+         description:
+           "Browse 552 specialized AI agents: search, filter by classification/tier/status, view performance.",
+         image: "/images/og/agents.png",
+         type: "website",
+         current_url: PrismaticWeb.Endpoint.url() <> "/agents"
+       )
+     )
+     |> assign(:current_page, :agents)
      |> assign(:agents, agents)
      |> assign(:filtered_agents, agents)
      |> assign(:stats, stats)
