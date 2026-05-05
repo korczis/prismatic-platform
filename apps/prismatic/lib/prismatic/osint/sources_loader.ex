@@ -605,9 +605,16 @@ defmodule Prismatic.OSINT.SourcesLoader do
   # 409 (already exists) is treated as success. Settings PATCH is non-fatal
   # — if it fails, the index still exists and seeding can proceed; settings
   # can be re-applied later. Direct HTTP via Req to bypass adapter overhead.
-  defp ensure_osint_index_exists(adapter) do
-    base_url = adapter.host
-    api_key = adapter.api_key
+  #
+  # Reads connection details from Application.get_env (same source as
+  # get_or_create_adapter/0 line 544). PrismaticStorageMeilisearch.new/1
+  # returns `{:ok, %{config: %{base_url: ..., api_key: ...}, ...}}` on
+  # success — easier to skip that adapter struct entirely and read config
+  # directly so this function is stable across adapter shape changes.
+  defp ensure_osint_index_exists(_adapter) do
+    config = Application.get_env(:prismatic, :meilisearch, [])
+    base_url = Keyword.get(config, :host, "http://localhost:7700")
+    api_key = Keyword.get(config, :api_key)
 
     auth_headers =
       case api_key do
