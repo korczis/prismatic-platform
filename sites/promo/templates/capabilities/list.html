@@ -113,9 +113,11 @@
                         </div>
 
                         <!-- View Toggle -->
-                        <div class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden">
+                        <div class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden" role="group" aria-label="View mode">
                             <button @click="viewMode = 'cards'"
                                 :class="viewMode === 'cards' ? 'bg-emerald-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                :aria-pressed="(viewMode === 'cards').toString()"
+                                aria-label="Card view"
                                 class="px-3 py-2.5 text-sm font-medium transition-colors">
                                 <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -124,6 +126,8 @@
                             </button>
                             <button @click="viewMode = 'table'"
                                 :class="viewMode === 'table' ? 'bg-emerald-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                :aria-pressed="(viewMode === 'table').toString()"
+                                aria-label="Table view"
                                 class="px-3 py-2.5 text-sm font-medium transition-colors">
                                 <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
