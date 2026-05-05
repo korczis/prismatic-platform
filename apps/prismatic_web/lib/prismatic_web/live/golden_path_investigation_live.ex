@@ -20,6 +20,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   alias Phoenix.PubSub
   alias Prismatic.Investigations
   alias PrismaticWeb.Analytics.GoldenPathAnalytics
+  alias PrismaticWeb.Components.UnifiedTable
 
   # Sample investigation targets for demo purposes
   @sample_investigations [
@@ -41,7 +42,17 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
     socket =
       socket
-      |> assign(:page_title, "Intelligence Investigation")
+      |> assign(
+        UnifiedTable.unified_seo(
+          page_title: "Free Investigation — Email, Domain, ICO Lookup",
+          description:
+            "Free OSINT investigation tool: email, domain, IČO lookup. AI-powered research with PDF report. No signup required.",
+          image: "/images/og/investigate.png",
+          type: "website",
+          current_url: PrismaticWeb.Endpoint.url() <> "/investigate"
+        )
+      )
+      |> assign(:current_page, :investigate)
       |> assign(:session_id, session_id)
       |> assign(:investigation_start_time, nil)
       |> assign(:investigation_input, "")

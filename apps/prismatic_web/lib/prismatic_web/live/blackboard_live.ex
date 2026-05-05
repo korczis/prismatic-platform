@@ -24,6 +24,7 @@ defmodule PrismaticWeb.BlackboardLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Blackboard
+  alias PrismaticWeb.Components.UnifiedTable
 
   require Logger
 
@@ -68,7 +69,17 @@ defmodule PrismaticWeb.BlackboardLive do
 
     socket =
       socket
-      |> assign(:page_title, "Blackboard Dashboard")
+      |> assign(
+        UnifiedTable.unified_seo(
+          page_title: "Blackboard — Real-time Knowledge Frame Monitoring",
+          description:
+            "Live monitoring of Prismatic Blackboard system: frame tracking, knowledge sources, activation metrics, system health.",
+          image: "/images/og/blackboard.png",
+          type: "website",
+          current_url: PrismaticWeb.Endpoint.url() <> "/blackboard"
+        )
+      )
+      |> assign(:current_page, :blackboard)
       # Default tab
       |> assign(:active_tab, "overview")
       |> assign(:loading, !connected?(socket))

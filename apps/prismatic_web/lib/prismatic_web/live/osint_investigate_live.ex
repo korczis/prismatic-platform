@@ -8,6 +8,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.OsintPersistent
 
   require Logger
@@ -154,7 +155,17 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   defp apply_action(socket, :index, _params) do
     socket
-    |> assign(:page_title, "OSINT Investigations")
+    |> assign(
+      UnifiedTable.unified_seo(
+        page_title: "OSINT Investigations — Enterprise Intelligence",
+        description:
+          "Investigation management hub: real-time updates, triple-verification, compliance reporting, 552 specialized agents.",
+        image: "/images/og/osint.png",
+        type: "website",
+        current_url: PrismaticWeb.Endpoint.url() <> "/osint"
+      )
+    )
+    |> assign(:current_page, :osint)
     |> assign(:investigation, nil)
   end
 

@@ -198,6 +198,63 @@ defmodule PrismaticWeb.SocialMeta do
         "Czech Critical Entity Resilience compliance screening per Law 266/2025. " <>
           "Automated employee vetting, supplier due diligence, and compliance reporting.",
       type: "website"
+    },
+    # Hub routes (live_session :hub) — added 2026-05-05 for P0/P1 promo-alignment sweep
+    "/agents" => %{
+      title: "Agent Registry - 552 Specialized AI Agents - Prismatic",
+      description:
+        "Browse 552 specialized AI agents with searchable classification, tier, and status filters. " <>
+          "Real-time performance metrics and orchestration health monitoring.",
+      type: "website"
+    },
+    "/blackboard" => %{
+      title: "Blackboard - Real-time Knowledge Frame Monitoring - Prismatic",
+      description:
+        "Live monitoring of the Prismatic Blackboard system: frame visualization, knowledge sources, " <>
+          "activation tracking, and system health metrics with Chart.js visualizations.",
+      type: "website"
+    },
+    "/dd/cases" => %{
+      title: "Due Diligence Cases - M&A Investigation Hub - Prismatic",
+      description:
+        "Manage due-diligence investigation cases with entity tracking, relationship graphs, " <>
+          "timeline events, evidence linkage, and audit trail. Built for Czech M&A and compliance work.",
+      type: "website"
+    },
+    "/dd/entities" => %{
+      title: "DD Entities - Person/Company/Domain Management - Prismatic",
+      description:
+        "Entity management for due-diligence work: persons, companies, domains. Search, filter, " <>
+          "browse relationships, digital footprint aggregation across 10+ Czech and EU registries.",
+      type: "website"
+    },
+    "/dd/pipeline" => %{
+      title: "DD Pipeline - Source Groups & Scheduler - Prismatic",
+      description:
+        "Real-time Client/Loader pipeline status across 10 source groups (ARES, ISIR, sanctions, PEP, " <>
+          "Forbes, Parliament, courts). Scheduler controls and active-operation monitoring.",
+      type: "website"
+    },
+    "/mycelial/living" => %{
+      title: "Living Intelligence - Consciousness Monitor - Prismatic",
+      description:
+        "Real-time consciousness level, fitness score, evolution generation, and subsystem health " <>
+          "for the Living Mycelial Intelligence system. Execute cycles and toggle continuous mode.",
+      type: "website"
+    },
+    "/osint" => %{
+      title: "OSINT Investigations - Enterprise Intelligence Hub - Prismatic",
+      description:
+        "Investigation management with real-time updates, triple-verification workflows, and " <>
+          "compliance reporting. 552 specialized agents and 1000+ OSINT sources.",
+      type: "website"
+    },
+    "/osint/breach" => %{
+      title: "Breach Intelligence - Data Breach Monitoring - Prismatic",
+      description:
+        "Continuous data-breach monitoring across 12 active databases. Email, domain, and " <>
+          "credential exposure analysis with verifiable provenance.",
+      type: "website"
     }
   }
 

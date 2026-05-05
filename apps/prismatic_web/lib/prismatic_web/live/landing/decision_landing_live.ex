@@ -31,10 +31,15 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   - **Footer**: Comprehensive link grid
   """
 
-  use PrismaticWeb, :live_view
+  # `:public_live_view` has `layout: false` so only the `:landing` root layout
+  # (set by router.ex live_session :landing) wraps this LV. Using `:live_view`
+  # would also apply the `:app` inner layout (sidebar + drawer + topbar),
+  # producing the broken nested-shell render the user reported on 2026-05-05.
+  use PrismaticWeb, :public_live_view
 
   import PrismaticWeb.Components.GlossaryTermLink
 
+  alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Landing.LiveData
 
   @impl true
@@ -43,7 +48,16 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
     {:ok,
      socket
-     |> assign(:page_title, "Prismatic — Decision Infrastructure")
+     |> assign(
+       UnifiedTable.unified_seo(
+         page_title: "Prismatic — Decision Infrastructure for OSINT, DD, HR Screening",
+         description:
+           "Enterprise decision infrastructure: 552 specialized AI agents, 1000+ OSINT sources, real-time analysis. Czech compliance ready.",
+         image: "/images/og/prismatic-hero.png",
+         type: "website",
+         current_url: PrismaticWeb.Endpoint.url() <> "/"
+       )
+     )
      |> assign(:hide_navbar, true)
      |> assign(:data, data)
      |> assign(:cards, LiveData.headline_cards(data))

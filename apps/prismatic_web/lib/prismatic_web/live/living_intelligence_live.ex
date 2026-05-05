@@ -20,6 +20,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Mycelium.Living.LivingIntelligence
+  alias PrismaticWeb.Components.UnifiedTable
 
   require Logger
 
@@ -35,20 +36,34 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
 
     initial_state = fetch_intelligence_state()
 
-    {:ok,
-     assign(socket,
-       state: initial_state,
-       consciousness_level: Map.get(initial_state, :consciousness_level, 0.5),
-       fitness_score: Map.get(initial_state, :fitness_score, 0.5),
-       evolution_generation: Map.get(initial_state, :evolution_generation, 0),
-       continuous_mode: Map.get(initial_state, :continuous_mode, false),
-       subsystems: normalize_subsystems(Map.get(initial_state, :active_subsystems)),
-       stats: Map.get(initial_state, :stats, %{}),
-       execution_history: [],
-       last_execution: nil,
-       executing: false,
-       error: nil
-     )}
+    socket =
+      socket
+      |> assign(
+        UnifiedTable.unified_seo(
+          page_title: "Living Intelligence — Consciousness Monitor",
+          description:
+            "Real-time consciousness level, fitness score, evolution generation, subsystem health for the Living Mycelial Intelligence system.",
+          image: "/images/og/living-intelligence.png",
+          type: "website",
+          current_url: PrismaticWeb.Endpoint.url() <> "/mycelial/living"
+        )
+      )
+      |> assign(:current_page, :mycelial_living)
+      |> assign(
+        state: initial_state,
+        consciousness_level: Map.get(initial_state, :consciousness_level, 0.5),
+        fitness_score: Map.get(initial_state, :fitness_score, 0.5),
+        evolution_generation: Map.get(initial_state, :evolution_generation, 0),
+        continuous_mode: Map.get(initial_state, :continuous_mode, false),
+        subsystems: normalize_subsystems(Map.get(initial_state, :active_subsystems)),
+        stats: Map.get(initial_state, :stats, %{}),
+        execution_history: [],
+        last_execution: nil,
+        executing: false,
+        error: nil
+      )
+
+    {:ok, socket}
   end
 
   @impl true

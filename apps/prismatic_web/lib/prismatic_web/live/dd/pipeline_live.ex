@@ -18,6 +18,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
   alias PrismaticDd.Loader
   alias PrismaticDd.Scheduler
   alias PrismaticDd.SourceRegistry
+  alias PrismaticWeb.Components.UnifiedTable
 
   require Logger
 
@@ -51,7 +52,17 @@ defmodule PrismaticWeb.DD.PipelineLive do
 
     socket =
       socket
-      |> assign(:page_title, "DD Pipeline")
+      |> assign(
+        UnifiedTable.unified_seo(
+          page_title: "DD Pipeline — Source Groups & Scheduler",
+          description:
+            "Real-time Client/Loader pipeline status: 10 source groups (ARES, ISIR, sanctions, PEP), scheduler controls, active operations.",
+          image: "/images/og/dd-pipeline.png",
+          type: "website",
+          current_url: PrismaticWeb.Endpoint.url() <> "/dd/pipeline"
+        )
+      )
+      |> assign(:current_page, :dd_pipeline)
       |> assign(:source_groups, @source_groups)
       |> assign(:active_operations, MapSet.new())
       |> assign(:selected_group, nil)

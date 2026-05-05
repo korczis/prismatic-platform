@@ -16,6 +16,8 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
   import PrismaticWeb.AcademyComponents
 
+  alias PrismaticWeb.Components.UnifiedTable
+
   require Logger
 
   @impl true
@@ -46,7 +48,17 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
     socket =
       socket
-      |> assign(:page_title, "Prismatic Academy")
+      |> assign(
+        UnifiedTable.unified_seo(
+          page_title: "Prismatic Academy — Investigation Case Studies",
+          description:
+            "Interactive learning platform: investigation case studies, skill development, decision-making practice.",
+          image: "/images/og/academy.png",
+          type: "website",
+          current_url: PrismaticWeb.Endpoint.url() <> "/academy"
+        )
+      )
+      |> assign(:current_page, :academy)
       |> assign(:all_cases, all_cases)
       |> assign(:filter_options, filter_options)
       |> assign(:search_query, "")

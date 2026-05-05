@@ -15,13 +15,25 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Components.UnifiedTable
+
   require Logger
 
   @impl true
   def mount(_params, _session, socket) do
     socket =
       socket
-      |> assign(:page_title, "DD Entities")
+      |> assign(
+        UnifiedTable.unified_seo(
+          page_title: "DD Entities — Person, Company, Domain Management",
+          description:
+            "Due-diligence entity management: search, filter by type, browse relationships and digital footprint.",
+          image: "/images/og/dd-entities.png",
+          type: "website",
+          current_url: PrismaticWeb.Endpoint.url() <> "/dd/entities"
+        )
+      )
+      |> assign(:current_page, :dd_entities)
       |> assign(:view, :list)
       |> assign(:filter_type, nil)
       |> assign(:search_query, "")
