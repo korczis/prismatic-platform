@@ -59,10 +59,8 @@ defmodule PrismaticKernel.Application do
           :ok
         end},
         id: :ets_cache_init
-      ),
-
-      # Health Monitor - core diagnostic system
-      PrismaticKernel.Health.Monitor,
+      )
+    ] ++ maybe_health_monitor() ++ [
 
       # Operation Manager - orchestrates kernel operations
       PrismaticKernel.Operations.Manager,
@@ -135,6 +133,27 @@ defmodule PrismaticKernel.Application do
   """
   @spec supervisor() :: Supervisor.supervisor()
   def supervisor, do: PrismaticKernel.Supervisor
+
+  # Health Monitor periodically spawns `mix compile` / `mix test --max-failures 5`
+  # / `mix credo --strict` / `mix sobelow` / `mix hex.outdated` / `mix hex.audit`
+  # via System.cmd/2 (see PrismaticKernel.Health.Diagnostics). Each subprocess
+  # holds the `_build/<env>` lock for seconds-to-minutes; combined with Phoenix's
+  # CodeReloader.Server (GenServer.call(..., :infinity)) this deadlocks every
+  # dynamic HTTP request in dev. Default true so prod/staging keep the full
+  # self-healing kernel feature; set `:health_monitor_enabled, false` in
+  # config/dev.exs and config/test.exs.
+  defp maybe_health_monitor do
+    if Application.get_env(:prismatic_kernel, :health_monitor_enabled, true) do
+      [PrismaticKernel.Health.Monitor]
+    else
+      Logger.info(
+        "[PrismaticKernel] Health Monitor disabled via config (:health_monitor_enabled false). " <>
+          "Mix-subprocess diagnostics inactive — set true in prod/staging."
+      )
+
+      []
+    end
+  end
 
   defp setup_telemetry do
     # Attach telemetry handlers for kernel events

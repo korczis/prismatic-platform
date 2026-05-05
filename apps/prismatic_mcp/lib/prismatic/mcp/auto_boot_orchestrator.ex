@@ -53,6 +53,12 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   @startup_timeout 120_000
   # 30 seconds between health checks
   @health_check_interval 30_000
+  # Max consecutive recovery attempts before marking server :exhausted.
+  # Stops the every-30s "Essential servers failed, attempting auto-recovery"
+  # log spam when a server is permanently broken (e.g., npm package missing,
+  # required env var unset, or chicken-and-egg with phx.server not yet up).
+  # Exhausted servers can be re-enabled by restarting the orchestrator.
+  @max_recovery_attempts 5
 
   @type phase ::
           :dormant
@@ -876,13 +882,36 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
           acc
 
         server_config ->
-          status =
+          attempts = Map.get(server_config, :recovery_attempts, 0)
+
+          {status, new_attempts} =
             case result do
-              :recovered -> :running
-              {:failed, _} -> :failed
+              :recovered ->
+                {:running, 0}
+
+              {:failed, _} ->
+                next = attempts + 1
+
+                if next >= @max_recovery_attempts do
+                  Logger.info(
+                    "[MCP.AutoBootOrchestrator] Server '#{name}' marked :exhausted after " <>
+                      "#{@max_recovery_attempts} consecutive recovery failures — will not retry " <>
+                      "until orchestrator restart. Investigate npm package availability, " <>
+                      "required env vars, or backing service (e.g., phx.server) status."
+                  )
+
+                  {:exhausted, next}
+                else
+                  {:failed, next}
+                end
             end
 
-          Map.put(acc, name, %{server_config | status: status})
+          updated =
+            server_config
+            |> Map.put(:status, status)
+            |> Map.put(:recovery_attempts, new_attempts)
+
+          Map.put(acc, name, updated)
       end
     end)
   end

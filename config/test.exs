@@ -2,6 +2,16 @@ import Config
 
 alias Ecto.Adapters.SQL.Sandbox
 
+# PrismaticSafety guardians spawn `mix` subprocesses that would hold
+# `_build/test` locks and interfere with `mix test`. Off in test; prod
+# default in PrismaticSafety.Application.guardians_enabled?/0 keeps them on.
+config :prismatic_safety, :guardians_enabled, false
+
+# PrismaticKernel.Health.Monitor spawns `mix test` / `mix compile` / `mix credo`
+# / `mix sobelow` etc. as subprocesses — would recursively spawn tests inside
+# tests. Off in test; prod default keeps full self-healing kernel.
+config :prismatic_kernel, :health_monitor_enabled, false
+
 # ============================================================================
 # AI DRIFT TEST CONFIGURATION - DISABLED (cutover to ai_drift_standalone)
 # ============================================================================
@@ -45,9 +55,6 @@ config :chromic_pdf,
 config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
 
 config :logger, :console, level: :warning
-
-# Configure PdfGenerator to not raise on missing wkhtmltopdf binary
-config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
 
 # Initialize plugs at runtime for faster test compilation
 config :phoenix, :plug_init_mode, :runtime
@@ -196,12 +203,6 @@ config :prismatic, :meilisearch,
 # Set environment to test
 config :prismatic, env: :test
 
-# ============================================================================
-# PRISMATIC CONVERGENCE TEST CONFIGURATION
-# ============================================================================
-# Reduce DNS timeout in test environment to avoid slow DNS resolution blocking tests
-config :prismatic_convergence, dns_timeout_ms: 5_000
-
 # Configure PrismaticCore JWT authentication for testing
 config :prismatic_core, :jwt,
   # Use HS256 for fast testing (no key pairs needed)
@@ -228,31 +229,6 @@ config :prismatic_core, :rate_limiter,
   cleanup_interval_ms: 5_000,
   # Enable for testing functionality
   enabled: true
-
-# Prismatic Customer Success test database configuration
-config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
-  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
-  queue_target: 5000,
-  queue_interval: 1000,
-  prepare: :unnamed
-
-# Disable PrismaticDark endpoint server in test environment
-config :prismatic_dark, PrismaticDarkWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4003],
-  secret_key_base: "test_secret_key_base_for_prismatic_dark_educational_system_only_must_be_at_least_64_bytes_long",
-  server: false
-
-# ============================================================================
-# PRISMATIC DARK TEST CONFIGURATION
-# ============================================================================
-# Configure PrismaticDark for test environment (educational simulation)
-config :prismatic_dark, :environment_type, :synthetic_educational
 
 # ============================================================================
 # HAWKEYE DATABASE CONFIGURATION (TEST - Parallel Optimized)
@@ -297,9 +273,6 @@ config :prismatic_ollama,
   http_client: PrismaticOllama.HttpClient.Mock,
   base_url: "http://localhost:0",
   timeout_ms: 5_000
-
-# Disable PrismaticOsintMonitoring in test environment
-config :prismatic_osint_monitoring, enabled: false
 
 # Perimeter Web endpoint (disabled in test)
 config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,

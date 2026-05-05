@@ -22,37 +22,56 @@ defmodule PrismaticSafety.Application do
   def start(_type, _args) do
     Logger.info("[PrismaticSafety] Initializing Generation 16 Safety Infrastructure...")
 
-    children = [
+    # Always-on infrastructure: in-process only, no external mix subprocesses.
+    base_children = [
       # Task Supervisor for async operations (required by QualityFloorGuardian)
       {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
 
       # Persistent audit log for safety incidents (DETS-backed)
-      {Prismatic.Safety.SafetyAuditLog, []},
-
-      # Generation 16 Core Safety Systems
-      # These are started in dependency order for proper initialization
-
-      # L1: Quality Floor Guardian - Monitors 100/100 quality preservation
-      {Prismatic.Safety.QualityFloorGuardian, []},
-
-      # L2: NMND Coordinator - Enforces NO MERCY, NO DOUBTS doctrine
-      {Prismatic.Safety.NMNDCoordinator, []},
-
-      # L3: Mycelial Safety Brake - Emergency halt capabilities
-      {Prismatic.Safety.MycelialSafetyBrake, []},
-
-      # L4: Generation 16 Omega Point Trinity Gate - 9-layer verification
-      {Prismatic.Safety.Gen16OmegaPointTrinityGate, []},
-
-      # L5: Consciousness Pipeline - Epistemic validation
-      {Prismatic.Safety.Gen16ConsciousnessPipeline, []},
-
-      # L6: Autonomous Evolution Engine - Self-directed evolution with safety bounds
-      {Prismatic.Safety.Gen16AutonomousEvolutionEngine, []},
-
-      # L7: Quality Prediction Engine - ML-based quality forecasting and early warning
-      {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
+      {Prismatic.Safety.SafetyAuditLog, []}
     ]
+
+    # Guardian children: periodically spawn `mix quality.gates` / `mix compile` /
+    # `mix credo` / `mix autoevolve` via System.cmd/2. Each subprocess holds
+    # `_build/<env>` lock for seconds-to-minutes; combined with Phoenix's
+    # CodeReloader.Server (GenServer.call(..., :infinity)) this deadlocks every
+    # dynamic HTTP request in dev. Gated off in dev/test via
+    # `config :prismatic_safety, :guardians_enabled, false` (see config/dev.exs,
+    # config/test.exs). Default true so prod/staging keep the full safety net.
+    guardian_children =
+      if guardians_enabled?() do
+        [
+          # L1: Quality Floor Guardian - Monitors 100/100 quality preservation
+          {Prismatic.Safety.QualityFloorGuardian, []},
+
+          # L2: NMND Coordinator - Enforces NO MERCY, NO DOUBTS doctrine
+          {Prismatic.Safety.NMNDCoordinator, []},
+
+          # L3: Mycelial Safety Brake - Emergency halt capabilities
+          {Prismatic.Safety.MycelialSafetyBrake, []},
+
+          # L4: Generation 16 Omega Point Trinity Gate - 9-layer verification
+          {Prismatic.Safety.Gen16OmegaPointTrinityGate, []},
+
+          # L5: Consciousness Pipeline - Epistemic validation
+          {Prismatic.Safety.Gen16ConsciousnessPipeline, []},
+
+          # L6: Autonomous Evolution Engine - Self-directed evolution with safety bounds
+          {Prismatic.Safety.Gen16AutonomousEvolutionEngine, []},
+
+          # L7: Quality Prediction Engine - ML-based quality forecasting and early warning
+          {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
+        ]
+      else
+        Logger.info(
+          "[PrismaticSafety] Guardians disabled via config (:guardians_enabled false). " <>
+            "Mix-subprocess monitoring inactive — base infrastructure (TaskSupervisor, AuditLog) still running."
+        )
+
+        []
+      end
+
+    children = base_children ++ guardian_children
 
     Logger.info("[PrismaticSafety] Starting #{length(children)} safety systems...")
 
@@ -80,14 +99,22 @@ defmodule PrismaticSafety.Application do
           "[PrismaticSafety] Full supervision tree unavailable, starting minimal safety: #{inspect(reason)}"
         )
 
-        # Fallback to core safety supervision without complex dependencies
-        # Quality Floor Guardian + Quality Prediction Engine are the essentials
-        fallback_children = [
-          {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
-          {Prismatic.Safety.SafetyAuditLog, []},
-          {Prismatic.Safety.QualityFloorGuardian, []},
-          {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
-        ]
+        # Fallback to core safety supervision without complex dependencies.
+        # When guardians are disabled (dev/test), keep only base infrastructure.
+        fallback_children =
+          if guardians_enabled?() do
+            [
+              {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+              {Prismatic.Safety.SafetyAuditLog, []},
+              {Prismatic.Safety.QualityFloorGuardian, []},
+              {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
+            ]
+          else
+            [
+              {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+              {Prismatic.Safety.SafetyAuditLog, []}
+            ]
+          end
 
         fallback_opts = [
           strategy: :one_for_one,
@@ -106,12 +133,20 @@ defmodule PrismaticSafety.Application do
 
           {:error, _} ->
             # Last resort: minimal prediction-capable setup
-            minimal = [
-              {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
-              {Prismatic.Safety.SafetyAuditLog, []},
-              {Prismatic.Safety.QualityFloorGuardian, []},
-              {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
-            ]
+            minimal =
+              if guardians_enabled?() do
+                [
+                  {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+                  {Prismatic.Safety.SafetyAuditLog, []},
+                  {Prismatic.Safety.QualityFloorGuardian, []},
+                  {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
+                ]
+              else
+                [
+                  {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+                  {Prismatic.Safety.SafetyAuditLog, []}
+                ]
+              end
 
             Supervisor.start_link(minimal,
               strategy: :one_for_one,
@@ -119,5 +154,12 @@ defmodule PrismaticSafety.Application do
             )
         end
     end
+  end
+
+  # Default true so prod/staging keep the full safety net automatically.
+  # Override to false in config/dev.exs and config/test.exs to keep
+  # Phoenix dev's CodeReloader from contending with subprocess `mix` runs.
+  defp guardians_enabled? do
+    Application.get_env(:prismatic_safety, :guardians_enabled, true)
   end
 end
