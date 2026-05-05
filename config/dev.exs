@@ -398,11 +398,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     port: String.to_integer(System.get_env("PORT") || "4000")
   ],
   check_origin: false,
-  # Code reloader was locking the dev request pipeline (router.ex
-  # recompile blocked indefinitely, 0-byte responses on every request).
-  # Opt in via PHX_CODE_RELOADER=1 when you need hot reload; otherwise
-  # use `recompile` inside `iex -S mix phx.server`.
-  code_reloader: System.get_env("PHX_CODE_RELOADER") == "1",
+  code_reloader: true,
   debug_errors: true,
   secret_key_base: "***REMOVED***",
   # Optimized asset watchers with faster compilation
