@@ -18,8 +18,16 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
       Process.send_after(self(), :update_risk_metrics, 5000)
     end
 
-    # Load real agent risk assessment data
-    risk_assessment = EnterpriseAgents.get_risk_assessment()
+    # `EnterpriseAgents.get_risk_assessment/0` fans out into ~12 Repo queries
+    # across multiple agent contexts (~4.3s on cold cache). Defer to connected
+    # mount; extract_* helpers all use `Map.get/3` defaults so empty input
+    # produces a render-able skeleton in dead-render path.
+    risk_assessment =
+      if connected?(socket) do
+        EnterpriseAgents.get_risk_assessment()
+      else
+        %{}
+      end
 
     {:ok,
      socket
@@ -47,8 +55,12 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_tab", %{"tab" => tab}, socket) do
-    # Navigate to the tab route to make it bookmarkable
-    {:noreply, push_navigate(socket, to: ~p"/enterprise/risk/#{tab}")}
+    # Navigate to the tab route to make it bookmarkable.
+    # Route lives in `scope "/hub", PrismaticWeb` (router.ex:552) inside
+    # `live_session :hub`, so URL must include /hub prefix. Bare path
+    # `~p"/enterprise/risk/#{tab}"` returned 404 because no top-level
+    # /enterprise/risk route exists — only /hub/enterprise/risk/:tab.
+    {:noreply, push_navigate(socket, to: ~p"/hub/enterprise/risk/#{tab}")}
   end
 
   @spec handle_event(term(), term(), term()) :: term()
@@ -221,8 +233,8 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     case status do
       "Low" -> "bg-green-500/10 text-green-300"
       "Medium" -> "bg-yellow-500/10 text-yellow-300"
-      "High" -> "bg-red-500/10 text-red-300"
-      "Critical" -> "bg-red-500/10 text-red-300"
+      "High" -> "bg-indigo-500/10 text-indigo-300"
+      "Critical" -> "bg-indigo-500/10 text-indigo-300"
       _ -> "bg-gray-950 text-gray-300"
     end
   end
@@ -230,8 +242,8 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   @spec threat_status_color(term()) :: term()
   def threat_status_color(status) do
     case status do
-      "Active" -> "bg-red-500/10 text-red-300"
-      "Critical" -> "bg-red-500/10 text-red-300"
+      "Active" -> "bg-indigo-500/10 text-indigo-300"
+      "Critical" -> "bg-indigo-500/10 text-indigo-300"
       "Monitoring" -> "bg-yellow-500/10 text-yellow-300"
       "Watch" -> "bg-blue-500/10 text-blue-300"
       "Managed" -> "bg-green-500/10 text-green-300"
@@ -244,7 +256,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   def compliance_status_color(status) do
     case status do
       "Compliant" -> "bg-green-500/10 text-green-300"
-      "Non-Compliant" -> "bg-red-500/10 text-red-300"
+      "Non-Compliant" -> "bg-indigo-500/10 text-indigo-300"
       "Partial" -> "bg-yellow-500/10 text-yellow-300"
       _ -> "bg-gray-950 text-gray-300"
     end
@@ -255,7 +267,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     case severity do
       "success" -> "bg-green-500"
       "warning" -> "bg-yellow-500"
-      "error" -> "bg-red-500"
+      "error" -> "bg-indigo-500"
       _ -> "bg-blue-500"
     end
   end

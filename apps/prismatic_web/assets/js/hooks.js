@@ -146,6 +146,7 @@ import { LandingHero3D } from './hooks/landing-hero-3d.js';
 import { LandingDecisionFlow } from './hooks/landing-decision-flow.js';
 import { LandingChart } from './hooks/landing-chart.js';
 import { LandingArchitecture3D } from './hooks/landing-architecture-3d.js';
+import { LandingPlatformGraph } from './hooks/landing-platform-graph.js';
 
 const {
   ChatInterface,
@@ -176,6 +177,7 @@ const Hooks = {
   LandingDecisionFlow,
   LandingChart,
   LandingArchitecture3D,
+  LandingPlatformGraph,
   DDChart,
   DecisionInfraGraph,
   InfraPipelineChart,
@@ -252,7 +254,18 @@ const Hooks = {
   },
   Chart: {
     mounted() {
-      const chartData = JSON.parse(this.el.dataset.chartData);
+      // Dead-render of LV with deferred data may emit `data-chart-data="undefined"`.
+      // Skip silently; connected LV will repaint via push_event once data lands.
+      const rawData = this.el.dataset.chartData;
+      if (!rawData || rawData === 'undefined' || rawData === 'null') {
+        return;
+      }
+      let chartData;
+      try {
+        chartData = JSON.parse(rawData);
+      } catch (_parseError) {
+        return;
+      }
       const ctx = this.el.querySelector('canvas').getContext('2d');
       this.chart = new Chart(ctx, {
         type: 'bar',
@@ -320,6 +333,9 @@ const Hooks = {
 
       // Close other dropdowns when one opens (prevent multiple open dropdowns)
       this.handleDropdownToggle = (e) => {
+        // Document-level capture can deliver Text nodes whose proto chain has no
+        // `closest` — guard before calling it.
+        if (!(e.target instanceof Element)) return;
         const clickedButton = e.target.closest('button[aria-controls]');
         if (!clickedButton) return;
 
@@ -367,7 +383,17 @@ const Hooks = {
     },
 
     initializeGraph() {
-      const graphData = JSON.parse(this.el.dataset.graph);
+      // Guard for dead-render path emitting `data-graph="undefined"`.
+      const rawGraph = this.el.dataset.graph;
+      if (!rawGraph || rawGraph === 'undefined' || rawGraph === 'null') {
+        return;
+      }
+      let graphData;
+      try {
+        graphData = JSON.parse(rawGraph);
+      } catch (_parseError) {
+        return;
+      }
       const canvas = this.el;
 
       // Simple D3-like force-directed graph using Canvas API
@@ -3313,12 +3339,27 @@ Hooks.Chart = {
       return;
     }
 
-    const ctx = canvas.getContext('2d');
-    const config = JSON.parse(this.el.dataset.chartConfig);
+    // Dead-render path may emit `data-chart-config="undefined"` when the LV
+    // mount defers data loading to connected mount (e.g. enterprise/risk).
+    // Skip silently on missing/invalid config; the connected LV will push
+    // `update_chart` once real data lands.
+    const rawConfig = this.el.dataset.chartConfig;
+    if (!rawConfig || rawConfig === 'undefined' || rawConfig === 'null') {
+      return;
+    }
 
+    let config;
+    try {
+      config = JSON.parse(rawConfig);
+    } catch (_parseError) {
+      return;
+    }
+
+    const ctx = canvas.getContext('2d');
     try {
       this.chart = new Chart(ctx, config);
-    } catch (error) {
+    } catch (_chartError) {
+      // Chart constructor failed (e.g. malformed config) — non-fatal.
     }
   },
 
@@ -4282,12 +4323,6 @@ const ChartJS = {
       const chartData = JSON.parse(this.el.dataset.chartData || '{}');
       const chartOptions = JSON.parse(this.el.dataset.chartOptions || '{}');
 
-      this.chart = new Chart(this.ctx, {
-        type: chartType,
-        data: chartData,
-        options: chartOptions
-      });
-
       // Default options for responsive design and dark mode
       const defaultOptions = {
         responsive: true,
@@ -4569,24 +4604,44 @@ const D3Heatmap = {
 Hooks.D3Heatmap = D3Heatmap;
 
 // DD Entity Graph - Interactive Cytoscape.js visualization (lazy loaded)
+//
+// The lazy-load wrapper proxies the lifecycle callbacks AND copies every
+// custom helper method (renderGraph, removeTooltip, showTooltip, runLayout,
+// setupInteractions, ...) onto the wrapper hook instance. Without this copy,
+// `this.removeTooltip()` etc. throw `TypeError: ... is not a function` because
+// Phoenix LiveView's ViewHook only carries the instance properties the wrapper
+// declared, not the methods on the lazily-imported module.
 Hooks.DDEntityGraph = {
   mounted() {
     this.el.textContent = 'Loading graph...';
     loadDDEntityGraph().then(() => {
-      if (DDEntityGraph && DDEntityGraph.mounted) {
-        DDEntityGraph.mounted.call(this);
+      if (!DDEntityGraph) return;
+      // Copy every method (lifecycle + helpers) from the user hook onto this
+      // wrapper instance. After this, `this.renderGraph`, `this.removeTooltip`,
+      // `this.runLayout`, etc. all resolve to the real implementations, and
+      // subsequent updated()/destroyed() invocations from Phoenix go straight
+      // to the user implementations (replacing the proxy bodies below).
+      for (const key in DDEntityGraph) {
+        if (Object.prototype.hasOwnProperty.call(DDEntityGraph, key)
+            && typeof DDEntityGraph[key] === 'function') {
+          this[key] = DDEntityGraph[key];
+        }
       }
+      this.mounted();
     }).catch(() => {
       this.el.textContent = 'Graph unavailable';
       this.el.className = 'text-center p-4 text-gray-400';
     });
   },
   updated() {
+    // Reached only if the lazy load has not completed yet; once mounted's
+    // .then runs, this.updated is replaced with the user implementation.
     if (DDEntityGraph && DDEntityGraph.updated) {
       DDEntityGraph.updated.call(this);
     }
   },
   destroyed() {
+    // Same fallback as updated() — guards the pre-load destroy edge case.
     if (DDEntityGraph && DDEntityGraph.destroyed) {
       DDEntityGraph.destroyed.call(this);
     }

@@ -1679,10 +1679,15 @@ defmodule PrismaticWeb.LandingLive do
           %{
             icon: "📈",
             label: "Revenue Management",
-            path: "/enterprise/revenue",
+            path: "/hub/enterprise/revenue",
             description: "Revenue tracking"
           },
-          %{icon: "⚠️", label: "Risk Assessment", path: "/enterprise/risk", description: "Risk management"}
+          %{
+            icon: "⚠️",
+            label: "Risk Assessment",
+            path: "/hub/enterprise/risk",
+            description: "Risk management"
+          }
         ]
       },
       %{
