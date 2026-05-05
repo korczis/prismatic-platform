@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Components.PageChrome do
   ## Header Styles
 
   - `:card` (default) - rounded card header with `bg-gray-950` background
-  - `:translucent` - full-width translucent band with `bg-white/[0.03]`, used
+  - `:translucent` - full-width translucent band with `bg-white/5`, used
     by domain layouts (DD, Kernel) for a top-bar navigation pattern with
     breadcrumbs + title + custom tab bar inside the band, and constrained
     `max-w-7xl` main content below.
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Components.PageChrome do
     ~H"""
     <div class={["min-h-screen bg-gray-950", @class]}>
       <%!-- Translucent header band --%>
-      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
+      <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <%!-- Breadcrumb inside the band --%>
           <.breadcrumb

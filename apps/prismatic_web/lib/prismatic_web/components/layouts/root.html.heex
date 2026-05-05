@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
+    <meta
+      http-equiv="Permissions-Policy"
+      content="accelerometer=(), gyroscope=(), magnetometer=(), camera=(), microphone=(), geolocation=(), payment=()"
+    />
     <.live_title default="Prismatic Platform" suffix=" · Enterprise AI Orchestration">
       {assigns[:page_title]}
     </.live_title>
@@ -47,7 +51,27 @@
 <!-- Performance optimizations -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
-    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <%!--
+      Promo-aligned brand typography: Inter sans-serif + JetBrains Mono for code.
+      Mirrors sites/promo/templates/base.html:344-349. Print-media trick lets
+      browser parse + lazy-paint after first frame; noscript fallback covers
+      JS-disabled clients. Tailwind config (assets/tailwind.config.js) lists
+      Inter as the primary font-sans family.
+    --%>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      />
+    </noscript>
     <link rel="preconnect" href="//api.prismatic.io" crossorigin />
     
 <!-- Critical CSS loaded immediately -->
@@ -84,8 +108,14 @@
     <%!-- Footer rendered by inner layout (app.html.heex) inside sm:ml-64 for sidebar alignment --%>
     <script>
       (function() {
-        if (document.getElementById('sidebar-navigation')) {
-          document.getElementById('root-footer').classList.add('hidden');
+        // Hide root-level footer when sidebar layout is present (sidebar layout
+        // ships its own footer aligned with the sm:ml-64 main column).
+        // Both elements may be absent on minimal layouts (e.g., login, error
+        // pages) — guard each lookup so we never call .classList on null.
+        var sidebar = document.getElementById('sidebar-navigation');
+        var rootFooter = document.getElementById('root-footer');
+        if (sidebar && rootFooter) {
+          rootFooter.classList.add('hidden');
         }
       })();
     </script>

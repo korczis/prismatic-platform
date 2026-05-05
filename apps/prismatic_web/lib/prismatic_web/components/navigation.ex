@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <%!-- User / Sign In --%>
           <%= if @current_user do %>
             <div class="flex items-center gap-x-2">
-              <div class="h-8 w-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full flex items-center justify-center ring-2 ring-gray-950">
+              <div class="h-8 w-8 bg-gradient-to-br from-red-500 to-red-700 rounded-full flex items-center justify-center ring-2 ring-gray-950">
                 <span class="text-sm font-bold text-white">
                   {get_user_initials(@current_user)}
                 </span>
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <% else %>
             <.link
               navigate={~p"/login"}
-              class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+              class="inline-flex items-center px-3 py-1.5 text-sm font-semibold uppercase tracking-wider text-gray-950 bg-white hover:bg-gray-100 rounded-lg transition-colors"
             >
               Sign In
             </.link>
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-56 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
+                <div class="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Intelligence
                 </div>
                 <.link navigate={~p"/hub/dd"} class={@dropdown_item_classes}>
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   Interactive Labs
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
+                <div class="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Ecosystem
                 </div>
                 <.link navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   Perimeter (EASM)
                 </.link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <div class="px-3 py-1.5 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
+                <div class="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Operations
                 </div>
                 <.link navigate={~p"/hub/mcp"} class={@dropdown_item_classes}>

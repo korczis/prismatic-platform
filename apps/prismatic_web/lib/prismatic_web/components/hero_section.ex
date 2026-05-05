@@ -72,7 +72,9 @@ defmodule PrismaticWeb.Components.HeroSection do
     doc: "Gradient for accent text (e.g. from-purple-500 to-pink-500)"
 
   attr :bg_gradient, :string,
-    default: "from-indigo-900 via-blue-800 to-slate-900",
+    # Promo-aligned: flat black brutalist hero (matches sites/promo/templates/index.html:23).
+    # Pages override via `bg_gradient={...}` for per-section accents if needed.
+    default: "from-gray-950 via-black to-gray-950",
     doc: "Background gradient (primary variant only)"
 
   attr :icon, :string, default: nil, doc: "Heroicon name for compact variant (e.g. hero-academic-cap)"
@@ -115,8 +117,8 @@ defmodule PrismaticWeb.Components.HeroSection do
       data-hero="primary"
       {@rest}
     >
-      <%!-- Ambient glow --%>
-      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <%!-- Ambient glow — promo-aligned red brand accent (subtle) --%>
+      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-red-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div class={["relative z-10 px-4 py-16 mx-auto lg:py-24", @container_width]}>
         <div class={if @has_visual, do: "grid lg:grid-cols-12 gap-12 items-center", else: ""}>
@@ -328,7 +330,8 @@ defmodule PrismaticWeb.Components.HeroSection do
       String.contains?(gradient, "cyan") or String.contains?(gradient, "teal") -> "text-cyan-500"
       String.contains?(gradient, "orange") or String.contains?(gradient, "amber") -> "text-orange-500"
       String.contains?(gradient, "pink") -> "text-pink-500"
-      true -> "text-indigo-500"
+      # Promo-aligned default: red brand accent (was indigo).
+      true -> "text-red-500"
     end
   end
 end

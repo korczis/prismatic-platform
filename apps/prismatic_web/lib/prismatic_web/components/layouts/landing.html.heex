@@ -4,6 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
+    <meta
+      http-equiv="Permissions-Policy"
+      content="accelerometer=(), gyroscope=(), magnetometer=(), camera=(), microphone=(), geolocation=(), payment=()"
+    />
+    <%!-- Brand typography (Inter + JetBrains Mono) — promo-aligned --%>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      />
+    </noscript>
     <.live_title default="Prismatic — Decision Infrastructure under Uncertainty">
       {assigns[:page_title]}
     </.live_title>
@@ -94,7 +113,7 @@
     <script defer phx-track-static src={~p"/assets/app.js"}>
     </script>
   </head>
-  <body class="bg-black text-white antialiased">
+  <body class="bg-gray-950 text-white antialiased">
     <%!-- Hide platform navbar when page has its own nav (e.g. Controlled Dark landing) --%>
     <%= unless Map.get(assigns, :hide_navbar, false) do %>
       <.main_navbar

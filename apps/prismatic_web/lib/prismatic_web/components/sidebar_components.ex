@@ -27,15 +27,29 @@ defmodule PrismaticWeb.Components.SidebarComponents do
 
   @sidebar_section_header "px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2"
 
+  # Promo-aligned palette (per FLLM design-system audit 2026-05-05):
+  # chrome stays neutral white/gray with brutalist accents — red is reserved
+  # for hero/brand accent, indigo dropped from sidebar to match promo nav
+  # at sites/promo/templates/macros/navigation.html.
   @link_base "flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 group"
-  @link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/20 font-medium"
-  @link_inactive "text-gray-400 hover:text-white hover:bg-white/10"
+  @link_active "text-white bg-white/10 ring-1 ring-white/15 font-medium"
+  @link_inactive "text-gray-400 hover:text-white hover:bg-white/5"
 
   @collapse_base "flex items-center w-full p-2.5 text-base rounded-lg transition-all duration-200 group"
 
   @sublink_base "flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-all duration-200"
-  @sublink_active "text-white bg-white/10 font-medium border-l-2 border-indigo-500 -ml-px"
+  @sublink_active "text-white bg-white/10 font-medium border-l-2 border-red-500 -ml-px"
   @sublink_inactive "text-gray-400 hover:text-white hover:bg-white/5"
+
+  # Pre-compute combined class strings at compile time to eliminate per-render
+  # `"#{base} #{state}"` interpolation across 37+ sidebar entries. Phoenix LV's
+  # diff optimizer tracks these as static strings → smaller diff payload.
+  @link_active_full @link_base <> " " <> @link_active
+  @link_inactive_full @link_base <> " " <> @link_inactive
+  @collapse_active_full @collapse_base <> " " <> @link_active
+  @collapse_inactive_full @collapse_base <> " " <> @link_inactive
+  @sublink_active_full @sublink_base <> " " <> @sublink_active
+  @sublink_inactive_full @sublink_base <> " " <> @sublink_inactive
 
   # ---------------------------------------------------------------------------
   # sidebar_section/1
@@ -78,9 +92,9 @@ defmodule PrismaticWeb.Components.SidebarComponents do
 
     classes =
       if RoutingContext.active?(assigns, prefix, assigns.page_atoms) do
-        "#{@link_base} #{@link_active}"
+        @link_active_full
       else
-        "#{@link_base} #{@link_inactive}"
+        @link_inactive_full
       end
 
     assigns = assign(assigns, :computed_classes, classes)
@@ -113,9 +127,9 @@ defmodule PrismaticWeb.Components.SidebarComponents do
 
     button_classes =
       if section_active? do
-        "#{@collapse_base} #{@link_active}"
+        @collapse_active_full
       else
-        "#{@collapse_base} #{@link_inactive}"
+        @collapse_inactive_full
       end
 
     submenu_classes =
@@ -174,9 +188,9 @@ defmodule PrismaticWeb.Components.SidebarComponents do
 
     classes =
       if RoutingContext.active?(assigns, prefix, assigns.page_atoms) do
-        "#{@sublink_base} #{@sublink_active}"
+        @sublink_active_full
       else
-        "#{@sublink_base} #{@sublink_inactive}"
+        @sublink_inactive_full
       end
 
     assigns = assign(assigns, :computed_classes, classes)
