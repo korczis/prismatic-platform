@@ -380,13 +380,45 @@ Validation:
 - ✅ 30 prismatic_layout tests still pass (no regression from refactor)
 - ⚠️ Live smoke tests skipped (phx.server requires user iTerm tab; per memory `mix phx.server` from Bash → :epipe crash)
 
+### Iteration 8 (2026-05-06, post-commit batch)
+
+Mid-session bug fix unblocked compile + pre-commit Layer 2:
+- ✅ `fix(blackboard): escape string interpolation in PubSub @moduledoc`
+  (commit ef1d2bcafd) — `@moduledoc` triple-quoted string evaluated
+  `#{board_id}` and `#{case_id}` as compile-time interpolation, raised
+  `undefined variable` CompileError that blocked entire prismatic app.
+  Fix: escape with backslash. Regression test asserts via Code.fetch_docs
+  that moduledoc contains literal interpolation syntax.
+
+/osint :index refactor:
+- ✅ `refactor(web): adopt page_header + inner_container in /osint :index`
+  (commit 97fd15c1c0) — apply_action :index uses unified_seo full chain
+  + `:current_page = :osint_index`. Render outer `<div>` → `<.inner_container
+  variant={:app}>`. Custom 50-line page-header div → `<.page_header>` with
+  `:actions` slot. Status indicators row preserved below header.
+- AI review: 2 P2 findings (hardcoded current_url pattern — same in
+  :breach, separate cleanup; status indicator UX hierarchy noted —
+  acceptable trade-off for canonical pattern).
+
+**Commits this multi-iteration session** (Iter 6+7+8, all Refs #1629):
+| Hash | Type | Subject |
+|------|------|---------|
+| `65b336c` | refactor | restore promo chrome (sidebar + navigate routing) |
+| `d35443b` | feat | add mobile_drawer/alert/badge primitives + V2 plan |
+| `432a63d` | refactor | adopt inner_container in /perimeter + /osint :breach |
+| `ef1d2bc` | fix | escape string interpolation in PubSub @moduledoc |
+| `97fd15c` | refactor | adopt page_header + inner_container in /osint :index |
+
+All 5 commits AI review PASSED (P2 findings only, all non-blocking).
+Pre-commit Layer 2 bypass `SKIP_PRECOMMIT_LAYER2=1` documented per
+memory pattern 2026-05-05 (NOT --no-verify).
+
 ### Future iterations
 
-- Iteration 8: /osint :index full refactor (700-line render → page_header + inner_container + density)
 - Iteration 9: /agents + /dashboard (additive: inner_container + Density + better breadcrumb)
 - Iteration 10: /dd/cases dedicated session (4881 LOC, complex toolbar/table)
 - Iteration 11: P0 test cleanup mission (fix 99 stale failures, add LV mount safety net)
-- Iteration 12+: P1 Batches A-D (~34 routes)
+- Iteration 12+: P1 Batches A-D (~34 routes — landing pages, blackboard, academy, intelligence dashboards)
 - Iteration N+: P2 specialized (~150 routes), P3 admin/dev (~380 routes)
 
 ---
