@@ -10,39 +10,6 @@
 
 `prismatic_mcp` is a **production-grade Model Context Protocol (MCP) Gateway** implementation enabling sophisticated coordination between multiple Claude Code instances and agents. It provides distributed agent coordination, fault tolerance, health monitoring, caching, and comprehensive telemetry.
 
-## Build Dir Isolation (canonical Elixir/Phoenix pattern)
-
-`mix mcp.stdio` runs **continuously per Claude Code session**, sharing the same Mix umbrella as `mix phx.server`. Without isolation, both compete for `_build/dev/`'s build lock, and `Phoenix.CodeReloader` (which calls `GenServer.call(__MODULE__, {:reload!, ...}, :infinity)` on every HTTP request) blocks indefinitely waiting for the lock that mcp.stdio holds during its own recompiles.
-
-**Canonical fix**: route mcp.stdio's compilation to a **separate build path** via the `MIX_BUILD_PATH` env var, which Mix honors over the `:build_path` keyword in `mix.exs` (Mix.Project.build_path/1 priority: env > config).
-
-**`.mcp.json`** at the repo root sets this:
-
-```json
-{
-  "mcpServers": {
-    "prismatic": {
-      "command": "mix",
-      "args": ["mcp.stdio"],
-      "cwd": "/Users/korczis/dev/prismatic-platform",
-      "env": {
-        "MIX_ENV": "dev",
-        "MIX_BUILD_PATH": "_build/dev_mcp"
-      }
-    }
-  }
-}
-```
-
-After updating `.mcp.json`, **restart Claude Code** so it relaunches mcp.stdio with the new env. Verify isolation:
-
-```bash
-ls _build/dev_mcp/lib/prismatic_mcp/ebin/   # should populate after first MCP call
-lsof _build/dev/.mix_lock 2>/dev/null        # should NOT include mcp.stdio's beam.smp
-```
-
-With isolation in place, `code_reloader: true` (canonical Phoenix dev default) is safe — see `config/dev.exs:405`. The previous `PHX_CODE_RELOADER=1` opt-in workaround was a symptom-patch that hid this architectural mistake.
-
 ### Key Features
 
 - **Multi-Instance Coordination** - Manage multiple Claude Code instances

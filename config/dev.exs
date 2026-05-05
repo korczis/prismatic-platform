@@ -398,14 +398,11 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     port: String.to_integer(System.get_env("PORT") || "4000")
   ],
   check_origin: false,
-  # Canonical Phoenix dev convention. Safe now that long-running mix
-  # tasks (mix mcp.stdio for Claude Code) are isolated to their own
-  # MIX_BUILD_PATH (.mcp.json sets MIX_BUILD_PATH=_build/dev_mcp), so
-  # Phoenix.CodeReloader.with_build_lock/1 no longer contends with
-  # external recompiles. The hardcoded `:infinity` in the upstream
-  # GenServer.call (deps/phoenix/lib/phoenix/code_reloader/server.ex)
-  # is a non-issue when build dirs don't overlap.
-  code_reloader: true,
+  # Code reloader was locking the dev request pipeline (router.ex
+  # recompile blocked indefinitely, 0-byte responses on every request).
+  # Opt in via PHX_CODE_RELOADER=1 when you need hot reload; otherwise
+  # use `recompile` inside `iex -S mix phx.server`.
+  code_reloader: System.get_env("PHX_CODE_RELOADER") == "1",
   debug_errors: true,
   secret_key_base: "***REMOVED***",
   # Optimized asset watchers with faster compilation

@@ -7,8 +7,7 @@
       ],
       "cwd": "/Users/korczis/dev/prismatic-platform",
       "env": {
-        "MIX_ENV": "dev",
-        "MIX_BUILD_PATH": "_build/dev_mcp"
+        "MIX_ENV": "dev"
       }
     }
   }
