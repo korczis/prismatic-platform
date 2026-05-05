@@ -14,6 +14,9 @@ defmodule PrismaticWeb.OsintLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
+  alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.Osint
 
   require Logger
@@ -62,7 +65,18 @@ defmodule PrismaticWeb.OsintLive do
   end
 
   defp apply_action(socket, :breach, _params) do
-    assign(socket, :page_title, "Breach Intelligence")
+    socket
+    |> assign(
+      UnifiedTable.unified_seo(
+        page_title: "Breach Intelligence",
+        description:
+          "Continuous data-breach monitoring across 12 active databases — email, domain, and credential exposure analysis with verifiable provenance.",
+        image: "/images/og/osint-breach.png",
+        type: "website",
+        current_url: PrismaticWeb.Endpoint.url() <> "/osint/breach"
+      )
+    )
+    |> assign(:current_page, :osint_breach)
   end
 
   defp apply_action(socket, :social, _params) do
@@ -134,7 +148,7 @@ defmodule PrismaticWeb.OsintLive do
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <.link
           navigate={~p"/osint/analyze/email"}
-          class="group relative bg-white/[0.03] p-6 rounded-lg border border-white/5 hover:bg-white/[0.06] hover:border-indigo-500/30 transition-all duration-200"
+          class="group relative bg-white/5 p-6 rounded-lg border border-white/5 hover:bg-white/10 hover:border-indigo-500/30 transition-all duration-200"
         >
           <div class="flex items-center justify-between mb-4">
             <div class="p-3 bg-indigo-500/10 rounded-lg">
@@ -155,7 +169,7 @@ defmodule PrismaticWeb.OsintLive do
 
         <.link
           navigate={~p"/osint/analyze/domain"}
-          class="group relative bg-white/[0.03] p-6 rounded-lg border border-white/5 hover:bg-white/[0.06] hover:border-emerald-500/30 transition-all duration-200"
+          class="group relative bg-white/5 p-6 rounded-lg border border-white/5 hover:bg-white/10 hover:border-emerald-500/30 transition-all duration-200"
         >
           <div class="flex items-center justify-between mb-4">
             <div class="p-3 bg-emerald-500/10 rounded-lg">
@@ -176,7 +190,7 @@ defmodule PrismaticWeb.OsintLive do
 
         <.link
           navigate={~p"/osint/analyze/ip"}
-          class="group relative bg-white/[0.03] p-6 rounded-lg border border-white/5 hover:bg-white/[0.06] hover:border-purple-500/30 transition-all duration-200"
+          class="group relative bg-white/5 p-6 rounded-lg border border-white/5 hover:bg-white/10 hover:border-purple-500/30 transition-all duration-200"
         >
           <div class="flex items-center justify-between mb-4">
             <div class="p-3 bg-purple-500/10 rounded-lg">
@@ -197,7 +211,7 @@ defmodule PrismaticWeb.OsintLive do
 
         <.link
           navigate={~p"/osint/analyze/text"}
-          class="group relative bg-white/[0.03] p-6 rounded-lg border border-white/5 hover:bg-white/[0.06] hover:border-amber-500/30 transition-all duration-200"
+          class="group relative bg-white/5 p-6 rounded-lg border border-white/5 hover:bg-white/10 hover:border-amber-500/30 transition-all duration-200"
         >
           <div class="flex items-center justify-between mb-4">
             <div class="p-3 bg-amber-500/10 rounded-lg">
@@ -224,7 +238,7 @@ defmodule PrismaticWeb.OsintLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%!-- System Overview --%>
         <div class="lg:col-span-2">
-          <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg border border-white/5 p-6">
             <h2 class="text-xl font-semibold text-white mb-6">
               System Overview
             </h2>
@@ -269,14 +283,14 @@ defmodule PrismaticWeb.OsintLive do
 
         <%!-- Active Analyses --%>
         <div>
-          <div class="bg-white/[0.03] rounded-lg border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg border border-white/5 p-6">
             <h2 class="text-xl font-semibold text-white mb-6">
               Active Analyses
             </h2>
 
             <div class="space-y-3">
               <%= for analysis <- @active_analyses do %>
-                <div class="border border-white/5 rounded-lg p-4 hover:bg-white/[0.03] transition-colors">
+                <div class="border border-white/5 rounded-lg p-4 hover:bg-white/5 transition-colors">
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex-1 min-w-0">
                       <div class="font-medium text-white truncate">
@@ -314,7 +328,7 @@ defmodule PrismaticWeb.OsintLive do
 
       <%!-- Recent Reports --%>
       <div class="mt-8">
-        <div class="bg-white/[0.03] rounded-lg border border-white/5">
+        <div class="bg-white/5 rounded-lg border border-white/5">
           <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
             <h2 class="text-xl font-semibold text-white">
               Recent Reports
@@ -329,7 +343,7 @@ defmodule PrismaticWeb.OsintLive do
 
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead class="text-xs text-gray-400 uppercase bg-white/[0.02]">
+              <thead class="text-xs text-gray-400 uppercase bg-white/5">
                 <tr>
                   <th scope="col" class="px-6 py-3">Target</th>
                   <th scope="col" class="px-6 py-3">Type</th>
@@ -340,7 +354,7 @@ defmodule PrismaticWeb.OsintLive do
               </thead>
               <tbody>
                 <%= for report <- @recent_reports do %>
-                  <tr class="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                  <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
                     <td class="px-6 py-4 font-medium text-white">
                       {report.target}
                     </td>
@@ -387,118 +401,168 @@ defmodule PrismaticWeb.OsintLive do
   @spec render(term()) :: term()
   def render(%{live_action: :breach} = assigns) do
     ~H"""
-    <div>
-      <%!-- Header --%>
-      <div class="border-b border-white/5 pb-6 mb-8">
-        <h1 class="text-2xl font-bold text-white">
-          Breach Intelligence Hub
-        </h1>
-        <p class="mt-1 text-sm text-gray-400">
-          Data breach monitoring and analysis platform
-        </p>
-      </div>
+    <.inner_container variant={:case_detail} class="pb-24">
+      <%!--
+        Iter-3 cycle 3 pilot: UnifiedTable canonical pattern.
+        page_header (translucent) → unified_sidebar_layout
+          → :main slot (responsive grid of cards)
+          → :sidebar slot (sidebar_card stack)
+        Replaces ad-hoc lg:grid-cols-[1fr_320px] grid + duplicate sidebar
+        component (CDUP doctrine — single source of truth).
+        Iter-7 (2026-05-06): manual max-w-screen-xl div replaced with
+        canonical inner_container variant={:case_detail}.
+      --%>
+      <.page_header
+        title="Breach Intelligence Hub"
+        subtitle="Data breach monitoring and analysis across email, domain and credential exposure surfaces."
+        class="mb-8"
+      >
+        <:actions>
+          <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 rounded-full border border-emerald-500/20">
+            12 sources LIVE
+          </span>
+        </:actions>
+      </.page_header>
 
-      <%!-- Main Content: System Overview and Active Analyses 50/50 --%>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <%!-- System Overview - Left Column --%>
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg">
-          <div class="px-6 py-4 border-b border-white/5">
-            <h2 class="text-lg font-semibold text-white">System Overview</h2>
-          </div>
-          <div class="p-6">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between p-4 bg-emerald-500/10 rounded-lg">
-                <div class="flex items-center">
-                  <div class="w-10 h-10 bg-emerald-600 rounded-lg flex items-center justify-center mr-3">
-                    <.icon name="hero-check-circle" class="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p class="font-medium text-white">Database Status</p>
-                    <p class="text-sm text-gray-400">All systems operational</p>
-                  </div>
-                </div>
-                <div class="text-emerald-400 font-semibold">Online</div>
+      <UnifiedTable.unified_sidebar_layout>
+        <:main>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <%!-- System Overview - Left Column --%>
+            <div class="bg-white/5 border border-white/5 rounded-lg">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h2 class="text-lg font-semibold text-white">System Overview</h2>
               </div>
-
-              <div class="flex items-center justify-between p-4 bg-indigo-500/10 rounded-lg">
-                <div class="flex items-center">
-                  <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center mr-3">
-                    <.icon name="hero-server" class="w-5 h-5 text-white" />
+              <div class="p-6">
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between p-4 bg-emerald-500/10 rounded-lg">
+                    <div class="flex items-center">
+                      <div class="w-10 h-10 bg-emerald-600 rounded-lg flex items-center justify-center mr-3">
+                        <.icon name="hero-check-circle" class="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p class="font-medium text-white">Database Status</p>
+                        <p class="text-sm text-gray-400">All systems operational</p>
+                      </div>
+                    </div>
+                    <div class="text-emerald-400 font-semibold">Online</div>
                   </div>
-                  <div>
-                    <p class="font-medium text-white">Data Sources</p>
-                    <p class="text-sm text-gray-400">12 active databases</p>
+
+                  <div class="flex items-center justify-between p-4 bg-indigo-500/10 rounded-lg">
+                    <div class="flex items-center">
+                      <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                        <.icon name="hero-server" class="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p class="font-medium text-white">Data Sources</p>
+                        <p class="text-sm text-gray-400">12 active databases</p>
+                      </div>
+                    </div>
+                    <div class="text-indigo-400 font-semibold">Active</div>
                   </div>
-                </div>
-                <div class="text-indigo-400 font-semibold">Active</div>
-              </div>
 
-              <div class="flex items-center justify-between p-4 bg-amber-500/10 rounded-lg">
-                <div class="flex items-center">
-                  <div class="w-10 h-10 bg-amber-600 rounded-lg flex items-center justify-center mr-3">
-                    <.icon name="hero-clock" class="w-5 h-5 text-white" />
+                  <div class="flex items-center justify-between p-4 bg-amber-500/10 rounded-lg">
+                    <div class="flex items-center">
+                      <div class="w-10 h-10 bg-amber-600 rounded-lg flex items-center justify-center mr-3">
+                        <.icon name="hero-clock" class="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p class="font-medium text-white">Last Scan</p>
+                        <p class="text-sm text-gray-400">2 minutes ago</p>
+                      </div>
+                    </div>
+                    <div class="text-amber-400 font-semibold">Recent</div>
                   </div>
-                  <div>
-                    <p class="font-medium text-white">Last Scan</p>
-                    <p class="text-sm text-gray-400">2 minutes ago</p>
-                  </div>
-                </div>
-                <div class="text-amber-400 font-semibold">Recent</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <%!-- Active Analyses - Right Column --%>
-        <div class="bg-white/[0.03] border border-white/5 rounded-lg">
-          <div class="px-6 py-4 border-b border-white/5">
-            <h2 class="text-lg font-semibold text-white">Active Analyses</h2>
-          </div>
-          <div class="p-6">
-            <div class="space-y-4">
-              <div class="border border-white/5 rounded-lg p-4">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium text-white">Email Breach Check</span>
-                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-300">
-                    Running
-                  </span>
-                </div>
-                <div class="text-xs text-gray-400 mb-2">example@company.com</div>
-                <div class="w-full bg-white/5 rounded-full h-2">
-                  <div class="bg-indigo-500 h-2 rounded-full w-[65%]"></div>
-                </div>
-              </div>
-
-              <div class="border border-white/5 rounded-lg p-4">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium text-white">Domain Analysis</span>
-                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300">
-                    Complete
-                  </span>
-                </div>
-                <div class="text-xs text-gray-400 mb-2">target-company.com</div>
-                <div class="w-full bg-white/5 rounded-full h-2">
-                  <div class="bg-emerald-500 h-2 rounded-full w-full"></div>
-                </div>
-              </div>
-
-              <div class="border border-white/5 rounded-lg p-4">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium text-white">Credential Monitor</span>
-                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-300">
-                    Pending
-                  </span>
-                </div>
-                <div class="text-xs text-gray-400 mb-2">Monitoring 1,248 accounts</div>
-                <div class="w-full bg-white/5 rounded-full h-2">
-                  <div class="bg-amber-500 h-2 rounded-full w-1/4"></div>
                 </div>
               </div>
             </div>
+
+            <%!-- Active Analyses - Right Column --%>
+            <div class="bg-white/5 border border-white/5 rounded-lg">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h2 class="text-lg font-semibold text-white">Active Analyses</h2>
+              </div>
+              <div class="p-6">
+                <div class="space-y-4">
+                  <div class="border border-white/5 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-white">Email Breach Check</span>
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-300">
+                        Running
+                      </span>
+                    </div>
+                    <div class="text-xs text-gray-400 mb-2">example@company.com</div>
+                    <div class="w-full bg-white/5 rounded-full h-2">
+                      <div class="bg-indigo-500 h-2 rounded-full w-[65%]"></div>
+                    </div>
+                  </div>
+
+                  <div class="border border-white/5 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-white">Domain Analysis</span>
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300">
+                        Complete
+                      </span>
+                    </div>
+                    <div class="text-xs text-gray-400 mb-2">target-company.com</div>
+                    <div class="w-full bg-white/5 rounded-full h-2">
+                      <div class="bg-emerald-500 h-2 rounded-full w-full"></div>
+                    </div>
+                  </div>
+
+                  <div class="border border-white/5 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-white">Credential Monitor</span>
+                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-300">
+                        Pending
+                      </span>
+                    </div>
+                    <div class="text-xs text-gray-400 mb-2">Monitoring 1,248 accounts</div>
+                    <div class="w-full bg-white/5 rounded-full h-2">
+                      <div class="bg-amber-500 h-2 rounded-full w-1/4"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </:main>
+        <:sidebar>
+          <UnifiedTable.sidebar_card title="System Status" icon="hero-bolt">
+            <ul class="space-y-2 text-sm">
+              <li class="flex items-center justify-between">
+                <span class="text-gray-400">Active Sources</span>
+                <span class="font-semibold tabular-nums text-emerald-400">12</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span class="text-gray-400">Last Scan</span>
+                <span class="font-semibold tabular-nums text-amber-400">2m ago</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span class="text-gray-400">Monitored Accounts</span>
+                <span class="font-semibold tabular-nums text-indigo-400">1,248</span>
+              </li>
+            </ul>
+          </UnifiedTable.sidebar_card>
+          <UnifiedTable.sidebar_card title="Related" icon="hero-link">
+            <UnifiedTable.sidebar_link
+              navigate={~p"/hub/osint/tools"}
+              icon="hero-wrench-screwdriver"
+              label="OSINT Toolbox"
+            />
+            <UnifiedTable.sidebar_link
+              navigate={~p"/hub/osint/reports"}
+              icon="hero-document-chart-bar"
+              label="Recent Reports"
+            />
+            <UnifiedTable.sidebar_link
+              navigate={~p"/hub/glossary"}
+              icon="hero-book-open"
+              label="Glossary"
+            />
+          </UnifiedTable.sidebar_card>
+        </:sidebar>
+      </UnifiedTable.unified_sidebar_layout>
+    </.inner_container>
     """
   end
 
@@ -542,8 +606,9 @@ defmodule PrismaticWeb.OsintLive do
         []
     end
   rescue
-    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-      Logger.warning("Failed to load recent reports: #{Exception.message(e)}")
+    # ZERO:BARE_RESCUE_OK — defensive boundary on Osint context call (Ecto/Repo).
+    e ->
+      Logger.warning("Failed to load recent reports: #{inspect(e)}")
       []
   end
 
@@ -562,8 +627,9 @@ defmodule PrismaticWeb.OsintLive do
         []
     end
   rescue
-    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-      Logger.warning("Failed to load active analyses: #{Exception.message(e)}")
+    # ZERO:BARE_RESCUE_OK — defensive boundary on Osint context call (Ecto/Repo).
+    e ->
+      Logger.warning("Failed to load active analyses: #{inspect(e)}")
       []
   end
 
@@ -584,8 +650,9 @@ defmodule PrismaticWeb.OsintLive do
         }
     end
   rescue
-    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-      Logger.warning("Failed to load system stats: #{Exception.message(e)}")
+    # ZERO:BARE_RESCUE_OK — defensive boundary on Osint context call (Ecto/Repo).
+    e ->
+      Logger.warning("Failed to load system stats: #{inspect(e)}")
 
       %{
         total_reports: 0,
@@ -619,14 +686,19 @@ defmodule PrismaticWeb.OsintLive do
 
   # Cross-system helper functions
   # INTEGRATION_SEAM: Get from investigations context
+  # ZERO:BARE_RESCUE_OK — defensive boundary on Ecto/Repo call. Prior narrow
+  # rescue list only caught {RuntimeError, ArgumentError, UndefinedFunctionError},
+  # but Ecto can raise KeyError, FunctionClauseError, Postgrex.Error, and others.
+  # Uncaught exception killed the LiveView process and surfaced as a permanent
+  # "Attempting to reconnect" overlay on /hub/osint/breach.
   defp get_investigations_count do
     case Prismatic.Investigations.Investigation.count() do
       count when is_integer(count) -> count
       _ -> 0
     end
   rescue
-    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-      Logger.warning("Failed to load investigations count: #{Exception.message(e)}")
+    e ->
+      Logger.warning("Failed to load investigations count: #{inspect(e)}")
       0
   end
 
@@ -637,8 +709,9 @@ defmodule PrismaticWeb.OsintLive do
       _ -> 0
     end
   rescue
-    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-      Logger.warning("Failed to load active agents count: #{Exception.message(e)}")
+    # ZERO:BARE_RESCUE_OK — defensive boundary on AgentRegistry call.
+    e ->
+      Logger.warning("Failed to load active agents count: #{inspect(e)}")
       0
   end
 end

@@ -24,10 +24,15 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   """
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.HubLayout, only: [hub_layout: 1]
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
   alias PrismaticPerimeter.AttackSurface.Monitor
   alias PrismaticPerimeter.Compliance.Assessor
   alias PrismaticPerimeter.Reporting.SecurityRating
   alias PrismaticPerimeter.Risk.UnifiedScorer
+  alias PrismaticWeb.Components.Density
+  alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Perimeter.Components.ComplianceStatusComponent
   alias PrismaticWeb.Perimeter.Components.GradeBadgeComponent
   alias PrismaticWeb.Perimeter.Components.RiskSummaryComponent
@@ -48,6 +53,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
       |> assign_page_metadata()
       |> assign(:tenant_id, tenant_id)
       |> assign(:loading, true)
+      |> assign(:density, Density.classes(:default))
       |> assign_default_dashboard_data()
 
     if connected?(socket) do
@@ -220,7 +226,16 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
 
   defp assign_page_metadata(socket) do
     socket
-    |> assign(:page_title, "Perimeter Dashboard")
+    |> assign(
+      UnifiedTable.unified_seo(
+        page_title: "Perimeter — External Attack Surface Management",
+        description: "EASM dashboard: security grade A-F, asset discovery, NIS2/ZKB compliance, risk trends.",
+        image: "/images/og/perimeter.png",
+        type: "website",
+        current_url: PrismaticWeb.Endpoint.url() <> "/perimeter"
+      )
+    )
+    |> assign(:current_page, :perimeter)
     |> assign(:page_description, "External Attack Surface Management - Security Overview")
   end
 
@@ -274,273 +289,253 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-900">
-      <!-- Header -->
-      <div class="bg-gray-800 border-b border-gray-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <h1 class="text-2xl font-bold text-white flex items-center">
-                <svg class="w-8 h-8 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
-                Prismatic Perimeter
-              </h1>
-              <p class="mt-1 text-sm text-gray-400">External Attack Surface Management - MVP Dashboard</p>
-            </div>
-
-            <div class="flex items-center space-x-4">
-              <%= if @loading do %>
-                <div class="flex items-center text-gray-400">
-                  <svg class="animate-spin h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path
-                      class="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    >
-                    </path>
-                  </svg>
-                  Loading...
-                </div>
-              <% else %>
-                <div class="text-sm text-gray-400">
-                  Last update: {time_ago(@last_update)}
-                </div>
-              <% end %>
-
-              <button
-                phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-blue-500"
+    <.hub_layout section={:perimeter} current_tab="dashboard">
+      <:actions>
+        <%= if @loading do %>
+          <div class="flex items-center text-gray-400 text-sm">
+            <svg class="animate-spin h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               >
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-                Refresh
-              </button>
-
-              <.link
-                navigate={~p"/perimeter/easm"}
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500"
-              >
-                Advanced View
-              </.link>
-            </div>
+              </path>
+            </svg>
+            Loading...
           </div>
-        </div>
-      </div>
-      
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Security Grade Card -->
-        <div class="mb-8">
-          <.live_component
-            module={GradeBadgeComponent}
-            id="security-grade"
-            rating={@security_rating}
-          />
-        </div>
-        
+        <% else %>
+          <div class="text-xs text-gray-400 hidden sm:block">
+            Last update: {time_ago(@last_update)}
+          </div>
+        <% end %>
+
+        <button
+          type="button"
+          phx-click="refresh"
+          class="inline-flex items-center px-3 py-1.5 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Refresh
+        </button>
+
+        <.link
+          navigate={~p"/hub/perimeter/easm"}
+          class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          Advanced View
+        </.link>
+      </:actions>
+
+      <.inner_container variant={:dashboard}>
+        <div class={["space-y-6", @density.section]}>
+          <!-- Security Grade Card -->
+          <div class="mb-8">
+            <.live_component
+              module={GradeBadgeComponent}
+              id="security-grade"
+              rating={@security_rating}
+            />
+          </div>
+          
     <!-- Key Metrics Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-          <!-- Total Domains -->
-          <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-gray-400 text-sm mb-1">Total Domains</p>
-                <p class="text-3xl font-bold text-white">{@metrics.summary.total_domains}</p>
-                <p class="text-blue-400 text-sm mt-2">
-                  {@metrics.summary.monitored_domains} monitored
-                </p>
-              </div>
-              <div class="bg-blue-900/50 rounded-lg p-3">
-                <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-                  />
-                </svg>
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Total Domains -->
+            <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm mb-1">Total Domains</p>
+                  <p class="text-3xl font-bold text-white">{@metrics.summary.total_domains}</p>
+                  <p class="text-blue-400 text-sm mt-2">
+                    {@metrics.summary.monitored_domains} monitored
+                  </p>
+                </div>
+                <div class="bg-blue-900/50 rounded-lg p-3">
+                  <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                    />
+                  </svg>
+                </div>
               </div>
             </div>
-          </div>
-          
+            
     <!-- Risk Score -->
-          <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-gray-400 text-sm mb-1">Risk Score</p>
-                <p class="text-3xl font-bold text-yellow-400">
-                  {Float.round(@metrics.risk_metrics.average_score * 100, 1)}%
-                </p>
-                <p class={"text-sm mt-2 #{if @metrics.risk_metrics.trend == :improving, do: "text-green-400", else: "text-red-400"}"}>
-                  {if @metrics.risk_metrics.trend == :improving, do: "Improving", else: "Degrading"}
-                </p>
-              </div>
-              <div class="bg-yellow-900/50 rounded-lg p-3">
-                <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                  />
-                </svg>
+            <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm mb-1">Risk Score</p>
+                  <p class="text-3xl font-bold text-yellow-400">
+                    {Float.round(@metrics.risk_metrics.average_score * 100, 1)}%
+                  </p>
+                  <p class={"text-sm mt-2 #{if @metrics.risk_metrics.trend == :improving, do: "text-green-400", else: "text-red-400"}"}>
+                    {if @metrics.risk_metrics.trend == :improving, do: "Improving", else: "Degrading"}
+                  </p>
+                </div>
+                <div class="bg-yellow-900/50 rounded-lg p-3">
+                  <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
+                  </svg>
+                </div>
               </div>
             </div>
-          </div>
-          
+            
     <!-- Critical Findings -->
-          <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-gray-400 text-sm mb-1">Critical Findings</p>
-                <p class="text-3xl font-bold text-red-400">{@metrics.risk_metrics.critical_findings}</p>
-                <p class="text-gray-400 text-sm mt-2">
-                  {@metrics.risk_metrics.high_risk_domains} high-risk domains
-                </p>
-              </div>
-              <div class="bg-red-900/50 rounded-lg p-3">
-                <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+            <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm mb-1">Critical Findings</p>
+                  <p class="text-3xl font-bold text-red-400">{@metrics.risk_metrics.critical_findings}</p>
+                  <p class="text-gray-400 text-sm mt-2">
+                    {@metrics.risk_metrics.high_risk_domains} high-risk domains
+                  </p>
+                </div>
+                <div class="bg-red-900/50 rounded-lg p-3">
+                  <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
               </div>
             </div>
-          </div>
-          
+            
     <!-- Active Monitors -->
-          <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-gray-400 text-sm mb-1">Active Monitors</p>
-                <p class="text-3xl font-bold text-green-400">{@metrics.monitoring.active_monitors}</p>
-                <p class="text-gray-400 text-sm mt-2">
-                  {@metrics.monitoring.changes_detected} changes detected
-                </p>
-              </div>
-              <div class="bg-green-900/50 rounded-lg p-3">
-                <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                  />
-                </svg>
+            <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-400 text-sm mb-1">Active Monitors</p>
+                  <p class="text-3xl font-bold text-green-400">{@metrics.monitoring.active_monitors}</p>
+                  <p class="text-gray-400 text-sm mt-2">
+                    {@metrics.monitoring.changes_detected} changes detected
+                  </p>
+                </div>
+                <div class="bg-green-900/50 rounded-lg p-3">
+                  <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    />
+                  </svg>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-        
-    <!-- Two Column Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <!-- Risk Summary -->
-          <div>
-            <.live_component
-              module={RiskSummaryComponent}
-              id="risk-summary"
-              metrics={@metrics}
-              risk_trend={@risk_trend}
-            />
           </div>
           
+    <!-- Two Column Layout -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Risk Summary -->
+            <div>
+              <.live_component
+                module={RiskSummaryComponent}
+                id="risk-summary"
+                metrics={@metrics}
+                risk_trend={@risk_trend}
+              />
+            </div>
+            
     <!-- Compliance Status -->
-          <div>
-            <.live_component
-              module={ComplianceStatusComponent}
-              id="compliance-status"
-              compliance={@compliance_status}
-            />
+            <div>
+              <.live_component
+                module={ComplianceStatusComponent}
+                id="compliance-status"
+                compliance={@compliance_status}
+              />
+            </div>
           </div>
-        </div>
-        
+          
     <!-- Recent Discoveries Timeline -->
-        <div class="mt-8">
-          <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
-            <div class="flex items-center justify-between mb-6">
-              <h3 class="text-lg font-semibold text-white">Recent Discoveries</h3>
-              <button
-                phx-click="view_details"
-                phx-value-type="assets"
-                class="text-blue-400 hover:text-blue-300 text-sm"
-              >
-                View all assets
-              </button>
-            </div>
+          <div class="mt-8">
+            <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
+              <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-white">Recent Discoveries</h3>
+                <button
+                  phx-click="view_details"
+                  phx-value-type="assets"
+                  class="text-blue-400 hover:text-blue-300 text-sm"
+                >
+                  View all assets
+                </button>
+              </div>
 
-            <div class="space-y-4">
-              <%= for discovery <- @recent_discoveries do %>
-                <div class="flex items-start space-x-4 p-4 bg-gray-700/50 rounded-lg border border-gray-600 hover:border-gray-500 transition-colors">
-                  <div class={"flex-shrink-0 p-2 rounded-lg #{risk_level_class(discovery.risk_level)} bg-gray-800"}>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d={discovery_type_icon(discovery.type)}
-                      />
-                    </svg>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-center space-x-2">
-                      <span class="text-white font-medium truncate">{discovery.value}</span>
-                      <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{risk_level_class(discovery.risk_level)} bg-gray-800"}>
-                        {discovery.risk_level}
-                      </span>
+              <div class="space-y-4">
+                <%= for discovery <- @recent_discoveries do %>
+                  <div class="flex items-start space-x-4 p-4 bg-gray-700/50 rounded-lg border border-gray-600 hover:border-gray-500 transition-colors">
+                    <div class={"flex-shrink-0 p-2 rounded-lg #{risk_level_class(discovery.risk_level)} bg-gray-800"}>
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d={discovery_type_icon(discovery.type)}
+                        />
+                      </svg>
                     </div>
-                    <div class="flex items-center mt-1 text-sm text-gray-400">
-                      <span class="capitalize">{discovery.type |> Atom.to_string() |> String.replace("_", " ")}</span>
-                      <span class="mx-2">-</span>
-                      <span>{time_ago(discovery.discovered_at)}</span>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center space-x-2">
+                        <span class="text-white font-medium truncate">{discovery.value}</span>
+                        <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{risk_level_class(discovery.risk_level)} bg-gray-800"}>
+                          {discovery.risk_level}
+                        </span>
+                      </div>
+                      <div class="flex items-center mt-1 text-sm text-gray-400">
+                        <span class="capitalize">{discovery.type |> Atom.to_string() |> String.replace("_", " ")}</span>
+                        <span class="mx-2">-</span>
+                        <span>{time_ago(discovery.discovered_at)}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              <% end %>
+                <% end %>
+              </div>
             </div>
           </div>
-        </div>
-        
+          
     <!-- Grade Distribution -->
-        <div class="mt-8">
-          <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
-            <h3 class="text-lg font-semibold text-white mb-6">Security Rating Distribution</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-              <%= for {grade, count} <- @metrics.security_ratings do %>
-                <div class="text-center">
-                  <div class={"inline-flex items-center justify-center w-12 h-12 rounded-lg text-xl font-bold mb-2 #{grade_class(grade)}"}>
-                    {grade}
+          <div class="mt-8">
+            <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
+              <h3 class="text-lg font-semibold text-white mb-6">Security Rating Distribution</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                <%= for {grade, count} <- @metrics.security_ratings do %>
+                  <div class="text-center">
+                    <div class={"inline-flex items-center justify-center w-12 h-12 rounded-lg text-xl font-bold mb-2 #{grade_class(grade)}"}>
+                      {grade}
+                    </div>
+                    <p class="text-2xl font-bold text-white">{count}</p>
+                    <p class="text-sm text-gray-400">domains</p>
                   </div>
-                  <p class="text-2xl font-bold text-white">{count}</p>
-                  <p class="text-sm text-gray-400">domains</p>
-                </div>
-              <% end %>
+                <% end %>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </.inner_container>
+    </.hub_layout>
     """
   end
 
