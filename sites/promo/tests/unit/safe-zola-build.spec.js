@@ -76,4 +76,38 @@ describe('safe-zola-build.sh resolve_out_abs()', () => {
     const legacy = src.match(/local out_abs="\$PROMO_DIR\/\$OUTPUT_DIR"/g) || [];
     expect(legacy.length).toBe(0);
   });
+
+  // Allowlist guard regression tests (added 2026-05-04)
+  // Bug: case stmt `"$PROMO_DIR"/*) ;; *) die ...` refused all absolute paths,
+  // breaking the deploy chain (deploy-to-github-pages.sh defaults DEPLOY_DIR
+  // to /private/tmp/prismatic-promo-fresh, which got rejected even though
+  // resolve_out_abs() correctly resolved it).
+  // Fix: allowlist /tmp/, /private/tmp/, /var/folders/ in addition to PROMO_DIR.
+  test('allowlist accepts /private/tmp/* deploy paths (regression for deploy chain)', () => {
+    const src = fs.readFileSync(SAFE_ZOLA, 'utf8');
+    expect(src).toMatch(/\/private\/tmp\/\*/);
+  });
+
+  test('allowlist accepts /tmp/* and /var/folders/* (macOS scratch)', () => {
+    const src = fs.readFileSync(SAFE_ZOLA, 'utf8');
+    expect(src).toMatch(/\/tmp\/\*/);
+    expect(src).toMatch(/\/var\/folders\/\*/);
+  });
+
+  test('empty/root OUTPUT_DIR is rejected (defense against unset envs)', () => {
+    const src = fs.readFileSync(SAFE_ZOLA, 'utf8');
+    expect(src).toMatch(/Refusing: resolved OUTPUT_DIR is empty or root/);
+  });
+
+  test('non-directory existing OUTPUT_DIR is rejected (no rm -rf on file)', () => {
+    const src = fs.readFileSync(SAFE_ZOLA, 'utf8');
+    expect(src).toMatch(/OUTPUT_DIR exists but is not a directory/);
+  });
+
+  test('path-traversal "../" in OUTPUT_DIR is rejected (bash glob bypass guard)', () => {
+    // Without this, /tmp/../etc would match /tmp/* in the case stmt and rm -rf /etc.
+    const src = fs.readFileSync(SAFE_ZOLA, 'utf8');
+    expect(src).toMatch(/contains path traversal/);
+    expect(src).toMatch(/\*"\/\.\.\/"\*/);
+  });
 });

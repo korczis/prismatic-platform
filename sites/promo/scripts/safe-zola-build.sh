@@ -287,15 +287,33 @@ monitor_memory() {
 run_build() {
     cd "$PROMO_DIR"
 
-    # Clean output dir before build (refuse if it's outside PROMO_DIR; sanity check)
+    # Clean output dir before build. Refuse paths outside an allowlist to
+    # protect against accidental rm -rf / when OUTPUT_DIR is empty/malicious.
+    # Allowlist: under PROMO_DIR (default `public`) OR scratch prefixes used
+    # by deploy-to-github-pages.sh (/tmp/, /private/tmp/, /var/folders/ for
+    # macOS mktemp). Anything else is rejected. Discovered 2026-05-04: the
+    # original PROMO_DIR-only guard broke the deploy chain because
+    # deploy-to-github-pages.sh sets DEPLOY_DIR=/private/tmp/prismatic-promo-fresh.
     local out_abs="$(resolve_out_abs)"
+    if [[ -z "$out_abs" || "$out_abs" == "/" ]]; then
+        die 7 "Refusing: resolved OUTPUT_DIR is empty or root ('$out_abs')."
+    fi
+    # Reject path-traversal: bash glob matches prefix literally, so a value like
+    # '/tmp/../etc' would pass '/tmp/*' but rm -rf would target /etc. Reject any
+    # '..' segment before the case statement runs.
+    if [[ "$out_abs" == *"/../"* || "$out_abs" == *"/.." || "$out_abs" == "../"* ]]; then
+        die 7 "Refusing: OUTPUT_DIR contains path traversal ('..') — '$out_abs'."
+    fi
     case "$out_abs" in
         "$PROMO_DIR"/*) ;;
-        *) die 7 "Resolved OUTPUT_DIR='$out_abs' is outside PROMO_DIR='$PROMO_DIR'. Refusing." ;;
+        /tmp/*|/private/tmp/*|/var/folders/*) ;;
+        *) die 7 "Resolved OUTPUT_DIR='$out_abs' is outside the allowlist (PROMO_DIR, /tmp, /private/tmp, /var/folders). Refusing." ;;
     esac
     if [[ -d "$out_abs" ]]; then
         log "Cleaning previous output: $out_abs"
         rm -rf "$out_abs"
+    elif [[ -e "$out_abs" ]]; then
+        die 7 "OUTPUT_DIR exists but is not a directory: $out_abs"
     fi
 
     # Soft RSS limit via ulimit -v (virtual memory in KB).
