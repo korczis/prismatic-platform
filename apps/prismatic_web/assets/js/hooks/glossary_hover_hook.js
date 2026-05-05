@@ -137,8 +137,12 @@ const GlossaryHover = {
    * Show hover card via LiveView
    */
   showHoverCard(event, slug) {
-    const position = this.calculatePosition(event);
+    // Skip when GlossaryHoverComponent is not mounted on this page —
+    // otherwise pushEvent routes to the root LiveView (no handler) and
+    // times out after 5s, spamming the console on every term hover.
+    if (!document.getElementById('glossary-hover-container')) return;
 
+    const position = this.calculatePosition(event);
 
     // Update state
     this.state.currentSlug = slug;
@@ -161,7 +165,7 @@ const GlossaryHover = {
    */
   hideHoverCard() {
     if (!this.state.isVisible) return;
-
+    if (!document.getElementById('glossary-hover-container')) return;
 
     // Update state
     this.state.currentSlug = null;
@@ -213,6 +217,7 @@ const GlossaryHover = {
    */
   updatePosition(event) {
     if (!this.state.isVisible) return;
+    if (!document.getElementById('glossary-hover-container')) return;
 
     const position = this.calculatePosition(event);
 
