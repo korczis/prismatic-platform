@@ -14,6 +14,7 @@ defmodule PrismaticWeb.OsintLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PageHeader, only: [page_header: 1]
   import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
 
   alias PrismaticWeb.Components.UnifiedTable
@@ -61,7 +62,18 @@ defmodule PrismaticWeb.OsintLive do
   end
 
   defp apply_action(socket, :index, _params) do
-    assign(socket, :page_title, "OSINT Intelligence Hub")
+    socket
+    |> assign(
+      UnifiedTable.unified_seo(
+        page_title: "OSINT Intelligence Hub",
+        description:
+          "Comprehensive Open Source Intelligence gathering and analysis platform — email, domain, IP, text intelligence + 27k+ EU sources.",
+        image: "/images/og/osint.png",
+        type: "website",
+        current_url: PrismaticWeb.Endpoint.url() <> "/osint"
+      )
+    )
+    |> assign(:current_page, :osint_index)
   end
 
   defp apply_action(socket, :breach, _params) do
@@ -91,57 +103,50 @@ defmodule PrismaticWeb.OsintLive do
   @spec render(term()) :: term()
   def render(%{live_action: :index} = assigns) do
     ~H"""
-    <div>
-      <%!-- Page Header --%>
-      <div class="border-b border-white/5 pb-6 mb-8">
-        <div class="flex items-start justify-between">
-          <div class="flex-1">
-            <h1 class="text-3xl font-bold text-white">
-              OSINT Intelligence Hub
-            </h1>
-            <p class="mt-1 text-sm text-gray-400">
-              Comprehensive Open Source Intelligence gathering and analysis platform
-            </p>
+    <.inner_container variant={:app}>
+      <.page_header
+        title="OSINT Intelligence Hub"
+        subtitle="Comprehensive Open Source Intelligence gathering and analysis platform"
+        class="mb-6"
+      >
+        <:actions>
+          <.link
+            navigate={~p"/osint/analyze"}
+            class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
+          >
+            <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" /> New Analysis
+          </.link>
+          <.link
+            navigate={~p"/investigations"}
+            class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-gray-300 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+          >
+            <.icon name="hero-folder-open" class="w-5 h-5 mr-2" /> View Cases
+          </.link>
+        </:actions>
+      </.page_header>
 
-            <%!-- Cross-System Status Indicators --%>
-            <div class="flex items-center space-x-4 mt-3">
-              <.link
-                navigate={~p"/investigations"}
-                class="inline-flex items-center text-xs text-amber-400 hover:text-amber-300"
-              >
-                <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" />
-                {@investigations_count} Active Cases
-              </.link>
-              <.link
-                navigate={~p"/hub/agents"}
-                class="inline-flex items-center text-xs text-purple-400 hover:text-purple-300"
-              >
-                <.icon name="hero-user-group" class="w-3 h-3 mr-1" />
-                {@active_agents_count} Agents Ready
-              </.link>
-              <.link
-                navigate={~p"/osint/eu/providers"}
-                class="inline-flex items-center text-xs text-emerald-400 hover:text-emerald-300"
-              >
-                <.icon name="hero-globe-europe-africa" class="w-3 h-3 mr-1" /> 27k+ EU Sources
-              </.link>
-            </div>
-          </div>
-          <div class="flex gap-3 ml-6">
-            <.link
-              navigate={~p"/osint/analyze"}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
-            >
-              <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" /> New Analysis
-            </.link>
-            <.link
-              navigate={~p"/investigations"}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-gray-300 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
-            >
-              <.icon name="hero-folder-open" class="w-5 h-5 mr-2" /> View Cases
-            </.link>
-          </div>
-        </div>
+      <%!-- Cross-System Status Indicators (preserved from prior layout) --%>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-8 text-xs">
+        <.link
+          navigate={~p"/investigations"}
+          class="inline-flex items-center text-amber-400 hover:text-amber-300"
+        >
+          <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" />
+          {@investigations_count} Active Cases
+        </.link>
+        <.link
+          navigate={~p"/hub/agents"}
+          class="inline-flex items-center text-purple-400 hover:text-purple-300"
+        >
+          <.icon name="hero-user-group" class="w-3 h-3 mr-1" />
+          {@active_agents_count} Agents Ready
+        </.link>
+        <.link
+          navigate={~p"/osint/eu/providers"}
+          class="inline-flex items-center text-emerald-400 hover:text-emerald-300"
+        >
+          <.icon name="hero-globe-europe-africa" class="w-3 h-3 mr-1" /> 27k+ EU Sources
+        </.link>
       </div>
 
       <%!-- Quick Actions Grid --%>
@@ -394,7 +399,7 @@ defmodule PrismaticWeb.OsintLive do
           </div>
         </div>
       </div>
-    </div>
+    </.inner_container>
     """
   end
 
