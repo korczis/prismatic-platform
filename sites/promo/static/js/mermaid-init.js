@@ -283,17 +283,28 @@
         });
     }
 
+    // Helper: invoke caller's continuation if provided. Centralizing this
+    // makes the contract obvious — every branch of loadMermaid() ends with
+    // exactly one call to runCallback(callback), no skipped paths.
+    function runCallback(cb) {
+        if (typeof cb === 'function') {
+            cb();
+        }
+    }
+
     // Resolve mermaid availability. base.html's chained loader injects this
     // script in mlib.onload OR mlib.onerror; either way we run, but
     // window.mermaid is only defined when vendor loaded successfully.
-    // Caller passes a callback that should run downstream rendering — it MUST
+    // Caller passes a callback that runs downstream rendering — it MUST
     // fire on every branch (success AND fallback) so callers don't silently
     // hang. initMermaid/renderDiagrams are individually guarded on
     // typeof mermaid !== 'undefined' so calling them in fallback is safe.
     function loadMermaid(callback) {
+        // Success branch: vendor loaded, mermaid is available. Fire callback,
+        // then return so we don't run the fallback DOM patch unnecessarily.
         if (MERMAID_LOADED || typeof mermaid !== 'undefined') {
             MERMAID_LOADED = true;
-            if (callback) callback();
+            runCallback(callback);
             return;
         }
 
@@ -337,10 +348,11 @@
             }
         });
 
-        // Always fire the callback so the caller's chain (initMermaid +
-        // renderDiagrams) progresses — those functions self-guard on
-        // typeof mermaid !== 'undefined' and bail safely when vendor missing.
-        if (callback) callback();
+        // Fallback branch: vendor not loaded, source-view applied. Always
+        // fire callback so caller's chain (initMermaid + renderDiagrams)
+        // progresses — those functions self-guard on
+        // typeof mermaid !== 'undefined' and bail safely when missing.
+        runCallback(callback);
     }
 
     // Check if page has any mermaid content
