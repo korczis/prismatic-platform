@@ -25,6 +25,13 @@ defmodule PrismaticWeb.Components.PrismaticLayout do
     * `metadata_bar/1` — strip of timestamps/tags/author/status
     * `cta_group/1` — CTA button cluster
     * `card/1` — generic dark card with eyebrow/title/meta/actions
+    * `mobile_drawer/1` — Alpine x-data hamburger + slide drawer wrapper
+    * `alert/1` — info/warning/error/success banner (dismissible)
+    * `badge/1` — status/tag pill library (5 tones × 3 sizes)
+
+  Breadcrumbs are intentionally NOT here — use the canonical
+  `PrismaticWeb.Components.Navigation.breadcrumb/1` (schema.org JSON-LD,
+  itemscope microdata, theme variants, auto-generation).
 
   ## Usage
 
@@ -441,6 +448,269 @@ defmodule PrismaticWeb.Components.PrismaticLayout do
   end
 
   # ---------------------------------------------------------------------------
+  # mobile_drawer/1 — Alpine x-data hamburger + slide drawer
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Renders a mobile drawer wrapper with hamburger toggle and backdrop overlay.
+
+  The `:trigger` slot renders the hamburger button (visible `<lg`). The
+  `:content` slot renders the drawer body (slides in from the left when
+  toggled). Backdrop overlay closes the drawer on click.
+
+  Uses Alpine.js (`x-data`, `x-show`, `x-transition`) for state. The drawer
+  must be rendered ABOVE other content (uses `z-40` for backdrop and `z-50`
+  for the drawer panel itself).
+
+  ## Attributes
+
+    * `:id` — unique id for this drawer instance (default `"mobile-drawer"`)
+    * `:width` — drawer width class (default `"w-72"`)
+    * `:class` — additional Tailwind classes for the drawer panel
+    * `:trigger_class` — additional classes for the hamburger button
+
+  ## Slots
+
+    * `:trigger` — hamburger button content (icon)
+    * `:content` (required) — drawer body
+
+  ## Example
+
+      <.mobile_drawer id="sidebar-drawer">
+        <:trigger>
+          <.icon name="hero-bars-3" class="w-6 h-6 text-gray-300" />
+        </:trigger>
+        <:content>
+          <.live_component module={Sidebar} id="sidebar" />
+        </:content>
+      </.mobile_drawer>
+  """
+  attr :id, :string, default: "mobile-drawer"
+  attr :width, :string, default: "w-72"
+  attr :class, :string, default: ""
+  attr :trigger_class, :string, default: ""
+  attr :rest, :global
+
+  slot :trigger
+  slot :content, required: true
+
+  @spec mobile_drawer(map()) :: Rendered.t()
+  def mobile_drawer(assigns) do
+    ~H"""
+    <div x-data="{ open: false }" {@rest}>
+      <button
+        type="button"
+        @click="open = !open"
+        aria-label="Open navigation menu"
+        aria-controls={@id}
+        class={[
+          "lg:hidden inline-flex items-center justify-center p-2 rounded-lg",
+          "text-gray-400 hover:text-white hover:bg-white/5",
+          "focus:outline-none focus:ring-2 focus:ring-white/20",
+          "min-w-[44px] min-h-[44px]",
+          @trigger_class
+        ]}
+      >
+        <span :if={@trigger == []}>
+          <.icon name="hero-bars-3" class="w-6 h-6" />
+        </span>
+        {render_slot(@trigger)}
+      </button>
+
+      <div
+        x-show="open"
+        x-transition:enter="transition-opacity ease-linear duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition-opacity ease-linear duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        @click="open = false"
+        class="lg:hidden fixed inset-0 z-40 bg-gray-950/75 backdrop-blur-sm"
+        x-cloak
+      >
+      </div>
+
+      <aside
+        id={@id}
+        x-show="open"
+        x-transition:enter="transition transform ease-out duration-200"
+        x-transition:enter-start="-translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transition transform ease-in duration-150"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="-translate-x-full"
+        class={[
+          "lg:hidden fixed inset-y-0 left-0 z-50 overflow-y-auto",
+          "bg-gray-900 border-r border-white/5 shadow-2xl",
+          @width,
+          @class
+        ]}
+        x-cloak
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation drawer"
+      >
+        <div class="flex justify-end p-3">
+          <button
+            type="button"
+            @click="open = false"
+            aria-label="Close navigation menu"
+            class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 min-w-[44px] min-h-[44px] flex items-center justify-center"
+          >
+            <.icon name="hero-x-mark" class="w-6 h-6" />
+          </button>
+        </div>
+        <div class="px-3 pb-6">
+          {render_slot(@content)}
+        </div>
+      </aside>
+    </div>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # alert/1 — info/warning/error/success banner
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Renders an alert banner (info / success / warning / danger).
+
+  Optionally dismissible via Alpine.js. When `:dismissible` is true, the
+  alert wraps in `x-data="{ open: true }"` and shows a close button that
+  hides it. State is per-page (not persisted).
+
+  ## Attributes
+
+    * `:tone` — `:info` (default), `:success`, `:warning`, `:danger`
+    * `:title` — optional bold heading
+    * `:dismissible` — show close button (default `false`)
+    * `:icon` — Heroicon name (default depends on tone)
+    * `:class` — additional Tailwind classes
+
+  ## Slots
+
+    * `:inner_block` (required) — alert message body
+
+  ## Example
+
+      <.alert tone={:warning} title="Heads up" dismissible>
+        This investigation has unsaved changes.
+      </.alert>
+  """
+  attr :tone, :atom, default: :info, values: [:info, :success, :warning, :danger]
+  attr :title, :string, default: nil
+  attr :dismissible, :boolean, default: false
+  attr :icon, :string, default: nil
+  attr :class, :string, default: ""
+  attr :rest, :global
+
+  slot :inner_block, required: true
+
+  @spec alert(map()) :: Rendered.t()
+  def alert(assigns) do
+    tone_classes = alert_tone_classes(assigns.tone)
+    icon_name = assigns.icon || alert_default_icon(assigns.tone)
+
+    assigns =
+      assigns
+      |> assign(:tone_classes, tone_classes)
+      |> assign(:icon_name, icon_name)
+
+    ~H"""
+    <div
+      x-data={if @dismissible, do: "{ open: true }", else: ""}
+      x-show={if @dismissible, do: "open", else: nil}
+      role="alert"
+      class={[
+        "flex items-start gap-3 p-4 rounded-lg border",
+        @tone_classes,
+        @class
+      ]}
+      {@rest}
+    >
+      <.icon name={@icon_name} class="w-5 h-5 flex-shrink-0 mt-0.5" />
+      <div class="flex-1 min-w-0 text-sm">
+        <p :if={@title} class="font-semibold mb-1">{@title}</p>
+        <div>{render_slot(@inner_block)}</div>
+      </div>
+      <button
+        :if={@dismissible}
+        type="button"
+        @click="open = false"
+        aria-label="Dismiss"
+        class="flex-shrink-0 p-1 rounded hover:bg-white/10 transition-colors min-w-[28px] min-h-[28px] flex items-center justify-center"
+      >
+        <.icon name="hero-x-mark" class="w-4 h-4" />
+      </button>
+    </div>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # badge/1 — status/tag pill library
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Renders a status/tag pill badge.
+
+  Five tones (default / success / warning / danger / info) × three sizes
+  (`:sm`, `:md`, `:base`). Use for status badges, tag labels, count chips.
+
+  ## Attributes
+
+    * `:tone` — `:default` (gray), `:success`, `:warning`, `:danger`, `:info`
+    * `:size` — `:sm`, `:md` (default), `:base`
+    * `:icon` — optional Heroicon name (rendered before label)
+    * `:class` — additional Tailwind classes
+
+  ## Slots
+
+    * `:inner_block` (required) — badge label
+
+  ## Example
+
+      <.badge tone={:success}>Active</.badge>
+      <.badge tone={:warning} icon="hero-exclamation-triangle">Pending</.badge>
+      <.badge tone={:danger} size={:sm}>Critical</.badge>
+  """
+  attr :tone, :atom, default: :default, values: [:default, :success, :warning, :danger, :info]
+  attr :size, :atom, default: :md, values: [:sm, :md, :base]
+  attr :icon, :string, default: nil
+  attr :class, :string, default: ""
+  attr :rest, :global
+
+  slot :inner_block, required: true
+
+  @spec badge(map()) :: Rendered.t()
+  def badge(assigns) do
+    tone_classes = badge_tone_classes(assigns.tone)
+    size_classes = badge_size_classes(assigns.size)
+    icon_size_class = badge_icon_size_class(assigns.size)
+
+    assigns =
+      assigns
+      |> assign(:tone_classes, tone_classes)
+      |> assign(:size_classes, size_classes)
+      |> assign(:icon_size_class, icon_size_class)
+
+    ~H"""
+    <span
+      class={[
+        "inline-flex items-center gap-1.5 font-medium rounded-full border",
+        @tone_classes,
+        @size_classes,
+        @class
+      ]}
+      {@rest}
+    >
+      <.icon :if={@icon} name={@icon} class={@icon_size_class} />
+      {render_slot(@inner_block)}
+    </span>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
   # Private helpers
   # ---------------------------------------------------------------------------
 
@@ -459,4 +729,33 @@ defmodule PrismaticWeb.Components.PrismaticLayout do
   defp card_tone_classes(:warning), do: "bg-amber-950/30 border border-amber-500/20"
   defp card_tone_classes(:danger), do: "bg-red-950/30 border border-red-500/20"
   defp card_tone_classes(:info), do: "bg-blue-950/30 border border-blue-500/20"
+
+  @spec alert_tone_classes(:info | :success | :warning | :danger) :: String.t()
+  defp alert_tone_classes(:info), do: "bg-blue-950/40 border-blue-500/30 text-blue-100"
+  defp alert_tone_classes(:success), do: "bg-emerald-950/40 border-emerald-500/30 text-emerald-100"
+  defp alert_tone_classes(:warning), do: "bg-amber-950/40 border-amber-500/30 text-amber-100"
+  defp alert_tone_classes(:danger), do: "bg-red-950/40 border-red-500/30 text-red-100"
+
+  @spec alert_default_icon(:info | :success | :warning | :danger) :: String.t()
+  defp alert_default_icon(:info), do: "hero-information-circle"
+  defp alert_default_icon(:success), do: "hero-check-circle"
+  defp alert_default_icon(:warning), do: "hero-exclamation-triangle"
+  defp alert_default_icon(:danger), do: "hero-x-circle"
+
+  @spec badge_tone_classes(:default | :success | :warning | :danger | :info) :: String.t()
+  defp badge_tone_classes(:default), do: "bg-gray-800 border-white/10 text-gray-300"
+  defp badge_tone_classes(:success), do: "bg-emerald-950/60 border-emerald-500/30 text-emerald-300"
+  defp badge_tone_classes(:warning), do: "bg-amber-950/60 border-amber-500/30 text-amber-300"
+  defp badge_tone_classes(:danger), do: "bg-red-950/60 border-red-500/30 text-red-300"
+  defp badge_tone_classes(:info), do: "bg-blue-950/60 border-blue-500/30 text-blue-300"
+
+  @spec badge_size_classes(:sm | :md | :base) :: String.t()
+  defp badge_size_classes(:sm), do: "px-2 py-0.5 text-[11px]"
+  defp badge_size_classes(:md), do: "px-2.5 py-1 text-xs"
+  defp badge_size_classes(:base), do: "px-3 py-1.5 text-sm"
+
+  @spec badge_icon_size_class(:sm | :md | :base) :: String.t()
+  defp badge_icon_size_class(:sm), do: "w-3 h-3"
+  defp badge_icon_size_class(:md), do: "w-3.5 h-3.5"
+  defp badge_icon_size_class(:base), do: "w-4 h-4"
 end

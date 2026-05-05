@@ -299,4 +299,254 @@ defmodule PrismaticWeb.Components.PrismaticLayoutTest do
       end
     end
   end
+
+  describe "mobile_drawer/1" do
+    test "renders hamburger button with default icon" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.mobile_drawer>
+              <:content>
+                <p>drawer body</p>
+              </:content>
+            </.mobile_drawer>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ ~s(aria-label="Open navigation menu")
+      assert html =~ "drawer body"
+      # Default ID
+      assert html =~ ~s(id="mobile-drawer")
+      # Alpine state
+      assert html =~ "x-data"
+      assert html =~ "open"
+    end
+
+    test "renders custom trigger slot when provided" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.mobile_drawer>
+              <:trigger>CUSTOM_TRIGGER</:trigger>
+              <:content>body</:content>
+            </.mobile_drawer>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ "CUSTOM_TRIGGER"
+    end
+
+    test "uses dialog role and modal semantics" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.mobile_drawer>
+              <:content>body</:content>
+            </.mobile_drawer>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ ~s(role="dialog")
+      assert html =~ ~s(aria-modal="true")
+    end
+
+    test "applies custom width class" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.mobile_drawer width="w-96">
+              <:content>body</:content>
+            </.mobile_drawer>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ "w-96"
+    end
+  end
+
+  describe "alert/1" do
+    test "renders all four tones with appropriate classes" do
+      tone_expectations = [
+        {:info, "bg-blue-950/40"},
+        {:success, "bg-emerald-950/40"},
+        {:warning, "bg-amber-950/40"},
+        {:danger, "bg-red-950/40"}
+      ]
+
+      for {tone, class} <- tone_expectations do
+        html =
+          render_component(
+            fn assigns ->
+              ~H"""
+              <.alert tone={@tone}>message body</.alert>
+              """
+            end,
+            %{tone: tone}
+          )
+
+        assert html =~ class, "tone=#{tone} missing #{class}"
+        assert html =~ "message body"
+      end
+    end
+
+    test "renders title when provided" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.alert tone={:warning} title="Heads up">body</.alert>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ "Heads up"
+      assert html =~ "font-semibold"
+    end
+
+    test "renders close button when dismissible" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.alert tone={:info} dismissible>body</.alert>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ ~s(aria-label="Dismiss")
+      assert html =~ "x-data"
+    end
+
+    test "default icon depends on tone" do
+      html_warning =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.alert tone={:warning}>body</.alert>
+            """
+          end,
+          %{}
+        )
+
+      assert html_warning =~ "hero-exclamation-triangle"
+
+      html_success =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.alert tone={:success}>body</.alert>
+            """
+          end,
+          %{}
+        )
+
+      assert html_success =~ "hero-check-circle"
+    end
+
+    test "uses role=alert for screen readers" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.alert>body</.alert>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ ~s(role="alert")
+    end
+  end
+
+  describe "badge/1" do
+    test "renders all five tones with appropriate classes" do
+      tone_expectations = [
+        {:default, "bg-gray-800"},
+        {:success, "bg-emerald-950/60"},
+        {:warning, "bg-amber-950/60"},
+        {:danger, "bg-red-950/60"},
+        {:info, "bg-blue-950/60"}
+      ]
+
+      for {tone, class} <- tone_expectations do
+        html =
+          render_component(
+            fn assigns ->
+              ~H"""
+              <.badge tone={@tone}>label</.badge>
+              """
+            end,
+            %{tone: tone}
+          )
+
+        assert html =~ class, "tone=#{tone} missing #{class}"
+      end
+    end
+
+    test "renders all three sizes" do
+      size_expectations = [
+        {:sm, "text-[11px]"},
+        {:md, "text-xs"},
+        {:base, "text-sm"}
+      ]
+
+      for {size, class} <- size_expectations do
+        html =
+          render_component(
+            fn assigns ->
+              ~H"""
+              <.badge size={@size}>label</.badge>
+              """
+            end,
+            %{size: size}
+          )
+
+        assert html =~ class, "size=#{size} missing #{class}"
+      end
+    end
+
+    test "renders icon when provided" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.badge tone={:warning} icon="hero-exclamation-triangle">Pending</.badge>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ "hero-exclamation-triangle"
+      assert html =~ "Pending"
+    end
+
+    test "uses span (inline) not div" do
+      html =
+        render_component(
+          fn assigns ->
+            ~H"""
+            <.badge>X</.badge>
+            """
+          end,
+          %{}
+        )
+
+      assert html =~ "<span"
+      assert html =~ "rounded-full"
+    end
+  end
 end
