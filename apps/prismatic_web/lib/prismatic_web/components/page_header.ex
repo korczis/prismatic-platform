@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Components.PageHeader do
 
   import PrismaticWeb.Components.SyncButton
   import PrismaticWeb.Components.TypographyComponents
+  import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   @doc """
   Renders a standardized Flowbite page header.
@@ -42,6 +43,12 @@ defmodule PrismaticWeb.Components.PageHeader do
     doc: "the page title with optional emoji/icon (use :title_content slot for components)"
 
   attr :subtitle, :string, default: nil, doc: "the page subtitle/description"
+
+  attr :breadcrumb_items, :list,
+    default: [],
+    doc:
+      "ordered list of %{label, href} maps. Last item is rendered as current (no link). Hidden on screens <sm by default."
+
   attr :show_sync, :boolean, default: false, doc: "show sync button in header"
   attr :syncing, :boolean, default: false, doc: "whether sync is in progress"
   attr :sync_progress, :map, default: nil, doc: "sync progress data"
@@ -63,6 +70,26 @@ defmodule PrismaticWeb.Components.PageHeader do
       ]}
       {@rest}
     >
+      <%= if @breadcrumb_items != [] do %>
+        <nav aria-label="breadcrumb" class="hidden sm:block mb-3">
+          <ol class="flex flex-wrap items-center gap-1.5 text-xs text-gray-400">
+            <%= for {item, idx} <- Enum.with_index(@breadcrumb_items) do %>
+              <li class="flex items-center gap-1.5">
+                <%= if idx > 0 do %>
+                  <.icon name="hero-chevron-right" class="w-3 h-3 text-gray-600" />
+                <% end %>
+                <%= if idx == length(@breadcrumb_items) - 1 do %>
+                  <span aria-current="page" class="text-gray-200 font-medium">{item.label}</span>
+                <% else %>
+                  <.link navigate={item.href} class="hover:text-white transition-colors">
+                    {item.label}
+                  </.link>
+                <% end %>
+              </li>
+            <% end %>
+          </ol>
+        </nav>
+      <% end %>
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <.heading level={1} class="mb-2">

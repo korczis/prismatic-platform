@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
       <%= if @stats != [] do %>
         <div class="mt-4 flex flex-wrap gap-3">
           <%= for stat <- @stats do %>
-            <div class="px-3 py-1.5 bg-white/[0.03] rounded-lg border border-white/10 flex items-center gap-2">
+            <div class="px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 flex items-center gap-2">
               <%= if Map.has_key?(stat, :icon) do %>
                 <.icon name={stat.icon} class="w-4 h-4 text-gray-500" />
               <% end %>
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
               phx-keyup={@search_event}
               phx-debounce="300"
               placeholder={@search_placeholder}
-              class="block w-full p-2.5 pl-10 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 placeholder-gray-500"
+              class="block w-full p-2.5 pl-10 text-sm text-white bg-white/5 border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 placeholder-gray-500"
             />
           </div>
         </div>
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
             <select
               name={filter.name}
               phx-change={filter.event}
-              class="block w-full p-2.5 text-sm text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+              class="block w-full p-2.5 text-sm text-white bg-white/5 border border-white/10 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
             >
               <option value="" selected={filter.selected == "" || filter.selected == nil || filter.selected == "all"}>
                 {filter.label}
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
                     if(mode != List.first(@view_modes), do: "border-l border-white/10", else: ""),
                     if(@view_mode == mode,
                       do: "bg-indigo-500/20 text-indigo-300",
-                      else: "bg-white/[0.03] text-gray-400 hover:text-white"
+                      else: "bg-white/5 text-gray-400 hover:text-white"
                     )
                   ]}
                 >
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
               <select
                 name="sort_field"
                 phx-change={@sort_field_event}
-                class="px-3 py-2 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0"
+                class="px-3 py-2 text-sm text-white bg-white/5 border-0 focus:ring-indigo-500 focus:ring-0"
               >
                 <%= for field <- @sort_fields do %>
                   <option value={field.value} selected={to_string(@sort_field) == to_string(field.value)}>
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
               </select>
               <button
                 phx-click={@sort_direction_event}
-                class="px-2 py-2 text-gray-400 hover:text-white bg-white/[0.03] border-l border-white/10 transition-colors"
+                class="px-2 py-2 text-gray-400 hover:text-white bg-white/5 border-l border-white/10 transition-colors"
                 title={if @sort_direction in [:asc, "asc"], do: "Ascending", else: "Descending"}
               >
                 <%= if @sort_direction in [:asc, "asc"] do %>
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
             <select
               name="per_page"
               phx-change={@per_page_event}
-              class="px-3 py-2 text-sm text-white bg-white/[0.03] border-0 focus:ring-indigo-500 focus:ring-0"
+              class="px-3 py-2 text-sm text-white bg-white/5 border-0 focus:ring-indigo-500 focus:ring-0"
             >
               <option value="10" selected={@per_page == 10}>10 / page</option>
               <option value="20" selected={@per_page == 20}>20 / page</option>
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
           <%= if @show_export do %>
             <button
               phx-click={@export_event}
-              class="px-3 py-2 text-sm text-gray-400 hover:text-white bg-white/[0.03] border border-white/10 rounded-lg transition-colors flex items-center gap-1.5"
+              class="px-3 py-2 text-sm text-gray-400 hover:text-white bg-white/5 border border-white/10 rounded-lg transition-colors flex items-center gap-1.5"
             >
               <.icon name="hero-arrow-down-tray" class="w-4 h-4" />
               <span class="hidden sm:inline">Export</span>
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
     ~H"""
     <div class="overflow-x-auto rounded-lg border border-white/5">
       <table class="w-full text-sm text-left">
-        <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/5">
+        <thead class="text-xs text-gray-400 uppercase bg-white/5 border-b border-white/5">
           <tr>
             <%= if @selectable do %>
               <th scope="col" class="p-4 w-4">
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
             "px-3 py-2 text-sm rounded-lg transition-colors",
             if(@page <= 1,
               do: "text-gray-700 cursor-not-allowed",
-              else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+              else: "text-gray-400 hover:text-white hover:bg-white/5"
             )
           ]}
         >
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
                   "px-3 py-2 text-sm rounded-lg transition-colors",
                   if(num == @page,
                     do: "bg-indigo-500/20 text-indigo-300 font-medium",
-                    else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+                    else: "text-gray-400 hover:text-white hover:bg-white/5"
                   )
                 ]}
               >
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
             "px-3 py-2 text-sm rounded-lg transition-colors",
             if(@page >= @total_pages,
               do: "text-gray-700 cursor-not-allowed",
-              else: "text-gray-400 hover:text-white hover:bg-white/[0.05]"
+              else: "text-gray-400 hover:text-white hover:bg-white/5"
             )
           ]}
         >
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   def unified_empty_state(assigns) do
     ~H"""
     <div class="text-center py-16">
-      <div class="mx-auto w-16 h-16 rounded-full bg-white/[0.03] flex items-center justify-center mb-4">
+      <div class="mx-auto w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
         <.icon name={@icon} class="w-8 h-8 text-gray-600" />
       </div>
       <h3 class="text-lg font-medium text-gray-300 mb-2">{@title}</h3>
@@ -482,14 +482,22 @@ defmodule PrismaticWeb.Components.UnifiedTable do
         {render_slot(@main)}
       </div>
       <%= if @sidebar != [] do %>
-        <!-- Mobile-First Collapsible Sidebar -->
-        <div class="space-y-4">
-          <!-- Mobile Toggle Button -->
+        <%!--
+          Alpine x-data MUST be on the wrapper div, not the button — Alpine's
+          reactive scope is the element + descendants, so a sibling
+          `<div x-show="sidebarOpen ...">` cannot see state declared on a peer
+          `<button x-data="...">`. Co-locating breaks the toggle AND throws
+          "sidebarOpen is not defined" on every page using this layout, which
+          aborts Alpine init and (transitively) any LiveSocket interaction
+          inside the sidebar slot.
+        --%>
+        <div class="space-y-4" x-data="{ sidebarOpen: false }">
           <button
-            x-data="{ sidebarOpen: false }"
             @click="sidebarOpen = !sidebarOpen"
-            class="lg:hidden w-full flex items-center justify-between px-4 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg border border-gray-600 transition-colors"
+            class="lg:hidden w-full flex items-center justify-between px-4 py-3 min-h-[44px] bg-gray-800 hover:bg-gray-700 rounded-lg border border-gray-600 transition-colors"
             type="button"
+            x-bind:aria-expanded="sidebarOpen"
+            aria-controls="unified-sidebar-content"
           >
             <span class="text-white font-medium">Filters & Navigation</span>
             <svg
@@ -498,13 +506,13 @@ defmodule PrismaticWeb.Components.UnifiedTable do
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
           </button>
-          
-    <!-- Sidebar Content -->
           <div
+            id="unified-sidebar-content"
             x-show="sidebarOpen || window.innerWidth >= 1024"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0 transform -translate-y-2"
@@ -538,7 +546,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   @spec sidebar_card(map()) :: Rendered.t()
   def sidebar_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
+    <div class="bg-white/5 rounded-lg p-4 border border-white/5">
       <div class="flex items-center gap-2 mb-3">
         <%= if @icon do %>
           <.icon name={@icon} class="w-4 h-4 text-gray-500" />
@@ -566,7 +574,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
     ~H"""
     <.link
       navigate={@navigate}
-      class="flex items-center gap-2 px-2 py-1.5 text-sm text-gray-400 hover:text-indigo-300 hover:bg-white/[0.03] rounded transition-colors"
+      class="flex items-center gap-2 px-2 py-1.5 text-sm text-gray-400 hover:text-indigo-300 hover:bg-white/5 rounded transition-colors"
     >
       <%= if @icon do %>
         <.icon name={@icon} class="w-4 h-4" />
@@ -773,7 +781,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
         <span class="uppercase tracking-wider font-medium">Keyboard:</span>
         <%= for shortcut <- @shortcuts do %>
           <span class="flex items-center gap-1">
-            <kbd class="px-1.5 py-0.5 bg-white/[0.05] border border-white/10 rounded text-gray-400 font-mono text-[10px]">
+            <kbd class="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-gray-400 font-mono text-[10px]">
               {shortcut.key}
             </kbd>
             <span>{shortcut.label}</span>
@@ -803,7 +811,7 @@ defmodule PrismaticWeb.Components.UnifiedTable do
       <select
         name="per_page"
         phx-change={@per_page_event}
-        class="px-2 py-1.5 text-xs text-white bg-white/[0.03] border border-white/10 rounded-lg focus:ring-indigo-500 focus:ring-0"
+        class="px-2 py-1.5 text-xs text-white bg-white/5 border border-white/10 rounded-lg focus:ring-indigo-500 focus:ring-0"
       >
         <%= for opt <- @options do %>
           <option value={opt} selected={@per_page == opt}>{opt}</option>
@@ -863,4 +871,78 @@ defmodule PrismaticWeb.Components.UnifiedTable do
   end
 
   def humanize(value), do: to_string(value)
+
+  # ---------------------------------------------------------------------------
+  # Unified SEO Helper
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Builds SEO assigns for `root.html.heex` social-meta block.
+
+  Returns a keyword list usable with `Phoenix.Component.assign/2` so a
+  LiveView's `mount/3` can register `page_title`, `social_meta`, and
+  `current_url` in one call. Mirrors the promo's
+  `sites/promo/templates/base.html` OG/Twitter meta fallback chain.
+
+  Emits BOTH the `social_meta` map (read by `root.html.heex`) AND the
+  individual `:og_*` / `:meta_description` assigns (read by
+  `landing.html.heex`) so a single call works regardless of which root
+  layout the live_session uses. Unused assigns are harmless — Phoenix
+  ignores them — and the dual emission removes per-route layout-API
+  bookkeeping.
+
+  ## Required keys
+
+  - `:page_title` — used as `<title>` and OG title
+  - `:description` — used as `<meta name=description>` + OG description
+
+  ## Optional keys
+
+  - `:image` — OG/Twitter image (default `/images/og-default.png`)
+  - `:type` — OG type (`"website"` default, `"article"` for content pages)
+  - `:current_url` — canonical URL (sets `<link rel=canonical>` + `og:url`)
+  - `:twitter_card` — `"summary_large_image"` default
+  - `:twitter_site` — `"@PrismaticPlatform"` default
+
+  ## Example
+
+      socket
+      |> assign(UnifiedTable.unified_seo(
+        page_title: "Breach Intelligence",
+        description: "Data breach monitoring across 12 sources.",
+        image: "/images/og/osint-breach.png",
+        type: "website",
+        current_url: url(~p"/hub/osint/breach")
+      ))
+  """
+  @spec unified_seo(keyword()) :: keyword()
+  def unified_seo(opts) when is_list(opts) do
+    page_title = Keyword.fetch!(opts, :page_title)
+    description = Keyword.fetch!(opts, :description)
+    image = Keyword.get(opts, :image, "/images/og-default.png")
+    type = Keyword.get(opts, :type, "website")
+    current_url = Keyword.get(opts, :current_url)
+    twitter_card = Keyword.get(opts, :twitter_card, "summary_large_image")
+    twitter_site = Keyword.get(opts, :twitter_site, "@PrismaticPlatform")
+
+    social_meta = %{
+      title: page_title,
+      description: description,
+      image: image,
+      type: type,
+      twitter_card: twitter_card,
+      twitter_site: twitter_site
+    }
+
+    [
+      page_title: page_title,
+      social_meta: social_meta,
+      current_url: current_url,
+      meta_description: description,
+      og_title: page_title,
+      og_description: description,
+      og_url: current_url,
+      og_image: image
+    ]
+  end
 end
