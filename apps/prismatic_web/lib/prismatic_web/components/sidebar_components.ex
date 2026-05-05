@@ -27,7 +27,7 @@ defmodule PrismaticWeb.Components.SidebarComponents do
 
   @sidebar_section_header "px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2"
 
-  # Promo-aligned palette (per FLLM design-system audit 2026-05-05):
+  # Promo-aligned palette (per FLLM design-system audit 2026-05-05, restored 2026-05-06):
   # chrome stays neutral white/gray with brutalist accents — red is reserved
   # for hero/brand accent, indigo dropped from sidebar to match promo nav
   # at sites/promo/templates/macros/navigation.html.

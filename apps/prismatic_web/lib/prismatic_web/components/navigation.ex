@@ -183,18 +183,13 @@ defmodule PrismaticWeb.Components.Navigation do
         </div>
 
         <%!-- Navigation Menu - 4 Dropdown Groups (matches promo site) --%>
-        <%!-- Uses Alpine.js x-show instead of Flowbite collapse to avoid conflict with Alpine dropdowns inside --%>
+        <%!-- Class-based responsive show/hide. `x-show` was causing inline
+             `display: none` to override `lg:!flex` and hide dropdowns on
+             desktop. Mobile toggles via :class binding only. --%>
         <div
-          x-show="mobileMenuOpen"
-          x-transition:enter="transition ease-out duration-200"
-          x-transition:enter-start="opacity-0 scale-95"
-          x-transition:enter-end="opacity-100 scale-100"
-          x-transition:leave="transition ease-in duration-150"
-          x-transition:leave-start="opacity-100 scale-100"
-          x-transition:leave-end="opacity-0 scale-95"
-          class="items-center justify-between w-full lg:!flex lg:w-auto lg:order-1"
+          class="items-center justify-between w-full lg:w-auto lg:order-1 lg:!flex"
+          x-bind:class="mobileMenuOpen ? '!flex' : 'hidden'"
           id="navbar-menu"
-          x-cloak
         >
           <ul class="flex flex-col p-4 lg:p-0 mt-4 font-medium rounded-lg bg-gray-900 lg:space-x-0.5 lg:flex-row lg:mt-0 lg:border-0 lg:bg-transparent border-gray-800 text-sm">
             <%!-- Platform dropdown (indigo) --%>
