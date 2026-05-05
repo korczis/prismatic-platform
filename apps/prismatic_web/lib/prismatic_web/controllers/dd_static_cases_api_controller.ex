@@ -28,7 +28,9 @@ defmodule PrismaticWeb.DdStaticCasesApiController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Schema
   alias PrismaticDd.CanonicalCase
 
   require Logger
@@ -37,6 +39,98 @@ defmodule PrismaticWeb.DdStaticCasesApiController do
   # __DIR__ = apps/prismatic_web/lib/prismatic_web/controllers/ → 5 levels up.
   # This avoids cwd-based resolution which is fragile across test/dev/prod.
   @cases_root_compile Path.expand("../../../../../cases", __DIR__)
+
+  tags(["Due Diligence"])
+
+  operation(:index,
+    summary: "List static DD case manifests",
+    description:
+      "Returns canonical summary metadata for every static DD case bundled under `cases/<slug>/`. Read-only; backed by `PrismaticDd.CanonicalCase.from_manifest_path/1`.",
+    tags: ["Due Diligence"],
+    responses: [
+      ok:
+        {"List of canonical static cases", "application/json",
+         %Schema{
+           type: :object,
+           required: [:ok, :data, :count],
+           properties: %{
+             ok: %Schema{type: :boolean, example: true},
+             data:
+               %Schema{
+                 type: :array,
+                 items: %Schema{
+                   type: :object,
+                   properties: %{
+                     slug: %Schema{type: :string, example: "DD-AK-REDACTED-Brno-2026-05-03"},
+                     title: %Schema{type: :string},
+                     status: %Schema{type: :string, example: "ready_for_client_action"},
+                     risk_level: %Schema{type: :string, example: "low"},
+                     risk_grade: %Schema{type: :string, example: "B"},
+                     source_format:
+                       %Schema{
+                         type: :string,
+                         enum: ["static_manifest", "stub_manifest"],
+                         example: "static_manifest"
+                       },
+                     entity_count: %Schema{type: :integer, example: 193},
+                     graph_depth: %Schema{type: :integer, example: 4},
+                     updated_at: %Schema{type: :string, example: "2026-05-03"},
+                     tags: %Schema{type: :array, items: %Schema{type: :string}}
+                   }
+                 }
+               },
+             count: %Schema{type: :integer, example: 6}
+           }
+         }}
+    ]
+  )
+
+  operation(:show,
+    summary: "Get canonical export for one static DD case",
+    description:
+      "Returns the full canonical map for a single case identified by its slug. Czech subject keys (sidlo, kontakt, zakladatel, …) are normalized to English; original keys preserved in `subject.extras`. Risk levels are normalized (LOW_TO_MEDIUM → low). Includes `migration_metadata` block with schema version and `unsupported_legacy_fields` ledger.",
+    tags: ["Due Diligence"],
+    parameters: [
+      slug: [
+        in: :path,
+        type: :string,
+        description: "Case slug (must match /^[A-Za-z0-9_-]+$/, matches directory name in cases/)",
+        required: true,
+        example: "DD-AK-REDACTED-Brno-2026-05-03"
+      ]
+    ],
+    responses: [
+      ok:
+        {"Canonical case map (schema v1.0)", "application/json",
+         %Schema{
+           type: :object,
+           required: [:ok, :data],
+           properties: %{
+             ok: %Schema{type: :boolean, example: true},
+             data: %Schema{type: :object, description: "Canonical case map per docs/dd/canonical_dd_case.schema.json"}
+           }
+         }},
+      bad_request:
+        {"Invalid slug (path traversal protection)", "application/json",
+         %Schema{type: :object, properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}}}},
+      not_found:
+        {"Case not found", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{ok: %Schema{type: :boolean}, error: %Schema{type: :string}, slug: %Schema{type: :string}}
+         }},
+      unprocessable_entity:
+        {"Manifest exists but failed canonicalize/validate", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             ok: %Schema{type: :boolean},
+             error: %Schema{type: :string},
+             details: %Schema{type: :array, items: %Schema{type: :string}}
+           }
+         }}
+    ]
+  )
 
   @doc "List canonical metadata for every static case in cases/index.yaml."
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
