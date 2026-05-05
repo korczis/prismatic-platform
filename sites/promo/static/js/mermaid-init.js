@@ -283,9 +283,13 @@
         });
     }
 
-    // Verify the mermaid library loaded by base.html's chained loader. If the
-    // vendor bundle is missing (404 deploy artifact), present source-view
-    // fallback for every diagram wrapper.
+    // Resolve mermaid availability. base.html's chained loader injects this
+    // script in mlib.onload OR mlib.onerror; either way we run, but
+    // window.mermaid is only defined when vendor loaded successfully.
+    // Caller passes a callback that should run downstream rendering — it MUST
+    // fire on every branch (success AND fallback) so callers don't silently
+    // hang. initMermaid/renderDiagrams are individually guarded on
+    // typeof mermaid !== 'undefined' so calling them in fallback is safe.
     function loadMermaid(callback) {
         if (MERMAID_LOADED || typeof mermaid !== 'undefined') {
             MERMAID_LOADED = true;
@@ -293,9 +297,10 @@
             return;
         }
 
-        // Vendor not loaded — base.html mlib.onerror injected us anyway.
-        // Mark wrappers as source-only so the user sees the diagram source
-        // instead of a silent empty render.
+        // Vendor not loaded — present source-view fallback so users see the
+        // diagram source instead of raw bleed. Wrapped diagrams use the
+        // existing toggle UI; direct <div class="mermaid"> elements get a
+        // safely-constructed <pre> via DOM API (no innerHTML, XSS-safe).
         var wrappers = document.querySelectorAll('.diagram-toggle-wrapper');
         wrappers.forEach(function (wrapper) {
             var sourceView = wrapper.querySelector('.diagram-source');
@@ -313,19 +318,29 @@
                 }
             }
         });
-        // Direct <div class="mermaid"> elements (template-emitted) have no
-        // wrapper. Replace their content with a <pre> showing the source so
-        // users see something meaningful instead of raw graph text bleeding.
+
         var directDivs = document.querySelectorAll('.mermaid:not([data-processed])');
         directDivs.forEach(function (div) {
             var src = div.textContent.trim();
             div.setAttribute('data-processed', 'true');
-            // Build pre/text via DOM API — never innerHTML with user content
             var pre = document.createElement('pre');
             pre.className = 'text-xs text-gray-400 overflow-x-auto';
             pre.textContent = src;
-            div.replaceChildren(pre);
+            // replaceChildren() is Safari 16+/Chrome 86+; fall back to
+            // textContent= '' + appendChild for older runtimes so the user
+            // still sees source instead of raw graph text.
+            if (typeof div.replaceChildren === 'function') {
+                div.replaceChildren(pre);
+            } else {
+                div.textContent = '';
+                div.appendChild(pre);
+            }
         });
+
+        // Always fire the callback so the caller's chain (initMermaid +
+        // renderDiagrams) progresses — those functions self-guard on
+        // typeof mermaid !== 'undefined' and bail safely when vendor missing.
+        if (callback) callback();
     }
 
     // Check if page has any mermaid content
