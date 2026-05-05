@@ -1212,7 +1212,7 @@ defmodule PrismaticWeb.Router do
       live "/dd/pipeline-run", DD.PipelineRunLive, :index
 
       # Unified Cases - Merged DD + OSINT cases view
-      live "/cases", Cases.UnifiedCasesLive, :index
+      live "/dd/cases/unified", Cases.UnifiedCasesLive, :index
 
       # DD Cases - Investigation case management
       live "/dd/cases", DD.CasesLiveNew, :index
@@ -1256,14 +1256,12 @@ defmodule PrismaticWeb.Router do
       # DD Bulk Seeding Dashboard - Entity group status overview (legacy)
       live "/dd/bulk", DD.BulkLive, :index
 
-      # Due Diligence Legacy - Original file-based case management
-      # Preserved for backwards compatibility
-      live "/dd/legacy/cases", DD.CasesLive, :index
-      live "/dd/legacy/cases/:id", DD.CasesLive, :show
-
-      # Due Diligence Legacy V2 - M&A Quick Scan investigations (Society-based)
-      live "/dd/legacy", DueDiligenceLive, :index
-      live "/dd/legacy/:id", DueDiligenceLive, :show
+      # Due Diligence Legacy routes REMOVED 2026-05-05 (ARCHER-SUPREME Tier A.1):
+      # /dd/legacy/cases     → use /hub/dd/cases (DD.CasesLiveNew, canonical)
+      # /dd/legacy/cases/:id → use /hub/dd/cases/:id
+      # /dd/legacy           → use /hub/dd       (DD.DashboardLive)
+      # /dd/legacy/:id       → use /hub/dd/cases/:id
+      # Original file-based DD.CasesLive + DueDiligenceLive modules deleted.
 
       # Git Commit Browser - Repository history exploration
       live "/commits", Commits.CommitsLive, :index

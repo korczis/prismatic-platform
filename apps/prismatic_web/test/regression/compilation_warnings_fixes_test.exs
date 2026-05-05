@@ -17,18 +17,11 @@ defmodule PrismaticWeb.CompilationWarningsFixesTest do
   alias PrismaticWeb.PromptLibrary
   alias PrismaticWeb.Repo
 
-  describe "DueDiligenceLive functions" do
-    test "no duplicate function definitions exist" do
-      # Verify the module compiles without duplicate function warnings
-      assert Code.ensure_loaded?(PrismaticWeb.DueDiligenceLive)
-
-      # Verify key functions are defined only once
-      _functions = PrismaticWeb.DueDiligenceLive.__info__(:functions)
-
-      # Private functions won't show in __info__(:functions), but no compilation errors means no duplicates
-      assert Code.ensure_loaded?(PrismaticWeb.DueDiligenceLive)
-    end
-  end
+  # describe "DueDiligenceLive functions" — REMOVED 2026-05-05.
+  # ARCHER-SUPREME Tier A.1 deleted PrismaticWeb.DueDiligenceLive (legacy
+  # /dd/legacy route, superseded by PrismaticWeb.DD.CasesLiveNew at
+  # /hub/dd/cases). The module no longer exists; the duplicate-function
+  # regression check is structurally moot.
 
   describe "CSV dependency" do
     test "CSV module is available" do
@@ -200,8 +193,10 @@ defmodule PrismaticWeb.CompilationWarningsFixesTest do
 
   describe "Integration: All fixes work together" do
     test "compilation succeeds without critical warnings" do
-      # If this test runs, it means all modules compiled successfully
-      assert Code.ensure_loaded?(PrismaticWeb.DueDiligenceLive)
+      # If this test runs, it means all modules compiled successfully.
+      # PrismaticWeb.DueDiligenceLive ref removed 2026-05-05 (module deleted
+      # in ARCHER-SUPREME Tier A.1; replaced by DD.CasesLiveNew at /hub/dd/cases).
+      assert Code.ensure_loaded?(PrismaticWeb.DD.CasesLiveNew)
       assert Code.ensure_loaded?(PromptLibrary)
       assert Code.ensure_loaded?(PrismaticWeb.CoreComponents)
       assert Code.ensure_loaded?(Repo)
