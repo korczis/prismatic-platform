@@ -1,0 +1,103 @@
+#!/bin/bash
+# CDUP — Component Duplication Prevention (pre-commit, BLOCKING)
+#
+# Forbids re-defining 6 reserved badge-class functions outside the canonical
+# PrismaticWeb.Components.CaseBadges module. Doctrine:
+#   .aiad/policies/cdup-component-duplication-prevention.policy.md
+#
+# Whitelist annotation: `# CDUP_OK: <reason ≥10 chars>` on same line as defp.
+#
+# Bypass (audit-logged): SKIP_PRECOMMIT_LAYER2=1
+#
+# Full-scan mode (CI): pass --full-scan to scan all matching files.
+
+set -uo pipefail
+
+RED=$'\e[0;31m'; YELLOW=$'\e[1;33m'; GREEN=$'\e[0;32m'; CYAN=$'\e[0;36m'; NC=$'\e[0m'
+
+MODE="${1:-staged}"
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+CANONICAL="apps/prismatic_web/lib/prismatic_web/components/case_badges.ex"
+
+file_in_scope() {
+    case "$1" in
+        apps/prismatic_web/lib/prismatic_web/live/*|apps/prismatic_web/lib/prismatic_web/live/**/*) ;;
+        apps/prismatic_web/lib/prismatic_web/components/*|apps/prismatic_web/lib/prismatic_web/components/**/*) ;;
+        *) return 1 ;;
+    esac
+    [[ "$1" != "$CANONICAL" ]]
+}
+
+# Collect target files
+if [[ "$MODE" == "--full-scan" ]]; then
+    TARGETS="$(cd "$REPO_ROOT" && {
+        find apps/prismatic_web/lib/prismatic_web/live -type f -name '*.ex' 2>/dev/null
+        find apps/prismatic_web/lib/prismatic_web/components -type f -name '*.ex' 2>/dev/null
+    } | grep -v "^${CANONICAL}$")"
+else
+    TARGETS="$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null \
+               | while read -r f; do file_in_scope "$f" && echo "$f"; done)"
+fi
+
+[[ -z "$TARGETS" ]] && exit 0
+
+# Reserved function names (regex alternation)
+RESERVED='status_badge_class|priority_badge_class|status_class|risk_color|risk_level_color|risk_badge_class'
+
+VIOLATIONS=0
+declare -a OFFENDERS
+
+check_file() {
+    local f="$1"
+    [[ ! -f "$REPO_ROOT/$f" ]] && return 0
+    local content
+    if [[ "$MODE" == "--full-scan" ]]; then
+        content="$(cat "$REPO_ROOT/$f")"
+    else
+        content="$(cd "$REPO_ROOT" && git diff --cached -U0 -- "$f" 2>/dev/null \
+                   | grep -E '^\+' | grep -vE '^\+\+\+')"
+    fi
+    [[ -z "$content" ]] && return 0
+
+    local hits
+    hits="$(echo "$content" \
+        | grep -nE "^\s*\+?\s*defp?\s+(${RESERVED})\s*\(" 2>/dev/null \
+        | grep -v "CDUP_OK" || true)"
+    if [[ -n "$hits" ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            OFFENDERS+=("${RED}$f${NC}: $(echo "$line" | head -c 200)")
+            VIOLATIONS=$((VIOLATIONS + 1))
+        done <<< "$hits"
+    fi
+}
+
+for f in $TARGETS; do
+    check_file "$f"
+done
+
+if [[ $VIOLATIONS -gt 0 ]]; then
+    echo "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo "${RED}🚨 CDUP: ${VIOLATIONS} duplicate-component violation(s) detected${NC}"
+    echo "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    for v in "${OFFENDERS[@]}"; do echo "  $v"; done
+    echo ""
+    echo "${YELLOW}Fix:${NC}"
+    echo "  Replace the inline defp with import from the canonical module:"
+    echo ""
+    echo "    ${CYAN}import PrismaticWeb.Components.CaseBadges,${NC}"
+    echo "    ${CYAN}  only: [status_badge_class: 1, priority_badge_class: 1]${NC}"
+    echo ""
+    echo "  If the new state value isn't covered, ADD a clause to:"
+    echo "    ${CYAN}${CANONICAL}${NC}"
+    echo "  with a corresponding test case."
+    echo ""
+    echo "${YELLOW}Whitelist (genuinely-different domain, e.g. system-monitoring):${NC}"
+    echo "  Add ${CYAN}# CDUP_OK: <reason ≥10 chars>${NC} on the same line as defp."
+    echo ""
+    echo "${YELLOW}Doctrine:${NC} .aiad/policies/cdup-component-duplication-prevention.policy.md"
+    exit 1
+fi
+
+[[ "$MODE" == "--full-scan" ]] && echo "${GREEN}✅ CDUP: no duplicate-component violations across web layer${NC}"
+exit 0

@@ -3,7 +3,7 @@
 **Verze**: 19.0.0 (Modulární restrukturalizace — 2026-05-01; CZE pilíř #19 Level 3 BLOCKING)
 **Poslední aktualizace**: 2026-05-01
 **Statistiky platformy**: 552 AIAD agentů | 228 AIAD příkazů | 92 aplikací | 15 334 zdrojových souborů | 6 501 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
-**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL** — 20 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL doctrine: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md).
+**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP** — 21 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md).
 
 > 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky v [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md). Bypass per-commit: `[skip-cze]`. Bypass per-soubor: `<!-- cze-skip -->`. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
 
@@ -49,7 +49,7 @@ Tento soubor slouží jako **rozcestník** — ne jako kompletní specifikace. P
 
 ## ⚡ Universal Doctrine Enforcement (ABSOLUTE COMPLIANCE — ALL SESSIONS)
 
-**🚨 CRITICAL: 20 pillars MANDATORY every session. Violations result in immediate session termination.**
+**🚨 CRITICAL: 21 pillars MANDATORY every session. Violations result in immediate session termination.**
 
 ```
 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL +
@@ -91,6 +91,7 @@ DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + CZE
 | HYGIENE | Repository Hygiene | ✅ BLOCK | ✅ |
 | CZE | Czech-Language Excellence | bash hook (Level 3) | — |
 | BURL | Base URL Hygiene | ✅ BLOCK | planned |
+| CDUP | Component Duplication Prevention | ✅ BLOCK (new defs) | planned |
 
 ### Regression Test Protocol (NON-BYPASSABLE)
 

@@ -127,5 +127,13 @@ if [ -x ".githooks/pre-commit.d/47-burl-base-url-hygiene" ]; then
   bash .githooks/pre-commit.d/47-burl-base-url-hygiene || exit 1
 fi
 
+# Layer 6: CDUP blocking (pillar #21)
+# Component Duplication Prevention — status_badge_class/1, priority_badge_class/1,
+# risk_*color/1 are RESERVED for PrismaticWeb.Components.CaseBadges (canonical).
+# New duplicate defs blocked; legacy 291 inline defs tolerated until touched.
+if [ -x ".githooks/pre-commit.d/48-cdup-component-duplication" ]; then
+  bash .githooks/pre-commit.d/48-cdup-component-duplication || exit 1
+fi
+
 echo "Doctrine enforcement passed"
 exit 0
