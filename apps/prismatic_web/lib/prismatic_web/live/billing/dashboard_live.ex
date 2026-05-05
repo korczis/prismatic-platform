@@ -14,6 +14,8 @@ defmodule PrismaticWeb.Billing.DashboardLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.ChartCanvas, only: [chart_canvas: 1]
+
   alias PrismaticWeb.Billing
   alias PrismaticWeb.Billing.Subscription
 

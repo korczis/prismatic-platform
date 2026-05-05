@@ -4,6 +4,8 @@ defmodule PrismaticWeb.AnalyticsLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.ChartCanvas, only: [chart_canvas: 1]
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -457,7 +459,7 @@ defmodule PrismaticWeb.AnalyticsLive do
         </div>
 
         <div class="h-96">
-          <canvas id="analytics-chart" phx-hook="AnalyticsChart" class="w-full h-full"></canvas>
+          <.chart_canvas id="analytics-chart" hook="AnalyticsChart" />
         </div>
       </div>
       

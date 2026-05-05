@@ -16,6 +16,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.ChartCanvas, only: [chart_canvas: 1]
   import PrismaticWeb.CoreComponents
 
   alias AiDrift.HrDecisionMonitor
@@ -281,7 +282,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
           <!-- Decision Trends Chart -->
           <div class="xl:col-span-2 bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4">Decision Analysis Trends</h3>
-            <div class="h-64"><canvas id="trends-chart" phx-hook="TrendsChart" class="w-full"></canvas></div>
+            <.chart_canvas id="trends-chart" hook="TrendsChart" class="w-full" height="h-64" />
           </div>
           
     <!-- Active Alerts -->

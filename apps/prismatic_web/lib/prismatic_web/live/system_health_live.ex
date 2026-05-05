@@ -4,6 +4,8 @@ defmodule PrismaticWeb.SystemHealthLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.ChartCanvas, only: [chart_canvas: 1]
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -377,7 +379,7 @@ defmodule PrismaticWeb.SystemHealthLive do
         </div>
 
         <div class="h-96" data-system-type={@system_type}>
-          <canvas id="system-chart" phx-hook="SystemChart" class="w-full h-full"></canvas>
+          <.chart_canvas id="system-chart" hook="SystemChart" />
         </div>
       </div>
       

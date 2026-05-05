@@ -22,6 +22,8 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.ChartCanvas, only: [chart_canvas: 1]
+
   alias Prismatic.EvoStats
 
   require Logger
@@ -204,7 +206,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           </h3>
         </div>
         <div class="p-4">
-          <div class="h-64"><canvas id="fitness-chart" phx-hook="FitnessChart"></canvas></div>
+          <.chart_canvas id="fitness-chart" hook="FitnessChart" class="" height="h-64" />
         </div>
       </div>
       
@@ -216,7 +218,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           </h3>
         </div>
         <div class="p-4">
-          <div class="h-64"><canvas id="diversity-chart" phx-hook="DiversityChart"></canvas></div>
+          <.chart_canvas id="diversity-chart" hook="DiversityChart" class="" height="h-64" />
         </div>
       </div>
       
@@ -282,7 +284,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         </h3>
       </div>
       <div class="p-4">
-        <div class="h-64"><canvas id="population-chart" phx-hook="PopulationChart"></canvas></div>
+        <.chart_canvas id="population-chart" hook="PopulationChart" class="" height="h-64" />
       </div>
     </div>
     """
@@ -297,7 +299,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         </h3>
       </div>
       <div class="p-4">
-        <div class="h-64"><canvas id="pareto-chart" phx-hook="ParetoChart"></canvas></div>
+        <.chart_canvas id="pareto-chart" hook="ParetoChart" class="" height="h-64" />
       </div>
     </div>
     """

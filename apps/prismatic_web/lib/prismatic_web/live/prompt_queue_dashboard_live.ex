@@ -31,6 +31,8 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.ChartCanvas, only: [chart_canvas: 1]
+
   alias Prismatic.Prompts.PromptQueue
 
   @impl true
@@ -364,7 +366,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           <h2 class="text-xl font-semibold text-white mb-4">
             📈 Queue Activity Over Time
           </h2>
-          <div class="h-64"><canvas id="queue-activity-chart" phx-hook="QueueActivityChart" class="w-full"></canvas></div>
+          <.chart_canvas id="queue-activity-chart" hook="QueueActivityChart" class="w-full" height="h-64" />
         </div>
         
     <!-- Score Trending Chart (A3) -->
@@ -375,12 +377,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           <p class="text-sm text-gray-400 mb-4">
             Track execution quality over time. Higher scores indicate better performance across latency, reliability, token efficiency, and cost metrics.
           </p>
-          <canvas
-            id="queue-score-trending-chart"
-            phx-hook="QueueScoreTrendingChart"
-            class="w-full h-64"
-          >
-          </canvas>
+          <.chart_canvas id="queue-score-trending-chart" hook="QueueScoreTrendingChart" class="w-full h-64" />
         </div>
         
     <!-- Execution History (A1: Replay Minimal Loop + A3: Export/Visualization) -->
