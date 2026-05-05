@@ -1693,6 +1693,10 @@ defmodule PrismaticWeb.Router do
 
     # Decision Engine 10-stage runtime pipeline
     post "/decisions/runtime", API.V1.DdRuntimePipelineController, :runtime
+
+    # Static case manifests — canonical export (read-only, filesystem-backed)
+    get "/static-cases", DdStaticCasesApiController, :index
+    get "/static-cases/:slug", DdStaticCasesApiController, :show
   end
 
   # Authenticated Visitor API - Workspace-scoped data retrieval

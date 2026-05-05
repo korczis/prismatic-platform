@@ -46,15 +46,38 @@ defmodule PrismaticWeb.PublicCasesLive do
 
   defp dd_manifest?(_), do: false
 
+  # Read manifest.json AND assert it canonicalizes via PrismaticDd.CanonicalCase.
+  # The raw JSON map (string keys) remains the data source for the template —
+  # canonicalization here is a runtime schema gate that surfaces drift in logs
+  # without forcing a template rewrite.
   defp load_manifest(path) do
     with {:ok, content} <- File.read(path),
          {:ok, data} <- Jason.decode(content) do
+      assert_canonical(path, data)
       slug = path |> Path.dirname() |> Path.basename()
       Map.put(data, "_slug", slug)
     else
       err ->
         Logger.warning("PublicCasesLive: failed to load manifest #{path}: #{inspect(err)}")
         nil
+    end
+  end
+
+  defp assert_canonical(path, data) do
+    slug = path |> Path.dirname() |> Path.basename()
+
+    case PrismaticDd.CanonicalCase.from_manifest(data, slug) do
+      {:ok, canonical} ->
+        case PrismaticDd.CanonicalCase.validate(canonical) do
+          :ok ->
+            :ok
+
+          {:error, errors} ->
+            Logger.warning("PublicCasesLive: manifest #{slug} canonical-validate failed: #{inspect(errors)}")
+        end
+
+      {:error, reason} ->
+        Logger.warning("PublicCasesLive: manifest #{slug} canonicalize failed: #{inspect(reason)}")
     end
   end
 
