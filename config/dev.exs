@@ -239,16 +239,9 @@ config :prismatic_core, :rate_limiter,
   cleanup_interval_ms: 60_000,
   enabled: true
 
-# Prismatic Customer Success database configuration
-config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "prismatic_customer_success_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 5
+# Prismatic Customer Success: app deleted in commit 8bcd3a48c8 (chore(infra)
+# cleanup deleted apps). Config block removed to silence "configured but not
+# available" boot warning. Re-add when/if PrismaticCustomerSuccess.Repo returns.
 
 # ============================================================================
 # HAWKEYE DATABASE CONFIGURATION (DEVELOPMENT)
@@ -488,7 +481,11 @@ config :app_ide,
   ],
   aiad_project_root: Path.expand("../", __DIR__)
 
-config :pdf_generator, raise_on_missing_wkhtmltopdf_binary: false
+# `:pdf_generator` hex package is NOT in mix.exs deps — internal modules at
+# apps/prismatic/lib/prismatic/ma/reports/pdf_generator.ex and
+# apps/prismatic_perimeter/lib/prismatic_perimeter/reporting/pdf_generator.ex
+# don't read this config. Removed to silence "configured but not available"
+# boot warning. If a hex package is added later, restore the config.
 
 # HOTEL SQUAD: Optimized PrismaticApi development endpoint
 config :prismatic_api, PrismaticApi.Endpoint,
@@ -743,6 +740,24 @@ config :stripity_stripe,
 # Enable Swoosh mailbox preview in development
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
+
+# PrismaticSafety guardians (QualityFloorGuardian, NMNDCoordinator, Gen16
+# Trinity Gate, AutonomousEvolutionEngine, QualityPredictionEngine) periodically
+# spawn `mix quality.gates` / `mix compile` / `mix credo` / `mix autoevolve`
+# via System.cmd/2. Each subprocess holds the `_build/dev` lock; combined with
+# Phoenix.CodeReloader.Server's `GenServer.call(..., :infinity)` this deadlocks
+# every dynamic HTTP request. Disabled in dev so the canonical Phoenix
+# `code_reloader: true` works without _build lock contention. Production
+# default (PrismaticSafety.Application.guardians_enabled?/0) keeps them on.
+config :prismatic_safety, :guardians_enabled, false
+
+# PrismaticKernel.Health.Monitor periodically spawns `mix compile` /
+# `mix test --max-failures 5` / `mix credo --strict` / `mix sobelow` /
+# `mix hex.outdated` / `mix hex.audit` via System.cmd/2 from
+# PrismaticKernel.Health.Diagnostics. Same _build lock contention as
+# PrismaticSafety guardians above — disabled in dev so canonical Phoenix
+# code_reloader works. Production default keeps full self-healing kernel.
+config :prismatic_kernel, :health_monitor_enabled, false
 
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,
