@@ -488,6 +488,10 @@ defmodule Prismatic.Umbrella.MixProject do
         # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).
         # See docs/architecture/i18n_enforcement_policy.md.
         "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-i18n-audit.sh check || true\"",
+        # DD canonical case schema gate — fails if any cases/<slug>/manifest.json
+        # diverges from PrismaticDd.CanonicalCase schema (docs/dd/CANONICAL_DD_CASE_TEMPLATE.md).
+        # Sub-second per case; reads cases/index.yaml as source of truth.
+        "dd.cases.validate --quiet",
         "truth.validate"
       ],
 
