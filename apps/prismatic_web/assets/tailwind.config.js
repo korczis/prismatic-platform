@@ -1,11 +1,18 @@
 /** @type {import('tailwindcss').Config} */
+const path = require('path');
+
+// Absolute paths: relative paths break when Tailwind is invoked via Mix
+// `tailwind` task with `cd: apps/prismatic_web` — content scan misses
+// `top-20`, `right-4`, `bg-gray-950`, all `lg:` variants, etc.
+const here = (rel) => path.join(__dirname, rel);
+
 module.exports = {
   content: [
-    './js/**/*.js',
-    '../lib/prismatic_web/**/*.ex',
-    '../lib/prismatic_web/**/*.heex',
-    '../priv/static/**/*.html',
-    './node_modules/flowbite/**/*.js',
+    here('js/**/*.js'),
+    here('../lib/prismatic_web/**/*.ex'),
+    here('../lib/prismatic_web/**/*.heex'),
+    here('../priv/static/**/*.html'),
+    here('node_modules/flowbite/**/*.js'),
   ],
   // Promo-aligned safelist (mirrors sites/promo/tailwind.config.js:9-15) so dynamic
   // grid widths used by macros aren't tree-shaken from the production bundle.

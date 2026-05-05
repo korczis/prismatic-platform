@@ -28,7 +28,7 @@ config :ai_drift,
   enable_hr_monitoring: true,
   enable_production: false
 
-# ✨ Console backend configuration with rich metadata
+# Console backend configuration with rich metadata
 config :logger, :console,
   format: "[$level] $message $metadata\n",
   metadata: [
@@ -388,7 +388,11 @@ config :prismatic_visitor_intelligence, :ipinfo,
 # watchers to your application. For example, we can use it
 # to bundle .js and .css sources.
 config :prismatic_web, PrismaticWeb.Endpoint,
-  # Enterprise-optimized HTTP configuration with development server acceleration
+  # Bind to IPv4 loopback only. {0,0,0,0} was tried but caused Bandit WS
+  # handshake failures when the browser resolved "localhost" to IPv6 ::1
+  # (Bandit's IP socket is IPv4-only when ip is {0,0,0,0}; HTTP fell back
+  # transparently but the WebSocket upgrade did not). For LAN/Playwright/
+  # Docker access, set the PORT env var and use the host's actual IPv4.
   http: [
     ip: {127, 0, 0, 1},
     port: String.to_integer(System.get_env("PORT") || "4000")
@@ -462,7 +466,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     ],
     # Optimized reload settings
     reload_timeout: 1000,
-    iframe_attrs: %{style: "display: none;"}
+    iframe_attrs: [style: "display: none;"]
   ]
 
 # NOTE: Sparkline.Repo is configured below (single definition) to avoid duplicate pool connections

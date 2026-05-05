@@ -70,15 +70,34 @@ import { PagePerformance } from './hooks/page_performance_hook';
 // Blog hooks — reading progress bar, TOC scroll-spy, copy-code buttons
 import { ReadingProgress, ScrollSpy, CopyCode } from './hooks/blog_hooks';
 
-const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
+// Null-guarded CSRF read: a missing meta tag must not crash the bundle.
+// LiveView pages always include the meta, but error/static pages may not.
+const csrfMeta = document.querySelector("meta[name='csrf-token']");
+const csrfToken = csrfMeta && csrfMeta.getAttribute('content');
+if (!csrfToken && typeof console !== 'undefined' && console.warn) {
+  console.warn('[prismatic] csrf-token meta missing — LiveSocket join may fail. Static/error pages can ignore.');
+}
 
+// WebSocket-only LiveSocket. No long-polling fallback locally or in production:
+// long-polling masks WebSocket failures (proxy misconfig, CSP, port mismatch)
+// behind degraded UX. If WebSocket cannot connect, we want the disconnect
+// flash from layouts.ex so the failure is visible and fixable, not papered
+// over by a 2.5s timeout that silently downgrades transport.
 const liveSocket = new LiveSocket('/live', Socket, {
-  longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
   hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover, GlobalCommandPalette, ErrorIntelligence, PagePerformance, ReadingProgress, ScrollSpy, CopyCode },
   timeout: 30000, // Push event timeout for VET modal loading
   heartbeatIntervalMs: 15000, // 15s heartbeat — must be well under Fly.io idle timeout (60s)
 });
+
+// Diagnostic flag for tests + manual `window.__PRISMATIC_LIVE_SOCKET__` inspection.
+// Asserts intent: WebSocket-only transport, CSRF presence, and the join path.
+window.__PRISMATIC_LIVE_SOCKET__ = {
+  enabled: true,
+  transport: 'websocket-only',
+  path: '/live',
+  csrfPresent: Boolean(csrfToken),
+};
 
 // Show progress bar on live navigation and form submits
 topbar.config({ barColors: { 0: '#29d' }, shadowColor: 'rgba(0, 0, 0, .3)' });
@@ -144,6 +163,17 @@ liveSocket.on('phx:error', (error) => {
 liveSocket.on('phx:disconnect', () => {
   // Silent - LiveSocket handles auto-reconnect internally
 });
+
+// Phoenix LV `connect()` has a localhost auto-enable guard
+// (live_socket.js:182-186): unless sessionStorage["phx:live-socket:debug"] is
+// exactly "false", it calls enableDebug() before opening the socket. Combined
+// with persistent flag from prior `liveSocket.enableDebug()` in DevTools, this
+// floods the console with `mount:` / `error:` debug spam on every page load.
+// MUST be disabled BEFORE connect() — calling after is too late, the first
+// mount log fires inside connect()'s join chain.
+if (typeof liveSocket.disableDebug === 'function') {
+  liveSocket.disableDebug();
+}
 
 // connect if there are any LiveViews on the page
 liveSocket.connect();

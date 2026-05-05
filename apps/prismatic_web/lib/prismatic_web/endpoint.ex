@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Endpoint do
     same_site: "Lax",
     # 24 hours (in seconds for cookie store)
     max_age: 24 * 60 * 60,
-    secure: System.get_env("MIX_ENV") != "dev",
+    secure: Mix.env() == :prod,
     http_only: true
   ]
 
@@ -43,7 +43,24 @@ defmodule PrismaticWeb.Endpoint do
 
   # ARCHER SUPREME: Maximum performance WebSocket configuration
   # Compression enabled for 50-80% reduction in WS frame sizes
-  # Extended timeout for long-running LiveView sessions
+  # Extended timeout for long-running LiveView sessions.
+  #
+  # Long-polling is disabled in :dev and :test so any WebSocket failure
+  # surfaces immediately as a disconnect flash (`layouts.ex` phx-client-error)
+  # instead of being silently masked by a transport downgrade. Production
+  # keeps long-polling as a corporate-proxy/network safety net.
+  @longpoll_config (case Mix.env() do
+                      env when env in [:dev, :test] ->
+                        false
+
+                      _ ->
+                        [
+                          connect_info: [session: @session_options],
+                          window_ms: 10_000,
+                          pubsub_timeout_ms: 2_000
+                        ]
+                    end)
+
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [
       connect_info: [session: @session_options],
@@ -58,11 +75,7 @@ defmodule PrismaticWeb.Endpoint do
       # Fullsweep after 10 GC generations for WS processes
       fullsweep_after: 10
     ],
-    longpoll: [
-      connect_info: [session: @session_options],
-      window_ms: 10_000,
-      pubsub_timeout_ms: 2_000
-    ]
+    longpoll: @longpoll_config
 
   # Log all 406 responses for debugging SSE/content negotiation issues
   plug PrismaticWeb.Plugs.Log406
@@ -71,14 +84,21 @@ defmodule PrismaticWeb.Endpoint do
   # gzip: true serves pre-compressed .gz files (30-70% smaller)
   # brotli: true serves pre-compressed .br files (15-25% smaller than gzip)
   # Versioned requests get 1-year immutable cache (fingerprinted assets)
-  # ETag requests get 1-hour cache with revalidation (non-fingerprinted)
+  # ETag requests: dev = no-cache (must revalidate every request so esbuild
+  # rebuilds land instantly in the browser), prod = 1h with revalidation.
+  # gzip/brotli pre-compressed siblings are dev-disabled too — esbuild only
+  # rewrites app.js, so a stale app.js.gz/app.css.gz will be served indefinitely.
   plug Plug.Static,
     at: "/",
     from: :prismatic_web,
-    gzip: true,
-    brotli: true,
+    gzip: Mix.env() != :dev,
+    brotli: Mix.env() != :dev,
     only: ~w(assets fonts images favicon.ico robots.txt),
-    cache_control_for_etags: "public, max-age=3600, must-revalidate",
+    cache_control_for_etags:
+      if(Mix.env() == :dev,
+        do: "no-cache, no-store, must-revalidate",
+        else: "public, max-age=3600, must-revalidate"
+      ),
     cache_control_for_vsn_requests: "public, max-age=31536000, immutable"
 
   # DD case dashboards from root-level /cases (sibling of apps/, sites/, ...)
@@ -122,6 +142,10 @@ defmodule PrismaticWeb.Endpoint do
 
   # ExDoc static documentation at /docs
   plug PrismaticWeb.Plugs.ExDocStatic
+
+  # CSP nonce must be set BEFORE SecurityHeaders so the per-request nonce
+  # is available to the CSP header builder and to layouts (`@csp_nonce`).
+  plug PrismaticWeb.Plugs.CSPNonce
 
   # Security headers
   plug PrismaticWeb.Plugs.SecurityHeaders
