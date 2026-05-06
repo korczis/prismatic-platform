@@ -138,6 +138,12 @@ defmodule PrismaticMcp.Cooperation do
 
   alias Prismatic.Blackboard
 
+  # Prismatic.Blackboard lives in the `prismatic` umbrella app, which depends
+  # on `prismatic_mcp` — adding the reverse dep would cycle. The module is
+  # loaded at runtime in the same BEAM; suppress the compile-time warning
+  # the same way peer modules do (see prismatic/lib/prismatic/health.ex:36).
+  @compile {:no_warn_undefined, Prismatic.Blackboard}
+
   @type agent_id :: String.t()
   @type session_id :: String.t()
   @type envelope_type :: :goal | :plan | :act | :result | :checkpoint | :escalation

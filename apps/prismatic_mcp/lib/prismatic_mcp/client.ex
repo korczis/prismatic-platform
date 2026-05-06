@@ -65,6 +65,12 @@ defmodule PrismaticMcp.Client do
   alias Prismatic.Blackboard
   alias PrismaticMcp.Client.{Discovery, Handshake, EventStream, ToolExecutor, CommandRegistry}
 
+  # Prismatic.Blackboard lives in the `prismatic` umbrella app, which depends
+  # on `prismatic_mcp` — adding the reverse dep would cycle. The module is
+  # loaded at runtime in the same BEAM; suppress the compile-time warning
+  # the same way peer modules do (see prismatic/lib/prismatic/health.ex:36).
+  @compile {:no_warn_undefined, Prismatic.Blackboard}
+
   @type client_state :: %{
           base_url: String.t(),
           endpoints: map() | nil,

@@ -15,6 +15,13 @@ defmodule PrismaticMcp.Cooperation.Tools do
   alias PrismaticMcp.Cooperation.ToolContract
   alias Prismatic.Blackboard
 
+  # Prismatic.Blackboard lives in the `prismatic` umbrella app, which depends
+  # on `prismatic_mcp` (not the reverse) — so it isn't visible at compile
+  # time here. The module IS loaded at runtime in the same BEAM. Suppress
+  # the cross-umbrella undefined warning the same way other peer modules do
+  # (see prismatic/lib/prismatic/health.ex:36 and friends).
+  @compile {:no_warn_undefined, Prismatic.Blackboard}
+
   @dumps_dir Path.expand("~/.prismatic/logs/dumps")
 
   @doc """
