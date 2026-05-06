@@ -3,6 +3,8 @@ defmodule PrismaticPerimeterWeb.ErrorJSON do
   Error JSON rendering for Perimeter API.
   """
 
+  @doc false
+  @spec render(String.t(), map()) :: map()
   def render("404.json", _assigns) do
     %{error: "Not found"}
   end

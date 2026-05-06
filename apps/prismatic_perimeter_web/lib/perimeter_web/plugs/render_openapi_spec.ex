@@ -12,11 +12,17 @@ defmodule PrismaticPerimeterWeb.Plugs.RenderOpenAPISpec do
   @behaviour Plug
 
   import Plug.Conn
+
   alias PrismaticPerimeterWeb.ApiSpec
+
   require Logger
 
+  @doc false
+  @spec init(term()) :: term()
   def init(opts), do: opts
 
+  @doc false
+  @spec call(Plug.Conn.t(), term()) :: Plug.Conn.t()
   def call(conn, _opts) do
     # Build the spec and convert to map
     spec_map =
@@ -41,7 +47,7 @@ defmodule PrismaticPerimeterWeb.Plugs.RenderOpenAPISpec do
   # Assert that there are no Elixir module string references in the spec
   defp assert_no_elixir_references(json_string) do
     if String.contains?(json_string, ~s["schema":"Elixir.]) or
-       String.contains?(json_string, ~s["schema": "Elixir.]) do
+         String.contains?(json_string, ~s["schema": "Elixir.]) do
       Logger.error("""
       OpenAPI spec contains Elixir module string references!
       This will cause Swagger UI to crash with 'toJS is not a function' errors.

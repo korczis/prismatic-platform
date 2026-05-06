@@ -77,6 +77,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
   """
 
   use GenServer
+
   require Logger
 
   # alias PrismaticPerimeterWeb.Telemetry  # Future telemetry integration
@@ -115,6 +116,12 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
   defstruct cache: %{},
             feed_status: %{},
             last_refresh: nil
+
+  @type t :: %__MODULE__{
+          cache: map(),
+          feed_status: map(),
+          last_refresh: DateTime.t() | nil
+        }
 
   # Feed configuration
   @feeds [
@@ -625,11 +632,17 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
       metadata = Map.get(finding, :metadata, %{})
 
       case metadata do
-        %{reputation: rep} when is_map(rep) -> rep
-        %{reputation_score: score} -> %{score: score, votes: %{}}
+        %{reputation: rep} when is_map(rep) ->
+          rep
+
+        %{reputation_score: score} ->
+          %{score: score, votes: %{}}
+
         %{malicious_count: mal, total_engines: total} when total > 0 ->
           %{score: round(mal / total * 100), votes: %{malicious: mal, total: total}}
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
   end
@@ -806,8 +819,6 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
           riot: Map.get(metadata, :riot, false),
           classification: normalize_classification(Map.get(metadata, :classification))
         }
-      else
-        nil
       end
     end)
   end
@@ -830,8 +841,6 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
           total_reports: Map.get(metadata, :total_reports, 0),
           is_tor: Map.get(metadata, :is_tor, false)
         }
-      else
-        nil
       end
     end)
   end
@@ -850,8 +859,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
         ip_string =
           ip
           |> Tuple.to_list()
-          |> Enum.map(&Integer.to_string(&1, 16))
-          |> Enum.join(":")
+          |> Enum.map_join(":", &Integer.to_string(&1, 16))
 
         {:ok, ip_string}
 
@@ -1050,10 +1058,9 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
 
   defp initialize_feed_status do
     @feeds
-    |> Enum.map(fn {name, _module, ttl} ->
+    |> Map.new(fn {name, _module, ttl} ->
       {name, %{status: :unknown, last_check: nil, ttl: ttl}}
     end)
-    |> Map.new()
   end
 
   defp refresh_all_feeds(status) do

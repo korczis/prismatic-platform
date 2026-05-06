@@ -14,13 +14,13 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
   use OpenApiSpex.ControllerSpecs
 
   alias PrismaticPerimeterWeb.Discovery.Orchestrator
-  alias PrismaticPerimeterWeb.Schemas.{DiscoveryApi, Common}
+  alias PrismaticPerimeterWeb.Schemas.{Common, DiscoveryApi}
 
   require Logger
 
-  tags ["Discovery"]
+  tags(["Discovery"])
 
-  operation :create,
+  operation(:create,
     summary: "Start discovery",
     description: """
     Performs STRICT atomic discovery for a domain.
@@ -34,7 +34,10 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
       service_unavailable: {"Database unavailable", "application/json", Common.ErrorResponse}
     ],
     security: [%{"ApiKeyAuth" => []}]
+  )
 
+  @doc "POST — performs atomic attack-surface discovery for a domain (all-or-nothing persistence)."
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, params) do
     domain = params["domain"]
     request_id = Logger.metadata()[:request_id]
@@ -100,7 +103,7 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
     end
   end
 
-  operation :show,
+  operation(:show,
     summary: "Get discovery",
     description: "Retrieve a completed discovery by ID",
     parameters: [
@@ -116,7 +119,10 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
       not_found: {"Discovery not found", "application/json", Common.ErrorResponse}
     ],
     security: [%{"ApiKeyAuth" => []}]
+  )
 
+  @doc "GET — fetches a previously persisted discovery result by `discovery_id`."
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"discovery_id" => discovery_id}) do
     case Orchestrator.get_discovery(discovery_id) do
       {:ok, discovery} ->
@@ -146,7 +152,7 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
     end
   end
 
-  operation :index,
+  operation(:index,
     summary: "List discoveries",
     description: "List completed discoveries for a domain",
     parameters: [
@@ -166,7 +172,10 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
       ok: {"Discovery list", "application/json", DiscoveryApi.DiscoveryList}
     ],
     security: [%{"ApiKeyAuth" => []}]
+  )
 
+  @doc "GET — lists discovery results with optional pagination/filtering query params."
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, params) do
     domain = params["domain"]
     limit = String.to_integer(params["limit"] || "10")
@@ -205,6 +214,7 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
 
   @spec valid_domain?(String.t() | nil) :: boolean()
   defp valid_domain?(nil), do: false
+
   defp valid_domain?(domain) do
     # Basic domain validation
     String.match?(domain, ~r/^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?(\.[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?)*$/)

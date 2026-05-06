@@ -64,11 +64,12 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
   """
 
   use GenServer
-  require Logger
 
+  alias PrismaticOsintSources.Adapters.Global.CrtSh
   alias PrismaticOsintSources.Adapters.Global.Shodan
   alias PrismaticOsintSources.Adapters.Global.ViewDNS
-  alias PrismaticOsintSources.Adapters.Global.CrtSh
+
+  require Logger
 
   @type asset :: %{
           type: :ip | :domain | :subdomain | :certificate | :service | :cloud_resource,
@@ -121,6 +122,12 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
     :source_health,
     :stats
   ]
+
+  @type t :: %__MODULE__{
+          cache: map() | nil,
+          source_health: map() | nil,
+          stats: map() | nil
+        }
 
   # ============================================================================
   # Client API
@@ -748,7 +755,7 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
   @spec initialize_source_health() :: map()
   defp initialize_source_health do
     @sources
-    |> Enum.map(fn {name, _module, purpose} ->
+    |> Map.new(fn {name, _module, purpose} ->
       {name,
        %{
          status: :unknown,
@@ -758,7 +765,6 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
          available: check_source_availability(name)
        }}
     end)
-    |> Map.new()
   end
 
   @spec check_source_availability(atom()) :: boolean()
@@ -838,5 +844,4 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
       %{domain: domain, status: :success}
     )
   end
-
 end

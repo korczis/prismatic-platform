@@ -3,6 +3,11 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
   Custom JSON encoder for OpenAPI spec that ensures proper format for Swagger UI
   """
 
+  @doc """
+  Encodes the OpenAPI spec to JSON, rewriting schema references to the simple
+  names Swagger UI expects (no `Elixir.` module prefixes).
+  """
+  @spec encode(OpenApiSpex.OpenApi.t() | map()) :: binary()
   def encode(spec) do
     spec
     |> OpenApiSpex.OpenApi.to_map()
@@ -22,18 +27,16 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
 
     fixed_paths =
       paths
-      |> Enum.map(fn {path, methods} ->
+      |> Map.new(fn {path, methods} ->
         fixed_methods =
           methods
-          |> Enum.map(fn {method, operation} ->
+          |> Map.new(fn {method, operation} ->
             fixed_operation = fix_operation_references(operation)
             {method, fixed_operation}
           end)
-          |> Map.new()
 
         {path, fixed_methods}
       end)
-      |> Map.new()
 
     Map.put(spec_map, :paths, fixed_paths)
   end
@@ -60,7 +63,7 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
   defp fix_responses_references(%{responses: responses} = operation) when is_map(responses) do
     fixed_responses =
       responses
-      |> Enum.map(fn {status, response} ->
+      |> Map.new(fn {status, response} ->
         fixed_response =
           case response do
             %{content: content} = r ->
@@ -72,7 +75,6 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
 
         {status, fixed_response}
       end)
-      |> Map.new()
 
     Map.put(operation, :responses, fixed_responses)
   end
@@ -99,7 +101,7 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
 
   defp fix_content_schemas(content) when is_map(content) do
     content
-    |> Enum.map(fn {media_type, media_def} ->
+    |> Map.new(fn {media_type, media_def} ->
       fixed_def =
         case media_def do
           %{schema: schema} ->
@@ -111,7 +113,6 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
 
       {media_type, fixed_def}
     end)
-    |> Map.new()
   end
 
   defp fix_content_schemas(content), do: content
@@ -144,7 +145,7 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
   defp fix_schema_value(schema) when is_map(schema) do
     # Recursively fix nested schemas
     schema
-    |> Enum.map(fn
+    |> Map.new(fn
       {:properties, props} when is_map(props) ->
         fixed_props = Enum.map(props, fn {k, v} -> {k, fix_schema_value(v)} end) |> Map.new()
         {:properties, fixed_props}
@@ -170,7 +171,6 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
       {k, v} ->
         {k, v}
     end)
-    |> Map.new()
   end
 
   defp fix_schema_value(value), do: value
@@ -199,7 +199,7 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
         # Convert both keys AND values in the schema map
         fixed_schemas =
           schemas
-          |> Enum.map(fn {key, value} ->
+          |> Map.new(fn {key, value} ->
             # Fix the key (convert module name to simple name)
             simple_key =
               case String.split(to_string(key), ".") do
@@ -213,7 +213,6 @@ defmodule PrismaticPerimeterWeb.OpenAPIJsonEncoder do
 
             {simple_key, fixed_value}
           end)
-          |> Map.new()
 
         put_in(spec_map, [:components, :schemas], fixed_schemas)
     end

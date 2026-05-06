@@ -113,6 +113,11 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
   defstruct history: %{},
             scoring_config: @factor_weights
 
+  @type t :: %__MODULE__{
+          history: map(),
+          scoring_config: map()
+        }
+
   # ============================================================================
   # Input Validation
   # ============================================================================

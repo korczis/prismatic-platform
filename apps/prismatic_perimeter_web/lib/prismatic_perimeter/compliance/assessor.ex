@@ -33,9 +33,11 @@ defmodule PrismaticPerimeterWeb.Compliance.Assessor do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticPerimeterWeb.AttackSurface
+
+  require Logger
+
   # Commented out for future implementation - prismatic_compliance integration
   # alias PrismaticCompliance.Schema.{Framework, Requirement}
 
@@ -80,6 +82,10 @@ defmodule PrismaticPerimeterWeb.Compliance.Assessor do
         }
 
   defstruct cache: %{}
+
+  @type t :: %__MODULE__{
+          cache: map()
+        }
 
   # Compliance thresholds
   @compliant_threshold 0.85
@@ -207,19 +213,20 @@ defmodule PrismaticPerimeterWeb.Compliance.Assessor do
   end
 
   defp extract_evidence(surface) do
-    evidence = [
-      # Domain evidence
-      extract_domain_evidence(surface),
-      # Network evidence
-      extract_network_evidence(surface),
-      # Certificate evidence
-      extract_certificate_evidence(surface),
-      # Vulnerability evidence
-      extract_vulnerability_evidence(surface),
-      # Cloud evidence
-      extract_cloud_evidence(surface)
-    ]
-    |> List.flatten()
+    evidence =
+      [
+        # Domain evidence
+        extract_domain_evidence(surface),
+        # Network evidence
+        extract_network_evidence(surface),
+        # Certificate evidence
+        extract_certificate_evidence(surface),
+        # Vulnerability evidence
+        extract_vulnerability_evidence(surface),
+        # Cloud evidence
+        extract_cloud_evidence(surface)
+      ]
+      |> List.flatten()
 
     {:ok, evidence}
   end
@@ -594,7 +601,8 @@ defmodule PrismaticPerimeterWeb.Compliance.Assessor do
           requirement_id: r.id,
           severity: requirement_to_severity(r),
           title: "#{r.name} - #{status_label(r.status)}",
-          description: "Requirement #{r.id} is #{status_label(r.status)} (#{r.controls_passed}/#{r.controls_total} controls passed)",
+          description:
+            "Requirement #{r.id} is #{status_label(r.status)} (#{r.controls_passed}/#{r.controls_total} controls passed)",
           remediation: requirement_remediation(r)
         }
       end)

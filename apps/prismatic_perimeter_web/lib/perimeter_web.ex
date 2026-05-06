@@ -15,35 +15,46 @@ defmodule PrismaticPerimeterWeb do
   those modules here.
   """
 
+  @doc false
+  @spec static_paths() :: [String.t()]
   def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
 
+  @doc false
+  @spec router() :: Macro.t()
   def router do
     quote do
       use Phoenix.Router, helpers: false
 
+      import Phoenix.Controller
+
       # Import common connection and controller functions to use in pipelines
       import Plug.Conn
-      import Phoenix.Controller
     end
   end
 
+  @doc false
+  @spec channel() :: Macro.t()
   def channel do
     quote do
       use Phoenix.Channel
     end
   end
 
+  @doc false
+  @spec controller() :: Macro.t()
   def controller do
     quote do
       use Phoenix.Controller, formats: [:json]
 
-      import Plug.Conn
       import Phoenix.Controller
+      import Plug.Conn
 
       unquote(verified_routes())
     end
   end
 
+  @doc false
+  @spec verified_routes() :: Macro.t()
   def verified_routes do
     quote do
       use Phoenix.VerifiedRoutes,
