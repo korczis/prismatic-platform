@@ -669,7 +669,12 @@ defmodule PrismaticWeb.Router do
       live "/investigation-pipeline", InvestigationPipelineLive, :index
 
       # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
+      # Path-based tabs for SEO/social/canonical-URL routability:
+      # /hub/analytics/dashboard            — overview (default)
+      # /hub/analytics/dashboard/threats    — bookmarkable, shareable
+      # /hub/analytics/dashboard/compliance — etc.
       live "/analytics/dashboard", AnalyticsDashboardLive, :index
+      live "/analytics/dashboard/:tab", AnalyticsDashboardLive, :show
 
       # Golden Path Analytics - Business Intelligence for Investigation Feature
       live "/analytics/golden-path", GoldenPathAnalyticsLive, :index
@@ -724,7 +729,7 @@ defmodule PrismaticWeb.Router do
       # live "/cross-domain/correlation", CrossDomainDashboardLive, :correlation_analysis
       # live "/cross-domain/insights", CrossDomainDashboardLive, :performance_insights
 
-      # Blackboard System routes
+      # Blackboard System routes (legacy frame-store — PrismaticBlackboard.*)
       live "/blackboard", BlackboardLive, :index
       # Specific routes must come before parameterized routes
       live "/blackboard/frames", BlackboardFramesLive, :index
@@ -735,6 +740,11 @@ defmodule PrismaticWeb.Router do
       live "/blackboard/playground", BlackboardLive, :playground
       # Generic tab route (must be last)
       live "/blackboard/:tab", BlackboardLive, :tab
+
+      # Event-sourced Blackboards (Prismatic.Blackboard.*) — boards/entries/events/snapshots
+      live "/blackboards", Blackboards.IndexLive, :index
+      live "/blackboards/:id", Blackboards.BoardLive, :show
+      live "/blackboards/:id/tabs/:tab", Blackboards.BoardLive, :tab
 
       # Knowledge Search - DuckDB-powered unified search interface
       live "/knowledge/search", KnowledgeSearchLive, :index
@@ -1208,12 +1218,15 @@ defmodule PrismaticWeb.Router do
 
       # Unified Cases - Merged DD + OSINT cases view
       live "/dd/cases/unified", Cases.UnifiedCasesLive, :index
+      # Sidebar "All Cases" link points to /hub/cases (app.html.heex:48).
+      live "/cases", Cases.UnifiedCasesLive, :index
 
       # DD Cases - Investigation case management
       live "/dd/cases", DD.CasesLiveNew, :index
       live "/dd/cases/new", DD.CasesLiveNew, :new
       live "/dd/cases/:id", DD.CasesLiveNew, :show
       live "/dd/cases/:case_id/investigate", DD.InvestigateLive, :investigate
+      live "/dd/cases/:case_id/blackboard", Blackboards.BoardLive, :case_bound
 
       # DD Entities - Person, company, domain management
       live "/dd/entities", DD.EntitiesLive, :index
@@ -1618,6 +1631,20 @@ defmodule PrismaticWeb.Router do
     get "/health", IngestionController, :health
   end
 
+  # Event-sourced Blackboard REST API
+  scope "/api/v1/blackboards", PrismaticWeb.API do
+    pipe_through :api
+
+    get "/", BlackboardController, :index
+    post "/", BlackboardController, :create
+    get "/:id", BlackboardController, :show
+    get "/:id/entries", BlackboardController, :list_entries
+    post "/:id/entries", BlackboardController, :append_entry
+    get "/:id/events", BlackboardController, :list_events
+    post "/:id/conflicts/:conflict_entry_id/resolve", BlackboardController, :resolve_conflict
+    post "/:id/archive", BlackboardController, :archive
+  end
+
   scope "/api/v1/visitors", PrismaticWeb do
     pipe_through :api
 
@@ -1658,6 +1685,12 @@ defmodule PrismaticWeb.Router do
     get "/visitors", VisitorsController, :index
     # Get visitor profile with PII protection
     get "/visitors/:session_id", VisitorsController, :show
+
+    # Academy API — topic interconnections + learning data (called from
+    # academy dashboard JS / topic hover component). Public, no auth.
+    get "/academy/topic_connections/:slug", AcademyController, :topic_connections
+    get "/academy/get_interconnections", AcademyController, :get_interconnections
+    get "/academy/get_recommendations", AcademyController, :get_recommendations
   end
 
   # Decision Core REST API
