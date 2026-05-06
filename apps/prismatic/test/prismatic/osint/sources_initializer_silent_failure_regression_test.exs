@@ -22,7 +22,7 @@ defmodule Prismatic.OSINT.SourcesInitializerSilentFailureRegressionTest do
   alias Prismatic.OSINT.SourcesInitializer
   alias Prismatic.OSINT.SourcesLoader
 
-  describe "SourcesLoader.load_all_sources/1 — directory missing" do
+  describe "SourcesLoader.load_sources_from_filesystem_optimized/2 — directory missing" do
     setup do
       original_cwd = File.cwd!()
 
@@ -43,30 +43,41 @@ defmodule Prismatic.OSINT.SourcesInitializerSilentFailureRegressionTest do
       {:ok, tmp_dir: tmp_dir}
     end
 
-    test "returns {:error, {:sources_directory_missing, _, _}} instead of {:ok, []}" do
+    test "returns {:error, {:sources_directory_missing, path, cwd}} when @sources_dir absent" do
+      # Direct call bypasses adapter/index setup — the silent-failure regression
+      # is about the FILESYSTEM resolution layer, not the meilisearch adapter.
+      # `apply/3` keeps this in dialyzer scope while documenting test-only intent.
+      result =
+        apply(SourcesLoader, :load_sources_from_filesystem_optimized, [false, true])
+
+      assert {:error, {:sources_directory_missing, path, cwd}} = result,
+             """
+             REGRESSION: load_sources_from_filesystem_optimized/2 must return \
+             {:error, {:sources_directory_missing, _, _}} when the sources directory \
+             is absent. Got: #{inspect(result)}
+             """
+
+      assert is_binary(path)
+      assert is_binary(cwd)
+      assert path =~ "27k-sources"
+    end
+
+    test "load_all_sources/1 propagates filesystem error (does not silently report 0 sources)" do
+      # End-to-end check: even if upstream layers (adapter, index) succeed,
+      # the filesystem error must propagate — never {:ok, %{total_sources: 0}}.
       result = SourcesLoader.load_all_sources(progress: false)
 
-      case result do
-        {:error, {:sources_directory_missing, path, cwd}} ->
-          assert is_binary(path)
-          assert is_binary(cwd)
-          assert path =~ "27k-sources"
+      refute match?({:ok, %{total_sources: 0}}, result),
+             """
+             REGRESSION: SourcesLoader returned {:ok, %{total_sources: 0}} when sources \
+             directory was missing. Silent success is exactly the failure mode this \
+             regression test exists to prevent.
+             """
 
-        {:error, _other_error} ->
-          # Acceptable: adapter/index errors fire before filesystem check.
-          # The contract under test is "no silent {:ok, %{total_sources: 0}}".
-          :ok
-
-        {:ok, %{total_sources: 0}} ->
-          flunk("""
-          REGRESSION: SourcesLoader returned {:ok, %{total_sources: 0}} when sources \
-          directory was missing. Expected {:error, {:sources_directory_missing, _, _}} \
-          (or any other {:error, _}), to surface the failure to callers.
-          """)
-
-        {:ok, other} ->
-          flunk("Unexpected success shape with missing dir: #{inspect(other)}")
-      end
+      # In CI/test envs without Meilisearch, adapter setup fails before filesystem
+      # check runs. That's acceptable — the loader-layer assertion above is the
+      # one that pins the silent-failure contract deterministically.
+      assert match?({:error, _}, result)
     end
   end
 

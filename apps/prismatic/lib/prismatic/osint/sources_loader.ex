@@ -803,9 +803,13 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
+  @doc false
+  # Public for regression testing only (`@doc false` keeps it out of generated docs).
   # ARCHER SUPREME OPTIMIZATION: Unified Stream/Enum loader with mode selection
   # MENDEL Candidate 2: GitTrees O(1) optimization for O(n) File.ls replacement
-  defp load_sources_from_filesystem_optimized(show_progress, stream_mode) do
+  @spec load_sources_from_filesystem_optimized(boolean(), boolean()) ::
+          {:ok, list()} | {:error, term()}
+  def load_sources_from_filesystem_optimized(show_progress, stream_mode) do
     if show_progress do
       mode_desc = if stream_mode, do: "Stream (memory-efficient)", else: "Enum (traditional)"
       Logger.info("[OSINT Sources] Loading sources from #{@sources_dir} using #{mode_desc}")
@@ -845,7 +849,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
         {:ok, sources}
 
       {:error, :enoent} ->
-        cwd = File.cwd!()
+        cwd = safe_cwd()
 
         Logger.warning(
           "[OSINT Sources] Directory #{@sources_dir} not found (cwd=#{cwd}) - propagating error to caller"
@@ -855,6 +859,15 @@ defmodule Prismatic.OSINT.SourcesLoader do
 
       {:error, reason} ->
         {:error, {:filesystem_error, reason}}
+    end
+  end
+
+  # Defensive cwd lookup — never raises (File.cwd!/0 raises if cwd vanished
+  # under the running process; we only need this string for a log line).
+  defp safe_cwd do
+    case File.cwd() do
+      {:ok, cwd} -> cwd
+      {:error, reason} -> "unknown (#{inspect(reason)})"
     end
   end
 

@@ -223,6 +223,12 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   def handle_info({:load_complete, {:ok, %{total_sources: 0} = load_result}}, state) do
     completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
+    cwd =
+      case File.cwd() do
+        {:ok, c} -> c
+        {:error, reason} -> "unknown (#{inspect(reason)})"
+      end
+
     Logger.warning("""
     [OSINT Initializer] Loaded 0 OSINT sources — sources directory missing or empty
     - Total: #{load_result.total_sources}
@@ -230,7 +236,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
     - Failed: #{load_result.failed}
     - Duration: #{load_result.duration_ms}ms
     - Expected: ~27,332 sources
-    Action: verify sources directory exists at the configured path (cwd=#{File.cwd!()})
+    Action: verify sources directory exists at the configured path (cwd=#{cwd})
     """)
 
     new_state = %{
