@@ -592,16 +592,62 @@ The "5 P0 routes" actually-routed count differs from V2 plan original 6:
 So 5 of 6 actually-routed P0 routes are wrapped. `/hub/osint`
 (OsintInvestigateLive) needs follow-up wrap in Iter 12.
 
+### Iteration 12 (2026-05-06, sixth ARCHER SUPREME proceed)
+
+Mission: correct Iter 8 dead-code mistake by wrapping the REAL /hub/osint
+handler (OsintInvestigateLive). 2 paralelní Phase 0 agentů confirmed:
+- OsintInvestigateLive at `apps/prismatic_web/lib/prismatic_web/live/osint_investigate_live.ex`
+  (714 LOC). Has unified_seo ✅ + :current_page = :osint ✅ in apply_action.
+  Lacks inner_container, Density. Render structure: outer
+  `<div class="min-h-screen bg-gray-950">` + header band (own max-w-7xl) +
+  main content (own max-w-7xl). NO JS hooks, NO Alpine, NO modals. Risk 3/10.
+- OsintLive :index render (Iter 8 work) confirmed dead — never had router
+  entry. Recommendation = Option C (wrap real handler + delete dead code).
+  Iter 12 does Part B only (wrap); Part A (delete dead code) deferred
+  to Iter 13 for clean git history.
+
+Refactor completed:
+- ✅ **OsintInvestigateLive** (commit f2e533f3f5, +14/-8): import
+  PrismaticLayout + alias Density. assign_defaults adds `:density =
+  Density.classes(:default)`. Render manual `<div class="max-w-7xl
+  mx-auto px-4 sm:px-6 lg:px-8 py-8">` for main content → `<.inner_container
+  variant={:app} class="py-8">`. Header band kept as-is (translucent
+  header style with own max-w-7xl). PRESERVED: outer min-h-screen
+  bg-gray-950 chrome, PubSub subs (investigations + osint_updates),
+  unified_seo + :current_page (already in apply_action), :index/:show
+  conditional render dispatch.
+- ✅ **Re-added 6th P0 test** at route_unified_p0_test.exs (was removed
+  in Iter 11 with deferred note). 6/6 P0 tests now pass.
+- AI review PASSED with 2×P2 (density dead weight until Phase 2 spacing
+  rationalization — same pattern as /agents Iter 9; h1 ambiguity in
+  conditional render branches — minor).
+
+**P0 status FINAL post-Iter 12** (6/6 actually-routed wrapped):
+
+| Route | Module | Wrap | Test |
+|---|---|---|---|
+| /hub/perimeter | Perimeter.DashboardLive | ✅ Iter 7 | ✅ |
+| /hub/osint/breach | OsintLive :breach | ✅ Iter 7 | ✅ |
+| /hub/agents | AgentRegistryLive | ✅ Iter 9 | ✅ |
+| /hub/dashboard | DashboardLive | ✅ Iter 9 | ✅ |
+| /hub/dd/cases | DD.CasesLiveNew | ✅ Iter 10 | ✅ |
+| /hub/osint | OsintInvestigateLive | ✅ Iter 12 | ✅ |
+
+Plus dead code:
+- OsintLive :index render (~303 LOC at osint_live.ex L104-406) — was
+  Iter 8 refactor target but never routed. Iter 13 deletion candidate.
+
 ### Future iterations
 
-- Iteration 12: Wrap OsintInvestigateLive at /hub/osint with inner_container
-  (correct the dead-code mismatch from Iter 8). Then add 6th test to
-  route_unified_p0_test.exs.
-- Iteration 13: P0 Phase 2 consolidation — adopt page_header/dd_layout/
-  unified_table_wrapper across 5 P0 routes. Apply Density spacing classes.
-  Right context sidebar for detail views. Routable tabs for /dd/cases/:id.
-- Iteration 14: Existing 99 stale-test cleanup mission (fix or delete).
-- Iteration 15+: P1 Batches A-D (~34 routes).
+- Iteration 13: Delete OsintLive :index dead code (single-commit cleanup,
+  CDUP — single source of truth, no router entry).
+- Iteration 14: P0 Phase 2 consolidation — adopt page_header/dd_layout/
+  unified_table_wrapper across 6 P0 routes. Apply Density spacing classes
+  (currently @density assigned but unused — Phase 2 will reference it
+  in HEEx). Right context sidebar for detail views. Routable tabs for
+  /dd/cases/:id (path-segment URLs).
+- Iteration 15: Existing 99 stale-test cleanup mission (fix or delete).
+- Iteration 16+: P1 Batches A-D (~34 routes).
 - Iteration N+: P2 specialized (~150 routes), P3 admin/dev (~380 routes).
 
 ---
