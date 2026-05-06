@@ -40,6 +40,8 @@
 #   5   output verification failed (no HTML produced)
 #   6   peak memory exceeded ZOLA_MEM_LIMIT_MB (advisory; build succeeded)
 #   7   recursion detected (output dir nested under static/ or content/)
+#   8   deny-terms gate triggered (build output contains confidential strings;
+#       see sites/promo/.deny-terms — added after the 2026-05-06 incident)
 
 set -Eeuo pipefail
 
@@ -495,6 +497,93 @@ post_build_orphan_check() {
 }
 
 # ───────────────────────────────────────────────────────────────────────────
+# Deny-terms gate — refuse to ship a build whose rendered output contains
+# any confidential string from sites/promo/.deny-terms. Added after the
+# 2026-05-06 incident in which two confidential DD case directories
+# (DD-REDACTED-REDACTED-2026-04-21, 2026-04-28-kellner-cluster-amalar) ended up
+# serving on https://prismatic-reality-com.github.io/prismatic-promo/ — see
+# GitLab issue #1631 for the postmortem.
+#
+# The denylist is one regex per line, consumed via `grep -E -f`. Empty lines
+# and lines starting with `#` are ignored. The scan covers HTML/XML/JSON/JS
+# under $out_abs and skips binaries (-I) — limited to text artifacts that
+# Pages actually serves.
+#
+# To allow a flagged term temporarily (e.g., it appears in a glossary entry
+# explaining the term itself), set DENY_TERMS_BYPASS=1 — the gate logs the
+# violation and continues. CI must NEVER set this; reserved for ad-hoc
+# local builds where the operator has visually confirmed safety.
+# ───────────────────────────────────────────────────────────────────────────
+scan_for_confidential_terms() {
+    local out_abs
+    out_abs="$(resolve_out_abs)"
+    local denylist="$PROMO_DIR/.deny-terms"
+
+    if [[ ! -f "$denylist" ]]; then
+        log "Deny-terms gate: no $denylist file found — gate skipped."
+        return 0
+    fi
+
+    # Strip comments + blank lines into a temporary pattern file. `grep -E -f`
+    # treats every non-empty line as an alternation, so we don't have to glue
+    # them with `|` ourselves.
+    local pattern_file
+    pattern_file="$(mktemp -t deny-terms.XXXXXX)"
+    # shellcheck disable=SC2064 — we want $pattern_file expanded NOW for trap.
+    trap "rm -f '$pattern_file'" RETURN
+    grep -vE '^\s*(#|$)' "$denylist" > "$pattern_file" || true
+
+    local pattern_count
+    pattern_count="$(wc -l < "$pattern_file" | tr -d ' ')"
+    if [[ "$pattern_count" -eq 0 ]]; then
+        log "Deny-terms gate: $denylist has no active patterns — gate skipped."
+        return 0
+    fi
+
+    log "Deny-terms gate: scanning $out_abs for $pattern_count forbidden pattern(s)..."
+
+    # -r recursive, -I skip binary, -l list files, -E extended regex, -f patterns,
+    # --include limits to served text formats so we don't spend minutes grepping
+    # vendor JS bundles or images.
+    local hits
+    hits="$(grep -rIlE \
+        --include='*.html' --include='*.xml' --include='*.json' \
+        --include='*.js' --include='*.txt' --include='*.md' \
+        -f "$pattern_file" "$out_abs" 2>/dev/null || true)"
+
+    if [[ -z "$hits" ]]; then
+        log "Deny-terms gate: ✅ output clean (no forbidden patterns matched)."
+        return 0
+    fi
+
+    local hit_count
+    hit_count="$(echo "$hits" | wc -l | tr -d ' ')"
+
+    log "═══════════════════════════════════════════════════════════════════"
+    log "🚨 DENY-TERMS GATE TRIGGERED"
+    log "$hit_count file(s) in $out_abs match a pattern from"
+    log "$denylist:"
+    echo "$hits" | head -20 | sed 's|^|  |' >&2
+    if [[ "$hit_count" -gt 20 ]]; then
+        log "  ...and $((hit_count - 20)) more (showing first 20)"
+    fi
+    log "═══════════════════════════════════════════════════════════════════"
+
+    if [[ "${DENY_TERMS_BYPASS:-0}" == "1" ]]; then
+        log "DENY_TERMS_BYPASS=1 — gate violations logged but build continues."
+        log "  This bypass MUST NOT be used in CI. Verify each hit manually."
+        return 0
+    fi
+
+    log "To inspect a hit:"
+    log "  grep -EHn -f $denylist <file-from-list-above>"
+    log "If the term is legitimate (e.g., glossary entry about the term), edit"
+    log "$denylist to make the regex more specific, then rebuild."
+    log "If the term must not ship, remove it from sources and rebuild."
+    die 8 "deny-terms gate triggered — refusing to ship $hit_count contaminated file(s)"
+}
+
+# ───────────────────────────────────────────────────────────────────────────
 # Optional: post-build internal-link check (STRATEGY=thorough)
 # ───────────────────────────────────────────────────────────────────────────
 maybe_link_check() {
@@ -523,6 +612,7 @@ main() {
     guard_stale_processes
     run_build
     verify_output
+    scan_for_confidential_terms
     maybe_link_check
     post_build_orphan_check
 
