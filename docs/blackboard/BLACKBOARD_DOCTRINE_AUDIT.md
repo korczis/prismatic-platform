@@ -3,7 +3,7 @@
 **Date**: 2026-05-06 (revised after BURL fix + Postgres bench + zero-credo cleanup)
 **Mission**: `make sure blackboard MANDATORY all doctrines, code is 100% fully working tested, benchmarked using benchee, zero credo`
 **Audit scope**: 28 production modules + 7 test files + 9 documentation files + 2 benchee suites
-**Verdict**: ✅ **FULLY COMPLIANT** — **21/21 pillars PASS** + **zero credo issues** (`mix credo --strict` reports `412 mods/funs, found no issues` across all event-sourced files).
+**Verdict**: ✅ **FULLY COMPLIANT** — **21/21 pillars PASS** + **zero credo issues across the entire `blackboard/` directory** (`mix credo --strict lib/prismatic/blackboard.ex lib/prismatic/blackboard/` reports `543 mods/funs, found no issues`, including the legacy `frame.ex` / `frame_schema.ex` / `persistence.ex` previously out-of-scope).
 
 ## 21-Pillar Compliance Matrix
 
@@ -88,15 +88,14 @@ boot) in ~3 minutes. Located at `apps/prismatic/bench/blackboard_bench.exs`.
 ```bash
 cd apps/prismatic && mix credo --strict \
   lib/prismatic/blackboard.ex \
-  lib/prismatic/blackboard/{board,entry,event,snapshot,projector,conflict_detector,pub_sub,telemetry,policy,search,store,supervisor}.ex \
-  lib/prismatic/blackboard/store/{ecto_store,ets_store,composite}.ex \
-  lib/prismatic/blackboard/integrations/ \
-  lib/prismatic/blackboard/schemas/
+  lib/prismatic/blackboard/
 
-# Expected: 412 mods/funs, found no issues.
+# Expected: 543 mods/funs, found no issues.
 ```
 
-Pre-cleanup state (commit `32530b75b4`): 27 issues across 4 files (mostly cyclomatic complexity + nested-too-deep). Cleanup commit `32061d3379` extracted private helpers throughout `ecto_store.ex` / `ets_store.ex` / `conflict_detector.ex` / `integrations/decision_pipeline.ex` to flatten control flow without changing public contract or test behaviour.
+Cleanup history:
+- Commit `32061d3379` cleared 27 issues in event-sourced files (ecto_store.ex / ets_store.ex / conflict_detector.ex / integrations/decision_pipeline.ex). Extracted ~50 private helpers, flattened nested control flow, replaced `attrs[:foo] || attrs["foo"] || default` chains with `fetch_attr/3` helpers.
+- Commit `127fa51215` cleared the remaining 10 issues in legacy modules (frame.ex / frame_schema.ex / persistence.ex): unless-else inverted to if-else (4×), negated condition flipped, explicit `try` dropped to implicit form, `valid?/1` and `verify_critical_adapters/1` split into single-concern helpers, async write result handler split into multi-clause `handle_async_write_result/1`.
 
 ## Verification commands
 
