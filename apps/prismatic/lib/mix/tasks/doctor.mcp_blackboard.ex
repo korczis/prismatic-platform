@@ -226,13 +226,9 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
             {:error, "Blackboard process not running"}
 
           pid when is_pid(pid) ->
-            case Prismatic.Blackboard.get_stats() do
-              {:ok, stats} ->
-                {:ok, "Blackboard running with #{stats.frame_count} frames"}
-
-              {:error, reason} ->
-                {:error, "Blackboard stats unavailable: #{inspect(reason)}"}
-            end
+            stats = Prismatic.Blackboard.get_stats()
+            frame_count = Map.get(stats, :frame_count, Map.get(stats, :total_frames, 0))
+            {:ok, "Blackboard running with #{frame_count} frames"}
         end
       rescue
         e ->
@@ -375,6 +371,9 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
           case Prismatic.Blackboard.start_link([]) do
             {:ok, _pid} ->
               IO.puts("  ✅ Started Blackboard delegation wrapper")
+
+            :ignore ->
+              IO.puts("  ℹ️  Blackboard facade is stateless (no process to start)")
 
             {:error, reason} ->
               IO.puts("  ❌ Failed to start Blackboard: #{inspect(reason)}")

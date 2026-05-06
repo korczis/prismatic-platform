@@ -439,7 +439,7 @@ defmodule Prismatic.Blackboard do
     end
   end
 
-  defp spawn_conflict_scan(board_id, %Entry{type: type} = _entry, _actor)
+  defp spawn_conflict_scan(_board_id, %Entry{type: type} = _entry, _actor)
        when type not in [:claim, :task, :decision] do
     :ok
   end
@@ -488,59 +488,324 @@ defmodule Prismatic.Blackboard do
   # ----------------------------------------------------------------------------
   # legacy compatibility shims
   # ----------------------------------------------------------------------------
-  # The previous `Prismatic.Blackboard` implementation was a GenServer-backed
-  # frame KV store; it was removed in commit d024f8be4c. The new event-sourced
-  # facade exposes a different API surface, but several legacy call sites
-  # (health.ex, analytics.ex, cortex/registry.ex, application_registry.ex,
-  # mix tasks) still reference the old function names. To keep those callers
-  # compiling and not crashing at runtime, the following thin compat shims
-  # exist. They are NOT part of the documented v1 contract — `create_board/2`
-  # and friends are.
+  # Legacy compatibility shims
+  #
+  # The previous `Prismatic.Blackboard` was a GenServer-backed frame KV store
+  # delegating to `Prismatic.MCP.Blackboard`. It was removed in commit
+  # d024f8be4c and replaced by the event-sourced facade above. ~20 legacy
+  # call sites (health.ex, evidence/events.ex, mix tasks, chaos injectors,
+  # llm/runtime_*.ex, societies/*) still reference frame-oriented names.
+  # The shims below forward to `Prismatic.MCP.Blackboard` at runtime when it
+  # is loaded, otherwise return safe stub values. They are NOT part of the
+  # documented v1 contract — `create_board/2`, `append_entry/3`, `get_board/2`,
+  # `list_boards/2`, `list_entries/3`, `resolve_entry/3` are.
   # ----------------------------------------------------------------------------
 
   require Logger
 
-  @doc false
-  def start_link(_opts \\ []) do
-    Logger.debug(
-      "Prismatic.Blackboard.start_link/1 called — facade is stateless, returning :ignore"
-    )
+  @production_module Prismatic.MCP.Blackboard
 
-    :ignore
-  end
+  @typedoc "Legacy frame identifier"
+  @type frame_id :: String.t()
 
-  @doc false
-  def ping, do: :ok
+  @typedoc "Legacy frame body"
+  @type frame_data :: map()
 
-  @doc false
-  def post_frame(_frame), do: :ok
+  @typedoc "Legacy frame type tag"
+  @type frame_type :: atom()
 
   @doc false
-  def update_frame(_key, _frame), do: :ok
+  @spec child_spec(term()) :: :ignore
+  def child_spec(_opts), do: :ignore
 
   @doc false
-  def get_stats do
-    board_count =
-      case list_boards(%{}, limit: 1) do
-        {:ok, _, %{total: t}} when is_integer(t) -> t
-        _ -> 0
+  @spec start_link(keyword()) :: {:ok, pid()} | :ignore | {:error, term()}
+  def start_link(opts \\ []) do
+    if Code.ensure_loaded?(@production_module) and
+         function_exported?(@production_module, :start_link, 1) do
+      case apply(@production_module, :start_link, [opts]) do
+        {:ok, pid} -> {:ok, pid}
+        :ignore -> :ignore
+        {:error, reason} -> {:error, reason}
+        _other -> :ignore
       end
+    else
+      Logger.debug(
+        "Prismatic.Blackboard.start_link/1 — production module unavailable, returning :ignore"
+      )
 
-    {:ok,
-     %{
-       board_count: board_count,
-       total_frames: 0,
-       active_frames: 0,
-       last_activity: nil
-     }}
+      :ignore
+    end
   end
 
   @doc false
-  def get_frame(_key), do: {:error, :not_found}
+  @spec ping() :: :ok | {:error, term()}
+  def ping do
+    case delegate_call(:ping, []) do
+      :pong -> :ok
+      :ok -> :ok
+      {:error, :blackboard_unavailable} -> :ok
+      {:error, reason} -> {:error, reason}
+      _other -> :ok
+    end
+  end
 
   @doc false
-  def get_all_frames, do: []
+  @spec write_frame(frame_id(), frame_data()) :: {:ok, frame_id()} | {:error, term()}
+  def write_frame(frame_id, frame_data) when is_binary(frame_id) and is_map(frame_data) do
+    case delegate_call(:write_frame, [frame_id, frame_data]) do
+      {:ok, result} -> {:ok, result}
+      {:error, :blackboard_unavailable} -> {:ok, frame_id}
+      {:error, reason} -> {:error, reason}
+      other -> {:ok, other}
+    end
+  end
 
   @doc false
-  def search_frames(_filter), do: []
+  @spec read_frame(frame_id()) :: {:ok, frame_data()} | {:error, term()}
+  def read_frame(frame_id) when is_binary(frame_id) do
+    case delegate_call(:read_frame, [frame_id]) do
+      {:ok, frame} -> {:ok, frame}
+      {:error, reason} -> {:error, reason}
+      frame when is_map(frame) -> {:ok, frame}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc false
+  @spec post_frame(frame_data() | term()) :: :ok | {:error, term()}
+  def post_frame(frame) when is_map(frame) do
+    case delegate_call(:post_frame, [frame]) do
+      :ok -> :ok
+      {:ok, _} -> :ok
+      {:error, :blackboard_unavailable} -> :ok
+      {:error, reason} -> {:error, reason}
+      _other -> :ok
+    end
+  end
+
+  def post_frame(_invalid), do: {:error, :invalid_frame}
+
+  @doc false
+  @spec update_frame(frame_id(), frame_data()) :: :ok | {:error, term()}
+  def update_frame(frame_id, updates) when is_binary(frame_id) and is_map(updates) do
+    case delegate_call(:update_frame, [frame_id, updates]) do
+      :ok -> :ok
+      {:ok, _} -> :ok
+      {:error, :blackboard_unavailable} -> :ok
+      {:error, reason} -> {:error, reason}
+      _other -> :ok
+    end
+  end
+
+  @doc false
+  @spec get_frame(frame_id() | term()) :: frame_data() | nil | {:error, term()}
+  def get_frame(frame_id) when is_binary(frame_id) do
+    case delegate_call(:get_frame, [frame_id]) do
+      {:ok, frame} -> frame
+      {:error, :not_found} -> {:error, :not_found}
+      {:error, _reason} -> nil
+      frame when is_map(frame) -> frame
+      nil -> nil
+      _other -> {:error, :not_found}
+    end
+  end
+
+  def get_frame(_invalid), do: nil
+
+  @doc false
+  @spec get_all_frames() :: [frame_data()]
+  def get_all_frames do
+    case delegate_call(:get_all_frames, []) do
+      {:ok, frames} when is_list(frames) -> frames
+      frames when is_list(frames) -> frames
+      _ -> []
+    end
+  end
+
+  @doc false
+  @spec list_frames() :: [frame_data()] | {:error, term()}
+  def list_frames, do: list_frames([])
+
+  @doc false
+  @spec list_frames(keyword()) :: [frame_data()] | {:error, term()}
+  def list_frames(opts) when is_list(opts) do
+    case delegate_call(:list_frames, [opts]) do
+      {:ok, frames} when is_list(frames) -> frames
+      frames when is_list(frames) -> frames
+      {:error, :blackboard_unavailable} -> []
+      {:error, reason} -> {:error, reason}
+      _ -> []
+    end
+  end
+
+  @doc false
+  @spec list_frames_detailed() :: [frame_data()] | {:error, term()}
+  def list_frames_detailed, do: list_frames_detailed([])
+
+  @doc false
+  @spec list_frames_detailed(keyword()) :: [frame_data()] | {:error, term()}
+  def list_frames_detailed(opts) when is_list(opts) do
+    case delegate_call(:list_frames_detailed, [opts]) do
+      {:ok, frames} when is_list(frames) -> frames
+      frames when is_list(frames) -> frames
+      {:error, :blackboard_unavailable} -> []
+      {:error, reason} -> {:error, reason}
+      _ -> []
+    end
+  end
+
+  @doc false
+  @spec get_frames_by_type(frame_type()) :: [frame_data()] | {:error, term()}
+  def get_frames_by_type(frame_type) when is_atom(frame_type) do
+    case delegate_call(:get_frames_by_type, [frame_type]) do
+      {:ok, frames} when is_list(frames) -> frames
+      frames when is_list(frames) -> frames
+      {:error, :blackboard_unavailable} -> []
+      {:error, reason} -> {:error, reason}
+      _ -> []
+    end
+  end
+
+  @doc false
+  @spec search_frames(function() | term()) :: [frame_data()] | {:error, term()}
+  def search_frames(filter) do
+    case delegate_call(:search_frames, [filter]) do
+      {:ok, frames} when is_list(frames) -> frames
+      frames when is_list(frames) -> frames
+      {:error, :blackboard_unavailable} -> []
+      {:error, reason} -> {:error, reason}
+      _ -> []
+    end
+  end
+
+  @doc false
+  @spec get_stats() :: map()
+  def get_stats do
+    case delegate_call(:get_stats, []) do
+      {:ok, stats} when is_map(stats) -> stats
+      stats when is_map(stats) -> stats
+      {:error, _reason} -> stub_stats()
+      _ -> stub_stats()
+    end
+  end
+
+  @doc false
+  @spec add_dependency(frame_id(), frame_id()) :: :ok | {:error, term()}
+  def add_dependency(dependent_key, dependency_key)
+      when is_binary(dependent_key) and is_binary(dependency_key) do
+    case delegate_call(:add_dependency, [dependent_key, dependency_key]) do
+      :ok -> :ok
+      {:ok, _} -> :ok
+      {:error, :blackboard_unavailable} -> :ok
+      {:error, reason} -> {:error, reason}
+      _ -> :ok
+    end
+  end
+
+  @doc false
+  @spec register_ks(atom()) :: {:ok, String.t()} | {:error, term()}
+  def register_ks(module) when is_atom(module) do
+    case delegate_call(:register_ks, [module]) do
+      {:ok, ks_id} ->
+        {:ok, ks_id}
+
+      {:error, :blackboard_unavailable} ->
+        {:ok, "ks-#{module}-#{System.unique_integer([:positive])}"}
+
+      {:error, reason} ->
+        {:error, reason}
+
+      ks_id when is_binary(ks_id) ->
+        {:ok, ks_id}
+
+      _ ->
+        {:error, :unknown_response}
+    end
+  end
+
+  @doc false
+  @spec unregister_ks(atom()) :: :ok | {:error, term()}
+  def unregister_ks(ks_atom) when is_atom(ks_atom) do
+    case delegate_call(:unregister_ks, [ks_atom]) do
+      :ok -> :ok
+      {:ok, _} -> :ok
+      {:error, :blackboard_unavailable} -> :ok
+      {:error, reason} -> {:error, reason}
+      _ -> :ok
+    end
+  end
+
+  @doc false
+  @spec get(atom() | String.t(), atom() | term()) :: term() | nil
+  def get(namespace, key) when is_atom(namespace) and is_atom(key) do
+    case read_frame("#{namespace}:#{key}") do
+      {:ok, frame} when is_map(frame) -> Map.get(frame, :value)
+      _ -> nil
+    end
+  end
+
+  def get(namespace, default) when is_binary(namespace) do
+    case read_frame(namespace) do
+      {:ok, frame} -> frame
+      _ -> default
+    end
+  end
+
+  def get(_namespace, default), do: default
+
+  @doc false
+  @spec put(atom(), atom(), term()) :: {:ok, frame_id()} | {:error, term()}
+  def put(namespace, key, value) when is_atom(namespace) and is_atom(key) do
+    frame_id = "#{namespace}:#{key}"
+
+    frame_data = %{
+      type: :legacy_storage,
+      namespace: namespace,
+      key: key,
+      value: value,
+      stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    write_frame(frame_id, frame_data)
+  end
+
+  defp stub_stats do
+    %{
+      total_frames: 0,
+      frame_count: 0,
+      frame_types: [],
+      knowledge_sources_count: 0,
+      activation_counts: %{},
+      active_subscriptions: 0,
+      memory_usage: 0,
+      uptime: 0,
+      board_count: 0,
+      active_frames: 0,
+      last_activity: nil,
+      status: :unavailable
+    }
+  end
+
+  defp delegate_call(function_name, args) do
+    cond do
+      not Code.ensure_loaded?(@production_module) ->
+        {:error, :blackboard_unavailable}
+
+      not function_exported?(@production_module, function_name, length(args)) ->
+        {:error, :blackboard_unavailable}
+
+      true ->
+        try do
+          apply(@production_module, function_name, args)
+        rescue
+          error ->
+            Logger.warning(
+              "Prismatic.Blackboard delegate to #{inspect(@production_module)}.#{function_name}/#{length(args)} failed: #{inspect(error)}"
+            )
+
+            {:error, :delegation_failed}
+        end
+    end
+  end
 end
