@@ -7,16 +7,19 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.CircuitBreaker do
 
   use PrismaticCore.InvariantAnnotation
 
-  invariant :circuit_breaker_state_bounded,
+  invariant(:circuit_breaker_state_bounded,
     level: :L1,
     description: "Circuit breaker state transitions are bounded to :closed, :open, :half_open",
     verification: :test
+  )
 
-  invariant :failure_count_non_negative,
+  invariant(:failure_count_non_negative,
     level: :L1,
     description: "Failure count is always non-negative",
     verification: :test
+  )
 
+  @doc "Returns the current circuit breaker status as a map (`:status` and `:circuit_breaker` keys)."
   @spec get_health_status() :: map()
   def get_health_status do
     %{status: :healthy, circuit_breaker: :closed}

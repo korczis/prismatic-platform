@@ -25,9 +25,9 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
 
   use GenServer
 
-  require Logger
+  alias PrismaticVisitorIntelligence.Schemas.{CompanyProfile, VisitorSession}
 
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, CompanyProfile}
+  require Logger
 
   @mycelial_namespace :visitor_intelligence
   @pubsub_topic "mycelial:visitor_intelligence"
@@ -38,8 +38,16 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
     :pattern_cache
   ]
 
+  @type t :: %__MODULE__{
+          metrics: map() | nil,
+          subscriptions: map() | nil,
+          pattern_cache: map() | nil
+        }
+
   # Client API
 
+  @doc false
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -59,6 +67,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   def propagate_high_value_visitor(%VisitorSession{} = session) do
     if session.intent_score >= 0.6 or session.engagement_score >= 0.7 do
       metadata = session.metadata || %{}
+
       pattern = %{
         namespace: @mycelial_namespace,
         type: :high_value_visitor,
@@ -173,9 +182,10 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
         session_id: session_id,
         primary_role: Map.get(primary_role, :role),
         primary_confidence: Map.get(primary_role, :confidence),
-        all_roles: Enum.map(role_inferences, fn r ->
-          %{role: r.role, confidence: r.confidence}
-        end),
+        all_roles:
+          Enum.map(role_inferences, fn r ->
+            %{role: r.role, confidence: r.confidence}
+          end),
         evidence_count: length(Map.get(primary_role, :evidence, [])),
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
@@ -254,8 +264,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   defp calculate_seniority_distribution(candidates) do
     candidates
     |> Enum.group_by(&get_seniority/1)
-    |> Enum.map(fn {seniority, list} -> {seniority, length(list)} end)
-    |> Map.new()
+    |> Map.new(fn {seniority, list} -> {seniority, length(list)} end)
   end
 
   defp get_seniority(candidate) do
@@ -376,10 +385,18 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
     new_metrics =
       case pattern_type do
         :company_identification ->
-          %{state.metrics | patterns_sent: state.metrics.patterns_sent + 1, company_identifications: state.metrics.company_identifications + 1}
+          %{
+            state.metrics
+            | patterns_sent: state.metrics.patterns_sent + 1,
+              company_identifications: state.metrics.company_identifications + 1
+          }
 
         :high_value_visitor ->
-          %{state.metrics | patterns_sent: state.metrics.patterns_sent + 1, high_value_alerts: state.metrics.high_value_alerts + 1}
+          %{
+            state.metrics
+            | patterns_sent: state.metrics.patterns_sent + 1,
+              high_value_alerts: state.metrics.high_value_alerts + 1
+          }
 
         _ ->
           %{state.metrics | patterns_sent: state.metrics.patterns_sent + 1}
@@ -458,9 +475,12 @@ defmodule PrismaticVisitorIntelligence.Mycelial.Bridge do
   defp matches_criteria?(pattern, criteria) do
     Enum.all?(criteria, fn {key, value} ->
       case Map.get(pattern, key) do
-        nil -> false
+        nil ->
+          false
+
         pattern_value when is_number(pattern_value) and is_number(value) ->
           pattern_value >= value
+
         pattern_value ->
           pattern_value == value
       end

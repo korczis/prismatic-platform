@@ -33,10 +33,11 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   """
 
   use GenServer
+
   require Logger
 
   @ets_table :multilayer_cache
-  @default_ttl :timer.hours(1)
+  @default_ttl to_timeout(hour: 1)
 
   defstruct [
     :ets_table,
@@ -45,11 +46,19 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     :metrics
   ]
 
+  @type t :: %__MODULE__{
+          ets_table: atom() | :ets.tid() | nil,
+          redis_enabled: boolean() | nil,
+          redis_conn: pid() | nil,
+          metrics: map() | nil
+        }
+
   # ========== Client API ==========
 
   @doc """
   Starts the multi-layer cache.
   """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -108,12 +117,13 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   @spec get_many([String.t()]) :: {:ok, map()} | {:error, term()}
   def get_many(keys) when is_list(keys) do
     # Get from ETS first
-    ets_results = Enum.reduce(keys, %{}, fn key, acc ->
-      case get_from_ets(key) do
-        {:ok, value} -> Map.put(acc, key, value)
-        _ -> acc
-      end
-    end)
+    ets_results =
+      Enum.reduce(keys, %{}, fn key, acc ->
+        case get_from_ets(key) do
+          {:ok, value} -> Map.put(acc, key, value)
+          _ -> acc
+        end
+      end)
 
     # Find missing keys
     missing_keys = keys -- Map.keys(ets_results)
@@ -123,20 +133,20 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
         {:ok, ets_results}
 
       [_ | _] ->
-      # Try Redis for missing keys
-      case get_many_from_redis(missing_keys) do
-        {:ok, redis_results} ->
-          # Promote Redis results to ETS
-          Enum.each(redis_results, fn {key, value} ->
-            put_to_ets(key, value, @default_ttl)
-          end)
+        # Try Redis for missing keys
+        case get_many_from_redis(missing_keys) do
+          {:ok, redis_results} ->
+            # Promote Redis results to ETS
+            Enum.each(redis_results, fn {key, value} ->
+              put_to_ets(key, value, @default_ttl)
+            end)
 
-          {:ok, Map.merge(ets_results, redis_results)}
+            {:ok, Map.merge(ets_results, redis_results)}
 
-        _ ->
-          # Return partial results
-          {:ok, ets_results}
-      end
+          _ ->
+            # Return partial results
+            {:ok, ets_results}
+        end
     end
   end
 
@@ -239,22 +249,24 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   @impl true
   def handle_call({:warm_cache, pattern, fetch_fn}, _from, state) do
     # Get keys matching pattern from Redis
-    keys = case get_redis_keys(pattern, state) do
-      {:ok, keys} -> keys
-      _ -> []
-    end
+    keys =
+      case get_redis_keys(pattern, state) do
+        {:ok, keys} -> keys
+        _ -> []
+      end
 
     # Fetch and cache data
-    warmed_count = Enum.reduce(keys, 0, fn key, count ->
-      case fetch_fn.(key) do
-        {:ok, value} ->
-          put_to_ets(key, value, @default_ttl)
-          count + 1
+    warmed_count =
+      Enum.reduce(keys, 0, fn key, count ->
+        case fetch_fn.(key) do
+          {:ok, value} ->
+            put_to_ets(key, value, @default_ttl)
+            count + 1
 
-        _ ->
-          count
-      end
-    end)
+          _ ->
+            count
+        end
+      end)
 
     {:reply, {:ok, warmed_count}, state}
   end
@@ -263,12 +275,13 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   def handle_call(:stats, _from, state) do
     ets_info = :ets.info(state.ets_table)
 
-    stats = Map.merge(state.metrics, %{
-      l1_size: Map.get(ets_info, :size),
-      l1_memory: Map.get(ets_info, :memory),
-      redis_available: state.redis_enabled,
-      hit_rate: calculate_hit_rate(state.metrics)
-    })
+    stats =
+      Map.merge(state.metrics, %{
+        l1_size: Map.get(ets_info, :size),
+        l1_memory: Map.get(ets_info, :memory),
+        redis_available: state.redis_enabled,
+        hit_rate: calculate_hit_rate(state.metrics)
+      })
 
     {:reply, stats, state}
   end
@@ -330,13 +343,14 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
 
   defp cleanup_expired_ets(table, now) do
     # Find expired entries
-    expired = :ets.select(table, [
-      {
-        {:"$1", :"$2", :"$3"},
-        [{:<, :"$3", now}],
-        [:"$1"]
-      }
-    ])
+    expired =
+      :ets.select(table, [
+        {
+          {:"$1", :"$2", :"$3"},
+          [{:<, :"$3", now}],
+          [:"$1"]
+        }
+      ])
 
     # Delete them
     Enum.each(expired, &:ets.delete(table, &1))
@@ -356,6 +370,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
           {:ok, conn} ->
             Logger.info("[MultiLayer] Redis connected successfully")
             {true, conn}
+
           {:error, reason} ->
             Logger.warning("[MultiLayer] Redis connection failed: #{inspect(reason)}, falling back to ETS-only")
             {false, nil}
@@ -366,16 +381,17 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   defp connect_redis(config) do
     # Connect to Redis using Redix (optional dependency)
     # Default configuration with sensible defaults
-    redis_opts = [
-      host: Map.get(config, :host, "localhost"),
-      port: Map.get(config, :port, 6379),
-      password: Map.get(config, :password),
-      database: Map.get(config, :database, 0),
-      timeout: Map.get(config, :timeout, 5000),
-      sync_connect: true,
-      name: :multilayer_redis
-    ]
-    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    redis_opts =
+      [
+        host: Map.get(config, :host, "localhost"),
+        port: Map.get(config, :port, 6379),
+        password: Map.get(config, :password),
+        database: Map.get(config, :database, 0),
+        timeout: Map.get(config, :timeout, 5000),
+        sync_connect: true,
+        name: :multilayer_redis
+      ]
+      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
 
     redix_start_link(redis_opts)
   end
@@ -416,12 +432,14 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     case redix_command(:multilayer_redis, ["GET", key]) do
       {:ok, nil} ->
         {:error, :not_found}
+
       {:ok, value} when is_binary(value) ->
         # Decode the stored term
         case safe_binary_to_term(value) do
           {:ok, term} -> {:ok, term}
           _ -> {:error, :decode_error}
         end
+
       {:error, _reason} ->
         # Redis unavailable, graceful degradation
         {:error, :redis_unavailable}
@@ -434,11 +452,14 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     # Encode value for Redis storage
     case safe_term_to_binary(value) do
       {:ok, binary} ->
-        ttl_seconds = div(ttl, 1000)  # Convert milliseconds to seconds
+        # Convert milliseconds to seconds
+        ttl_seconds = div(ttl, 1000)
+
         case redix_command(:multilayer_redis, ["SETEX", key, ttl_seconds, binary]) do
           {:ok, "OK"} -> :ok
           _ -> {:error, :redis_write_failed}
         end
+
       _ ->
         {:error, :encode_error}
     end
@@ -452,17 +473,24 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     case redix_command(:multilayer_redis, ["MGET" | keys]) do
       {:ok, values} ->
         # Build result map from keys and values
-        results = Enum.zip(keys, values)
-        |> Enum.reduce(%{}, fn
-          {_key, nil}, acc -> acc
-          {key, value}, acc when is_binary(value) ->
-            case safe_binary_to_term(value) do
-              {:ok, term} -> Map.put(acc, key, term)
-              _ -> acc
-            end
-          _, acc -> acc
-        end)
+        results =
+          Enum.zip(keys, values)
+          |> Enum.reduce(%{}, fn
+            {_key, nil}, acc ->
+              acc
+
+            {key, value}, acc when is_binary(value) ->
+              case safe_binary_to_term(value) do
+                {:ok, term} -> Map.put(acc, key, term)
+                _ -> acc
+              end
+
+            _, acc ->
+              acc
+          end)
+
         {:ok, results}
+
       _ ->
         {:ok, %{}}
     end
@@ -474,12 +502,13 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     # Use pipeline for efficiency
     ttl_seconds = div(ttl, 1000)
 
-    commands = Enum.flat_map(items, fn {key, value} ->
-      case safe_term_to_binary(value) do
-        {:ok, binary} -> [["SETEX", key, ttl_seconds, binary]]
-        _ -> []
-      end
-    end)
+    commands =
+      Enum.flat_map(items, fn {key, value} ->
+        case safe_term_to_binary(value) do
+          {:ok, binary} -> [["SETEX", key, ttl_seconds, binary]]
+          _ -> []
+        end
+      end)
 
     case commands do
       [] ->
@@ -488,7 +517,8 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
       [_ | _] ->
         case redix_pipeline(:multilayer_redis, commands) do
           {:ok, _} -> :ok
-          _ -> :ok  # Graceful degradation
+          # Graceful degradation
+          _ -> :ok
         end
     end
   rescue
@@ -523,11 +553,13 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
     case redix_command(:multilayer_redis, ["SCAN", cursor, "MATCH", pattern, "COUNT", "100"]) do
       {:ok, [new_cursor, keys]} ->
         new_acc = acc ++ keys
+
         if new_cursor == "0" do
           {:ok, new_acc}
         else
           scan_redis_keys(pattern, new_cursor, new_acc)
         end
+
       _ ->
         {:ok, acc}
     end
@@ -537,20 +569,17 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
 
   # Safe serialization helpers
   defp safe_term_to_binary(term) do
-    try do
-      {:ok, :erlang.term_to_binary(term)}
-    rescue
-      _ -> {:error, :cannot_encode}
-    end
+    {:ok, :erlang.term_to_binary(term)}
+  rescue
+    _ -> {:error, :cannot_encode}
   end
 
   defp safe_binary_to_term(binary) when is_binary(binary) do
-    try do
-      {:ok, :erlang.binary_to_term(binary, [:safe])}
-    rescue
-      _ -> {:error, :cannot_decode}
-    end
+    {:ok, :erlang.binary_to_term(binary, [:safe])}
+  rescue
+    _ -> {:error, :cannot_decode}
   end
+
   defp safe_binary_to_term(_), do: {:error, :invalid_binary}
 
   # ========== Private Functions - Metrics ==========
@@ -573,6 +602,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
 
   defp calculate_hit_rate(%{l1_hits: l1, l2_hits: l2, misses: misses}) do
     total = l1 + l2 + misses
+
     if total > 0 do
       Float.round((l1 + l2) / total * 100, 2)
     else
@@ -582,6 +612,6 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
 
   defp schedule_cleanup do
     # Clean up every 5 minutes
-    Process.send_after(self(), :cleanup, :timer.minutes(5))
+    Process.send_after(self(), :cleanup, to_timeout(minute: 5))
   end
 end

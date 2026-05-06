@@ -46,13 +46,14 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
   for 3NL processing and enrichment.
   """
 
+  @behaviour Broadway.Acknowledger
+  @behaviour Broadway.Producer
+
   use GenStage
-  require Logger
 
   alias PrismaticVisitorIntelligence.BroadwayIngest.TelemetryReporter
 
-  @behaviour Broadway.Producer
-  @behaviour Broadway.Acknowledger
+  require Logger
 
   # Producer state structure
   defstruct [
@@ -74,13 +75,25 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
 
   @type state :: %__MODULE__{}
 
+  @type t :: %__MODULE__{
+          ranch_listener_sup: pid() | nil,
+          websocket_registry: atom() | pid() | nil,
+          rate_limiter: term() | nil,
+          event_buffer: :queue.queue(),
+          config: map(),
+          demand: non_neg_integer(),
+          pending_events: :queue.queue(),
+          connected_clients: map(),
+          metrics: map()
+        }
+
   # Default configuration
   @default_config %{
     port: 8080,
     max_connections: 1000,
     rate_limit_per_second: 100,
-    buffer_size: 10000,
-    heartbeat_interval: 30000,
+    buffer_size: 10_000,
+    heartbeat_interval: 30_000,
     enable_telemetry: true
   }
 
@@ -151,9 +164,11 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
       {:ok, broadway_message, updated_state} ->
         # Add to pending events queue
         new_pending = :queue.in(broadway_message, updated_state.pending_events)
-        new_state = %{updated_state |
-          pending_events: new_pending,
-          metrics: update_in(updated_state.metrics, [:events_received], &(&1 + 1))
+
+        new_state = %{
+          updated_state
+          | pending_events: new_pending,
+            metrics: update_in(updated_state.metrics, [:events_received], &(&1 + 1))
         }
 
         # Try to send events if there's demand
@@ -182,9 +197,10 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
   def handle_info({:websocket_connected, client_id, client_info}, state) do
     Logger.info("WebSocket client connected", client_id: client_id, client_info: client_info)
 
-    new_state = %{state |
-      connected_clients: Map.put(state.connected_clients, client_id, client_info),
-      metrics: update_in(state.metrics, [:connections_active], &(&1 + 1))
+    new_state = %{
+      state
+      | connected_clients: Map.put(state.connected_clients, client_id, client_info),
+        metrics: update_in(state.metrics, [:connections_active], &(&1 + 1))
     }
 
     TelemetryReporter.emit_client_connected(client_id, client_info)
@@ -195,9 +211,10 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
   def handle_info({:websocket_disconnected, client_id, reason}, state) do
     Logger.info("WebSocket client disconnected", client_id: client_id, reason: reason)
 
-    new_state = %{state |
-      connected_clients: Map.delete(state.connected_clients, client_id),
-      metrics: update_in(state.metrics, [:connections_active], &(&1 - 1))
+    new_state = %{
+      state
+      | connected_clients: Map.delete(state.connected_clients, client_id),
+        metrics: update_in(state.metrics, [:connections_active], &(&1 - 1))
     }
 
     TelemetryReporter.emit_client_disconnected(client_id, reason)
@@ -237,7 +254,6 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
          :ok <- check_rate_limit(client_id, state.rate_limiter),
          :ok <- validate_workspace_access(event_data, client_id),
          {:ok, enriched_event} <- enrich_event_data(event_data, client_id, state) do
-
       # Create Broadway message
       broadway_message = %Broadway.Message{
         data: enriched_event,
@@ -255,6 +271,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
           reason: reason,
           event: inspect(event_data, limit: :infinity)
         )
+
         error
     end
   end
@@ -262,9 +279,10 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
   defp validate_event_schema(event_data) when is_map(event_data) do
     required_fields = ["type", "workspace_id", "timestamp"]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(event_data, field) or is_nil(event_data[field])
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(event_data, field) or is_nil(event_data[field])
+      end)
 
     case missing_fields do
       [] -> :ok
@@ -298,12 +316,13 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
   defp enrich_event_data(event_data, client_id, state) do
     client_info = Map.get(state.connected_clients, client_id, %{})
 
-    enriched = event_data
-    |> Map.put("client_id", client_id)
-    |> Map.put("server_received_at", DateTime.utc_now() |> DateTime.to_iso8601())
-    |> Map.put("client_ip", Map.get(client_info, :ip_address))
-    |> Map.put("client_user_agent", Map.get(client_info, :user_agent))
-    |> Map.put("processing_id", generate_processing_id())
+    enriched =
+      event_data
+      |> Map.put("client_id", client_id)
+      |> Map.put("server_received_at", DateTime.utc_now() |> DateTime.to_iso8601())
+      |> Map.put("client_ip", Map.get(client_info, :ip_address))
+      |> Map.put("client_user_agent", Map.get(client_info, :user_agent))
+      |> Map.put("processing_id", generate_processing_id())
 
     {:ok, enriched}
   end
@@ -326,12 +345,14 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
   # ============================================================================
 
   defp start_websocket_listener(state) do
-    dispatch = :cowboy_router.compile([
-      {~c"_", [
-        {~c"/visitor-events", WebSocketHandler, [producer: self()]},
-        {~c"/health", HealthHandler, []}
-      ]}
-    ])
+    dispatch =
+      :cowboy_router.compile([
+        {~c"_",
+         [
+           {~c"/visitor-events", WebSocketHandler, [producer: self()]},
+           {~c"/health", HealthHandler, []}
+         ]}
+      ])
 
     ranch_opts = [
       port: state.config.port,
@@ -348,9 +369,11 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
       {:ok, _} = success ->
         Logger.info("WebSocket listener started successfully", port: state.config.port)
         success
+
       {:error, {:already_started, _}} ->
         Logger.warning("WebSocket listener already started")
         {:ok, :already_started}
+
       error ->
         error
     end
@@ -366,8 +389,10 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
     # Would start actual rate limiter process
     %{
       requests_per_second: config.rate_limit_per_second,
-      window_size: 1000,  # 1 second window
-      cleanup_interval: 10000  # 10 seconds
+      # 1 second window
+      window_size: 1000,
+      # 10 seconds
+      cleanup_interval: 10_000
     }
   end
 
@@ -379,14 +404,11 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
     {events_to_send, remaining_queue, demand_remaining} =
       take_events_from_queue(state.pending_events, state.demand, [])
 
-    updated_metrics = state.metrics
-    |> Map.update(:events_sent, 0, &(&1 + length(events_to_send)))
+    updated_metrics =
+      state.metrics
+      |> Map.update(:events_sent, 0, &(&1 + length(events_to_send)))
 
-    updated_state = %{state |
-      pending_events: remaining_queue,
-      demand: demand_remaining,
-      metrics: updated_metrics
-    }
+    updated_state = %{state | pending_events: remaining_queue, demand: demand_remaining, metrics: updated_metrics}
 
     {events_to_send, updated_state}
   end
@@ -395,6 +417,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
     case :queue.out(queue) do
       {{:value, event}, remaining_queue} ->
         take_events_from_queue(remaining_queue, demand - 1, [event | acc])
+
       {:empty, empty_queue} ->
         {Enum.reverse(acc), empty_queue, demand}
     end
@@ -410,7 +433,8 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
 
   defp cleanup_stale_connections(state) do
     current_time = System.system_time(:millisecond)
-    stale_threshold = state.config.heartbeat_interval * 3  # 3x heartbeat interval
+    # 3x heartbeat interval
+    stale_threshold = state.config.heartbeat_interval * 3
 
     {active_clients, stale_count} =
       Enum.reduce(state.connected_clients, {%{}, 0}, fn {client_id, client_info}, {acc, stale} ->
@@ -429,14 +453,16 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketProducer do
       TelemetryReporter.emit_stale_connections_cleaned(stale_count)
     end
 
-    %{state |
-      connected_clients: active_clients,
-      metrics: Map.update(state.metrics, :connections_active, 0, &(&1 - stale_count))
+    %{
+      state
+      | connected_clients: active_clients,
+        metrics: Map.update(state.metrics, :connections_active, 0, &(&1 - stale_count))
     }
   end
 
   defp schedule_cleanup do
-    Process.send_after(self(), :cleanup_connections, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :cleanup_connections, 60_000)
   end
 
   # ============================================================================
@@ -497,9 +523,13 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler do
 
   require Logger
 
-  @idle_timeout 60_000  # 1 minute
-  @max_frame_size 65_536  # 64KB
+  # 1 minute
+  @idle_timeout 60_000
+  # 64KB
+  @max_frame_size 65_536
 
+  @doc false
+  @spec init(:cowboy_req.req(), keyword()) :: {:cowboy_websocket, :cowboy_req.req(), map(), map()}
   def init(req, opts) do
     producer = Keyword.get(opts, :producer)
 
@@ -519,15 +549,21 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler do
     {:cowboy_websocket, req, state, cowboy_opts}
   end
 
+  @doc false
+  @spec websocket_init(map()) :: {:ok, map()}
   def websocket_init(state) do
     Logger.debug("WebSocket connection initialized", client_id: state.client_id)
 
     # Notify producer of new connection
-    send(state.producer, {:websocket_connected, state.client_id, %{
-      ip_address: get_client_ip(),
-      user_agent: get_user_agent(),
-      connected_at: DateTime.utc_now()
-    }})
+    send(
+      state.producer,
+      {:websocket_connected, state.client_id,
+       %{
+         ip_address: get_client_ip(),
+         user_agent: get_user_agent(),
+         connected_at: DateTime.utc_now()
+       }}
+    )
 
     # Schedule periodic heartbeat
     schedule_heartbeat()
@@ -535,6 +571,8 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler do
     {:ok, state}
   end
 
+  @doc false
+  @spec websocket_handle(term(), map()) :: {:reply, term(), map()} | {:ok, map()}
   def websocket_handle({:text, message}, state) do
     case Jason.decode(message) do
       {:ok, data} when is_map(data) ->
@@ -561,6 +599,8 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler do
     {:ok, update_heartbeat(state)}
   end
 
+  @doc false
+  @spec websocket_info(term(), map()) :: {:reply, term(), map()} | {:ok, map()} | {:stop, map()}
   def websocket_info(:heartbeat, state) do
     current_time = System.system_time(:millisecond)
 
@@ -580,6 +620,8 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler do
     {:ok, state}
   end
 
+  @doc false
+  @spec terminate(term(), :cowboy_req.req(), map()) :: :ok
   def terminate(reason, _req, state) do
     Logger.info("WebSocket connection terminated", client_id: state.client_id, reason: reason)
 
@@ -653,14 +695,17 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.WebSocketHandler do
     |> Base.url_encode64(padding: false)
   end
 
-  defp get_client_ip, do: "127.0.0.1"  # Placeholder
-  defp get_user_agent, do: "Unknown"  # Placeholder
+  # Placeholder
+  defp get_client_ip, do: "127.0.0.1"
+  # Placeholder
+  defp get_user_agent, do: "Unknown"
 
   defp update_heartbeat(state) do
     %{state | last_heartbeat: System.system_time(:millisecond)}
   end
 
   defp schedule_heartbeat do
-    Process.send_after(self(), :heartbeat, 30_000)  # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :heartbeat, 30_000)
   end
 end

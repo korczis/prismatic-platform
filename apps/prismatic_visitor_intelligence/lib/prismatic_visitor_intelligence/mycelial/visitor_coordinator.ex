@@ -106,6 +106,16 @@ defmodule PrismaticVisitorIntelligence.Mycelial.VisitorCoordinator do
     :learned_patterns
   ]
 
+  @type t :: %__MODULE__{
+          started_at: DateTime.t() | nil,
+          source_states: map() | nil,
+          enrichment_history: list() | nil,
+          fusion_cache: map() | nil,
+          gdpr_state: map() | nil,
+          selection_model: map() | nil,
+          learned_patterns: map() | nil
+        }
+
   # ===== Client API =====
 
   @doc """

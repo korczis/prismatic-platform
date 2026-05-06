@@ -5,6 +5,7 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest.EnrichmentProcessor do
   Stub implementation - full 3NL enrichment planned for future release.
   """
 
+  @doc "Enriches a visitor event with derived attributes (currently stamps `:enriched_at`)."
   @spec enrich(map(), map()) :: {:ok, map()} | {:error, term()}
   def enrich(event, _config) do
     # Stub: pass through event with minimal enrichment

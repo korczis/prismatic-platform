@@ -5,8 +5,12 @@ defmodule PerimeterWeb.HealthController do
 
   import Phoenix.Controller
 
+  @doc false
+  @spec init(term()) :: term()
   def init(opts), do: opts
 
+  @doc "GET /health — returns service status as JSON for the Perimeter app."
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     json(conn, %{
       status: "healthy",

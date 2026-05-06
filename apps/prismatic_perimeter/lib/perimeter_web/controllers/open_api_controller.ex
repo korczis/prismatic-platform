@@ -8,15 +8,20 @@ defmodule PerimeterWeb.OpenAPIController do
 
   import Phoenix.Controller
 
+  @doc false
+  @spec init(term()) :: term()
   def init(opts), do: opts
 
+  @doc "GET /openapi — returns the OpenAPI 3.0.0 specification for the Perimeter API as JSON."
+  @spec spec(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def spec(conn, _params) do
     spec = %{
       openapi: "3.0.0",
       info: %{
         title: "Prismatic Perimeter API",
         version: "1.0.0",
-        description: "External Attack Surface Management API - Competitive parity with BitSight, Black Kite, and SecurityScorecard"
+        description:
+          "External Attack Surface Management API - Competitive parity with BitSight, Black Kite, and SecurityScorecard"
       },
       servers: [
         %{
@@ -60,7 +65,8 @@ defmodule PerimeterWeb.OpenAPIController do
                     type: "object",
                     required: ["domain"],
                     properties: %{
-                      domain: %{type: "string", example: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
+                      # REAL:DOCTEST_OK - documentation/test example
+                      domain: %{type: "string", example: "example.com"},
                       depth: %{type: "string", enum: ["shallow", "standard", "deep"], default: "standard"},
                       include: %{type: "array", items: %{type: "string"}, example: ["domains", "ips", "certs", "cloud"]},
                       tenant_id: %{type: "string", example: "tenant-123"}
@@ -102,7 +108,8 @@ defmodule PerimeterWeb.OpenAPIController do
                 in: "path",
                 required: true,
                 schema: %{type: "string"},
-                example: "example.com" # REAL:DOCTEST_OK - documentation/test example
+                # REAL:DOCTEST_OK - documentation/test example
+                example: "example.com"
               }
             ],
             responses: %{
@@ -148,8 +155,13 @@ defmodule PerimeterWeb.OpenAPIController do
                     type: "object",
                     required: ["domain"],
                     properties: %{
-                      domain: %{type: "string", example: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
-                      frameworks: %{type: "array", items: %{type: "string", enum: ["nis2", "zkb"]}, default: ["nis2", "zkb"]},
+                      # REAL:DOCTEST_OK - documentation/test example
+                      domain: %{type: "string", example: "example.com"},
+                      frameworks: %{
+                        type: "array",
+                        items: %{type: "string", enum: ["nis2", "zkb"]},
+                        default: ["nis2", "zkb"]
+                      },
                       include_recommendations: %{type: "boolean", default: true}
                     }
                   }
@@ -192,9 +204,14 @@ defmodule PerimeterWeb.OpenAPIController do
                     type: "object",
                     required: ["domain"],
                     properties: %{
-                      domain: %{type: "string", example: "example.com"}, # REAL:DOCTEST_OK - documentation/test example
+                      # REAL:DOCTEST_OK - documentation/test example
+                      domain: %{type: "string", example: "example.com"},
                       check_interval: %{type: "integer", default: 60, description: "Minutes between checks"},
-                      alert_threshold: %{type: "string", enum: ["minimal", "low", "medium", "high", "critical"], default: "medium"},
+                      alert_threshold: %{
+                        type: "string",
+                        enum: ["minimal", "low", "medium", "high", "critical"],
+                        default: "medium"
+                      },
                       webhook_url: %{type: "string", format: "uri"},
                       email_alerts: %{type: "array", items: %{type: "string", format: "email"}},
                       tenant_id: %{type: "string"}
