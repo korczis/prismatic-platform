@@ -14,6 +14,8 @@ defmodule PrismaticWeb.DD.PipelineLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
   alias PrismaticDd.Client
   alias PrismaticDd.Loader
   alias PrismaticDd.Scheduler
@@ -347,6 +349,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
           <% end %>
         </:actions>
 
+        <.inner_container variant={:app}>
         <%!-- Summary Strip --%>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-4">
           <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
@@ -695,6 +698,7 @@ defmodule PrismaticWeb.DD.PipelineLive do
             </span>
           </div>
         </div>
+        </.inner_container>
       </.page_chrome>
     </div>
     """
