@@ -34,11 +34,27 @@ defmodule Prismatic.Blackboard.Supervisor do
         :ok
     end
 
+    maybe_attach_integrations()
+
     children = [
       {Task.Supervisor, name: Prismatic.Blackboard.TaskSupervisor}
     ]
 
     Logger.debug("Prismatic.Blackboard.Supervisor started (stateless facade)")
     Supervisor.init(children, strategy: :one_for_one)
+  end
+
+  defp maybe_attach_integrations do
+    integrations = Application.get_env(:prismatic, :blackboard_integrations, [])
+
+    if Keyword.get(integrations, :decision_pipeline, true) do
+      Prismatic.Blackboard.Integrations.DecisionPipeline.attach()
+    end
+
+    if Keyword.get(integrations, :agent_runtime, true) do
+      Prismatic.Blackboard.Integrations.AgentRuntime.attach()
+    end
+
+    :ok
   end
 end
