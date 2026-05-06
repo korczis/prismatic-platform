@@ -23,7 +23,8 @@ case Accounts.get_user_by_email(admin_email) do
         email: admin_email,
         password: "Investigator123!",
         name: "Investigator",
-        role: "admin"
+        role: "admin",
+        terms_accepted: true
       })
 
     # Confirm the admin user immediately
@@ -47,7 +48,8 @@ case Accounts.get_user_by_email(test_email) do
         email: test_email,
         password: "User123!",
         name: "Test User",
-        role: "user"
+        role: "user",
+        terms_accepted: true
       })
 
     # Confirm the test user immediately

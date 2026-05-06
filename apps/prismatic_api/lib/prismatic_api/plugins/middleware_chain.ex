@@ -61,6 +61,12 @@ defmodule PrismaticApi.Plugins.MiddlewareChain do
             error_handler: nil,
             metrics_enabled: true
 
+  @type t :: %__MODULE__{
+          middlewares: [middleware_entry()],
+          error_handler: error_handler() | nil,
+          metrics_enabled: boolean()
+        }
+
   # Public API
 
   @doc """
@@ -286,13 +292,20 @@ defmodule PrismaticApi.Plugins.Middleware do
   Behaviour for middleware modules.
   """
 
+  @doc "Invoked for each request flowing through the middleware."
   @callback call(Plug.Conn.t(), keyword()) ::
               {:ok, Plug.Conn.t()} | {:halt, Plug.Conn.t()} | {:error, term()}
 
+  @doc "Initialises middleware options at compile time (optional)."
   @callback init(keyword()) :: keyword()
 
   @optional_callbacks init: 1
 
+  @doc """
+  Adopts the `Middleware` behaviour and provides a default `init/1`
+  implementation that returns its options unchanged.
+  """
+  @spec __using__(any()) :: Macro.t()
   defmacro __using__(_opts) do
     quote do
       @behaviour PrismaticApi.Plugins.Middleware

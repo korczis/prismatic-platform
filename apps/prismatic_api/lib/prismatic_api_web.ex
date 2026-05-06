@@ -6,6 +6,8 @@ defmodule PrismaticApiWeb do
   application.
   """
 
+  @doc false
+  @spec controller() :: Macro.t()
   def controller do
     quote do
       use Phoenix.Controller, formats: [:json]

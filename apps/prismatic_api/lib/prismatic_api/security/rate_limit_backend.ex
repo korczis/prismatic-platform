@@ -336,6 +336,7 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
 
   # Define the schema for rate limit entries
   defmodule RateLimitEntry do
+    @moduledoc false
     use Ecto.Schema
 
     @primary_key false
@@ -347,6 +348,16 @@ defmodule PrismaticApi.Security.RateLimitBackend.Postgres do
       field(:updated_at, :utc_datetime)
     end
 
+    @type t :: %__MODULE__{
+            key: String.t() | nil,
+            value: binary() | nil,
+            expires_at: DateTime.t() | nil,
+            created_at: DateTime.t() | nil,
+            updated_at: DateTime.t() | nil
+          }
+
+    @doc false
+    @spec changeset(%__MODULE__{} | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
     def changeset(entry, attrs) do
       entry
       |> Ecto.Changeset.cast(attrs, [:key, :value, :expires_at])

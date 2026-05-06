@@ -11,15 +11,14 @@
 # and so on) as they will fail if something goes wrong.
 
 alias Prismatic.Accounts
-alias Prismatic.Accounts.User
-alias Prismatic.Repo
 
 # Create admin user
 admin_attrs = %{
   email: "admin@prismatic.local",
   password: "AdminPassword123!",
   password_confirmation: "AdminPassword123!",
-  name: "Admin User"
+  name: "Admin User",
+  terms_accepted: true
 }
 
 case Accounts.get_user_by_email(admin_attrs.email) do
@@ -52,9 +51,10 @@ end
 # Create investigator user for Cheetah app
 investigator_attrs = %{
   email: "investigator@prismatic.com",
-  password: "investigator@prismatic.com",
-  password_confirmation: "investigator@prismatic.com",
-  name: "Investigator"
+  password: "Investigator@prismatic.com",
+  password_confirmation: "Investigator@prismatic.com",
+  name: "Investigator",
+  terms_accepted: true
 }
 
 case Accounts.get_user_by_email(investigator_attrs.email) do
@@ -68,7 +68,7 @@ case Accounts.get_user_by_email(investigator_attrs.email) do
         IO.puts("")
         IO.puts("🔐 Login credentials (for Cheetah app):")
         IO.puts("   Email: investigator@prismatic.com")
-        IO.puts("   Password: investigator@prismatic.com")
+        IO.puts("   Password: Investigator@prismatic.com")
 
       {:error, changeset} ->
         IO.puts("")
@@ -84,5 +84,5 @@ case Accounts.get_user_by_email(investigator_attrs.email) do
     IO.puts("")
     IO.puts("🔐 Use these credentials to log in (for Cheetah app):")
     IO.puts("   Email: investigator@prismatic.com")
-    IO.puts("   Password: investigator@prismatic.com")
+    IO.puts("   Password: Investigator@prismatic.com")
 end

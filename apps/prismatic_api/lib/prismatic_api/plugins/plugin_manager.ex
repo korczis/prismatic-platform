@@ -647,11 +647,20 @@ defmodule PrismaticApi.Plugins.Plugin do
   ```
   """
 
+  @doc "Initialises the plugin with the supplied config."
   @callback init(config :: map()) :: {:ok, state :: term()} | {:error, reason :: term()}
+
+  @doc "Cleans up the plugin's state on unload."
   @callback terminate(state :: term()) :: :ok
+
+  @doc "Returns the list of hook names this plugin subscribes to."
   @callback hooks() :: [atom()]
+
+  @doc "Handles a value-passing hook for the given hook name."
   @callback handle_hook(hook :: atom(), data :: term(), state :: term()) ::
               {:ok, term(), term()} | {:ok, term()} | {:error, term()} | :skip
+
+  @doc "Handles a `Plug.Conn`-passing hook for the given hook name."
   @callback handle_conn_hook(
               hook :: atom(),
               conn :: Plug.Conn.t(),
@@ -663,10 +672,13 @@ defmodule PrismaticApi.Plugins.Plugin do
               | {:halt, Plug.Conn.t()}
               | {:error, term()}
               | :skip
+
+  @doc "Reports health of the plugin given its current state."
   @callback health_check(state :: term()) :: :ok | {:ok, term()} | {:error, term()}
 
   @optional_callbacks terminate: 1, handle_hook: 3, handle_conn_hook: 4, health_check: 1
 
+  @doc false
   defmacro __using__(opts) do
     version = Keyword.get(opts, :version, "0.0.0")
     hooks = Keyword.get(opts, :hooks, [])

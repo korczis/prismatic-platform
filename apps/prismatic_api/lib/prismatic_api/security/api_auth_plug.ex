@@ -56,6 +56,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   @default_methods [:api_key, :jwt]
   @default_scope :read
 
+  @doc false
   @spec init(keyword()) :: map()
   def init(opts) do
     %{
@@ -68,6 +69,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
     }
   end
 
+  @doc false
   @spec call(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def call(conn, config) do
     with {:ok, conn} <- maybe_apply_shield(conn, config),

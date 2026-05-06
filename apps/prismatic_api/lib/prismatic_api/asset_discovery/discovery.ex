@@ -27,6 +27,19 @@ defmodule PrismaticApi.AssetDiscovery.Discovery do
     timestamps()
   end
 
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          discovery_id: String.t() | nil,
+          domain: String.t() | nil,
+          status: :pending | :running | :completed | :failed | nil,
+          error_message: String.t() | nil,
+          started_at: DateTime.t() | nil,
+          completed_at: DateTime.t() | nil,
+          assets: [PrismaticApi.AssetDiscovery.Asset.t()] | Ecto.Association.NotLoaded.t(),
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
   @doc false
   @spec changeset(%__MODULE__{} | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def changeset(discovery, attrs) do
