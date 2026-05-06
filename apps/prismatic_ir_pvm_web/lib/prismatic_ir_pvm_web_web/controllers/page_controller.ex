@@ -5,6 +5,9 @@ defmodule PrismaticIrPvmWebWeb.PageController do
   """
   use PrismaticIrPvmWebWeb, :controller
 
+  @doc """
+  Renders the IR/PVM landing page.
+  """
   @spec home(term(), term()) :: term()
   def home(conn, _params) do
     render(conn, :home, layout: false)

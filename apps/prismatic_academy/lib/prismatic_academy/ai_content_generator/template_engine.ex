@@ -9,6 +9,11 @@ defmodule PrismaticAcademy.AIContentGenerator.TemplateEngine do
   @type user_level :: :beginner | :intermediate | :advanced
   @type content_format :: :tutorial | :reference | :interactive | :quick_start
 
+  @doc """
+  Renders generated sections into formatted markdown using the
+  format-specific template (`:tutorial`, `:reference`, `:interactive`,
+  or `:quick_start`).
+  """
   @spec render(content_format(), String.t(), map(), user_level()) :: String.t()
   def render(format, title, sections, user_level) do
     template = template_for(format)

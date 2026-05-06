@@ -5,6 +5,10 @@ defmodule PrismaticHawkeyeWeb.HealthController do
   """
   use PrismaticHawkeyeWeb, :controller
 
+  @doc """
+  GET /health — returns a JSON status report for the Hawkeye web service.
+  """
+  @spec check(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def check(conn, _params) do
     json(conn, %{
       status: "healthy",

@@ -13,17 +13,26 @@ defmodule PrismaticHawkeyeWeb.HawkeyeAuthController do
   alias PrismaticHawkeye.Accounts
   alias PrismaticHawkeye.Accounts.User
 
-  # GET /login
+  @doc """
+  GET /login — renders the Hawkeye login form.
+  """
+  @spec login(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def login(conn, _params) do
     render(conn, :login, error_message: nil)
   end
 
-  # POST /login
+  @doc """
+  POST /login — authenticates the supplied credentials and starts a
+  Hawkeye session, or re-renders the login form with an error message
+  when the credentials are missing or invalid.
+  """
+  @spec create_session(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create_session(conn, %{"user" => %{"email" => email, "password" => password}}) do
     case Accounts.get_user_by_email_and_password(email, password) do
       {:ok, user} ->
         conn
-        |> configure_session(renew: true)  # Regenerate session ID to prevent fixation attacks
+        # Regenerate session ID to prevent fixation attacks
+        |> configure_session(renew: true)
         |> put_session(:hawkeye_user_id, user.id)
         |> put_flash(:info, "Welcome back!")
         |> redirect(to: ~p"/dashboard")
@@ -41,13 +50,20 @@ defmodule PrismaticHawkeyeWeb.HawkeyeAuthController do
     |> render(:login, error_message: "Email and password are required")
   end
 
-  # GET /register
+  @doc """
+  GET /register — renders the Hawkeye user registration form.
+  """
+  @spec register(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def register(conn, _params) do
     changeset = Accounts.change_user_registration(%User{})
     render(conn, :register, changeset: changeset, error_message: nil)
   end
 
-  # POST /register
+  @doc """
+  POST /register — registers a new Hawkeye user, or re-renders the
+  registration form with validation errors.
+  """
+  @spec create_register(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create_register(conn, %{"user" => user_params}) do
     case Accounts.register_user(user_params) do
       {:ok, _user} ->
@@ -68,10 +84,14 @@ defmodule PrismaticHawkeyeWeb.HawkeyeAuthController do
     |> render(:register, changeset: changeset, error_message: "Registration data is required")
   end
 
-  # GET/POST /logout
+  @doc """
+  GET/POST /logout — destroys the Hawkeye session and redirects to /login.
+  """
+  @spec logout(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def logout(conn, _params) do
     conn
-    |> configure_session(drop: true)  # Completely destroy session for clean logout
+    # Completely destroy session for clean logout
+    |> configure_session(drop: true)
     |> put_flash(:info, "Logged out successfully")
     |> redirect(to: ~p"/login")
   end
@@ -83,6 +103,7 @@ defmodule PrismaticHawkeyeWeb.HawkeyeAuthController do
 
   Adds current_hawkeye_user to assigns if user_id exists in session.
   """
+  @spec fetch_current_hawkeye_user(Plug.Conn.t(), term()) :: Plug.Conn.t()
   def fetch_current_hawkeye_user(conn, _opts) do
     user_id = get_session(conn, :hawkeye_user_id)
 
@@ -107,6 +128,7 @@ defmodule PrismaticHawkeyeWeb.HawkeyeAuthController do
 
   Redirects to login page if no current_hawkeye_user in assigns.
   """
+  @spec require_hawkeye_user_auth(Plug.Conn.t(), term()) :: Plug.Conn.t()
   def require_hawkeye_user_auth(conn, _opts) do
     if conn.assigns[:current_hawkeye_user] do
       conn
@@ -123,6 +145,7 @@ defmodule PrismaticHawkeyeWeb.HawkeyeAuthController do
 
   Used for login/register pages to redirect authenticated users to dashboard.
   """
+  @spec redirect_if_hawkeye_user_is_authenticated(Plug.Conn.t(), term()) :: Plug.Conn.t()
   def redirect_if_hawkeye_user_is_authenticated(conn, _opts) do
     if conn.assigns[:current_hawkeye_user] do
       conn

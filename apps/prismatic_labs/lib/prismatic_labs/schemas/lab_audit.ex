@@ -37,6 +37,22 @@ defmodule PrismaticLabs.Schemas.LabAudit do
     timestamps(type: :utc_datetime_usec, updated_at: false)
   end
 
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          session_id: Ecto.UUID.t() | nil,
+          session: LabSession.t() | Ecto.Association.NotLoaded.t() | nil,
+          user_id: Ecto.UUID.t() | nil,
+          user: User.t() | Ecto.Association.NotLoaded.t() | nil,
+          action: String.t() | nil,
+          resource_type: String.t() | nil,
+          resource_id: Ecto.UUID.t() | nil,
+          metadata: map(),
+          ip_address: String.t() | nil,
+          user_agent: String.t() | nil,
+          classification_level: String.t() | nil,
+          inserted_at: DateTime.t() | nil
+        }
+
   @doc """
   Changeset for creating an audit entry
   """

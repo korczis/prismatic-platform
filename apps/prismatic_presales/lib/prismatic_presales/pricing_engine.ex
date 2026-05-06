@@ -19,6 +19,7 @@ defmodule PrismaticPresales.PricingEngine do
   """
 
   use GenServer
+
   require Logger
 
   @rate_card %{
@@ -41,8 +42,15 @@ defmodule PrismaticPresales.PricingEngine do
 
   defstruct [:rate_card, :margin_targets]
 
+  @type t :: %__MODULE__{
+          rate_card: map() | nil,
+          margin_targets: map() | nil
+        }
+
   # Client API
 
+  @doc false
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -160,16 +168,12 @@ defmodule PrismaticPresales.PricingEngine do
     competitive_pricing =
       if include_competitive do
         analyze_competitive_pricing(pricing_options)
-      else
-        nil
       end
 
     # ROI analysis
     roi_analysis =
       if include_roi do
         calculate_roi_analysis(pricing_options)
-      else
-        nil
       end
 
     # Negotiation guidelines
@@ -243,7 +247,8 @@ defmodule PrismaticPresales.PricingEngine do
 
   defp get_blended_rate(role, rate_card) do
     case Map.get(rate_card, role) do
-      nil -> 100  # Default rate
+      # Default rate
+      nil -> 100
       rates -> div(rates.min + rates.max, 2)
     end
   end
@@ -256,6 +261,7 @@ defmodule PrismaticPresales.PricingEngine do
       true -> :t_m
     end
   end
+
   defp select_pricing_model(model, _scope), do: model
 
   defp calculate_pricing_options(cost_analysis, margin_target, state) do
@@ -339,7 +345,8 @@ defmodule PrismaticPresales.PricingEngine do
   end
 
   defp generate_negotiation_guidelines(_pricing_options, cost_analysis) do
-    min_price = round(cost_analysis.total_cost * 1.15)  # 15% minimum margin
+    # 15% minimum margin
+    min_price = round(cost_analysis.total_cost * 1.15)
 
     %{
       walk_away: %{

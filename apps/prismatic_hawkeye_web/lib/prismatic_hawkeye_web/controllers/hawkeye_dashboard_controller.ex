@@ -8,7 +8,11 @@ defmodule PrismaticHawkeyeWeb.HawkeyeDashboardController do
 
   use PrismaticHawkeyeWeb, :controller
 
-  # GET /dashboard
+  @doc """
+  GET /dashboard — renders the main Hawkeye dashboard for the
+  authenticated user.
+  """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     # Current user is available via conn.assigns.current_hawkeye_user
     # set by the authentication pipeline

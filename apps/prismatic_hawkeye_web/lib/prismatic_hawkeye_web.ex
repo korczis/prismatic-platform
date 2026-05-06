@@ -16,23 +16,30 @@ defmodule PrismaticHawkeyeWeb do
   - Separate session and authentication namespace
   """
 
+  @doc false
+  @spec router() :: term()
   def router do
     quote do
       use Phoenix.Router, helpers: false
 
-      # Import common connection and controller functions
-      import Plug.Conn
       import Phoenix.Controller
       import Phoenix.LiveView.Router
+
+      # Import common connection and controller functions
+      import Plug.Conn
     end
   end
 
+  @doc false
+  @spec channel() :: term()
   def channel do
     quote do
       use Phoenix.Channel
     end
   end
 
+  @doc false
+  @spec controller() :: term()
   def controller do
     quote do
       use Phoenix.Controller,
@@ -45,6 +52,8 @@ defmodule PrismaticHawkeyeWeb do
     end
   end
 
+  @doc false
+  @spec live_view() :: term()
   def live_view do
     quote do
       use Phoenix.LiveView,
@@ -54,6 +63,8 @@ defmodule PrismaticHawkeyeWeb do
     end
   end
 
+  @doc false
+  @spec live_component() :: term()
   def live_component do
     quote do
       use Phoenix.LiveComponent
@@ -62,6 +73,8 @@ defmodule PrismaticHawkeyeWeb do
     end
   end
 
+  @doc false
+  @spec html() :: term()
   def html do
     quote do
       use Phoenix.Component
@@ -90,6 +103,8 @@ defmodule PrismaticHawkeyeWeb do
     end
   end
 
+  @doc false
+  @spec verified_routes() :: term()
   def verified_routes do
     quote do
       use Phoenix.VerifiedRoutes,

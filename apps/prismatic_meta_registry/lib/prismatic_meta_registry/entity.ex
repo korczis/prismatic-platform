@@ -42,6 +42,10 @@ defmodule PrismaticMetaRegistry.Entity do
     metadata: %{}
   ]
 
+  @doc """
+  Builds a normalised `Entity` struct from a raw configuration map
+  emitted by a source registry (Academy / DD / OSINT / etc).
+  """
   @spec new(entity_type(), String.t(), module(), map()) :: t()
   def new(type, slug, module, raw_config) do
     %__MODULE__{
@@ -71,21 +75,22 @@ defmodule PrismaticMetaRegistry.Entity do
     category = Map.get(config, :category)
 
     # Safe category-based capability atom generation with whitelist
-    category_capability = case category do
-      :osint -> :learn_osint
-      :security -> :learn_security
-      :data_science -> :learn_data_science
-      :ai_ml -> :learn_ai_ml
-      :decision_science -> :learn_decision_science
-      :crisis_management -> :learn_crisis_management
-      "osint" -> :learn_osint
-      "security" -> :learn_security
-      "data_science" -> :learn_data_science
-      "ai_ml" -> :learn_ai_ml
-      "decision_science" -> :learn_decision_science
-      "crisis_management" -> :learn_crisis_management
-      _ -> nil
-    end
+    category_capability =
+      case category do
+        :osint -> :learn_osint
+        :security -> :learn_security
+        :data_science -> :learn_data_science
+        :ai_ml -> :learn_ai_ml
+        :decision_science -> :learn_decision_science
+        :crisis_management -> :learn_crisis_management
+        "osint" -> :learn_osint
+        "security" -> :learn_security
+        "data_science" -> :learn_data_science
+        "ai_ml" -> :learn_ai_ml
+        "decision_science" -> :learn_decision_science
+        "crisis_management" -> :learn_crisis_management
+        _ -> nil
+      end
 
     if category_capability, do: [category_capability | base], else: base
   end
@@ -95,17 +100,19 @@ defmodule PrismaticMetaRegistry.Entity do
     entity_type = Map.get(config, :entity_type, :mixed)
 
     # Safe entity type capability atom generation with whitelist
-    entity_capability = case entity_type do
-      :company -> :load_company
-      :person -> :load_person
-      :mixed -> :load_mixed
-      :government -> :load_government
-      "company" -> :load_company
-      "person" -> :load_person
-      "mixed" -> :load_mixed
-      "government" -> :load_government
-      _ -> :load_mixed  # Default fallback
-    end
+    entity_capability =
+      case entity_type do
+        :company -> :load_company
+        :person -> :load_person
+        :mixed -> :load_mixed
+        :government -> :load_government
+        "company" -> :load_company
+        "person" -> :load_person
+        "mixed" -> :load_mixed
+        "government" -> :load_government
+        # Default fallback
+        _ -> :load_mixed
+      end
 
     [entity_capability | base]
   end

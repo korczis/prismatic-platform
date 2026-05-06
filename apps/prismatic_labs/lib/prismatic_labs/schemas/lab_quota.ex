@@ -28,6 +28,21 @@ defmodule PrismaticLabs.Schemas.LabQuota do
     timestamps(type: :utc_datetime_usec)
   end
 
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          user_id: Ecto.UUID.t() | nil,
+          user: User.t() | Ecto.Association.NotLoaded.t() | nil,
+          role_name: String.t() | nil,
+          lab_type: String.t() | nil,
+          max_concurrent_sessions: integer(),
+          max_memory_mb: integer(),
+          max_cpu_percent: integer(),
+          max_execution_time_ms: integer(),
+          max_daily_executions: integer(),
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
   @doc """
   Changeset for creating a user-specific quota
   """

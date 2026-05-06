@@ -4,10 +4,16 @@ defmodule PrismaticMetaRegistry.Bridges.DdBridge do
   and inserts them into the MetaRegistry as :dd_source entities.
   """
 
-  require Logger
   alias PrismaticMetaRegistry.Entity
   alias PrismaticMetaRegistry.MetaRegistry
 
+  require Logger
+
+  @doc """
+  Loads DD sources from `PrismaticDd.SourceRegistry` into the MetaRegistry
+  as `:dd_source` entities. No-ops with a warning when the source
+  registry isn't running.
+  """
   @spec load_entities() :: :ok
   def load_entities do
     case safe_list_sources() do

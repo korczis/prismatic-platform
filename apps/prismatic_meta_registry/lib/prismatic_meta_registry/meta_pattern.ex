@@ -36,9 +36,11 @@ defmodule PrismaticMetaRegistry.MetaPattern do
 
   @callback get_entity_config() :: entity_config()
 
+  @doc false
   defmacro __using__(_opts) do
     quote do
       @behaviour PrismaticMetaRegistry.MetaPattern
+
       import PrismaticMetaRegistry.MetaPattern, only: [register_entity: 1]
     end
   end
@@ -54,6 +56,8 @@ defmodule PrismaticMetaRegistry.MetaPattern do
     end
   end
 
+  @doc false
+  @spec __after_compile__(Macro.Env.t(), binary()) :: :ok
   def __after_compile__(_env, bytecode) do
     case :beam_lib.chunks(bytecode, [:attributes]) do
       {:ok, {module, [{:attributes, attributes}]}} ->
@@ -70,6 +74,10 @@ defmodule PrismaticMetaRegistry.MetaPattern do
     end
   end
 
+  @doc """
+  Validates that an entity configuration map carries the required
+  `:type` (atom), `:slug` (string), and `:name` (string) fields.
+  """
   @spec validate_config(map()) :: :ok | {:error, term()}
   def validate_config(%{type: type, slug: slug, name: name} = _config)
       when is_atom(type) and is_binary(slug) and is_binary(name) do

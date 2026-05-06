@@ -36,6 +36,25 @@ defmodule PrismaticLabs.Schemas.LabSession do
     timestamps(type: :utc_datetime_usec)
   end
 
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          user_id: Ecto.UUID.t() | nil,
+          user: User.t() | Ecto.Association.NotLoaded.t() | nil,
+          executions: [LabExecution.t()] | Ecto.Association.NotLoaded.t(),
+          audit_entries: [LabAudit.t()] | Ecto.Association.NotLoaded.t(),
+          lab_type: String.t() | nil,
+          classification_level: String.t(),
+          status: String.t(),
+          config: map(),
+          state: map(),
+          resource_usage: map(),
+          started_at: DateTime.t() | nil,
+          last_activity_at: DateTime.t() | nil,
+          expires_at: DateTime.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
+
   @doc """
   Changeset for creating a new lab session
   """

@@ -22,6 +22,7 @@ defmodule PrismaticPresales.CaseManager do
   """
 
   use GenServer
+
   require Logger
 
   # ENFORCED: All presales cases MUST be saved to data/ folder
@@ -42,8 +43,15 @@ defmodule PrismaticPresales.CaseManager do
 
   defstruct [:cases_index, :active_case]
 
+  @type t :: %__MODULE__{
+          cases_index: map() | nil,
+          active_case: String.t() | nil
+        }
+
   # Client API
 
+  @doc false
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -208,7 +216,7 @@ defmodule PrismaticPresales.CaseManager do
     |> Enum.each(fn dir ->
       gitkeep = Path.join(dir, ".gitkeep")
 
-      unless File.exists?(gitkeep) do
+      if !File.exists?(gitkeep) do
         File.write!(gitkeep, "# Keep this directory in git\n")
       end
     end)
@@ -249,7 +257,7 @@ defmodule PrismaticPresales.CaseManager do
 
       metadata ->
         progress = calculate_progress(metadata)
-        status = Map.merge(metadata, %{progress: progress})
+        status = Map.put(metadata, :progress, progress)
         {:reply, {:ok, status}, state}
     end
   end
@@ -263,11 +271,13 @@ defmodule PrismaticPresales.CaseManager do
       metadata ->
         result = do_analyze(metadata, opts)
         # Update metadata with analysis results
-        updated_metadata = Map.merge(metadata, %{
-          status: "analysis_complete",
-          opportunity_score: result.opportunity_score,
-          updated_at: DateTime.utc_now()
-        })
+        updated_metadata =
+          Map.merge(metadata, %{
+            status: "analysis_complete",
+            opportunity_score: result.opportunity_score,
+            updated_at: DateTime.utc_now()
+          })
+
         new_index = Map.put(state.cases_index, case_id, updated_metadata)
         {:reply, {:ok, result}, %{state | cases_index: new_index}}
     end
@@ -280,8 +290,9 @@ defmodule PrismaticPresales.CaseManager do
         {:reply, {:error, :not_found}, state}
 
       metadata ->
-        updated_metadata = Map.merge(metadata, updates)
-        |> Map.put(:updated_at, DateTime.utc_now())
+        updated_metadata =
+          Map.merge(metadata, updates)
+          |> Map.put(:updated_at, DateTime.utc_now())
 
         new_index = Map.put(state.cases_index, case_id, updated_metadata)
         {:reply, {:ok, updated_metadata}, %{state | cases_index: new_index}}
@@ -299,14 +310,15 @@ defmodule PrismaticPresales.CaseManager do
         value = Keyword.get(opts, :value)
         notes = Keyword.get(opts, :notes, "")
 
-        updated_metadata = Map.merge(metadata, %{
-          status: "closed",
-          outcome: outcome,
-          actual_value: value,
-          closing_notes: notes,
-          closed_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
-        })
+        updated_metadata =
+          Map.merge(metadata, %{
+            status: "closed",
+            outcome: outcome,
+            actual_value: value,
+            closing_notes: notes,
+            closed_at: DateTime.utc_now(),
+            updated_at: DateTime.utc_now()
+          })
 
         new_index = Map.put(state.cases_index, case_id, updated_metadata)
         {:reply, {:ok, updated_metadata}, %{state | cases_index: new_index}}
@@ -364,7 +376,7 @@ defmodule PrismaticPresales.CaseManager do
 
     # Create directory structure
     with :ok <- create_directories(case_path),
-         metadata <- build_metadata(case_slug, name, opts),
+         metadata = build_metadata(case_slug, name, opts),
          :ok <- write_readme(case_path, metadata),
          :ok <- write_metadata(case_path, metadata) do
       {:ok, case_path, metadata}
@@ -475,6 +487,7 @@ defmodule PrismaticPresales.CaseManager do
   defp filter_by_status(cases, status), do: Enum.filter(cases, &(&1.status == status))
 
   defp filter_by_year(cases, nil), do: cases
+
   defp filter_by_year(cases, year) do
     Enum.filter(cases, fn c ->
       c.created_at.year == year
@@ -491,9 +504,10 @@ defmodule PrismaticPresales.CaseManager do
       :proposal_draft
     ]
 
-    completed = Enum.count(phases, fn phase ->
-      Map.get(metadata, phase) != nil
-    end)
+    completed =
+      Enum.count(phases, fn phase ->
+        Map.get(metadata, phase) != nil
+      end)
 
     %{
       completed: completed,
@@ -506,23 +520,25 @@ defmodule PrismaticPresales.CaseManager do
     depth = Keyword.get(opts, :depth, :full)
 
     # Get opportunity score
-    {:ok, score_result} = PrismaticPresales.OpportunityScorer.predict_score(%{
-      client_size: :sme,
-      industry: metadata.industry,
-      budget_range: metadata.budget_range || 100_000,
-      timeline_weeks: metadata.timeline_weeks || 24,
-      technology_stack: [],
-      requirements_complexity: 5,
-      competition_level: 3,
-      relationship_strength: 3,
-      strategic_value: 3
-    })
+    {:ok, score_result} =
+      PrismaticPresales.OpportunityScorer.predict_score(%{
+        client_size: :sme,
+        industry: metadata.industry,
+        budget_range: metadata.budget_range || 100_000,
+        timeline_weeks: metadata.timeline_weeks || 24,
+        technology_stack: [],
+        requirements_complexity: 5,
+        competition_level: 3,
+        relationship_strength: 3,
+        strategic_value: 3
+      })
 
     # Get competitive intelligence
-    {:ok, competitive_result} = PrismaticPresales.CompetitiveIntelligence.research(
-      metadata.case_name,
-      depth: depth
-    )
+    {:ok, competitive_result} =
+      PrismaticPresales.CompetitiveIntelligence.research(
+        metadata.case_name,
+        depth: depth
+      )
 
     %{
       case_id: metadata.case_id,
@@ -580,8 +596,7 @@ defmodule PrismaticPresales.CaseManager do
         {report, :yaml} when is_map(report) ->
           # Simple YAML serialization
           report
-          |> Enum.map(fn {k, v} -> "#{k}: #{inspect(v)}" end)
-          |> Enum.join("\n")
+          |> Enum.map_join("\n", fn {k, v} -> "#{k}: #{inspect(v)}" end)
 
         {report, _} when is_binary(report) ->
           report
@@ -615,7 +630,7 @@ defmodule PrismaticPresales.CaseManager do
 
   defp map_to_markdown(map) when is_map(map) do
     map
-    |> Enum.map(fn {k, v} ->
+    |> Enum.map_join("\n\n", fn {k, v} ->
       key = k |> to_string() |> String.replace("_", " ") |> String.capitalize()
 
       case v do
@@ -630,6 +645,5 @@ defmodule PrismaticPresales.CaseManager do
           "**#{key}**: #{inspect(v)}"
       end
     end)
-    |> Enum.join("\n\n")
   end
 end

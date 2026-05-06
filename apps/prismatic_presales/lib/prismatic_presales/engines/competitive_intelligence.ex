@@ -24,8 +24,17 @@ defmodule PrismaticPresales.CompetitiveIntelligence do
 
   defstruct [:competitors, :alerts, :trends, :monitoring_active]
 
+  @type t :: %__MODULE__{
+          competitors: map() | nil,
+          alerts: [map()] | nil,
+          trends: [map()] | nil,
+          monitoring_active: boolean() | nil
+        }
+
   # Client API
 
+  @doc false
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

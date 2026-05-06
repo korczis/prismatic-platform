@@ -6,10 +6,16 @@ defmodule PrismaticMetaRegistry.Bridges.OsintBridge do
   Non-destructive: ToolRegistry continues operating independently.
   """
 
-  require Logger
   alias PrismaticMetaRegistry.Entity
   alias PrismaticMetaRegistry.MetaRegistry
 
+  require Logger
+
+  @doc """
+  Loads OSINT tools from `PrismaticOsintCore.ToolRegistry` into the
+  MetaRegistry as `:osint_tool` entities. No-ops with a warning when the
+  source registry isn't running.
+  """
   @spec load_entities() :: :ok
   def load_entities do
     case safe_list_tools() do

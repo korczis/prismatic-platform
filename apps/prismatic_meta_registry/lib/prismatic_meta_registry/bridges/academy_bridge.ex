@@ -4,10 +4,16 @@ defmodule PrismaticMetaRegistry.Bridges.AcademyBridge do
   and inserts them into the MetaRegistry as :academy_topic entities.
   """
 
-  require Logger
   alias PrismaticMetaRegistry.Entity
   alias PrismaticMetaRegistry.MetaRegistry
 
+  require Logger
+
+  @doc """
+  Loads Academy topics from `PrismaticAcademy.TopicRegistry` into the
+  MetaRegistry as `:academy_topic` entities. No-ops with a warning when
+  the source registry isn't running.
+  """
   @spec load_entities() :: :ok
   def load_entities do
     case safe_list_topics() do

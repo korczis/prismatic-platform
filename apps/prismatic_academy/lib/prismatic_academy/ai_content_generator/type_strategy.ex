@@ -9,6 +9,10 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
 
   @type user_level :: :beginner | :intermediate | :advanced
 
+  @doc """
+  Builds a type-specific title for the learn target identified by `slug`,
+  qualified by the supplied user level.
+  """
   @spec generate_title(atom(), String.t(), user_level()) :: String.t()
   def generate_title(type, slug, user_level) do
     humanized = humanize_slug(slug)
@@ -27,12 +31,20 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     end
   end
 
+  @doc """
+  Generates the type-specific content sections for `slug`, then
+  contextualises them with the supplied context map.
+  """
   @spec generate_sections(atom(), String.t(), user_level(), map()) :: map()
   def generate_sections(type, slug, user_level, context) do
     base_sections = base_sections_for_type(type, slug, user_level)
     contextualize(base_sections, context)
   end
 
+  @doc """
+  Generates a list of worked examples (title, code, explanation) sized
+  by the requested complexity level.
+  """
   @spec generate_examples(atom(), String.t(), user_level()) :: [map()]
   def generate_examples(type, slug, complexity_level) do
     count = example_count(complexity_level)
@@ -47,6 +59,9 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     end)
   end
 
+  @doc """
+  Returns the learning objectives associated with the given target type.
+  """
   @spec learning_objectives(atom(), String.t()) :: [String.t()]
   def learning_objectives(type, slug) do
     humanized = humanize_slug(slug)

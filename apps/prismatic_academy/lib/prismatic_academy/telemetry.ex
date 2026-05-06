@@ -12,12 +12,16 @@ defmodule PrismaticAcademy.Telemetry do
 
   # Client API
 
+  @doc false
+  @spec start_link(term()) :: GenServer.on_start()
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, %{}, name: @name)
   end
 
   # Server Callbacks
 
+  @doc false
+  @spec init(term()) :: {:ok, %{metrics: map()}}
   @impl true
   def init(_opts) do
     # Attach telemetry handlers
@@ -41,6 +45,9 @@ defmodule PrismaticAcademy.Telemetry do
   end
 
   # Telemetry event handler
+
+  @doc false
+  @spec handle_event([atom()], map(), map(), term()) :: :ok | term()
   def handle_event([:prismatic_academy, :session, :created], _measurements, metadata, _config) do
     # Record session creation metrics
     increment_counter([:academy, :sessions, :created])

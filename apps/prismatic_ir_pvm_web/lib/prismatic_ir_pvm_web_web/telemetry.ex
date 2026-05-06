@@ -2,13 +2,17 @@
 defmodule PrismaticIrPvmWebWeb.Telemetry do
   @moduledoc false
   use Supervisor
+
   import Telemetry.Metrics
 
+  @doc false
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
   def start_link(arg) do
     Supervisor.start_link(__MODULE__, arg, name: __MODULE__)
   end
 
+  @doc false
+  @spec init(term()) :: {:ok, {Supervisor.sup_flags(), [Supervisor.child_spec()]}}
   @impl true
   def init(_arg) do
     children = [
@@ -18,6 +22,7 @@ defmodule PrismaticIrPvmWebWeb.Telemetry do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
+  @doc false
   @spec metrics() :: term()
   def metrics do
     [

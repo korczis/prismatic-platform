@@ -68,8 +68,16 @@ defmodule PrismaticPresales.OpportunityScorer do
 
   defstruct [:model, :scaler, :feature_importance]
 
+  @type t :: %__MODULE__{
+          model: term() | nil,
+          scaler: term() | nil,
+          feature_importance: map() | nil
+        }
+
   # Client API
 
+  @doc false
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

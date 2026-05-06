@@ -47,6 +47,14 @@ defmodule PrismaticAcademy.InterconnectionEngine do
     :last_update
   ]
 
+  @type t :: %__MODULE__{
+          connection_graph: term() | nil,
+          semantic_index: map() | nil,
+          user_interactions: map() | nil,
+          recommendation_cache: map() | nil,
+          last_update: DateTime.t() | nil
+        }
+
   @type connection_type :: :related | :prerequisite | :followup | :practical | :theoretical
   @type content_type :: :topic | :lab | :glossary
 

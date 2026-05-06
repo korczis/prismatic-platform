@@ -31,6 +31,22 @@ defmodule PrismaticLabs.Schemas.LabExecution do
     timestamps(type: :utc_datetime_usec, updated_at: false)
   end
 
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          session_id: Ecto.UUID.t() | nil,
+          session: LabSession.t() | Ecto.Association.NotLoaded.t() | nil,
+          execution_type: String.t() | nil,
+          input_data: map() | nil,
+          output_data: map() | nil,
+          status: String.t(),
+          error_message: String.t() | nil,
+          execution_time_ms: integer() | nil,
+          resource_usage: map(),
+          started_at: DateTime.t() | nil,
+          completed_at: DateTime.t() | nil,
+          inserted_at: DateTime.t() | nil
+        }
+
   @doc """
   Changeset for creating a new execution
   """

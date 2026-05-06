@@ -5,6 +5,10 @@ defmodule PrismaticHawkeyeWeb.PageController do
   """
   use PrismaticHawkeyeWeb, :controller
 
+  @doc """
+  GET / — renders the Hawkeye landing page.
+  """
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     render(conn, :index)
   end
