@@ -41,7 +41,10 @@ defmodule Mix.Tasks.Prismatic.Doctor do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args, switches: @switches)
+    # OptionParser returns a Keyword list; convert once so the existing
+    # Map.get(opts, ...) accessors below operate on the expected shape.
+    # Without this conversion the task crashed with BadMapError on every invocation.
+    opts = args |> OptionParser.parse(switches: @switches) |> elem(0) |> Map.new()
 
     unless Map.get(opts, :json) do
       IO.puts("")
