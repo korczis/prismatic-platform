@@ -45,7 +45,7 @@ A KML document follows a hierarchical XML structure:
 <?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
-    <name>Investigation: Novy Zelenec Entity Map</name>
+    <name>Investigation: Public Demo Entity Map</name>
     <description>Geographic distribution of DD entities</description>
 
     <!-- Shared styles -->
