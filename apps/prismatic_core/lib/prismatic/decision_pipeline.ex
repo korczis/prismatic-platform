@@ -251,7 +251,8 @@ defmodule Prismatic.DecisionPipeline do
         decision_type: decision.decision,
         status: status,
         escalation?: Map.get(decision.metadata, :escalation?, false),
-        source: Map.get(decision.metadata, :source, :unspecified)
+        source: Map.get(decision.metadata, :source, :unspecified),
+        decision_metadata: decision.metadata
       }
     )
   end
