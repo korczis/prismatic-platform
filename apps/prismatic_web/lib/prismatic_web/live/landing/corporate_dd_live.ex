@@ -17,9 +17,12 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
   - Stripe checkout integration
   """
 
-  use PrismaticWeb, :live_view
+  use PrismaticWeb, :public_live_view
 
   import PrismaticWeb.Components.GlossaryTermLink
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
+  alias PrismaticWeb.Components.UnifiedTable
 
   require Logger
 
@@ -27,11 +30,17 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(:page_title, "Corporate Due Diligence Engine | DD za 24 hodin misto 7 dni")
      |> assign(
-       :meta_description,
-       "Corporate Due Diligence Engine - kompletni M&A due diligence za 24 hodin misto tydne. AI-powered proverovani firem, 233 agentu, ceske registry. Pilot 89,000 Kc."
+       UnifiedTable.unified_seo(
+         page_title: "Corporate Due Diligence Engine | DD za 24 hodin místo 7 dní",
+         description:
+           "Corporate Due Diligence Engine — kompletní M&A due diligence za 24 hodin místo týdne. AI-powered prověřování firem, 233 agentů, české registry. Pilot 89,000 Kč.",
+         image: "/images/og/corporate-dd.png",
+         type: "website",
+         current_url: PrismaticWeb.Endpoint.url() <> "/corporate-dd"
+       )
      )
+     |> assign(:current_page, :corporate_dd)
      |> assign(:lead_form, %{
        name: "",
        email: "",
@@ -114,7 +123,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-white">
+    <div class="min-h-screen bg-gray-950 text-white">
+      <.inner_container variant={:marketing_full}>
       <!-- Hero Section -->
       <section class="relative min-h-[90vh] flex items-center bg-gradient-to-br from-emerald-900 via-teal-800 to-slate-900 overflow-hidden">
         <!-- Background pattern -->
@@ -133,7 +143,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
         <div class="absolute top-20 right-20 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div class="absolute bottom-20 left-20 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl"></div>
 
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="relative z-10 mx-auto max-w-screen-xl px-4 py-20">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <!-- Left column - Copy -->
             <div>
@@ -152,7 +162,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                 Due Diligence <span class="block text-emerald-400">za 24 hodin misto 7 dni</span>
               </h1>
 
-              <p class="text-xl text-slate-300 mb-8 leading-relaxed">
+              <p class="text-xl text-gray-400 mb-8 leading-relaxed">
                 Kompletni korporatni due diligence pro M&A transakce. Automatizovany screening
                 targetu, vlastnickych struktur, red flags a rizik. Vse za zlomek casu a nakladu.
               </p>
@@ -160,7 +170,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
               <div class="flex flex-col sm:flex-row gap-4 mb-12">
                 <button
                   phx-click="start_pilot_checkout"
-                  class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-slate-900 bg-gradient-to-r from-emerald-400 to-teal-400 rounded-lg hover:from-emerald-300 hover:to-teal-300 focus:ring-4 focus:ring-emerald-500/50 transition-all duration-200 shadow-lg shadow-emerald-500/25"
+                  class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-emerald-400 to-teal-400 rounded-lg hover:from-emerald-300 hover:to-teal-300 focus:ring-4 focus:ring-emerald-500/50 transition-all duration-200 shadow-lg shadow-emerald-500/25"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -190,14 +200,14 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
 
                 <button
                   phx-click="open_contact_modal"
-                  class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-slate-400 hover:text-white transition-all duration-200"
+                  class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-400 hover:text-white transition-all duration-200"
                 >
                   Sjednat Demo
                 </button>
               </div>
               
     <!-- Trust indicators -->
-              <div class="flex items-center gap-8 text-slate-400">
+              <div class="flex items-center gap-8 text-gray-400">
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
@@ -235,17 +245,17 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             <div class="hidden lg:block">
               <div class="relative">
                 <!-- Mock dashboard preview -->
-                <div class="bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-700 shadow-2xl p-6">
+                <div class="rounded-2xl border border-white/10 bg-gray-900 shadow-2xl backdrop-blur-sm p-6">
                   <div class="flex items-center gap-2 mb-4">
                     <div class="w-3 h-3 rounded-full bg-red-500"></div>
                     <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
                     <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                    <span class="ml-4 text-slate-400 text-sm">DD Report - ABC Holding s.r.o.</span>
+                    <span class="ml-4 text-gray-400 text-sm">DD Report - ABC Holding s.r.o.</span>
                   </div>
                   
     <!-- Mock content -->
                   <div class="space-y-4">
-                    <div class="p-4 bg-slate-700/50 rounded-lg">
+                    <div class="p-4 bg-gray-800/60 rounded-lg">
                       <div class="flex items-center justify-between mb-3">
                         <span class="text-white font-medium">Ownership Structure</span>
                         <span class="text-emerald-400 text-sm">Analyzed</span>
@@ -254,18 +264,18 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                         <div class="flex-1 bg-slate-600 rounded-full h-2">
                           <div class="bg-emerald-500 h-2 rounded-full w-full"></div>
                         </div>
-                        <span class="text-slate-400 text-sm">5 layers</span>
+                        <span class="text-gray-400 text-sm">5 layers</span>
                       </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div class="p-3 bg-slate-700/50 rounded-lg text-center">
+                      <div class="p-3 bg-gray-800/60 rounded-lg text-center">
                         <div class="text-2xl font-bold text-white">12</div>
-                        <div class="text-slate-400 text-sm">Related Entities</div>
+                        <div class="text-gray-400 text-sm">Related Entities</div>
                       </div>
-                      <div class="p-3 bg-slate-700/50 rounded-lg text-center">
+                      <div class="p-3 bg-gray-800/60 rounded-lg text-center">
                         <div class="text-2xl font-bold text-orange-400">2</div>
-                        <div class="text-slate-400 text-sm">Red Flags</div>
+                        <div class="text-gray-400 text-sm">Red Flags</div>
                       </div>
                     </div>
 
@@ -283,8 +293,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                     </div>
                   </div>
 
-                  <div class="mt-4 pt-4 border-t border-slate-700 flex items-center justify-between text-sm">
-                    <span class="text-slate-400">Generated in 4h 32m</span>
+                  <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-sm">
+                    <span class="text-gray-400">Generated in 4h 32m</span>
                     <span class="text-emerald-400">87 sources analyzed</span>
                   </div>
                 </div>
@@ -300,8 +310,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       </section>
       
     <!-- Problem/Solution Section -->
-      <section class="py-20 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
+        <div class="mx-auto max-w-screen-xl px-4">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
             <!-- Problem -->
             <div>
@@ -316,7 +326,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                 </svg>
                 Problem
               </div>
-              <h2 class="text-3xl font-bold text-slate-900 mb-6">
+              <h2 class="text-3xl font-bold text-white mb-6">
                 Tradicni DD je pomaly a drahy
               </h2>
               <ul class="space-y-4">
@@ -329,7 +339,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                  <span class="text-slate-600">Korporatni DD trva typicky 5-10 pracovnich dni</span>
+                  <span class="text-gray-400">Korporatni DD trva typicky 5-10 pracovnich dni</span>
                 </li>
                 <li class="flex items-start">
                   <svg
@@ -340,7 +350,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                  <span class="text-slate-600">Externi DD poskytovatele si uctují 150-300k Kc za report</span>
+                  <span class="text-gray-400">Externi DD poskytovatele si uctují 150-300k Kc za report</span>
                 </li>
                 <li class="flex items-start">
                   <svg
@@ -351,7 +361,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                  <span class="text-slate-600">Manualni prochazeni registru je nakladne a chybove</span>
+                  <span class="text-gray-400">Manualni prochazeni registru je nakladne a chybove</span>
                 </li>
                 <li class="flex items-start">
                   <svg
@@ -362,7 +372,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                  <span class="text-slate-600">Komplexni vlastnicke struktury se tezko rozpadaji</span>
+                  <span class="text-gray-400">Komplexni vlastnicke struktury se tezko rozpadaji</span>
                 </li>
               </ul>
             </div>
@@ -375,7 +385,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                 </svg>
                 Reseni
               </div>
-              <h2 class="text-3xl font-bold text-slate-900 mb-6">
+              <h2 class="text-3xl font-bold text-white mb-6">
                 AI automatizuje 80% DD procesu
               </h2>
               <ul class="space-y-4">
@@ -388,7 +398,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span class="text-slate-600">Kompletni DD za 24 hodin - 7x rychlejsi</span>
+                  <span class="text-gray-400">Kompletni DD za 24 hodin - 7x rychlejsi</span>
                 </li>
                 <li class="flex items-start">
                   <svg
@@ -399,7 +409,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span class="text-slate-600">Automaticky screening vicevrstvych vlastnickych struktur</span>
+                  <span class="text-gray-400">Automaticky screening vicevrstvych vlastnickych struktur</span>
                 </li>
                 <li class="flex items-start">
                   <svg
@@ -410,7 +420,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span class="text-slate-600">Red flag detection a UBO identifikace</span>
+                  <span class="text-gray-400">Red flag detection a UBO identifikace</span>
                 </li>
                 <li class="flex items-start">
                   <svg
@@ -421,7 +431,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span class="text-slate-600">M&A ready reporty s grafem vztahu</span>
+                  <span class="text-gray-400">M&A ready reporty s grafem vztahu</span>
                 </li>
               </ul>
             </div>
@@ -430,20 +440,20 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       </section>
       
     <!-- Features Section -->
-      <section class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
+        <div class="mx-auto max-w-screen-xl px-4">
           <div class="text-center mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
               Vse co potrebujete pro M&A due diligence
             </h2>
-            <p class="text-lg text-slate-600 max-w-2xl mx-auto">
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
               Kompletni proverovani firmy vcetne vlastnickych struktur, financni historie a rizikovych faktoru
             </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             <!-- Feature 1 -->
-            <div class="bg-slate-50 rounded-xl p-8 hover:shadow-lg transition-shadow">
+            <div class="bg-gray-800/60 rounded-xl p-8 hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -454,11 +464,11 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   />
                 </svg>
               </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-3">Ownership Analysis</h3>
-              <p class="text-slate-600 mb-4">
+              <h3 class="text-xl font-bold text-white mb-3">Ownership Analysis</h3>
+              <p class="text-gray-400 mb-4">
                 Kompletni mapa vlastnickych struktur vcetne UBO, offshore entit a propojeni.
               </p>
-              <ul class="space-y-2 text-sm text-slate-500">
+              <ul class="space-y-2 text-sm text-gray-500">
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
                       fill-rule="evenodd"
@@ -484,7 +494,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
             
     <!-- Feature 2 -->
-            <div class="bg-slate-50 rounded-xl p-8 hover:shadow-lg transition-shadow">
+            <div class="bg-gray-800/60 rounded-xl p-8 hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -495,11 +505,11 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   />
                 </svg>
               </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-3">Red Flag Detection</h3>
-              <p class="text-slate-600 mb-4">
+              <h3 class="text-xl font-bold text-white mb-3">Red Flag Detection</h3>
+              <p class="text-gray-400 mb-4">
                 Automaticke odhaleni rizikovych faktoru, sankcnich zasahu a negativnich medii.
               </p>
-              <ul class="space-y-2 text-sm text-slate-500">
+              <ul class="space-y-2 text-sm text-gray-500">
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
                       fill-rule="evenodd"
@@ -525,7 +535,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
             
     <!-- Feature 3 -->
-            <div class="bg-slate-50 rounded-xl p-8 hover:shadow-lg transition-shadow">
+            <div class="bg-gray-800/60 rounded-xl p-8 hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -536,11 +546,11 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   />
                 </svg>
               </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-3">Financial Overview</h3>
-              <p class="text-slate-600 mb-4">
+              <h3 class="text-xl font-bold text-white mb-3">Financial Overview</h3>
+              <p class="text-gray-400 mb-4">
                 Financni zdravi firmy, trend ukazatelu, srovnani s odvetvim.
               </p>
-              <ul class="space-y-2 text-sm text-slate-500">
+              <ul class="space-y-2 text-sm text-gray-500">
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path
                       fill-rule="evenodd"
@@ -569,13 +579,13 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       </section>
       
     <!-- Pricing Section -->
-      <section class="py-20 bg-slate-900">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
+        <div class="mx-auto max-w-screen-xl px-4">
           <div class="text-center mb-16">
             <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
               Pilot Program pro M&A tymy
             </h2>
-            <p class="text-lg text-slate-400 max-w-2xl mx-auto">
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
               Otestujte Corporate DD Engine na realnych transakcich s plnou podporou
             </p>
           </div>
@@ -677,23 +687,23 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       </section>
       
     <!-- FAQ Section -->
-      <section class="py-20 bg-white">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
+        <div class="max-w-3xl mx-auto px-4">
           <div class="text-center mb-16">
-            <h2 class="text-3xl font-bold text-slate-900 mb-4">Caste dotazy</h2>
+            <h2 class="text-3xl font-bold text-white mb-4">Caste dotazy</h2>
           </div>
 
           <div class="space-y-4">
             <%= for {faq, index} <- Enum.with_index(faqs()) do %>
-              <div class="border border-slate-200 rounded-lg overflow-hidden">
+              <div class="border border-white/10 rounded-lg overflow-hidden">
                 <button
                   phx-click="toggle_faq"
                   phx-value-index={index}
-                  class="w-full flex items-center justify-between p-6 text-left bg-white hover:bg-slate-50"
+                  class="w-full flex items-center justify-between p-6 text-left bg-white hover:bg-gray-800/60"
                 >
-                  <span class="font-medium text-slate-900">{faq.question}</span>
+                  <span class="font-medium text-white">{faq.question}</span>
                   <svg
-                    class={"w-5 h-5 text-slate-500 transition-transform #{if @faq_open == index, do: "rotate-180"}"}
+                    class={"w-5 h-5 text-gray-500 transition-transform #{if @faq_open == index, do: "rotate-180"}"}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -702,7 +712,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   </svg>
                 </button>
                 <%= if @faq_open == index do %>
-                  <div class="px-6 pb-6 text-slate-600">
+                  <div class="px-6 pb-6 text-gray-400">
                     {faq.answer}
                   </div>
                 <% end %>
@@ -714,7 +724,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       
     <!-- Final CTA -->
       <section class="py-20 bg-gradient-to-r from-emerald-600 to-teal-600">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="max-w-4xl mx-auto px-4 text-center">
           <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
             Zrychlte vase M&A due diligence
           </h2>
@@ -745,9 +755,9 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       </section>
       
     <!-- Related glossary terms -->
-      <section class="bg-slate-950 border-t border-slate-800 py-12" aria-label="Related glossary terms">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 class="text-xs font-medium uppercase tracking-widest text-slate-500 mb-4">
+      <section class="border-b border-white/5 bg-gray-900/40 py-12" aria-label="Related glossary terms">
+        <div class="mx-auto max-w-screen-xl px-4">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">
             Related concepts
           </h2>
           <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
@@ -762,17 +772,17 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
       </section>
       
     <!-- Footer -->
-      <footer class="bg-slate-900 py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <footer class="bg-gray-950 py-12">
+        <div class="mx-auto max-w-screen-xl px-4">
           <div class="flex flex-col md:flex-row justify-between items-center">
-            <div class="text-slate-500 text-sm mb-4 md:mb-0">
+            <div class="text-gray-500 text-sm mb-4 md:mb-0">
               2025 Prismatic. Vsechna prava vyhrazena.
             </div>
             <div class="flex space-x-6 text-sm">
-              <.link navigate={~p"/"} class="text-slate-500 hover:text-white transition-colors">Domu</.link>
-              <.link navigate={~p"/contact"} class="text-slate-500 hover:text-white transition-colors">Kontakt</.link>
-              <.link navigate={~p"/contact"} class="text-slate-500 hover:text-white transition-colors">Privacy</.link>
-              <.link navigate={~p"/contact"} class="text-slate-500 hover:text-white transition-colors">Terms</.link>
+              <.link navigate={~p"/"} class="text-gray-500 hover:text-white transition-colors">Domu</.link>
+              <.link navigate={~p"/contact"} class="text-gray-500 hover:text-white transition-colors">Kontakt</.link>
+              <.link navigate={~p"/contact"} class="text-gray-500 hover:text-white transition-colors">Privacy</.link>
+              <.link navigate={~p"/contact"} class="text-gray-500 hover:text-white transition-colors">Terms</.link>
             </div>
           </div>
         </div>
@@ -784,11 +794,11 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" phx-click="close_contact_modal"></div>
 
-            <div class="relative bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
+            <div class="relative bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
               <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <div class="flex items-center justify-between mb-4">
-                  <h3 class="text-lg font-semibold text-slate-900">Kontaktujte nas</h3>
-                  <button phx-click="close_contact_modal" class="text-slate-400 hover:text-slate-500">
+                  <h3 class="text-lg font-semibold text-white">Kontaktujte nas</h3>
+                  <button phx-click="close_contact_modal" class="text-gray-400 hover:text-gray-500">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -800,8 +810,8 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                     <svg class="w-16 h-16 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    <h4 class="text-lg font-semibold text-slate-900 mb-2">Dekujeme!</h4>
-                    <p class="text-slate-600">Ozveme se vam do 24 hodin.</p>
+                    <h4 class="text-lg font-semibold text-white mb-2">Dekujeme!</h4>
+                    <p class="text-gray-400">Ozveme se vam do 24 hodin.</p>
                   </div>
                 <% else %>
                   <form phx-submit="submit_lead" class="space-y-4">
@@ -812,7 +822,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                         phx-change="update_lead_form"
                         phx-value-field="name"
                         value={@lead_form.name}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
                         required
                       />
                     </div>
@@ -823,7 +833,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                         phx-change="update_lead_form"
                         phx-value-field="email"
                         value={@lead_form.email}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
                         required
                       />
                     </div>
@@ -834,7 +844,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                         phx-change="update_lead_form"
                         phx-value-field="company"
                         value={@lead_form.company}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
                         required
                       />
                     </div>
@@ -845,7 +855,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                         phx-change="update_lead_form"
                         phx-value-field="phone"
                         value={@lead_form.phone}
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
                       />
                     </div>
                     <div>
@@ -853,7 +863,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                       <select
                         phx-change="update_lead_form"
                         phx-value-field="use_case"
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500"
                       >
                         <option value="">Vyberte...</option>
                         <option value="ma_acquisition">M&A - Akvizice</option>
@@ -877,6 +887,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           </div>
         </div>
       <% end %>
+      </.inner_container>
     </div>
     """
   end
