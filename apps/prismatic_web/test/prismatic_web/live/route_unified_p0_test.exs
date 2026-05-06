@@ -53,12 +53,14 @@ defmodule PrismaticWeb.RouteUnifiedP0Test do
       assert html =~ "data-prismatic-container"
     end
 
-    # NOTE: /hub/osint maps to OsintInvestigateLive, NOT OsintLive (which is
-    # /hub/osint/breach + /hub/osint/social). Iter 8 refactored OsintLive :index
-    # render clause but no router entry maps to it (dead code path). Test for
-    # /hub/osint deferred to Iter 12 when OsintInvestigateLive itself gets
-    # inner_container wrapper. See UNIFIED_ROUTE_MIGRATION_PLAN_V2.md Iter 11
-    # learnings.
+    # /hub/osint maps to OsintInvestigateLive (NOT OsintLive). Wrapped with
+    # inner_container variant={:app} in Iter 12 (this commit corrects the
+    # Iter 8 dead-code refactor mistake — OsintLive :index has no router entry).
+    test "/hub/osint mounts with h1 + inner_container", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/hub/osint")
+      assert html =~ "<h1"
+      assert html =~ "data-prismatic-container"
+    end
 
     test "/hub/osint/breach mounts with h1 + inner_container", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/hub/osint/breach")

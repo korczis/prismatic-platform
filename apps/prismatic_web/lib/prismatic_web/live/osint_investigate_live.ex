@@ -8,6 +8,9 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
+  alias PrismaticWeb.Components.Density
   alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.OsintPersistent
 
@@ -191,6 +194,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   defp assign_defaults(socket) do
     socket
+    |> assign(:density, Density.classes(:default))
     |> assign(:investigations, [])
     |> assign(:investigation, nil)
     |> assign(:filter, %{status: "all", type: "all", date_range: "all"})
@@ -368,13 +372,13 @@ defmodule PrismaticWeb.OsintInvestigateLive do
       </div>
       
     <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <.inner_container variant={:app} class="py-8">
         <%= if @live_action == :index do %>
           {_render_investigation_list(assigns)}
         <% else %>
           {_render_investigation_detail(assigns)}
         <% end %>
-      </div>
+      </.inner_container>
     </div>
     """
   end
