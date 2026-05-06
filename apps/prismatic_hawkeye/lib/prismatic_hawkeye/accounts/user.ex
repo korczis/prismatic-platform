@@ -20,11 +20,11 @@ defmodule PrismaticHawkeye.Accounts.User do
   * Secure password hashing with bcrypt
   """
   use Ecto.Schema
+
+  import Bcrypt, only: [verify_pass: 2, no_user_verify: 0, hash_pwd_salt: 1]
   import Ecto.Changeset
 
   # Import Bcrypt functions for password hashing
-  import Bcrypt, only: [verify_pass: 2, no_user_verify: 0, hash_pwd_salt: 1]
-
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "hawkeye_users" do
@@ -35,6 +35,16 @@ defmodule PrismaticHawkeye.Accounts.User do
 
     timestamps(type: :utc_datetime)
   end
+
+  @type t :: %__MODULE__{
+          id: Ecto.UUID.t() | nil,
+          email: String.t() | nil,
+          hashed_password: String.t() | nil,
+          password: String.t() | nil,
+          confirmed_at: NaiveDateTime.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
 
   @doc """
   A user changeset for registration.

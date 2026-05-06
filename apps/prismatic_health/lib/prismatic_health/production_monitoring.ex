@@ -38,9 +38,10 @@ defmodule PrismaticHealth.ProductionMonitoring do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticHealth.{PlatformCoordinator, DeploymentGate}
+  alias PrismaticHealth.{DeploymentGate, PlatformCoordinator}
+
+  require Logger
 
   @type alert_level :: :info | :warning | :critical | :emergency
   @type alert_channel :: :slack | :pagerduty | :email | :webhook
@@ -53,18 +54,26 @@ defmodule PrismaticHealth.ProductionMonitoring do
 
   # Default configuration
   @default_config %{
-    check_interval_ms: 30_000,  # 30 seconds
+    # 30 seconds
+    check_interval_ms: 30_000,
     alert_channels: [:slack, :webhook],
     thresholds: %{
-      tier1_critical: 0.90,     # Alert if Tier 1 < 90%
-      tier1_warning: 0.95,      # Alert if Tier 1 < 95%
-      overall_critical: 0.85,   # Alert if overall < 85%
-      overall_warning: 0.90,    # Alert if overall < 90%
-      response_time_ms: 5000,   # Alert if health check > 5s
-      consecutive_failures: 3    # Alert after 3 consecutive failures
+      # Alert if Tier 1 < 90%
+      tier1_critical: 0.90,
+      # Alert if Tier 1 < 95%
+      tier1_warning: 0.95,
+      # Alert if overall < 85%
+      overall_critical: 0.85,
+      # Alert if overall < 90%
+      overall_warning: 0.90,
+      # Alert if health check > 5s
+      response_time_ms: 5000,
+      # Alert after 3 consecutive failures
+      consecutive_failures: 3
     },
     recovery_enabled: true,
-    alert_rate_limit_ms: 300_000  # 5 minutes between same alerts
+    # 5 minutes between same alerts
+    alert_rate_limit_ms: 300_000
   }
 
   # Alert state tracking
@@ -78,6 +87,17 @@ defmodule PrismaticHealth.ProductionMonitoring do
     :circuit_breakers,
     :performance_metrics
   ]
+
+  @type t :: %__MODULE__{
+          config: monitoring_config() | map(),
+          last_health_check: DateTime.t() | nil,
+          consecutive_failures: non_neg_integer(),
+          active_alerts: %{optional(String.t()) => map()},
+          alert_history: [map()],
+          recovery_attempts: %{optional(atom()) => map()},
+          circuit_breakers: map(),
+          performance_metrics: map()
+        }
 
   ## Public API
 
@@ -224,11 +244,12 @@ defmodule PrismaticHealth.ProductionMonitoring do
     Logger.info("[ProductionMonitoring] Recovery completed for #{app}: #{inspect(result)}")
 
     # Update recovery attempts
-    new_recovery_attempts = Map.put(state.recovery_attempts, app, %{
-      status: :completed,
-      result: result,
-      completed_at: DateTime.utc_now()
-    })
+    new_recovery_attempts =
+      Map.put(state.recovery_attempts, app, %{
+        status: :completed,
+        result: result,
+        completed_at: DateTime.utc_now()
+      })
 
     {:noreply, %{state | recovery_attempts: new_recovery_attempts}}
   end
@@ -236,14 +257,17 @@ defmodule PrismaticHealth.ProductionMonitoring do
   @impl true
   def handle_info(:cleanup_alerts, state) do
     # Clean up old alerts and recovery attempts
-    cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second)  # 1 hour ago
+    # 1 hour ago
+    cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second)
 
-    new_alert_history = Enum.filter(state.alert_history, fn alert ->
-      DateTime.compare(alert.timestamp, cutoff_time) == :gt
-    end)
+    new_alert_history =
+      Enum.filter(state.alert_history, fn alert ->
+        DateTime.after?(alert.timestamp, cutoff_time)
+      end)
 
     # Schedule next cleanup
-    Process.send_after(self(), :cleanup_alerts, 3_600_000)  # 1 hour
+    # 1 hour
+    Process.send_after(self(), :cleanup_alerts, 3_600_000)
 
     {:noreply, %{state | alert_history: new_alert_history}}
   end
@@ -272,10 +296,12 @@ defmodule PrismaticHealth.ProductionMonitoring do
 
               # Update performance metrics
               new_metrics = update_performance_metrics(state.performance_metrics, duration, :success)
-              new_state = %{state |
-                last_health_check: DateTime.utc_now(),
-                consecutive_failures: 0,
-                performance_metrics: new_metrics
+
+              new_state = %{
+                state
+                | last_health_check: DateTime.utc_now(),
+                  consecutive_failures: 0,
+                  performance_metrics: new_metrics
               }
 
               {result, new_state}
@@ -328,25 +354,29 @@ defmodule PrismaticHealth.ProductionMonitoring do
     alerts_to_send = identify_alerts(health_result, state)
 
     # Send alerts
-    new_alert_history = Enum.reduce(alerts_to_send, state.alert_history, fn alert, history ->
-      send_alert(alert, state.config)
-      [alert | history]
-    end)
+    new_alert_history =
+      Enum.reduce(alerts_to_send, state.alert_history, fn alert, history ->
+        send_alert(alert, state.config)
+        [alert | history]
+      end)
 
     # Update active alerts
     new_active_alerts = update_active_alerts(state.active_alerts, alerts_to_send, health_result)
 
     # Trigger recovery if enabled
-    new_recovery_attempts = if state.config.recovery_enabled do
-      trigger_recovery_if_needed(health_result, state.recovery_attempts)
-    else
-      state.recovery_attempts
-    end
+    new_recovery_attempts =
+      if state.config.recovery_enabled do
+        trigger_recovery_if_needed(health_result, state.recovery_attempts)
+      else
+        state.recovery_attempts
+      end
 
-    %{state |
-      alert_history: Enum.take(new_alert_history, 100),  # Keep last 100
-      active_alerts: new_active_alerts,
-      recovery_attempts: new_recovery_attempts
+    %{
+      state
+      | # Keep last 100
+        alert_history: Enum.take(new_alert_history, 100),
+        active_alerts: new_active_alerts,
+        recovery_attempts: new_recovery_attempts
     }
   end
 
@@ -432,7 +462,15 @@ defmodule PrismaticHealth.ProductionMonitoring do
 
   defp check_consecutive_failure_alerts(state, alerts) do
     if state.consecutive_failures >= state.config.thresholds.consecutive_failures do
-      [create_alert(:critical, "Multiple consecutive health check failures", %{failures: state.consecutive_failures}, state) | alerts]
+      [
+        create_alert(
+          :critical,
+          "Multiple consecutive health check failures",
+          %{failures: state.consecutive_failures},
+          state
+        )
+        | alerts
+      ]
     else
       alerts
     end
@@ -443,12 +481,12 @@ defmodule PrismaticHealth.ProductionMonitoring do
 
     # Check rate limiting
     last_alert = Map.get(state.active_alerts, alert_key)
+
     if last_alert do
       time_since_last = DateTime.diff(DateTime.utc_now(), last_alert.timestamp, :millisecond)
-      if time_since_last < state.config.alert_rate_limit_ms do
+
+      if !(time_since_last < state.config.alert_rate_limit_ms) do
         # Skip this alert due to rate limiting
-        nil
-      else
         build_alert(level, message, metadata)
       end
     else
@@ -469,12 +507,16 @@ defmodule PrismaticHealth.ProductionMonitoring do
 
   defp update_active_alerts(active_alerts, new_alerts, health_result) do
     # Add new alerts
-    new_active = Enum.reduce(new_alerts, active_alerts, fn
-      nil, acc -> acc  # Skip rate-limited alerts
-      alert, acc ->
-        alert_key = "#{alert.level}_#{:erlang.phash2(alert.message)}"
-        Map.put(acc, alert_key, alert)
-    end)
+    new_active =
+      Enum.reduce(new_alerts, active_alerts, fn
+        # Skip rate-limited alerts
+        nil, acc ->
+          acc
+
+        alert, acc ->
+          alert_key = "#{alert.level}_#{:erlang.phash2(alert.message)}"
+          Map.put(acc, alert_key, alert)
+      end)
 
     # Remove resolved alerts (if health is good)
     case health_result do
@@ -503,12 +545,19 @@ defmodule PrismaticHealth.ProductionMonitoring do
         Enum.reduce(critical_failures, recovery_attempts, fn failure_app, attempts ->
           # Check if we haven't already attempted recovery recently
           last_attempt = Map.get(attempts, failure_app)
-          should_attempt = case last_attempt do
-            nil -> true
-            %{completed_at: completed} ->
-              DateTime.diff(DateTime.utc_now(), completed, :minute) > 30  # 30 minutes cooldown
-            _ -> false
-          end
+
+          should_attempt =
+            case last_attempt do
+              nil ->
+                true
+
+              %{completed_at: completed} ->
+                # 30 minutes cooldown
+                DateTime.diff(DateTime.utc_now(), completed, :minute) > 30
+
+              _ ->
+                false
+            end
 
           if should_attempt do
             Logger.info("[ProductionMonitoring] Attempting recovery for #{failure_app}")
@@ -518,6 +567,7 @@ defmodule PrismaticHealth.ProductionMonitoring do
               case PlatformCoordinator.coordinate_recovery(failure_app, :health_failure) do
                 {:ok, result} ->
                   send(self(), {:recovery_completed, failure_app, result})
+
                 {:error, reason} ->
                   Logger.error("[ProductionMonitoring] Recovery failed for #{failure_app}: #{inspect(reason)}")
               end
@@ -596,14 +646,18 @@ defmodule PrismaticHealth.ProductionMonitoring do
 
   defp update_performance_metrics(metrics, duration, status) do
     new_total = metrics.total_checks + 1
-    new_successful = case status do
-      :success -> metrics.successful_checks + 1
-      _ -> metrics.successful_checks
-    end
-    new_failed = case status do
-      :success -> metrics.failed_checks
-      _ -> metrics.failed_checks + 1
-    end
+
+    new_successful =
+      case status do
+        :success -> metrics.successful_checks + 1
+        _ -> metrics.successful_checks
+      end
+
+    new_failed =
+      case status do
+        :success -> metrics.failed_checks
+        _ -> metrics.failed_checks + 1
+      end
 
     # Update average response time
     new_avg = (metrics.average_response_time_ms * metrics.total_checks + duration) / new_total
@@ -634,7 +688,7 @@ defmodule PrismaticHealth.ProductionMonitoring do
   defp handle_telemetry_event(event, measurements, metadata, _config) do
     # Forward to metrics system if available
     if Code.ensure_loaded?(PrismaticTelemetry.Metrics) and
-       function_exported?(PrismaticTelemetry.Metrics, :emit_event, 3) do
+         function_exported?(PrismaticTelemetry.Metrics, :emit_event, 3) do
       apply(PrismaticTelemetry.Metrics, :emit_event, [event, measurements, metadata])
     else
       :ok

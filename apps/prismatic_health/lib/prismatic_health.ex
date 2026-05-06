@@ -23,8 +23,8 @@ defmodule PrismaticHealth do
 
   alias PrismaticHealth.{
     CircuitBreaker,
-    Telemetry,
-    Config
+    Config,
+    Telemetry
   }
 
   @type health_status :: :healthy | :unhealthy | :degraded | :unknown
@@ -59,6 +59,7 @@ defmodule PrismaticHealth do
     catch
       :exit, {:timeout, _} ->
         {:ok, :unknown, %{reason: :timeout, timeout: timeout}}
+
       kind, error ->
         Telemetry.emit([:health, :check, :error], %{kind: kind, error: error})
         {:ok, :unknown, %{reason: :error, error: inspect(error)}}
@@ -82,6 +83,7 @@ defmodule PrismaticHealth do
     catch
       :exit, {:timeout, _} ->
         {:ok, :unknown, %{reason: :timeout, subsystem: subsystem}}
+
       _kind, error ->
         {:ok, :unknown, %{reason: :error, subsystem: subsystem, error: inspect(error)}}
     end
@@ -91,9 +93,7 @@ defmodule PrismaticHealth do
   Register a health checker - fool-proof registration
   """
   @spec register_checker(atom(), module(), keyword()) :: :ok | {:error, term()}
-  def register_checker(name, module, opts \\ [])
-      when is_atom(name) and is_atom(module) do
-
+  def register_checker(name, module, opts \\ []) when is_atom(name) and is_atom(module) do
     # Validate module implements health check behaviour
     case Code.ensure_loaded(module) do
       {:module, ^module} ->
@@ -110,6 +110,8 @@ defmodule PrismaticHealth do
 
   ## OTP Supervision
 
+  @doc false
+  @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts) do
     %{
       id: __MODULE__,
@@ -122,10 +124,20 @@ defmodule PrismaticHealth do
 
   ## GenStatem Callbacks
 
+  @doc """
+  Start the universal health check GenStatem.
+
+  Accepts the same option keyword forwarded to `Config.load/1` (e.g.
+  `:check_timeout`, `:checkers`). Returns `{:ok, pid()}` on success or
+  `{:error, term()}` if the process could not be started.
+  """
+  @spec start_link(keyword()) :: :gen_statem.start_ret()
   def start_link(opts \\ []) do
     :gen_statem.start_link({:local, __MODULE__}, __MODULE__, opts, [])
   end
 
+  @doc false
+  @spec init(keyword()) :: {:ok, :operational, map()}
   def init(opts) do
     # Robust initialization - never fail to start
     state = %{
@@ -146,9 +158,18 @@ defmodule PrismaticHealth do
     {:ok, :operational, state}
   end
 
+  @doc false
+  @spec callback_mode() :: :state_functions
   def callback_mode, do: :state_functions
 
   ## State: :operational (normal operation)
+
+  @doc false
+  @spec operational(
+          :info | {:call, :gen_statem.from()},
+          term(),
+          map()
+        ) :: :gen_statem.event_handler_result(:operational)
   def operational(:info, :register_core_checkers, state) do
     new_state = register_core_checkers(state)
     {:keep_state, new_state}
@@ -169,6 +190,7 @@ defmodule PrismaticHealth do
     case register_checker_internal(name, module, opts, state) do
       {:ok, new_state} ->
         {:keep_state, new_state, {:reply, from, :ok}}
+
       {:error, reason} ->
         {:keep_state, state, {:reply, from, {:error, reason}}}
     end
@@ -196,9 +218,11 @@ defmodule PrismaticHealth do
       |> Enum.map(fn
         {_task, {:ok, result}} ->
           result
+
         {task, nil} ->
           Task.shutdown(task, :brutal_kill)
           {:error, :timeout}
+
         {_task, {:error, reason}} ->
           {:error, reason}
       end)
@@ -211,15 +235,18 @@ defmodule PrismaticHealth do
     circuit_breaker_key = {name, module}
 
     # Check circuit breaker state
-    case CircuitBreaker.call(circuit_breaker_key, fn ->
-      apply(module, :health_check, [opts])
-    end, timeout: timeout) do
+    case CircuitBreaker.call(
+           circuit_breaker_key,
+           fn ->
+             apply(module, :health_check, [opts])
+           end, timeout: timeout) do
       {:ok, {:ok, status, data}} ->
         Telemetry.emit([:health, :check, :success], %{
           checker: name,
           module: module,
           status: status
         })
+
         {:ok, name, status, data}
 
       {:ok, {:error, reason}} ->
@@ -228,6 +255,7 @@ defmodule PrismaticHealth do
           module: module,
           reason: reason
         })
+
         {:error, name, reason}
 
       {:error, reason} ->
@@ -236,56 +264,65 @@ defmodule PrismaticHealth do
           module: module,
           reason: reason
         })
+
         {:error, name, reason}
     end
   end
 
   defp aggregate_results(results) do
-    summary = Enum.reduce(results, %{
-      total: 0,
-      healthy: 0,
-      unhealthy: 0,
-      degraded: 0,
-      errors: 0,
-      details: []
-    }, fn
-      {:ok, name, status, data}, acc ->
-        %{acc |
-          total: acc.total + 1,
-          healthy: acc.healthy + (if status == :healthy, do: 1, else: 0),
-          unhealthy: acc.unhealthy + (if status == :unhealthy, do: 1, else: 0),
-          degraded: acc.degraded + (if status == :degraded, do: 1, else: 0),
-          details: [{name, status, data} | acc.details]
-        }
+    summary =
+      Enum.reduce(
+        results,
+        %{
+          total: 0,
+          healthy: 0,
+          unhealthy: 0,
+          degraded: 0,
+          errors: 0,
+          details: []
+        },
+        fn
+          {:ok, name, status, data}, acc ->
+            %{
+              acc
+              | total: acc.total + 1,
+                healthy: acc.healthy + if(status == :healthy, do: 1, else: 0),
+                unhealthy: acc.unhealthy + if(status == :unhealthy, do: 1, else: 0),
+                degraded: acc.degraded + if(status == :degraded, do: 1, else: 0),
+                details: [{name, status, data} | acc.details]
+            }
 
-      {:error, name, reason}, acc ->
-        %{acc |
-          total: acc.total + 1,
-          errors: acc.errors + 1,
-          details: [{name, :error, %{reason: reason}} | acc.details]
-        }
-    end)
+          {:error, name, reason}, acc ->
+            %{
+              acc
+              | total: acc.total + 1,
+                errors: acc.errors + 1,
+                details: [{name, :error, %{reason: reason}} | acc.details]
+            }
+        end
+      )
 
     # Determine overall status using fail-safe logic
-    overall_status = cond do
-      summary.total == 0 ->
-        :unknown
+    overall_status =
+      cond do
+        summary.total == 0 ->
+          :unknown
 
-      summary.errors > summary.total / 2 ->
-        :unhealthy
+        summary.errors > summary.total / 2 ->
+          :unhealthy
 
-      summary.unhealthy > 0 ->
-        :unhealthy
+        summary.unhealthy > 0 ->
+          :unhealthy
 
-      summary.degraded > 0 ->
-        :degraded
+        summary.degraded > 0 ->
+          :degraded
 
-      summary.healthy == summary.total ->
-        :healthy
+        summary.healthy == summary.total ->
+          :healthy
 
-      true ->
-        :degraded
-    end
+        true ->
+          :degraded
+      end
 
     {:ok, overall_status, summary}
   end
@@ -304,7 +341,8 @@ defmodule PrismaticHealth do
     Enum.reduce(core_checkers, state, fn {name, module, opts}, acc ->
       case register_checker_internal(name, module, opts, acc) do
         {:ok, new_state} -> new_state
-        {:error, _reason} -> acc  # Fail-safe: continue with other checkers
+        # Fail-safe: continue with other checkers
+        {:error, _reason} -> acc
       end
     end)
   end
@@ -329,22 +367,25 @@ defmodule PrismaticHealth do
   end
 
   defp update_stats(state, result) do
-    new_stats = case result do
-      {:ok, _status, summary} ->
-        %{state.stats |
-          total_checks: state.stats.total_checks + summary.total,
-          successful_checks: state.stats.successful_checks + summary.healthy + summary.degraded,
-          failed_checks: state.stats.failed_checks + summary.unhealthy + summary.errors,
-          last_check: DateTime.utc_now()
-        }
+    new_stats =
+      case result do
+        {:ok, _status, summary} ->
+          %{
+            state.stats
+            | total_checks: state.stats.total_checks + summary.total,
+              successful_checks: state.stats.successful_checks + summary.healthy + summary.degraded,
+              failed_checks: state.stats.failed_checks + summary.unhealthy + summary.errors,
+              last_check: DateTime.utc_now()
+          }
 
-      {:error, _reason} ->
-        %{state.stats |
-          total_checks: state.stats.total_checks + 1,
-          failed_checks: state.stats.failed_checks + 1,
-          last_check: DateTime.utc_now()
-        }
-    end
+        {:error, _reason} ->
+          %{
+            state.stats
+            | total_checks: state.stats.total_checks + 1,
+              failed_checks: state.stats.failed_checks + 1,
+              last_check: DateTime.utc_now()
+          }
+      end
 
     %{state | stats: new_stats}
   end

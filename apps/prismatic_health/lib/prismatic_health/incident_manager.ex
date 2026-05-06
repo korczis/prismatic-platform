@@ -47,9 +47,10 @@ defmodule PrismaticHealth.IncidentManager do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticHealth.AlertChannels
+
+  require Logger
 
   @type alert_level :: :info | :warning | :critical | :emergency
   @type incident_status :: :open | :investigating | :resolved | :closed
@@ -81,7 +82,8 @@ defmodule PrismaticHealth.IncidentManager do
   @default_escalation_policies [
     %{
       level: :info,
-      escalation_time_minutes: nil,  # No escalation
+      # No escalation
+      escalation_time_minutes: nil,
       channels: [:slack],
       assignees: []
     },
@@ -116,6 +118,15 @@ defmodule PrismaticHealth.IncidentManager do
     :correlation_cache,
     :stats
   ]
+
+  @type t :: %__MODULE__{
+          incidents: %{optional(String.t()) => incident()},
+          escalation_policies: %{optional(alert_level()) => escalation_policy()},
+          alert_correlations: %{optional(String.t()) => map()},
+          escalation_timers: %{optional(String.t()) => reference()},
+          correlation_cache: %{optional(String.t()) => map()},
+          stats: map()
+        }
 
   # ============================================================================
   # Public API
@@ -261,10 +272,11 @@ defmodule PrismaticHealth.IncidentManager do
         {:reply, {:error, :not_found}, state}
 
       incident ->
-        updated_incident = %{incident |
-          status: status,
-          updated_at: DateTime.utc_now(),
-          metadata: Map.merge(incident.metadata, metadata)
+        updated_incident = %{
+          incident
+          | status: status,
+            updated_at: DateTime.utc_now(),
+            metadata: Map.merge(incident.metadata, metadata)
         }
 
         new_incidents = Map.put(state.incidents, incident_id, updated_incident)
@@ -274,10 +286,11 @@ defmodule PrismaticHealth.IncidentManager do
         send_status_update_notifications(updated_incident, state.escalation_policies)
 
         # Update statistics
-        new_stats = update_stats(state.stats, :incident_updated, %{
-          status: status,
-          level: incident.level
-        })
+        new_stats =
+          update_stats(state.stats, :incident_updated, %{
+            status: status,
+            level: incident.level
+          })
 
         final_state = %{new_state | stats: new_stats}
 
@@ -293,11 +306,12 @@ defmodule PrismaticHealth.IncidentManager do
         {:reply, {:error, :not_found}, state}
 
       incident ->
-        closed_incident = %{incident |
-          status: :closed,
-          resolution: resolution,
-          closed_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+        closed_incident = %{
+          incident
+          | status: :closed,
+            resolution: resolution,
+            closed_at: DateTime.utc_now(),
+            updated_at: DateTime.utc_now()
         }
 
         new_incidents = Map.put(state.incidents, incident_id, closed_incident)
@@ -310,16 +324,14 @@ defmodule PrismaticHealth.IncidentManager do
 
         # Update statistics
         resolution_time = DateTime.diff(closed_incident.closed_at, incident.created_at, :second)
-        new_stats = update_stats(state.stats, :incident_closed, %{
-          level: incident.level,
-          resolution_time_seconds: resolution_time
-        })
 
-        final_state = %{state |
-          incidents: new_incidents,
-          escalation_timers: new_timers,
-          stats: new_stats
-        }
+        new_stats =
+          update_stats(state.stats, :incident_closed, %{
+            level: incident.level,
+            resolution_time_seconds: resolution_time
+          })
+
+        final_state = %{state | incidents: new_incidents, escalation_timers: new_timers, stats: new_stats}
 
         Logger.info("[IncidentManager] Incident #{incident_id} closed: #{resolution}")
 
@@ -370,10 +382,11 @@ defmodule PrismaticHealth.IncidentManager do
         {:reply, {:error, :not_found}, state}
 
       incident ->
-        escalated_incident = %{incident |
-          escalated_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now(),
-          metadata: Map.put(incident.metadata, :manual_escalation_reason, reason)
+        escalated_incident = %{
+          incident
+          | escalated_at: DateTime.utc_now(),
+            updated_at: DateTime.utc_now(),
+            metadata: Map.put(incident.metadata, :manual_escalation_reason, reason)
         }
 
         new_incidents = Map.put(state.incidents, incident_id, escalated_incident)
@@ -382,15 +395,13 @@ defmodule PrismaticHealth.IncidentManager do
         fire_escalation_alerts(escalated_incident, state.escalation_policies, reason)
 
         # Update statistics
-        new_stats = update_stats(state.stats, :incident_escalated, %{
-          level: incident.level,
-          manual: true
-        })
+        new_stats =
+          update_stats(state.stats, :incident_escalated, %{
+            level: incident.level,
+            manual: true
+          })
 
-        final_state = %{state |
-          incidents: new_incidents,
-          stats: new_stats
-        }
+        final_state = %{state | incidents: new_incidents, stats: new_stats}
 
         Logger.warning("[IncidentManager] Incident #{incident_id} manually escalated: #{reason}")
 
@@ -404,10 +415,7 @@ defmodule PrismaticHealth.IncidentManager do
         {:reply, {:error, :not_found}, state}
 
       incident ->
-        assigned_incident = %{incident |
-          assigned_to: assignee,
-          updated_at: DateTime.utc_now()
-        }
+        assigned_incident = %{incident | assigned_to: assignee, updated_at: DateTime.utc_now()}
 
         new_incidents = Map.put(state.incidents, incident_id, assigned_incident)
 
@@ -434,10 +442,7 @@ defmodule PrismaticHealth.IncidentManager do
         {:noreply, state}
 
       incident ->
-        escalated_incident = %{incident |
-          escalated_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
-        }
+        escalated_incident = %{incident | escalated_at: DateTime.utc_now(), updated_at: DateTime.utc_now()}
 
         new_incidents = Map.put(state.incidents, incident_id, escalated_incident)
 
@@ -445,15 +450,13 @@ defmodule PrismaticHealth.IncidentManager do
         fire_escalation_alerts(escalated_incident, state.escalation_policies, "Automatic escalation after timeout")
 
         # Update statistics
-        new_stats = update_stats(state.stats, :incident_escalated, %{
-          level: incident.level,
-          manual: false
-        })
+        new_stats =
+          update_stats(state.stats, :incident_escalated, %{
+            level: incident.level,
+            manual: false
+          })
 
-        final_state = %{state |
-          incidents: new_incidents,
-          stats: new_stats
-        }
+        final_state = %{state | incidents: new_incidents, stats: new_stats}
 
         Logger.warning("[IncidentManager] Incident #{incident_id} auto-escalated after timeout")
 
@@ -515,7 +518,7 @@ defmodule PrismaticHealth.IncidentManager do
         :none
 
       %{incident_id: incident_id, last_seen: last_seen} ->
-        if DateTime.compare(last_seen, cutoff_time) == :gt do
+        if DateTime.after?(last_seen, cutoff_time) do
           {:existing, incident_id}
         else
           :none
@@ -547,21 +550,18 @@ defmodule PrismaticHealth.IncidentManager do
     new_incidents = Map.put(state.incidents, incident_id, incident)
 
     # Add to correlations
-    new_correlations = Map.put(state.alert_correlations, correlation_key, %{
-      incident_id: incident_id,
-      first_seen: DateTime.utc_now(),
-      last_seen: DateTime.utc_now(),
-      alert_count: 1
-    })
+    new_correlations =
+      Map.put(state.alert_correlations, correlation_key, %{
+        incident_id: incident_id,
+        first_seen: DateTime.utc_now(),
+        last_seen: DateTime.utc_now(),
+        alert_count: 1
+      })
 
     # Update statistics
     new_stats = update_stats(state.stats, :incident_created, %{level: incident.level})
 
-    new_state = %{state |
-      incidents: new_incidents,
-      alert_correlations: new_correlations,
-      stats: new_stats
-    }
+    new_state = %{state | incidents: new_incidents, alert_correlations: new_correlations, stats: new_stats}
 
     {:ok, incident, new_state}
   end
@@ -572,10 +572,7 @@ defmodule PrismaticHealth.IncidentManager do
         state
 
       correlation ->
-        updated_correlation = %{correlation |
-          last_seen: DateTime.utc_now(),
-          alert_count: correlation.alert_count + 1
-        }
+        updated_correlation = %{correlation | last_seen: DateTime.utc_now(), alert_count: correlation.alert_count + 1}
 
         new_correlations = Map.put(state.alert_correlations, correlation_key, updated_correlation)
         %{state | alert_correlations: new_correlations}
@@ -669,6 +666,7 @@ defmodule PrismaticHealth.IncidentManager do
 
         # Only send to primary channel for status updates
         primary_channel = List.first(policy.channels)
+
         if primary_channel do
           case AlertChannels.send_alert(primary_channel, alert_data) do
             :ok ->
@@ -711,13 +709,18 @@ defmodule PrismaticHealth.IncidentManager do
 
         # Send assignment notification to primary channel
         primary_channel = List.first(policy.channels)
+
         if primary_channel do
           case AlertChannels.send_alert(primary_channel, alert_data) do
             :ok ->
-              Logger.info("[IncidentManager] Assignment notification sent via #{primary_channel} for incident #{incident.id}")
+              Logger.info(
+                "[IncidentManager] Assignment notification sent via #{primary_channel} for incident #{incident.id}"
+              )
 
             {:error, reason} ->
-              Logger.error("[IncidentManager] Failed to send assignment notification via #{primary_channel}: #{inspect(reason)}")
+              Logger.error(
+                "[IncidentManager] Failed to send assignment notification via #{primary_channel}: #{inspect(reason)}"
+              )
           end
         end
     end
@@ -756,27 +759,33 @@ defmodule PrismaticHealth.IncidentManager do
   end
 
   defp filter_by_status(incidents, nil), do: incidents
+
   defp filter_by_status(incidents, status) when is_atom(status) do
-    Enum.filter(incidents, & &1.status == status)
+    Enum.filter(incidents, &(&1.status == status))
   end
+
   defp filter_by_status(incidents, statuses) when is_list(statuses) do
-    Enum.filter(incidents, & &1.status in statuses)
+    Enum.filter(incidents, &(&1.status in statuses))
   end
 
   defp filter_by_level(incidents, nil), do: incidents
+
   defp filter_by_level(incidents, level) when is_atom(level) do
-    Enum.filter(incidents, & &1.level == level)
+    Enum.filter(incidents, &(&1.level == level))
   end
+
   defp filter_by_level(incidents, levels) when is_list(levels) do
-    Enum.filter(incidents, & &1.level in levels)
+    Enum.filter(incidents, &(&1.level in levels))
   end
 
   defp filter_by_source(incidents, nil), do: incidents
+
   defp filter_by_source(incidents, source) do
-    Enum.filter(incidents, & &1.source == source)
+    Enum.filter(incidents, &(&1.source == source))
   end
 
   defp filter_by_time_range(incidents, nil, nil), do: incidents
+
   defp filter_by_time_range(incidents, from, to) do
     Enum.filter(incidents, fn incident ->
       created_time = incident.created_at
@@ -791,19 +800,24 @@ defmodule PrismaticHealth.IncidentManager do
   defp sort_incidents(incidents, :created_at) do
     Enum.sort_by(incidents, & &1.created_at, DateTime)
   end
+
   defp sort_incidents(incidents, :updated_at) do
     Enum.sort_by(incidents, & &1.updated_at, DateTime)
   end
+
   defp sort_incidents(incidents, :level) do
     level_order = %{emergency: 0, critical: 1, warning: 2, info: 3}
-    Enum.sort_by(incidents, & Map.get(level_order, &1.level, 4))
+    Enum.sort_by(incidents, &Map.get(level_order, &1.level, 4))
   end
+
   defp sort_incidents(incidents, _), do: incidents
 
   defp limit_incidents(incidents, nil), do: incidents
+
   defp limit_incidents(incidents, limit) when is_integer(limit) and limit > 0 do
     Enum.take(incidents, limit)
   end
+
   defp limit_incidents(incidents, _), do: incidents
 
   defp cleanup_old_incidents_and_correlations(state) do
@@ -815,19 +829,22 @@ defmodule PrismaticHealth.IncidentManager do
       |> Enum.filter(fn {_id, incident} ->
         case incident.status do
           :closed ->
-            incident.closed_at && DateTime.compare(incident.closed_at, cutoff_time) == :gt
+            incident.closed_at && DateTime.after?(incident.closed_at, cutoff_time)
+
           _ ->
-            true  # Keep all non-closed incidents
+            # Keep all non-closed incidents
+            true
         end
       end)
       |> Map.new()
 
     # Clean up old correlations
     correlation_cutoff = DateTime.add(DateTime.utc_now(), -@correlation_window_minutes, :minute)
+
     new_correlations =
       state.alert_correlations
       |> Enum.filter(fn {_key, correlation} ->
-        DateTime.compare(correlation.last_seen, correlation_cutoff) == :gt
+        DateTime.after?(correlation.last_seen, correlation_cutoff)
       end)
       |> Map.new()
 
@@ -835,13 +852,12 @@ defmodule PrismaticHealth.IncidentManager do
     cleaned_correlations = map_size(state.alert_correlations) - map_size(new_correlations)
 
     if cleaned_incidents > 0 || cleaned_correlations > 0 do
-      Logger.info("[IncidentManager] Cleanup completed: #{cleaned_incidents} incidents, #{cleaned_correlations} correlations")
+      Logger.info(
+        "[IncidentManager] Cleanup completed: #{cleaned_incidents} incidents, #{cleaned_correlations} correlations"
+      )
     end
 
-    %{state |
-      incidents: new_incidents,
-      alert_correlations: new_correlations
-    }
+    %{state | incidents: new_incidents, alert_correlations: new_correlations}
   end
 
   # ============================================================================
@@ -857,8 +873,7 @@ defmodule PrismaticHealth.IncidentManager do
 
   defp index_policies_by_level(policies) do
     policies
-    |> Enum.map(fn policy -> {policy.level, policy} end)
-    |> Map.new()
+    |> Map.new(fn policy -> {policy.level, policy} end)
   end
 
   defp schedule_cleanup do
@@ -902,21 +917,25 @@ defmodule PrismaticHealth.IncidentManager do
 
         # Update resolution times for this level
         current_times = Map.get(stats.resolution_times_by_level, level, [])
-        new_times = [resolution_time | Enum.take(current_times, 99)]  # Keep last 100
+        # Keep last 100
+        new_times = [resolution_time | Enum.take(current_times, 99)]
         new_resolution_times = Map.put(stats.resolution_times_by_level, level, new_times)
 
         # Calculate new average
         all_times = Map.values(new_resolution_times) |> List.flatten()
-        new_average = if all_times != [] do
-          Enum.sum(all_times) / length(all_times)
-        else
-          0
-        end
 
-        %{base_stats |
-          incidents_closed: stats.incidents_closed + 1,
-          average_resolution_time_seconds: Float.round(new_average, 2),
-          resolution_times_by_level: new_resolution_times
+        new_average =
+          if all_times == [] do
+            0
+          else
+            Enum.sum(all_times) / length(all_times)
+          end
+
+        %{
+          base_stats
+          | incidents_closed: stats.incidents_closed + 1,
+            average_resolution_time_seconds: Float.round(new_average, 2),
+            resolution_times_by_level: new_resolution_times
         }
 
       :incident_escalated ->
@@ -924,10 +943,7 @@ defmodule PrismaticHealth.IncidentManager do
         current_escalations = Map.get(stats.escalations_by_level, level, 0)
         new_escalations = Map.put(stats.escalations_by_level, level, current_escalations + 1)
 
-        %{base_stats |
-          incidents_escalated: stats.incidents_escalated + 1,
-          escalations_by_level: new_escalations
-        }
+        %{base_stats | incidents_escalated: stats.incidents_escalated + 1, escalations_by_level: new_escalations}
 
       :incident_updated ->
         %{base_stats | incidents_updated: stats.incidents_updated + 1}
