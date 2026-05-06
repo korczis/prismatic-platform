@@ -12,10 +12,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.Components.Flowbite.ToastNotification
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
   import PrismaticWeb.CoreComponents
 
   alias Phoenix.LiveView.Socket
   alias PrismaticAgents.Health.Monitor
+  alias PrismaticWeb.Components.Density
   alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Contexts.AgentRegistryCache
 
@@ -127,6 +129,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
        )
      )
      |> assign(:current_page, :agents)
+     |> assign(:density, Density.classes(:default))
      |> assign(:agents, agents)
      |> assign(:filtered_agents, agents)
      |> assign(:stats, stats)
@@ -551,7 +554,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-4 sm:p-6">
+    <.inner_container variant={:app}>
       <%!-- Header Section --%>
       <div class="mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
@@ -977,7 +980,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
       <%!-- Toast Notifications --%>
       <.toast_container toasts={@toasts} position="top-right" />
-    </div>
+    </.inner_container>
     """
   end
 
