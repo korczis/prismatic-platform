@@ -189,6 +189,15 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
     :last_status
   ]
 
+  @type t :: %__MODULE__{
+          monitoring_context: GenServer.server(),
+          workflows: %{optional(String.t()) => map()},
+          workflow_executions: [map()],
+          insights_cache: map(),
+          check_interval: non_neg_integer(),
+          last_status: map() | nil
+        }
+
   # Client API
 
   @doc """
@@ -214,17 +223,9 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   end
 
   @doc """
-  Executes unregister workflow.
-
-    iex> MonitoringInsight.unregister_workflow(arg_1, "id_1")
-    result
-
-    iex> MonitoringInsight.unregister_workflow(arg_2, "id_2")
-    result
-
-    iex> MonitoringInsight.unregister_workflow(arg_3, "id_3")
-    result
+  Unregisters a previously registered monitoring workflow by its `workflow_id`.
   """
+  @spec unregister_workflow(GenServer.server(), String.t()) :: :ok | {:error, term()}
   def unregister_workflow(server \\ __MODULE__, workflow_id) do
     GenServer.call(server, {:unregister_workflow, workflow_id}, 15_000)
   end
@@ -249,6 +250,10 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
     GenServer.call(server, {:get_insights, opts}, 15_000)
   end
 
+  @doc """
+  Gets monitoring insights for an explicit `period_start`–`period_end` window.
+  """
+  @spec get_insights(pid(), DateTime.t(), DateTime.t()) :: {:ok, term()} | {:error, term()}
   def get_insights(server, period_start, period_end) when is_pid(server) do
     opts = [
       period_start: period_start,
@@ -270,6 +275,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   Evaluates workflows with provided health status.
   Useful for testing and external health status injection.
   """
+  @spec evaluate_workflows(GenServer.server(), map()) :: term()
   def evaluate_workflows(server, health_status) when is_map(health_status) do
     GenServer.call(server, {:evaluate_workflows_with_status, health_status}, 15_000)
   end

@@ -9,6 +9,7 @@ defmodule PrismaticCer.Schema.VettingResult do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
@@ -18,22 +19,40 @@ defmodule PrismaticCer.Schema.VettingResult do
   @timestamps_opts [type: :utc_datetime]
 
   schema "cer_vetting_results" do
-    field :ico, :string
-    field :company_name, :string
-    field :risk_score, :float
-    field :risk_level, Ecto.Enum, values: [:minimal, :low, :medium, :high, :critical]
-    field :compliant, :boolean, default: true
+    field(:ico, :string)
+    field(:company_name, :string)
+    field(:risk_score, :float)
+    field(:risk_level, Ecto.Enum, values: [:minimal, :low, :medium, :high, :critical])
+    field(:compliant, :boolean, default: true)
     # TACTICAL: Simplified to comprehensive-only but keeping existing values for backward compatibility
-    field :depth, Ecto.Enum, values: [:basic, :standard, :comprehensive], default: :comprehensive
-    field :beneficial_owners_count, :integer, default: 0
-    field :legal_issues_count, :integer, default: 0
-    field :findings, {:array, :map}, default: []
-    field :sources_checked, {:array, :string}, default: []
-    field :metadata, :map, default: %{}
-    field :vetted_at, :utc_datetime
+    field(:depth, Ecto.Enum, values: [:basic, :standard, :comprehensive], default: :comprehensive)
+    field(:beneficial_owners_count, :integer, default: 0)
+    field(:legal_issues_count, :integer, default: 0)
+    field(:findings, {:array, :map}, default: [])
+    field(:sources_checked, {:array, :string}, default: [])
+    field(:metadata, :map, default: %{})
+    field(:vetted_at, :utc_datetime)
 
     timestamps()
   end
+
+  @type t :: %__MODULE__{
+          id: String.t() | nil,
+          ico: String.t() | nil,
+          company_name: String.t() | nil,
+          risk_score: float() | nil,
+          risk_level: :minimal | :low | :medium | :high | :critical | nil,
+          compliant: boolean(),
+          depth: :basic | :standard | :comprehensive,
+          beneficial_owners_count: integer(),
+          legal_issues_count: integer(),
+          findings: [map()],
+          sources_checked: [String.t()],
+          metadata: map(),
+          vetted_at: DateTime.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
 
   @required_fields ~w(id ico risk_score risk_level compliant vetted_at)a
   @optional_fields ~w(company_name depth beneficial_owners_count legal_issues_count findings sources_checked metadata)a
@@ -70,13 +89,14 @@ defmodule PrismaticCer.Schema.VettingResult do
     ico = Keyword.get(opts, :ico)
 
     query =
-      from v in VettingResult,
+      from(v in VettingResult,
         order_by: [desc: v.vetted_at],
         limit: ^limit
+      )
 
     query =
       if ico do
-        from v in query, where: v.ico == ^ico
+        from(v in query, where: v.ico == ^ico)
       else
         query
       end
@@ -113,10 +133,11 @@ defmodule PrismaticCer.Schema.VettingResult do
     base_metadata = Map.get(result, :metadata, %{})
 
     # Preserve the data by storing it in metadata for later retrieval
-    enhanced_metadata = Map.merge(base_metadata, %{
-      "beneficial_owners" => beneficial_owners,
-      "legal_issues" => legal_issues
-    })
+    enhanced_metadata =
+      Map.merge(base_metadata, %{
+        "beneficial_owners" => beneficial_owners,
+        "legal_issues" => legal_issues
+      })
 
     %{
       id: result.id,
@@ -195,6 +216,7 @@ defmodule PrismaticCer.Schema.VettingResult do
         []
     end
   end
+
   defp extract_beneficial_owners_from_metadata(_), do: []
 
   # Extract legal issues from metadata where they may be stored
@@ -217,6 +239,7 @@ defmodule PrismaticCer.Schema.VettingResult do
         []
     end
   end
+
   defp extract_legal_issues_from_metadata(_), do: []
 
   # Safe atom conversion - converts string to atom if it exists, otherwise returns the string as-is

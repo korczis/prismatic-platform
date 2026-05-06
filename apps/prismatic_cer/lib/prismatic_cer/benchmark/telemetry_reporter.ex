@@ -12,10 +12,12 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
   """
 
   use GenServer
+
   require Logger
 
   @metrics_table :cer_performance_metrics
-  @reporting_interval 10_000  # Report every 10 seconds
+  # Report every 10 seconds
+  @reporting_interval 10_000
 
   # Telemetry events to monitor
   @monitored_events [
@@ -71,6 +73,15 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
       :output_path,
       :thresholds
     ]
+
+    @type t :: %__MODULE__{
+            start_time: integer() | nil,
+            metrics_table: :ets.table() | nil,
+            report_timer: reference() | nil,
+            output_format: atom() | nil,
+            output_path: String.t() | nil,
+            thresholds: map() | nil
+          }
   end
 
   ## Public API
@@ -100,13 +111,14 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
   @impl true
   def init(opts) do
     # Create ETS table for metrics
-    table = :ets.new(@metrics_table, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    table =
+      :ets.new(@metrics_table, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     # Initialize metrics
     initialize_metrics(table)
@@ -134,10 +146,11 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
   @impl true
   def handle_call({:start_monitoring, opts}, _from, state) do
     # Update configuration
-    new_state = %{state |
-      output_format: Keyword.get(opts, :format, state.output_format),
-      output_path: Keyword.get(opts, :output_path, state.output_path),
-      thresholds: Keyword.get(opts, :thresholds, state.thresholds)
+    new_state = %{
+      state
+      | output_format: Keyword.get(opts, :format, state.output_format),
+        output_path: Keyword.get(opts, :output_path, state.output_path),
+        thresholds: Keyword.get(opts, :thresholds, state.thresholds)
     }
 
     {:reply, :ok, new_state}
@@ -390,24 +403,26 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
     operations = [:screening, :vetting, :risk, :monitoring]
 
     # Collect operation metrics
-    operation_metrics = Enum.map(operations, fn op ->
-      [{_, count}] = :ets.lookup(table, {:operation_count, op})
-      [{_, duration}] = :ets.lookup(table, {:operation_duration, op})
-      [{_, failures}] = :ets.lookup(table, {:operation_failures, op})
-      [{_, active}] = :ets.lookup(table, {:operation_active, op})
+    operation_metrics =
+      Enum.map(operations, fn op ->
+        [{_, count}] = :ets.lookup(table, {:operation_count, op})
+        [{_, duration}] = :ets.lookup(table, {:operation_duration, op})
+        [{_, failures}] = :ets.lookup(table, {:operation_failures, op})
+        [{_, active}] = :ets.lookup(table, {:operation_active, op})
 
-      avg_duration = if count > 0, do: duration / count, else: 0
+        avg_duration = if count > 0, do: duration / count, else: 0
 
-      {op, %{
-        count: count,
-        failures: failures,
-        active: active,
-        total_duration_ms: duration,
-        avg_duration_ms: Float.round(avg_duration, 2),
-        success_rate: calculate_success_rate(count, failures)
-      }}
-    end)
-    |> Map.new()
+        {op,
+         %{
+           count: count,
+           failures: failures,
+           active: active,
+           total_duration_ms: duration,
+           avg_duration_ms: Float.round(avg_duration, 2),
+           success_rate: calculate_success_rate(count, failures)
+         }}
+      end)
+      |> Map.new()
 
     # Collect cache metrics
     cache_metrics = collect_cache_metrics(table)
@@ -465,16 +480,20 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
   defp calculate_success_rate(total, failures) when total > 0 do
     Float.round((total - failures) / total * 100, 2)
   end
+
   defp calculate_success_rate(_, _), do: 100.0
 
   defp report_metrics(metrics, state) do
     case state.output_format do
       :console ->
         report_to_console(metrics)
+
       :json ->
         report_to_json(metrics, state.output_path)
+
       :html ->
         report_to_html(metrics, state.output_path)
+
       _ ->
         :ok
     end
@@ -486,6 +505,7 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
 
     # Operation metrics
     IO.puts("\nOperation Metrics:")
+
     Enum.each(metrics.operations, fn {op, stats} ->
       IO.puts("  #{op}:")
       IO.puts("    Requests: #{stats.count}")
@@ -504,6 +524,7 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
     # Memory metrics
     if map_size(metrics.memory) > 0 do
       IO.puts("\nMemory Usage:")
+
       Enum.each(metrics.memory, fn {type, bytes} ->
         IO.puts("  #{type}: #{format_bytes(bytes)}")
       end)
@@ -530,22 +551,23 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
     violations = []
 
     # Check operation thresholds
-    violations = Enum.reduce(metrics.operations, violations, fn {op, stats}, acc ->
-      threshold = Map.get(thresholds, op, %{})
+    violations =
+      Enum.reduce(metrics.operations, violations, fn {op, stats}, acc ->
+        threshold = Map.get(thresholds, op, %{})
 
-      acc =
-        if Map.get(threshold, :max_duration) && stats.avg_duration_ms > Map.get(threshold, :max_duration) do
-          acc ++ [{op, :duration, stats.avg_duration_ms, Map.get(threshold, :max_duration)}]
+        acc =
+          if Map.get(threshold, :max_duration) && stats.avg_duration_ms > Map.get(threshold, :max_duration) do
+            acc ++ [{op, :duration, stats.avg_duration_ms, Map.get(threshold, :max_duration)}]
+          else
+            acc
+          end
+
+        if Map.get(threshold, :min_success_rate) && stats.success_rate < Map.get(threshold, :min_success_rate) do
+          acc ++ [{op, :success_rate, stats.success_rate, Map.get(threshold, :min_success_rate)}]
         else
           acc
         end
-
-      if Map.get(threshold, :min_success_rate) && stats.success_rate < Map.get(threshold, :min_success_rate) do
-        acc ++ [{op, :success_rate, stats.success_rate, Map.get(threshold, :min_success_rate)}]
-      else
-        acc
-      end
-    end)
+      end)
 
     # Check cache threshold
     violations =
@@ -558,6 +580,7 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
     # Report violations
     if violations != [] do
       Logger.warning("Performance threshold violations detected:")
+
       Enum.each(violations, fn {component, metric, actual, threshold} ->
         Logger.warning("  #{component} #{metric}: #{actual} (threshold: #{threshold})")
       end)
@@ -567,19 +590,23 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
   defp default_thresholds do
     %{
       screening: %{
-        max_duration: 5000,  # 5 seconds
+        # 5 seconds
+        max_duration: 5000,
         min_success_rate: 95.0
       },
       vetting: %{
-        max_duration: 30_000,  # 30 seconds
+        # 30 seconds
+        max_duration: 30_000,
         min_success_rate: 90.0
       },
       risk: %{
-        max_duration: 10_000,  # 10 seconds
+        # 10 seconds
+        max_duration: 10_000,
         min_success_rate: 95.0
       },
       monitoring: %{
-        max_duration: 1000,  # 1 second
+        # 1 second
+        max_duration: 1000,
         min_success_rate: 99.0
       },
       min_cache_hit_rate: 80.0
@@ -587,12 +614,15 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
   end
 
   defp format_bytes(bytes) when bytes < 1024, do: "#{bytes} B"
+
   defp format_bytes(bytes) when bytes < 1024 * 1024 do
     "#{Float.round(bytes / 1024, 2)} KB"
   end
+
   defp format_bytes(bytes) when bytes < 1024 * 1024 * 1024 do
     "#{Float.round(bytes / (1024 * 1024), 2)} MB"
   end
+
   defp format_bytes(bytes) do
     "#{Float.round(bytes / (1024 * 1024 * 1024), 2)} GB"
   end

@@ -9,6 +9,7 @@ defmodule PrismaticCer.Schema.ScreeningResult do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
@@ -18,22 +19,41 @@ defmodule PrismaticCer.Schema.ScreeningResult do
   @timestamps_opts [type: :utc_datetime]
 
   schema "cer_screening_results" do
-    field :name, :string
-    field :birth_date, :date
-    field :position, :string
-    field :risk_score, :float
-    field :risk_level, Ecto.Enum, values: [:minimal, :low, :medium, :high, :critical]
-    field :compliant, :boolean, default: true
-    field :findings_count, :integer, default: 0
-    field :findings, {:array, :map}, default: []
-    field :sources_checked, {:array, :string}, default: []
-    field :epistemic_score, :integer
-    field :confidence_level, :float
-    field :metadata, :map, default: %{}
-    field :screened_at, :utc_datetime
+    field(:name, :string)
+    field(:birth_date, :date)
+    field(:position, :string)
+    field(:risk_score, :float)
+    field(:risk_level, Ecto.Enum, values: [:minimal, :low, :medium, :high, :critical])
+    field(:compliant, :boolean, default: true)
+    field(:findings_count, :integer, default: 0)
+    field(:findings, {:array, :map}, default: [])
+    field(:sources_checked, {:array, :string}, default: [])
+    field(:epistemic_score, :integer)
+    field(:confidence_level, :float)
+    field(:metadata, :map, default: %{})
+    field(:screened_at, :utc_datetime)
 
     timestamps()
   end
+
+  @type t :: %__MODULE__{
+          id: String.t() | nil,
+          name: String.t() | nil,
+          birth_date: Date.t() | nil,
+          position: String.t() | nil,
+          risk_score: float() | nil,
+          risk_level: :minimal | :low | :medium | :high | :critical | nil,
+          compliant: boolean(),
+          findings_count: integer(),
+          findings: [map()],
+          sources_checked: [String.t()],
+          epistemic_score: integer() | nil,
+          confidence_level: float() | nil,
+          metadata: map(),
+          screened_at: DateTime.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
 
   @required_fields ~w(id name risk_score risk_level compliant screened_at)a
   @optional_fields ~w(birth_date position findings_count findings sources_checked epistemic_score confidence_level metadata)a
@@ -70,13 +90,14 @@ defmodule PrismaticCer.Schema.ScreeningResult do
     name = Keyword.get(opts, :name)
 
     query =
-      from s in ScreeningResult,
+      from(s in ScreeningResult,
         order_by: [desc: s.screened_at],
         limit: ^limit
+      )
 
     query =
       if name do
-        from s in query, where: ilike(s.name, ^"%#{name}%")
+        from(s in query, where: ilike(s.name, ^"%#{name}%"))
       else
         query
       end
@@ -159,10 +180,11 @@ defmodule PrismaticCer.Schema.ScreeningResult do
       sources_checked: Enum.map(s.sources_checked, &safe_source_atom/1),
       epistemic_score: s.epistemic_score,
       confidence_level: s.confidence_level,
-      metadata: Map.merge(s.metadata || %{}, %{
-        position: s.position,
-        birth_date: s.birth_date
-      }),
+      metadata:
+        Map.merge(s.metadata || %{}, %{
+          position: s.position,
+          birth_date: s.birth_date
+        }),
       screened_at: s.screened_at
     }
   end

@@ -109,6 +109,8 @@ defmodule PrismaticCompliance.MonitoringContext do
     @moduledoc false
 
     defmodule IRContextAdapter do
+      @moduledoc false
+
       @behaviour HealthAdapter
 
       @impl true
@@ -191,6 +193,8 @@ defmodule PrismaticCompliance.MonitoringContext do
     end
 
     defmodule SystemResourcesAdapter do
+      @moduledoc false
+
       @behaviour HealthAdapter
 
       @impl true
@@ -233,6 +237,8 @@ defmodule PrismaticCompliance.MonitoringContext do
     end
 
     defmodule ApplicationAdapter do
+      @moduledoc false
+
       @behaviour HealthAdapter
 
       @impl true
@@ -287,6 +293,14 @@ defmodule PrismaticCompliance.MonitoringContext do
     :last_check_time
   ]
 
+  @type t :: %__MODULE__{
+          adapters: %{optional(atom()) => module()},
+          health_history: [map()],
+          check_interval: non_neg_integer(),
+          history_retention_hours: non_neg_integer(),
+          last_check_time: DateTime.t() | nil
+        }
+
   # Client API
 
   @doc """
@@ -303,22 +317,18 @@ defmodule PrismaticCompliance.MonitoringContext do
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
+  @doc """
+  Registers a health-check adapter implementation under `adapter_id`.
+  """
+  @spec register_adapter(GenServer.server(), atom(), module()) :: :ok | {:error, term()}
   def register_adapter(server \\ __MODULE__, adapter_id, adapter_module) when is_atom(adapter_id) do
     GenServer.call(server, {:register_adapter, adapter_id, adapter_module}, 15_000)
   end
 
   @doc """
-  Executes unregister adapter.
-
-    iex> ApplicationAdapter.unregister_adapter(arg_1, "id_1")
-    result
-
-    iex> ApplicationAdapter.unregister_adapter(arg_2, "id_2")
-    result
-
-    iex> ApplicationAdapter.unregister_adapter(arg_3, "id_3")
-    result
+  Unregisters a previously registered health-check adapter by `adapter_id`.
   """
+  @spec unregister_adapter(GenServer.server(), atom()) :: :ok | {:error, term()}
   def unregister_adapter(server \\ __MODULE__, adapter_id) when is_atom(adapter_id) do
     GenServer.call(server, {:unregister_adapter, adapter_id}, 15_000)
   end

@@ -26,7 +26,10 @@ defmodule PrismaticCer.Repo do
   defdelegate aggregate(queryable, aggregate, opts \\ []), to: Prismatic.Repo
   defdelegate exists?(queryable, opts \\ []), to: Prismatic.Repo
 
-  # Convenience wrapper for config access
+  @doc """
+  Returns the repo configuration as held by `Prismatic.Repo`.
+  """
+  @spec config() :: keyword()
   def config do
     Prismatic.Repo.config()
   end
