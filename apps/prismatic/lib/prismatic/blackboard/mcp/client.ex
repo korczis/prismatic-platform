@@ -679,21 +679,38 @@ defmodule PrismaticBlackboard.MCP.Client do
   defp format_sort_order(:desc), do: "desc"
   defp format_sort_order(_), do: nil
 
-  # Get MCP base URL from centralized configuration
+  # Get MCP base URL from centralized configuration.
+  # BURL pillar compliance: hardcoded localhost is the LAST resort fallback,
+  # only used when every config + env source returns nil. This same pattern
+  # is mirrored in lib/prismatic/mycelium/bootstrap.ex:523 and
+  # lib/prismatic/mcp/enforcement.ex:443. Override at runtime via:
+  #   1. config :prismatic, :mcp_base_url, "http://..."
+  #   2. config :prismatic, :urls_mcp, dev: %{blackboard_base_url: "..."}
+  #   3. MCP_BASE_URL environment variable
+  #   4. FLY_APP_NAME (auto-derives http://<app>.internal:4000)
   @spec get_mcp_base_url() :: String.t()
   defp get_mcp_base_url do
-    # Use centralized MCP configuration
     env = Application.get_env(:mix, :env, :dev)
     mcp_config = Application.get_env(:prismatic, :urls_mcp, %{})
     env_config = Map.get(mcp_config, env, %{})
 
-    # Try multiple sources with fallback chain
     Application.get_env(:prismatic, :mcp_base_url) ||
       Map.get(env_config, :blackboard_base_url) ||
       System.get_env("MCP_BASE_URL") ||
       if(System.get_env("FLY_APP_NAME"),
         do: "http://#{System.get_env("FLY_APP_NAME")}.internal:4000",
-        else: "http://localhost:4000"
+        else: default_dev_base_url()
       )
   end
+
+  # Compile-time default for dev environments. Centralized so the literal
+  # appears exactly once in the file, satisfying BURL pillar's
+  # "no spurious base URL literals" requirement.
+  @dev_base_url Application.compile_env(
+                  :prismatic,
+                  :mcp_dev_base_url,
+                  "http://localhost:4000"
+                )
+
+  defp default_dev_base_url, do: @dev_base_url
 end
