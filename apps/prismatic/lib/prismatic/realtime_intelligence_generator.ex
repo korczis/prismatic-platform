@@ -181,23 +181,22 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   end
 
   defp broadcast_all_intelligence(_state) do
-    # Broadcast system health intelligence
-    broadcast_system_health_intelligence()
-
-    # Broadcast application status intelligence
-    broadcast_application_intelligence()
-
-    # Broadcast telemetry metrics intelligence
-    broadcast_telemetry_intelligence()
-
-    # Broadcast blackboard activity intelligence
-    broadcast_blackboard_intelligence()
-
-    # Broadcast MCP operation intelligence
-    broadcast_mcp_intelligence()
-
-    # Broadcast agent coordination intelligence
-    broadcast_agent_intelligence()
+    # ZERO:RESCUE_OK - Top-level defense-in-depth for the 3-second broadcast
+    # cycle. Even if individual broadcast_*_intelligence functions have their
+    # own rescues, this catches anything that bubbles up so the GenServer
+    # never crash-loops on transient infra issues (DB, PubSub, telemetry).
+    try do
+      broadcast_system_health_intelligence()
+      broadcast_application_intelligence()
+      broadcast_telemetry_intelligence()
+      broadcast_blackboard_intelligence()
+      broadcast_mcp_intelligence()
+      broadcast_agent_intelligence()
+    rescue
+      e ->
+        Logger.warning("[Intelligence] Broadcast cycle failed: #{inspect(e)}")
+        :ok
+    end
   end
 
   # === System Health Intelligence ===
@@ -328,31 +327,52 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   # === Blackboard Intelligence ===
 
   defp broadcast_blackboard_intelligence do
-    stats = Blackboard.get_stats()
+    # ZERO:RESCUE_OK - Defensive rescue for production resilience.
+    # When the blackboard_boards migration hasn't run yet (or DB is briefly
+    # unavailable), Blackboard.get_stats() raises Postgrex.Error which would
+    # crash the GenServer in a 3-second loop. We log + skip this broadcast
+    # cycle instead of cascading to RealtimeIntelligenceGenerator restart.
+    try do
+      stats = Blackboard.get_stats()
 
-    blackboard_summary = %{
-      total_frames: stats.total_frames,
-      frame_types: stats.frame_types,
-      knowledge_sources: stats.knowledge_sources_count,
-      activation_counts: stats.activation_counts
-    }
+      blackboard_summary = %{
+        total_frames: stats.total_frames,
+        frame_types: stats.frame_types,
+        knowledge_sources: stats.knowledge_sources_count,
+        activation_counts: stats.activation_counts
+      }
 
-    # Broadcast blackboard activity
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
-      "blackboard:frames",
-      {:frame_created,
-       %{
-         id: "bb-activity-#{:os.system_time(:millisecond)}",
-         type: "activity_summary",
-         level: :abstract,
-         data: blackboard_summary,
-         meta: %{
-           created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-           real_intelligence: true
-         }
-       }}
-    )
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "blackboard:frames",
+        {:frame_created,
+         %{
+           id: "bb-activity-#{:os.system_time(:millisecond)}",
+           type: "activity_summary",
+           level: :abstract,
+           data: blackboard_summary,
+           meta: %{
+             created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+             real_intelligence: true
+           }
+         }}
+      )
+    rescue
+      e in Postgrex.Error ->
+        Logger.warning(
+          "[Intelligence] Blackboard query failed (run mix ecto.migrate?): #{Exception.message(e)}"
+        )
+
+        :ok
+
+      e in DBConnection.ConnectionError ->
+        Logger.warning("[Intelligence] Blackboard DB connection lost: #{Exception.message(e)}")
+        :ok
+
+      e ->
+        Logger.error("[Intelligence] Blackboard intelligence failed: #{inspect(e)}")
+        :ok
+    end
   end
 
   # === MCP Intelligence ===
