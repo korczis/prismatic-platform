@@ -383,7 +383,12 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     """
   end
 
-  defp _render_investigation_list(assigns) do
+  # Pattern-matches :density at function head to fail fast if caller forgets
+  # to forward the assign (defensive — addresses Iter 14 P2 finding from
+  # commit c8fbc4c709). All current callers pass full assigns map from
+  # render/1 which assigns :density via mount/3, but explicit guard documents
+  # the requirement and prevents future regressions if helper is exported.
+  defp _render_investigation_list(%{density: _density} = assigns) do
     ~H"""
     <!-- Metrics Cards -->
     <div class={["grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8", @density.grid_gap]}>
