@@ -637,17 +637,56 @@ Plus dead code:
 - OsintLive :index render (~303 LOC at osint_live.ex L104-406) — was
   Iter 8 refactor target but never routed. Iter 13 deletion candidate.
 
+### Iteration 13 (2026-05-06, seventh ARCHER SUPREME proceed)
+
+Mission: delete OsintLive :index dead code (CDUP single-source-of-truth).
+
+2 paralelní Phase 0 agentů confirmed SAFE TO DELETE:
+- Zero router entries map OsintLive to :index (router.ex:1318=:breach,
+  1319=:social only). Git log: never had :index router entry.
+- Exact line range identified: apply_action :index L64-77 (14 lines),
+  render :index L88-389 (302 lines) = 316 lines total
+- All imports (PageHeader, PrismaticLayout.inner_container, UnifiedTable)
+  still used by :breach — KEEP all
+- Zero test files assert on :index render (osint_live_test.{ex,exs}
+  test ~p"/osint" which routes to OsintInvestigateLive)
+- Zero direct callers of OsintLive.render(%{live_action: :index})
+- Risk 1/10 — pure unreachable code
+
+Refactor completed:
+- ✅ **OsintLive** (commit 9336858589, -318 LOC): sed-deleted L88-389
+  (entire :index render clause + @spec). apply_action :index removed
+  via Edit. @impl true preserved above :breach render clause (was above
+  deleted :index, moved up via cleanup). Final file size: 256 LOC
+  (was 574 LOC pre-deletion).
+
+OsintLive remaining surface (active code):
+- mount/3 + handle_info(:load_data) + handle_params/3
+- apply_action(:breach) + apply_action(:social) + apply_action(catch-all)
+- render(%{live_action: :breach}) at /hub/osint/breach
+- render(catch-all) for unknown live_actions
+- Helper functions (get_recent_reports, get_active_analyses, etc.)
+
+AI review PASSED with 2×P2 (no test asserts /hub/osint mounts
+OsintInvestigateLive post-deletion — covered by route_unified_p0_test.exs
+which still passes 6/6; future-routing safety concern noted — if :index
+ever routed back to OsintLive, mount/handle_params would need restoration
+of helper assigns).
+
+Verified: mix compile clean, 36/36 tests pass (6 P0 + 30 primitives).
+
 ### Future iterations
 
-- Iteration 13: Delete OsintLive :index dead code (single-commit cleanup,
-  CDUP — single source of truth, no router entry).
 - Iteration 14: P0 Phase 2 consolidation — adopt page_header/dd_layout/
   unified_table_wrapper across 6 P0 routes. Apply Density spacing classes
-  (currently @density assigned but unused — Phase 2 will reference it
-  in HEEx). Right context sidebar for detail views. Routable tabs for
-  /dd/cases/:id (path-segment URLs).
-- Iteration 15: Existing 99 stale-test cleanup mission (fix or delete).
-- Iteration 16+: P1 Batches A-D (~34 routes).
+  (currently @density assigned but unused in 4 routes — Phase 2 will
+  reference it in HEEx). Right context sidebar for detail views. Routable
+  tabs for /dd/cases/:id (path-segment URLs).
+- Iteration 15: Update stale `docs/ROUTER_ROUTES_COMPLETE_LIST.md:370`
+  entry "GET /osint → OsintLive :index" (incorrect — actually
+  OsintInvestigateLive). Single-commit doc cleanup.
+- Iteration 16: Existing 99 stale-test cleanup mission (fix or delete).
+- Iteration 17+: P1 Batches A-D (~34 routes).
 - Iteration N+: P2 specialized (~150 routes), P3 admin/dev (~380 routes).
 
 ---
