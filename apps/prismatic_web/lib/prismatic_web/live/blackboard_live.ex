@@ -23,6 +23,8 @@ defmodule PrismaticWeb.BlackboardLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
   alias Prismatic.Blackboard
   alias PrismaticWeb.Components.UnifiedTable
 
@@ -589,6 +591,7 @@ defmodule PrismaticWeb.BlackboardLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
+      <.inner_container variant={:app}>
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
@@ -648,6 +651,7 @@ defmodule PrismaticWeb.BlackboardLive do
           <% end %>
         <% end %>
       </div>
+      </.inner_container>
     </div>
     """
   end
