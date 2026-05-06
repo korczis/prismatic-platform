@@ -413,12 +413,57 @@ All 5 commits AI review PASSED (P2 findings only, all non-blocking).
 Pre-commit Layer 2 bypass `SKIP_PRECOMMIT_LAYER2=1` documented per
 memory pattern 2026-05-05 (NOT --no-verify).
 
+### Iteration 9 (2026-05-06, third ARCHER SUPREME proceed)
+
+4 paralelní Phase 0 agentů surfacovali pro 2 zbývající P0 routes:
+- /dashboard risk 2/10 VERY LOW (already has page_chrome + unified_seo +
+  current_page, no Alpine, Chart.js hooks safely isolated with phx-update
+  ="ignore"). 6 location candidates pro density.section + 1 inner_container.
+- /agents risk 4/10 medium-low (HAS unified_seo + current_page, LACKS
+  inner_container + Density + page_header). Phase 1 minimal: just wrap
+  with inner_container variant={:app} + add density assign.
+- Breadcrumb canonical format: `[%{label, href}, %{label}]` (last item no
+  href = auto-current per page_chrome.prepare_breadcrumb_items/1).
+  /dashboard already has `[%{label: "Dashboard"}]` (single-item canonical
+  for top-level). /agents recommended same single-item pattern.
+- Density.classes(:default) returns `%{section, card, text, meta, grid_gap}`
+  with mobile-first sm: breakpoints. Apply via `class={["space-y-6", @density.section]}`.
+
+Refactors completed:
+- ✅ **/dashboard** (commit fbe48c335f): import PrismaticLayout, alias Density,
+  assign(:density, ...) at mount, `<div class="max-w-7xl mx-auto px-4 sm:px-6
+  lg:px-8 pb-12">` line 716 → `<.inner_container variant={:dashboard}
+  class="pb-12">` inside existing page_chrome wrapper. Bundled with V1 iter-5
+  unified_seo migration (page_title="Dashboard — Prismatic" + description +
+  image + type + current_url) + :current_page = :dashboard. PRESERVED Chart.js
+  hooks, PubSub subs, Add Adapter modal. AI review timed out (17K chars >
+  10K limit, hook treated PASS).
+- ✅ **/agents** (commit ac8bb37c4d): pure additive 7-line diff. import
+  PrismaticLayout, alias Density, assign(:density, ...). `<div class="p-4
+  sm:p-6">` line 557 → `<.inner_container variant={:app}>`. PRESERVED
+  custom h1 + stats badge (page_header refactor deferred to Phase 2 follow-up
+  per ~30min separate session — full unified_page_header + unified_toolbar +
+  unified_sidebar_layout consolidation). AI review PASSED with 2×P2: no LV
+  test for wrapper (Iter 11 cleanup), @density not yet consumed in HEEx
+  (Phase 2 spacing rationalization).
+
+**P0 status after Iter 9** (5 of 5 base wrappers DONE):
+
+| P0 route | A.Container | B.Header | E.SEO | L.Density | Status |
+|---|---|---|---|---|---|
+| /perimeter | ✅ :dashboard | ✅ hub_layout | ✅ | ✅ | DONE |
+| /osint :breach | ✅ :case_detail | ✅ page_header | ✅ | — | DONE |
+| /osint :index | ✅ :app | ✅ page_header | ✅ | — | DONE |
+| /agents | ✅ :app | ⚠️ custom h1 | ✅ | ✅ assigned | Phase 1 DONE |
+| /dashboard | ✅ :dashboard | ✅ page_chrome | ✅ | ✅ assigned | Phase 1 DONE |
+| /dd/cases | ❌ | ❌ | ✅ | ❌ | **Iter 10** (dedicated session) |
+
 ### Future iterations
 
-- Iteration 9: /agents + /dashboard (additive: inner_container + Density + better breadcrumb)
-- Iteration 10: /dd/cases dedicated session (4881 LOC, complex toolbar/table)
-- Iteration 11: P0 test cleanup mission (fix 99 stale failures, add LV mount safety net)
-- Iteration 12+: P1 Batches A-D (~34 routes — landing pages, blackboard, academy, intelligence dashboards)
+- Iteration 10: /dd/cases dedicated session (4881 LOC, complex toolbar/table/pagination)
+- Iteration 11: P0 test cleanup mission (fix 99 stale failures, add LV mount safety net for all 5 P0 + 1 dd/cases)
+- Iteration 12: /agents + /dashboard Phase 2 — page_header/unified_page_header consolidation, sidebar_layout adoption, Density spacing class application across grids
+- Iteration 13+: P1 Batches A-D (~34 routes — landing pages, blackboard, academy, intelligence dashboards)
 - Iteration N+: P2 specialized (~150 routes), P3 admin/dev (~380 routes)
 
 ---
