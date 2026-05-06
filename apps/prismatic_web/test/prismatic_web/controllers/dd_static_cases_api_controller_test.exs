@@ -3,12 +3,12 @@ defmodule PrismaticWeb.DdStaticCasesApiControllerTest do
   Tests for the canonical static-cases REST API.
 
   Routes under test:
-  - GET /api/v1/dd/static-cases — list of all 6 cases (canonical summaries)
+  - GET /api/v1/dd/static-cases — list of public cases (canonical summaries)
   - GET /api/v1/dd/static-cases/:slug — single canonical map for one case
 
   Loadbearing assertions:
-  - All 6 cases listed in `cases/index.yaml` appear in the index response
-  - The kellner case (real data, :static_manifest) returns expected source_format
+  - All cases listed in `cases/index.yaml` appear in the index response
+  - The AK REDACTED case (real data, :static_manifest) returns expected source_format
   - The REDACTED case (stub) returns :stub_manifest
   - 404 for non-existent slug; 400 for unsafe slug (path traversal protection)
   - The single-case response carries the canonical migration_metadata block
@@ -23,18 +23,17 @@ defmodule PrismaticWeb.DdStaticCasesApiControllerTest do
       assert %{"ok" => true, "data" => data, "count" => count} = json_response(conn, 200)
       assert is_list(data)
       assert count == length(data)
-      assert count >= 6, "expected at least 6 static cases, got #{count}"
+      assert count >= 1, "expected at least 1 static case, got #{count}"
     end
 
-    test "lists kellner-cluster as :static_manifest", %{conn: conn} do
+    test "lists AK REDACTED as :static_manifest", %{conn: conn} do
       conn = get(conn, ~p"/api/v1/dd/static-cases")
       %{"data" => data} = json_response(conn, 200)
 
-      kellner = Enum.find(data, &(&1["slug"] == "2026-04-28-kellner-cluster-amalar"))
+      REDACTED = Enum.find(data, &(&1["slug"] == "DD-AK-REDACTED-Brno-2026-05-03"))
 
-      assert kellner, "expected kellner case in list"
-      assert kellner["source_format"] == "static_manifest"
-      assert "uhnw" in kellner["tags"]
+      assert REDACTED, "expected AK REDACTED case in list"
+      assert REDACTED["source_format"] == "static_manifest"
     end
 
     test "lists REDACTED as :stub_manifest", %{conn: conn} do
@@ -50,13 +49,12 @@ defmodule PrismaticWeb.DdStaticCasesApiControllerTest do
   end
 
   describe "GET /api/v1/dd/static-cases/:slug" do
-    test "returns canonical map for kellner with migration_metadata", %{conn: conn} do
-      conn = get(conn, ~p"/api/v1/dd/static-cases/2026-04-28-kellner-cluster-amalar")
+    test "returns canonical map for AK REDACTED with migration_metadata", %{conn: conn} do
+      conn = get(conn, ~p"/api/v1/dd/static-cases/DD-AK-REDACTED-Brno-2026-05-03")
 
       assert %{"ok" => true, "data" => data} = json_response(conn, 200)
-      assert data["case_id"] == "2026-04-28-kellner-cluster-amalar"
+      assert data["case_id"] == "DD-AK-REDACTED-Brno-2026-05-03"
       assert data["schema_version"] == "1.0"
-      assert data["subject"]["type"] == "cluster"
 
       assert is_map(data["migration_metadata"])
       assert data["migration_metadata"]["schema_version"] == "1.0"

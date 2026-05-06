@@ -7,8 +7,6 @@ defmodule PrismaticDd.Extraction.PropertyTracker do
   - **Parcels** - parcel numbers with optional cadastral unit (e.g., "parc. č. 197/1, k.ú. Zeleneč")
   - **Encumbrances** - věcné břemeno, zástavní právo, předkupní právo
 
-  Ported from REDACTED-ai-transformation/src/agents/property_tracker.py.
-
   ## Examples
 
       iex> PrismaticDd.Extraction.PropertyTracker.parse("LV č. 927 k.ú. Zeleneč")

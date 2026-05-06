@@ -16,9 +16,8 @@ před každým deployem.
 
 Memory peaks of 8 GB+ on local builds were caused by four compounding factors:
 
-1. **`static/cases/` bloat (41 MB)** — DD case investigations including 3.6 MB
-   tarballs (`DD-REDACTED-REDACTED-2026-04-21__Pass11__*.tar.gz`) and 47 MB total
-   nested directories that Zola copies verbatim into every build.
+1. **`static/cases/` bloat (41 MB)** — DD case investigations including multi-MB
+   tarballs and nested directories that Zola copies verbatim into every build.
 2. **`link_checker.internal_level = "error"`** in `config.toml` — forces Zola
    to materialise the full link graph in memory across 1 291 glossary terms ×
    18 717 cross-references.
@@ -246,7 +245,6 @@ by any markdown content, template, or `cases/index.yaml`:
 
 | Path | Size | Reason for removal |
 |---|---|---|
-| `static/cases/DD-REDACTED-REDACTED-2026-04-21/` | 16 MB | Untracked, no registry entry, would copy verbatim into every deploy |
 | `static/cases/REDACTED_SRO_INVESTIGATION/` | 568 KB | Untracked workspace, no live references |
 
 Kept (active deliverables):

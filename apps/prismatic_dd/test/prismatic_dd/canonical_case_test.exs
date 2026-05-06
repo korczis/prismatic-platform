@@ -141,12 +141,12 @@ defmodule PrismaticDd.CanonicalCaseTest do
 
   describe "from_manifest_path/1" do
     @tag :integration
-    test "reads kellner manifest from disk" do
-      path = Path.join(@cases_root, "2026-04-28-kellner-cluster-amalar/manifest.json")
+    test "reads a public manifest from disk" do
+      path = Path.join(@cases_root, "DD-AK-REDACTED-Brno-2026-05-03/manifest.json")
       assert {:ok, canonical} = CanonicalCase.from_manifest_path(path)
-      assert canonical.case_id == "2026-04-28-kellner-cluster-amalar"
-      assert canonical.subject.type == :cluster
-      assert "uhnw" in canonical.tags
+      assert canonical.case_id == "DD-AK-REDACTED-Brno-2026-05-03"
+      assert is_binary(canonical.title)
+      assert canonical.subject.name != ""
     end
   end
 
@@ -170,9 +170,9 @@ defmodule PrismaticDd.CanonicalCaseTest do
 
   describe "integration: every static manifest validates" do
     @tag :integration
-    test "all 6 static cases canonicalize and pass validate/1" do
+    test "all listed static cases canonicalize and pass validate/1" do
       slugs = read_index_yaml_slugs()
-      assert length(slugs) >= 6, "expected at least 6 cases in cases/index.yaml, got #{length(slugs)}"
+      assert length(slugs) >= 1, "expected at least 1 case in cases/index.yaml, got #{length(slugs)}"
 
       results =
         Enum.map(slugs, fn slug ->

@@ -8,8 +8,6 @@ defmodule PrismaticDd.Validators.FormalChecker do
   - Notarial authentication required for property/share transfers (§ 560-561 OZ)
   - Large-amount obligations without collateral mention (>50M CZK threshold)
 
-  Ported from REDACTED-ai-transformation/src/agents/formal_checker.py.
-
   ## Examples
 
       iex> doc = %{"document_type" => "smlouva o převodu podílu", "date" => nil, "parties" => ["Firma A"]}

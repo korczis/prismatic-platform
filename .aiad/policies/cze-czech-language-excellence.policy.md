@@ -299,7 +299,7 @@ Všichni agenti dostanou v system prompt:
 ### ✅ Good (Level 2 compliant)
 
 ```markdown
-# DD REDACTED → REDACTED — Hlavní index
+# DD Acme s.r.o. — Hlavní index
 
 Centrální navigace pro DD pracovní prostor. Tento dokument odkazuje na všechny klíčové memory + interaktivní dashboardy.
 
@@ -307,8 +307,8 @@ Centrální navigace pro DD pracovní prostor. Tento dokument odkazuje na všech
 
 | Pole | Hodnota |
 |------|---------|
-| Cíl | Nový Zeleneč a.s. (IČO 27825981) |
-| Aktivum | 42 ha orné půdy |
+| Cíl | Acme s.r.o. (IČO 12345678) |
+| Aktivum | Příklad aktiva |
 
 ## Technical commands
 
@@ -320,7 +320,7 @@ CZ headline + CZ table content + EN technical commands → ✅ MIXED-OK.
 ### ❌ Bad (Level 2 advisory triggered)
 
 ```markdown
-# Master Index for DD REDACTED
+# Master Index for DD Acme
 
 This document is the central navigation hub for the DD workspace.
 
@@ -328,8 +328,8 @@ This document is the central navigation hub for the DD workspace.
 
 | Field | Value |
 |-------|-------|
-| Target | Nový Zeleneč a.s. |
-| Asset | 42 ha arable land |
+| Target | Acme s.r.o. |
+| Asset | Sample asset |
 
 ## Technical commands
 

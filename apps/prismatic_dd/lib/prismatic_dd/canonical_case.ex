@@ -45,9 +45,9 @@ defmodule PrismaticDd.CanonicalCase do
   ## Usage
 
       iex> {:ok, canonical} = PrismaticDd.CanonicalCase.from_manifest_path(
-      ...>   "cases/2026-04-28-kellner-cluster-amalar/manifest.json")
+      ...>   "cases/DD-AK-REDACTED-Brno-2026-05-03/manifest.json")
       iex> canonical.case_id
-      "2026-04-28-kellner-cluster-amalar"
+      "DD-AK-REDACTED-Brno-2026-05-03"
       iex> :ok = PrismaticDd.CanonicalCase.validate(canonical)
   """
 

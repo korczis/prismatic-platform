@@ -3,8 +3,6 @@ defmodule PrismaticDd.Validators.IcoValidator do
   Czech IČO (Identifikační Číslo Osoby) validation using mod-11 weighted checksum
   and optional ARES REST API lookup.
 
-  Ported from REDACTED-ai-transformation/src/agents/ares_validator.py.
-
   ## Algorithm
 
   IČO must be exactly 8 digits. Weights [8,7,6,5,4,3,2] are applied to the

@@ -85,8 +85,8 @@ describe('cases consolidation — every dashboard carries dd-case-id meta + brid
       path.join(CASES_DIR, slug, 'index.html'), 'utf8'
     );
     // Either an explicit dd-case-id meta tag, or a long DD-style file (>50KB)
-    // — older richer dashboards (DD-AK, DD-REDACTED) predate the meta convention
-    // but are clearly DD artifacts. New stubs (post-consolidation) MUST carry it.
+    // — older richer dashboards predate the meta convention but are clearly DD
+    // artifacts. New stubs (post-consolidation) MUST carry it.
     const hasMeta = /<meta\s+name=["']dd-case-id["']/.test(html);
     const hasBridge = /promo-bridge\.js/.test(html);
     if (!hasMeta) {

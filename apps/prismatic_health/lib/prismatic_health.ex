@@ -239,7 +239,9 @@ defmodule PrismaticHealth do
            circuit_breaker_key,
            fn ->
              apply(module, :health_check, [opts])
-           end, timeout: timeout) do
+           end,
+           timeout: timeout
+         ) do
       {:ok, {:ok, status, data}} ->
         Telemetry.emit([:health, :check, :success], %{
           checker: name,

@@ -2,13 +2,10 @@ defmodule PrismaticDd.Dataroom.CzechReChecklist do
   @moduledoc """
   Czech real estate due diligence checklist with 10 standard categories.
 
-  Defines the expected document taxonomy for Czech RE transactions, matching
-  the structure used in the REDACTED/Nový Zeleneč DD dataroom.
+  Defines the expected document taxonomy for Czech RE M&A transactions.
 
   Each category has a priority level (P0 = critical, P1 = important, P2 = supplementary)
   and a list of expected document items.
-
-  Ported from REDACTED-ai-transformation/config/dd_checklist.json.
 
   ## Examples
 

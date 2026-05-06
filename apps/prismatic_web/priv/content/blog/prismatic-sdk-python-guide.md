@@ -134,7 +134,7 @@ client = PrismaticClient()
 
 # Search returns a typed response with .to_dataframe()
 results = client.osint.search(
-    query="REDACTED",
+    query="Acme s.r.o.",
     entity_types=["company"],
     sources=["all"],
     limit=100,

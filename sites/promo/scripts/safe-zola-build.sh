@@ -241,8 +241,7 @@ guard_recursion() {
     # Strip nested .git from static/ + content/ before zola copies them.
     # A nested .git becomes a gitlink (mode 160000) when the deploy script
     # runs `git add .` on the build output, which crashes GH Pages Checkout
-    # with exit 128 ("fatal: No url found for submodule path"). Discovered
-    # via cases/DD-REDACTED-REDACTED-2026-04-21/.git on 2026-05-04.
+    # with exit 128 ("fatal: No url found for submodule path").
     local nested_git_dirs
     nested_git_dirs=$(find "$PROMO_DIR/static" "$PROMO_DIR/content" -name ".git" -type d 2>/dev/null)
     if [[ -n "$nested_git_dirs" ]]; then
