@@ -1718,6 +1718,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
     """
   end
 
+  defp get_page_numbers(_current_page, total_pages) when total_pages <= 0, do: []
+
   defp get_page_numbers(current_page, total_pages) do
     cond do
       total_pages <= 7 ->
