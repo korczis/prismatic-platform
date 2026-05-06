@@ -149,10 +149,7 @@ defmodule Prismatic.Blackboard.Persistence do
   def persist_frame(frame) do
     config = get_config()
 
-    unless config.enabled do
-      Logger.debug("Blackboard persistence disabled, skipping storage writes")
-      {:ok, %{persistence: :disabled}}
-    else
+    if config.enabled do
       Logger.debug("Persisting frame to storage adapters", frame_id: frame.id)
 
       start_time = System.monotonic_time(:millisecond)
@@ -186,6 +183,9 @@ defmodule Prismatic.Blackboard.Persistence do
         error ->
           error
       end
+    else
+      Logger.debug("Blackboard persistence disabled, skipping storage writes")
+      {:ok, %{persistence: :disabled}}
     end
   end
 
@@ -218,10 +218,7 @@ defmodule Prismatic.Blackboard.Persistence do
   def retrieve_frame(frame_id) do
     config = get_config()
 
-    unless config.enabled do
-      Logger.debug("Blackboard persistence disabled, checking ETS only")
-      get_from_ets(frame_id)
-    else
+    if config.enabled do
       Logger.debug("Retrieving frame from storage", frame_id: frame_id)
 
       :telemetry.execute(
@@ -249,6 +246,9 @@ defmodule Prismatic.Blackboard.Persistence do
       )
 
       result
+    else
+      Logger.debug("Blackboard persistence disabled, checking ETS only")
+      get_from_ets(frame_id)
     end
   end
 
@@ -275,13 +275,13 @@ defmodule Prismatic.Blackboard.Persistence do
   def delete_frame(frame_id) do
     config = get_config()
 
-    unless config.enabled do
-      Logger.debug("Blackboard persistence disabled, skipping storage deletion")
-      :ok
-    else
+    if config.enabled do
       Logger.debug("Deleting frame from storage adapters", frame_id: frame_id)
 
       execute_cascading_deletes(frame_id, config)
+    else
+      Logger.debug("Blackboard persistence disabled, skipping storage deletion")
+      :ok
     end
   end
 
@@ -309,9 +309,7 @@ defmodule Prismatic.Blackboard.Persistence do
   def health_check do
     config = get_config()
 
-    unless config.enabled do
-      %{persistence: :disabled}
-    else
+    if config.enabled do
       adapters = config.adapters
 
       adapters
@@ -320,6 +318,8 @@ defmodule Prismatic.Blackboard.Persistence do
         {name, status}
       end)
       |> Map.new()
+    else
+      %{persistence: :disabled}
     end
   end
 
@@ -345,20 +345,23 @@ defmodule Prismatic.Blackboard.Persistence do
       Logger.warning("No critical storage adapters configured")
       :ok
     else
-      # Verify each critical adapter is available
-      unavailable =
-        critical_adapters
-        |> Enum.reject(fn {name, adapter_config} ->
-          check_adapter_health(name, adapter_config) == :healthy
-        end)
+      check_critical_adapters_available(critical_adapters)
+    end
+  end
 
-      if Enum.empty?(unavailable) do
-        :ok
-      else
-        adapter_names = Enum.map(unavailable, fn {name, _} -> name end)
-        Logger.error("Critical storage adapters unavailable", adapters: adapter_names)
-        {:error, {:critical_adapters_unavailable, adapter_names}}
-      end
+  defp check_critical_adapters_available(critical_adapters) do
+    unavailable =
+      critical_adapters
+      |> Enum.reject(fn {name, adapter_config} ->
+        check_adapter_health(name, adapter_config) == :healthy
+      end)
+
+    if Enum.empty?(unavailable) do
+      :ok
+    else
+      adapter_names = Enum.map(unavailable, fn {name, _} -> name end)
+      Logger.error("Critical storage adapters unavailable", adapters: adapter_names)
+      {:error, {:critical_adapters_unavailable, adapter_names}}
     end
   end
 
@@ -386,43 +389,40 @@ defmodule Prismatic.Blackboard.Persistence do
       critical_results
       |> Enum.filter(fn {_name, result} -> match?({:error, _}, result) end)
 
-    if not Enum.empty?(critical_failures) do
+    if Enum.empty?(critical_failures) do
+      async_results = run_async_writes(async_adapters, frame, config)
+      all_results = Map.merge(critical_results, async_results)
+      {:ok, all_results}
+    else
       Logger.error("Critical storage adapter write failed", failures: critical_failures)
       {:error, {:critical_write_failed, critical_failures}}
-    else
-      # Execute async writes in parallel (non-blocking)
-      async_results =
-        async_adapters
-        |> Enum.map(fn {name, adapter_config} ->
-          Task.Supervisor.async_nolink(Prismatic.Blackboard.TaskSupervisor, fn ->
-            result = write_to_adapter(name, adapter_config, frame)
-            {name, result}
-          end)
-        end)
-        |> Task.yield_many(config.async_timeout)
-        |> Enum.map(fn {task, result} ->
-          case result do
-            {:ok, {name, write_result}} ->
-              {name, write_result}
-
-            {:exit, reason} ->
-              Logger.error("Async storage write crashed", reason: reason)
-              {:unknown, {:error, {:task_crashed, reason}}}
-
-            nil ->
-              # Task didn't complete in time
-              Logger.warning("Async storage write timeout")
-              Task.shutdown(task, :brutal_kill)
-              {:unknown, {:error, :timeout}}
-          end
-        end)
-        |> Map.new()
-
-      # Combine results
-      all_results = Map.merge(critical_results, async_results)
-
-      {:ok, all_results}
     end
+  end
+
+  defp run_async_writes(async_adapters, frame, config) do
+    async_adapters
+    |> Enum.map(fn {name, adapter_config} ->
+      Task.Supervisor.async_nolink(Prismatic.Blackboard.TaskSupervisor, fn ->
+        result = write_to_adapter(name, adapter_config, frame)
+        {name, result}
+      end)
+    end)
+    |> Task.yield_many(config.async_timeout)
+    |> Enum.map(&handle_async_write_result/1)
+    |> Map.new()
+  end
+
+  defp handle_async_write_result({_task, {:ok, {name, write_result}}}), do: {name, write_result}
+
+  defp handle_async_write_result({_task, {:exit, reason}}) do
+    Logger.error("Async storage write crashed", reason: reason)
+    {:unknown, {:error, {:task_crashed, reason}}}
+  end
+
+  defp handle_async_write_result({task, nil}) do
+    Logger.warning("Async storage write timeout")
+    Task.shutdown(task, :brutal_kill)
+    {:unknown, {:error, :timeout}}
   end
 
   defp write_to_adapter(adapter_name, adapter_config, frame) do

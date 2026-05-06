@@ -131,13 +131,20 @@ defmodule Prismatic.Blackboard.FrameSchema do
   @spec from_frame_map(map()) :: map()
   def from_frame_map(frame_map) when is_map(frame_map) do
     %{
-      id: Map.get(frame_map, :id) || Map.get(frame_map, "id"),
-      frame_type: frame_type_to_string(Map.get(frame_map, :type) || Map.get(frame_map, "type")),
-      content: Map.get(frame_map, :content) || Map.get(frame_map, "content") || %{},
-      metadata: Map.get(frame_map, :metadata) || Map.get(frame_map, "metadata") || %{},
-      annotations: Map.get(frame_map, :annotations) || Map.get(frame_map, "annotations") || [],
-      source: Map.get(frame_map, :source) || Map.get(frame_map, "source")
+      id: fetch_attr(frame_map, :id, nil),
+      frame_type: frame_type_to_string(fetch_attr(frame_map, :type, nil)),
+      content: fetch_attr(frame_map, :content, %{}),
+      metadata: fetch_attr(frame_map, :metadata, %{}),
+      annotations: fetch_attr(frame_map, :annotations, []),
+      source: fetch_attr(frame_map, :source, nil)
     }
+  end
+
+  defp fetch_attr(map, key, default) when is_atom(key) do
+    case Map.get(map, key) do
+      nil -> Map.get(map, Atom.to_string(key), default)
+      value -> value
+    end
   end
 
   defp frame_type_to_string(type) when is_atom(type), do: Atom.to_string(type)

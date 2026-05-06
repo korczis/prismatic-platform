@@ -300,20 +300,27 @@ defmodule Prismatic.Blackboard.Frame do
   """
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{} = frame) do
-    is_binary(frame.id) and
-      frame.id != "" and
-      frame.type in @valid_frame_types and
-      frame.level in @valid_frame_levels and
-      is_map(frame.slots) and
-      is_list(frame.tags) and
-      Enum.all?(frame.tags, &is_atom/1) and
-      is_map(frame.meta) and
+    valid_id?(frame) and valid_type_and_level?(frame) and
+      valid_slots_and_tags?(frame) and valid_meta?(frame)
+  end
+
+  def valid?(_), do: false
+
+  defp valid_id?(frame), do: is_binary(frame.id) and frame.id != ""
+
+  defp valid_type_and_level?(frame),
+    do: frame.type in @valid_frame_types and frame.level in @valid_frame_levels
+
+  defp valid_slots_and_tags?(frame) do
+    is_map(frame.slots) and is_list(frame.tags) and Enum.all?(frame.tags, &is_atom/1)
+  end
+
+  defp valid_meta?(frame) do
+    is_map(frame.meta) and
       Map.has_key?(frame.meta, :created_at) and
       Map.has_key?(frame.meta, :version) and
       Map.has_key?(frame.meta, :source)
   end
-
-  def valid?(_), do: false
 
   @doc """
   Adds tags to an existing frame.
@@ -579,12 +586,10 @@ defmodule Prismatic.Blackboard.Frame do
   end
 
   defp parse_tags(%{"tags" => tags}) when is_list(tags) do
-    try do
-      atom_tags = Enum.map(tags, &String.to_existing_atom/1)
-      {:ok, atom_tags}
-    rescue
-      ArgumentError -> {:error, :invalid_tags}
-    end
+    atom_tags = Enum.map(tags, &String.to_existing_atom/1)
+    {:ok, atom_tags}
+  rescue
+    ArgumentError -> {:error, :invalid_tags}
   end
 
   defp parse_tags(_), do: {:ok, []}
