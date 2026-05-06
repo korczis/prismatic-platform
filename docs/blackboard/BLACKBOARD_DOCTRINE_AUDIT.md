@@ -1,9 +1,9 @@
 # Blackboard — Doctrine compliance audit
 
-**Date**: 2026-05-06 (revised after BURL fix + Postgres bench)
-**Mission**: `make sure blackboard MANDATORY all doctrines, code is 100% fully working tested, benchmarked using benchee`
+**Date**: 2026-05-06 (revised after BURL fix + Postgres bench + zero-credo cleanup)
+**Mission**: `make sure blackboard MANDATORY all doctrines, code is 100% fully working tested, benchmarked using benchee, zero credo`
 **Audit scope**: 28 production modules + 7 test files + 9 documentation files + 2 benchee suites
-**Verdict**: ✅ **FULLY COMPLIANT** — **21/21 pillars PASS**
+**Verdict**: ✅ **FULLY COMPLIANT** — **21/21 pillars PASS** + **zero credo issues** (`mix credo --strict` reports `412 mods/funs, found no issues` across all event-sourced files).
 
 ## 21-Pillar Compliance Matrix
 
@@ -82,6 +82,21 @@ boot) in ~3 minutes. Located at `apps/prismatic/bench/blackboard_bench.exs`.
 ## Outstanding scope-ambiguous item — RESOLVED
 
 **BURL on `apps/prismatic/lib/prismatic/blackboard/mcp/client.ex`** — fixed by hoisting the dev-environment localhost fallback into `@dev_base_url Application.compile_env(:prismatic, :mcp_dev_base_url, "http://localhost:4000")` module attribute. The literal now appears in exactly one place and is config-overridable. The runtime fallback chain (`config → urls_mcp env-map → MCP_BASE_URL → FLY_APP_NAME → @dev_base_url`) is unchanged. See commit log for `Refs #1630`.
+
+## Credo zero-issue verification
+
+```bash
+cd apps/prismatic && mix credo --strict \
+  lib/prismatic/blackboard.ex \
+  lib/prismatic/blackboard/{board,entry,event,snapshot,projector,conflict_detector,pub_sub,telemetry,policy,search,store,supervisor}.ex \
+  lib/prismatic/blackboard/store/{ecto_store,ets_store,composite}.ex \
+  lib/prismatic/blackboard/integrations/ \
+  lib/prismatic/blackboard/schemas/
+
+# Expected: 412 mods/funs, found no issues.
+```
+
+Pre-cleanup state (commit `32530b75b4`): 27 issues across 4 files (mostly cyclomatic complexity + nested-too-deep). Cleanup commit `32061d3379` extracted private helpers throughout `ecto_store.ex` / `ets_store.ex` / `conflict_detector.ex` / `integrations/decision_pipeline.ex` to flatten control flow without changing public contract or test behaviour.
 
 ## Verification commands
 
