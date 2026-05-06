@@ -24,7 +24,7 @@ defmodule Prismatic.Blackboard.PubSub do
     Phoenix.PubSub.subscribe(@pubsub, case_topic(case_id))
   end
 
-  @spec unsubscribe(Ecto.UUID.t() | String.t()) :: :ok
+  @spec unsubscribe(Ecto.UUID.t() | String.t()) :: :ok | {:error, term()}
   def unsubscribe(board_id) when is_binary(board_id) do
     Phoenix.PubSub.unsubscribe(@pubsub, board_topic(board_id))
   end
