@@ -910,7 +910,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   def render(%{view: :detail, case_data: nil} = assigns) do
     ~H"""
     <div class="bg-gray-950 min-h-screen">
-      <.inner_container variant={:app}>
+      <.inner_container variant={:case_detail}>
         <div class="text-center py-12">
           <div class="text-gray-500 text-sm">Loading case...</div>
         </div>
