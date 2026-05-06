@@ -145,11 +145,17 @@ defmodule Prismatic.Blackboard.Integrations.DecisionPipeline do
   end
 
   @doc """
-  Attach the telemetry observer. Idempotent — re-attaching is a no-op.
+  Attach the telemetry observer + auto-append handler.
 
-  This handler does NOT auto-append entries (see the moduledoc for the
-  reason). It exists so the Blackboard subsystem has visibility into
-  decision-pipeline activity.
+  As of the upstream change in `apps/prismatic_core/lib/prismatic/decision_pipeline.ex`
+  the `[:prismatic, :decision, :complete]` event metadata now carries the
+  full `decision.metadata` map under the `:decision_metadata` key. When that
+  map contains `:board_id`, this handler auto-appends a `:decision` entry
+  with provenance derived from the telemetry payload.
+
+  The append is idempotent (keyed on `decision_id`) and best-effort: any
+  failure (validation, store unavailable, etc.) is logged at warning level
+  and swallowed — telemetry handlers never raise.
   """
   @spec attach() :: :ok
   def attach do
@@ -195,6 +201,7 @@ defmodule Prismatic.Blackboard.Integrations.DecisionPipeline do
       }
     )
 
+    maybe_auto_append(measurements, metadata)
     :ok
   rescue
     err ->
@@ -217,6 +224,49 @@ defmodule Prismatic.Blackboard.Integrations.DecisionPipeline do
   # ----------------------------------------------------------------------------
   # internal helpers
   # ----------------------------------------------------------------------------
+
+  defp maybe_auto_append(measurements, metadata) do
+    decision_metadata = Map.get(metadata, :decision_metadata) || %{}
+    board_id = Map.get(decision_metadata, :board_id) || Map.get(decision_metadata, "board_id")
+
+    cond do
+      not is_binary(board_id) ->
+        :ok
+
+      Map.get(metadata, :status) != :ok ->
+        # Skip auto-append for failed pipelines; caller can record failures
+        # explicitly via record_decision/3 if desired.
+        :ok
+
+      true ->
+        decision_id = Map.get(metadata, :decision_id)
+        decision_type = Map.get(metadata, :decision_type)
+        confidence = Map.get(measurements, :confidence)
+        domain = Map.get(metadata, :domain)
+
+        synthesized = %{
+          id: decision_id,
+          decision: decision_type,
+          confidence: confidence,
+          explanation: %{},
+          metadata: Map.put(decision_metadata, :domain, domain)
+        }
+
+        actor = Map.get(decision_metadata, :actor) || %{kind: :system, id: "decision_pipeline"}
+
+        case record_decision(board_id, synthesized, actor: actor) do
+          {:ok, _entry} ->
+            :ok
+
+          {:error, reason} ->
+            Logger.warning(
+              "[blackboard.decision_pipeline] auto-append failed: #{inspect(reason)} decision_id=#{decision_id}"
+            )
+
+            :ok
+        end
+    end
+  end
 
   defp decision_to_map(decision) do
     Map.from_struct(decision)

@@ -122,6 +122,81 @@ defmodule Prismatic.Blackboard.Integrations.DecisionPipelineTest do
       assert measurements.confidence == 0.91
       assert metadata.decision_id == "abc"
     end
+
+    test "auto-appends a :decision entry when decision_metadata.board_id is present", %{
+      board: board
+    } do
+      Integration.attach()
+
+      decision_id = "auto-append-#{System.unique_integer([:positive])}"
+
+      :telemetry.execute(
+        [:prismatic, :decision, :complete],
+        %{duration: 1_000, confidence: 0.88, error_count: 0},
+        %{
+          decision_id: decision_id,
+          domain: :due_diligence,
+          decision_type: :proceed,
+          status: :ok,
+          source: :test,
+          escalation?: false,
+          decision_metadata: %{board_id: board.id, source: :test, board_owner: "qa"}
+        }
+      )
+
+      # Telemetry handlers run synchronously inside :telemetry.execute/3, so the
+      # entry should be queryable immediately.
+      {:ok, entries, _meta} =
+        Blackboard.list_entries(board.id, %{type: :decision})
+
+      auto_appended =
+        Enum.find(entries, fn e ->
+          Map.get(e.body, "decision_pipeline_id") == decision_id
+        end)
+
+      assert auto_appended
+      assert auto_appended.body["verdict"] == "proceed"
+      assert auto_appended.confidence == 0.88
+    end
+
+    test "skips auto-append when status is not :ok", %{board: board} do
+      Integration.attach()
+
+      decision_id = "skip-failed-#{System.unique_integer([:positive])}"
+
+      :telemetry.execute(
+        [:prismatic, :decision, :complete],
+        %{duration: 1_000, confidence: 0.0, error_count: 1},
+        %{
+          decision_id: decision_id,
+          domain: :due_diligence,
+          decision_type: :error,
+          status: :error,
+          source: :test,
+          escalation?: false,
+          decision_metadata: %{board_id: board.id}
+        }
+      )
+
+      {:ok, entries, _meta} =
+        Blackboard.list_entries(board.id, %{type: :decision})
+
+      refute Enum.any?(entries, fn e ->
+               Map.get(e.body, "decision_pipeline_id") == decision_id
+             end)
+    end
+
+    test "no-op when decision_metadata.board_id is missing", %{board: _board} do
+      Integration.attach()
+      # Just exercising the path; no assertion needed beyond non-crash.
+      :telemetry.execute(
+        [:prismatic, :decision, :complete],
+        %{duration: 100, confidence: 0.5, error_count: 0},
+        %{decision_id: "x", status: :ok, decision_metadata: %{}}
+      )
+
+      :ok
+    end
   end
 end
 
