@@ -46,7 +46,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.{Daemon, ServerManager, HealthAggregator}
+  alias Prismatic.MCP.{Daemon, HealthAggregator, ServerManager}
 
   @mcp_servers_config_path ".claude/mcp-servers.json"
   # 2 minutes max startup
@@ -406,25 +406,6 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     end
   end
 
-  # TCP-probe localhost:4000. Returns :ready / :waiting / :timeout based on
-  # connect success and attempts so far. TCP probe avoids Req+SSL startup
-  # overhead — phoenix is up if the port is listening, full HTTP roundtrip
-  # not needed.
-  defp probe_phoenix_ready(attempts) when attempts >= @phoenix_wait_max_attempts, do: :timeout
-
-  defp probe_phoenix_ready(_attempts) do
-    case :gen_tcp.connect(~c"localhost", @phoenix_probe_port, [:binary, active: false],
-           @phoenix_probe_timeout
-         ) do
-      {:ok, sock} ->
-        :gen_tcp.close(sock)
-        :ready
-
-      {:error, _reason} ->
-        :waiting
-    end
-  end
-
   @impl true
   def handle_info(:execute_priority_servers_phase, state) do
     case execute_priority_servers_phase(state) do
@@ -501,6 +482,28 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   # =============================================================================
   # Private Functions
   # =============================================================================
+
+  # TCP-probe localhost:4000. Returns :ready / :waiting / :timeout based on
+  # connect success and attempts so far. TCP probe avoids Req+SSL startup
+  # overhead — phoenix is up if the port is listening, full HTTP roundtrip
+  # not needed.
+  defp probe_phoenix_ready(attempts) when attempts >= @phoenix_wait_max_attempts, do: :timeout
+
+  defp probe_phoenix_ready(_attempts) do
+    case :gen_tcp.connect(
+           ~c"localhost",
+           @phoenix_probe_port,
+           [:binary, active: false],
+           @phoenix_probe_timeout
+         ) do
+      {:ok, sock} ->
+        :gen_tcp.close(sock)
+        :ready
+
+      {:error, _reason} ->
+        :waiting
+    end
+  end
 
   defp load_server_config(config_path) do
     project_root = File.cwd!()
