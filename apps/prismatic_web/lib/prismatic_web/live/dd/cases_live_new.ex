@@ -19,6 +19,43 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
 
+  import PrismaticWeb.DD.Cases.Helpers.Calculations,
+    only: [
+      calculate_digital_footprint_aggregate: 1,
+      calculate_case_progress: 3,
+      classify_osint_source: 1,
+      calculate_footprint_progress: 2,
+      footprint_platform_count: 1,
+      avg_entity_score: 1
+    ]
+
+  import PrismaticWeb.DD.Cases.Helpers.EntityNormalization,
+    only: [
+      normalize_entity: 1,
+      filter_and_search_entities: 3
+    ]
+
+  import PrismaticWeb.DD.Cases.Helpers.Export,
+    only: [
+      serialize_case: 1,
+      serialize_entity: 1,
+      format_export: 3,
+      graph_payload: 1
+    ]
+
+  import PrismaticWeb.DD.Cases.Helpers.Formatting,
+    only: [
+      format_date: 1,
+      slug: 1,
+      identifier_display_key: 1,
+      format_osint_source: 1,
+      platform_display_name: 1,
+      platform_url: 2,
+      relative_time: 1,
+      format_investigation_time: 1,
+      identifier_is_url?: 1
+    ]
+
   alias PrismaticDd.Case
   alias PrismaticDd.Graph.Relationship
   alias PrismaticWeb.Components.Density
@@ -795,110 +832,110 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     ~H"""
     <div class="bg-gray-950 min-h-screen">
       <.inner_container variant={:case_detail}>
-      <nav class="mb-4 sm:mb-6">
-        <ol class="flex items-center space-x-2 text-sm">
-          <li>
-            <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
-          </li>
-          <li class="text-gray-500">/</li>
-          <li>
-            <.link navigate={~p"/hub/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
-          </li>
-          <li class="text-gray-500">/</li>
-          <li class="text-gray-300">New</li>
-        </ol>
-      </nav>
+        <nav class="mb-4 sm:mb-6">
+          <ol class="flex items-center space-x-2 text-sm">
+            <li>
+              <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
+            </li>
+            <li class="text-gray-500">/</li>
+            <li>
+              <.link navigate={~p"/hub/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
+            </li>
+            <li class="text-gray-500">/</li>
+            <li class="text-gray-300">New</li>
+          </ol>
+        </nav>
 
-      <div class="max-w-2xl">
-        <h1 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Create New Case</h1>
+        <div class="max-w-2xl">
+          <h1 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Create New Case</h1>
 
-        <form phx-submit="create_case" class="bg-white/5 rounded-lg shadow p-4 sm:p-6 space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-300 mb-1">
-              Case Name *
-            </label>
-            <input
-              type="text"
-              name="name"
-              required
-              placeholder="e.g., Network Analysis"
-              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
-            />
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-300 mb-1">
-              Description
-            </label>
-            <textarea
-              name="description"
-              rows="3"
-              placeholder="Investigation scope and objectives..."
-              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
-            ></textarea>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <form phx-submit="create_case" class="bg-white/5 rounded-lg shadow p-4 sm:p-6 space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-1">
-                Status
+                Case Name *
               </label>
-              <select
-                name="status"
+              <input
+                type="text"
+                name="name"
+                required
+                placeholder="e.g., Network Analysis"
                 class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
-              >
-                <option value="draft">Draft</option>
-                <option value="active">Active</option>
-                <option value="review">Under Review</option>
-                <option value="closed">Closed</option>
-              </select>
+              />
             </div>
 
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-1">
-                Risk Level
+                Description
               </label>
-              <select
-                name="risk_level"
+              <textarea
+                name="description"
+                rows="3"
+                placeholder="Investigation scope and objectives..."
                 class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
-              >
-                <option value="unknown">Unknown</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
+              ></textarea>
             </div>
-          </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-300 mb-1">
-              Tags (comma-separated)
-            </label>
-            <input
-              type="text"
-              name="tags"
-              placeholder="fintech, czech, network-analysis"
-              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
-            />
-          </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">
+                  Status
+                </label>
+                <select
+                  name="status"
+                  class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
+                >
+                  <option value="draft">Draft</option>
+                  <option value="active">Active</option>
+                  <option value="review">Under Review</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </div>
 
-          <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-4">
-            <.link
-              navigate={~p"/hub/dd/cases"}
-              class="px-4 py-2.5 sm:py-2 text-gray-300 hover:bg-white/5 rounded-lg text-center"
-            >
-              Cancel
-            </.link>
-            <button
-              type="submit"
-              class="px-4 py-2.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
-            >
-              Create Case
-            </button>
-          </div>
-        </form>
-      </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">
+                  Risk Level
+                </label>
+                <select
+                  name="risk_level"
+                  class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
+                >
+                  <option value="unknown">Unknown</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1">
+                Tags (comma-separated)
+              </label>
+              <input
+                type="text"
+                name="tags"
+                placeholder="fintech, czech, network-analysis"
+                class="w-full rounded-lg border-white/10 bg-white/5 text-white text-base sm:text-sm"
+              />
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-4">
+              <.link
+                navigate={~p"/hub/dd/cases"}
+                class="px-4 py-2.5 sm:py-2 text-gray-300 hover:bg-white/5 rounded-lg text-center"
+              >
+                Cancel
+              </.link>
+              <button
+                type="submit"
+                class="px-4 py-2.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+              >
+                Create Case
+              </button>
+            </div>
+          </form>
+        </div>
       </.inner_container>
     </div>
     """
@@ -923,35 +960,172 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     ~H"""
     <div class="bg-gray-950 min-h-screen">
       <.inner_container variant={:case_detail}>
-      <!-- Breadcrumb -->
-      <nav class="mb-4 sm:mb-6">
-        <ol class="flex items-center space-x-2 text-sm">
-          <li>
-            <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
-          </li>
-          <li class="text-gray-500">/</li>
-          <li>
-            <.link navigate={~p"/hub/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
-          </li>
-          <li class="text-gray-500">/</li>
-          <li class="text-gray-300">{@case_data.name}</li>
-        </ol>
-      </nav>
-      
+        <!-- Breadcrumb -->
+        <nav class="mb-4 sm:mb-6">
+          <ol class="flex items-center space-x-2 text-sm">
+            <li>
+              <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
+            </li>
+            <li class="text-gray-500">/</li>
+            <li>
+              <.link navigate={~p"/hub/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
+            </li>
+            <li class="text-gray-500">/</li>
+            <li class="text-gray-300">{@case_data.name}</li>
+          </ol>
+        </nav>
+        
     <!-- Enhanced Header -->
-      <div class="mb-4 sm:mb-6">
-        <!-- Title and Description Row -->
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-0 mb-4">
-          <div class="flex-1 min-w-0 sm:pr-6">
-            <h1 class="text-2xl sm:text-3xl font-bold text-white break-words">{@case_data.name}</h1>
-            <%= if @editing_description do %>
-              <form phx-submit="save_description" class="mt-2">
-                <textarea
-                  name="description"
-                  rows="2"
+        <div class="mb-4 sm:mb-6">
+          <!-- Title and Description Row -->
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-0 mb-4">
+            <div class="flex-1 min-w-0 sm:pr-6">
+              <h1 class="text-2xl sm:text-3xl font-bold text-white break-words">{@case_data.name}</h1>
+              <%= if @editing_description do %>
+                <form phx-submit="save_description" class="mt-2">
+                  <textarea
+                    name="description"
+                    rows="2"
+                    autofocus
+                    class="w-full rounded-lg border-white/10 bg-white/5 text-white text-sm"
+                  >{@case_data.description}</textarea>
+                  <div class="mt-1 flex gap-2">
+                    <button type="submit" class="px-3 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700">
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      phx-click="cancel_edit_field"
+                      phx-value-field="description"
+                      class="px-3 py-1 text-xs text-gray-400 hover:text-gray-200"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              <% else %>
+                <p
+                  class={[
+                    "mt-2 cursor-pointer hover:text-gray-200 group",
+                    if((@case_data.description || "") == "",
+                      do: "text-gray-600 italic",
+                      else: "text-gray-400"
+                    )
+                  ]}
+                  phx-click="edit_description"
+                >
+                  <%= if (@case_data.description || "") == "" do %>
+                    Click to add a description...
+                  <% else %>
+                    {@case_data.description}
+                  <% end %>
+                  <svg
+                    class="w-3.5 h-3.5 inline ml-1 text-gray-400 group-hover:text-blue-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                    />
+                  </svg>
+                </p>
+              <% end %>
+              
+    <!-- Progress Bar -->
+              <div class="mt-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-medium text-gray-400">Investigation Progress</span>
+                  <span class="text-xs font-medium text-blue-400">{@progress_percentage}%</span>
+                </div>
+                <div class="w-full bg-white/10 rounded-full h-1.5">
+                  <div
+                    class="bg-blue-500 h-1.5 rounded-full transition-all duration-500"
+                    style={"width: #{@progress_percentage}%"}
+                  >
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+    <!-- Primary Action Buttons -->
+            <div class="flex flex-wrap gap-2 sm:gap-3 sm:flex-shrink-0">
+              <button
+                phx-click="investigate_in_labs"
+                phx-value-case_id={@case_data.id}
+                class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700 shadow-lg transition-all"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                  />
+                </svg>
+                Try in Labs
+              </button>
+              <.link
+                navigate={~p"/hub/dd/cases/#{@case_data.id}/investigate"}
+                class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+                Investigate
+              </.link>
+              <.link
+                navigate={~p"/hub/dd/cases/#{@case_data.id}/blackboard"}
+                class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                  />
+                </svg>
+                Otevřít blackboard
+              </.link>
+              <button
+                phx-click="view_academy_content"
+                phx-value-case_id={@case_data.id}
+                class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.168 18.477 18.582 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                  />
+                </svg>
+                Academy
+              </button>
+            </div>
+          </div>
+          
+    <!-- Status, Risk, Tags and Controls Row -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <%= if @editing_tags do %>
+              <form phx-submit="save_tags" class="flex-1">
+                <input
+                  type="text"
+                  name="tags"
+                  value={Enum.join(@case_data.tags, ", ")}
                   autofocus
                   class="w-full rounded-lg border-white/10 bg-white/5 text-white text-sm"
-                >{@case_data.description}</textarea>
+                  placeholder="tag1, tag2, tag3"
+                />
                 <div class="mt-1 flex gap-2">
                   <button type="submit" class="px-3 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700">
                     Save
@@ -959,7 +1133,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <button
                     type="button"
                     phx-click="cancel_edit_field"
-                    phx-value-field="description"
+                    phx-value-field="tags"
                     class="px-3 py-1 text-xs text-gray-400 hover:text-gray-200"
                   >
                     Cancel
@@ -967,73 +1141,226 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </form>
             <% else %>
-              <p
-                class={[
-                  "mt-2 cursor-pointer hover:text-gray-200 group",
-                  if((@case_data.description || "") == "",
-                    do: "text-gray-600 italic",
-                    else: "text-gray-400"
-                  )
-                ]}
-                phx-click="edit_description"
-              >
-                <%= if (@case_data.description || "") == "" do %>
-                  Click to add a description...
-                <% else %>
-                  {@case_data.description}
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class={case_status_badge(@case_data.status)}>{Case.status_label(@case_data.status)}</span>
+                <span class={case_risk_badge(@case_data.risk_level)}>{Case.risk_label(@case_data.risk_level)} risk</span>
+                <%= for tag <- @case_data.tags do %>
+                  <span class="px-2 py-1 text-xs bg-white/10 rounded text-gray-300">
+                    {tag}
+                  </span>
                 <% end %>
-                <svg
-                  class="w-3.5 h-3.5 inline ml-1 text-gray-400 group-hover:text-blue-500"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+                <button
+                  phx-click="edit_tags"
+                  class="px-2 py-1 text-xs text-gray-400 hover:text-blue-500 border border-dashed border-white/10 rounded"
                 >
+                  Edit tags
+                </button>
+              </div>
+            <% end %>
+            
+    <!-- Control Buttons - Grouped Toolbar -->
+            <div class="flex items-center gap-1 sm:flex-shrink-0 bg-white/5 rounded-lg border border-white/5 p-1 overflow-x-auto">
+              <button
+                phx-click="export_case_json"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-300 rounded-md hover:bg-white/10 transition-colors"
+                title="Export case as JSON"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                   />
                 </svg>
-              </p>
-            <% end %>
-            
-    <!-- Progress Bar -->
-            <div class="mt-3">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-medium text-gray-400">Investigation Progress</span>
-                <span class="text-xs font-medium text-blue-400">{@progress_percentage}%</span>
-              </div>
-              <div class="w-full bg-white/10 rounded-full h-1.5">
-                <div
-                  class="bg-blue-500 h-1.5 rounded-full transition-all duration-500"
-                  style={"width: #{@progress_percentage}%"}
+                Export
+              </button>
+              <div class="w-px h-5 bg-white/10"></div>
+              <div class="flex items-center gap-1 px-1">
+                <span class="text-[10px] text-gray-500 uppercase tracking-wider">Status</span>
+                <select
+                  phx-change="set_status"
+                  name="status"
+                  class="text-xs rounded-md border-0 bg-transparent text-white py-1 pl-1 pr-6 focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
-                </div>
+                  <option value="draft" selected={@case_data.status == :draft} class="bg-gray-900">Draft</option>
+                  <option value="active" selected={@case_data.status == :active} class="bg-gray-900">Active</option>
+                  <option value="review" selected={@case_data.status == :review} class="bg-gray-900">Review</option>
+                  <option value="closed" selected={@case_data.status == :closed} class="bg-gray-900">Closed</option>
+                </select>
               </div>
+              <div class="w-px h-5 bg-white/10"></div>
+              <div class="flex items-center gap-1 px-1">
+                <span class="text-[10px] text-gray-500 uppercase tracking-wider">Risk</span>
+                <select
+                  phx-change="set_risk"
+                  name="risk"
+                  class="text-xs rounded-md border-0 bg-transparent text-white py-1 pl-1 pr-6 focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                >
+                  <option value="unknown" selected={@case_data.risk_level == :unknown} class="bg-gray-900">Unknown</option>
+                  <option value="low" selected={@case_data.risk_level == :low} class="bg-gray-900">Low</option>
+                  <option value="medium" selected={@case_data.risk_level == :medium} class="bg-gray-900">Medium</option>
+                  <option value="high" selected={@case_data.risk_level == :high} class="bg-gray-900">High</option>
+                  <option value="critical" selected={@case_data.risk_level == :critical} class="bg-gray-900">
+                    Critical
+                  </option>
+                </select>
+              </div>
+              <div class="w-px h-5 bg-white/10"></div>
+              <button
+                phx-click="delete_case_detail"
+                data-confirm={"Delete case '#{@case_data.name}'? This cannot be undone."}
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-indigo-400 rounded-md hover:bg-indigo-500/10 transition-colors"
+                title="Delete this case permanently"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
+                </svg>
+              </button>
             </div>
           </div>
-          
-    <!-- Primary Action Buttons -->
-          <div class="flex flex-wrap gap-2 sm:gap-3 sm:flex-shrink-0">
+        </div>
+        
+    <!-- Tabs - Flowbite Underline Style -->
+        <div class="mb-4 sm:mb-6 border-b border-white/10 -mx-3 px-3 sm:mx-0 sm:px-0">
+          <nav class="flex gap-0.5 sm:gap-1 -mb-px overflow-x-auto scrollbar-thin pb-px" role="tablist">
             <button
-              phx-click="investigate_in_labs"
-              phx-value-case_id={@case_data.id}
-              class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700 shadow-lg transition-all"
+              phx-click="switch_tab"
+              phx-value-tab="overview"
+              role="tab"
+              aria-selected={@active_tab == :overview}
+              class={tab_class(@active_tab, :overview)}
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                  d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
                 />
               </svg>
-              Try in Labs
+              Overview
             </button>
-            <.link
-              navigate={~p"/hub/dd/cases/#{@case_data.id}/investigate"}
-              class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="entities"
+              role="tab"
+              aria-selected={@active_tab == :entities}
+              class={tab_class(@active_tab, :entities)}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+              Entities
+              <span class={[
+                "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+                if(@active_tab == :entities, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+              ]}>
+                {length(@case_entities)}
+              </span>
+            </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="graph"
+              role="tab"
+              aria-selected={@active_tab == :graph}
+              class={tab_class(@active_tab, :graph)}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                />
+              </svg>
+              Graph
+              <span class={[
+                "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+                if(@active_tab == :graph, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+              ]}>
+                {length(@case_graph)}
+              </span>
+            </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="readme"
+              role="tab"
+              aria-selected={@active_tab == :readme}
+              class={tab_class(@active_tab, :readme)}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+              README
+              <%= if (@readme || "") != "" do %>
+                <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <% end %>
+            </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="agents"
+              role="tab"
+              aria-selected={@active_tab == :agents}
+              class={tab_class(@active_tab, :agents)}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+              AGENTS
+              <%= if (@agents_md || "") != "" do %>
+                <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <% end %>
+            </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="timeline"
+              role="tab"
+              aria-selected={@active_tab == :timeline}
+              class={tab_class(@active_tab, :timeline)}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              Timeline
+              <span class={[
+                "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+                if(@active_tab == :timeline, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+              ]}>
+                {length(@timeline_entries)}
+              </span>
+            </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="investigations"
+              role="tab"
+              aria-selected={@active_tab == :investigations}
+              class={tab_class(@active_tab, :investigations)}
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -1043,357 +1370,69 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                 />
               </svg>
-              Investigate
-            </.link>
-            <.link
-              navigate={~p"/hub/dd/cases/#{@case_data.id}/blackboard"}
-              class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
-                />
-              </svg>
-              Otevřít blackboard
-            </.link>
-            <button
-              phx-click="view_academy_content"
-              phx-value-case_id={@case_data.id}
-              class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.168 18.477 18.582 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                />
-              </svg>
-              Academy
+              Investigations
+              <span class={[
+                "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+                if(@active_tab == :investigations, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+              ]}>
+                {length(@case_investigations)}
+              </span>
             </button>
-          </div>
+          </nav>
         </div>
         
-    <!-- Status, Risk, Tags and Controls Row -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-          <%= if @editing_tags do %>
-            <form phx-submit="save_tags" class="flex-1">
-              <input
-                type="text"
-                name="tags"
-                value={Enum.join(@case_data.tags, ", ")}
-                autofocus
-                class="w-full rounded-lg border-white/10 bg-white/5 text-white text-sm"
-                placeholder="tag1, tag2, tag3"
-              />
-              <div class="mt-1 flex gap-2">
-                <button type="submit" class="px-3 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700">
-                  Save
-                </button>
-                <button
-                  type="button"
-                  phx-click="cancel_edit_field"
-                  phx-value-field="tags"
-                  class="px-3 py-1 text-xs text-gray-400 hover:text-gray-200"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          <% else %>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class={case_status_badge(@case_data.status)}>{Case.status_label(@case_data.status)}</span>
-              <span class={case_risk_badge(@case_data.risk_level)}>{Case.risk_label(@case_data.risk_level)} risk</span>
-              <%= for tag <- @case_data.tags do %>
-                <span class="px-2 py-1 text-xs bg-white/10 rounded text-gray-300">
-                  {tag}
-                </span>
-              <% end %>
-              <button
-                phx-click="edit_tags"
-                class="px-2 py-1 text-xs text-gray-400 hover:text-blue-500 border border-dashed border-white/10 rounded"
-              >
-                Edit tags
-              </button>
-            </div>
-          <% end %>
-          
-    <!-- Control Buttons - Grouped Toolbar -->
-          <div class="flex items-center gap-1 sm:flex-shrink-0 bg-white/5 rounded-lg border border-white/5 p-1 overflow-x-auto">
-            <button
-              phx-click="export_case_json"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-300 rounded-md hover:bg-white/10 transition-colors"
-              title="Export case as JSON"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              Export
-            </button>
-            <div class="w-px h-5 bg-white/10"></div>
-            <div class="flex items-center gap-1 px-1">
-              <span class="text-[10px] text-gray-500 uppercase tracking-wider">Status</span>
-              <select
-                phx-change="set_status"
-                name="status"
-                class="text-xs rounded-md border-0 bg-transparent text-white py-1 pl-1 pr-6 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-              >
-                <option value="draft" selected={@case_data.status == :draft} class="bg-gray-900">Draft</option>
-                <option value="active" selected={@case_data.status == :active} class="bg-gray-900">Active</option>
-                <option value="review" selected={@case_data.status == :review} class="bg-gray-900">Review</option>
-                <option value="closed" selected={@case_data.status == :closed} class="bg-gray-900">Closed</option>
-              </select>
-            </div>
-            <div class="w-px h-5 bg-white/10"></div>
-            <div class="flex items-center gap-1 px-1">
-              <span class="text-[10px] text-gray-500 uppercase tracking-wider">Risk</span>
-              <select
-                phx-change="set_risk"
-                name="risk"
-                class="text-xs rounded-md border-0 bg-transparent text-white py-1 pl-1 pr-6 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-              >
-                <option value="unknown" selected={@case_data.risk_level == :unknown} class="bg-gray-900">Unknown</option>
-                <option value="low" selected={@case_data.risk_level == :low} class="bg-gray-900">Low</option>
-                <option value="medium" selected={@case_data.risk_level == :medium} class="bg-gray-900">Medium</option>
-                <option value="high" selected={@case_data.risk_level == :high} class="bg-gray-900">High</option>
-                <option value="critical" selected={@case_data.risk_level == :critical} class="bg-gray-900">Critical</option>
-              </select>
-            </div>
-            <div class="w-px h-5 bg-white/10"></div>
-            <button
-              phx-click="delete_case_detail"
-              data-confirm={"Delete case '#{@case_data.name}'? This cannot be undone."}
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-indigo-400 rounded-md hover:bg-indigo-500/10 transition-colors"
-              title="Delete this case permanently"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Tabs - Flowbite Underline Style -->
-      <div class="mb-4 sm:mb-6 border-b border-white/10 -mx-3 px-3 sm:mx-0 sm:px-0">
-        <nav class="flex gap-0.5 sm:gap-1 -mb-px overflow-x-auto scrollbar-thin pb-px" role="tablist">
-          <button
-            phx-click="switch_tab"
-            phx-value-tab="overview"
-            role="tab"
-            aria-selected={@active_tab == :overview}
-            class={tab_class(@active_tab, :overview)}
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-              />
-            </svg>
-            Overview
-          </button>
-          <button
-            phx-click="switch_tab"
-            phx-value-tab="entities"
-            role="tab"
-            aria-selected={@active_tab == :entities}
-            class={tab_class(@active_tab, :entities)}
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
-            Entities
-            <span class={[
-              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
-              if(@active_tab == :entities, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
-            ]}>
-              {length(@case_entities)}
-            </span>
-          </button>
-          <button
-            phx-click="switch_tab"
-            phx-value-tab="graph"
-            role="tab"
-            aria-selected={@active_tab == :graph}
-            class={tab_class(@active_tab, :graph)}
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-              />
-            </svg>
-            Graph
-            <span class={[
-              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
-              if(@active_tab == :graph, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
-            ]}>
-              {length(@case_graph)}
-            </span>
-          </button>
-          <button
-            phx-click="switch_tab"
-            phx-value-tab="readme"
-            role="tab"
-            aria-selected={@active_tab == :readme}
-            class={tab_class(@active_tab, :readme)}
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            README
-            <%= if (@readme || "") != "" do %>
-              <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-            <% end %>
-          </button>
-          <button
-            phx-click="switch_tab"
-            phx-value-tab="agents"
-            role="tab"
-            aria-selected={@active_tab == :agents}
-            class={tab_class(@active_tab, :agents)}
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-              />
-            </svg>
-            AGENTS
-            <%= if (@agents_md || "") != "" do %>
-              <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-            <% end %>
-          </button>
-          <button
-            phx-click="switch_tab"
-            phx-value-tab="timeline"
-            role="tab"
-            aria-selected={@active_tab == :timeline}
-            class={tab_class(@active_tab, :timeline)}
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            Timeline
-            <span class={[
-              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
-              if(@active_tab == :timeline, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
-            ]}>
-              {length(@timeline_entries)}
-            </span>
-          </button>
-          <button
-            phx-click="switch_tab"
-            phx-value-tab="investigations"
-            role="tab"
-            aria-selected={@active_tab == :investigations}
-            class={tab_class(@active_tab, :investigations)}
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            Investigations
-            <span class={[
-              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
-              if(@active_tab == :investigations, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
-            ]}>
-              {length(@case_investigations)}
-            </span>
-          </button>
-        </nav>
-      </div>
-      
     <!-- Tab Content -->
-      <div class="bg-white/5 rounded-lg shadow p-3 sm:p-4 md:p-6" id="tab-content" phx-hook="FileDownload">
-        <!-- Section Header: Summary + Export -->
-        <.section_header
-          tab={@active_tab}
-          case_data={@case_data}
-          case_entities={@case_entities}
-          case_graph={@case_graph}
-          readme={@readme}
-          agents_md={@agents_md}
-          timeline_entries={@timeline_entries}
-        />
-        <!-- Section Content -->
-        <%= case @active_tab do %>
-          <% :overview -> %>
-            <.overview_tab
-              case_data={@case_data}
-              entities={@case_entities}
-              graph={@case_graph}
-              editing_notes={@editing_notes}
-              digital_footprint_aggregate={@digital_footprint_aggregate}
-              progress_percentage={@progress_percentage}
-            />
-          <% :entities -> %>
-            <.entities_tab
-              entities={@case_entities}
-              show_add_entity={@show_add_entity}
-              available_entities={@available_entities}
-              case_entity_ids={@case_data.entity_ids}
-              entity_search_query={@entity_search_query}
-              entity_filter={@entity_filter}
-            />
-          <% :graph -> %>
-            <.graph_tab graph={@case_graph} entities={@case_entities} />
-          <% :readme -> %>
-            <.markdown_tab content={@readme} title="README.md" tab="readme" />
-          <% :agents -> %>
-            <.markdown_tab content={@agents_md} title="AGENTS.md" tab="agents" />
-          <% :timeline -> %>
-            <.case_timeline entries={@timeline_entries} />
-          <% :investigations -> %>
-            <.investigations_tab investigations={@case_investigations} case_id={@case_data.id} />
-        <% end %>
-      </div>
+        <div class="bg-white/5 rounded-lg shadow p-3 sm:p-4 md:p-6" id="tab-content" phx-hook="FileDownload">
+          <!-- Section Header: Summary + Export -->
+          <.section_header
+            tab={@active_tab}
+            case_data={@case_data}
+            case_entities={@case_entities}
+            case_graph={@case_graph}
+            readme={@readme}
+            agents_md={@agents_md}
+            timeline_entries={@timeline_entries}
+          />
+          <!-- Section Content -->
+          <%= case @active_tab do %>
+            <% :overview -> %>
+              <.overview_tab
+                case_data={@case_data}
+                entities={@case_entities}
+                graph={@case_graph}
+                editing_notes={@editing_notes}
+                digital_footprint_aggregate={@digital_footprint_aggregate}
+                progress_percentage={@progress_percentage}
+              />
+            <% :entities -> %>
+              <.entities_tab
+                entities={@case_entities}
+                show_add_entity={@show_add_entity}
+                available_entities={@available_entities}
+                case_entity_ids={@case_data.entity_ids}
+                entity_search_query={@entity_search_query}
+                entity_filter={@entity_filter}
+              />
+            <% :graph -> %>
+              <.graph_tab graph={@case_graph} entities={@case_entities} />
+            <% :readme -> %>
+              <.markdown_tab content={@readme} title="README.md" tab="readme" />
+            <% :agents -> %>
+              <.markdown_tab content={@agents_md} title="AGENTS.md" tab="agents" />
+            <% :timeline -> %>
+              <.case_timeline entries={@timeline_entries} />
+            <% :investigations -> %>
+              <.investigations_tab investigations={@case_investigations} case_id={@case_data.id} />
+          <% end %>
+        </div>
 
-      <.digital_footprint_modal
-        show_footprint_modal={@show_footprint_modal}
-        digital_footprint_aggregate={@digital_footprint_aggregate}
-        case_entities={@case_entities}
-        entities={@case_entities}
-        footprint_focus={assigns[:footprint_focus] || :overview}
-      />
+        <.digital_footprint_modal
+          show_footprint_modal={@show_footprint_modal}
+          digital_footprint_aggregate={@digital_footprint_aggregate}
+          case_entities={@case_entities}
+          entities={@case_entities}
+          footprint_focus={assigns[:footprint_focus] || :overview}
+        />
       </.inner_container>
     </div>
     """
@@ -1404,243 +1443,243 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     ~H"""
     <div class="bg-gray-950 min-h-screen">
       <.inner_container variant={:app}>
-      <!-- Header -->
-      <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <nav class="mb-2">
-            <ol class="flex items-center space-x-2 text-sm">
-              <li>
-                <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
-              </li>
-              <li class="text-gray-500">/</li>
-              <li class="text-gray-300">Cases</li>
-            </ol>
-          </nav>
-          <h1 class="text-3xl font-bold text-white">Cases</h1>
-        </div>
-        <.link
-          navigate={~p"/hub/dd/cases/new"}
-          class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow"
-        >
-          + New Case
-        </.link>
-      </div>
-      
-    <!-- Filter + Search -->
-      <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
-        <select
-          phx-change="filter_status"
-          name="status"
-          class="rounded-lg border-white/10 bg-white/5 text-white text-sm"
-        >
-          <option value="">All Statuses</option>
-          <option value="draft" selected={@filter_status == :draft}>Draft</option>
-          <option value="active" selected={@filter_status == :active}>Active</option>
-          <option value="review" selected={@filter_status == :review}>Review</option>
-          <option value="closed" selected={@filter_status == :closed}>Closed</option>
-        </select>
-        <form phx-change="search_cases" class="flex-1 max-w-md">
-          <input
-            type="text"
-            name="query"
-            value={@search_query}
-            placeholder="Search cases..."
-            class="w-full rounded-lg border-white/10 bg-white/5 text-white text-sm"
-            phx-debounce="300"
-          />
-        </form>
-      </div>
-      
-    <!-- Cases List -->
-      <%= if Enum.empty?(@cases) do %>
-        <div class="bg-gray-800/50 border border-gray-700 rounded-lg shadow p-12 text-center">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
-          <h3 class="mt-4 text-lg font-medium text-white">No cases</h3>
-          <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
-            Create your first investigation case to organize entities, relationships, and evidence.
-          </p>
+        <!-- Header -->
+        <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <nav class="mb-2">
+              <ol class="flex items-center space-x-2 text-sm">
+                <li>
+                  <.link navigate={~p"/hub/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
+                </li>
+                <li class="text-gray-500">/</li>
+                <li class="text-gray-300">Cases</li>
+              </ol>
+            </nav>
+            <h1 class="text-3xl font-bold text-white">Cases</h1>
+          </div>
           <.link
             navigate={~p"/hub/dd/cases/new"}
-            class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-            Create First Case
+            + New Case
           </.link>
         </div>
-      <% else %>
-        <!-- Mobile Card Layout -->
-        <div class="space-y-2 sm:hidden">
-          <%= for c <- @cases do %>
+        
+    <!-- Filter + Search -->
+        <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
+          <select
+            phx-change="filter_status"
+            name="status"
+            class="rounded-lg border-white/10 bg-white/5 text-white text-sm"
+          >
+            <option value="">All Statuses</option>
+            <option value="draft" selected={@filter_status == :draft}>Draft</option>
+            <option value="active" selected={@filter_status == :active}>Active</option>
+            <option value="review" selected={@filter_status == :review}>Review</option>
+            <option value="closed" selected={@filter_status == :closed}>Closed</option>
+          </select>
+          <form phx-change="search_cases" class="flex-1 max-w-md">
+            <input
+              type="text"
+              name="query"
+              value={@search_query}
+              placeholder="Search cases..."
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-sm"
+              phx-debounce="300"
+            />
+          </form>
+        </div>
+        
+    <!-- Cases List -->
+        <%= if Enum.empty?(@cases) do %>
+          <div class="bg-gray-800/50 border border-gray-700 rounded-lg shadow p-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-white">No cases</h3>
+            <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
+              Create your first investigation case to organize entities, relationships, and evidence.
+            </p>
             <.link
-              navigate={~p"/hub/dd/cases/#{c.id}"}
-              class="block bg-white/5 rounded-lg p-4 hover:bg-white/5 active:scale-[0.99] transition-all"
+              navigate={~p"/hub/dd/cases/new"}
+              class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
             >
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <h3 class="font-medium text-blue-400 text-sm leading-tight break-words min-w-0">
-                  {c.name}
-                </h3>
-                <button
-                  phx-click="delete_case"
-                  phx-value-id={c.id}
-                  data-confirm="Delete this case?"
-                  class="text-indigo-400 hover:text-indigo-300 text-xs flex-shrink-0 p-1"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                    />
-                  </svg>
-                </button>
-              </div>
-              <%= if (c.description || "") != "" do %>
-                <p class="text-xs text-gray-500 mb-2 line-clamp-2">{c.description}</p>
-              <% end %>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class={case_status_badge(c.status)}>{Case.status_label(c.status)}</span>
-                <span class={case_risk_badge(c.risk_level)}>{Case.risk_label(c.risk_level)}</span>
-                <span class="text-xs text-gray-500">{length(c.entity_ids)} entities</span>
-                <span class="text-xs text-gray-600 ml-auto">{format_date(c.updated_at)}</span>
-              </div>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              Create First Case
             </.link>
-          <% end %>
-        </div>
-        <!-- Desktop Table Layout -->
-        <div class="hidden sm:block bg-white/5 rounded-lg shadow overflow-hidden">
-          <table class="min-w-full divide-y divide-white/5">
-            <thead class="bg-gray-950">
-              <tr>
-                <th
-                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
-                  phx-click="sort_cases"
-                  phx-value-field="name"
-                >
-                  <span class="flex items-center gap-1">
-                    Case
-                    <%= if @sort_by == :name do %>
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <%= if @sort_dir == :asc do %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        <% else %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        <% end %>
-                      </svg>
-                    <% end %>
-                  </span>
-                </th>
-                <th class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Entities</th>
-                <th
-                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
-                  phx-click="sort_cases"
-                  phx-value-field="status"
-                >
-                  <span class="flex items-center gap-1">
-                    Status
-                    <%= if @sort_by == :status do %>
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <%= if @sort_dir == :asc do %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        <% else %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        <% end %>
-                      </svg>
-                    <% end %>
-                  </span>
-                </th>
-                <th
-                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
-                  phx-click="sort_cases"
-                  phx-value-field="risk_level"
-                >
-                  <span class="flex items-center gap-1">
-                    Risk
-                    <%= if @sort_by == :risk_level do %>
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <%= if @sort_dir == :asc do %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        <% else %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        <% end %>
-                      </svg>
-                    <% end %>
-                  </span>
-                </th>
-                <th
-                  class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
-                  phx-click="sort_cases"
-                  phx-value-field="updated_at"
-                >
-                  <span class="flex items-center gap-1">
-                    Updated
-                    <%= if @sort_by == :updated_at do %>
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <%= if @sort_dir == :asc do %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        <% else %>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        <% end %>
-                      </svg>
-                    <% end %>
-                  </span>
-                </th>
-                <th class="px-4 md:px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-white/5">
-              <%= for c <- @cases do %>
-                <tr class="hover:bg-white/5">
-                  <td class="px-4 md:px-6 py-4">
-                    <.link
-                      navigate={~p"/hub/dd/cases/#{c.id}"}
-                      class="font-medium text-blue-400 hover:underline hover:text-blue-300"
-                    >
-                      {c.name}
-                    </.link>
-                    <%= if (c.description || "") != "" do %>
-                      <div class="text-xs text-gray-400 mt-1 line-clamp-1 max-w-xs" title={c.description}>
-                        {c.description}
-                      </div>
-                    <% end %>
-                  </td>
-                  <td class="px-4 md:px-6 py-4 text-white">
-                    {length(c.entity_ids)}
-                  </td>
-                  <td class="px-4 md:px-6 py-4">
-                    <span class={case_status_badge(c.status)}>{Case.status_label(c.status)}</span>
-                  </td>
-                  <td class="px-4 md:px-6 py-4">
-                    <span class={case_risk_badge(c.risk_level)}>{Case.risk_label(c.risk_level)}</span>
-                  </td>
-                  <td class="px-4 md:px-6 py-4 text-sm text-gray-400">
-                    {format_date(c.updated_at)}
-                  </td>
-                  <td class="px-4 md:px-6 py-4 text-right">
-                    <button
-                      phx-click="delete_case"
-                      phx-value-id={c.id}
-                      data-confirm="Delete this case?"
-                      class="text-indigo-400 hover:text-indigo-300 text-sm"
-                    >
-                      Delete
-                    </button>
-                  </td>
+          </div>
+        <% else %>
+          <!-- Mobile Card Layout -->
+          <div class="space-y-2 sm:hidden">
+            <%= for c <- @cases do %>
+              <.link
+                navigate={~p"/hub/dd/cases/#{c.id}"}
+                class="block bg-white/5 rounded-lg p-4 hover:bg-white/5 active:scale-[0.99] transition-all"
+              >
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <h3 class="font-medium text-blue-400 text-sm leading-tight break-words min-w-0">
+                    {c.name}
+                  </h3>
+                  <button
+                    phx-click="delete_case"
+                    phx-value-id={c.id}
+                    data-confirm="Delete this case?"
+                    class="text-indigo-400 hover:text-indigo-300 text-xs flex-shrink-0 p-1"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <%= if (c.description || "") != "" do %>
+                  <p class="text-xs text-gray-500 mb-2 line-clamp-2">{c.description}</p>
+                <% end %>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class={case_status_badge(c.status)}>{Case.status_label(c.status)}</span>
+                  <span class={case_risk_badge(c.risk_level)}>{Case.risk_label(c.risk_level)}</span>
+                  <span class="text-xs text-gray-500">{length(c.entity_ids)} entities</span>
+                  <span class="text-xs text-gray-600 ml-auto">{format_date(c.updated_at)}</span>
+                </div>
+              </.link>
+            <% end %>
+          </div>
+          <!-- Desktop Table Layout -->
+          <div class="hidden sm:block bg-white/5 rounded-lg shadow overflow-hidden">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-gray-950">
+                <tr>
+                  <th
+                    class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                    phx-click="sort_cases"
+                    phx-value-field="name"
+                  >
+                    <span class="flex items-center gap-1">
+                      Case
+                      <%= if @sort_by == :name do %>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <%= if @sort_dir == :asc do %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                          <% else %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          <% end %>
+                        </svg>
+                      <% end %>
+                    </span>
+                  </th>
+                  <th class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Entities</th>
+                  <th
+                    class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                    phx-click="sort_cases"
+                    phx-value-field="status"
+                  >
+                    <span class="flex items-center gap-1">
+                      Status
+                      <%= if @sort_by == :status do %>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <%= if @sort_dir == :asc do %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                          <% else %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          <% end %>
+                        </svg>
+                      <% end %>
+                    </span>
+                  </th>
+                  <th
+                    class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                    phx-click="sort_cases"
+                    phx-value-field="risk_level"
+                  >
+                    <span class="flex items-center gap-1">
+                      Risk
+                      <%= if @sort_by == :risk_level do %>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <%= if @sort_dir == :asc do %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                          <% else %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          <% end %>
+                        </svg>
+                      <% end %>
+                    </span>
+                  </th>
+                  <th
+                    class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
+                    phx-click="sort_cases"
+                    phx-value-field="updated_at"
+                  >
+                    <span class="flex items-center gap-1">
+                      Updated
+                      <%= if @sort_by == :updated_at do %>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <%= if @sort_dir == :asc do %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                          <% else %>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          <% end %>
+                        </svg>
+                      <% end %>
+                    </span>
+                  </th>
+                  <th class="px-4 md:px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase">Actions</th>
                 </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      <% end %>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                <%= for c <- @cases do %>
+                  <tr class="hover:bg-white/5">
+                    <td class="px-4 md:px-6 py-4">
+                      <.link
+                        navigate={~p"/hub/dd/cases/#{c.id}"}
+                        class="font-medium text-blue-400 hover:underline hover:text-blue-300"
+                      >
+                        {c.name}
+                      </.link>
+                      <%= if (c.description || "") != "" do %>
+                        <div class="text-xs text-gray-400 mt-1 line-clamp-1 max-w-xs" title={c.description}>
+                          {c.description}
+                        </div>
+                      <% end %>
+                    </td>
+                    <td class="px-4 md:px-6 py-4 text-white">
+                      {length(c.entity_ids)}
+                    </td>
+                    <td class="px-4 md:px-6 py-4">
+                      <span class={case_status_badge(c.status)}>{Case.status_label(c.status)}</span>
+                    </td>
+                    <td class="px-4 md:px-6 py-4">
+                      <span class={case_risk_badge(c.risk_level)}>{Case.risk_label(c.risk_level)}</span>
+                    </td>
+                    <td class="px-4 md:px-6 py-4 text-sm text-gray-400">
+                      {format_date(c.updated_at)}
+                    </td>
+                    <td class="px-4 md:px-6 py-4 text-right">
+                      <button
+                        phx-click="delete_case"
+                        phx-value-id={c.id}
+                        data-confirm="Delete this case?"
+                        class="text-indigo-400 hover:text-indigo-300 text-sm"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% end %>
       </.inner_container>
     </div>
     """
@@ -1859,138 +1898,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       :csv ->
         {assigns.agents_md, "#{case_name}-agents.txt", "text/plain"}
     end
-  end
-
-  defp format_export(data, basename, :json) do
-    content = Jason.encode!(data, pretty: true)
-    {content, "#{basename}.json", "application/json"}
-  end
-
-  defp format_export(data, basename, :csv) when is_list(data) do
-    content = to_csv(data)
-    {content, "#{basename}.csv", "text/csv"}
-  end
-
-  defp format_export(data, basename, :csv) when is_map(data) do
-    content = to_csv([data])
-    {content, "#{basename}.csv", "text/csv"}
-  end
-
-  defp format_export(data, basename, :markdown) when is_list(data) do
-    content = to_markdown_table(data)
-    {content, "#{basename}.md", "text/markdown"}
-  end
-
-  defp format_export(data, basename, :markdown) when is_map(data) do
-    content = to_markdown_table([data])
-    {content, "#{basename}.md", "text/markdown"}
-  end
-
-  defp serialize_case(case_data) do
-    %{
-      id: case_data.id,
-      name: case_data.name,
-      description: case_data.description,
-      status: case_data.status,
-      risk_level: case_data.risk_level,
-      tags: case_data.tags,
-      notes: case_data.notes,
-      entity_count: length(case_data.entity_ids),
-      created_at: format_date(case_data.created_at),
-      updated_at: format_date(case_data.updated_at)
-    }
-  end
-
-  defp serialize_entity(entity) do
-    %{
-      id: entity.id,
-      name: entity.name,
-      type: entity.type,
-      identifiers: Enum.map_join(entity.identifiers, "; ", fn {k, v} -> "#{k}=#{v}" end),
-      created_at: format_date(entity.created_at),
-      updated_at: format_date(entity.updated_at)
-    }
-  end
-
-  defp to_csv([]), do: ""
-
-  defp to_csv([first | _] = rows) do
-    headers = first |> Map.keys() |> Enum.sort()
-    header_line = Enum.map_join(headers, ",", &csv_escape(to_string(&1)))
-
-    data_lines =
-      Enum.map_join(rows, "\n", fn row ->
-        Enum.map_join(headers, ",", fn h ->
-          row |> Map.get(h, "") |> to_string() |> csv_escape()
-        end)
-      end)
-
-    "#{header_line}\n#{data_lines}"
-  end
-
-  defp csv_escape(value) do
-    if String.contains?(value, [",", "\"", "\n"]) do
-      "\"#{String.replace(value, "\"", "\"\"")}\""
-    else
-      value
-    end
-  end
-
-  defp to_markdown_table([]), do: "_No data_"
-
-  defp to_markdown_table([first | _] = rows) do
-    headers = first |> Map.keys() |> Enum.sort()
-    header_line = "| " <> Enum.map_join(headers, " | ", &to_string/1) <> " |"
-    separator = "| " <> Enum.map_join(headers, " | ", fn _ -> "---" end) <> " |"
-
-    data_lines =
-      Enum.map_join(rows, "\n", fn row ->
-        "| " <>
-          Enum.map_join(headers, " | ", fn h ->
-            row |> Map.get(h, "") |> to_string() |> String.replace("|", "\\|")
-          end) <> " |"
-      end)
-
-    "#{header_line}\n#{separator}\n#{data_lines}"
-  end
-
-  defp graph_payload(assigns) do
-    entities = Map.get(assigns, :case_entities) || Map.get(assigns, :entities) || []
-    graph = Map.get(assigns, :case_graph) || Map.get(assigns, :graph) || []
-
-    nodes =
-      Enum.map(entities, fn entity ->
-        identifiers_str =
-          Enum.map_join(entity.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end)
-
-        %{
-          id: entity.id,
-          name: entity.name,
-          type: to_string(entity.type),
-          identifiers: identifiers_str,
-          url: "/hub/dd/entities/#{entity.id}"
-        }
-      end)
-
-    edges =
-      Enum.map(graph, fn rel ->
-        %{
-          id: rel.id,
-          source: rel.from_id,
-          target: rel.to_id,
-          type: to_string(rel.type),
-          label: Relationship.label(rel.type)
-        }
-      end)
-
-    %{nodes: nodes, edges: edges}
-  end
-
-  defp slug(name) do
-    name
-    |> String.downcase()
-    |> String.replace(~r/[^a-z0-9]+/, "-")
-    |> String.trim("-")
   end
 
   @status_workflow [:draft, :active, :review, :closed]
@@ -4179,27 +4086,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end
   end
 
-  defp classify_osint_source(source) do
-    s = String.downcase(to_string(source))
-
-    cond do
-      String.contains?(s, ["github", "gitlab", "npm", "kaggle", "bitbucket"]) -> :code
-      String.contains?(s, ["twitter", "facebook", "instagram", "keybase"]) -> :social
-      String.contains?(s, ["linkedin", "xing"]) -> :professional
-      String.contains?(s, ["ico", "registry", "clay", "check"]) -> :registry
-      String.contains?(s, ["web", "search", "medium", "blog"]) -> :web
-      true -> :other
-    end
-  end
-
-  defp format_osint_source(source) do
-    source
-    |> to_string()
-    |> String.replace("_", " ")
-    |> String.split(" ")
-    |> Enum.map_join(" ", &String.capitalize/1)
-  end
-
   defp render_markdown(nil), do: ""
   defp render_markdown(""), do: ""
 
@@ -4279,21 +4165,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     "Due Diligence: #{case_data.name}. #{entity_count} entities (#{persons} persons, #{companies} companies). Status: #{status}, Risk: #{risk}."
   end
 
-  defp format_date(nil), do: "N/A"
-
-  defp format_date(%DateTime{} = dt) do
-    Calendar.strftime(dt, "%Y-%m-%d %H:%M")
-  end
-
-  defp format_date(date_string) when is_binary(date_string) do
-    case DateTime.from_iso8601(date_string) do
-      {:ok, dt, _offset} -> Calendar.strftime(dt, "%Y-%m-%d %H:%M")
-      _ -> date_string
-    end
-  end
-
-  defp format_date(_other), do: "N/A"
-
   defp social_icon_class(platform) do
     case String.downcase(to_string(platform)) do
       "github" -> "bg-gray-700 text-white"
@@ -4321,12 +4192,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       other -> String.upcase(String.slice(other, 0, 2))
     end
   end
-
-  defp identifier_is_url?(value) when is_binary(value) do
-    String.starts_with?(value, "http://") or String.starts_with?(value, "https://")
-  end
-
-  defp identifier_is_url?(_), do: false
 
   defp identifier_icon_class(key) do
     case String.downcase(to_string(key)) do
@@ -4356,14 +4221,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end
   end
 
-  defp identifier_display_key(key) do
-    key
-    |> to_string()
-    |> String.replace("_", " ")
-    |> String.split(" ")
-    |> Enum.map_join(" ", &String.capitalize/1)
-  end
-
   defp entity_risk_class(risk) do
     case to_string(risk) do
       "LOW" -> "bg-green-500/10 text-green-400 border-green-500/20"
@@ -4374,190 +4231,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       "INFORMATIONAL" -> "bg-blue-500/10 text-blue-400 border-blue-500/20"
       _ -> "bg-gray-500/10 text-gray-400 border-gray-500/20"
     end
-  end
-
-  # Enhancement helper functions
-
-  @spec calculate_digital_footprint_aggregate(list() | map()) :: map()
-  defp calculate_digital_footprint_aggregate(%{} = entity) do
-    calculate_digital_footprint_aggregate([entity])
-  end
-
-  defp calculate_digital_footprint_aggregate(entities) when is_list(entities) do
-    contributing_entities =
-      entities
-      |> Enum.map(fn entity ->
-        analysis = Map.get(entity, :analysis, %{})
-
-        score =
-          case get_in(analysis, ["digital_footprint", "results", "footprint_score"]) do
-            score when is_number(score) ->
-              score
-
-            score_str when is_binary(score_str) ->
-              case Integer.parse(score_str) do
-                {score, _} -> score
-                :error -> 0
-              end
-
-            _ ->
-              0
-          end
-
-        platforms = extract_entity_platforms(entity)
-
-        %{
-          id: Map.get(entity, :id, "unknown"),
-          name: Map.get(entity, :name, "Unknown"),
-          type: Map.get(entity, :type, :unknown),
-          footprint_score: score,
-          platforms: platforms
-        }
-      end)
-      |> Enum.filter(&(&1.footprint_score > 0))
-      |> Enum.sort_by(& &1.footprint_score, :desc)
-
-    total_score =
-      if contributing_entities == [] do
-        0
-      else
-        contributing_entities
-        |> Enum.map(& &1.footprint_score)
-        |> Enum.sum()
-        |> div(length(contributing_entities))
-        |> max(1)
-        |> min(10)
-      end
-
-    platform_categories = build_platform_categories(contributing_entities)
-
-    %{
-      total_score: total_score,
-      contributing_entities: contributing_entities,
-      platform_categories: platform_categories
-    }
-  end
-
-  defp extract_entity_platforms(entity) do
-    identifiers = Map.get(entity, :identifiers, %{})
-    analysis = Map.get(entity, :analysis, %{})
-
-    # Extract platform names from identifiers that are URLs
-    url_platforms =
-      identifiers
-      |> Enum.filter(fn {_k, v} ->
-        is_binary(v) and (String.starts_with?(v, "http://") or String.starts_with?(v, "https://"))
-      end)
-      |> Enum.map(fn {k, _v} -> to_string(k) end)
-
-    # Extract from digital footprint analysis if available
-    analysis_platforms =
-      case get_in(analysis, ["digital_footprint", "results", "platforms_found"]) do
-        platforms when is_list(platforms) -> platforms
-        _ -> []
-      end
-
-    Enum.uniq(url_platforms ++ analysis_platforms)
-  end
-
-  defp build_platform_categories(contributing_entities) do
-    all_platforms = Enum.flat_map(contributing_entities, &Map.get(&1, :platforms, []))
-
-    all_platforms
-    |> Enum.map(&classify_platform/1)
-    |> Enum.frequencies()
-  end
-
-  defp classify_platform(platform) do
-    case String.downcase(to_string(platform)) do
-      p when p in ~w(github gitlab bitbucket npm) -> "code"
-      p when p in ~w(linkedin xing) -> "professional"
-      p when p in ~w(twitter facebook instagram tiktok) -> "social"
-      p when p in ~w(medium substack blog wordpress) -> "content"
-      p when p in ~w(keybase signal telegram whatsapp) -> "communication"
-      _ -> "other"
-    end
-  end
-
-  @spec calculate_case_progress(Case.t(), list(), list()) :: integer()
-  defp calculate_case_progress(case_data, entities, graph) do
-    progress_factors = [
-      # Basic case setup (20%)
-      {case_data.description != "", 5},
-      {case_data.tags != [], 5},
-      {case_data.notes != "", 5},
-      {case_data.status != :draft, 5},
-
-      # Entity and relationship data (40%)
-      {entities != [], 10},
-      {length(entities) >= 3, 10},
-      {graph != [], 10},
-      {length(graph) >= 3, 10},
-
-      # Analysis completion (30%)
-      {entities_have_analysis(entities), 15},
-      {entities_have_digital_footprint(entities), 15},
-
-      # Investigation depth (10%)
-      {case_data.status == :review or case_data.status == :closed, 5},
-      {is_map(case_data.metadata) and map_size(case_data.metadata) > 0, 5}
-    ]
-
-    progress_factors
-    |> Enum.filter(fn {condition, _} -> condition end)
-    |> Enum.map(fn {_, score} -> score end)
-    |> Enum.sum()
-    |> min(100)
-  end
-
-  @spec entities_have_analysis(list()) :: boolean()
-  defp entities_have_analysis(entities) do
-    analyzed_count =
-      Enum.count(entities, fn e ->
-        analysis = Map.get(e, :analysis, %{})
-        is_map(analysis) and map_size(analysis) > 0
-      end)
-
-    analyzed_count >= div(length(entities), 2)
-  end
-
-  @spec entities_have_digital_footprint(list()) :: boolean()
-  defp entities_have_digital_footprint(entities) do
-    footprint_count =
-      Enum.count(entities, fn e ->
-        analysis = Map.get(e, :analysis, %{})
-        get_in(analysis, ["digital_footprint", "results", "footprint_score"]) != nil
-      end)
-
-    footprint_count >= div(length(entities), 2)
-  end
-
-  @spec filter_and_search_entities(list(), atom(), String.t()) :: list()
-  defp filter_and_search_entities(entities, filter, search_query) do
-    entities
-    |> filter_entities_by_type(filter)
-    |> search_entities_by_name(search_query)
-  end
-
-  @spec filter_entities_by_type(list(), atom()) :: list()
-  defp filter_entities_by_type(entities, :all), do: entities
-
-  defp filter_entities_by_type(entities, filter_type) do
-    Enum.filter(entities, &(Map.get(&1, :type) == filter_type))
-  end
-
-  @spec search_entities_by_name(list(), String.t()) :: list()
-  defp search_entities_by_name(entities, ""), do: entities
-
-  defp search_entities_by_name(entities, search_query) do
-    search_lower = String.downcase(search_query)
-
-    Enum.filter(entities, fn entity ->
-      (Map.get(entity, :name, "") || "")
-      |> to_string()
-      |> String.downcase()
-      |> String.contains?(search_lower)
-    end)
   end
 
   # Digital footprint visualization helpers
@@ -4598,13 +4271,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     "#{Float.round(filled, 1)} #{Float.round(circumference, 1)}"
   end
 
-  defp footprint_platform_count(%{contributing_entities: entities}) do
-    entities
-    |> Enum.flat_map(&Map.get(&1, :platforms, []))
-    |> Enum.uniq()
-    |> length()
-  end
-
   defp platform_category_dot_class(category) do
     case to_string(category) do
       "social" -> "bg-blue-400"
@@ -4616,101 +4282,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end
   end
 
-  defp relative_time(nil), do: "N/A"
-
-  defp relative_time(%DateTime{} = dt) do
-    now = DateTime.utc_now()
-    diff_seconds = DateTime.diff(now, dt)
-
-    cond do
-      diff_seconds < 60 -> "just now"
-      diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
-      diff_seconds < 604_800 -> "#{div(diff_seconds, 86_400)}d ago"
-      diff_seconds < 2_592_000 -> "#{div(diff_seconds, 604_800)}w ago"
-      true -> format_date(dt)
-    end
-  end
-
-  # Entity normalization - ensures all required fields exist with safe defaults.
-  # Handles both proper Entity structs and plain maps from any deserialization path.
-  @spec normalize_entity(map()) :: map()
-  defp normalize_entity(entity) when is_map(entity) do
-    entity
-    |> Map.put_new(:id, Map.get(entity, "id", "unknown"))
-    |> Map.put_new(:name, Map.get(entity, "name", "Unknown"))
-    |> Map.put_new(:type, Map.get(entity, "type", :unknown))
-    |> Map.put_new(:identifiers, Map.get(entity, "identifiers", %{}))
-    |> Map.put_new(:documents, Map.get(entity, "documents", []))
-    |> Map.put_new(:analysis, Map.get(entity, "analysis", %{}))
-    |> Map.put_new(:attributes, Map.get(entity, "attributes", %{}))
-    |> Map.put_new(:metadata, Map.get(entity, "metadata", %{}))
-    |> Map.put_new(:created_at, Map.get(entity, "created_at"))
-    |> Map.put_new(:updated_at, Map.get(entity, "updated_at"))
-    |> normalize_entity_type()
-    |> ensure_map_field(:identifiers)
-    |> ensure_list_field(:documents)
-    |> ensure_map_field(:analysis)
-    |> ensure_map_field(:attributes)
-    |> ensure_map_field(:metadata)
-  end
-
-  defp normalize_entity(_other),
-    do: %{
-      id: "unknown",
-      name: "Unknown",
-      type: :unknown,
-      identifiers: %{},
-      documents: [],
-      analysis: %{},
-      attributes: %{},
-      metadata: %{},
-      created_at: nil,
-      updated_at: nil
-    }
-
-  @known_entity_types ~w(person company domain asset unknown)a
-  defp normalize_entity_type(entity) do
-    type = Map.get(entity, :type, :unknown)
-
-    normalized =
-      case type do
-        t when is_atom(t) -> t
-        t when is_binary(t) -> safe_to_entity_atom(t)
-        _ -> :unknown
-      end
-
-    Map.put(entity, :type, normalized)
-  end
-
-  defp safe_to_entity_atom(type_string) do
-    atom = String.to_existing_atom(type_string)
-    if atom in @known_entity_types, do: atom, else: :unknown
-  rescue
-    ArgumentError -> :unknown
-  end
-
-  defp ensure_map_field(entity, field) do
-    case Map.get(entity, field) do
-      val when is_map(val) -> entity
-      _ -> Map.put(entity, field, %{})
-    end
-  end
-
-  defp ensure_list_field(entity, field) do
-    case Map.get(entity, field) do
-      val when is_list(val) -> entity
-      _ -> Map.put(entity, field, [])
-    end
-  end
-
   # Helper functions for Digital Footprint Overview Cards
-
-  defp calculate_footprint_progress(entities, footprint_aggregate) do
-    analyzed_count = length(footprint_aggregate.contributing_entities || [])
-    total_count = length(entities)
-    if total_count > 0, do: round(analyzed_count / total_count * 100), else: 0
-  end
 
   defp platform_category_class(category) do
     case to_string(category) do
@@ -4722,43 +4294,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       _ -> "bg-gray-500 text-white"
     end
   end
-
-  defp avg_entity_score([]), do: 0.0
-
-  defp avg_entity_score(entities) do
-    total_score = entities |> Enum.map(&(&1.footprint_score || 0)) |> Enum.sum()
-    Float.round(total_score / length(entities), 1)
-  end
-
-  defp platform_display_name(platform) when is_binary(platform) do
-    platform
-    |> String.replace("_", " ")
-    |> String.split(" ")
-    |> Enum.map_join(" ", &String.capitalize/1)
-  end
-
-  defp platform_display_name(platform) when is_atom(platform) do
-    platform |> to_string() |> platform_display_name()
-  end
-
-  defp platform_display_name(_platform), do: "Unknown"
-
-  defp platform_url(platform, _entity) when is_binary(platform) do
-    case String.downcase(platform) do
-      "linkedin" -> "https://linkedin.com"
-      "twitter" -> "https://twitter.com"
-      "facebook" -> "https://facebook.com"
-      "github" -> "https://github.com"
-      "instagram" -> "https://instagram.com"
-      _ -> "#"
-    end
-  end
-
-  defp platform_url(platform, entity) when is_atom(platform) do
-    platform |> to_string() |> platform_url(entity)
-  end
-
-  defp platform_url(_platform, _entity), do: "#"
 
   # -- Investigations Tab --
 
@@ -4898,11 +4433,4 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp finding_risk_class("medium"), do: "bg-yellow-500/20 text-yellow-400"
   defp finding_risk_class("low"), do: "bg-green-500/20 text-green-400"
   defp finding_risk_class(_), do: "bg-gray-500/20 text-gray-400"
-
-  @spec format_investigation_time(DateTime.t() | nil) :: String.t()
-  defp format_investigation_time(nil), do: "-"
-
-  defp format_investigation_time(dt) do
-    Calendar.strftime(dt, "%Y-%m-%d %H:%M")
-  end
 end
