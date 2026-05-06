@@ -520,16 +520,88 @@ All 6 P0 routes now have:
 - Zero inline `style=` (DoD F.FLLM ✅)
 - mix compile clean throughout migration
 
+### Iteration 11 (2026-05-06, fifth ARCHER SUPREME proceed)
+
+Mission: P0 LV safety net tests (Strategy A — single new file). Pivot from
+originally planned Phase 2 consolidation per risk-budget alignment — safety
+net protects 11 commits + addresses TACH gap.
+
+4 paralelní Phase 0 agentů (Explore + Explore + Explore + Plan):
+- conn_case auth setup confirmed: `register_and_log_in_user` helper at
+  conn_case.ex:78-101 creates user via `Accounts.register_user/1`, sets
+  session token via `Plug.Test.init_test_session`, assigns `:current_user`.
+  All 6 P0 routes need authenticated session via `:secure_authenticated_browser`
+  pipeline.
+- Existing consolidated test file SEARCH: `route_unified_test.exs` does
+  NOT exist (V2 plan §56 referenced it). `sidebar_routes_smoke_test.exs`
+  (136 LOC, 60 tests) is closest existing pattern. Recommendation:
+  create new `route_unified_p0_test.exs` per Strategy A.
+- Router verification: ALL 6 P0 routes are at `/hub/X` (NOT bare `/X` —
+  scope adds prefix). Live declarations:
+  - /hub/dashboard (router.ex:622, DashboardLive :index)
+  - /hub/agents (618, AgentRegistryLive :index)
+  - /hub/dd/cases (1225, DD.CasesLiveNew :index)
+  - /hub/perimeter (638, Perimeter.DashboardLive :index)
+  - /hub/osint (934, **OsintInvestigateLive** :index)
+  - /hub/osint/breach (1318, OsintLive :breach)
+- Plan agent recommended **Strategy A** (single file ~60 LOC, 6 tests, 2-4s
+  runtime) over Strategy B (extend existing) and C (defer).
+
+Refactor completed:
+- ✅ NEW `apps/prismatic_web/test/prismatic_web/live/route_unified_p0_test.exs`
+  (commit 23f39d1292, 71 LOC) — 5 tests asserting:
+  1. `live(conn, ~p"/hub/X")` mounts (catches mount crashes)
+  2. `html =~ "<h1"` (semantic page header)
+  3. `html =~ "data-prismatic-container"` (V2 inner_container marker
+     emitted by `inner_container/1` from Iter 6)
+  Routes: /hub/dashboard, /hub/agents, /hub/dd/cases, /hub/perimeter,
+  /hub/osint/breach. async: false (PubSub race conditions).
+  Auth: setup [:register_and_log_in_user]. Runtime: 20s for 5 tests.
+
+**CRITICAL DISCOVERY** (caught by safety net test on first run):
+1. `/hub/osint` maps to **OsintInvestigateLive** (NOT OsintLive). My Iter 8
+   refactor of `OsintLive :index` render clause was on a render branch with
+   NO router entry (dead code path — OsintLive only has :breach + :social
+   routes per router.ex L1318+L1319). Test for /hub/osint deferred to Iter
+   12 when OsintInvestigateLive itself gets inner_container wrapper.
+2. **Pre-existing Elixir 1.19 Range bug** in `agent_registry_live.ex:1724`
+   `get_page_numbers/2` raised `Enum.to_list(1..0)` deprecation crash when
+   `total_pages == 0`. Fix: added guard clause
+   `defp get_page_numbers(_, total_pages) when total_pages <= 0, do: []`.
+   Test on /hub/agents initially failed with this Range crash —
+   regression detection working as designed.
+
+AI review PASSED with 5×P2 follow-ups (more semantic h1 assertion, tests
+could be more granular, error states could be tested separately, etc.).
+All non-blocking.
+
+### P0 Routes Audit Update (corrected)
+
+The "5 P0 routes" actually-routed count differs from V2 plan original 6:
+
+| V2 plan name | Actual route | Actual module | Iter wrap |
+|---|---|---|---|
+| /perimeter | /hub/perimeter | Perimeter.DashboardLive | ✅ Iter 7 |
+| /osint :breach | /hub/osint/breach | OsintLive :breach | ✅ Iter 7 |
+| /osint :index | (NO ROUTE — dead code) | OsintLive :index | ⚠️ Iter 8 (dead) |
+| ↳ correct route | /hub/osint | **OsintInvestigateLive** :index | ❌ Iter 12 |
+| /agents | /hub/agents | AgentRegistryLive | ✅ Iter 9 |
+| /dashboard | /hub/dashboard | DashboardLive | ✅ Iter 9 |
+| /dd/cases | /hub/dd/cases | DD.CasesLiveNew | ✅ Iter 10 |
+
+So 5 of 6 actually-routed P0 routes are wrapped. `/hub/osint`
+(OsintInvestigateLive) needs follow-up wrap in Iter 12.
+
 ### Future iterations
 
-- Iteration 11: P0 Phase 2 — adopt page_header / dd_layout / unified_table_wrapper
-  across 5 P0 routes (defer dashboard which uses page_chrome). Add Density
-  spacing class application across grids/cards. Sidebar layout adoption
-  for detail views. Routable tabs for /dd/cases/:id (path-segment URLs).
-- Iteration 12: P0 test cleanup mission (fix 99 stale failures, add LV
-  mount safety net for all 6 P0 routes via Phoenix.LiveViewTest baseline).
-- Iteration 13+: P1 Batches A-D (~34 routes — landing pages, blackboard,
-  academy, intelligence dashboards).
+- Iteration 12: Wrap OsintInvestigateLive at /hub/osint with inner_container
+  (correct the dead-code mismatch from Iter 8). Then add 6th test to
+  route_unified_p0_test.exs.
+- Iteration 13: P0 Phase 2 consolidation — adopt page_header/dd_layout/
+  unified_table_wrapper across 5 P0 routes. Apply Density spacing classes.
+  Right context sidebar for detail views. Routable tabs for /dd/cases/:id.
+- Iteration 14: Existing 99 stale-test cleanup mission (fix or delete).
+- Iteration 15+: P1 Batches A-D (~34 routes).
 - Iteration N+: P2 specialized (~150 routes), P3 admin/dev (~380 routes).
 
 ---
