@@ -344,6 +344,11 @@ defmodule Prismatic.Application do
       # :one_for_one - Independent application services
       {Prismatic.Supervisors.ApplicationSupervisor, [env: env]},
 
+      # Layer 6b: Blackboard subsystem (event-sourced coordination substrate)
+      # Stateless facade — supervisor only manages Task.Supervisor for async
+      # conflict detection / snapshots and ETS table init when configured.
+      {Prismatic.Blackboard.Supervisor, []},
+
       # Layer 7: Demo mode (only when demo mode enabled)
       if Prismatic.Demo.enabled?() do
         {Prismatic.Demo.SimulationEngine, []}
