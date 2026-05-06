@@ -1,6 +1,6 @@
 ---
 name: aiad-dashboard
-description: Revolutionary command providing real-time intelligence dashboard for the entire AIAD ecosystem with live metrics, cross-domain coordination tracking, agent performance monitoring, and evolutionary pro
+description: "Revolutionary command providing real-time intelligence dashboard for the entire AIAD ecosystem with live metrics…"
 ---
 
 # /aiad-dashboard - Real-Time AIAD Intelligence Command Center

@@ -1,6 +1,6 @@
 ---
 name: git
-description: "Unified git workflow hub - status, commit, push, deploy, hooks. Use when user types /git with any subcommand (status, commit, push, deploy, hooks, log) or just /git for status overview."
+description: "Unified git workflow hub - status, commit, push, deploy, hooks."
 user_invocable: true
 ---
 

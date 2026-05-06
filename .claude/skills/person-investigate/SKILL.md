@@ -1,6 +1,6 @@
 ---
 name: person-investigate
-description: Execute comprehensive due diligence investigations for individuals using Czech Republic public registries. This command orchestrates ARCHER SUPREME investigation protocols to deliver professional-grad
+description: "Execute comprehensive due diligence investigations for individuals using Czech Republic public registries."
 ---
 
 # Person Investigation Command

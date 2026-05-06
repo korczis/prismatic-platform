@@ -1,6 +1,6 @@
 ---
 name: chronic
-description: The /chronic command invokes the Chronic Agent - a specialized documentation maintenance and synchronization specialist that systematically updates project-specific .claude/ documentation to k
+description: "The /chronic command invokes the Chronic Agent - a specialized documentation maintenance and synchronization…"
 ---
 
 # `/chronic` - Documentation Maintenance Command

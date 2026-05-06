@@ -1,6 +1,6 @@
 ---
 name: gitlab-sync
-description: Bidirectional issue synchronization between Prismatic Platform and GitLab with automatic enforcement, label mapping, comprehensive state management, and real-time coordination for production-grade iss
+description: "Bidirectional issue synchronization between Prismatic Platform and GitLab with automatic enforcement, label mapping…"
 ---
 
 # /gitlab-sync - GitLab Issue Tracking Integration

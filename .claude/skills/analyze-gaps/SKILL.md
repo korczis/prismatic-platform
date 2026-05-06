@@ -1,6 +1,6 @@
 ---
 name: analyze-gaps
-description: Executes atomic granular gap analysis across the entire platform and creates automated GitLab issues with maximum isolation and clear success criteria.
+description: "Executes atomic granular gap analysis across the entire platform and creates automated GitLab issues with maximum…"
 ---
 
 # Analyze Gaps Command

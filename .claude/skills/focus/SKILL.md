@@ -1,6 +1,6 @@
 ---
 name: focus
-description: Strategic focus workflow for complex architectural challenges with deep analysis and decision framework for mission-critical strategic decisions
+description: "Strategic focus workflow for complex architectural challenges with deep analysis and decision framework for…"
 argument-hint: [CHALLENGE-DESCRIPTION]
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
 version: 1.0.0

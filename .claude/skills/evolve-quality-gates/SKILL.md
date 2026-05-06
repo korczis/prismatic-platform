@@ -1,6 +1,6 @@
 ---
 name: evolve-quality-gates
-description: Enhanced quality gate evolution command based on the ARCHER SUPREME session where we successfully achieved zero warnings compilation across all environments and demonstrated comprehensive quality gate
+description: "Enhanced quality gate evolution command based on the ARCHER SUPREME session where we successfully achieved zero…"
 ---
 
 # Enhanced Quality Gate Evolution Command

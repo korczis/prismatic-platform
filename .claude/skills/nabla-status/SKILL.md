@@ -1,6 +1,6 @@
 ---
 name: nabla-status
-description: Verify Nabla Infinity (∇∞) epistemic engine status, axiom compliance, Trinity Gate health, and 3NL integration across the AIAD ecosystem
+description: "Verify Nabla Infinity (∇∞) epistemic engine status, axiom compliance, Trinity Gate health, and 3NL integration across…"
 ---
 
 # /nabla-status - Nabla Infinity Epistemic Engine Status

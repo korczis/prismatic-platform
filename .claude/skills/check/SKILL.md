@@ -1,6 +1,6 @@
 ---
 name: check
-description: The /check command provides comprehensive verification that claims and results from previous executions are true, tested, and verified. This ensures integrity of the platform's operational claims an
+description: "The /check command provides comprehensive verification that claims and results from previous executions are true…"
 ---
 
 # /check - Claim & Result Verification Command

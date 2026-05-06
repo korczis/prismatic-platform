@@ -1,6 +1,6 @@
 ---
 name: jtac
-description: Deep semantic codebase analysis with intelligent TODO generation, architectural reconnaissance, and remediation roadmaps.
+description: "Deep semantic codebase analysis with intelligent TODO generation, architectural reconnaissance, and remediation…"
 ---
 
 # /jtac - Joint Tactical Analysis Commander

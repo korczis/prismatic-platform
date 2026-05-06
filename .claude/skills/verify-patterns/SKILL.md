@@ -1,6 +1,6 @@
 ---
 name: verify-patterns
-description: Verify pattern matching correctness, detect arity mismatches (2-tuple vs 3-tuple), validate return types, and prevent FunctionClauseError crashes
+description: "Verify pattern matching correctness, detect arity mismatches (2-tuple vs 3-tuple), validate return types, and prevent…"
 ---
 
 # /verify-patterns - Command Specification

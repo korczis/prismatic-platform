@@ -1,6 +1,6 @@
 ---
 name: intel_export
-description: Generate comprehensive intelligence packages for external LLM analysis from the complete Prismatic Platform knowledge base.
+description: "Generate comprehensive intelligence packages for external LLM analysis from the complete Prismatic Platform knowledge…"
 ---
 
 # /intel-export - Intelligence Export Command

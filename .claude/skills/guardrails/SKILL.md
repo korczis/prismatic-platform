@@ -1,6 +1,6 @@
 ---
 name: guardrails
-description: Enforce the unified CI/CD workflow by detecting drift, validating canonical command usage, and generating fixes for any divergence between local development, Git hooks, GitLab CI, and GitHub Actions.
+description: "Enforce the unified CI/CD workflow by detecting drift, validating canonical command usage, and generating fixes for…"
 ---
 
 # Guardrails Check Command

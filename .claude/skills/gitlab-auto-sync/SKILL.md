@@ -1,6 +1,6 @@
 ---
 name: gitlab-auto-sync
-description: Master command for controlling and monitoring the automatic GitLab integration system, providing real-time synchronization of all development activities into GitLab issues, wiki pages, and project man
+description: "Master command for controlling and monitoring the automatic GitLab integration system, providing real-time…"
 ---
 
 # GitLab Auto-Sync Command

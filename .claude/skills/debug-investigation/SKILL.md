@@ -1,6 +1,6 @@
 ---
 name: debug-investigation
-description: Debug and fix issues with Epistemic Investigation runs in production, including RunCoordinator problems, MCP context failures, and agent orchestration issues.
+description: "Debug and fix issues with Epistemic Investigation runs in production, including RunCoordinator problems, MCP context…"
 ---
 
 # /debug-investigation - Investigation Run Debugger

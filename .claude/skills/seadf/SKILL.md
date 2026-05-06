@@ -1,6 +1,6 @@
 ---
 name: seadf
-description: Command interface for the Self-Evolving Autonomous Development Framework (SEADF) providing endless autonomous development capabilities with 100/100 quality preservation through 7 core subsystems a
+description: "Command interface for the Self-Evolving Autonomous Development Framework (SEADF) providing endless autonomous…"
 ---
 
 # /seadf - Self-Evolving Autonomous Development Framework

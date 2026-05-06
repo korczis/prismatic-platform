@@ -1,6 +1,6 @@
 ---
 name: quality-enforce
-description: Systematically eliminate ALL technical debt through unified Quality Debt Points (QDP) elimination, enforced through pre-commit hooks that BLOCK commits unless session quotas are met, preserving th
+description: "Systematically eliminate ALL technical debt through unified Quality Debt Points (QDP) elimination, enforced through…"
 ---
 
 # /quality-enforce - MANDATORY Quality Debt Elimination System

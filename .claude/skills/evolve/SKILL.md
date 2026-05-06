@@ -1,6 +1,6 @@
 ---
 name: evolve
-description: Revolutionary command providing continuous, intelligent evolution of the entire AIAD (.claude/) ecosystem through graph-diff analysis, cross-domain mycelial propagation, genetic optimization, and zero
+description: "Revolutionary command providing continuous, intelligent evolution of the entire AIAD (.claude/) ecosystem through…"
 ---
 
 # /evolve - Living AIAD Ecosystem Evolution Command

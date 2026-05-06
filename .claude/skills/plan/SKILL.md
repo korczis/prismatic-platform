@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Generate comprehensive project roadmaps, dependency graphs, sprint plans, and execution workflows with complete integration across EVERY AIAD feature.
+description: "Generate comprehensive project roadmaps, dependency graphs, sprint plans, and execution workflows with complete…"
 ---
 
 # /plan Command

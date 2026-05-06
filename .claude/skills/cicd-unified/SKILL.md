@@ -1,6 +1,6 @@
 ---
 name: cicd-unified
-description: Orchestrate the unified CI/CD workflow across local development, Git hooks, GitLab CI, and GitHub Actions using canonical mix commands (mix check.precommit, mix check.ci).
+description: "Orchestrate the unified CI/CD workflow across local development, Git hooks, GitLab CI, and GitHub Actions using…"
 ---
 
 # Unified CI/CD Workflow Command

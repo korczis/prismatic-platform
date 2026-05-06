@@ -1,6 +1,6 @@
 ---
 name: route_test
-description: Revolutionary command providing comprehensive route testing using Playwright automation for Phoenix LiveView applications. Validates route functionality, performance, authentication flows, and generat
+description: "Revolutionary command providing comprehensive route testing using Playwright automation for Phoenix LiveView…"
 ---
 
 # /route-test - Comprehensive Route Testing Command

@@ -1,6 +1,6 @@
 ---
 name: quality-hbfs
-description: HBFS (Harder, Better, Faster, Stronger) quality assessment command for comprehensive code quality enforcement with progressive improvement tracking.
+description: "HBFS (Harder, Better, Faster, Stronger) quality assessment command for comprehensive code quality enforcement with…"
 ---
 
 # /quality-hbfs - HBFS Quality Enforcement Command

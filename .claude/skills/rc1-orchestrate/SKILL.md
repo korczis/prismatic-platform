@@ -1,6 +1,6 @@
 ---
 name: rc1-orchestrate
-description: This command orchestrates the complete RC1 (Release Candidate 1) execution pipeline for the Elixir Epistemic Run System, implementing all 9 strategic objectives with ROC optimization.
+description: "This command orchestrates the complete RC1 (Release Candidate 1) execution pipeline for the Elixir Epistemic Run…"
 ---
 
 # RC1 Orchestrate Command

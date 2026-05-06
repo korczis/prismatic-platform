@@ -1,6 +1,6 @@
 ---
 name: mcp
-description: Provides comprehensive Model Context Protocol (MCP) operations for managing the 14+ MCP servers, ensuring 100% auto-integration with Claude Code, AIAD, and development tooling. Based on the ARCHER SUP
+description: "Provides comprehensive Model Context Protocol (MCP) operations for managing the 14+ MCP servers, ensuring 100%…"
 ---
 
 # MCP Command - Model Context Protocol Operations

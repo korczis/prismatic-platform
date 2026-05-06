@@ -1,6 +1,6 @@
 ---
 name: archer-supreme-dx
-description: 
+description: "ARCHER SUPREME DX Integration Command - maximum-extent developer experience enhancement with auto-fix, tooling…"
 ---
 
 # 🏹 ARCHER SUPREME DX Integration Command
