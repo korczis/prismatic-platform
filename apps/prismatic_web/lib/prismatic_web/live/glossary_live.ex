@@ -23,6 +23,7 @@ defmodule PrismaticWeb.GlossaryLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
   import PrismaticWeb.Components.UnifiedTable, except: [sidebar_link: 1]
 
   alias Phoenix.LiveView.Socket
@@ -69,15 +70,36 @@ defmodule PrismaticWeb.GlossaryLive do
   @spec mount(term(), term(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     Logger.info("#{__MODULE__} mounted")
-    all_terms = safe_list_terms([])
+    # safe_list_terms reads thousands of glossary entries from disk + sorts +
+    # paginates. ~5s in dead-render. Defer to connected mount so initial HTTP
+    # ships immediately; LV reconnect repopulates with the full dataset.
+    all_terms =
+      if connected?(socket) do
+        safe_list_terms([])
+      else
+        []
+      end
+
     domains = extract_domains(all_terms)
     complexity_stats = compute_complexity_stats(all_terms)
     sorted = sort_terms(all_terms, :title, :asc)
     page_data = paginate(sorted, 1)
 
+    # Root layout (`root.html.heex`) reads `assigns[:social_meta]` map for OG/Twitter
+    # tags + `assigns[:current_url]` for canonical. Landing layout uses individual
+    # `:og_title`/`:meta_description` assigns — different API per layout, see
+    # 2026-05-05-orchestrate-unified-pattern-plan.md notes.
     socket =
       socket
       |> assign(:page_title, "Glossary")
+      |> assign(:social_meta, %{
+        title: "Prismatic Glossary — Decision Infrastructure Terms",
+        description:
+          "Searchable terminology browser covering OSINT, due-diligence, compliance, and risk-intelligence concepts used across the Prismatic Platform.",
+        image: "/images/og-image.png",
+        type: "article"
+      })
+      |> assign(:current_url, PrismaticWeb.Endpoint.url() <> "/glossary")
       |> assign(:current_page, :glossary)
       |> assign(:all_terms, all_terms)
       |> assign(:filtered_terms, sorted)
@@ -108,6 +130,7 @@ defmodule PrismaticWeb.GlossaryLive do
   def render(assigns) do
     ~H"""
     <.unified_page_wrapper>
+      <.inner_container variant={:app}>
       <%!-- Header Section (using UnifiedTable component) --%>
       <.unified_page_header
         title="Glossary"
@@ -167,7 +190,7 @@ defmodule PrismaticWeb.GlossaryLive do
       <div class="lg:hidden mb-4">
         <button
           phx-click="toggle_mobile_sidebar"
-          class="w-full px-4 py-2.5 flex items-center justify-between text-white bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.05] transition-colors"
+          class="w-full px-4 py-2.5 flex items-center justify-between text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 transition-colors"
         >
           <div class="flex items-center gap-2">
             <.icon name="hero-bars-3" class="w-4 h-4" />
@@ -250,12 +273,12 @@ defmodule PrismaticWeb.GlossaryLive do
                       "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
                       if(@domain_filter == domain,
                         do: "bg-indigo-500/20 text-indigo-300",
-                        else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
+                        else: "text-gray-400 hover:text-white hover:bg-white/5"
                       )
                     ]}
                   >
                     <span class="truncate">{humanize_domain(domain)}</span>
-                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">
+                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/5 rounded-full">
                       {Enum.count(@all_terms, &(&1.domain == domain))}
                     </span>
                   </button>
@@ -277,7 +300,7 @@ defmodule PrismaticWeb.GlossaryLive do
                       "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
                       if(@complexity_filter == level,
                         do: "bg-indigo-500/20 text-indigo-300",
-                        else: "text-gray-400 hover:text-white hover:bg-white/[0.03]"
+                        else: "text-gray-400 hover:text-white hover:bg-white/5"
                       )
                     ]}
                   >
@@ -285,7 +308,7 @@ defmodule PrismaticWeb.GlossaryLive do
                       <span class={["w-2 h-2 rounded-full", complexity_dot_class(level)]}></span>
                       <span class="capitalize">{level}</span>
                     </div>
-                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/[0.05] rounded-full">{count}</span>
+                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/5 rounded-full">{count}</span>
                   </button>
                 <% end %>
               </div>
@@ -307,6 +330,7 @@ defmodule PrismaticWeb.GlossaryLive do
           </div>
         </:sidebar>
       </.unified_sidebar_layout>
+      </.inner_container>
     </.unified_page_wrapper>
     """
   end
@@ -319,7 +343,7 @@ defmodule PrismaticWeb.GlossaryLive do
     ~H"""
     <div class="overflow-x-auto rounded-lg border border-white/5">
       <table class="w-full text-sm text-left">
-        <thead class="text-xs text-gray-400 uppercase bg-white/[0.03] border-b border-white/5">
+        <thead class="text-xs text-gray-400 uppercase bg-white/5 border-b border-white/5">
           <tr>
             <th class="px-2 sm:px-4 py-3">
               <button
@@ -369,7 +393,7 @@ defmodule PrismaticWeb.GlossaryLive do
               phx-value-id={term.id}
               class={[
                 "border-b border-white/5 cursor-pointer transition-colors",
-                if(@expanded_term_id == term.id, do: "bg-indigo-500/[0.05]", else: "hover:bg-white/[0.05]")
+                if(@expanded_term_id == term.id, do: "bg-indigo-500/[0.05]", else: "hover:bg-white/5")
               ]}
             >
               <td class="px-2 sm:px-4 py-3">
@@ -440,7 +464,7 @@ defmodule PrismaticWeb.GlossaryLive do
             "p-3 sm:p-4 rounded-lg border transition-all cursor-pointer",
             if(@expanded_term_id == term.id,
               do: "bg-indigo-500/[0.05] border-indigo-500/30",
-              else: "bg-white/[0.03] border-white/10 hover:border-indigo-500/30"
+              else: "bg-white/5 border-white/10 hover:border-indigo-500/30"
             )
           ]}
         >
@@ -491,10 +515,10 @@ defmodule PrismaticWeb.GlossaryLive do
             "px-3 sm:px-4 py-3 flex items-center gap-2 sm:gap-4 cursor-pointer transition-colors border-b border-white/5 last:border-b-0",
             cond do
               @expanded_term_id == term.id -> "bg-indigo-500/[0.05]"
-              rem(idx, 2) == 1 -> "bg-white/[0.02]"
-              true -> "bg-white/[0.01]"
+              rem(idx, 2) == 1 -> "bg-white/5"
+              true -> "bg-white/5"
             end,
-            "hover:bg-white/[0.05]"
+            "hover:bg-white/5"
           ]}
         >
           <div class="flex-1 min-w-0">
@@ -641,7 +665,7 @@ defmodule PrismaticWeb.GlossaryLive do
               <span class="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-300 rounded-full">BEAM</span>
             <% end %>
             <%= if @term.security_relevant do %>
-              <span class="px-2 py-0.5 text-xs font-medium bg-red-500/20 text-red-300 rounded-full">Security</span>
+              <span class="px-2 py-0.5 text-xs font-medium bg-indigo-500/20 text-indigo-300 rounded-full">Security</span>
             <% end %>
           </div>
         </div>
@@ -663,7 +687,7 @@ defmodule PrismaticWeb.GlossaryLive do
   defp glossary_empty_state(assigns) do
     ~H"""
     <div class="text-center py-8 sm:py-16">
-      <div class="mx-auto w-16 h-16 rounded-full bg-white/[0.03] flex items-center justify-center mb-4">
+      <div class="mx-auto w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
         <.icon name="hero-book-open" class="w-8 h-8 text-gray-600" />
       </div>
       <%= if @db_empty do %>
@@ -1091,14 +1115,14 @@ defmodule PrismaticWeb.GlossaryLive do
   defp complexity_badge_class("beginner"), do: "bg-green-500/20 text-green-300"
   defp complexity_badge_class("intermediate"), do: "bg-yellow-500/20 text-yellow-300"
   defp complexity_badge_class("advanced"), do: "bg-orange-500/20 text-orange-300"
-  defp complexity_badge_class("expert"), do: "bg-red-500/20 text-red-300"
+  defp complexity_badge_class("expert"), do: "bg-indigo-500/20 text-indigo-300"
   defp complexity_badge_class(_), do: "bg-gray-500/20 text-gray-300"
 
   @spec complexity_dot_class(String.t()) :: String.t()
   defp complexity_dot_class("beginner"), do: "bg-green-400"
   defp complexity_dot_class("intermediate"), do: "bg-yellow-400"
   defp complexity_dot_class("advanced"), do: "bg-orange-400"
-  defp complexity_dot_class("expert"), do: "bg-red-400"
+  defp complexity_dot_class("expert"), do: "bg-indigo-400"
   defp complexity_dot_class(_), do: "bg-gray-400"
 
   @spec relative_time(DateTime.t() | NaiveDateTime.t() | String.t() | nil) :: String.t()

@@ -201,6 +201,49 @@ test.describe('Mermaid rendering', () => {
     ).toBeVisible();
   });
 
+  test('mermaid pages inject diagram-toggle.css before tab UI renders', async ({ page }) => {
+    // Regression guard for the missing-stylesheet bug fixed 2026-05-06:
+    // mermaid-init.js builds a Source/Interactive tab bar with classes
+    // (.diagram-toggle-bar, .diagram-toggle-buttons, .diagram-toggle-btn,
+    // .diagram-toggle-label) defined in static/css/diagram-toggle.css, but
+    // base.html never linked the stylesheet. Result: every page with mermaid
+    // (e.g. /dd/platform-architecture/) showed the tab bar unstyled — visible
+    // "Diagram / SourceInteractive" plain-text + raw inline icons.
+    //
+    // Fix: base.html now lazy-injects <link id="diagram-toggle-css"> alongside
+    // the mermaid script chain when the page contains mermaid content. This
+    // test asserts the link is present AND the buttons receive the expected
+    // styling (display: inline-flex from .diagram-toggle-btn).
+    const response = await page.goto('/');
+    if (response?.status() === 404) {
+      test.skip(true, 'homepage not built (404)');
+    }
+
+    // Wait for the toggle wrapper to be built (proves loader ran)
+    await expect(page.locator('.diagram-toggle-wrapper').first()).toBeVisible({
+      timeout: 15000,
+    });
+
+    // The stylesheet link must be in <head>
+    const cssLink = await page.locator('link#diagram-toggle-css').count();
+    expect(
+      cssLink,
+      'diagram-toggle.css <link> must be injected when mermaid is present',
+    ).toBe(1);
+
+    // The .diagram-toggle-btn buttons must receive the inline-flex layout
+    // from diagram-toggle.css (the symptom of the bug was UA default
+    // `display: inline` causing labels to run together as "SourceInteractive").
+    const btnDisplay = await page
+      .locator('.diagram-toggle-btn')
+      .first()
+      .evaluate((el) => getComputedStyle(el).display);
+    expect(
+      btnDisplay,
+      'diagram-toggle-btn must compute to inline-flex (CSS loaded)',
+    ).toBe('inline-flex');
+  });
+
   test('pages without mermaid content do NOT load mermaid-init.js', async ({ page }) => {
     // Performance/correctness guard: the conditional loader must skip pages
     // that have no mermaid content. Otherwise we'd be downloading the script

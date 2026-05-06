@@ -214,6 +214,13 @@ defmodule PrismaticWeb.SocialMeta do
           "activation tracking, and system health metrics with Chart.js visualizations.",
       type: "website"
     },
+    "/glossary" => %{
+      title: "Glossary - Platform Terminology & Concepts - Prismatic",
+      description:
+        "Complete platform glossary: 1289+ terms across OSINT, security, AI/ML, and intelligence domains. " <>
+          "Searchable knowledge base with complexity tiers and cross-domain references.",
+      type: "website"
+    },
     "/dd/cases" => %{
       title: "Due Diligence Cases - M&A Investigation Hub - Prismatic",
       description:
