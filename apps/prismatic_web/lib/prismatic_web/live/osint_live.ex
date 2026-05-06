@@ -363,14 +363,6 @@ defmodule PrismaticWeb.OsintLive do
 
   defp format_relative_time(_), do: "Unknown"
 
-  defp status_color("completed"), do: "bg-emerald-500/10 text-emerald-300"
-
-  defp status_color("running"), do: "bg-indigo-500/10 text-indigo-300"
-
-  defp status_color("failed"), do: "bg-red-500/10 text-red-300"
-
-  defp status_color(_), do: "bg-white/5 text-gray-300"
-
   # Cross-system helper functions
   # INTEGRATION_SEAM: Get from investigations context
   # ZERO:BARE_RESCUE_OK — defensive boundary on Ecto/Repo call. Prior narrow
