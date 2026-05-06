@@ -189,6 +189,7 @@ defmodule PrismaticWeb.Components.Navigation do
         <div
           class="items-center justify-between w-full lg:w-auto lg:order-1 lg:!flex"
           x-bind:class="mobileMenuOpen ? '!flex' : 'hidden'"
+          x-cloak
           id="navbar-menu"
         >
           <ul class="flex flex-col p-4 lg:p-0 mt-4 font-medium rounded-lg bg-gray-900 lg:space-x-0.5 lg:flex-row lg:mt-0 lg:border-0 lg:bg-transparent border-gray-800 text-sm">
