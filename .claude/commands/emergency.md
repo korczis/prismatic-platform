@@ -1,26 +1,64 @@
 ---
-description: Emergency response for critical system issues with supreme command authority and immediate crisis resolution protocols for mission-critical incidents
-argument-hint: [CRISIS-TYPE] [SYSTEM-COMPONENT]
-model: claude-sonnet-4-20250514
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: crisis-management
-classification: EMERGENCY_RESPONSE
-operational-authority: Supreme Command Authority + Emergency Powers + Crisis Response Team
-mission-type: Critical System Crisis Resolution with Emergency Response Protocols
-auto-routing: EMERGENCY COMMAND HIERARCHY
-output: CRISIS ASSESSMENT + EMERGENCY RESPONSE PLAN + RECOVERY PROCEDURES + POST-INCIDENT ANALYSIS + PREVENTION STRATEGY
-requires-user-input: false
-interactive: true
-estimated-duration: 5-30 minutes (crisis dependent)
-success-metrics: System stabilized, service restored, incident contained, root cause identified
-quality-gates: Crisis severity assessment, response effectiveness, system stability, documentation completeness
-agent-fallbacks: prismatic-supreme-commander, migration-orchestration-specialist, backend-performance-engineer
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-first-immediate-response
-batch-processing: false
-parallel-execution: true
+"description": "Emergency response for critical system issues with supreme command authority and immediate crisis resolution protocols for mission-critical incidents"
+"argument-hint": "[CRISIS-TYPE] [SYSTEM-COMPONENT]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"model": "claude-sonnet-4-20250514"
+"version": "1.0.0"
+"category": "crisis-management"
+"classification": "EMERGENCY_RESPONSE"
+"operational-authority": "Supreme Command Authority + Emergency Powers + Crisis Response Team"
+"mission-type": "Critical System Crisis Resolution with Emergency Response Protocols"
+"auto-routing": "EMERGENCY COMMAND HIERARCHY"
+"output": "CRISIS ASSESSMENT + EMERGENCY RESPONSE PLAN + RECOVERY PROCEDURES + POST-INCIDENT ANALYSIS + PREVENTION STRATEGY"
+"requires-user-input": "false"
+"interactive": "true"
+"estimated-duration": "5-30 minutes (crisis dependent)"
+"success-metrics": "System stabilized, service restored, incident contained, root cause identified"
+"quality-gates": "Crisis severity assessment, response effectiveness, system stability, documentation completeness"
+"agent-fallbacks": "prismatic-supreme-commander, migration-orchestration-specialist, backend-performance-engineer"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-first-immediate-response"
+"batch-processing": "false"
+"parallel-execution": "true"
 ---
+
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 5
+  max_agents: 10
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/emergency`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (5) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 5 and 10 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
 
 # 🚨 /emergency - Emergency Response Command
 

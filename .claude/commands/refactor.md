@@ -1,21 +1,59 @@
 ---
-description: Safe refactoring with multi-agent analysis, zero-downtime migration, and comprehensive safety guarantees
-argument-hint: [TARGET] [GOAL]
-model: claude-sonnet-4-20250514
-allowed-tools: Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash
-version: 1.0.0
-category: developer-experience
-classification: CODE TRANSFORMATION & MIGRATION
-operational-authority: Multi-Agent Refactoring + Safety Validation
-mission-type: Safe Code Transformation with Zero-Downtime Migration
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: REFACTORED CODE + MIGRATION GUIDE + ROLLBACK PLAN + TEST SUITE
-requires-user-input: true
-interactive: true
-estimated-duration: 10-60 minutes
-success-metrics: All tests passing, performance maintained or improved, zero regressions
-quality-gates: Impact analysis, safety validation, test coverage, performance comparison
+"description": "Safe refactoring with multi-agent analysis, zero-downtime migration, and comprehensive safety guarantees"
+"argument-hint": "[TARGET] [GOAL]"
+"allowed-tools": "Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash"
+"model": "claude-sonnet-4-20250514"
+"version": "1.0.0"
+"category": "developer-experience"
+"classification": "CODE TRANSFORMATION & MIGRATION"
+"operational-authority": "Multi-Agent Refactoring + Safety Validation"
+"mission-type": "Safe Code Transformation with Zero-Downtime Migration"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "REFACTORED CODE + MIGRATION GUIDE + ROLLBACK PLAN + TEST SUITE"
+"requires-user-input": "true"
+"interactive": "true"
+"estimated-duration": "10-60 minutes"
+"success-metrics": "All tests passing, performance maintained or improved, zero regressions"
+"quality-gates": "Impact analysis, safety validation, test coverage, performance comparison"
 ---
+
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/refactor`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
 
 # 🔄 /refactor - Safe Refactoring Command
 

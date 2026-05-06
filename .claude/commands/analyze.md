@@ -1,26 +1,64 @@
 ---
-description: Deep system analysis with repository archaeology, dependency mapping, and technical debt assessment for legacy system integration
-argument-hint: [REPOSITORY-PATH] [ANALYSIS-TYPE]
-model: claude-sonnet-4-20250514
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: strategic-analysis
-classification: REPOSITORY_ARCHAEOLOGY
-operational-authority: Multi-Agent Repository Analysis + Code Archaeology Authority
-mission-type: Deep System Analysis with Repository Investigation and Integration Planning
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: ANALYSIS REPORT + DEPENDENCY MAPS + TECHNICAL DEBT ASSESSMENT + INTEGRATION RECOMMENDATIONS + MIGRATION STRATEGY
-requires-user-input: false
-interactive: false
-estimated-duration: 15-45 minutes
-success-metrics: Architecture discovered, dependencies mapped, valuable functionality identified, integration recommendations generated
-quality-gates: Analysis completeness, accuracy validation, dependency verification, recommendation feasibility
-agent-fallbacks: repository-analysis-expert, consolidation-architect, elixir-core-specialist
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-dependencies-first
-batch-processing: true
-parallel-execution: true
+"description": "Deep system analysis with repository archaeology, dependency mapping, and technical debt assessment for legacy system integration"
+"argument-hint": "[REPOSITORY-PATH] [ANALYSIS-TYPE]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"model": "claude-sonnet-4-20250514"
+"version": "1.0.0"
+"category": "strategic-analysis"
+"classification": "REPOSITORY_ARCHAEOLOGY"
+"operational-authority": "Multi-Agent Repository Analysis + Code Archaeology Authority"
+"mission-type": "Deep System Analysis with Repository Investigation and Integration Planning"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "ANALYSIS REPORT + DEPENDENCY MAPS + TECHNICAL DEBT ASSESSMENT + INTEGRATION RECOMMENDATIONS + MIGRATION STRATEGY"
+"requires-user-input": "false"
+"interactive": "false"
+"estimated-duration": "15-45 minutes"
+"success-metrics": "Architecture discovered, dependencies mapped, valuable functionality identified, integration recommendations generated"
+"quality-gates": "Analysis completeness, accuracy validation, dependency verification, recommendation feasibility"
+"agent-fallbacks": "repository-analysis-expert, consolidation-architect, elixir-core-specialist"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-dependencies-first"
+"batch-processing": "true"
+"parallel-execution": "true"
 ---
+
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/analyze`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
 
 # 🔍 /analyze - Repository Analysis Command
 

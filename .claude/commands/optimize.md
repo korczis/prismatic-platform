@@ -1,26 +1,64 @@
 ---
-description: Performance analysis and optimization recommendations with bottleneck identification and systematic improvement strategies for high-performance system tuning
-argument-hint: [COMPONENT] [OPTIMIZATION-TYPE]
-model: claude-sonnet-4-20250514
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: performance-optimization
-classification: PERFORMANCE_OPTIMIZATION
-operational-authority: Multi-Agent Performance Engineering + Optimization Specialists
-mission-type: Systematic Performance Optimization with Bottleneck Resolution
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: PERFORMANCE ANALYSIS + OPTIMIZATION PLAN + IMPLEMENTATION GUIDE + BENCHMARKS + MONITORING SETUP + REGRESSION PREVENTION
-requires-user-input: false
-interactive: false
-estimated-duration: 20-90 minutes
-success-metrics: Bottlenecks identified, optimization targets prioritized, performance improvements measured, monitoring established
-quality-gates: Performance baseline established, optimization impact validated, regression prevention implemented, monitoring coverage verified
-agent-fallbacks: backend-performance-engineer, database-core-specialist, performance-optimization-conductor
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-performance-issues-first
-batch-processing: true
-parallel-execution: true
+"description": "Performance analysis and optimization recommendations with bottleneck identification and systematic improvement strategies for high-performance system tuning"
+"argument-hint": "[COMPONENT] [OPTIMIZATION-TYPE]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"model": "claude-sonnet-4-20250514"
+"version": "1.0.0"
+"category": "performance-optimization"
+"classification": "PERFORMANCE_OPTIMIZATION"
+"operational-authority": "Multi-Agent Performance Engineering + Optimization Specialists"
+"mission-type": "Systematic Performance Optimization with Bottleneck Resolution"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "PERFORMANCE ANALYSIS + OPTIMIZATION PLAN + IMPLEMENTATION GUIDE + BENCHMARKS + MONITORING SETUP + REGRESSION PREVENTION"
+"requires-user-input": "false"
+"interactive": "false"
+"estimated-duration": "20-90 minutes"
+"success-metrics": "Bottlenecks identified, optimization targets prioritized, performance improvements measured, monitoring established"
+"quality-gates": "Performance baseline established, optimization impact validated, regression prevention implemented, monitoring coverage verified"
+"agent-fallbacks": "backend-performance-engineer, database-core-specialist, performance-optimization-conductor"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-performance-issues-first"
+"batch-processing": "true"
+"parallel-execution": "true"
 ---
+
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/optimize`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
 
 # ⚡ /optimize - Performance Optimization Command
 
