@@ -1,3 +1,4 @@
+# TACH:EXEMPT - Test helper module (in-memory IRContext fixture for compliance unit tests)
 defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @moduledoc """
   In-memory implementation of IRContext for testing.
@@ -42,7 +43,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @doc """
   Inserts the supplied investigations, artifacts, PVM executions, or events into the running server.
   """
-  @spec seed_test_data(term(), list() | map()) :: term()
+  @spec seed_test_data(GenServer.server(), list() | map()) :: :ok
   def seed_test_data(server \\ __MODULE__, data) do
     GenServer.call(server, {:seed_test_data, data})
   end
@@ -65,9 +66,12 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
   @doc """
   Same as `get_investigation/1`, but routes the call to the given server (used by tests with non-singleton servers).
+
+  Note: ETS keys are not normalised — pass strings (matching seeded test data like "inv-001").
+  Integer IDs are accepted by /1 for behaviour-callback compatibility but resolve to `{:error, :not_found}` against the default seed.
   """
-  @spec get_investigation(GenServer.server(), String.t() | integer()) ::
-          {:ok, term()} | {:error, term()}
+  @spec get_investigation(GenServer.server(), String.t()) ::
+          {:ok, map()} | {:error, :not_found}
   def get_investigation(server, investigation_id) do
     GenServer.call(server, {:get_investigation, investigation_id})
   end
