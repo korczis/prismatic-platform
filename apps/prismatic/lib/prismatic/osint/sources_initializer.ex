@@ -117,6 +117,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   - `%{state: :loading, started_at: ...}` - Currently loading
   - `%{state: :loaded, sources: 27332, ...}` - Successfully loaded
+  - `%{state: :loaded_empty, ...}` - Loader returned 0 sources (degraded; sources dir missing/empty)
   - `%{state: :error, reason: ...}` - Failed
   - `%{state: :idle}` - Not started
   """
@@ -219,10 +220,34 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   end
 
   @impl true
+  def handle_info({:load_complete, {:ok, %{total_sources: 0} = load_result}}, state) do
+    completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    Logger.warning("""
+    [OSINT Initializer] Loaded 0 OSINT sources — sources directory missing or empty
+    - Total: #{load_result.total_sources}
+    - Indexed: #{load_result.indexed}
+    - Failed: #{load_result.failed}
+    - Duration: #{load_result.duration_ms}ms
+    - Expected: ~27,332 sources
+    Action: verify sources directory exists at the configured path (cwd=#{File.cwd!()})
+    """)
+
+    new_state = %{
+      state
+      | state: :loaded_empty,
+        completed_at: completed_at,
+        load_result: load_result,
+        deduplication_report: Map.get(load_result, :deduplication_report)
+    }
+
+    {:noreply, new_state}
+  end
+
+  @impl true
   def handle_info({:load_complete, {:ok, load_result}}, state) do
     completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    # Extract deduplication report if present
     dedup_report = Map.get(load_result, :deduplication_report)
 
     dedup_info =
@@ -316,20 +341,27 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   end
 
   defp build_status(%{
-         state: :loaded,
+         state: loaded_state,
          load_result: result,
          started_at: started_at,
          completed_at: completed_at,
          deduplication_report: dedup_report
-       }) do
+       })
+       when loaded_state in [:loaded, :loaded_empty] do
+    message =
+      case loaded_state do
+        :loaded -> "OSINT sources successfully loaded"
+        :loaded_empty -> "OSINT sources directory missing or empty (0 sources loaded)"
+      end
+
     base_status = %{
-      state: :loaded,
-      message: "OSINT sources successfully loaded",
+      state: loaded_state,
+      message: message,
       total_sources: result.total_sources,
       indexed: result.indexed,
       failed: result.failed,
       duration_ms: result.duration_ms,
-      sources_per_second: result.sources_per_second,
+      sources_per_second: Map.get(result, :sources_per_second, 0.0),
       started_at: started_at,
       completed_at: completed_at
     }
