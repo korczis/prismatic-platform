@@ -367,14 +367,14 @@
 | GET | `/osint/reports/new` | `OsintReportsLiveEnhanced` | :new |
 | GET | `/osint/reports/:id` | `OsintReportsLiveEnhanced` | :show |
 | GET | `/osint/reports/:id/edit` | `OsintReportsLiveEnhanced` | :edit |
-| GET | `/osint` | `OsintLive` | :index |
+| GET | `/osint` | `OsintInvestigateLive` | :index |
 | GET | `/osint/investor-demo` | `Osint.InvestorDemoLive` | :index |
 | GET | `/osint/graph` | `OsintGraphLive` | :index |
 | GET | `/osint/graph/:investigation_id` | `OsintGraphLive` | :investigation |
 | GET | `/osint/link-analysis` | `LinkAnalysisLive` | :index |
 | GET | `/osint/link-analysis/:case_id` | `LinkAnalysisLive` | :case |
-| GET | `/osint/investigate` | `OsintInvestigateEnhancedLive` | :index |
-| GET | `/osint/investigate/:id` | `OsintInvestigateEnhancedLive` | :show |
+| GET | `/osint/investigate` | `OsintInvestigateLive` | :index |
+| GET | `/osint/investigate/:id` | `OsintInvestigateLive` | :show |
 | GET | `/osint/person/:id` | `OsintPersonProfileLive` | :show |
 | GET | `/osint/relationships/:id` | `OsintRelationshipsLive` | :show |
 | GET | `/osint/timeline/:id` | `OsintTimelineLive` | :show |
