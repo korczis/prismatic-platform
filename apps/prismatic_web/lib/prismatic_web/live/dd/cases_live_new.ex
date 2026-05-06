@@ -17,8 +17,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
   alias PrismaticDd.Case
   alias PrismaticDd.Graph.Relationship
+  alias PrismaticWeb.Components.Density
+  alias PrismaticWeb.Components.UnifiedTable
 
   require Logger
 
@@ -26,7 +30,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   def mount(_params, _session, socket) do
     socket =
       socket
-      |> assign(:page_title, "DD Cases")
+      |> assign(
+        UnifiedTable.unified_seo(
+          page_title: "Due Diligence Cases — Prismatic",
+          description: "Manage due-diligence cases: filter, search, browse entities, relationships, and timeline.",
+          image: "/images/og/dd-cases.png",
+          type: "website",
+          current_url: PrismaticWeb.Endpoint.url() <> "/dd/cases"
+        )
+      )
+      |> assign(:current_page, :dd_cases)
+      |> assign(:density, Density.classes(:default))
       |> assign(:view, :list)
       |> assign(:show_modal, false)
       |> assign(:show_footprint_modal, false)
@@ -52,7 +66,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:editing_tags, false)
       |> assign(:entity_search_query, "")
       |> assign(:entity_filter, :all)
-      |> assign(:social_meta, %{})
       |> assign(:case_investigations, [])
       |> load_cases()
 
@@ -780,7 +793,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @impl true
   def render(%{view: :new} = assigns) do
     ~H"""
-    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
+    <div class="bg-gray-950 min-h-screen">
+      <.inner_container variant={:case_detail}>
       <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
@@ -798,7 +812,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <div class="max-w-2xl">
         <h1 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Create New Case</h1>
 
-        <form phx-submit="create_case" class="bg-white/[0.03] rounded-lg shadow p-4 sm:p-6 space-y-4">
+        <form phx-submit="create_case" class="bg-white/5 rounded-lg shadow p-4 sm:p-6 space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-1">
               Case Name *
@@ -885,6 +899,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
         </form>
       </div>
+      </.inner_container>
     </div>
     """
   end
@@ -894,17 +909,20 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(%{view: :detail, case_data: nil} = assigns) do
     ~H"""
-    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
-      <div class="text-center py-12">
-        <div class="text-gray-500 text-sm">Loading case...</div>
-      </div>
+    <div class="bg-gray-950 min-h-screen">
+      <.inner_container variant={:app}>
+        <div class="text-center py-12">
+          <div class="text-gray-500 text-sm">Loading case...</div>
+        </div>
+      </.inner_container>
     </div>
     """
   end
 
   def render(%{view: :detail} = assigns) do
     ~H"""
-    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
+    <div class="bg-gray-950 min-h-screen">
+      <.inner_container variant={:case_detail}>
       <!-- Breadcrumb -->
       <nav class="mb-4 sm:mb-6">
         <ol class="flex items-center space-x-2 text-sm">
@@ -1030,7 +1048,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <button
               phx-click="view_academy_content"
               phx-value-case_id={@case_data.id}
-              class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
+              class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -1090,7 +1108,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
           
     <!-- Control Buttons - Grouped Toolbar -->
-          <div class="flex items-center gap-1 sm:flex-shrink-0 bg-white/[0.02] rounded-lg border border-white/5 p-1 overflow-x-auto">
+          <div class="flex items-center gap-1 sm:flex-shrink-0 bg-white/5 rounded-lg border border-white/5 p-1 overflow-x-auto">
             <button
               phx-click="export_case_json"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-300 rounded-md hover:bg-white/10 transition-colors"
@@ -1139,7 +1157,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <button
               phx-click="delete_case_detail"
               data-confirm={"Delete case '#{@case_data.name}'? This cannot be undone."}
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-400 rounded-md hover:bg-red-500/10 transition-colors"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-indigo-400 rounded-md hover:bg-indigo-500/10 transition-colors"
               title="Delete this case permanently"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1311,7 +1329,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       
     <!-- Tab Content -->
-      <div class="bg-white/[0.03] rounded-lg shadow p-3 sm:p-4 md:p-6" id="tab-content" phx-hook="FileDownload">
+      <div class="bg-white/5 rounded-lg shadow p-3 sm:p-4 md:p-6" id="tab-content" phx-hook="FileDownload">
         <!-- Section Header: Summary + Export -->
         <.section_header
           tab={@active_tab}
@@ -1362,6 +1380,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         entities={@case_entities}
         footprint_focus={assigns[:footprint_focus] || :overview}
       />
+      </.inner_container>
     </div>
     """
   end
@@ -1369,7 +1388,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">
+    <div class="bg-gray-950 min-h-screen">
+      <.inner_container variant={:app}>
       <!-- Header -->
       <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -1448,7 +1468,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <%= for c <- @cases do %>
             <.link
               navigate={~p"/hub/dd/cases/#{c.id}"}
-              class="block bg-white/[0.03] rounded-lg p-4 hover:bg-white/[0.05] active:scale-[0.99] transition-all"
+              class="block bg-white/5 rounded-lg p-4 hover:bg-white/5 active:scale-[0.99] transition-all"
             >
               <div class="flex items-start justify-between gap-2 mb-2">
                 <h3 class="font-medium text-blue-400 text-sm leading-tight break-words min-w-0">
@@ -1458,7 +1478,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   phx-click="delete_case"
                   phx-value-id={c.id}
                   data-confirm="Delete this case?"
-                  class="text-red-400 hover:text-red-300 text-xs flex-shrink-0 p-1"
+                  class="text-indigo-400 hover:text-indigo-300 text-xs flex-shrink-0 p-1"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -1483,7 +1503,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
         </div>
         <!-- Desktop Table Layout -->
-        <div class="hidden sm:block bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="hidden sm:block bg-white/5 rounded-lg shadow overflow-hidden">
           <table class="min-w-full divide-y divide-white/5">
             <thead class="bg-gray-950">
               <tr>
@@ -1596,7 +1616,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       phx-click="delete_case"
                       phx-value-id={c.id}
                       data-confirm="Delete this case?"
-                      class="text-red-400 hover:text-red-300 text-sm"
+                      class="text-indigo-400 hover:text-indigo-300 text-sm"
                     >
                       Delete
                     </button>
@@ -1607,6 +1627,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </table>
         </div>
       <% end %>
+      </.inner_container>
     </div>
     """
   end
@@ -2707,7 +2728,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
           <%= if @digital_footprint_aggregate.total_score > 0 do %>
             <!-- Central Score Gauge -->
-            <div class="flex items-center gap-4 mb-4 p-3 bg-white/[0.02] rounded-lg border border-white/5">
+            <div class="flex items-center gap-4 mb-4 p-3 bg-white/5 rounded-lg border border-white/5">
               <div class="relative flex-shrink-0">
                 <svg width="56" height="56" viewBox="0 0 56 56" class="transform -rotate-90">
                   <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" stroke-width="4" class="text-white/5" />
@@ -2758,7 +2779,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <%= if map_size(@digital_footprint_aggregate.platform_categories) > 0 do %>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
                 <%= for {category, count} <- Enum.sort_by(@digital_footprint_aggregate.platform_categories, fn {_, c} -> c end, :desc) do %>
-                  <div class="flex items-center gap-2 p-1.5 rounded bg-white/[0.03]">
+                  <div class="flex items-center gap-2 p-1.5 rounded bg-white/5">
                     <div class={["w-1.5 h-1.5 rounded-full flex-shrink-0", platform_category_dot_class(category)]}></div>
                     <span class="text-[10px] text-gray-400 truncate capitalize">{category}</span>
                     <span class="text-[10px] font-medium text-gray-300 ml-auto">{count}</span>
@@ -2771,7 +2792,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <div class="space-y-1.5">
               <div class="text-[10px] font-medium text-gray-500 uppercase tracking-wider mb-2">Entity Breakdown</div>
               <%= for entity <- Enum.take(@digital_footprint_aggregate.contributing_entities, 6) do %>
-                <div class="flex items-center gap-2 p-2 bg-white/[0.03] rounded-lg border border-white/5 hover:border-white/10 transition-colors">
+                <div class="flex items-center gap-2 p-2 bg-white/5 rounded-lg border border-white/5 hover:border-white/10 transition-colors">
                   <span class={entity_icon_class(entity.type) <> " !p-1 !text-xs flex-shrink-0"}>
                     {entity_icon(entity.type)}
                   </span>
@@ -2855,7 +2876,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.02] border border-white/5 hover:border-white/10 hover:bg-white/[0.04] transition-all group"
+                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/5 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group"
                   >
                     <span class={[
                       "flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold flex-shrink-0",
@@ -2954,7 +2975,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <!-- Key Metrics Grid -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <%= if @case_data.metadata["findings_count"] do %>
-                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-blue-500/20 transition-colors group">
+                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-blue-500/20 transition-colors group">
                     <div class="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">
                       {@case_data.metadata["findings_count"]}
                     </div>
@@ -2962,7 +2983,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 <% end %>
                 <%= if @case_data.metadata["agents_deployed"] do %>
-                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-purple-500/20 transition-colors group">
+                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-purple-500/20 transition-colors group">
                     <div class="text-xl font-bold text-white group-hover:text-purple-400 transition-colors">
                       {@case_data.metadata["agents_deployed"]}
                     </div>
@@ -2970,7 +2991,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 <% end %>
                 <%= if @case_data.metadata["entities_count"] do %>
-                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-emerald-500/20 transition-colors group">
+                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-emerald-500/20 transition-colors group">
                     <div class="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors">
                       {@case_data.metadata["entities_count"]}
                     </div>
@@ -2978,7 +2999,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 <% end %>
                 <%= if @case_data.metadata["relationships_count"] do %>
-                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-yellow-500/20 transition-colors group">
+                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-yellow-500/20 transition-colors group">
                     <div class="text-xl font-bold text-white group-hover:text-yellow-400 transition-colors">
                       {@case_data.metadata["relationships_count"]}
                     </div>
@@ -2991,7 +3012,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <%= if @case_data.metadata["investigation_level"] || @case_data.metadata["execution_waves"] do %>
                 <div class="flex items-center gap-3">
                   <%= if @case_data.metadata["investigation_level"] do %>
-                    <div class="flex-1 p-2.5 bg-white/[0.02] rounded-lg border border-white/5">
+                    <div class="flex-1 p-2.5 bg-white/5 rounded-lg border border-white/5">
                       <div class="flex items-center gap-2">
                         <div class="flex items-center justify-center w-7 h-7 rounded-md bg-blue-500/10">
                           <span class="text-xs font-bold text-blue-400">L{@case_data.metadata["investigation_level"]}</span>
@@ -3006,7 +3027,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     </div>
                   <% end %>
                   <%= if @case_data.metadata["execution_waves"] do %>
-                    <div class="flex-1 p-2.5 bg-white/[0.02] rounded-lg border border-white/5">
+                    <div class="flex-1 p-2.5 bg-white/5 rounded-lg border border-white/5">
                       <div class="flex items-center gap-2">
                         <div class="flex items-center justify-center w-7 h-7 rounded-md bg-purple-500/10">
                           <span class="text-xs font-bold text-purple-400">{@case_data.metadata["execution_waves"]}</span>
@@ -3387,7 +3408,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <button
                   phx-click="remove_entity"
                   phx-value-id={entity.id}
-                  class="p-1 text-gray-500 hover:text-red-400 rounded hover:bg-red-500/10"
+                  class="p-1 text-gray-500 hover:text-indigo-400 rounded hover:bg-indigo-500/10"
                   title="Remove from case"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3464,7 +3485,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <%= if trinity do %>
                     <span class={[
                       "px-1.5 py-0.5 text-[10px] rounded",
-                      if(trinity == "PASS", do: "bg-emerald-500/10 text-emerald-400", else: "bg-red-500/10 text-red-400")
+                      if(trinity == "PASS",
+                        do: "bg-emerald-500/10 text-emerald-400",
+                        else: "bg-indigo-500/10 text-indigo-400"
+                      )
                     ]}>
                       Trinity: {trinity}
                     </span>
@@ -4012,7 +4036,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     if active == tab do
       "#{base} border-blue-500 text-blue-400 bg-blue-500/5"
     else
-      "#{base} border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500 hover:bg-white/[0.02]"
+      "#{base} border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500 hover:bg-white/5"
     end
   end
 
@@ -4035,7 +4059,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       :low -> "#{base} bg-green-500/10 text-green-400 border border-green-500/20"
       :medium -> "#{base} bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
       :high -> "#{base} bg-orange-500/10 text-orange-400 border border-orange-500/20"
-      :critical -> "#{base} bg-red-500/10 text-red-400 border border-red-500/20"
+      :critical -> "#{base} bg-indigo-500/10 text-indigo-400 border border-indigo-500/20"
       _ -> "#{base} bg-white/5 text-gray-400 border border-white/10"
     end
   end
@@ -4100,13 +4124,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp confidence_color_class(pct) when pct >= 70, do: "text-blue-400"
   defp confidence_color_class(pct) when pct >= 50, do: "text-yellow-400"
   defp confidence_color_class(pct) when pct >= 30, do: "text-orange-400"
-  defp confidence_color_class(_), do: "text-red-400"
+  defp confidence_color_class(_), do: "text-indigo-400"
 
   defp confidence_bar_class(pct) when pct >= 90, do: "bg-emerald-500"
   defp confidence_bar_class(pct) when pct >= 70, do: "bg-blue-500"
   defp confidence_bar_class(pct) when pct >= 50, do: "bg-yellow-500"
   defp confidence_bar_class(pct) when pct >= 30, do: "bg-orange-500"
-  defp confidence_bar_class(_), do: "bg-red-500"
+  defp confidence_bar_class(_), do: "bg-indigo-500"
 
   defp confidence_label(pct) when pct >= 90, do: "Verified"
   defp confidence_label(pct) when pct >= 70, do: "Strong"
@@ -4265,7 +4289,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       "twitter" -> "bg-sky-500/20 text-sky-400"
       "keybase" -> "bg-orange-400/20 text-orange-300"
       "kaggle" -> "bg-cyan-500/20 text-cyan-400"
-      "npm" -> "bg-red-500/20 text-red-400"
+      "npm" -> "bg-indigo-500/20 text-indigo-400"
       _ -> "bg-white/10 text-gray-400"
     end
   end
@@ -4331,7 +4355,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       "LOW" -> "bg-green-500/10 text-green-400 border-green-500/20"
       "MEDIUM" -> "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
       "HIGH" -> "bg-orange-500/10 text-orange-400 border-orange-500/20"
-      "CRITICAL" -> "bg-red-500/10 text-red-400 border-red-500/20"
+      "CRITICAL" -> "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
       "NEGLIGIBLE" -> "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
       "INFORMATIONAL" -> "bg-blue-500/10 text-blue-400 border-blue-500/20"
       _ -> "bg-gray-500/10 text-gray-400 border-gray-500/20"
@@ -4534,25 +4558,25 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp footprint_score_badge_class(score) when score >= 6, do: "bg-blue-500/10 text-blue-400"
   defp footprint_score_badge_class(score) when score >= 4, do: "bg-yellow-500/10 text-yellow-400"
   defp footprint_score_badge_class(score) when score >= 2, do: "bg-orange-500/10 text-orange-400"
-  defp footprint_score_badge_class(_), do: "bg-red-500/10 text-red-400"
+  defp footprint_score_badge_class(_), do: "bg-indigo-500/10 text-indigo-400"
 
   defp footprint_gauge_stroke_class(score) when score >= 8, do: "text-emerald-500"
   defp footprint_gauge_stroke_class(score) when score >= 6, do: "text-blue-500"
   defp footprint_gauge_stroke_class(score) when score >= 4, do: "text-yellow-500"
   defp footprint_gauge_stroke_class(score) when score >= 2, do: "text-orange-500"
-  defp footprint_gauge_stroke_class(_), do: "text-red-500"
+  defp footprint_gauge_stroke_class(_), do: "text-indigo-500"
 
   defp footprint_gauge_text_class(score) when score >= 8, do: "text-emerald-400"
   defp footprint_gauge_text_class(score) when score >= 6, do: "text-blue-400"
   defp footprint_gauge_text_class(score) when score >= 4, do: "text-yellow-400"
   defp footprint_gauge_text_class(score) when score >= 2, do: "text-orange-400"
-  defp footprint_gauge_text_class(_), do: "text-red-400"
+  defp footprint_gauge_text_class(_), do: "text-indigo-400"
 
   defp footprint_bar_class(score) when score >= 8, do: "bg-emerald-500"
   defp footprint_bar_class(score) when score >= 6, do: "bg-blue-500"
   defp footprint_bar_class(score) when score >= 4, do: "bg-yellow-500"
   defp footprint_bar_class(score) when score >= 2, do: "bg-orange-500"
-  defp footprint_bar_class(_), do: "bg-red-500"
+  defp footprint_bar_class(_), do: "bg-indigo-500"
 
   defp footprint_gauge_dasharray(score, max_score) do
     circumference = 2 * :math.pi() * 24
@@ -4851,11 +4875,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @spec investigation_status_class(String.t()) :: String.t()
   defp investigation_status_class("completed"), do: "bg-green-500/20 text-green-400"
   defp investigation_status_class("running"), do: "bg-blue-500/20 text-blue-400"
-  defp investigation_status_class("failed"), do: "bg-red-500/20 text-red-400"
+  defp investigation_status_class("failed"), do: "bg-indigo-500/20 text-indigo-400"
   defp investigation_status_class(_), do: "bg-gray-500/20 text-gray-400"
 
   @spec finding_risk_class(String.t()) :: String.t()
-  defp finding_risk_class("critical"), do: "bg-red-600 text-white"
+  defp finding_risk_class("critical"), do: "bg-indigo-600 text-white"
   defp finding_risk_class("high"), do: "bg-orange-500/20 text-orange-400"
   defp finding_risk_class("medium"), do: "bg-yellow-500/20 text-yellow-400"
   defp finding_risk_class("low"), do: "bg-green-500/20 text-green-400"
