@@ -116,6 +116,12 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
             feed_status: %{},
             last_refresh: nil
 
+  @type t :: %__MODULE__{
+          cache: map(),
+          feed_status: map(),
+          last_refresh: DateTime.t() | nil
+        }
+
   # Feed configuration
   @feeds [
     {:virustotal, PrismaticOsintSources.Adapters.Global.VirusTotal, 1800},
@@ -260,7 +266,8 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
     {:reply, result, state}
   end
 
-  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) ::
+          {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:feed_status, _from, state) do
     {:reply, {:ok, state.feed_status}, state}
   end
@@ -429,6 +436,14 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
             malware_samples = extract_malware_from_findings(findings)
             {:ok, %{iocs: iocs, malware_samples: malware_samples}}
 
+          {:error, {:api_error, status}} when status in [401, 403] ->
+            Logger.debug("[ThreatIntel] ThreatFox credentials not configured (#{status})")
+            {:ok, %{iocs: [], malware_samples: []}}
+
+          {:error, :rate_limited} ->
+            Logger.debug("[ThreatIntel] ThreatFox rate limited; skipping cycle")
+            {:ok, %{iocs: [], malware_samples: []}}
+
           {:error, reason} ->
             Logger.warning("[ThreatIntel] ThreatFox query failed: #{inspect(reason)}")
             {:ok, %{iocs: [], malware_samples: []}}
@@ -447,6 +462,14 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
             payloads = extract_payloads_from_findings(findings)
             {:ok, %{urls: urls, payloads: payloads}}
 
+          {:error, {:api_error, status}} when status in [401, 403] ->
+            Logger.debug("[ThreatIntel] URLhaus credentials not configured (#{status})")
+            {:ok, %{urls: [], payloads: []}}
+
+          {:error, :rate_limited} ->
+            Logger.debug("[ThreatIntel] URLhaus rate limited; skipping cycle")
+            {:ok, %{urls: [], payloads: []}}
+
           {:error, reason} ->
             Logger.warning("[ThreatIntel] URLhaus query failed: #{inspect(reason)}")
             {:ok, %{urls: [], payloads: []}}
@@ -464,6 +487,14 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
             threats = extract_threats_from_findings(findings)
             risk_score = extract_risk_score_from_findings(findings)
             {:ok, %{threats: threats, risk_score: risk_score}}
+
+          {:error, {:api_error, status}} when status in [401, 403] ->
+            Logger.debug("[ThreatIntel] Pulsedive credentials not configured (#{status})")
+            {:ok, %{threats: [], risk_score: 0}}
+
+          {:error, :rate_limited} ->
+            Logger.debug("[ThreatIntel] Pulsedive rate limited; skipping cycle (free tier)")
+            {:ok, %{threats: [], risk_score: 0}}
 
           {:error, reason} ->
             Logger.warning("[ThreatIntel] Pulsedive query failed: #{inspect(reason)}")
@@ -625,11 +656,17 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
       metadata = Map.get(finding, :metadata, %{})
 
       case metadata do
-        %{reputation: rep} when is_map(rep) -> rep
-        %{reputation_score: score} -> %{score: score, votes: %{}}
+        %{reputation: rep} when is_map(rep) ->
+          rep
+
+        %{reputation_score: score} ->
+          %{score: score, votes: %{}}
+
         %{malicious_count: mal, total_engines: total} when total > 0 ->
           %{score: round(mal / total * 100), votes: %{malicious: mal, total: total}}
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
   end
@@ -941,7 +978,8 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
         type: type,
         value: value,
         sources: Enum.flat_map(matches, fn m -> Map.get(m, :sources, []) end) |> Enum.uniq(),
-        first_seen: matches |> Enum.map(fn m -> Map.get(m, :first_seen) end) |> Enum.min(DateTime),
+        first_seen:
+          matches |> Enum.map(fn m -> Map.get(m, :first_seen) end) |> Enum.min(DateTime),
         last_seen: matches |> Enum.map(fn m -> Map.get(m, :last_seen) end) |> Enum.max(DateTime),
         confidence: calculate_ioc_confidence(matches),
         severity: calculate_ioc_severity(matches),
@@ -957,7 +995,9 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
 
   defp calculate_ioc_confidence(matches) do
     # More sources = higher confidence
-    source_count = matches |> Enum.flat_map(fn m -> Map.get(m, :sources, []) end) |> Enum.uniq() |> length()
+    source_count =
+      matches |> Enum.flat_map(fn m -> Map.get(m, :sources, []) end) |> Enum.uniq() |> length()
+
     min(1.0, source_count * 0.2 + 0.3)
   end
 

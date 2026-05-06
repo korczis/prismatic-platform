@@ -122,6 +122,12 @@ defmodule PrismaticPerimeter.Discovery.AssetDiscovery do
     :stats
   ]
 
+  @type t :: %__MODULE__{
+          cache: map() | nil,
+          source_health: map() | nil,
+          stats: map() | nil
+        }
+
   # ============================================================================
   # Client API
   # ============================================================================
@@ -158,7 +164,8 @@ defmodule PrismaticPerimeter.Discovery.AssetDiscovery do
   @doc """
   Discovers assets for multiple domains in parallel.
   """
-  @spec bulk_discover([String.t()], discovery_opts()) :: {:ok, [discovery_result()]} | {:error, term()}
+  @spec bulk_discover([String.t()], discovery_opts()) ::
+          {:ok, [discovery_result()]} | {:error, term()}
   def bulk_discover(domains, opts \\ []) when is_list(domains) do
     GenServer.call(__MODULE__, {:bulk_discover, domains, opts}, discovery_timeout(opts) * 2)
   end
@@ -260,7 +267,10 @@ defmodule PrismaticPerimeter.Discovery.AssetDiscovery do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
 
     start_time = System.monotonic_time(:millisecond)
-    Logger.info("[AssetDiscovery] Starting discovery for #{domain} with sources: #{inspect(sources)}")
+
+    Logger.info(
+      "[AssetDiscovery] Starting discovery for #{domain} with sources: #{inspect(sources)}"
+    )
 
     # Query all sources in parallel with circuit breaker protection
     source_results =
@@ -838,5 +848,4 @@ defmodule PrismaticPerimeter.Discovery.AssetDiscovery do
       %{domain: domain, status: :success}
     )
   end
-
 end

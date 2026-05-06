@@ -112,6 +112,11 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   defstruct history: %{},
             scoring_config: @factor_weights
 
+  @type t :: %__MODULE__{
+          history: map(),
+          scoring_config: map()
+        }
+
   # ============================================================================
   # Input Validation
   # ============================================================================
@@ -132,7 +137,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     else
       # Basic domain format validation
       if String.match?(domain, ~r/^[a-zA-Z0-9][a-zA-Z0-9\-\.]*[a-zA-Z0-9]$/) and
-         not String.contains?(domain, "..") do
+           not String.contains?(domain, "..") do
         {:ok, String.downcase(String.trim(domain))}
       else
         {:error, :invalid_domain}
@@ -322,13 +327,15 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
           timestamp: DateTime.utc_now()
         }
 
-        new_history = update_history(state.history, domain, %{
-          score: result.score,
-          grade: result.grade,
-          assessed_at: DateTime.utc_now()
-        })
+        new_history =
+          update_history(state.history, domain, %{
+            score: result.score,
+            grade: result.grade,
+            assessed_at: DateTime.utc_now()
+          })
 
-        {:reply, {:ok, Map.put(result, :history_entry, history_entry)}, %{state | history: new_history}}
+        {:reply, {:ok, Map.put(result, :history_entry, history_entry)},
+         %{state | history: new_history}}
 
       error ->
         {:reply, error, state}
@@ -365,7 +372,8 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
       evidence_chain = build_evidence_chain(domain, surface, threat_intel, compliance_gaps)
 
       # Calculate factors with evidence
-      factors = calculate_factors_with_evidence(surface, threat_intel, compliance_gaps, evidence_chain)
+      factors =
+        calculate_factors_with_evidence(surface, threat_intel, compliance_gaps, evidence_chain)
 
       # Calculate total score
       total_score = calculate_total_score(factors)
@@ -817,7 +825,8 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
           score: req.score,
           controls_passed: req.controls_passed,
           controls_total: req.controls_total,
-          description: "#{req.name} - #{req.controls_passed}/#{req.controls_total} controls passed"
+          description:
+            "#{req.name} - #{req.controls_passed}/#{req.controls_total} controls passed"
         }
       end)
     end)
@@ -1117,10 +1126,22 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
     cond do
       port in critical_ports ->
-        [%{type: :critical_port, severity: :critical, description: "Critical port exposed: #{port}"}]
+        [
+          %{
+            type: :critical_port,
+            severity: :critical,
+            description: "Critical port exposed: #{port}"
+          }
+        ]
 
       port in high_risk_ports ->
-        [%{type: :high_risk_port, severity: :high, description: "High-risk port exposed: #{port}"}]
+        [
+          %{
+            type: :high_risk_port,
+            severity: :high,
+            description: "High-risk port exposed: #{port}"
+          }
+        ]
 
       true ->
         []
@@ -1156,6 +1177,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   end
 
   defp calculate_confidence([]), do: 0.5
+
   defp calculate_confidence(findings) do
     count = length(findings)
     min(1.0, 0.5 + count * 0.1)

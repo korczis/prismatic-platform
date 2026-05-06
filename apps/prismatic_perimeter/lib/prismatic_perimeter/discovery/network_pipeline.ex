@@ -164,15 +164,107 @@ defmodule PrismaticPerimeter.Discovery.NetworkPipeline do
   # Default ports by scan depth
   @quick_ports [21, 22, 23, 25, 53, 80, 110, 143, 443, 3389]
   @common_ports [
-    21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445, 993, 995,
-    1433, 1521, 3306, 3389, 5432, 5900, 6379, 8080, 8443, 27_017
+    21,
+    22,
+    23,
+    25,
+    53,
+    80,
+    110,
+    111,
+    135,
+    139,
+    143,
+    443,
+    445,
+    993,
+    995,
+    1433,
+    1521,
+    3306,
+    3389,
+    5432,
+    5900,
+    6379,
+    8080,
+    8443,
+    27_017
   ]
   @extended_ports [
-    20, 21, 22, 23, 25, 53, 67, 68, 69, 80, 110, 111, 119, 123, 135, 137, 138, 139,
-    143, 161, 162, 179, 389, 443, 445, 465, 514, 515, 587, 636, 873, 993, 995, 1080,
-    1194, 1433, 1521, 1723, 2049, 2082, 2083, 2181, 2375, 2376, 3000, 3128, 3306, 3389,
-    4443, 5000, 5432, 5672, 5900, 5901, 6379, 6443, 7001, 8000, 8008, 8080, 8081, 8443,
-    8888, 9000, 9090, 9200, 9300, 9418, 11_211, 15_672, 27_017, 27_018, 28_017, 50_000
+    20,
+    21,
+    22,
+    23,
+    25,
+    53,
+    67,
+    68,
+    69,
+    80,
+    110,
+    111,
+    119,
+    123,
+    135,
+    137,
+    138,
+    139,
+    143,
+    161,
+    162,
+    179,
+    389,
+    443,
+    445,
+    465,
+    514,
+    515,
+    587,
+    636,
+    873,
+    993,
+    995,
+    1080,
+    1194,
+    1433,
+    1521,
+    1723,
+    2049,
+    2082,
+    2083,
+    2181,
+    2375,
+    2376,
+    3000,
+    3128,
+    3306,
+    3389,
+    4443,
+    5000,
+    5432,
+    5672,
+    5900,
+    5901,
+    6379,
+    6443,
+    7001,
+    8000,
+    8008,
+    8080,
+    8081,
+    8443,
+    8888,
+    9000,
+    9090,
+    9200,
+    9300,
+    9418,
+    11_211,
+    15_672,
+    27_017,
+    27_018,
+    28_017,
+    50_000
   ]
 
   # Rate limiting defaults (scans per second)
@@ -186,6 +278,13 @@ defmodule PrismaticPerimeter.Discovery.NetworkPipeline do
     :discovery_queue,
     :stats
   ]
+
+  @type t :: %__MODULE__{
+          rate_limiter: pid() | nil,
+          active_discoveries: map() | nil,
+          discovery_queue: :queue.queue() | nil,
+          stats: map() | nil
+        }
 
   # ============================================================================
   # Client API
@@ -427,8 +526,10 @@ defmodule PrismaticPerimeter.Discovery.NetworkPipeline do
     with {:ok, dns_result} <- discover_dns(domain, depth),
          targets <- extract_targets(domain, dns_result),
          {:ok, port_results} <- discover_ports(targets, opts, state),
-         {:ok, services} <- maybe_fingerprint_services(targets, port_results, include_fingerprinting, opts),
-         {:ok, topology} <- build_network_topology_from_results(domain, dns_result, port_results, services),
+         {:ok, services} <-
+           maybe_fingerprint_services(targets, port_results, include_fingerprinting, opts),
+         {:ok, topology} <-
+           build_network_topology_from_results(domain, dns_result, port_results, services),
          risk_indicators <- calculate_risk_indicators(dns_result, port_results, services) do
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -517,7 +618,9 @@ defmodule PrismaticPerimeter.Discovery.NetworkPipeline do
     parallel_scans = Keyword.get(opts, :parallel_scans, @default_parallel_scans)
     timeout = Keyword.get(opts, :timeout, @default_timeout)
 
-    Logger.debug("[NetworkPipeline] Scanning #{length(targets)} targets on #{length(ports)} ports")
+    Logger.debug(
+      "[NetworkPipeline] Scanning #{length(targets)} targets on #{length(ports)} ports"
+    )
 
     # Scan targets with rate limiting and parallelism
     results =
@@ -558,10 +661,17 @@ defmodule PrismaticPerimeter.Discovery.NetworkPipeline do
           _ -> @common_ports
         end
 
-      :common -> @common_ports
-      :extended -> @extended_ports
-      :full -> Enum.to_list(1..65_535)
-      ports when is_list(ports) -> ports
+      :common ->
+        @common_ports
+
+      :extended ->
+        @extended_ports
+
+      :full ->
+        Enum.to_list(1..65_535)
+
+      ports when is_list(ports) ->
+        ports
     end
   end
 
@@ -988,8 +1098,10 @@ defmodule PrismaticPerimeter.Discovery.NetworkPipeline do
 
     %{
       open_ports: Enum.filter(all_ports, fn p -> p.state == :open end),
-      filtered_ports: Enum.filter(all_ports, fn p -> p.state == :filtered end) |> Enum.map(fn p -> p.port end),
-      closed_ports: Enum.filter(all_ports, fn p -> p.state == :closed end) |> Enum.map(fn p -> p.port end),
+      filtered_ports:
+        Enum.filter(all_ports, fn p -> p.state == :filtered end) |> Enum.map(fn p -> p.port end),
+      closed_ports:
+        Enum.filter(all_ports, fn p -> p.state == :closed end) |> Enum.map(fn p -> p.port end),
       scan_type: :tcp_connect,
       scan_duration_ms: duration_ms
     }
