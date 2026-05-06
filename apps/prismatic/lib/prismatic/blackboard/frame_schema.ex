@@ -33,6 +33,8 @@ defmodule Prismatic.Blackboard.FrameSchema do
   """
 
   use Ecto.Schema
+
+  alias Prismatic.Blackboard.MapUtils
   import Ecto.Changeset
 
   @primary_key {:id, :string, autogenerate: false}
@@ -140,12 +142,7 @@ defmodule Prismatic.Blackboard.FrameSchema do
     }
   end
 
-  defp fetch_attr(map, key, default) when is_atom(key) do
-    case Map.get(map, key) do
-      nil -> Map.get(map, Atom.to_string(key), default)
-      value -> value
-    end
-  end
+  defp fetch_attr(map, key, default), do: MapUtils.fetch_attr(map, key, default)
 
   defp frame_type_to_string(type) when is_atom(type), do: Atom.to_string(type)
   defp frame_type_to_string(type) when is_binary(type), do: type

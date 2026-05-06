@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Components.BlackboardComponents do
   end
 
   defp fetch_provenance(provenance, atom_key) do
-    Map.get(provenance, Atom.to_string(atom_key)) || Map.get(provenance, atom_key)
+    Prismatic.Blackboard.MapUtils.fetch_attr(provenance, atom_key, nil)
   end
 
   defp provenance_color(kind) when kind in ["agent", :agent], do: "bg-emerald-500/20 text-emerald-300"

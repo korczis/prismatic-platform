@@ -14,6 +14,7 @@ defmodule Prismatic.Blackboard.Store.Ecto do
 
   import Ecto.Query, warn: false
 
+  alias Prismatic.Blackboard.MapUtils
   alias Prismatic.Blackboard.Schemas
   alias Prismatic.Repo
 
@@ -457,12 +458,7 @@ defmodule Prismatic.Blackboard.Store.Ecto do
     }
   end
 
-  defp fetch_attr(attrs, key, default) when is_atom(key) do
-    case Map.get(attrs, key) do
-      nil -> Map.get(attrs, Atom.to_string(key), default)
-      value -> value
-    end
-  end
+  defp fetch_attr(attrs, key, default), do: MapUtils.fetch_attr(attrs, key, default)
 
   @impl true
   def latest_snapshot(board_id) when is_binary(board_id) do

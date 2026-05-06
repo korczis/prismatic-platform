@@ -16,7 +16,7 @@ defmodule Prismatic.Blackboard.Store.ETS do
 
   @behaviour Prismatic.Blackboard.Store
 
-  alias Prismatic.Blackboard.{Board, Entry, Event, Snapshot}
+  alias Prismatic.Blackboard.{Board, Entry, Event, MapUtils, Snapshot}
 
   @boards_table :blackboard_ets_boards
   @entries_table :blackboard_ets_entries
@@ -563,12 +563,7 @@ defmodule Prismatic.Blackboard.Store.ETS do
     }
   end
 
-  defp fetch_attr(attrs, key, default) when is_atom(key) do
-    case Map.get(attrs, key) do
-      nil -> Map.get(attrs, Atom.to_string(key), default)
-      value -> value
-    end
-  end
+  defp fetch_attr(attrs, key, default), do: MapUtils.fetch_attr(attrs, key, default)
 
   @impl true
   def latest_snapshot(board_id) do
