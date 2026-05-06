@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# .githooks/pre-commit.d/45-orchestration-fanout-check
+#
+# Enforces .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md on staged
+# command files. Detects missing fanout directives in eligible commands
+# (those declaring agents, Task tool, or orchestration-class category).
+#
+# Behaviour:
+#   * Exits 0 when no command files are staged.
+#   * Exits 0 when all staged eligible files contain the fanout block.
+#   * Exits 1 (advisory in v1; will be promoted to BLOCKING after stabilisation)
+#     when violations are detected, with auto-fix command in the message.
+#
+# Bypass:
+#   * `SKIP_PRECOMMIT_LAYER2=1 git commit ...` — temporary bypass with reason.
+#   * Add `[skip-orch-fanout]` to commit body — per-commit skip.
+#
+# Spec: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+
+set -uo pipefail
+
+# Honour platform-wide layer-2 bypass for emergencies
+if [ "${SKIP_PRECOMMIT_LAYER2:-0}" = "1" ]; then
+  echo "45-orchestration-fanout: BYPASSED via SKIP_PRECOMMIT_LAYER2=1"
+  exit 0
+fi
+
+# Per-commit body skip marker
+if git diff --cached --name-only | grep -q '^COMMIT_EDITMSG$' 2>/dev/null; then
+  if grep -q '\[skip-orch-fanout\]' "$(git rev-parse --git-dir)/COMMIT_EDITMSG" 2>/dev/null; then
+    echo "45-orchestration-fanout: BYPASSED via [skip-orch-fanout] marker"
+    exit 0
+  fi
+fi
+
+# Identify staged command files
+staged=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | \
+  grep -E '^(\.aiad|\.claude)/commands/.*\.(cmd\.)?md$' || true)
+
+if [ -z "$staged" ]; then
+  exit 0
+fi
+
+# Run the validator on staged files only
+script_dir="$(git rev-parse --show-toplevel)/scripts"
+validator="$script_dir/validate-command-orchestration.sh"
+
+if [ ! -x "$validator" ]; then
+  echo "45-orchestration-fanout: validator script not executable at $validator"
+  exit 0
+fi
+
+output=$("$validator" staged-validate 2>&1)
+rc=$?
+
+if [ "$rc" -ne 0 ]; then
+  echo ""
+  echo "❌ 45-orchestration-fanout: missing fanout directive in eligible command(s)"
+  echo ""
+  echo "$output" | sed 's/^/   /'
+  echo ""
+  echo "   Auto-fix:"
+  echo "     bash scripts/validate-command-orchestration.sh apply-only-staged"
+  echo "     git add <patched-files>"
+  echo ""
+  echo "   Spec: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md"
+  echo "   Bypass: SKIP_PRECOMMIT_LAYER2=1 git commit … (state reason in body)"
+  exit 1
+fi
+
+echo "✅ 45-orchestration-fanout: $(echo "$staged" | wc -l | tr -d ' ') staged command file(s) compliant"
+exit 0
