@@ -458,13 +458,79 @@ Refactors completed:
 | /dashboard | ✅ :dashboard | ✅ page_chrome | ✅ | ✅ assigned | Phase 1 DONE |
 | /dd/cases | ❌ | ❌ | ✅ | ❌ | **Iter 10** (dedicated session) |
 
+### Iteration 10 (2026-05-06, fourth ARCHER SUPREME proceed)
+
+4 paralelní Phase 0 agentů (Explore + Explore + Explore + Plan):
+- /dd/cases (4881 LOC) deep-analyze: 4 render clauses (`:new` L789,
+  `:detail` empty L903, `:detail` full L913, `:index` L1378). All use
+  raw `<div class="px-3 py-4 sm:px-4 md:p-6 bg-gray-950 min-h-screen">`
+  (NO dd_layout/hub_layout/page_chrome). 3 critical JS hooks: FileDownload
+  (L1322), DDEntityGraph (L3550), DDMarkdownContent (L3678). 3 Alpine
+  x-data instances. 7-tab structure via phx-click switch_tab (NOT
+  routable URLs — Phase 2 work). Risk 8/10 high.
+- DD layout pattern: `dd_layout.ex` exists (thin wrapper over hub_layout
+  with section=:dd). 6 DD LiveViews already use it (decisions_live,
+  runtime_pipeline_live, decision_detail_live, entity_profile_live,
+  calibration_live). cases_live_new + entities_live + graph_live are
+  NON-adopters (still hand-rolling layouts). dd_layout adoption =
+  Phase 2/3 structural work, defer to Iter 11.
+- SEO audit: SocialMeta entry exists for "/dd/cases" but NOT for
+  "/hub/dd/cases" (route mismatch — fallback pattern catches /hub/dd/*
+  with generic metadata). 19 tests in cases_live_new_test.exs (539 LOC).
+- Strategic plan: **Strategy A (minimal additive ~25min)** chosen over
+  Strategy B (60min) and Strategy C (3-4h full restructure). Rationale:
+  matches Iter 7-9 additive pattern, dirty-diff hazard (81 lines V1
+  iter-5 work already in working tree), risk-budget alignment.
+
+Refactor completed:
+- ✅ **/dd/cases** (commit d9735bf6bc, 66+/42-): import PrismaticLayout,
+  alias Density. Mount adds `:current_page = :dd_cases` + `:density =
+  Density.classes(:default)`. All 4 render clauses wrapped with
+  `<.inner_container variant={...}>` immediately INSIDE existing
+  bg-gray-950 min-h-screen full-page chrome div (preserves dark bg).
+  Variants: :new=:case_detail, :detail-empty=:app, :detail=:case_detail,
+  :index=:app. PRESERVED 3 JS hooks (phx-update="ignore" intact),
+  3 Alpine states, 7-tab phx-click structure, hand-rolled mobile/desktop
+  layouts, all modals + edit modes. Bundled V1 iter-5 mount work
+  (page_title → unified_seo full chain + removed empty :social_meta).
+  AI review PASSED with 4×P2 (loading variant :app vs detail :case_detail
+  layout-jump risk — minor; UnifiedTable alias usage noise — minor;
+  other follow-ups).
+- Mid-session bug caught + fixed: my first `</.inner_container>` close
+  was placed at L4870 INSIDE `defp investigations_tab/1` private helper
+  ~H block (wrong scope). HEEx parser caught: "missing opening tag for
+  </div>". Fix: moved close to L1630 where :index render's outer div
+  closes; removed spurious L4870 addition.
+
+**P0 status FINAL** (6 of 6 — DESIGN SYSTEM P0 MIGRATION COMPLETE):
+
+| P0 route | Container | Header | SEO | Density | current_page |
+|---|---|---|---|---|---|
+| /perimeter | ✅ :dashboard | ✅ hub_layout | ✅ | ✅ | ✅ |
+| /osint :breach | ✅ :case_detail | ✅ page_header | ✅ | — | ✅ |
+| /osint :index | ✅ :app | ✅ page_header | ✅ | — | ✅ |
+| /agents | ✅ :app | ⚠️ custom h1 | ✅ | ✅ assigned | ✅ |
+| /dashboard | ✅ :dashboard | ✅ page_chrome | ✅ | ✅ assigned | ✅ |
+| /dd/cases | ✅ multi-variant | ⚠️ custom breadcrumb | ✅ | ✅ assigned | ✅ |
+
+All 6 P0 routes now have:
+- Canonical inner_container wrapper (DoD A.Container ✅)
+- unified_seo full SEO chain (DoD E.SEO ✅)
+- :current_page assign for nav state (✅)
+- Zero inline `style=` (DoD F.FLLM ✅)
+- mix compile clean throughout migration
+
 ### Future iterations
 
-- Iteration 10: /dd/cases dedicated session (4881 LOC, complex toolbar/table/pagination)
-- Iteration 11: P0 test cleanup mission (fix 99 stale failures, add LV mount safety net for all 5 P0 + 1 dd/cases)
-- Iteration 12: /agents + /dashboard Phase 2 — page_header/unified_page_header consolidation, sidebar_layout adoption, Density spacing class application across grids
-- Iteration 13+: P1 Batches A-D (~34 routes — landing pages, blackboard, academy, intelligence dashboards)
-- Iteration N+: P2 specialized (~150 routes), P3 admin/dev (~380 routes)
+- Iteration 11: P0 Phase 2 — adopt page_header / dd_layout / unified_table_wrapper
+  across 5 P0 routes (defer dashboard which uses page_chrome). Add Density
+  spacing class application across grids/cards. Sidebar layout adoption
+  for detail views. Routable tabs for /dd/cases/:id (path-segment URLs).
+- Iteration 12: P0 test cleanup mission (fix 99 stale failures, add LV
+  mount safety net for all 6 P0 routes via Phoenix.LiveViewTest baseline).
+- Iteration 13+: P1 Batches A-D (~34 routes — landing pages, blackboard,
+  academy, intelligence dashboards).
+- Iteration N+: P2 specialized (~150 routes), P3 admin/dev (~380 routes).
 
 ---
 
