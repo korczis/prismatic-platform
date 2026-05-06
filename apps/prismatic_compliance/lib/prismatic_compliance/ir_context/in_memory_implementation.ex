@@ -19,19 +19,37 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     :events_table
   ]
 
+  @type t :: %__MODULE__{
+          investigations_table: :ets.tid() | atom(),
+          artifacts_table: :ets.tid() | atom(),
+          pvm_executions_table: :ets.tid() | atom(),
+          events_table: :ets.tid() | atom()
+        }
+
   # Client API
 
+  @doc """
+  Starts the in-memory IRContext server with default seeded test data.
+
+  Accepts standard `GenServer` options (e.g., `:name`).
+  """
   @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
+  @doc """
+  Inserts the supplied investigations, artifacts, PVM executions, or events into the running server.
+  """
   @spec seed_test_data(term(), list() | map()) :: term()
   def seed_test_data(server \\ __MODULE__, data) do
     GenServer.call(server, {:seed_test_data, data})
   end
 
+  @doc """
+  Clears all ETS tables and re-seeds the default test fixture set.
+  """
   @spec reset(term()) :: term()
   def reset(server \\ __MODULE__) do
     GenServer.call(server, :reset)
@@ -45,6 +63,11 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     get_investigation(__MODULE__, investigation_id)
   end
 
+  @doc """
+  Same as `get_investigation/1`, but routes the call to the given server (used by tests with non-singleton servers).
+  """
+  @spec get_investigation(GenServer.server(), String.t() | integer()) ::
+          {:ok, term()} | {:error, term()}
   def get_investigation(server, investigation_id) do
     GenServer.call(server, {:get_investigation, investigation_id})
   end
@@ -55,6 +78,10 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     list_investigations(__MODULE__, criteria)
   end
 
+  @doc """
+  Same as `list_investigations/1`, but routes the call to the given server.
+  """
+  @spec list_investigations(GenServer.server(), term()) :: list()
   def list_investigations(server, criteria) do
     GenServer.call(server, {:list_investigations, criteria})
   end
@@ -65,6 +92,11 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     get_investigation_artifacts(__MODULE__, investigation_id)
   end
 
+  @doc """
+  Same as `get_investigation_artifacts/1`, but routes the call to the given server.
+  """
+  @spec get_investigation_artifacts(GenServer.server(), String.t() | integer()) ::
+          {:ok, term()} | {:error, term()}
   def get_investigation_artifacts(server, investigation_id) do
     GenServer.call(server, {:get_investigation_artifacts, investigation_id})
   end
@@ -75,16 +107,25 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     get_pvm_execution_data(__MODULE__, investigation_id)
   end
 
+  @doc """
+  Same as `get_pvm_execution_data/1`, but routes the call to the given server.
+  """
+  @spec get_pvm_execution_data(GenServer.server(), String.t() | integer()) ::
+          {:ok, term()} | {:error, term()}
   def get_pvm_execution_data(server, investigation_id) do
     GenServer.call(server, {:get_pvm_execution_data, investigation_id})
   end
 
   @impl true
   @spec get_system_health() :: {:ok, term()} | {:error, term()}
-  def get_system_health() do
+  def get_system_health do
     get_system_health(__MODULE__)
   end
 
+  @doc """
+  Same as `get_system_health/0`, but routes the call to the given server.
+  """
+  @spec get_system_health(GenServer.server()) :: {:ok, term()} | {:error, term()}
   def get_system_health(server) do
     GenServer.call(server, :get_system_health)
   end
@@ -95,6 +136,11 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     get_compliance_events(__MODULE__, since, filters)
   end
 
+  @doc """
+  Same as `get_compliance_events/2`, but routes the call to the given server.
+  """
+  @spec get_compliance_events(GenServer.server(), term(), list()) ::
+          {:ok, term()} | {:error, term()}
   def get_compliance_events(server, since, filters) do
     GenServer.call(server, {:get_compliance_events, since, filters})
   end
@@ -105,6 +151,11 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     search_investigations(__MODULE__, query, opts)
   end
 
+  @doc """
+  Same as `search_investigations/2`, but routes the call to the given server.
+  """
+  @spec search_investigations(GenServer.server(), Ecto.Query.t() | String.t() | map(), list()) ::
+          term()
   def search_investigations(server, query, opts) do
     GenServer.call(server, {:search_investigations, query, opts})
   end
@@ -143,7 +194,8 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
     filtered_investigations =
       investigations
-      |> Enum.map(&elem(&1, 1))  # Extract investigation data
+      # Extract investigation data
+      |> Enum.map(&elem(&1, 1))
       |> Enum.filter(&matches_criteria?(&1, criteria))
 
     {:reply, {:ok, filtered_investigations}, state}
@@ -176,7 +228,8 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   end
 
   @impl true
-  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @spec handle_call(term(), term(), map() | term()) ::
+          {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:get_system_health, _from, state) do
     # Simulate realistic system health
     health_data = %{
@@ -289,8 +342,12 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
   defp calculate_relevance_score(investigation, query) when is_binary(query) do
     query_lower = String.downcase(query)
-    target_match = if String.contains?(String.downcase(investigation.target), query_lower), do: 0.8, else: 0.0
-    type_match = if String.contains?(Atom.to_string(investigation.type), query_lower), do: 0.3, else: 0.0
+
+    target_match =
+      if String.contains?(String.downcase(investigation.target), query_lower), do: 0.8, else: 0.0
+
+    type_match =
+      if String.contains?(Atom.to_string(investigation.type), query_lower), do: 0.3, else: 0.0
 
     target_match + type_match
   end
@@ -300,10 +357,17 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     matches =
       Enum.count(query_map, fn {key, value} ->
         case key do
-          :status -> investigation.status == value
-          :type -> investigation.type == value
-          :target -> String.contains?(String.downcase(investigation.target), String.downcase(value))
-          _ -> false
+          :status ->
+            investigation.status == value
+
+          :type ->
+            investigation.type == value
+
+          :target ->
+            String.contains?(String.downcase(investigation.target), String.downcase(value))
+
+          _ ->
+            false
         end
       end)
 
@@ -326,7 +390,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     :ets.tab2list(state.investigations_table)
     |> Enum.count(fn {_id, investigation} ->
       investigation.status == :completed and
-      DateTime.compare(investigation.updated_at, since_datetime) == :gt
+        DateTime.compare(investigation.updated_at, since_datetime) == :gt
     end)
   end
 
@@ -334,7 +398,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
     :ets.tab2list(state.investigations_table)
     |> Enum.count(fn {_id, investigation} ->
       investigation.status == :failed and
-      DateTime.compare(investigation.updated_at, since_datetime) == :gt
+        DateTime.compare(investigation.updated_at, since_datetime) == :gt
     end)
   end
 
@@ -416,8 +480,10 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
         steps_completed: 12,
         steps_total: 12,
         performance_metrics: %{
-          total_execution_time_ms: 108_000_000,  # 30 hours
-          steps_avg_time_ms: 9_000_000,          # 2.5 hours per step
+          # 30 hours
+          total_execution_time_ms: 108_000_000,
+          # 2.5 hours per step
+          steps_avg_time_ms: 9_000_000,
           memory_peak_mb: 1024,
           cpu_utilization_avg: 0.45
         }
@@ -432,8 +498,10 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
         steps_completed: 8,
         steps_total: 15,
         performance_metrics: %{
-          total_execution_time_ms: 64_800_000,   # 18 hours
-          steps_avg_time_ms: 8_100_000,          # 2.25 hours per step
+          # 18 hours
+          total_execution_time_ms: 64_800_000,
+          # 2.25 hours per step
+          steps_avg_time_ms: 8_100_000,
           memory_peak_mb: 756,
           cpu_utilization_avg: 0.52
         }
@@ -508,7 +576,8 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
           :ets.insert(state.events_table, {event.id, event})
         end)
 
-      _ -> :ok
+      _ ->
+        :ok
     end
   end
 end
