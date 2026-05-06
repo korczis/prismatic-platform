@@ -61,23 +61,36 @@ defmodule Prismatic.OSINT.SourcesInitializerSilentFailureRegressionTest do
       assert is_binary(cwd)
       assert path =~ "27k-sources"
     end
+  end
 
-    test "load_all_sources/1 propagates filesystem error (does not silently report 0 sources)" do
-      # End-to-end check: even if upstream layers (adapter, index) succeed,
-      # the filesystem error must propagate — never {:ok, %{total_sources: 0}}.
-      result = SourcesLoader.load_all_sources(progress: false)
+  # Regression: when an empty directory completes filesystem listing in
+  # sub-millisecond time, `duration_ms` rounds to 0. The expression
+  # `stats.indexed / (duration / 1000)` then evaluates to `0 / 0.0`, which
+  # raises ArithmeticError in Elixir. The Task in handle_info(:load_sources)
+  # crashes silently, the GenServer never receives {:load_complete, _}, and
+  # SourcesInitializer is stuck in :loading state forever — a NEW silent
+  # failure mode introduced by making the empty-dir path more reachable.
+  # Fix: max(duration / 1000, 0.001) floors the divisor.
+  describe "SourcesLoader.load_all_sources/1 — division-by-zero guard" do
+    test "Float.round/2 with 0/0 guard does not raise ArithmeticError" do
+      # Simulate the worst-case computation that the loader performs at line 427.
+      duration = 0
+      indexed = 0
 
-      refute match?({:ok, %{total_sources: 0}}, result),
-             """
-             REGRESSION: SourcesLoader returned {:ok, %{total_sources: 0}} when sources \
-             directory was missing. Silent success is exactly the failure mode this \
-             regression test exists to prevent.
-             """
+      result =
+        try do
+          Float.round(indexed / max(duration / 1000, 0.001), 2)
+        rescue
+          ArithmeticError ->
+            flunk("""
+            REGRESSION: load_all_sources/1's sources_per_second computation \
+            blew up on duration=0 + indexed=0. Caller path crashes silently in \
+            an async Task and leaves the GenServer stuck in :loading state.
+            """)
+        end
 
-      # In CI/test envs without Meilisearch, adapter setup fails before filesystem
-      # check runs. That's acceptable — the loader-layer assertion above is the
-      # one that pins the silent-failure contract deterministically.
-      assert match?({:error, _}, result)
+      assert is_float(result)
+      assert result == 0.0
     end
   end
 

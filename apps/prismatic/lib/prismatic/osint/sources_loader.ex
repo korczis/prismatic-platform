@@ -424,7 +424,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
         indexed: stats.indexed,
         failed: stats.failed,
         duration_ms: duration,
-        sources_per_second: Float.round(stats.indexed / (duration / 1000), 2),
+        sources_per_second: Float.round(stats.indexed / max(duration / 1000, 0.001), 2),
         stream_mode: stream_mode,
         estimated_memory_mb: if(stream_mode, do: @stream_memory_limit, else: "unbounded")
       }
