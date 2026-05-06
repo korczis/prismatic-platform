@@ -1,18 +1,25 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
 {% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
 
-{% block title %}Platform Hub - Prismatic Platform{% endblock %}
+{% block title %}Platform Hub — Interactive Dashboards & Real-Time Tools | Prismatic Platform{% endblock %}
 
 {% block meta %}
-<meta name="description" content="{{ section.description }}">
-<meta property="og:title" content="Platform Hub - Prismatic Platform">
-<meta property="og:description" content="{{ section.description }}">
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/hub/",
+     title="Platform Hub — Interactive Dashboards & Real-Time Tools | Prismatic Platform",
+     description="Interactive dashboards, tools, and real-time analytics. Access the full Prismatic Platform with live agent registry, OSINT toolbox, due diligence workspace, perimeter security, and analytics.",
+     image="/images/sections/hub.png",
+     image_alt="Prismatic Platform Hub — Interactive dashboards, tools, and real-time analytics",
+     keywords=["Prismatic Platform Hub", "interactive dashboards", "Phoenix LiveView analytics", "OSINT toolbox", "due diligence workspace", "EASM perimeter management", "real-time agent registry", "analytics dashboard"]
+) | safe }}
 {% endblock meta %}
 
 {% block content %}
 <!-- Hero Section -->
-<section class="py-16 lg:py-20 border-b border-white/5">
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         {{ breadcrumbs::section(section_title=section.title) }}
         <div class="mb-8">
@@ -22,7 +29,7 @@
                 </svg>
                 Interactive Platform
             </div>
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6 tracking-tight">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6 tracking-tight">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">{{ section.description }}</p>

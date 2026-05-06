@@ -1,61 +1,15 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
 
-{% block title %}{{ page.title }} - {{ config.title }}{% endblock %}
+{% block title %}{{ page.title }} | Developer Portal | Prismatic Platform{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gray-950">
-    <!-- Breadcrumb -->
-    <section class="py-6 border-b border-gray-800">
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <nav class="flex min-w-0" aria-label="Breadcrumb">
-                <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-4 min-w-0">
-                    <li>
-                        <div>
-                            <a href="{{ config.base_url | safe }}/" class="text-gray-400 hover:text-gray-300 transition-colors">
-                                <svg class="h-5 w-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z" clip-rule="evenodd" />
-                                </svg>
-                                <span class="sr-only">Home</span>
-                            </a>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 flex-shrink-0 text-gray-300" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
-                            </svg>
-                            <a href="{{ config.base_url | safe }}/developers/" class="ml-4 text-sm font-medium text-gray-400 hover:text-gray-300 transition-colors">Developers</a>
-                        </div>
-                    </li>
-                    {% if page.ancestors %}
-                    {% set parent_section = get_section(path=page.ancestors | last) %}
-                    <li>
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 flex-shrink-0 text-gray-300" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
-                            </svg>
-                            <a href="{{ parent_section.permalink }}" class="ml-4 text-sm font-medium text-gray-400 hover:text-gray-300 transition-colors">{{ parent_section.title }}</a>
-                        </div>
-                    </li>
-                    {% endif %}
-                    <li>
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 flex-shrink-0 text-gray-300" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
-                            </svg>
-                            <span class="ml-4 text-sm font-medium text-gray-300">{{ page.title }}</span>
-                        </div>
-                    </li>
-                </ol>
-            </nav>
-        </div>
-    </section>
-
-    <!-- Article Header -->
-    <header class="py-16 sm:py-24">
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto max-w-4xl text-center">
+<!-- Hero Section -->
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-blue-800/50">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        {{ breadcrumbs::page(section_title="Developers", section_url=config.base_url ~ "/developers/", page_title=page.title, accent_color="blue") }}
+        <div class="mb-4 text-center">
                 {% if page.extra.image %}
                 <div class="mb-8">
                     <img src="{{ page.extra.image }}" alt="{{ page.extra.image_alt | default(value=page.title) }}" class="mx-auto h-32 w-32 rounded-lg shadow-2xl">
@@ -123,11 +77,11 @@
                 </div>
             </div>
         </div>
-    </header>
+    </section>
 
     <!-- Main Content -->
-    <main class="pb-16 sm:pb-24">
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+    <main class="bg-gray-900 py-12 lg:py-16">
+        <div class="max-w-screen-xl px-4 mx-auto">
             <div class="grid gap-8 lg:grid-cols-4">
                 <!-- Article Content (3/4) -->
                 <div class="lg:col-span-3">
@@ -212,7 +166,6 @@
             </div>
         </div>
     </main>
-</div>
 
 <!-- Table of Contents Script -->
 <script>

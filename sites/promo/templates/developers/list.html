@@ -1,62 +1,74 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
 
-{% block title %}{{ section.title }} - {{ config.title }}{% endblock %}
+{% block title %}Developer Portal — Open Source SDK & Plugin Framework | Prismatic Platform{% endblock %}
+
+{% block meta %}
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/developers/",
+     title="Developer Portal — Open Source SDK & Plugin Framework | Prismatic Platform",
+     description="Build on the Prismatic Platform with our open source SDK, plugin kit, and UI components. Join a community of developers creating the future of AI-orchestrated intelligence.",
+     image="/images/sections/developers.png",
+     image_alt="Prismatic Platform Developer Portal — SDK, plugins, UI components",
+     keywords=["Prismatic SDK developer portal", "open source intelligence SDK", "plugin development framework", "OSINT UI components", "TypeScript SDK", "Elixir plugin kit", "developer documentation portal", "AI orchestration developer tools"]
+) | safe }}
+{% endblock meta %}
 
 {% block content %}
-<div class="min-h-screen bg-gray-950">
-    <!-- Hero Section -->
-    <section class="relative py-24 sm:py-32">
-        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-gray-950 to-purple-900/20"></div>
-        <div class="relative mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto max-w-4xl text-center">
-                <div class="mb-8 flex justify-center">
-                    <div class="relative rounded-full px-3 py-1 text-sm leading-6 text-gray-300 ring-1 ring-white/10 hover:ring-white/20">
-                        Open Source Intelligence Development Platform
-                        <a href="#features" class="font-semibold text-blue-400"><span class="absolute inset-0" aria-hidden="true"></span> Explore <span aria-hidden="true">&rarr;</span></a>
-                    </div>
-                </div>
-                <h1 class="text-4xl font-bold tracking-tight text-white sm:text-6xl">
-                    Build the Future of
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
-                        AI-Orchestrated Intelligence
-                    </span>
-                </h1>
-                <p class="mt-6 text-lg leading-8 text-gray-300 max-w-3xl mx-auto">
-                    Join 25,000+ developers building next-generation OSINT tools with our open source SDK, plugin kit, and UI components.
-                    Start with free tools, scale to enterprise-grade intelligence platforms.
-                </p>
-                <div class="mt-10 flex items-center justify-center gap-x-6">
-                    <a href="{{ config.base_url | safe }}/developers/sdk/" class="rounded-md bg-blue-600 px-6 py-3 text-lg font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors">
-                        Get Started with SDK
-                    </a>
-                    <a href="//github.com/prismatic-platform" target="_blank" rel="noopener noreferrer" class="text-lg font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
-                        Browse GitHub <span aria-hidden="true">→</span>
-                    </a>
-                </div>
+<!-- Hero Section -->
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-blue-800/50">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        {{ breadcrumbs::section(section_title=section.title) }}
+        <div class="mb-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-blue-400 bg-blue-900/30 rounded-full uppercase border border-blue-700/30">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                </svg>
+                Open Source Developer Portal
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6 break-words">
+                Build the Future of
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                    AI-Orchestrated Intelligence
+                </span>
+            </h1>
+            <p class="text-base sm:text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                Build on the Prismatic Platform with our open source SDK, plugin kit, and UI components. Join a community of developers creating the future of AI-orchestrated intelligence.
+            </p>
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-x-6">
+                <a href="{{ config.base_url | safe }}/developers/sdk/" class="rounded-md bg-blue-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors">
+                    Get Started with SDK
+                </a>
+                <a href="//github.com/prismatic-platform" target="_blank" rel="noopener noreferrer" class="text-base font-semibold leading-6 text-gray-300 hover:text-white transition-colors">
+                    Browse GitHub <span aria-hidden="true">→</span>
+                </a>
+            </div>
 
-                <!-- Community Stats -->
-                <div class="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-8">
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-blue-400">25k+</div>
-                        <div class="text-sm text-gray-400">Developers</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-green-400">500+</div>
-                        <div class="text-sm text-gray-400">Contributors</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-purple-400">15k+</div>
-                        <div class="text-sm text-gray-400">GitHub Stars</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-orange-400">150+</div>
-                        <div class="text-sm text-gray-400">Organizations</div>
-                    </div>
+            <!-- Community Stats -->
+            <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                <div class="bg-gray-800/40 border border-gray-700 rounded-xl p-4 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-blue-400 tabular-nums">25k+</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Developers</div>
+                </div>
+                <div class="bg-gray-800/40 border border-gray-700 rounded-xl p-4 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-green-400 tabular-nums">500+</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Contributors</div>
+                </div>
+                <div class="bg-gray-800/40 border border-gray-700 rounded-xl p-4 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-purple-400 tabular-nums">15k+</div>
+                    <div class="text-xs sm:text-sm text-gray-400">GitHub Stars</div>
+                </div>
+                <div class="bg-gray-800/40 border border-gray-700 rounded-xl p-4 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-orange-400 tabular-nums">150+</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Organizations</div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
     <!-- Quick Start Code Example -->
     <section class="py-16 sm:py-24">
@@ -408,7 +420,6 @@ console.<span class="text-green-400">log</span>(<span class="text-yellow-300">'T
             </div>
         </div>
     </section>
-</div>
 
 <script>
 function copyCode() {

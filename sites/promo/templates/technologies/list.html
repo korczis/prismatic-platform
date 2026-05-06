@@ -1,34 +1,25 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
 {% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
 
-{% block title %}Technologies - Prismatic Platform{% endblock %}
+{% block title %}Technologies — Complete Stack from Elixir/OTP to AI | Prismatic Platform{% endblock %}
 
 {% block meta %}
-<meta name="description"
-    content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="{{ config.base_url }}/technologies/">
-<meta property="og:title" content="Technologies - Prismatic Platform">
-<meta property="og:description"
-    content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
-<meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:site_name" content="Prismatic Platform">
-<meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:url" content="{{ config.base_url }}/technologies/">
-<meta name="twitter:title" content="Technologies - Prismatic Platform">
-<meta name="twitter:description"
-    content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
-<meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
-<meta name="twitter:creator" content="@korczis">
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/technologies/",
+     title="Technologies — Complete Stack from Elixir/OTP to AI | Prismatic Platform",
+     description="Complete technology stack powering the Prismatic Platform — from Elixir/OTP and Phoenix through AI models and formal verification to production infrastructure.",
+     image="/images/sections/technologies.png",
+     image_alt="Prismatic Platform technology stack overview",
+     keywords=["Elixir technology stack", "Phoenix LiveView framework", "BEAM runtime technologies", "PostgreSQL database platform", "AI model integration stack", "formal verification Lean 4", "KuzuDB graph database", "production infrastructure tools"]
+) | safe }}
 {% endblock meta %}
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
                 {{ breadcrumbs::section(section_title=section.title) }}
 <div class="mb-8">
@@ -42,7 +33,7 @@
                 </svg>
                 Technology Stack
             </div>
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6">
                 <span class="text-white">44</span> Technologies
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
@@ -135,7 +126,7 @@
                                 </svg>
                                 Technology Category Distribution
                             </h4>
-                            <div style="height: 280px;"><canvas id="techCategoryPie"></canvas></div>
+                            <div class="h-[280px]"><canvas id="techCategoryPie"></canvas></div>
                         </div>
                         <div class="bg-gray-800 rounded-xl border border-gray-700 p-4 shadow-sm">
                             <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
@@ -146,7 +137,7 @@
                                 </svg>
                                 Stack Capability Radar
                             </h4>
-                            <div style="height: 280px;"><canvas id="techCapabilityRadar"></canvas></div>
+                            <div class="h-[280px]"><canvas id="techCapabilityRadar"></canvas></div>
                         </div>
                     </div>
                 </div>

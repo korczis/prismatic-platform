@@ -22,7 +22,7 @@
 {% block content %}
 <div x-data="faqApp()" x-cloak>
     <!-- Hero Section -->
-    <section class="relative bg-gray-900 py-20 overflow-hidden">
+    <section class="relative bg-gray-900 py-12 sm:py-16 lg:py-20 overflow-hidden">
         <div class="absolute inset-0 opacity-5">
             <div class="absolute top-20 left-10 w-72 h-72 bg-white rounded-full filter blur-3xl"></div>
             <div class="absolute bottom-10 right-20 w-96 h-96 bg-white rounded-full filter blur-3xl"></div>
@@ -37,7 +37,7 @@
                 <span x-text="allItems.length + ' Questions Answered'"></span>
             </div>
 
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6 tracking-tight">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6 tracking-tight">
                 Frequently Asked
                 <span class="text-white">Questions</span>
             </h1>
@@ -235,7 +235,7 @@
 
             <!-- Stats Bar -->
             <div x-show="filteredItems.length > 0" class="mt-12 p-6 bg-gray-800 rounded-xl border border-gray-700">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
                     <div>
                         <div class="text-2xl font-bold text-amber-400" x-text="allItems.length"></div>
                         <div class="text-sm text-gray-400 mt-1">Total Questions</div>

@@ -22,7 +22,7 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
                 {{ breadcrumbs::section(section_title=section.title) }}
 <div class="mb-8">
@@ -32,7 +32,7 @@
                 </svg>
                 Platform Registry
             </div>
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
@@ -50,7 +50,7 @@
             <div class="lg:col-span-3">
 
                 <!-- Aggregate Stats -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-12">
                     <div class="p-6 bg-gray-800 rounded-2xl border border-gray-700 text-center">
                         <div class="text-3xl sm:text-4xl font-black text-violet-400">{{ config.extra.agent_count | default(value=552) }}</div>
                         <div class="text-sm text-gray-400 mt-2 font-medium">Autonomous Agents</div>

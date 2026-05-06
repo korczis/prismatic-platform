@@ -1,10 +1,25 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
 {% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
+
+{% block title %}Apps Catalog — 90+ OTP Umbrella Applications | Prismatic Platform{% endblock %}
+
+{% block meta %}
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/apps/",
+     title="Apps Catalog — 90+ OTP Umbrella Applications | Prismatic Platform",
+     description="Complete catalog of Prismatic Platform's 90+ OTP umbrella applications spanning core infrastructure, intelligence modules, storage adapters, web interfaces, and autonomous evolution systems.",
+     image="/images/sections/apps.png",
+     image_alt="Prismatic Platform umbrella applications architecture overview",
+     keywords=["Elixir umbrella applications", "OTP application architecture", "fault-tolerant microservices", "BEAM supervision tree", "modular application design", "Elixir OTP apps", "umbrella project structure", "independent deployable apps"]
+) | safe }}
+{% endblock meta %}
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
                 {{ breadcrumbs::section(section_title=section.title) }}
 <div class="mb-8">
@@ -16,7 +31,7 @@
                 </svg>
                 Umbrella Architecture
             </div>
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
             <div class="prose prose-invert prose-lg max-w-3xl leading-relaxed text-gray-400 prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300">
@@ -33,7 +48,7 @@
             <!-- Main Content (3/4) -->
             <div class="lg:col-span-3">
                 <!-- Stats Summary -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
                         <div class="text-3xl font-black text-gray-400" x-text="items.length">0</div>
                         <div class="text-sm text-gray-400 mt-1">Total Apps</div>

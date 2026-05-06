@@ -25,9 +25,14 @@ module.exports = {
           '0%': { opacity: '0', transform: 'translateY(-10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        'risk-pulse': {
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(239, 68, 68, 0.4)' },
+          '50%': { boxShadow: '0 0 0 6px rgba(239, 68, 68, 0)' },
+        },
       },
       animation: {
         'fade-in-down': 'fade-in-down 0.3s ease-out',
+        'risk-pulse': 'risk-pulse 2s ease-in-out infinite',
       },
     },
   },

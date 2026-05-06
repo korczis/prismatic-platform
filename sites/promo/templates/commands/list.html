@@ -1,10 +1,25 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
 {% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
+
+{% block title %}Commands — 216+ AIAD Command Registry | Prismatic Platform{% endblock %}
+
+{% block meta %}
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/commands/",
+     title="Commands — 216+ AIAD Command Registry | Prismatic Platform",
+     description="Complete catalog of 216+ AIAD slash commands spanning development, intelligence, security, quality, and autonomous evolution domains.",
+     image="/images/sections/commands.png",
+     image_alt="Prismatic Platform command registry architecture",
+     keywords=["AIAD slash commands", "AI command registry", "declarative command specification", "agent command routing", "CLI development tools", "orchestration commands", "intelligence commands", "automated task dispatch"]
+) | safe }}
+{% endblock meta %}
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
                 {{ breadcrumbs::section(section_title=section.title) }}
 <div class="mb-8">
@@ -16,7 +31,7 @@
                 </svg>
                 Slash Command Registry
             </div>
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">Complete command reference for the Prismatic Platform. {{ section.pages | length }}+ commands spanning development, evolution, intelligence, security, and platform operations.</p>
@@ -32,7 +47,7 @@
             <div class="lg:col-span-3">
 
                 <!-- Stats Summary -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
                     <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
                         <div class="text-3xl font-black text-gray-400" x-text="allItems.length">0</div>
                         <div class="text-sm text-gray-400 mt-1">Total Commands</div>
@@ -86,7 +101,7 @@
                                 </svg>
                                 Command Domain Distribution
                             </h4>
-                            <div style="height: 260px;"><canvas id="cmdDomainPieChart"></canvas></div>
+                            <div class="h-[260px]"><canvas id="cmdDomainPieChart"></canvas></div>
                         </div>
                         <!-- Top Domains Bar -->
                         <div class="bg-gray-800 rounded-xl border border-gray-700 p-4 shadow-sm">
@@ -98,7 +113,7 @@
                                 </svg>
                                 Top Command Domains
                             </h4>
-                            <div style="height: 260px;"><canvas id="cmdTopDomainsChart"></canvas></div>
+                            <div class="h-[260px]"><canvas id="cmdTopDomainsChart"></canvas></div>
                         </div>
                     </div>
                 </div>

@@ -1,44 +1,63 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
 
-{% block title %}{{ section.title }} - Prismatic Platform{% endblock %}
+{% block title %}Executive Value Proposition — ROI & Business Outcomes | Prismatic Platform{% endblock %}
+
+{% block meta %}
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/executive/",
+     title="Executive Value Proposition — ROI & Business Outcomes | Prismatic Platform",
+     description="Comprehensive executive messaging framework translating Prismatic Platform's technical capabilities into compelling business outcomes for C-suite decision makers.",
+     image="/images/sections/executive.png",
+     image_alt="Executive Value Proposition — Prismatic Platform business outcomes framework",
+     keywords=["executive value proposition", "platform ROI calculator", "C-suite security platform", "enterprise risk mitigation", "AI orchestration ROI", "compliance automation business case", "CISO decision framework", "M&A due diligence platform"]
+) | safe }}
+{% endblock meta %}
 
 {% block content %}
-<div class="min-h-screen bg-gray-950 text-white">
-    <!-- Hero Section -->
-    <div class="relative bg-gradient-to-br from-gray-900 via-gray-950 to-black py-24">
-        <div class="absolute inset-0 bg-[url('/images/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]"></div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <h1 class="text-5xl lg:text-7xl font-bold bg-gradient-to-r from-blue-400 via-purple-500 to-cyan-400 bg-clip-text text-transparent mb-8">
-                    Executive Value Proposition
-                </h1>
-                <p class="text-xl lg:text-2xl text-gray-300 max-w-4xl mx-auto mb-12">
-                    {{ section.description }}
-                </p>
+<!-- Hero Section -->
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-20 border-b border-blue-800/50">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        {{ breadcrumbs::section(section_title=section.title) }}
+        <div class="mb-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-blue-400 bg-blue-900/30 rounded-full uppercase border border-blue-700/30">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                C-Suite Decision Framework
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black bg-gradient-to-r from-blue-400 via-purple-500 to-cyan-400 bg-clip-text text-transparent mb-6">
+                Executive Value Proposition
+            </h1>
+            <p class="text-base sm:text-lg lg:text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+                {{ section.description }}
+            </p>
 
-                <!-- Key Value Props -->
-                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-16">
-                    <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
-                        <div class="text-3xl font-bold text-blue-400 mb-2">800-2400%</div>
-                        <div class="text-gray-300">Average ROI</div>
-                    </div>
-                    <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
-                        <div class="text-3xl font-bold text-purple-400 mb-2">3-18 Months</div>
-                        <div class="text-gray-300">Payback Period</div>
-                    </div>
-                    <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
-                        <div class="text-3xl font-bold text-cyan-400 mb-2">$50M+</div>
-                        <div class="text-gray-300">Risk Mitigation</div>
-                    </div>
-                    <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
-                        <div class="text-3xl font-bold text-green-400 mb-2">70%</div>
-                        <div class="text-gray-300">Cost Reduction</div>
-                    </div>
+            <!-- Key Value Props -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 mt-12 max-w-5xl mx-auto">
+                <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-4 sm:p-6">
+                    <div class="text-2xl sm:text-3xl font-bold text-blue-400 mb-2 tabular-nums">800-2400%</div>
+                    <div class="text-gray-300 text-xs sm:text-sm">Average ROI</div>
+                </div>
+                <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-4 sm:p-6">
+                    <div class="text-2xl sm:text-3xl font-bold text-purple-400 mb-2 tabular-nums">3-18 mo</div>
+                    <div class="text-gray-300 text-xs sm:text-sm">Payback Period</div>
+                </div>
+                <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-4 sm:p-6">
+                    <div class="text-2xl sm:text-3xl font-bold text-cyan-400 mb-2 tabular-nums">$50M+</div>
+                    <div class="text-gray-300 text-xs sm:text-sm">Risk Mitigation</div>
+                </div>
+                <div class="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-4 sm:p-6">
+                    <div class="text-2xl sm:text-3xl font-bold text-green-400 mb-2 tabular-nums">70%</div>
+                    <div class="text-gray-300 text-xs sm:text-sm">Cost Reduction</div>
                 </div>
             </div>
         </div>
     </div>
+</section>
 
     <!-- Executive Summary -->
     <div class="py-20 bg-gray-900/30">
@@ -245,7 +264,7 @@
     <!-- Trust Indicators -->
     <div class="py-16 bg-gray-900/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
                 <div class="space-y-2">
                     <div class="text-3xl font-bold text-blue-400">100/100</div>
                     <div class="text-gray-400 text-sm">Quality Score</div>
@@ -265,5 +284,4 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

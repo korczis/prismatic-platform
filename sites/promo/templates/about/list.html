@@ -1,31 +1,25 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
 {% import "macros/breadcrumbs.html" as breadcrumbs %}
+{% import "macros/social.html" as social %}
 
-{% block title %}{{ section.title }} - Prismatic Platform{% endblock %}
+{% block title %}About Prismatic — Epistemic Development OS | Prismatic Platform{% endblock %}
 
 {% block meta %}
-<meta name="description" content="{{ section.extra.description | default(value='About Prismatic Platform') }}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
-<meta property="og:title" content="{{ section.title }} - Prismatic Platform">
-<meta property="og:description" content="{{ section.extra.description | default(value='About Prismatic Platform') }}">
-<meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:site_name" content="Prismatic Platform">
-<meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:url" content="{{ config.base_url }}{{ current_path }}">
-<meta name="twitter:title" content="{{ section.title }} - Prismatic Platform">
-<meta name="twitter:description" content="{{ section.extra.description | default(value='About Prismatic Platform') }}">
-<meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
-<meta name="twitter:creator" content="@korczis">
+{{ social::meta_tags_section(
+     base_url=config.base_url,
+     canonical_url=config.base_url ~ "/about/",
+     title="About Prismatic — Epistemic Development OS | Prismatic Platform",
+     description="What is Prismatic Platform — an epistemic development operating system that connects AI orchestration, security, drift monitoring, and formal verification.",
+     image="/images/sections/about.png",
+     image_alt="About Prismatic — Prismatic Platform",
+     keywords=["epistemic development platform", "AI orchestration operating system", "autonomous code verification", "formal quality enforcement", "Elixir OTP intelligence platform", "multi-agent development system", "zero-defect software platform", "Trinity Gate verification"]
+) | safe }}
 {% endblock meta %}
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gray-900 py-16 lg:py-24 border-b border-white/5">
+<section class="bg-gray-900 py-12 sm:py-16 lg:py-24 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
                 {{ breadcrumbs::section(section_title=section.title) }}
 <div class="mb-8">
@@ -35,7 +29,7 @@
                 </svg>
                 Epistemic Development OS
             </div>
-            <h1 class="text-4xl lg:text-6xl font-black text-white mb-6 tracking-tight">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-6 tracking-tight">
                 {{ section.title }}
             </h1>
             <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
