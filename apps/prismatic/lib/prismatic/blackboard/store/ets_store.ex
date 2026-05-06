@@ -62,63 +62,73 @@ defmodule Prismatic.Blackboard.Store.ETS do
   @impl true
   def create_board(attrs) do
     init_tables()
+    name = attrs[:name] || attrs["name"]
+
+    if is_binary(name) and name != "" do
+      do_create_board(attrs, name)
+    else
+      {:error, :invalid_attrs}
+    end
+  end
+
+  defp do_create_board(attrs, name) do
     actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
     board_id = Ecto.UUID.generate()
     now = DateTime.utc_now()
+    workspace = parse_workspace_or_default(attrs)
+    status = parse_status_or_default(attrs)
 
-    workspace =
-      case Board.parse_workspace(attrs[:workspace] || attrs["workspace"] || :general) do
-        {:ok, ws} -> ws
-        _ -> :general
-      end
+    board = %Board{
+      id: board_id,
+      name: name,
+      case_id: attrs[:case_id] || attrs["case_id"],
+      workspace: workspace,
+      status: status,
+      metadata: attrs[:metadata] || attrs["metadata"] || %{},
+      last_event_sequence: 1,
+      last_activity_at: now,
+      inserted_at: now,
+      updated_at: now
+    }
 
-    status =
-      case Board.parse_status(attrs[:status] || attrs["status"] || :open) do
-        {:ok, st} -> st
-        _ -> :open
-      end
+    event = build_board_created_event(board, name, workspace, actor, now)
 
-    name = attrs[:name] || attrs["name"]
+    :ets.insert(@boards_table, {board_id, board})
+    :ets.insert(@events_table, {{board_id, 1}, event})
 
-    cond do
-      not is_binary(name) or name == "" ->
-        {:error, :invalid_attrs}
+    {:ok, board, event}
+  end
 
-      true ->
-        board = %Board{
-          id: board_id,
-          name: name,
-          case_id: attrs[:case_id] || attrs["case_id"],
-          workspace: workspace,
-          status: status,
-          metadata: attrs[:metadata] || attrs["metadata"] || %{},
-          last_event_sequence: 1,
-          last_activity_at: now,
-          inserted_at: now,
-          updated_at: now
-        }
-
-        event = %Event{
-          id: Ecto.UUID.generate(),
-          board_id: board_id,
-          entry_id: nil,
-          type: :board_created,
-          payload: %{
-            "name" => name,
-            "workspace" => Atom.to_string(workspace),
-            "case_id" => board.case_id
-          },
-          actor: normalize_actor(actor),
-          idempotency_key: nil,
-          sequence: 1,
-          inserted_at: now
-        }
-
-        :ets.insert(@boards_table, {board_id, board})
-        :ets.insert(@events_table, {{board_id, 1}, event})
-
-        {:ok, board, event}
+  defp parse_workspace_or_default(attrs) do
+    case Board.parse_workspace(attrs[:workspace] || attrs["workspace"] || :general) do
+      {:ok, ws} -> ws
+      _ -> :general
     end
+  end
+
+  defp parse_status_or_default(attrs) do
+    case Board.parse_status(attrs[:status] || attrs["status"] || :open) do
+      {:ok, st} -> st
+      _ -> :open
+    end
+  end
+
+  defp build_board_created_event(board, name, workspace, actor, now) do
+    %Event{
+      id: Ecto.UUID.generate(),
+      board_id: board.id,
+      entry_id: nil,
+      type: :board_created,
+      payload: %{
+        "name" => name,
+        "workspace" => Atom.to_string(workspace),
+        "case_id" => board.case_id
+      },
+      actor: normalize_actor(actor),
+      idempotency_key: nil,
+      sequence: 1,
+      inserted_at: now
+    }
   end
 
   @impl true
@@ -183,82 +193,98 @@ defmodule Prismatic.Blackboard.Store.ETS do
     idempotency_key = attrs[:idempotency_key] || attrs["idempotency_key"]
 
     with_lock(board_id, fn ->
-      case dedupe_check(board_id, idempotency_key) do
-        {:hit, entry, event} ->
-          {:ok, entry, event}
-
-        :miss ->
-          case :ets.lookup(@boards_table, board_id) do
-            [{^board_id, board}] ->
-              do_append_entry(board, attrs, actor, idempotency_key)
-
-            [] ->
-              {:error, :not_found}
-          end
-      end
+      append_entry_with_dedupe(board_id, attrs, actor, idempotency_key)
     end)
   end
 
-  defp do_append_entry(board, attrs, actor, idempotency_key) do
-    type =
-      case Entry.parse_type(attrs[:type] || attrs["type"]) do
-        {:ok, t} -> t
-        _ -> nil
-      end
-
-    if is_nil(type) do
-      {:error, :invalid_type}
-    else
-      next_sequence = board.last_event_sequence + 1
-      entry_id = Ecto.UUID.generate()
-      now = DateTime.utc_now()
-
-      entry = %Entry{
-        id: entry_id,
-        board_id: board.id,
-        type: type,
-        status: :open,
-        body: attrs[:body] || attrs["body"] || %{},
-        confidence: attrs[:confidence] || attrs["confidence"],
-        provenance: attrs[:provenance] || attrs["provenance"] || %{},
-        parent_entry_id: attrs[:parent_entry_id] || attrs["parent_entry_id"],
-        idempotency_key: idempotency_key,
-        resolved_at: nil,
-        resolution: nil,
-        inserted_at: now,
-        updated_at: now
-      }
-
-      event = %Event{
-        id: Ecto.UUID.generate(),
-        board_id: board.id,
-        entry_id: entry_id,
-        type: :entry_appended,
-        payload: %{
-          "entry_type" => Atom.to_string(type),
-          "entry_id" => entry_id,
-          "body" => entry.body
-        },
-        actor: normalize_actor(actor),
-        idempotency_key: idempotency_key,
-        sequence: next_sequence,
-        inserted_at: now
-      }
-
-      :ets.insert(@entries_table, {{board.id, entry_id}, entry})
-      :ets.insert(@events_table, {{board.id, next_sequence}, event})
-
-      updated_board = %{
-        board
-        | last_event_sequence: next_sequence,
-          last_activity_at: now,
-          updated_at: now
-      }
-
-      :ets.insert(@boards_table, {board.id, updated_board})
-
-      {:ok, entry, event}
+  defp append_entry_with_dedupe(board_id, attrs, actor, idempotency_key) do
+    case dedupe_check(board_id, idempotency_key) do
+      {:hit, entry, event} -> {:ok, entry, event}
+      :miss -> append_entry_to_board(board_id, attrs, actor, idempotency_key)
     end
+  end
+
+  defp append_entry_to_board(board_id, attrs, actor, idempotency_key) do
+    case :ets.lookup(@boards_table, board_id) do
+      [{^board_id, board}] -> do_append_entry(board, attrs, actor, idempotency_key)
+      [] -> {:error, :not_found}
+    end
+  end
+
+  defp do_append_entry(board, attrs, actor, idempotency_key) do
+    case parse_entry_type(attrs) do
+      {:ok, type} -> insert_entry_and_event(board, attrs, actor, idempotency_key, type)
+      :error -> {:error, :invalid_type}
+    end
+  end
+
+  defp parse_entry_type(attrs) do
+    case Entry.parse_type(attrs[:type] || attrs["type"]) do
+      {:ok, t} -> {:ok, t}
+      _ -> :error
+    end
+  end
+
+  defp insert_entry_and_event(board, attrs, actor, idempotency_key, type) do
+    next_sequence = board.last_event_sequence + 1
+    entry_id = Ecto.UUID.generate()
+    now = DateTime.utc_now()
+    entry = build_entry_struct(board.id, entry_id, type, attrs, idempotency_key, now)
+    event = build_entry_appended_event(board.id, entry, actor, idempotency_key, next_sequence, now)
+
+    :ets.insert(@entries_table, {{board.id, entry_id}, entry})
+    :ets.insert(@events_table, {{board.id, next_sequence}, event})
+    bump_board(board, next_sequence, now)
+
+    {:ok, entry, event}
+  end
+
+  defp build_entry_struct(board_id, entry_id, type, attrs, idempotency_key, now) do
+    %Entry{
+      id: entry_id,
+      board_id: board_id,
+      type: type,
+      status: :open,
+      body: attrs[:body] || attrs["body"] || %{},
+      confidence: attrs[:confidence] || attrs["confidence"],
+      provenance: attrs[:provenance] || attrs["provenance"] || %{},
+      parent_entry_id: attrs[:parent_entry_id] || attrs["parent_entry_id"],
+      idempotency_key: idempotency_key,
+      resolved_at: nil,
+      resolution: nil,
+      inserted_at: now,
+      updated_at: now
+    }
+  end
+
+  defp build_entry_appended_event(board_id, entry, actor, idempotency_key, sequence, now) do
+    %Event{
+      id: Ecto.UUID.generate(),
+      board_id: board_id,
+      entry_id: entry.id,
+      type: :entry_appended,
+      payload: %{
+        "entry_type" => Atom.to_string(entry.type),
+        "entry_id" => entry.id,
+        "body" => entry.body
+      },
+      actor: normalize_actor(actor),
+      idempotency_key: idempotency_key,
+      sequence: sequence,
+      inserted_at: now
+    }
+  end
+
+  defp bump_board(board, next_sequence, now) do
+    updated_board = %{
+      board
+      | last_event_sequence: next_sequence,
+        last_activity_at: now,
+        updated_at: now
+    }
+
+    :ets.insert(@boards_table, {board.id, updated_board})
+    updated_board
   end
 
   @impl true
@@ -266,140 +292,125 @@ defmodule Prismatic.Blackboard.Store.ETS do
     init_tables()
     actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
 
-    with_lock(board_id, fn ->
-      case :ets.lookup(@entries_table, {board_id, entry_id}) do
-        [{_, entry}] when entry.status == :open ->
-          case :ets.lookup(@boards_table, board_id) do
-            [{_, board}] ->
-              now = DateTime.utc_now()
+    with_lock(board_id, fn -> do_update_entry(board_id, entry_id, attrs, actor) end)
+  end
 
-              updated_entry =
-                entry
-                |> maybe_update(:body, attrs[:body] || attrs["body"])
-                |> maybe_update(:confidence, attrs[:confidence] || attrs["confidence"])
-                |> maybe_update(:provenance, attrs[:provenance] || attrs["provenance"])
-                |> Map.put(:updated_at, now)
+  defp do_update_entry(board_id, entry_id, attrs, actor) do
+    with [{_, entry}] when entry.status == :open <- :ets.lookup(@entries_table, {board_id, entry_id}),
+         [{_, board}] <- :ets.lookup(@boards_table, board_id) do
+      apply_entry_update(board, entry, board_id, entry_id, attrs, actor)
+    else
+      [{_, _entry}] -> {:error, :entry_not_open}
+      [] -> {:error, :not_found}
+    end
+  end
 
-              next_sequence = board.last_event_sequence + 1
+  defp apply_entry_update(board, entry, board_id, entry_id, attrs, actor) do
+    now = DateTime.utc_now()
 
-              event = %Event{
-                id: Ecto.UUID.generate(),
-                board_id: board_id,
-                entry_id: entry_id,
-                type: :entry_updated,
-                payload: %{"fields" => Enum.map(Map.keys(attrs), &to_string/1)},
-                actor: normalize_actor(actor),
-                idempotency_key: nil,
-                sequence: next_sequence,
-                inserted_at: now
-              }
+    updated_entry =
+      entry
+      |> maybe_update(:body, attrs[:body] || attrs["body"])
+      |> maybe_update(:confidence, attrs[:confidence] || attrs["confidence"])
+      |> maybe_update(:provenance, attrs[:provenance] || attrs["provenance"])
+      |> Map.put(:updated_at, now)
 
-              :ets.insert(@entries_table, {{board_id, entry_id}, updated_entry})
-              :ets.insert(@events_table, {{board_id, next_sequence}, event})
+    next_sequence = board.last_event_sequence + 1
 
-              updated_board = %{
-                board
-                | last_event_sequence: next_sequence,
-                  last_activity_at: now,
-                  updated_at: now
-              }
+    event = build_entry_updated_event(board_id, entry_id, attrs, actor, next_sequence, now)
 
-              :ets.insert(@boards_table, {board_id, updated_board})
+    :ets.insert(@entries_table, {{board_id, entry_id}, updated_entry})
+    :ets.insert(@events_table, {{board_id, next_sequence}, event})
+    bump_board(board, next_sequence, now)
 
-              {:ok, updated_entry, event}
+    {:ok, updated_entry, event}
+  end
 
-            [] ->
-              {:error, :not_found}
-          end
-
-        [{_, _entry}] ->
-          {:error, :entry_not_open}
-
-        [] ->
-          {:error, :not_found}
-      end
-    end)
+  defp build_entry_updated_event(board_id, entry_id, attrs, actor, sequence, now) do
+    %Event{
+      id: Ecto.UUID.generate(),
+      board_id: board_id,
+      entry_id: entry_id,
+      type: :entry_updated,
+      payload: %{"fields" => Enum.map(Map.keys(attrs), &to_string/1)},
+      actor: normalize_actor(actor),
+      idempotency_key: nil,
+      sequence: sequence,
+      inserted_at: now
+    }
   end
 
   @impl true
   def resolve_entry(board_id, entry_id, resolution) do
     init_tables()
-    actor = resolution[:_actor] || resolution["_actor"] || %{kind: :system}
 
-    target_status =
-      case Entry.parse_status(resolution[:status] || resolution["status"]) do
-        {:ok, s} when s in [:resolved, :superseded, :rejected] -> s
-        _ -> nil
-      end
-
-    cond do
-      is_nil(target_status) ->
-        {:error, :invalid_status_transition}
-
-      true ->
-        with_lock(board_id, fn ->
-          case :ets.lookup(@entries_table, {board_id, entry_id}) do
-            [{_, entry}] when entry.status == :open ->
-              case :ets.lookup(@boards_table, board_id) do
-                [{_, board}] ->
-                  now = DateTime.utc_now()
-
-                  updated_entry = %{
-                    entry
-                    | status: target_status,
-                      resolved_at: now,
-                      resolution: %{
-                        "reason" => resolution[:reason] || resolution["reason"],
-                        "replacement_entry_id" =>
-                          resolution[:replacement_entry_id] || resolution["replacement_entry_id"],
-                        "by" => normalize_actor(actor)
-                      },
-                      updated_at: now
-                  }
-
-                  next_sequence = board.last_event_sequence + 1
-
-                  event = %Event{
-                    id: Ecto.UUID.generate(),
-                    board_id: board_id,
-                    entry_id: entry_id,
-                    type: :entry_resolved,
-                    payload: %{
-                      "status" => Atom.to_string(target_status),
-                      "reason" => resolution[:reason] || resolution["reason"]
-                    },
-                    actor: normalize_actor(actor),
-                    idempotency_key: nil,
-                    sequence: next_sequence,
-                    inserted_at: now
-                  }
-
-                  :ets.insert(@entries_table, {{board_id, entry_id}, updated_entry})
-                  :ets.insert(@events_table, {{board_id, next_sequence}, event})
-
-                  updated_board = %{
-                    board
-                    | last_event_sequence: next_sequence,
-                      last_activity_at: now,
-                      updated_at: now
-                  }
-
-                  :ets.insert(@boards_table, {board_id, updated_board})
-
-                  {:ok, updated_entry, event}
-
-                [] ->
-                  {:error, :not_found}
-              end
-
-            [{_, _}] ->
-              {:error, :invalid_status_transition}
-
-            [] ->
-              {:error, :not_found}
-          end
-        end)
+    case parse_target_status(resolution) do
+      nil -> {:error, :invalid_status_transition}
+      target -> with_lock(board_id, fn -> do_resolve_entry(board_id, entry_id, resolution, target) end)
     end
+  end
+
+  defp parse_target_status(resolution) do
+    case Entry.parse_status(resolution[:status] || resolution["status"]) do
+      {:ok, s} when s in [:resolved, :superseded, :rejected] -> s
+      _ -> nil
+    end
+  end
+
+  defp do_resolve_entry(board_id, entry_id, resolution, target_status) do
+    with [{_, entry}] when entry.status == :open <- :ets.lookup(@entries_table, {board_id, entry_id}),
+         [{_, board}] <- :ets.lookup(@boards_table, board_id) do
+      apply_entry_resolution(board, entry, board_id, entry_id, resolution, target_status)
+    else
+      [{_, _}] -> {:error, :invalid_status_transition}
+      [] -> {:error, :not_found}
+    end
+  end
+
+  defp apply_entry_resolution(board, entry, board_id, entry_id, resolution, target_status) do
+    actor = resolution[:_actor] || resolution["_actor"] || %{kind: :system}
+    now = DateTime.utc_now()
+    updated_entry = build_resolved_entry(entry, target_status, resolution, actor, now)
+    next_sequence = board.last_event_sequence + 1
+    event = build_entry_resolved_event(board_id, entry_id, target_status, resolution, actor, next_sequence, now)
+
+    :ets.insert(@entries_table, {{board_id, entry_id}, updated_entry})
+    :ets.insert(@events_table, {{board_id, next_sequence}, event})
+    bump_board(board, next_sequence, now)
+
+    {:ok, updated_entry, event}
+  end
+
+  defp build_resolved_entry(entry, target_status, resolution, actor, now) do
+    %{
+      entry
+      | status: target_status,
+        resolved_at: now,
+        resolution: %{
+          "reason" => resolution[:reason] || resolution["reason"],
+          "replacement_entry_id" =>
+            resolution[:replacement_entry_id] || resolution["replacement_entry_id"],
+          "by" => normalize_actor(actor)
+        },
+        updated_at: now
+    }
+  end
+
+  defp build_entry_resolved_event(board_id, entry_id, target_status, resolution, actor, sequence, now) do
+    %Event{
+      id: Ecto.UUID.generate(),
+      board_id: board_id,
+      entry_id: entry_id,
+      type: :entry_resolved,
+      payload: %{
+        "status" => Atom.to_string(target_status),
+        "reason" => resolution[:reason] || resolution["reason"]
+      },
+      actor: normalize_actor(actor),
+      idempotency_key: nil,
+      sequence: sequence,
+      inserted_at: now
+    }
   end
 
   @impl true
@@ -450,52 +461,53 @@ defmodule Prismatic.Blackboard.Store.ETS do
   def append_event(board_id, attrs) do
     init_tables()
     actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
+    with_lock(board_id, fn -> do_append_event(board_id, attrs, actor) end)
+  end
 
-    with_lock(board_id, fn ->
-      case :ets.lookup(@boards_table, board_id) do
-        [{_, board}] ->
-          type =
-            case Event.parse_type(attrs[:type] || attrs["type"]) do
-              {:ok, t} -> t
-              _ -> nil
-            end
+  defp do_append_event(board_id, attrs, actor) do
+    case :ets.lookup(@boards_table, board_id) do
+      [{_, board}] -> append_event_to_board(board, board_id, attrs, actor)
+      [] -> {:error, :not_found}
+    end
+  end
 
-          if is_nil(type) do
-            {:error, :invalid_type}
-          else
-            next_sequence = board.last_event_sequence + 1
-            now = DateTime.utc_now()
+  defp append_event_to_board(board, board_id, attrs, actor) do
+    case parse_event_type(attrs) do
+      {:ok, type} -> insert_raw_event(board, board_id, attrs, actor, type)
+      :error -> {:error, :invalid_type}
+    end
+  end
 
-            event = %Event{
-              id: Ecto.UUID.generate(),
-              board_id: board_id,
-              entry_id: attrs[:entry_id] || attrs["entry_id"],
-              type: type,
-              payload: attrs[:payload] || attrs["payload"] || %{},
-              actor: normalize_actor(actor),
-              idempotency_key: attrs[:idempotency_key] || attrs["idempotency_key"],
-              sequence: next_sequence,
-              inserted_at: now
-            }
+  defp parse_event_type(attrs) do
+    case Event.parse_type(attrs[:type] || attrs["type"]) do
+      {:ok, t} -> {:ok, t}
+      _ -> :error
+    end
+  end
 
-            :ets.insert(@events_table, {{board_id, next_sequence}, event})
+  defp insert_raw_event(board, board_id, attrs, actor, type) do
+    next_sequence = board.last_event_sequence + 1
+    now = DateTime.utc_now()
+    event = build_raw_event(board_id, attrs, actor, type, next_sequence, now)
 
-            updated_board = %{
-              board
-              | last_event_sequence: next_sequence,
-                last_activity_at: now,
-                updated_at: now
-            }
+    :ets.insert(@events_table, {{board_id, next_sequence}, event})
+    bump_board(board, next_sequence, now)
 
-            :ets.insert(@boards_table, {board_id, updated_board})
+    {:ok, event}
+  end
 
-            {:ok, event}
-          end
-
-        [] ->
-          {:error, :not_found}
-      end
-    end)
+  defp build_raw_event(board_id, attrs, actor, type, sequence, now) do
+    %Event{
+      id: Ecto.UUID.generate(),
+      board_id: board_id,
+      entry_id: attrs[:entry_id] || attrs["entry_id"],
+      type: type,
+      payload: attrs[:payload] || attrs["payload"] || %{},
+      actor: normalize_actor(actor),
+      idempotency_key: attrs[:idempotency_key] || attrs["idempotency_key"],
+      sequence: sequence,
+      inserted_at: now
+    }
   end
 
   @impl true
@@ -532,22 +544,30 @@ defmodule Prismatic.Blackboard.Store.ETS do
   @impl true
   def create_snapshot(board_id, attrs) do
     init_tables()
-    now = DateTime.utc_now()
-
-    snapshot = %Snapshot{
-      id: Ecto.UUID.generate(),
-      board_id: board_id,
-      sequence: attrs[:sequence] || attrs["sequence"] || 0,
-      entry_counts: attrs[:entry_counts] || attrs["entry_counts"] || %{},
-      active_conflicts: attrs[:active_conflicts] || attrs["active_conflicts"] || 0,
-      last_activity_at: attrs[:last_activity_at] || attrs["last_activity_at"],
-      health_score: attrs[:health_score] || attrs["health_score"] || 1.0,
-      state: attrs[:state] || attrs["state"] || %{},
-      inserted_at: now
-    }
-
+    snapshot = build_snapshot_struct(board_id, attrs)
     :ets.insert(@snapshots_table, {{board_id, snapshot.sequence}, snapshot})
     {:ok, snapshot}
+  end
+
+  defp build_snapshot_struct(board_id, attrs) do
+    %Snapshot{
+      id: Ecto.UUID.generate(),
+      board_id: board_id,
+      sequence: fetch_attr(attrs, :sequence, 0),
+      entry_counts: fetch_attr(attrs, :entry_counts, %{}),
+      active_conflicts: fetch_attr(attrs, :active_conflicts, 0),
+      last_activity_at: fetch_attr(attrs, :last_activity_at, nil),
+      health_score: fetch_attr(attrs, :health_score, 1.0),
+      state: fetch_attr(attrs, :state, %{}),
+      inserted_at: DateTime.utc_now()
+    }
+  end
+
+  defp fetch_attr(attrs, key, default) when is_atom(key) do
+    case Map.get(attrs, key) do
+      nil -> Map.get(attrs, Atom.to_string(key), default)
+      value -> value
+    end
   end
 
   @impl true

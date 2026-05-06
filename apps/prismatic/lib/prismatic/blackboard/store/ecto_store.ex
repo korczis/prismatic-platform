@@ -14,64 +14,65 @@ defmodule Prismatic.Blackboard.Store.Ecto do
 
   import Ecto.Query, warn: false
 
-  alias Prismatic.Repo
   alias Prismatic.Blackboard.Schemas
+  alias Prismatic.Repo
 
   @impl true
   def create_board(attrs) do
-    workspace = stringify_workspace(attrs)
-    status = stringify_status(attrs[:status] || attrs["status"] || :open)
+    board_attrs = build_board_attrs(attrs)
+    actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
 
-    board_attrs = %{
+    Repo.transaction(fn -> do_create_board(board_attrs, actor) end)
+    |> unwrap_create_board()
+  end
+
+  defp build_board_attrs(attrs) do
+    %{
       name: attrs[:name] || attrs["name"],
-      workspace: workspace,
+      workspace: stringify_workspace(attrs),
       case_id: attrs[:case_id] || attrs["case_id"],
-      status: status,
+      status: stringify_status(attrs[:status] || attrs["status"] || :open),
       metadata: attrs[:metadata] || attrs["metadata"] || %{},
       last_event_sequence: 0,
       last_activity_at: utc_now()
     }
+  end
 
-    actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
-
-    Repo.transaction(fn ->
-      case insert_board(board_attrs) do
-        {:ok, board_row} ->
-          event_attrs = %{
-            board_id: board_row.id,
-            type: "board_created",
-            payload: %{
-              name: board_row.name,
-              workspace: board_row.workspace,
-              case_id: board_row.case_id
-            },
-            actor: stringify_actor(actor),
-            sequence: 1,
-            inserted_at: utc_now()
-          }
-
-          case insert_event(event_attrs) do
-            {:ok, event_row} ->
-              {:ok, board_row} =
-                Schemas.Board.changeset(board_row, %{last_event_sequence: 1})
-                |> Repo.update()
-
-              {Prismatic.Blackboard.Board.from_schema(board_row),
-               Prismatic.Blackboard.Event.from_schema(event_row)}
-
-            {:error, reason} ->
-              Repo.rollback({:event_insert_failed, reason})
-          end
-
-        {:error, %Ecto.Changeset{} = cs} ->
-          Repo.rollback(cs)
-      end
-    end)
-    |> case do
-      {:ok, {board, event}} -> {:ok, board, event}
-      {:error, reason} -> {:error, reason}
+  defp do_create_board(board_attrs, actor) do
+    with {:ok, board_row} <- insert_board(board_attrs),
+         {:ok, event_row} <- insert_initial_event(board_row, actor),
+         {:ok, board_row} <- bump_to_initial_sequence(board_row) do
+      {Prismatic.Blackboard.Board.from_schema(board_row),
+       Prismatic.Blackboard.Event.from_schema(event_row)}
+    else
+      {:error, %Ecto.Changeset{} = cs} -> Repo.rollback(cs)
+      {:error, reason} -> Repo.rollback({:event_insert_failed, reason})
     end
   end
+
+  defp insert_initial_event(board_row, actor) do
+    insert_event(%{
+      board_id: board_row.id,
+      type: "board_created",
+      payload: %{
+        name: board_row.name,
+        workspace: board_row.workspace,
+        case_id: board_row.case_id
+      },
+      actor: stringify_actor(actor),
+      sequence: 1,
+      inserted_at: utc_now()
+    })
+  end
+
+  defp bump_to_initial_sequence(board_row) do
+    board_row
+    |> Schemas.Board.changeset(%{last_event_sequence: 1})
+    |> Repo.update()
+  end
+
+  defp unwrap_create_board({:ok, {board, event}}), do: {:ok, board, event}
+  defp unwrap_create_board({:error, reason}), do: {:error, reason}
 
   @impl true
   def get_board(board_id) when is_binary(board_id) do
@@ -132,58 +133,29 @@ defmodule Prismatic.Blackboard.Store.Ecto do
     actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
     idempotency_key = attrs[:idempotency_key] || attrs["idempotency_key"]
 
-    case maybe_dedupe(board_id, idempotency_key) do
-      {:hit, entry, event} ->
-        {:ok, entry, event}
-
-      :miss ->
-        Repo.transaction(fn ->
-          case Repo.get(Schemas.Board, board_id) do
-            nil ->
-              Repo.rollback(:not_found)
-
-            board_row ->
-              do_append_entry(board_row, attrs, actor, idempotency_key)
-          end
-        end)
-        |> case do
-          {:ok, {entry, event}} -> {:ok, entry, event}
-          {:error, reason} -> {:error, reason}
-        end
+    with :miss <- maybe_dedupe(board_id, idempotency_key) do
+      do_append_entry_transaction(board_id, attrs, actor, idempotency_key)
+    else
+      {:hit, entry, event} -> {:ok, entry, event}
     end
+  end
+
+  defp do_append_entry_transaction(board_id, attrs, actor, idempotency_key) do
+    Repo.transaction(fn ->
+      case Repo.get(Schemas.Board, board_id) do
+        nil -> Repo.rollback(:not_found)
+        board_row -> do_append_entry(board_row, attrs, actor, idempotency_key)
+      end
+    end)
+    |> unwrap_create_board()
   end
 
   defp do_append_entry(board_row, attrs, actor, idempotency_key) do
     next_sequence = (board_row.last_event_sequence || 0) + 1
-    type_str = entry_type_to_string(attrs)
-    status_str = entry_status_to_string(attrs[:status] || attrs["status"] || :open)
-
-    entry_attrs = %{
-      board_id: board_row.id,
-      type: type_str,
-      status: status_str,
-      body: attrs[:body] || attrs["body"] || %{},
-      confidence: attrs[:confidence] || attrs["confidence"],
-      provenance: attrs[:provenance] || attrs["provenance"] || %{},
-      parent_entry_id: attrs[:parent_entry_id] || attrs["parent_entry_id"],
-      idempotency_key: idempotency_key
-    }
+    entry_attrs = build_entry_attrs(board_row.id, attrs, idempotency_key)
 
     with {:ok, entry_row} <- insert_entry(entry_attrs),
-         event_attrs = %{
-           board_id: board_row.id,
-           entry_id: entry_row.id,
-           type: "entry_appended",
-           payload: %{
-             entry_type: type_str,
-             entry_id: entry_row.id,
-             body: entry_row.body
-           },
-           actor: stringify_actor(actor),
-           idempotency_key: idempotency_key,
-           sequence: next_sequence,
-           inserted_at: utc_now()
-         },
+         event_attrs = build_entry_appended_event(board_row.id, entry_row, actor, idempotency_key, next_sequence),
          {:ok, event_row} <- insert_event(event_attrs),
          {:ok, _} <- bump_board_sequence(board_row.id, next_sequence) do
       {Prismatic.Blackboard.Entry.from_schema(entry_row),
@@ -194,60 +166,84 @@ defmodule Prismatic.Blackboard.Store.Ecto do
     end
   end
 
+  defp build_entry_attrs(board_id, attrs, idempotency_key) do
+    %{
+      board_id: board_id,
+      type: entry_type_to_string(attrs),
+      status: entry_status_to_string(attrs[:status] || attrs["status"] || :open),
+      body: attrs[:body] || attrs["body"] || %{},
+      confidence: attrs[:confidence] || attrs["confidence"],
+      provenance: attrs[:provenance] || attrs["provenance"] || %{},
+      parent_entry_id: attrs[:parent_entry_id] || attrs["parent_entry_id"],
+      idempotency_key: idempotency_key
+    }
+  end
+
+  defp build_entry_appended_event(board_id, entry_row, actor, idempotency_key, sequence) do
+    %{
+      board_id: board_id,
+      entry_id: entry_row.id,
+      type: "entry_appended",
+      payload: %{
+        entry_type: entry_row.type,
+        entry_id: entry_row.id,
+        body: entry_row.body
+      },
+      actor: stringify_actor(actor),
+      idempotency_key: idempotency_key,
+      sequence: sequence,
+      inserted_at: utc_now()
+    }
+  end
+
   @impl true
   def update_entry(board_id, entry_id, attrs)
       when is_binary(board_id) and is_binary(entry_id) do
     actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
 
-    Repo.transaction(fn ->
-      with %Schemas.Entry{} = entry_row <-
-             Repo.get_by(Schemas.Entry, id: entry_id, board_id: board_id) || :not_found,
-           %Schemas.Board{} = board_row <- Repo.get(Schemas.Board, board_id) do
-        guard_status_for_update(entry_row.status)
-        |> case do
-          :ok ->
-            update_attrs = sanitize_update_attrs(attrs)
+    Repo.transaction(fn -> do_update_entry(board_id, entry_id, attrs, actor) end)
+    |> unwrap_create_board()
+  end
 
-            case Schemas.Entry.changeset(entry_row, update_attrs) |> Repo.update() do
-              {:ok, updated_row} ->
-                next_sequence = (board_row.last_event_sequence || 0) + 1
-
-                event_attrs = %{
-                  board_id: board_id,
-                  entry_id: entry_id,
-                  type: "entry_updated",
-                  payload: %{
-                    fields: Map.keys(update_attrs)
-                  },
-                  actor: stringify_actor(actor),
-                  sequence: next_sequence,
-                  inserted_at: utc_now()
-                }
-
-                with {:ok, event_row} <- insert_event(event_attrs),
-                     {:ok, _} <- bump_board_sequence(board_id, next_sequence) do
-                  {Prismatic.Blackboard.Entry.from_schema(updated_row),
-                   Prismatic.Blackboard.Event.from_schema(event_row)}
-                else
-                  {:error, reason} -> Repo.rollback(reason)
-                end
-
-              {:error, cs} ->
-                Repo.rollback(cs)
-            end
-
-          {:error, reason} ->
-            Repo.rollback(reason)
-        end
-      else
-        :not_found -> Repo.rollback(:not_found)
-        nil -> Repo.rollback(:not_found)
-      end
-    end)
-    |> case do
-      {:ok, {entry, event}} -> {:ok, entry, event}
-      {:error, reason} -> {:error, reason}
+  defp do_update_entry(board_id, entry_id, attrs, actor) do
+    with {:ok, entry_row, board_row} <- fetch_entry_and_board(board_id, entry_id),
+         :ok <- guard_status_for_update(entry_row.status),
+         update_attrs = sanitize_update_attrs(attrs),
+         {:ok, updated_row} <-
+           entry_row |> Schemas.Entry.changeset(update_attrs) |> Repo.update(),
+         next_sequence = (board_row.last_event_sequence || 0) + 1,
+         {:ok, event_row} <-
+           insert_event(build_entry_updated_event(board_id, entry_id, update_attrs, actor, next_sequence)),
+         {:ok, _} <- bump_board_sequence(board_id, next_sequence) do
+      {Prismatic.Blackboard.Entry.from_schema(updated_row),
+       Prismatic.Blackboard.Event.from_schema(event_row)}
+    else
+      {:error, %Ecto.Changeset{} = cs} -> Repo.rollback(cs)
+      {:error, reason} -> Repo.rollback(reason)
     end
+  end
+
+  defp fetch_entry_and_board(board_id, entry_id) do
+    with %Schemas.Entry{} = entry_row <-
+           Repo.get_by(Schemas.Entry, id: entry_id, board_id: board_id) || :not_found,
+         %Schemas.Board{} = board_row <- Repo.get(Schemas.Board, board_id) || :not_found do
+      {:ok, entry_row, board_row}
+    else
+      :not_found -> {:error, :not_found}
+      nil -> {:error, :not_found}
+    end
+  end
+
+  defp build_entry_updated_event(board_id, entry_id, update_attrs, actor, sequence) do
+    %{
+      board_id: board_id,
+      entry_id: entry_id,
+      type: "entry_updated",
+      payload: %{fields: Map.keys(update_attrs)},
+      actor: stringify_actor(actor),
+      sequence: sequence,
+      inserted_at: utc_now()
+    }
   end
 
   @impl true
@@ -259,64 +255,64 @@ defmodule Prismatic.Blackboard.Store.Ecto do
     replacement_id = resolution[:replacement_entry_id] || resolution["replacement_entry_id"]
 
     Repo.transaction(fn ->
-      with %Schemas.Entry{} = entry_row <-
-             Repo.get_by(Schemas.Entry, id: entry_id, board_id: board_id) || :not_found,
-           %Schemas.Board{} = board_row <- Repo.get(Schemas.Board, board_id) do
-        guard_status_for_resolve(entry_row.status, target_status_str)
-        |> case do
-          :ok ->
-            resolution_attrs = %{
-              status: target_status_str,
-              resolved_at: utc_now(),
-              resolution: %{
-                "reason" => reason,
-                "replacement_entry_id" => replacement_id,
-                "by" => stringify_actor(actor)
-              }
-            }
-
-            case Schemas.Entry.changeset(entry_row, resolution_attrs) |> Repo.update() do
-              {:ok, updated_row} ->
-                next_sequence = (board_row.last_event_sequence || 0) + 1
-
-                event_attrs = %{
-                  board_id: board_id,
-                  entry_id: entry_id,
-                  type: "entry_resolved",
-                  payload: %{
-                    status: target_status_str,
-                    reason: reason,
-                    replacement_entry_id: replacement_id
-                  },
-                  actor: stringify_actor(actor),
-                  sequence: next_sequence,
-                  inserted_at: utc_now()
-                }
-
-                with {:ok, event_row} <- insert_event(event_attrs),
-                     {:ok, _} <- bump_board_sequence(board_id, next_sequence) do
-                  {Prismatic.Blackboard.Entry.from_schema(updated_row),
-                   Prismatic.Blackboard.Event.from_schema(event_row)}
-                else
-                  {:error, reason} -> Repo.rollback(reason)
-                end
-
-              {:error, cs} ->
-                Repo.rollback(cs)
-            end
-
-          {:error, reason} ->
-            Repo.rollback(reason)
-        end
-      else
-        :not_found -> Repo.rollback(:not_found)
-        nil -> Repo.rollback(:not_found)
-      end
+      do_resolve_entry(board_id, entry_id, actor, target_status_str, reason, replacement_id)
     end)
-    |> case do
-      {:ok, {entry, event}} -> {:ok, entry, event}
-      {:error, reason} -> {:error, reason}
+    |> unwrap_create_board()
+  end
+
+  defp do_resolve_entry(board_id, entry_id, actor, target_status_str, reason, replacement_id) do
+    with {:ok, entry_row, board_row} <- fetch_entry_and_board(board_id, entry_id),
+         :ok <- guard_status_for_resolve(entry_row.status, target_status_str),
+         resolution_attrs = build_resolution_attrs(target_status_str, reason, replacement_id, actor),
+         {:ok, updated_row} <-
+           entry_row |> Schemas.Entry.changeset(resolution_attrs) |> Repo.update(),
+         next_sequence = (board_row.last_event_sequence || 0) + 1,
+         event_attrs =
+           build_entry_resolved_event(
+             board_id,
+             entry_id,
+             target_status_str,
+             reason,
+             replacement_id,
+             actor,
+             next_sequence
+           ),
+         {:ok, event_row} <- insert_event(event_attrs),
+         {:ok, _} <- bump_board_sequence(board_id, next_sequence) do
+      {Prismatic.Blackboard.Entry.from_schema(updated_row),
+       Prismatic.Blackboard.Event.from_schema(event_row)}
+    else
+      {:error, %Ecto.Changeset{} = cs} -> Repo.rollback(cs)
+      {:error, reason} -> Repo.rollback(reason)
     end
+  end
+
+  defp build_resolution_attrs(status_str, reason, replacement_id, actor) do
+    %{
+      status: status_str,
+      resolved_at: utc_now(),
+      resolution: %{
+        "reason" => reason,
+        "replacement_entry_id" => replacement_id,
+        "by" => stringify_actor(actor)
+      }
+    }
+  end
+
+  defp build_entry_resolved_event(board_id, entry_id, status_str, reason, replacement_id, actor, sequence) do
+    %{
+      board_id: board_id,
+      entry_id: entry_id,
+      type: "entry_resolved",
+      payload: %{
+        status: status_str,
+        reason: reason,
+        replacement_entry_id: replacement_id
+      },
+      actor: stringify_actor(actor),
+      sequence: sequence,
+      inserted_at: utc_now()
+    }
   end
 
   @impl true
@@ -365,39 +361,39 @@ defmodule Prismatic.Blackboard.Store.Ecto do
   @impl true
   def append_event(board_id, attrs) when is_binary(board_id) do
     actor = attrs[:_actor] || attrs["_actor"] || %{kind: :system}
+    Repo.transaction(fn -> do_append_event(board_id, attrs, actor) end)
+  end
 
-    Repo.transaction(fn ->
-      case Repo.get(Schemas.Board, board_id) do
-        nil ->
-          Repo.rollback(:not_found)
-
-        board_row ->
-          next_sequence = (board_row.last_event_sequence || 0) + 1
-          type_str = event_type_to_string(attrs)
-
-          event_attrs = %{
-            board_id: board_id,
-            entry_id: attrs[:entry_id] || attrs["entry_id"],
-            type: type_str,
-            payload: attrs[:payload] || attrs["payload"] || %{},
-            actor: stringify_actor(actor),
-            idempotency_key: attrs[:idempotency_key] || attrs["idempotency_key"],
-            sequence: next_sequence,
-            inserted_at: utc_now()
-          }
-
-          with {:ok, event_row} <- insert_event(event_attrs),
-               {:ok, _} <- bump_board_sequence(board_id, next_sequence) do
-            Prismatic.Blackboard.Event.from_schema(event_row)
-          else
-            {:error, reason} -> Repo.rollback(reason)
-          end
-      end
-    end)
-    |> case do
-      {:ok, event} -> {:ok, event}
-      {:error, reason} -> {:error, reason}
+  defp do_append_event(board_id, attrs, actor) do
+    case Repo.get(Schemas.Board, board_id) do
+      nil -> Repo.rollback(:not_found)
+      board_row -> insert_raw_event(board_row, attrs, actor)
     end
+  end
+
+  defp insert_raw_event(board_row, attrs, actor) do
+    next_sequence = (board_row.last_event_sequence || 0) + 1
+    event_attrs = build_raw_event_attrs(board_row.id, attrs, actor, next_sequence)
+
+    with {:ok, event_row} <- insert_event(event_attrs),
+         {:ok, _} <- bump_board_sequence(board_row.id, next_sequence) do
+      Prismatic.Blackboard.Event.from_schema(event_row)
+    else
+      {:error, reason} -> Repo.rollback(reason)
+    end
+  end
+
+  defp build_raw_event_attrs(board_id, attrs, actor, sequence) do
+    %{
+      board_id: board_id,
+      entry_id: attrs[:entry_id] || attrs["entry_id"],
+      type: event_type_to_string(attrs),
+      payload: attrs[:payload] || attrs["payload"] || %{},
+      actor: stringify_actor(actor),
+      idempotency_key: attrs[:idempotency_key] || attrs["idempotency_key"],
+      sequence: sequence,
+      inserted_at: utc_now()
+    }
   end
 
   @impl true
@@ -437,20 +433,34 @@ defmodule Prismatic.Blackboard.Store.Ecto do
 
   @impl true
   def create_snapshot(board_id, attrs) when is_binary(board_id) do
-    snapshot_attrs = %{
-      board_id: board_id,
-      sequence: attrs[:sequence] || attrs["sequence"] || 0,
-      entry_counts: attrs[:entry_counts] || attrs["entry_counts"] || %{},
-      active_conflicts: attrs[:active_conflicts] || attrs["active_conflicts"] || 0,
-      last_activity_at: attrs[:last_activity_at] || attrs["last_activity_at"],
-      health_score: attrs[:health_score] || attrs["health_score"] || 1.0,
-      state: attrs[:state] || attrs["state"] || %{},
-      inserted_at: utc_now()
-    }
+    snapshot_attrs = build_snapshot_attrs(board_id, attrs)
 
-    case Schemas.Snapshot.changeset(%Schemas.Snapshot{}, snapshot_attrs) |> Repo.insert() do
+    %Schemas.Snapshot{}
+    |> Schemas.Snapshot.changeset(snapshot_attrs)
+    |> Repo.insert()
+    |> case do
       {:ok, row} -> {:ok, Prismatic.Blackboard.Snapshot.from_schema(row)}
       {:error, cs} -> {:error, cs}
+    end
+  end
+
+  defp build_snapshot_attrs(board_id, attrs) do
+    %{
+      board_id: board_id,
+      sequence: fetch_attr(attrs, :sequence, 0),
+      entry_counts: fetch_attr(attrs, :entry_counts, %{}),
+      active_conflicts: fetch_attr(attrs, :active_conflicts, 0),
+      last_activity_at: fetch_attr(attrs, :last_activity_at, nil),
+      health_score: fetch_attr(attrs, :health_score, 1.0),
+      state: fetch_attr(attrs, :state, %{}),
+      inserted_at: utc_now()
+    }
+  end
+
+  defp fetch_attr(attrs, key, default) when is_atom(key) do
+    case Map.get(attrs, key) do
+      nil -> Map.get(attrs, Atom.to_string(key), default)
+      value -> value
     end
   end
 

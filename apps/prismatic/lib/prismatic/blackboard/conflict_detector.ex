@@ -56,41 +56,42 @@ defmodule Prismatic.Blackboard.ConflictDetector do
 
     claims
     |> Enum.group_by(fn entry -> normalized_body_key(entry, :statement, "statement") end)
-    |> Enum.flat_map(fn
-      {nil, _} ->
-        []
+    |> Enum.flat_map(&claim_group_to_detections/1)
+  end
 
-      {_key, [_single]} ->
-        []
+  defp claim_group_to_detections({nil, _}), do: []
+  defp claim_group_to_detections({_key, [_single]}), do: []
 
-      {key, group} ->
-        case maybe_partition_by_polarity(group) do
-          {[_ | _] = supporting, [_ | _] = opposing} ->
-            [
-              %{
-                kind: :contradictory_claim,
-                between: Enum.map(supporting ++ opposing, & &1.id),
-                reason:
-                  "two or more claims with statement '#{key}' express contradictory positions",
-                suggested_resolution: "review evidence supporting each claim and resolve one"
-              }
-            ]
+  defp claim_group_to_detections({key, group}) do
+    case maybe_partition_by_polarity(group) do
+      {[_ | _] = supporting, [_ | _] = opposing} ->
+        [contradictory_polarity_detection(key, supporting ++ opposing)]
 
-          _ ->
-            if length(group) > 1 do
-              [
-                %{
-                  kind: :contradictory_claim,
-                  between: Enum.map(group, & &1.id),
-                  reason: "multiple open claims share the same statement '#{key}'",
-                  suggested_resolution: "merge duplicates or resolve the older entry"
-                }
-              ]
-            else
-              []
-            end
-        end
-    end)
+      _ ->
+        same_statement_detection(key, group)
+    end
+  end
+
+  defp contradictory_polarity_detection(key, entries) do
+    %{
+      kind: :contradictory_claim,
+      between: Enum.map(entries, & &1.id),
+      reason: "two or more claims with statement '#{key}' express contradictory positions",
+      suggested_resolution: "review evidence supporting each claim and resolve one"
+    }
+  end
+
+  defp same_statement_detection(_key, group) when length(group) <= 1, do: []
+
+  defp same_statement_detection(key, group) do
+    [
+      %{
+        kind: :contradictory_claim,
+        between: Enum.map(group, & &1.id),
+        reason: "multiple open claims share the same statement '#{key}'",
+        suggested_resolution: "merge duplicates or resolve the older entry"
+      }
+    ]
   end
 
   defp detect_duplicate_tasks(entries) do

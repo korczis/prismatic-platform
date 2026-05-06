@@ -73,35 +73,40 @@ defmodule Prismatic.Blackboard.Integrations.DecisionPipeline do
 
   defp do_record_decision(board_id, decision_map, opts) do
     decision_id = decision_map[:id] || decision_map["id"]
+
+    if valid_decision_id?(decision_id) do
+      append_decision_entry(board_id, decision_map, decision_id, opts)
+    else
+      {:error, :missing_decision_id}
+    end
+  end
+
+  defp valid_decision_id?(id), do: is_binary(id) and id != ""
+
+  defp append_decision_entry(board_id, decision_map, decision_id, opts) do
     verdict = serialize_verdict(decision_map[:decision] || decision_map["decision"])
     confidence = decision_map[:confidence] || decision_map["confidence"]
     explanation = decision_map[:explanation] || decision_map["explanation"] || %{}
     metadata = decision_map[:metadata] || decision_map["metadata"] || %{}
 
-    if not is_binary(decision_id) or decision_id == "" do
-      {:error, :missing_decision_id}
-    else
-      body =
-        %{
-          "verdict" => verdict,
-          "rationale" => rationale(explanation, decision_map),
-          "decision_pipeline_id" => decision_id
-        }
+    body = %{
+      "verdict" => verdict,
+      "rationale" => rationale(explanation, decision_map),
+      "decision_pipeline_id" => decision_id
+    }
 
-      provenance =
-        %{
-          "source" => "decision_pipeline",
-          "decision_id" => decision_id,
-          "decision_metadata" => sanitize_metadata(metadata)
-        }
+    provenance = %{
+      "source" => "decision_pipeline",
+      "decision_id" => decision_id,
+      "decision_metadata" => sanitize_metadata(metadata)
+    }
 
-      Blackboard.append_entry(
-        board_id,
-        %{type: :decision, body: body, confidence: confidence, provenance: provenance},
-        actor: opts[:actor],
-        idempotency_key: opts[:idempotency_key] || decision_id
-      )
-    end
+    Blackboard.append_entry(
+      board_id,
+      %{type: :decision, body: body, confidence: confidence, provenance: provenance},
+      actor: opts[:actor],
+      idempotency_key: opts[:idempotency_key] || decision_id
+    )
   end
 
   @doc """
@@ -116,31 +121,33 @@ defmodule Prismatic.Blackboard.Integrations.DecisionPipeline do
           | {:ok, struct() | map()}
           | {:error, term()}
   def run_and_record(board_id, input, opts \\ []) when is_binary(board_id) and is_map(input) do
+    case ensure_pipeline_loaded() do
+      :ok -> do_run_and_record(board_id, input, opts)
+      :error -> {:error, :decision_pipeline_unavailable}
+    end
+  end
+
+  defp do_run_and_record(board_id, input, opts) do
     pipeline_opts = Keyword.get(opts, :pipeline_opts, [])
     actor = Keyword.get(opts, :actor)
 
-    case ensure_pipeline_loaded() do
-      :ok ->
-        case Prismatic.DecisionPipeline.run(input, pipeline_opts) do
-          {:ok, decision} ->
-            case record_decision(board_id, decision, actor: actor) do
-              {:ok, entry} ->
-                {:ok, decision, entry}
+    case Prismatic.DecisionPipeline.run(input, pipeline_opts) do
+      {:ok, decision} -> attempt_record(board_id, decision, actor)
+      {:error, _decision} = err -> err
+    end
+  end
 
-              {:error, reason} ->
-                Logger.warning(
-                  "[blackboard.decision_pipeline] decision succeeded but board append failed: #{inspect(reason)}"
-                )
+  defp attempt_record(board_id, decision, actor) do
+    case record_decision(board_id, decision, actor: actor) do
+      {:ok, entry} ->
+        {:ok, decision, entry}
 
-                {:ok, decision}
-            end
+      {:error, reason} ->
+        Logger.warning(
+          "[blackboard.decision_pipeline] decision succeeded but board append failed: #{inspect(reason)}"
+        )
 
-          {:error, _decision} = err ->
-            err
-        end
-
-      :error ->
-        {:error, :decision_pipeline_unavailable}
+        {:ok, decision}
     end
   end
 
