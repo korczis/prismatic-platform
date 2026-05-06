@@ -84,18 +84,12 @@ defmodule PrismaticWeb.Components.BlackboardComponents do
   attr :provenance, :map, required: true
 
   def provenance_badge(assigns) do
-    kind = Map.get(assigns.provenance, "actor_kind") || Map.get(assigns.provenance, :actor_kind)
-    agent_id = Map.get(assigns.provenance, "agent_id") || Map.get(assigns.provenance, :agent_id)
+    kind = fetch_provenance(assigns.provenance, :actor_kind)
+    agent_id = fetch_provenance(assigns.provenance, :agent_id)
     label = agent_id || kind || "system"
+    color = provenance_color(kind)
 
-    color =
-      cond do
-        kind == "agent" or kind == :agent -> "bg-emerald-500/20 text-emerald-300"
-        kind == "human" or kind == :human -> "bg-sky-500/20 text-sky-300"
-        true -> "bg-gray-500/20 text-gray-300"
-      end
-
-    assigns = assign(assigns, :label, label) |> assign(:color, color)
+    assigns = assigns |> assign(:label, label) |> assign(:color, color)
 
     ~H"""
     <span class={["inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-md font-medium", @color]}>
@@ -104,6 +98,14 @@ defmodule PrismaticWeb.Components.BlackboardComponents do
     </span>
     """
   end
+
+  defp fetch_provenance(provenance, atom_key) do
+    Map.get(provenance, Atom.to_string(atom_key)) || Map.get(provenance, atom_key)
+  end
+
+  defp provenance_color(kind) when kind in ["agent", :agent], do: "bg-emerald-500/20 text-emerald-300"
+  defp provenance_color(kind) when kind in ["human", :human], do: "bg-sky-500/20 text-sky-300"
+  defp provenance_color(_), do: "bg-gray-500/20 text-gray-300"
 
   attr :value, :float, required: true
 
