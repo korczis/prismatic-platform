@@ -19,11 +19,45 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
 
+  import PrismaticWeb.DD.Cases.Helpers.Badges,
+    only: [
+      tab_class: 2,
+      case_status_badge: 1,
+      case_risk_badge: 1,
+      entity_risk_class: 1,
+      investigation_status_class: 1,
+      finding_risk_class: 1,
+      entity_icon_class: 1,
+      entity_icon: 1,
+      confidence_color_class: 1,
+      confidence_bar_class: 1,
+      confidence_label: 1,
+      footprint_score_label: 1,
+      footprint_score_badge_class: 1,
+      footprint_gauge_stroke_class: 1,
+      footprint_gauge_text_class: 1,
+      footprint_bar_class: 1,
+      footprint_gauge_dasharray: 2,
+      osint_source_class: 1,
+      osint_source_dot: 1,
+      platform_category_dot_class: 1,
+      platform_category_class: 1,
+      identifier_icon_class: 1,
+      identifier_icon_letter: 1,
+      social_icon_class: 1,
+      social_icon_letter: 1,
+      metadata_subject_icon: 1,
+      metadata_subject_bg: 1,
+      metadata_subject_label: 1,
+      metadata_investigation_depth_label: 1,
+      timeline_dot_class: 1,
+      timeline_icon_path: 1
+    ]
+
   import PrismaticWeb.DD.Cases.Helpers.Calculations,
     only: [
       calculate_digital_footprint_aggregate: 1,
       calculate_case_progress: 3,
-      classify_osint_source: 1,
       calculate_footprint_progress: 2,
       footprint_platform_count: 1,
       avg_entity_score: 1
@@ -54,6 +88,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       relative_time: 1,
       format_investigation_time: 1,
       identifier_is_url?: 1
+    ]
+
+  import PrismaticWeb.DD.Cases.Helpers.MarkdownRenderer,
+    only: [render_markdown_safe: 1]
+
+  import PrismaticWeb.DD.Cases.Helpers.TabUtils,
+    only: [
+      parse_tab_param: 1,
+      parse_case_status: 1,
+      next_status: 1,
+      status_label: 1,
+      status_index: 1
     ]
 
   alias PrismaticDd.Case
@@ -763,12 +809,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   def handle_event("navigate_to_entity", %{"entity_id" => entity_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/hub/dd/entities/#{entity_id}")}
   end
-
-  defp parse_case_status("draft"), do: :draft
-  defp parse_case_status("active"), do: :active
-  defp parse_case_status("review"), do: :review
-  defp parse_case_status("closed"), do: :closed
-  defp parse_case_status(_), do: nil
 
   @spec try_dd_call((-> term()), term()) :: term()
   defp try_dd_call(fun, default \\ nil) do
@@ -1900,15 +1940,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end
   end
 
-  @status_workflow [:draft, :active, :review, :closed]
-
-  defp status_index(status) do
-    Enum.find_index(@status_workflow, &(&1 == status)) || 0
-  end
-
   defp status_workflow_bar(assigns) do
     current_index = status_index(assigns.status)
-    steps = Enum.with_index(@status_workflow)
+    steps = Enum.with_index(PrismaticWeb.DD.Cases.Helpers.TabUtils.status_workflow())
     next = next_status(assigns.status)
 
     assigns =
@@ -3917,236 +3951,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     [created_entry | entity_entries ++ notes_entry ++ [status_entry]]
   end
 
-  @spec timeline_dot_class(atom()) :: String.t()
-  defp timeline_dot_class(type) do
-    case type do
-      :created -> "bg-green-500"
-      :entity_added -> "bg-blue-500"
-      :note -> "bg-yellow-500"
-      :status -> "bg-purple-500"
-      _ -> "bg-gray-500"
-    end
-  end
-
-  @spec timeline_icon_path(atom()) :: String.t()
-  defp timeline_icon_path(type) do
-    case type do
-      :created ->
-        "M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-
-      :entity_added ->
-        "M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-
-      :note ->
-        "M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2z"
-
-      :status ->
-        "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-
-      _ ->
-        "M10 18a8 8 0 100-16 8 8 0 000 16z"
-    end
-  end
-
-  # Helpers
-
-  defp tab_class(active, tab) do
-    base =
-      "inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-200"
-
-    if active == tab do
-      "#{base} border-blue-500 text-blue-400 bg-blue-500/5"
-    else
-      "#{base} border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500 hover:bg-white/5"
-    end
-  end
-
-  defp case_status_badge(status) do
-    base = "px-2.5 py-1 text-xs font-semibold rounded-full"
-
-    case status do
-      :active -> "#{base} bg-green-500/10 text-green-400 border border-green-500/20"
-      :draft -> "#{base} bg-white/5 text-gray-400 border border-white/10"
-      :review -> "#{base} bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
-      :closed -> "#{base} bg-blue-500/10 text-blue-400 border border-blue-500/20"
-      _ -> "#{base} bg-white/5 text-gray-400 border border-white/10"
-    end
-  end
-
-  defp case_risk_badge(risk) do
-    base = "px-2.5 py-1 text-xs font-semibold rounded-full"
-
-    case risk do
-      :low -> "#{base} bg-green-500/10 text-green-400 border border-green-500/20"
-      :medium -> "#{base} bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
-      :high -> "#{base} bg-orange-500/10 text-orange-400 border border-orange-500/20"
-      :critical -> "#{base} bg-indigo-500/10 text-indigo-400 border border-indigo-500/20"
-      _ -> "#{base} bg-white/5 text-gray-400 border border-white/10"
-    end
-  end
-
-  defp entity_icon_class(type) do
-    base = "p-2 rounded-lg text-lg"
-
-    case type do
-      :person -> "#{base} bg-purple-500/10"
-      :company -> "#{base} bg-blue-500/10"
-      :domain -> "#{base} bg-green-500/10"
-      _ -> "#{base} bg-white/5"
-    end
-  end
-
-  defp entity_icon(type) do
-    case type do
-      :person -> "👤"
-      :company -> "🏢"
-      :domain -> "🌐"
-      :asset -> "💰"
-      _ -> "📄"
-    end
-  end
-
-  defp next_status(:draft), do: :active
-  defp next_status(:active), do: :review
-  defp next_status(:review), do: :closed
-  defp next_status(_), do: nil
-
-  defp status_label(status), do: Case.status_label(status)
-
-  # Metadata display helpers
-
-  defp metadata_subject_icon(type) do
-    case to_string(type) do
-      "person" -> "👤"
-      "company" -> "🏢"
-      "domain" -> "🌐"
-      "network" -> "🕸️"
-      _ -> "🔍"
-    end
-  end
-
-  defp metadata_subject_bg(type) do
-    case to_string(type) do
-      "person" -> "bg-purple-500/10"
-      "company" -> "bg-blue-500/10"
-      "domain" -> "bg-emerald-500/10"
-      "network" -> "bg-yellow-500/10"
-      _ -> "bg-white/10"
-    end
-  end
-
-  defp metadata_subject_label(nil), do: "General"
-
-  defp metadata_subject_label(type) do
-    type |> to_string() |> String.capitalize()
-  end
-
-  defp confidence_color_class(pct) when pct >= 90, do: "text-emerald-400"
-  defp confidence_color_class(pct) when pct >= 70, do: "text-blue-400"
-  defp confidence_color_class(pct) when pct >= 50, do: "text-yellow-400"
-  defp confidence_color_class(pct) when pct >= 30, do: "text-orange-400"
-  defp confidence_color_class(_), do: "text-indigo-400"
-
-  defp confidence_bar_class(pct) when pct >= 90, do: "bg-emerald-500"
-  defp confidence_bar_class(pct) when pct >= 70, do: "bg-blue-500"
-  defp confidence_bar_class(pct) when pct >= 50, do: "bg-yellow-500"
-  defp confidence_bar_class(pct) when pct >= 30, do: "bg-orange-500"
-  defp confidence_bar_class(_), do: "bg-indigo-500"
-
-  defp confidence_label(pct) when pct >= 90, do: "Verified"
-  defp confidence_label(pct) when pct >= 70, do: "Strong"
-  defp confidence_label(pct) when pct >= 50, do: "Moderate"
-  defp confidence_label(pct) when pct >= 30, do: "Limited"
-  defp confidence_label(_), do: "Uncertain"
-
-  defp metadata_investigation_depth_label(level) when is_number(level) and level >= 8, do: "Deep"
-  defp metadata_investigation_depth_label(level) when is_number(level) and level >= 5, do: "Standard"
-  defp metadata_investigation_depth_label(level) when is_number(level) and level >= 3, do: "Surface"
-  defp metadata_investigation_depth_label(_), do: "Initial"
-
-  defp osint_source_class(source) do
-    case classify_osint_source(source) do
-      :code -> "bg-emerald-500/5 text-emerald-400 border-emerald-500/10"
-      :social -> "bg-blue-500/5 text-blue-400 border-blue-500/10"
-      :professional -> "bg-indigo-500/5 text-indigo-400 border-indigo-500/10"
-      :registry -> "bg-yellow-500/5 text-yellow-400 border-yellow-500/10"
-      :web -> "bg-purple-500/5 text-purple-400 border-purple-500/10"
-      _ -> "bg-white/5 text-gray-400 border-white/10"
-    end
-  end
-
-  defp osint_source_dot(source) do
-    case classify_osint_source(source) do
-      :code -> "bg-emerald-400"
-      :social -> "bg-blue-400"
-      :professional -> "bg-indigo-400"
-      :registry -> "bg-yellow-400"
-      :web -> "bg-purple-400"
-      _ -> "bg-gray-400"
-    end
-  end
-
-  defp render_markdown(nil), do: ""
-  defp render_markdown(""), do: ""
-
-  defp render_markdown(content) do
-    opts = %Earmark.Options{
-      code_class_prefix: "language-",
-      smartypants: true,
-      gfm_tables: true,
-      breaks: false,
-      footnotes: true,
-      sub_sup: true
-    }
-
-    case Earmark.as_html(content, opts) do
-      {:ok, html, _warnings} ->
-        html
-
-      {:error, _html, _errors} ->
-        escaped_content =
-          content
-          |> Phoenix.HTML.html_escape()
-          |> Phoenix.HTML.safe_to_string()
-
-        "<pre>#{escaped_content}</pre>"
-    end
-  end
-
-  # CRITICAL SECURITY FIX: XSS-safe markdown rendering
-  # Sanitizes HTML output to prevent stored XSS attacks
-  defp render_markdown_safe(nil), do: Phoenix.HTML.raw("")
-  defp render_markdown_safe(""), do: Phoenix.HTML.raw("")
-
-  defp render_markdown_safe(content) do
-    html = render_markdown(content)
-
-    # Strip dangerous HTML tags to prevent XSS via stored markdown.
-    # Allow safe formatting tags only; remove script, iframe, style, etc.
-    safe_html =
-      html
-      |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
-      |> String.replace(~r/<iframe[^>]*>.*?<\/iframe>/is, "")
-      |> String.replace(~r/<style[^>]*>.*?<\/style>/is, "")
-      |> String.replace(~r/<link[^>]*\/?>/is, "")
-      |> String.replace(~r/\bon\w+\s*=/i, "data-blocked=")
-
-    Phoenix.HTML.raw(safe_html)
-  rescue
-    e in [ArgumentError, RuntimeError] ->
-      Logger.error("Markdown rendering failed: #{Exception.message(e)}")
-      content |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string() |> Phoenix.HTML.raw()
-  end
-
-  @valid_tabs ~w(overview entities graph readme agents timeline investigations)a
-
-  defp parse_tab_param(tab_str) when is_binary(tab_str) do
-    tab_atom = String.to_existing_atom(tab_str)
-    if tab_atom in @valid_tabs, do: tab_atom, else: :overview
-  rescue
-    ArgumentError -> :overview
-  end
-
   defp case_page_title(case_data, :overview), do: "#{case_data.name} - Due Diligence"
   defp case_page_title(case_data, :entities), do: "Entities - #{case_data.name} - DD"
   defp case_page_title(case_data, :graph), do: "Relationship Graph - #{case_data.name} - DD"
@@ -4163,136 +3967,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     risk = Case.risk_label(case_data.risk_level)
 
     "Due Diligence: #{case_data.name}. #{entity_count} entities (#{persons} persons, #{companies} companies). Status: #{status}, Risk: #{risk}."
-  end
-
-  defp social_icon_class(platform) do
-    case String.downcase(to_string(platform)) do
-      "github" -> "bg-gray-700 text-white"
-      "gitlab" -> "bg-orange-500/20 text-orange-400"
-      "linkedin" -> "bg-blue-600/20 text-blue-400"
-      "medium" -> "bg-green-600/20 text-green-400"
-      "twitter" -> "bg-sky-500/20 text-sky-400"
-      "keybase" -> "bg-orange-400/20 text-orange-300"
-      "kaggle" -> "bg-cyan-500/20 text-cyan-400"
-      "npm" -> "bg-indigo-500/20 text-indigo-400"
-      _ -> "bg-white/10 text-gray-400"
-    end
-  end
-
-  defp social_icon_letter(platform) do
-    case String.downcase(to_string(platform)) do
-      "github" -> "GH"
-      "gitlab" -> "GL"
-      "linkedin" -> "LI"
-      "medium" -> "M"
-      "twitter" -> "X"
-      "keybase" -> "KB"
-      "kaggle" -> "KG"
-      "npm" -> "npm"
-      other -> String.upcase(String.slice(other, 0, 2))
-    end
-  end
-
-  defp identifier_icon_class(key) do
-    case String.downcase(to_string(key)) do
-      k when k in ["linkedin", "linkedin_url"] -> "bg-blue-600/20 text-blue-400"
-      k when k in ["github", "github_url"] -> "bg-gray-700 text-white"
-      k when k in ["twitter", "twitter_url", "x"] -> "bg-sky-500/20 text-sky-400"
-      k when k in ["email", "email_address"] -> "bg-emerald-500/20 text-emerald-400"
-      k when k in ["phone", "phone_number", "tel"] -> "bg-green-500/20 text-green-400"
-      k when k in ["ico", "company_id", "registration"] -> "bg-yellow-500/20 text-yellow-400"
-      k when k in ["website", "web", "url", "homepage"] -> "bg-purple-500/20 text-purple-400"
-      k when k in ["medium", "blog"] -> "bg-teal-500/20 text-teal-400"
-      _ -> "bg-white/10 text-gray-400"
-    end
-  end
-
-  defp identifier_icon_letter(key) do
-    case String.downcase(to_string(key)) do
-      k when k in ["linkedin", "linkedin_url"] -> "LI"
-      k when k in ["github", "github_url"] -> "GH"
-      k when k in ["twitter", "twitter_url", "x"] -> "X"
-      k when k in ["email", "email_address"] -> "@"
-      k when k in ["phone", "phone_number", "tel"] -> "T"
-      k when k in ["ico", "company_id", "registration"] -> "ID"
-      k when k in ["website", "web", "url", "homepage"] -> "W"
-      k when k in ["medium", "blog"] -> "M"
-      other -> String.upcase(String.slice(to_string(other), 0, 2))
-    end
-  end
-
-  defp entity_risk_class(risk) do
-    case to_string(risk) do
-      "LOW" -> "bg-green-500/10 text-green-400 border-green-500/20"
-      "MEDIUM" -> "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
-      "HIGH" -> "bg-orange-500/10 text-orange-400 border-orange-500/20"
-      "CRITICAL" -> "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
-      "NEGLIGIBLE" -> "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-      "INFORMATIONAL" -> "bg-blue-500/10 text-blue-400 border-blue-500/20"
-      _ -> "bg-gray-500/10 text-gray-400 border-gray-500/20"
-    end
-  end
-
-  # Digital footprint visualization helpers
-
-  defp footprint_score_label(score) when score >= 8, do: "Excellent"
-  defp footprint_score_label(score) when score >= 6, do: "Strong"
-  defp footprint_score_label(score) when score >= 4, do: "Moderate"
-  defp footprint_score_label(score) when score >= 2, do: "Minimal"
-  defp footprint_score_label(_), do: "Low"
-
-  defp footprint_score_badge_class(score) when score >= 8, do: "bg-emerald-500/10 text-emerald-400"
-  defp footprint_score_badge_class(score) when score >= 6, do: "bg-blue-500/10 text-blue-400"
-  defp footprint_score_badge_class(score) when score >= 4, do: "bg-yellow-500/10 text-yellow-400"
-  defp footprint_score_badge_class(score) when score >= 2, do: "bg-orange-500/10 text-orange-400"
-  defp footprint_score_badge_class(_), do: "bg-indigo-500/10 text-indigo-400"
-
-  defp footprint_gauge_stroke_class(score) when score >= 8, do: "text-emerald-500"
-  defp footprint_gauge_stroke_class(score) when score >= 6, do: "text-blue-500"
-  defp footprint_gauge_stroke_class(score) when score >= 4, do: "text-yellow-500"
-  defp footprint_gauge_stroke_class(score) when score >= 2, do: "text-orange-500"
-  defp footprint_gauge_stroke_class(_), do: "text-indigo-500"
-
-  defp footprint_gauge_text_class(score) when score >= 8, do: "text-emerald-400"
-  defp footprint_gauge_text_class(score) when score >= 6, do: "text-blue-400"
-  defp footprint_gauge_text_class(score) when score >= 4, do: "text-yellow-400"
-  defp footprint_gauge_text_class(score) when score >= 2, do: "text-orange-400"
-  defp footprint_gauge_text_class(_), do: "text-indigo-400"
-
-  defp footprint_bar_class(score) when score >= 8, do: "bg-emerald-500"
-  defp footprint_bar_class(score) when score >= 6, do: "bg-blue-500"
-  defp footprint_bar_class(score) when score >= 4, do: "bg-yellow-500"
-  defp footprint_bar_class(score) when score >= 2, do: "bg-orange-500"
-  defp footprint_bar_class(_), do: "bg-indigo-500"
-
-  defp footprint_gauge_dasharray(score, max_score) do
-    circumference = 2 * :math.pi() * 24
-    filled = circumference * min(score / max_score, 1)
-    "#{Float.round(filled, 1)} #{Float.round(circumference, 1)}"
-  end
-
-  defp platform_category_dot_class(category) do
-    case to_string(category) do
-      "social" -> "bg-blue-400"
-      "professional" -> "bg-indigo-400"
-      "code" -> "bg-green-400"
-      "content" -> "bg-purple-400"
-      "communication" -> "bg-yellow-400"
-      _ -> "bg-gray-400"
-    end
-  end
-
-  # Helper functions for Digital Footprint Overview Cards
-
-  defp platform_category_class(category) do
-    case to_string(category) do
-      "social" -> "bg-blue-500 text-white"
-      "professional" -> "bg-indigo-500 text-white"
-      "code" -> "bg-gray-600 text-white"
-      "content" -> "bg-purple-500 text-white"
-      "communication" -> "bg-green-500 text-white"
-      _ -> "bg-gray-500 text-white"
-    end
   end
 
   # -- Investigations Tab --
@@ -4420,17 +4094,4 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     </div>
     """
   end
-
-  @spec investigation_status_class(String.t()) :: String.t()
-  defp investigation_status_class("completed"), do: "bg-green-500/20 text-green-400"
-  defp investigation_status_class("running"), do: "bg-blue-500/20 text-blue-400"
-  defp investigation_status_class("failed"), do: "bg-indigo-500/20 text-indigo-400"
-  defp investigation_status_class(_), do: "bg-gray-500/20 text-gray-400"
-
-  @spec finding_risk_class(String.t()) :: String.t()
-  defp finding_risk_class("critical"), do: "bg-indigo-600 text-white"
-  defp finding_risk_class("high"), do: "bg-orange-500/20 text-orange-400"
-  defp finding_risk_class("medium"), do: "bg-yellow-500/20 text-yellow-400"
-  defp finding_risk_class("low"), do: "bg-green-500/20 text-green-400"
-  defp finding_risk_class(_), do: "bg-gray-500/20 text-gray-400"
 end
