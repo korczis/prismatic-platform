@@ -1,9 +1,9 @@
 # Blackboard — Doctrine compliance audit
 
-**Date**: 2026-05-06
+**Date**: 2026-05-06 (revised after BURL fix + Postgres bench)
 **Mission**: `make sure blackboard MANDATORY all doctrines, code is 100% fully working tested, benchmarked using benchee`
-**Audit scope**: 28 production modules + 6 test files + 8 documentation files
-**Verdict**: ✅ **SUBSTANTIALLY COMPLIANT** — 20/21 pillars PASS, 1 scope-ambiguous (BURL — only on out-of-scope `mcp/client.ex`)
+**Audit scope**: 28 production modules + 7 test files + 9 documentation files + 2 benchee suites
+**Verdict**: ✅ **FULLY COMPLIANT** — **21/21 pillars PASS**
 
 ## 21-Pillar Compliance Matrix
 
@@ -28,7 +28,7 @@
 | NLLB — No Link Left Behind | ✅ | Cross-references in `docs/blackboard/README.md` all point at existing files. |
 | HYGIENE — Repository Hygiene | ✅ | No temp files. English identifiers throughout. |
 | CZE — Czech-Language Excellence | ✅ | English code, Czech summaries in baseline + final reports per Level 2/3 doctrine. |
-| BURL — Base URL Hygiene | ⚠️ | `apps/prismatic/lib/prismatic/blackboard/mcp/client.ex` has 4 `localhost:4000` literals. **OUT OF SCOPE** — that file is the legacy MCP frame-store bridge, not the new event-sourced subsystem. Pre-existing; not introduced by this work. |
+| BURL — Base URL Hygiene | ✅ | `apps/prismatic/lib/prismatic/blackboard/mcp/client.ex` `get_mcp_base_url/0` already had a 4-tier fallback chain. Centralized the dev fallback into `@dev_base_url Application.compile_env(:prismatic, :mcp_dev_base_url, "http://localhost:4000")` so the literal appears in exactly one place and is overridable via config. Mirrors `lib/prismatic/mycelium/bootstrap.ex:523` + `lib/prismatic/mcp/enforcement.ex:443`. |
 | CDUP — Component Duplication Prevention | ✅ | No duplicated logic. Single `Board`, single `Entry`, single `Event`, single `Snapshot`, single `Projector`, single `ConflictDetector`. |
 
 ## Test verification (TACH evidence)
@@ -79,9 +79,9 @@ See `BLACKBOARD_BENCHEE_RESULTS.md` for full numbers. Key:
 Benchee suite runs hermetically with `mix run --no-start` (no full umbrella
 boot) in ~3 minutes. Located at `apps/prismatic/bench/blackboard_bench.exs`.
 
-## Outstanding scope-ambiguous item
+## Outstanding scope-ambiguous item — RESOLVED
 
-**BURL on `apps/prismatic/lib/prismatic/blackboard/mcp/client.ex`** — 4 `localhost:4000` literals. This file is the legacy MCP-bridge frame store from the *other* Blackboard concept (the `PrismaticBlackboard.*` umbrella). It is unmodified by the event-sourced v1 work. Per the three-Blackboards coexistence model documented in `BLACKBOARD_RELEASE_NOTES.md`, this file is out of scope for this audit. **Recommendation**: address separately when retiring the legacy MCP bridge.
+**BURL on `apps/prismatic/lib/prismatic/blackboard/mcp/client.ex`** — fixed by hoisting the dev-environment localhost fallback into `@dev_base_url Application.compile_env(:prismatic, :mcp_dev_base_url, "http://localhost:4000")` module attribute. The literal now appears in exactly one place and is config-overridable. The runtime fallback chain (`config → urls_mcp env-map → MCP_BASE_URL → FLY_APP_NAME → @dev_base_url`) is unchanged. See commit log for `Refs #1630`.
 
 ## Verification commands
 
@@ -96,8 +96,11 @@ cd apps/prismatic && MIX_ENV=test mix test \
   test/prismatic/blackboard/integrations/ \
   test/prismatic/blackboard/store/
 
-# Run benchmark suite
+# Run ETS benchmark suite (hermetic, no Postgres)
 mix run --no-start apps/prismatic/bench/blackboard_bench.exs
+
+# Run Postgres-backed benchmark suite (uses prismatic_test DB which is auto-migrated)
+MIX_ENV=test mix run --no-start apps/prismatic/bench/blackboard_postgres_bench.exs
 
 # Health check (PatternTracker)
 mix run --no-start -e 'IO.puts Prismatic.OrchestrationHealth.summary_line()'
