@@ -386,7 +386,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   defp _render_investigation_list(assigns) do
     ~H"""
     <!-- Metrics Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class={["grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8", @density.grid_gap]}>
       <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">

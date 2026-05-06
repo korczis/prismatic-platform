@@ -778,7 +778,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
       </div>
 
       <%!-- Main Content with Sidebar --%>
-      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div class={["grid grid-cols-1 lg:grid-cols-4", @density.grid_gap]}>
         <div class="lg:col-span-3">
           <%!-- Content Area --%>
           <%= if @filtered_agents == [] do %>

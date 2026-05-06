@@ -802,7 +802,7 @@ defmodule PrismaticWeb.DashboardLive do
           </div>
         </div>
         <!-- System Overview Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class={["grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8", @density.grid_gap]}>
           <!-- Active Adapters Card -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
