@@ -349,17 +349,6 @@ if is_prod do
     base_patterns ++ fly_patterns
   end
 
-  # Debug the check_origin configuration (development only)
-  if not is_prod do
-    IO.puts("DEBUG: PHX_HOST=#{host}")
-    IO.puts("DEBUG: LiveView signing salt configured: #{String.length(live_view_signing_salt)} chars")
-    IO.puts("DEBUG: Check origin patterns:")
-
-    for pattern <- build_check_origin_patterns.(host) do
-      IO.puts("   - #{pattern}")
-    end
-  end
-
   config :prismatic_web, PrismaticWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [
@@ -863,20 +852,6 @@ if is_prod do
       max_operations: 1000
     ]
 end
-
-if is_prod do
-  config :prismatic_dark, PrismaticDarkWeb.Endpoint,
-    http: [:inet6, port: String.to_integer(System.get_env("DARK_PORT") || System.get_env("PORT") || "8080")]
-end
-
-# ============================================================================
-# PDF GENERATOR CONFIGURATION (UNIVERSAL - ALL ENVIRONMENTS)
-# ============================================================================
-# Suppress wkhtmltopdf warnings during startup when PDF generation not available
-config :pdf_generator,
-  raise_on_missing_wkhtmltopdf_binary: false,
-  prefer_system_executable: true,
-  command_prefix: ""
 
 # ============================================================================
 # PRISMATIC DEMO MODE CONFIGURATION
