@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.AcademyComponents
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
 
   alias PrismaticWeb.Components.UnifiedTable
 
@@ -93,6 +94,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
         %{label: "Dashboard"}
       ]}
     >
+      <.inner_container variant={:app}>
       <div class="p-6 bg-gray-950 min-h-screen" x-data="academyDashboard()" x-init="loadInterconnections()">
         <!-- Header with Interconnections -->
         <div class="mb-8 flex justify-between items-start">
@@ -557,6 +559,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
           </div>
         <% end %>
       </div>
+      </.inner_container>
     </.page_chrome>
     """
   end
