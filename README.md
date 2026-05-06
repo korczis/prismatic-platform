@@ -39,7 +39,7 @@ Prismatic is a monorepo intelligence platform with **92 OTP applications** in a 
 | **AIAD Agents** | 552 |
 | **AIAD Commands** | 228 |
 | **Mix Task Files** | 448 |
-| **Pre-commit Hooks** | 22 scripts |
+| **Pre-commit Hooks** | 26 scripts |
 | **Hex Dependencies** | 237 |
 | **Elixir** | 1.19+ / OTP 28 |
 | **Health Score** | Run `mix health.score` for current value |

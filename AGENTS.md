@@ -2,7 +2,7 @@
 
 **Verze**: 14.4.0 (devatenáctipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE)
 **Poslední aktualizace**: 2026-04-28
-**Statistiky**: 552 agentů | 228 příkazů | 92 aplikací | 22 pre-commit hooků
+**Statistiky**: 552 agentů | 228 příkazů | 93 aplikací | 26 pre-commit hooků
 
 ## 🇨🇿 Jazyková doktrína (CZE pilíř #19) — POVINNÁ PRO VŠECHNY AGENTY
 
