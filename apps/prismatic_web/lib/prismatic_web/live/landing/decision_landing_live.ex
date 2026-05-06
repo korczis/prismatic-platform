@@ -38,8 +38,10 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   use PrismaticWeb, :public_live_view
 
   import PrismaticWeb.Components.GlossaryTermLink
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
 
   alias PrismaticWeb.Components.UnifiedTable
+  alias PrismaticWeb.Landing.ArchitectureGraph
   alias PrismaticWeb.Landing.LiveData
 
   @impl true
@@ -58,18 +60,44 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
          current_url: PrismaticWeb.Endpoint.url() <> "/"
        )
      )
-     |> assign(:hide_navbar, true)
      |> assign(:data, data)
      |> assign(:cards, LiveData.headline_cards(data))
      |> assign(:surface_chart, LiveData.surface_chart(data))
      |> assign(:osint_chart, LiveData.osint_category_chart(data.osint))
-     |> assign(:blog_chart, LiveData.blog_category_chart(data.blog))}
+     |> assign(:blog_chart, LiveData.blog_category_chart(data.blog))
+     |> assign(:arch_graph, safe_arch_graph())}
+  end
+
+  # Mount must never block on filesystem IO. `ArchitectureGraph.build/0`
+  # runs ~94 small `mix.exs` reads + regex on the first call (subsequent
+  # calls are `:persistent_term`-cached). If something pathological
+  # happens — slow disk, NFS hang, regex CPU spike — fall back to an
+  # empty graph so the page still renders rather than hanging mount.
+  defp safe_arch_graph do
+    task = Task.async(fn -> ArchitectureGraph.build() end)
+
+    case Task.yield(task, 1500) || Task.shutdown(task, :brutal_kill) do
+      {:ok, graph} -> graph
+      _ -> empty_graph()
+    end
+  rescue
+    _ -> empty_graph()
+  end
+
+  defp empty_graph do
+    %{
+      nodes: [],
+      edges: [],
+      categories: [],
+      stats: %{node_count: 0, edge_count: 0}
+    }
   end
 
   @impl true
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-black text-white">
+      <.inner_container variant={:marketing_full}>
       <%!-- Skip Navigation (WCAG 2.1 AA) --%>
       <a
         href="#main-content"
@@ -78,62 +106,9 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         Skip to main content
       </a>
 
-      <%!-- Navigation --%>
-      <nav
-        class="sticky top-0 z-40 bg-black/90 backdrop-blur border-b border-white/[0.08] px-6 py-4"
-        aria-label="Main navigation"
-      >
-        <div class="max-w-6xl mx-auto flex items-center justify-between">
-          <.link navigate={~p"/"} class="text-lg font-medium tracking-wider" aria-label="Prismatic home">
-            PRISMATIC
-          </.link>
-          <div class="hidden md:flex items-center gap-6 text-sm text-gray-400">
-            <a href="#live" class="hover:text-white transition-colors">Live</a>
-            <a href="#system" class="hover:text-white transition-colors">System</a>
-            <a href="#modules" class="hover:text-white transition-colors">Modules</a>
-            <a href="#signal" class="hover:text-white transition-colors">Signal</a>
-            <a href="#ecosystem" class="hover:text-white transition-colors">Ecosystem</a>
-            <a href="#writing" class="hover:text-white transition-colors">Writing</a>
-            <a href="#architecture" class="hover:text-white transition-colors">Architecture</a>
-            <.link
-              navigate={~p"/investigate"}
-              class="border border-white px-4 py-1.5 text-white text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-colors"
-            >
-              Run Free Assessment
-            </.link>
-          </div>
-          <button
-            class="md:hidden text-gray-400 hover:text-white"
-            aria-label="Toggle navigation menu"
-            phx-click={toggle_mobile_menu()}
-          >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        </div>
-        <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-white/[0.08] pt-4 space-y-3">
-          <a href="#live" class="block text-sm text-gray-400 hover:text-white transition-colors">Live metrics</a>
-          <a href="#system" class="block text-sm text-gray-400 hover:text-white transition-colors">System</a>
-          <a href="#modules" class="block text-sm text-gray-400 hover:text-white transition-colors">Modules</a>
-          <a href="#signal" class="block text-sm text-gray-400 hover:text-white transition-colors">Signal flow</a>
-          <a href="#ecosystem" class="block text-sm text-gray-400 hover:text-white transition-colors">Ecosystem</a>
-          <a href="#writing" class="block text-sm text-gray-400 hover:text-white transition-colors">Writing</a>
-          <a href="#architecture" class="block text-sm text-gray-400 hover:text-white transition-colors">Architecture</a>
-          <.link navigate={~p"/investigate"} class="block text-sm text-white font-medium">
-            Run Free Assessment
-          </.link>
-          <.link navigate={~p"/blog"} class="block text-sm text-gray-400 hover:text-white transition-colors">
-            Blog
-          </.link>
-          <.link navigate={~p"/glossary"} class="block text-sm text-gray-400 hover:text-white transition-colors">
-            Glossary
-          </.link>
-          <.link navigate={~p"/hub/osint/tools"} class="block text-sm text-gray-400 hover:text-white transition-colors">
-            OSINT Toolbox
-          </.link>
-        </div>
-      </nav>
+      <%!-- Global navbar is rendered by landing.html.heex layout (now that
+           hide_navbar is no longer set). Inline anchor scroll is preserved
+           via the "Jump:" strip in the hero section below. --%>
 
       <main id="main-content">
         <%!-- Hero w/ Three.js canvas --%>
@@ -394,7 +369,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               </.link>
             </div>
 
-            <div class="space-y-px">
+            <div class="space-y-4">
               <.module_card
                 number="01"
                 title="Due Diligence Engine"
@@ -737,14 +712,17 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
           </div>
         </section>
 
-        <%!-- Architecture (ASCII diagram + function refs) --%>
+        <%!-- Architecture — real OTP umbrella dependency graph (D3 force layout) --%>
         <section id="architecture" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="architecture-heading">
           <div class="max-w-6xl mx-auto">
-            <div class="max-w-xl mb-16">
+            <div class="max-w-xl mb-10">
               <span class="text-xs uppercase tracking-widest text-red-600">Architecture</span>
               <h2 id="architecture-heading" class="mt-4 text-3xl font-bold">Every node is a real component.</h2>
               <p class="mt-4 text-gray-400">
-                Not a diagram of aspirations. A map of running infrastructure. <.link
+                Not a diagram of aspirations. A map of running infrastructure —
+                <span class="text-white font-medium">{@arch_graph.stats.node_count}</span>
+                OTP applications, <span class="text-white font-medium">{@arch_graph.stats.edge_count}</span>
+                in-umbrella dependencies, parsed live from each <code class="text-gray-300 bg-white/[0.04] px-1 rounded">apps/*/mix.exs</code>. <.link
                   navigate={~p"/hub/kernel/routes"}
                   class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
                 >
@@ -753,48 +731,70 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               </p>
             </div>
 
+            <%!-- Category legend (only shows categories that actually have nodes) --%>
+            <div class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+              <%= for cat <- @arch_graph.categories do %>
+                <button
+                  type="button"
+                  phx-update="ignore"
+                  id={"arch-legend-#{cat.id}"}
+                  data-category={cat.id}
+                  class="arch-legend-btn flex items-center gap-2 text-gray-500 hover:text-white transition-colors"
+                  aria-label={"Toggle highlight for #{cat.label} components"}
+                >
+                  <span class="w-2 h-2 rounded-full" style={"background-color: #{cat.color}"}></span>
+                  <span class="uppercase tracking-widest">{cat.label}</span>
+                </button>
+              <% end %>
+            </div>
+
             <div
-              id="landing-arch-3d"
-              phx-hook="LandingArchitecture3D"
+              id="landing-platform-graph"
+              phx-hook="LandingPlatformGraph"
               phx-update="ignore"
-              class="bg-gray-950 border border-white/[0.08] h-72 sm:h-96 relative overflow-hidden"
+              data-graph={Jason.encode!(@arch_graph)}
+              class="relative bg-gray-950 border border-white/[0.08] h-[480px] sm:h-[560px] overflow-hidden"
               role="img"
-              aria-label="System architecture pipeline showing Input, Context, Agents, Orchestration flowing to Validation, Decision, Audit, and Calibration"
+              aria-label={"Force-directed graph of #{@arch_graph.stats.node_count} OTP applications and #{@arch_graph.stats.edge_count} dependencies, colored by domain"}
             >
               <noscript>
                 <pre class="text-gray-400 leading-relaxed font-mono text-xs p-6 overflow-x-auto">{Phoenix.HTML.raw(architecture_diagram())}</pre>
               </noscript>
+              <div class="absolute bottom-3 right-3 text-[10px] font-mono text-gray-600 pointer-events-none select-none">
+                Drag · scroll · hover
+              </div>
             </div>
             <p class="mt-2 text-xs text-gray-600 font-mono">
-              Interactive · Three.js scene · mouse-orbit · auto-rotate · pulse-particle data flow
+              D3 force layout · node size = dependency degree · edges = mix.exs deps · live at boot
             </p>
 
+            <%!-- Per-category drill-down links (still real-component) --%>
             <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
-              <.link navigate={~p"/hub/dd/cases"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">INPUT</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
-                  DecisionEngine.create_case/1<br />DecisionEngine.add_evidence/2
+              <.link navigate={~p"/hub/kernel/routes"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
+                <span class="font-mono text-xs text-red-600">KERNEL</span>
+                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  prismatic_kernel<br />supervision · health · ai_platform
                 </p>
               </.link>
               <.link navigate={~p"/hub/osint/tools"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">AGENTS</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
-                  PrismaticOsintCore.ToolRegistry<br />Self-registering adapters
+                <span class="font-mono text-xs text-red-600">OSINT</span>
+                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  prismatic_osint_*<br />self-registering adapters
                 </p>
               </.link>
               <.link navigate={~p"/hub/dd/decisions"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">DECISION</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
-                  ScoringEngine.compute/2<br />RecommendationEngine.generate/3
+                <span class="font-mono text-xs text-red-600">INTELLIGENCE</span>
+                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  prismatic_intelligence · nabla · 3nl
                 </p>
               </.link>
               <.link
                 navigate={~p"/hub/dd/decisions/calibration"}
                 class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
               >
-                <span class="font-mono text-xs text-red-600">CALIBRATION</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
-                  OutcomeRecord<br />Brier · ECE · drift
+                <span class="font-mono text-xs text-red-600">SAFETY</span>
+                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  prismatic_safety · audit · quality_intelligence
                 </p>
               </.link>
             </div>
@@ -1049,6 +1049,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
           </div>
         </div>
       </footer>
+      </.inner_container>
     </div>
     """
   end
@@ -1214,11 +1215,6 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
   defp status_label(true), do: "ONLINE"
   defp status_label(_), do: "DEGRADED"
-
-  defp toggle_mobile_menu do
-    %Phoenix.LiveView.JS{}
-    |> Phoenix.LiveView.JS.toggle(to: "#mobile-menu")
-  end
 
   # Pre-rendered ASCII pipeline diagram. Returned as a trusted HTML string
   # (only contains literal art + colour <span> tags we author here).
