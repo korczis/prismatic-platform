@@ -15,6 +15,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+
   # CSRF token available via Phoenix.Component.csrf_token/0 in templates
 
   alias Phoenix.PubSub
@@ -359,6 +361,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 from-gray-950 via-indigo-950 to-purple-950">
+      <.inner_container variant={:marketing_full}>
       <!-- Decorative Background Elements -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-purple-400/20 rounded-full blur-3xl">
@@ -921,6 +924,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
           </div>
         <% end %>
       </div>
+      </.inner_container>
     </div>
     """
   end
