@@ -11,7 +11,7 @@
 
 ## 🇨🇿 Co je Prismatic?
 
-Prismatic je monorepo zpravodajská platforma se **92 OTP aplikacemi** v jediném Elixir umbrella projektu. Pokrývá oblasti OSINT (open-source intelligence), due-diligence vyšetřování, bezpečnostní analýzu a AI-orchestrovaný vývoj. Pro reálné dashboardy používá Phoenix LiveView, pro odolnost vůči chybám OTP supervisory stromy, a každý commit prochází automatickým systémem devatenácti doktrínních pilířů, který kontroluje kvalitu, bezpečnost a konzistenci.
+Prismatic je monorepo zpravodajská platforma se **93 OTP aplikacemi** v jediném Elixir umbrella projektu. Pokrývá oblasti OSINT (open-source intelligence), due-diligence vyšetřování, bezpečnostní analýzu a AI-orchestrovaný vývoj. Pro reálné dashboardy používá Phoenix LiveView, pro odolnost vůči chybám OTP supervisory stromy, a každý commit prochází automatickým systémem devatenácti doktrínních pilířů, který kontroluje kvalitu, bezpečnost a konzistenci.
 
 Platforma slouží jako zázemí pro investigativní pracoviště, kde se kombinují české zdroje (ARES, ČÚZK, ISIR, Sbírka listin, justice.cz) s mezinárodními (sankce, korporátní rejstříky, soudní databáze). Jádrem je rozhodovací engine, který na základě sebraných dat skóruje rizika, generuje kalibrované odhady pravděpodobnosti a vede operativní reporty pro klienty z oblasti M&A, ochrany kritické infrastruktury a profesionální due-diligence.
 
@@ -25,7 +25,7 @@ Platforma vynucuje devatenáct doktrínních pilířů na úrovni pre-commit hoo
 
 ### English summary
 
-Prismatic is a monorepo intelligence platform with **92 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 19-pillar automated governance system that validates every commit. The newest pillar (CZE — Czech-Language Excellence) enforces Czech-first communication for human-facing governance documentation while preserving English for code identifiers and technical interoperability.
+Prismatic is a monorepo intelligence platform with **93 OTP applications** in a single Elixir umbrella, covering OSINT, due diligence, security analysis, and AI-orchestrated development. It uses Phoenix LiveView for real-time dashboards, OTP supervision trees for fault tolerance, and a 19-pillar automated governance system that validates every commit. The newest pillar (CZE — Czech-Language Excellence) enforces Czech-first communication for human-facing governance documentation while preserving English for code identifiers and technical interoperability.
 
 ### At a Glance
 
