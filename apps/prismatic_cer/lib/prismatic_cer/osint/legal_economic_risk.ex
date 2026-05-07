@@ -60,7 +60,6 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   alias PrismaticCer.{Cache, Telemetry}
 
   # Czech OSINT sources
-  alias Isir, as: ISIR
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, CourtCases, Executors, Isir}
 
   @type name :: String.t()
@@ -330,7 +329,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # ============================================================================
 
   defp check_isir_detailed(name, _params) do
-    case ISIR.search(name) do
+    case Isir.search(name) do
       {:ok, []} ->
         {:ok, []}
 

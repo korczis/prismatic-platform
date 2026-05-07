@@ -109,8 +109,6 @@ defmodule PrismaticCer.Screening do
   alias PrismaticCer.{Cache, Telemetry}
 
   # Czech OSINT sources — real module is `Isir` (Elixir module-case convention);
-  # keep an `ISIR` alias because downstream code still uses the acronym form.
-  alias Isir, as: ISIR
   alias PrismaticOsintSources.Adapters.Czech.{CommercialRegister, CourtCases, Executors, Isir}
 
   @type screening_params :: %{
@@ -443,7 +441,7 @@ defmodule PrismaticCer.Screening do
   end
 
   defp check_isir(name, _params) do
-    case ISIR.search(name) do
+    case Isir.search(name) do
       {:ok, []} ->
         {:ok, []}
 

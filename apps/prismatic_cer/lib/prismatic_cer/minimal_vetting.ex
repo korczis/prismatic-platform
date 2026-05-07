@@ -27,7 +27,6 @@ defmodule PrismaticCer.MinimalVetting do
 
   require Logger
 
-  alias Isir, as: ISIR
   alias PrismaticCer.Cache
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CourtCases, Isir}
 
@@ -275,7 +274,7 @@ defmodule PrismaticCer.MinimalVetting do
   end
 
   defp check_personal_insolvency(name, _birth_date) do
-    case ISIR.search_by_name(name) do
+    case Isir.search_by_name(name) do
       {:ok, []} ->
         :clean
       {:ok, proceedings} ->
@@ -382,7 +381,7 @@ defmodule PrismaticCer.MinimalVetting do
   end
 
   defp check_company_insolvency(ico) do
-    case ISIR.search_by_ico(ico) do
+    case Isir.search_by_ico(ico) do
       {:ok, []} ->
         :clean
       {:ok, proceedings} ->

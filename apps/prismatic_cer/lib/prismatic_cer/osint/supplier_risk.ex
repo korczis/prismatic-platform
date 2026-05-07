@@ -41,7 +41,6 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
 
   require Logger
 
-  alias Isir, as: ISIR
   alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, CourtCases, Isir}
 
@@ -464,7 +463,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   end
 
   defp check_company_insolvency(ico) do
-    ISIR.search_by_ico(ico)
+    Isir.search_by_ico(ico)
   rescue
     _ -> {:ok, []}
   end

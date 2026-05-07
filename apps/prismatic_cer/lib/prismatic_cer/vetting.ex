@@ -39,7 +39,6 @@ defmodule PrismaticCer.Vetting do
   alias PrismaticCer.{BeneficialOwnership, Cache, Sanctions, TaxAuthority, Telemetry}
 
   # Czech OSINT sources
-  alias Isir, as: ISIR
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
 
   # TACTICAL: CER Vetting Simplification - Always use comprehensive depth
@@ -477,7 +476,7 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp check_insolvency(ico) do
-    case ISIR.search_by_ico(ico) do
+    case Isir.search_by_ico(ico) do
       {:ok, []} ->
         %{has_insolvency: false, proceedings: []}
 

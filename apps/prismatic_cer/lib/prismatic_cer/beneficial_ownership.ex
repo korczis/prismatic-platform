@@ -80,7 +80,6 @@ defmodule PrismaticCer.BeneficialOwnership do
   """
 
   require Logger
-  alias Isir, as: ISIR
   alias PrismaticCer.{Cache, NomineeRisk, TaxAuthority}
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir, Justice, RejstrikFirem}
   alias PrismaticOsintSources.Adapters.EU.EBR
@@ -530,7 +529,7 @@ defmodule PrismaticCer.BeneficialOwnership do
     Logger.debug("Querying ISIR deep document parsing for #{ico}")
 
     # Enhanced ISIR with document parsing for ownership extraction
-    case apply_timeout(fn -> ISIR.extract_ownership_from_insolvency_documents(ico) end, timeout) do
+    case apply_timeout(fn -> Isir.extract_ownership_from_insolvency_documents(ico) end, timeout) do
       {:ok, ownership_data} ->
         {:ok, format_isir_deep_owners(ownership_data)}
 
