@@ -121,22 +121,29 @@ defmodule Mix.Tasks.Quality.LlmCompliance do
 
   defp check_patterns(file_path, _content, lines, patterns, severity) do
     Enum.reduce(patterns, [], fn {pattern, message}, violations ->
-      Enum.with_index(lines, 1)
-      |> Enum.reduce(violations, fn {line, line_num}, acc ->
-        if Regex.match?(pattern, line) do
-          [%{
-            file: file_path,
-            line: line_num,
-            content: String.trim(line),
-            severity: severity,
-            message: message,
-            pattern: pattern
-          } | acc]
-        else
-          acc
-        end
-      end)
+      lines
+      |> Enum.with_index(1)
+      |> Enum.reduce(violations, &accumulate_pattern_match(&1, &2, file_path, pattern, message, severity))
     end)
+  end
+
+  defp accumulate_pattern_match({line, line_num}, acc, file_path, pattern, message, severity) do
+    if Regex.match?(pattern, line) do
+      [build_violation(file_path, line_num, line, severity, message, pattern) | acc]
+    else
+      acc
+    end
+  end
+
+  defp build_violation(file_path, line_num, line, severity, message, pattern) do
+    %{
+      file: file_path,
+      line: line_num,
+      content: String.trim(line),
+      severity: severity,
+      message: message,
+      pattern: pattern
+    }
   end
 
   defp check_module_compliance(file_path, content, _lines) do
@@ -263,23 +270,27 @@ defmodule Mix.Tasks.Quality.LlmCompliance do
   defp generate_detailed_violations(violations) do
     violations
     |> Enum.group_by(& &1.file)
-    |> Enum.map(fn {file, file_violations} ->
-      file_content = """
-      ### #{file}
-
-      #{Enum.map(file_violations, fn v ->
-        severity_icon = case v.severity do
-          :critical -> "🚨"
-          :warning -> "⚠️"
-          :info -> "ℹ️"
-        end
-        "- **Line #{v.line}**: #{severity_icon} #{v.message}\n  ```\n  #{v.content}\n  ```"
-      end) |> Enum.join("\n\n")}
-      """
-      file_content
-    end)
+    |> Enum.map(&render_file_violations/1)
     |> Enum.join("\n\n")
   end
+
+  defp render_file_violations({file, file_violations}) do
+    body = file_violations |> Enum.map(&render_violation_line/1) |> Enum.join("\n\n")
+
+    """
+    ### #{file}
+
+    #{body}
+    """
+  end
+
+  defp render_violation_line(v) do
+    "- **Line #{v.line}**: #{severity_icon(v.severity)} #{v.message}\n  ```\n  #{v.content}\n  ```"
+  end
+
+  defp severity_icon(:critical), do: "🚨"
+  defp severity_icon(:warning), do: "⚠️"
+  defp severity_icon(:info), do: "ℹ️"
 
   defp summarize_violations(violations) do
     %{

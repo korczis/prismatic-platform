@@ -154,62 +154,66 @@ defmodule PrismaticStorage.RetryHelper do
   end
 
   defp do_retry(fun, config, [delay | rest], attempt, start_time) do
-    # Apply non-blocking delay before attempt (skip for first attempt)
-    if delay > 0 do
-      # Use receive with timeout instead of Process.sleep to allow message handling
-      ref = make_ref()
-      Process.send_after(self(), {__MODULE__, :retry_delay_complete, ref}, delay)
-
-      receive do
-        {__MODULE__, :retry_delay_complete, ^ref} -> :ok
-      after
-        # Safety timeout slightly longer than delay
-        delay + 100 -> :ok
-      end
-    end
-
-    result =
-      try do
-        execute_with_telemetry(fun, config, start_time)
-      catch
-        # Catch thrown retryable atoms during retry attempts
-        :throw, atom when is_atom(atom) ->
-          if atom in config.retryable_errors do
-            {:error, atom}
-          else
-            # Non-retryable - re-throw
-            throw(atom)
-          end
-      end
-
-    case result do
-      {:ok, _} = success ->
-        emit_success_telemetry(success, start_time)
-        success
-
-      {:error, reason} when is_atom(reason) ->
-        if reason in config.retryable_errors and rest != [] do
-          # Retry on retryable error
-          do_retry(fun, config, rest, attempt + 1, start_time)
-        else
-          # Either non-retryable or max attempts reached
-          if reason in config.retryable_errors do
-            emit_failure_telemetry(reason, start_time, config.max_attempts)
-            {:error, :max_retries_exceeded}
-          else
-            {:error, reason}
-          end
-        end
-
-      other ->
-        # Non-error result (unexpected)
-        other
-    end
+    apply_delay(delay)
+    result = execute_attempt(fun, config, start_time)
+    process_result(result, fun, config, rest, attempt, start_time)
   end
 
   defp do_retry(_fun, config, [], _attempt, start_time) do
     emit_failure_telemetry(:max_attempts, start_time, config.max_attempts)
     {:error, :max_retries_exceeded}
+  end
+
+  defp apply_delay(delay) when delay > 0 do
+    # Non-blocking delay using receive with timeout to allow message handling
+    ref = make_ref()
+    Process.send_after(self(), {__MODULE__, :retry_delay_complete, ref}, delay)
+
+    receive do
+      {__MODULE__, :retry_delay_complete, ^ref} -> :ok
+    after
+      # Safety timeout slightly longer than delay
+      delay + 100 -> :ok
+    end
+  end
+
+  defp apply_delay(_delay), do: :ok
+
+  defp execute_attempt(fun, config, start_time) do
+    execute_with_telemetry(fun, config, start_time)
+  catch
+    :throw, atom when is_atom(atom) ->
+      if atom in config.retryable_errors do
+        {:error, atom}
+      else
+        throw(atom)
+      end
+  end
+
+  defp process_result({:ok, _} = success, _fun, _config, _rest, _attempt, start_time) do
+    emit_success_telemetry(success, start_time)
+    success
+  end
+
+  defp process_result({:error, reason}, fun, config, rest, attempt, start_time)
+       when is_atom(reason) do
+    retryable? = reason in config.retryable_errors
+    handle_retry_error(retryable?, reason, fun, config, rest, attempt, start_time)
+  end
+
+  defp process_result(other, _fun, _config, _rest, _attempt, _start_time), do: other
+
+  defp handle_retry_error(true, _reason, fun, config, [_ | _] = rest, attempt, start_time) do
+    do_retry(fun, config, rest, attempt + 1, start_time)
+  end
+
+  defp handle_retry_error(true, reason, _fun, config, [], _attempt, start_time) do
+    emit_failure_telemetry(reason, start_time, config.max_attempts)
+    {:error, :max_retries_exceeded}
+  end
+
+  defp handle_retry_error(false, reason, _fun, _config, _rest, _attempt, _start_time) do
+    {:error, reason}
   end
 
   @doc """

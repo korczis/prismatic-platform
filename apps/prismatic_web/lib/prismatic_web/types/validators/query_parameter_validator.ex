@@ -617,27 +617,28 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   defp get_safe_integer(params, key, default, min \\ nil, max \\ nil) do
     case Map.get(params, key) do
       value when is_integer(value) ->
-        cond do
-          min && value < min -> default
-          max && value > max -> default
-          true -> value
-        end
+        within_bounds(value, min, max, default)
 
       value when is_binary(value) ->
-        case Integer.parse(value) do
-          {int, ""} ->
-            cond do
-              min && int < min -> default
-              max && int > max -> default
-              true -> int
-            end
-
-          _ ->
-            default
-        end
+        parse_integer_in_bounds(value, min, max, default)
 
       _ ->
         default
+    end
+  end
+
+  defp parse_integer_in_bounds(value, min, max, default) do
+    case Integer.parse(value) do
+      {int, ""} -> within_bounds(int, min, max, default)
+      _ -> default
+    end
+  end
+
+  defp within_bounds(value, min, max, default) do
+    cond do
+      min && value < min -> default
+      max && value > max -> default
+      true -> value
     end
   end
 
@@ -653,29 +654,20 @@ defmodule PrismaticWeb.Types.Validators.QueryParameterValidator do
   defp get_safe_float(params, key, default, min, max) do
     case Map.get(params, key) do
       value when is_float(value) or is_integer(value) ->
-        float_val = value / 1
-
-        cond do
-          min && float_val < min -> default
-          max && float_val > max -> default
-          true -> float_val
-        end
+        within_bounds(value / 1, min, max, default)
 
       value when is_binary(value) ->
-        case Float.parse(value) do
-          {float, ""} ->
-            cond do
-              min && float < min -> default
-              max && float > max -> default
-              true -> float
-            end
-
-          _ ->
-            default
-        end
+        parse_float_in_bounds(value, min, max, default)
 
       _ ->
         default
+    end
+  end
+
+  defp parse_float_in_bounds(value, min, max, default) do
+    case Float.parse(value) do
+      {float, ""} -> within_bounds(float, min, max, default)
+      _ -> default
     end
   end
 

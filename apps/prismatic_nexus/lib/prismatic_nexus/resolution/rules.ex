@@ -277,9 +277,10 @@ defmodule PrismaticNexus.Resolution.Rules do
         val_a = get_identifier_or_attribute(entity_a, field)
         val_b = get_identifier_or_attribute(entity_b, field)
 
-        cond do
-          val_a == nil or val_b == nil -> 0.0
-          true -> string_similarity(to_string(val_a), to_string(val_b))
+        if val_a == nil or val_b == nil do
+          0.0
+        else
+          string_similarity(to_string(val_a), to_string(val_b))
         end
       end)
 
@@ -307,18 +308,7 @@ defmodule PrismaticNexus.Resolution.Rules do
       Enum.map(rule.fields, fn field ->
         val_a = get_identifier_or_attribute(entity_a, field)
         val_b = get_identifier_or_attribute(entity_b, field)
-
-        cond do
-          val_a == nil or val_b == nil ->
-            {field, 0.0}
-
-          is_binary(val_a) and is_binary(val_b) ->
-            {field, string_similarity(val_a, val_b)}
-
-          true ->
-            score = if normalize_for_comparison(val_a) == normalize_for_comparison(val_b), do: 1.0, else: 0.0
-            {field, score}
-        end
+        {field, score_field_pair(val_a, val_b)}
       end)
 
     scores = Enum.map(field_scores, fn {_field, score} -> score end)
@@ -340,6 +330,18 @@ defmodule PrismaticNexus.Resolution.Rules do
       matched_fields: matched_fields,
       confidence: Float.round(avg_score * rule.threshold, 4)
     }
+  end
+
+  @spec score_field_pair(term(), term()) :: float()
+  defp score_field_pair(nil, _val_b), do: 0.0
+  defp score_field_pair(_val_a, nil), do: 0.0
+
+  defp score_field_pair(val_a, val_b) when is_binary(val_a) and is_binary(val_b) do
+    string_similarity(val_a, val_b)
+  end
+
+  defp score_field_pair(val_a, val_b) do
+    if normalize_for_comparison(val_a) == normalize_for_comparison(val_b), do: 1.0, else: 0.0
   end
 
   @spec evaluate_cross_reference_match(map(), map(), rule()) :: match_result()
