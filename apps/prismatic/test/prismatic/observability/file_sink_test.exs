@@ -30,7 +30,6 @@ defmodule Prismatic.Observability.FileSinkTest do
       pid: "#PID<0.1.2>"
     }
 
-    GenServer.cast(name, :noop)
     send(name, {:write, event})
     Process.sleep(150)
 

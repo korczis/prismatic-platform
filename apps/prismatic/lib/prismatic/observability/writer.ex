@@ -202,12 +202,20 @@ defmodule Prismatic.Observability.Writer do
   defp event_to_row(%LogEvent{} = event) do
     now = DateTime.utc_now()
 
-    # Repo.insert_all bypasses Ecto.Enum casting, so atoms must be
-    # serialized to their underlying database representation here.
+    # `Repo.insert_all/3` is called with the LogEvent schema (not a
+    # raw table name string), which means Ecto runs all field casts:
+    #
+    #   * `:binary_id` UUID column — receives string-form UUID, casts
+    #     to 16-byte binary. Bypassing the schema (passing the raw
+    #     table name) caused Postgrex to reject the unconverted string
+    #     with "expected a binary of 16 bytes" — see commit message
+    #     in fix(observability) for the full incident.
+    #   * `Ecto.Enum` `level` column — accepts atom directly, casts
+    #     to the underlying string. We pass the atom unchanged.
     %{
       id: event.id || Ecto.UUID.generate(),
       timestamp: event.timestamp || now,
-      level: Atom.to_string(event.level || :info),
+      level: event.level || :info,
       message: event.message || "",
       event_type: event.event_type,
       kind: event.kind,
@@ -248,7 +256,11 @@ defmodule Prismatic.Observability.Writer do
 
   defp insert_all(repo, rows) when is_list(rows) do
     try do
-      {count, _} = repo.insert_all("observability_events", rows)
+      # Pass the LogEvent schema so Ecto runs field casters (binary_id
+      # UUID → 16-byte binary, Ecto.Enum atom → string). Calling with
+      # the raw table name "observability_events" bypasses casting and
+      # causes Postgrex to reject UUID strings.
+      {count, _} = repo.insert_all(LogEvent, rows)
       {:ok, count}
     rescue
       e ->

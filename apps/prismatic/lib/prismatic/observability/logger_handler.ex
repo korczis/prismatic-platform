@@ -30,6 +30,7 @@ defmodule Prismatic.Observability.LoggerHandler do
 
   alias Prismatic.Observability.EventNormalizer
   alias Prismatic.Observability.FileSink
+  alias Prismatic.Observability.Sampler
   alias Prismatic.Observability.Writer
 
   @handler_id :prismatic_observability
@@ -75,11 +76,13 @@ defmodule Prismatic.Observability.LoggerHandler do
 
       log_event = EventNormalizer.normalize(level, message, timestamp, metadata)
 
-      # Persist + PubSub fanout.
-      _ = Writer.enqueue(log_event)
+      if Sampler.should_persist?(log_event) do
+        # Persist + PubSub fanout.
+        _ = Writer.enqueue(log_event)
 
-      # Dev filesystem multiplex.
-      _ = FileSink.write(log_event)
+        # Dev filesystem multiplex.
+        _ = FileSink.write(log_event)
+      end
 
       :ok
     rescue

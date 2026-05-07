@@ -24,9 +24,17 @@ defmodule Prismatic.Observability.Supervisor do
 
   @impl true
   def init(_opts) do
+    # Boot order:
+    # 1. Sampler — owns ETS tables; LoggerHandler reads them. Start
+    #    first so a flood of early events doesn't race with table
+    #    creation.
+    # 2. Writer + FileSink — accept enqueued events.
+    # 3. Retention — independent daily cleanup; safe to start last.
     children = [
+      {Prismatic.Observability.Sampler, []},
       {Prismatic.Observability.Writer, []},
-      {Prismatic.Observability.FileSink, []}
+      {Prismatic.Observability.FileSink, []},
+      {Prismatic.Observability.Retention, []}
     ]
 
     Supervisor.init(children, strategy: :one_for_one, max_restarts: 5, max_seconds: 30)

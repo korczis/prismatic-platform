@@ -434,12 +434,14 @@ defmodule Prismatic.Application do
   # ==========================================================================
 
   defp schedule_post_startup_tasks({:ok, _pid}) do
-    # Attach the OTP :logger handler that bridges every Logger event
-    # into the Prismatic Observability substrate (Writer + FileSink +
-    # PubSub fanout to LiveView). Done after Supervisor.start_link so
-    # the Writer GenServer is guaranteed online.
+    # Attach OTP :logger + :telemetry handlers that bridge every
+    # Logger / Phoenix / Ecto event into the Prismatic Observability
+    # substrate. Done after Supervisor.start_link so Writer / Sampler
+    # / FileSink GenServers are guaranteed online.
     Task.start(fn ->
       Prismatic.Observability.LoggerHandler.attach(level: :info)
+      Prismatic.Observability.EctoTelemetry.attach()
+      Prismatic.Observability.PhoenixTelemetry.attach()
     end)
 
     # Warm .claude MCP caches
