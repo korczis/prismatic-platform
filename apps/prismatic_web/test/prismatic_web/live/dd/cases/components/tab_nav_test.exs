@@ -56,7 +56,8 @@ defmodule PrismaticWeb.DD.Cases.Components.TabNavTest do
   describe "TabNav — count badges" do
     test "renders the four scalar counts" do
       html =
-        render_component(&TabNav.case_tab_nav/1,
+        render_component(
+          &TabNav.case_tab_nav/1,
           default_assigns(
             entities_count: 11,
             graph_count: 22,

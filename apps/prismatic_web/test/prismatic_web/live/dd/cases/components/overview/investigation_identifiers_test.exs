@@ -38,7 +38,7 @@ defmodule PrismaticWeb.DD.Cases.Components.Overview.InvestigationIdentifiersTest
       assert html =~ "References & Links"
     end
 
-    test "renders URL identifiers as <a target=\"_blank\"> links with rel=\"noopener\"" do
+    test ~s(renders URL identifiers as <a target="_blank"> links with rel="noopener") do
       entities = [entity("Acme Corp", %{"web" => "https://acme.example"})]
 
       html =
