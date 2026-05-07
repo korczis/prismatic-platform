@@ -398,7 +398,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   defp parse_coverage_output(output) do
     # Parse ExCoveralls output
     # Look for patterns like: "Coverage: 85.6% (4532/5291)"
-    coverage_regex = ~r/Coverage:\s+(\d+\.\d+)%\s+\((\d+)\/(\d+)\)/
+    coverage_regex = ~r{Coverage:\s+(\d+\.\d+)%\s+\((\d+)/(\d+)\)}
 
     case Regex.run(coverage_regex, output) do
       [_, percentage, covered, total] ->
@@ -434,13 +434,13 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     # - "[100.0%] lib/module.ex"
 
     # Pattern 1: Standard table format "filename    percentage%"
-    file_pattern_standard = ~r/(?:lib|test)\/[\w\/]+\.exs?\s+(\d+\.?\d*)%/
+    file_pattern_standard = ~r{(?:lib|test)/[\w/]+\.exs?\s+(\d+\.?\d*)%}
 
     # Pattern 2: JSON-style or bracketed format "[percentage%] filename"
-    file_pattern_bracketed = ~r/\[(\d+\.?\d*)%\]\s+(?:lib|test)\/[\w\/]+\.exs?/
+    file_pattern_bracketed = ~r{\[(\d+\.?\d*)%\]\s+(?:lib|test)/[\w/]+\.exs?}
 
     # Pattern 3: Detailed format "filename: percentage% (covered/total)"
-    file_pattern_detailed = ~r/(?:lib|test)\/[\w\/]+\.exs?:\s*(\d+\.?\d*)%/
+    file_pattern_detailed = ~r{(?:lib|test)/[\w/]+\.exs?:\s*(\d+\.?\d*)%}
 
     # Collect all file coverage entries
     standard_matches = Regex.scan(file_pattern_standard, output)
@@ -537,7 +537,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   @spec count_file_paths(String.t()) :: {non_neg_integer(), non_neg_integer()}
   defp count_file_paths(output) do
     # Last resort: count distinct .ex and .exs file paths in output
-    file_path_pattern = ~r/((?:lib|apps|test)\/[\w\/\-\.]+\.exs?)/
+    file_path_pattern = ~r{((?:lib|apps|test)/[\w/\-\.]+\.exs?)}
 
     paths =
       Regex.scan(file_path_pattern, output)

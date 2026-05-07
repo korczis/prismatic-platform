@@ -116,7 +116,7 @@ defmodule PrismaticWeb.DashboardLiveRegressionTest do
 
   # Helper function to extract metric values from HTML
   defp extract_metric_value(html, metric_name) do
-    case Regex.run(~r/<div class="text-lg font-bold[^>]*>(\d+)<\/div>\s*<div[^>]*>#{metric_name}<\/div>/i, html) do
+    case Regex.run(~r|<div class="text-lg font-bold[^>]*>(\d+)</div>\s*<div[^>]*>#{metric_name}</div>|i, html) do
       [_, value_str] -> String.to_integer(value_str)
       nil -> 0
     end

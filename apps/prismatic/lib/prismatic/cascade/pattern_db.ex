@@ -180,7 +180,7 @@ defmodule Prismatic.CASCADE.PatternDB do
       domain: :compilation,
       description: "Call to undefined function",
       severity: :critical,
-      regex: ~r/warning:.*(\w+\/\d+) is undefined/,
+      regex: ~r{warning:.*(\w+/\d+) is undefined},
       fix_template: nil,
       confidence: 0.95,
       examples: []
@@ -202,7 +202,7 @@ defmodule Prismatic.CASCADE.PatternDB do
       domain: :compilation,
       description: "Using deprecated function",
       severity: :medium,
-      regex: ~r/warning:.*(\w+\.\w+\/\d+) is deprecated/,
+      regex: ~r{warning:.*(\w+\.\w+/\d+) is deprecated},
       fix_template: nil,
       confidence: 0.90,
       examples: []

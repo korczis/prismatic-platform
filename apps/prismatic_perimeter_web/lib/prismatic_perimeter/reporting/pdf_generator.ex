@@ -75,7 +75,7 @@ defmodule PrismaticPerimeterWeb.Reporting.PDFGenerator do
 
   # Forbidden patterns for XSS/injection prevention
   @dangerous_patterns [
-    ~r/<script\b[^>]*>.*?<\/script>/is,
+    ~r{<script\b[^>]*>.*?</script>}is,
     ~r/javascript:/i,
     ~r/on\w+\s*=/i,
     ~r/<iframe\b[^>]*>/i,
@@ -83,7 +83,7 @@ defmodule PrismaticPerimeterWeb.Reporting.PDFGenerator do
     ~r/<embed\b[^>]*>/i,
     ~r/<link\b[^>]*>/i,
     ~r/<meta\b[^>]*http-equiv/i,
-    ~r/data:\s*text\/html/i,
+    ~r{data:\s*text/html}i,
     ~r/vbscript:/i,
     ~r/expression\s*\(/i
   ]
@@ -564,17 +564,17 @@ defmodule PrismaticPerimeterWeb.Reporting.PDFGenerator do
   defp extract_text_from_html(html) do
     # Extract text content from HTML, preserving basic structure
     html
-    |> String.replace(~r/<style[^>]*>.*?<\/style>/is, "")
-    |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
-    |> String.replace(~r/<h1[^>]*>(.*?)<\/h1>/is, "\n\n=== \\1 ===\n\n")
-    |> String.replace(~r/<h2[^>]*>(.*?)<\/h2>/is, "\n\n--- \\1 ---\n\n")
-    |> String.replace(~r/<h3[^>]*>(.*?)<\/h3>/is, "\n\\1:\n")
-    |> String.replace(~r/<p[^>]*>(.*?)<\/p>/is, "\\1\n\n")
-    |> String.replace(~r/<li[^>]*>(.*?)<\/li>/is, "  * \\1\n")
-    |> String.replace(~r/<br\s*\/?>/i, "\n")
-    |> String.replace(~r/<th[^>]*>(.*?)<\/th>/is, "| \\1 ")
-    |> String.replace(~r/<td[^>]*>(.*?)<\/td>/is, "| \\1 ")
-    |> String.replace(~r/<tr[^>]*>(.*?)<\/tr>/is, "\\1|\n")
+    |> String.replace(~r{<style[^>]*>.*?</style>}is, "")
+    |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
+    |> String.replace(~r{<h1[^>]*>(.*?)</h1>}is, "\n\n=== \\1 ===\n\n")
+    |> String.replace(~r{<h2[^>]*>(.*?)</h2>}is, "\n\n--- \\1 ---\n\n")
+    |> String.replace(~r{<h3[^>]*>(.*?)</h3>}is, "\n\\1:\n")
+    |> String.replace(~r{<p[^>]*>(.*?)</p>}is, "\\1\n\n")
+    |> String.replace(~r{<li[^>]*>(.*?)</li>}is, "  * \\1\n")
+    |> String.replace(~r{<br\s*/?>}i, "\n")
+    |> String.replace(~r{<th[^>]*>(.*?)</th>}is, "| \\1 ")
+    |> String.replace(~r{<td[^>]*>(.*?)</td>}is, "| \\1 ")
+    |> String.replace(~r{<tr[^>]*>(.*?)</tr>}is, "\\1|\n")
     |> String.replace(~r/<[^>]+>/, "")
     |> String.replace(~r/&nbsp;/, " ")
     |> String.replace(~r/&lt;/, "<")

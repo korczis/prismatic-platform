@@ -1156,7 +1156,7 @@ defmodule Mix.Tasks.Knowledge.Import do
 
     # Extract inline file references (.claude/*, .aiad/*, apps/*)
     inline_refs =
-      Regex.scan(~r/(?:\.claude|\.aiad|apps)\/[^\s)]+\.md/, content)
+      Regex.scan(~r{(?:\.claude|\.aiad|apps)/[^\s)]+\.md}, content)
       |> Enum.map(fn [path] -> path end)
 
     # Combine and deduplicate

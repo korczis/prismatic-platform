@@ -210,7 +210,7 @@ defmodule Sparkline.Image.Ingestor do
       String.starts_with?(input, "data:") ->
         {:data_uri, input}
 
-      String.match?(input, ~r/^https?:\/\//) ->
+      String.match?(input, ~r{^https?://}) ->
         {:url, input}
 
       true ->

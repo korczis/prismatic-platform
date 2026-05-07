@@ -15,11 +15,11 @@ defmodule AppIde.Security.PathValidator do
 
   @sensitive_patterns [
     ~r/\.env$/,
-    ~r/\.ssh\//,
-    ~r/\.gnupg\//,
-    ~r/\.aws\//,
+    ~r{\.ssh/},
+    ~r{\.gnupg/},
+    ~r{\.aws/},
     ~r/credentials/i,
-    ~r/\.git\/config$/,
+    ~r{\.git/config$},
     ~r/id_rsa/,
     ~r/id_ed25519/,
     ~r/\.pem$/,

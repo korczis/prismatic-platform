@@ -130,7 +130,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     {~r/(what\s+time|current\s+time|time\s+in|timezone)/i, :time_query, 0.85},
 
     # Calculation
-    {~r/(calculate|compute|what\s+is\s+\d|how\s+much\s+is\s+\d|\d\s*[\+\-\*\/]\s*\d)/i, :calculation, 0.85},
+    {~r{(calculate|compute|what\s+is\s+\d|how\s+much\s+is\s+\d|\d\s*[\+\-\*/]\s*\d)}i, :calculation, 0.85},
 
     # Translation
     {~r/(translate|translation|say\s+in|how\s+do\s+you\s+say)/i, :translation, 0.85},
@@ -451,7 +451,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier do
     date_patterns = [
       {~r/\b(today|tomorrow|yesterday)\b/i, :relative},
       {~r/\b(next|this)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month)\b/i, :relative},
-      {~r/\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})\b/, :absolute},
+      {~r|\b(\d{1,2})[/\-\.](\d{1,2})[/\-\.](\d{2,4})\b|, :absolute},
       {~r/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\b/i,
        :month_day}
     ]

@@ -902,7 +902,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   defp build_cuzk_search_params(query) when is_binary(query) do
     # Detect if query looks like parcel number, address, or owner name
     cond do
-      Regex.match?(~r/^\d+\/?\d*$/, query) ->
+      Regex.match?(~r{^\d+/?\d*$}, query) ->
         # Looks like parcel number
         {"/StrankaParcel/Parcely/ParcelaVyhledat", %{"parcela" => query}}
 
@@ -1277,7 +1277,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     # Parse case entries from SOAP response
     # Using regex for simple XML extraction since Floki is HTML-focused
 
-    case_pattern = ~r/<isir:vec>(.+?)<\/isir:vec>/s
+    case_pattern = ~r{<isir:vec>(.+?)</isir:vec>}s
     matches = Regex.scan(case_pattern, xml_body)
 
     results =
@@ -1301,7 +1301,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   end
 
   defp extract_xml_value(xml, tag) do
-    case Regex.run(~r/<isir:#{tag}>(.+?)<\/isir:#{tag}>/s, xml) do
+    case Regex.run(~r|<isir:#{tag}>(.+?)</isir:#{tag}>|s, xml) do
       [_, value] -> String.trim(value)
       _ -> nil
     end
@@ -1399,7 +1399,7 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   end
 
   defp extract_case_number_pattern(text) do
-    case Regex.run(~r/INS\s*\d+\s*\/\s*\d{4}/i, text) do
+    case Regex.run(~r|INS\s*\d+\s*/\s*\d{4}|i, text) do
       [case_num] -> String.replace(case_num, ~r/\s+/, " ")
       _ -> text
     end

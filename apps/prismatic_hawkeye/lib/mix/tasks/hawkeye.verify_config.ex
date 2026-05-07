@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Hawkeye.VerifyConfig do
+  @shortdoc "Verify Hawkeye runtime configuration"
+
   @moduledoc """
   Hawkeye Configuration Verification Task
 
@@ -27,15 +29,14 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
 
   require Logger
 
-  @shortdoc "Verify Hawkeye runtime configuration"
-
   @impl Mix.Task
   @spec run(list()) :: term()
   def run(args) do
-    {opts, _argv, _errors} = OptionParser.parse(args,
-      switches: [env: :string],
-      aliases: [e: :env]
-    )
+    {opts, _argv, _errors} =
+      OptionParser.parse(args,
+        switches: [env: :string],
+        aliases: [e: :env]
+      )
 
     env = opts[:env] || to_string(Mix.env())
 
@@ -66,20 +67,22 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
 
     IO.puts("Running configuration checks...\n")
 
-    results = Enum.map(checks, fn {name, check_fn} ->
-      result = check_fn.(env)
-      print_check_result(name, result)
-      result
-    end)
+    results =
+      Enum.map(checks, fn {name, check_fn} ->
+        result = check_fn.(env)
+        print_check_result(name, result)
+        result
+      end)
 
     failures = Enum.count(results, &(&1.status == :error))
     warnings = Enum.count(results, &(&1.status == :warning))
 
     print_summary(env, failures, warnings)
 
-    cond do
-      failures > 0 and env == "prod" -> 1
-      true -> 0
+    if failures > 0 and env == "prod" do
+      1
+    else
+      0
     end
   end
 
@@ -93,6 +96,7 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
               message: "HAWKEYE_PUBLIC_BASE_URL required in production",
               details: "Set: export HAWKEYE_PUBLIC_BASE_URL=\"https://your-domain.com\""
             }
+
           url ->
             %{
               status: :ok,
@@ -173,11 +177,12 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
   end
 
   defp print_check_result(name, %{status: status, message: message, details: details}) do
-    icon = case status do
-      :ok -> "✅"
-      :warning -> "⚠️ "
-      :error -> "❌"
-    end
+    icon =
+      case status do
+        :ok -> "✅"
+        :warning -> "⚠️ "
+        :error -> "❌"
+      end
 
     IO.puts("#{icon} #{String.pad_trailing(name, 30)} #{message}")
 

@@ -29,8 +29,8 @@ defmodule PrismaticOsintNetwork.Discovery.CloudDetector do
       s3_patterns: [
         ~r/^[a-z0-9.-]+\.s3\.amazonaws\.com$/,
         ~r/^[a-z0-9.-]+\.s3-[a-z0-9-]+\.amazonaws\.com$/,
-        ~r/^s3\.amazonaws\.com\/[a-z0-9.-]+$/,
-        ~r/^s3-[a-z0-9-]+\.amazonaws\.com\/[a-z0-9.-]+$/
+        ~r{^s3\.amazonaws\.com/[a-z0-9.-]+$},
+        ~r{^s3-[a-z0-9-]+\.amazonaws\.com/[a-z0-9.-]+$}
       ],
       service_indicators: [
         "x-amz-",
@@ -70,7 +70,7 @@ defmodule PrismaticOsintNetwork.Discovery.CloudDetector do
       ],
       storage_patterns: [
         ~r/^[a-z0-9.-]+\.storage\.googleapis\.com$/,
-        ~r/^storage\.googleapis\.com\/[a-z0-9.-]+$/,
+        ~r{^storage\.googleapis\.com/[a-z0-9.-]+$},
         ~r/^[a-z0-9.-]+\.cdn\.googleapis\.com$/
       ],
       service_indicators: [

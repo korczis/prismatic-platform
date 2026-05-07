@@ -53,7 +53,7 @@ defmodule Prismatic.Quality.WarningEliminator do
   @unused_alias_pattern ~r/unused alias ([A-Z][A-Za-z0-9.]*)/
   @unused_attribute_pattern ~r/module attribute @([a-z_]+) was set but never used/
   # @unreachable_clause_pattern ~r/the following clause will never match/ # Unused pattern - commented out
-  @undefined_module_pattern ~r/([A-Z][A-Za-z0-9.]*)\.[a-z_]+\/\d+ is undefined/
+  @undefined_module_pattern ~r{([A-Z][A-Za-z0-9.]*)\.[a-z_]+/\d+ is undefined}
 
   @doc """
   Analyzes compilation warnings and returns structured data

@@ -719,7 +719,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
         "UNKNOWN_#{:rand.uniform(99999)}"
 
       url ->
-        case Regex.run(~r/subjekt\/(\w+)/, url) do
+        case Regex.run(~r{subjekt/(\w+)}, url) do
           [_, id] -> id
           _ -> "UNKNOWN_#{:rand.uniform(99999)}"
         end
@@ -1478,7 +1478,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   defp load_html_patterns do
     [
-      {:company_name, [~r/<h1[^>]*>([^<]+)<\/h1>/i, ~r/class="nazev[^"]*"[^>]*>([^<]+)</i]},
+      {:company_name, [~r{<h1[^>]*>([^<]+)</h1>}i, ~r/class="nazev[^"]*"[^>]*>([^<]+)</i]},
       {:ico, [~r/IČO[^:]*:?\s*(\d{8})/i, ~r/class="ico[^"]*"[^>]*>([^<]+)</i]},
       {:legal_form, [~r/(s\.r\.o\.|a\.s\.|v\.o\.s\.|k\.s\.)/i]},
       {:shareholder, [~r/Společník[^:]*:?\s*([^,\n]+)/i]},

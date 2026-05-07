@@ -26,84 +26,110 @@ defmodule Prismatic.IR.BEAM.Capability do
 
   """
 
-  alias Prismatic.IR.BEAM.{IOProfile, CostProfile, Constraints}
+  alias Prismatic.IR.BEAM.{Constraints, CostProfile, IOProfile}
 
   @typedoc """
   Main capability structure extracted from BEAM introspection.
   """
   @type t :: %__MODULE__{
-    # Core MFA identification
-    module: module(),
-    function: atom(),
-    arity: non_neg_integer(),
+          # Core MFA identification
+          module: module(),
+          function: atom(),
+          arity: non_neg_integer(),
 
-    # Classification metadata
-    category: category(),
-    domain: domain(),
-    performance_class: performance_class(),
+          # Classification metadata
+          category: category(),
+          domain: domain(),
+          performance_class: performance_class(),
 
-    # Runtime characteristics
-    io_profile: IOProfile.t() | nil,
-    cost_profile: CostProfile.t() | nil,
-    constraints: Constraints.t() | nil,
+          # Runtime characteristics
+          io_profile: IOProfile.t() | nil,
+          cost_profile: CostProfile.t() | nil,
+          constraints: Constraints.t() | nil,
 
-    # BEAM introspection metadata
-    beam_metadata: map(),
+          # BEAM introspection metadata
+          beam_metadata: map(),
 
-    # Extracted from BEAM
-    documentation: String.t() | nil,
-    typespec: term() | nil,
-    attributes: [term()],
+          # Extracted from BEAM
+          documentation: String.t() | nil,
+          typespec: term() | nil,
+          attributes: [term()],
 
-    # Integration fields
-    telemetry_events: [tuple()],
-    registry_key: String.t() | nil,
+          # Integration fields
+          telemetry_events: [tuple()],
+          registry_key: String.t() | nil,
 
-    # Timestamps
-    extracted_at: DateTime.t(),
-    last_updated_at: DateTime.t()
-  }
+          # Timestamps
+          extracted_at: DateTime.t(),
+          last_updated_at: DateTime.t()
+        }
 
   @typedoc """
   Capability categories based on computational characteristics.
   """
+  # I/O intensive operations (file, network, database)
   @type category ::
-    :io_bound |          # I/O intensive operations (file, network, database)
-    :cpu_bound |         # CPU intensive operations (computation, encoding)
-    :external_api |      # External API calls (HTTP, third-party services)
-    :lookup |           # Simple lookups (ETS, maps, constants)
-    :coordination |     # Process coordination (GenServer calls, supervision)
-    :transformation |   # Data transformation (parsing, validation, formatting)
-    :aggregation       # Data aggregation (reduce, collect, summarize)
+          :io_bound
+          # CPU intensive operations (computation, encoding)
+          | :cpu_bound
+          # External API calls (HTTP, third-party services)
+          | :external_api
+          # Simple lookups (ETS, maps, constants)
+          | :lookup
+          # Process coordination (GenServer calls, supervision)
+          | :coordination
+          # Data transformation (parsing, validation, formatting)
+          | :transformation
+          # Data aggregation (reduce, collect, summarize)
+          | :aggregation
 
   @typedoc """
   Domain classification for organizational purposes.
   """
+  # Storage operations (ETS, Ecto, file system)
   @type domain ::
-    :storage |          # Storage operations (ETS, Ecto, file system)
-    :orchestration |    # Workflow and task orchestration
-    :agents |           # Agent-related operations
-    :telemetry |        # Monitoring and metrics
-    :osint |            # OSINT data collection and analysis
-    :ir_pvm |           # IR/PVM compilation and execution
-    :mycelium |         # Mycelial pattern operations
-    :mendel |           # Genetic algorithm operations
-    :web |              # Web interface operations
-    :mcp |              # MCP server operations
-    :quality |          # Quality gates and validation
-    :infrastructure |   # Infrastructure and system operations
-    :unknown            # Unclassified operations
+          :storage
+          # Workflow and task orchestration
+          | :orchestration
+          # Agent-related operations
+          | :agents
+          # Monitoring and metrics
+          | :telemetry
+          # OSINT data collection and analysis
+          | :osint
+          # IR/PVM compilation and execution
+          | :ir_pvm
+          # Mycelial pattern operations
+          | :mycelium
+          # Genetic algorithm operations
+          | :mendel
+          # Web interface operations
+          | :web
+          # MCP server operations
+          | :mcp
+          # Quality gates and validation
+          | :quality
+          # Infrastructure and system operations
+          | :infrastructure
+          # Unclassified operations
+          | :unknown
 
   @typedoc """
   Performance class for latency expectations.
   """
+  # < 1ms (constants, simple lookups)
   @type performance_class ::
-    :instant |          # < 1ms (constants, simple lookups)
-    :fast |             # 1-10ms (ETS operations, simple computations)
-    :medium |           # 10-100ms (database queries, moderate computation)
-    :slow |             # 100ms-1s (complex operations, external calls)
-    :batch |            # > 1s (heavy processing, large data operations)
-    :streaming          # Continuous/long-running operations
+          :instant
+          # 1-10ms (ETS operations, simple computations)
+          | :fast
+          # 10-100ms (database queries, moderate computation)
+          | :medium
+          # 100ms-1s (complex operations, external calls)
+          | :slow
+          # > 1s (heavy processing, large data operations)
+          | :batch
+          # Continuous/long-running operations
+          | :streaming
 
   defstruct [
     # Core MFA
@@ -180,10 +206,7 @@ defmodule Prismatic.IR.BEAM.Capability do
   """
   @spec merge_metadata(t(), map()) :: t()
   def merge_metadata(%__MODULE__{beam_metadata: existing} = capability, new_metadata) do
-    %{capability |
-      beam_metadata: Map.merge(existing || %{}, new_metadata),
-      last_updated_at: DateTime.utc_now()
-    }
+    %{capability | beam_metadata: Map.merge(existing || %{}, new_metadata), last_updated_at: DateTime.utc_now()}
   end
 
   @doc """
@@ -191,9 +214,10 @@ defmodule Prismatic.IR.BEAM.Capability do
   """
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{module: module, function: function, arity: arity})
-    when is_atom(module) and is_atom(function) and is_integer(arity) and arity >= 0 do
+      when is_atom(module) and is_atom(function) and is_integer(arity) and arity >= 0 do
     true
   end
+
   def valid?(_), do: false
 
   @doc """
@@ -212,10 +236,13 @@ defmodule Prismatic.IR.BEAM.Capability do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    capability = struct!(__MODULE__, map
-      |> atomize_keys()
-      |> parse_timestamps()
-    )
+    capability =
+      struct!(
+        __MODULE__,
+        map
+        |> atomize_keys()
+        |> parse_timestamps()
+      )
 
     if valid?(capability) do
       {:ok, capability}
@@ -232,11 +259,13 @@ defmodule Prismatic.IR.BEAM.Capability do
     Enum.reduce(map, %{}, fn
       {key, value}, acc when is_binary(key) ->
         Map.put(acc, String.to_existing_atom(key), value)
+
       {key, value}, acc ->
         Map.put(acc, key, value)
     end)
   rescue
-    _ -> map  # Return original if atomization fails
+    # Return original if atomization fails
+    _ -> map
   end
 
   defp parse_timestamps(map) do
@@ -247,13 +276,17 @@ defmodule Prismatic.IR.BEAM.Capability do
 
   defp parse_timestamp(map, key) do
     case Map.get(map, key) do
-      nil -> map
+      nil ->
+        map
+
       timestamp when is_binary(timestamp) ->
         case DateTime.from_iso8601(timestamp) do
           {:ok, dt, _} -> Map.put(map, key, dt)
           _ -> map
         end
-      _ -> map
+
+      _ ->
+        map
     end
   end
 end

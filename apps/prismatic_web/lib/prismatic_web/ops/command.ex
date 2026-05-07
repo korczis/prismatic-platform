@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Ops.Command do
     case get_field(changeset, :target) do
       %{"service" => service, "endpoint" => endpoint, "method" => method}
       when service in ["rve"] and method in ["GET", "POST", "PUT", "DELETE", "PATCH"] ->
-        if String.match?(endpoint, ~r/^\/v[0-9]+\/.*/) do
+        if String.match?(endpoint, ~r{^/v[0-9]+/.*}) do
           changeset
         else
           add_error(changeset, :target, "endpoint must start with version (e.g., '/v1/')")

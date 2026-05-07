@@ -506,7 +506,7 @@ defmodule Mix.Tasks.Promo.EnhanceTest do
   end
 
   defp count_crossrefs(content) do
-    Regex.scan(~r/@\//, content) |> length()
+    Regex.scan(~r{@/}, content) |> length()
   end
 
   @word_count_target 1500

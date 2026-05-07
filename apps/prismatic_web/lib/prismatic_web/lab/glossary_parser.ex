@@ -148,8 +148,8 @@ defmodule PrismaticWeb.Lab.GlossaryParser do
   def extract_cross_references(content) do
     # Pattern matches: @/glossary/term-id.md or @/glossary/term-id/
     patterns = [
-      ~r/@\/glossary\/([a-z0-9\-_]+)\.md/,
-      ~r/@\/glossary\/([a-z0-9\-_]+)\//
+      ~r{@/glossary/([a-z0-9\-_]+)\.md},
+      ~r{@/glossary/([a-z0-9\-_]+)/}
     ]
 
     patterns

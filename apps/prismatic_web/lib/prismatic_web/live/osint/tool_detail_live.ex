@@ -260,7 +260,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
   end
 
   defp valid_url?(url) do
-    url =~ ~r/^https?:\/\/[^\s\/$.?#].[^\s]*$/i
+    url =~ ~r{^https?://[^\s/$.?#].[^\s]*$}i
   end
 
   defp load_run_history(socket, opts \\ []) do

@@ -153,7 +153,7 @@ defmodule AppIde.Claude.StreamParser do
     stripped_text = Regex.replace(~r/```.*?```/s, text, "")
 
     # Match raw unified diff headers (--- a/ ... +++ b/ ...)
-    raw_pattern = ~r/(---\s+a\/.*?\n\+\+\+\s+b\/.*?\n(?:@@.*?@@.*?\n(?:[+ \-].*?\n)*))/s
+    raw_pattern = ~r{(---\s+a/.*?\n\+\+\+\s+b/.*?\n(?:@@.*?@@.*?\n(?:[+ \-].*?\n)*))}s
 
     raw =
       Regex.scan(raw_pattern, stripped_text)

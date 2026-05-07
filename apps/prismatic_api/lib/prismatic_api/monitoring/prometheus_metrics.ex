@@ -574,9 +574,9 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
   defp normalize_path(path) do
     # Normalize dynamic path segments to reduce cardinality
     path
-    |> String.replace(~r/\/\d+/, "/:id")
+    |> String.replace(~r{/\d+}, "/:id")
     |> String.replace(
-      ~r/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+      ~r|/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|i,
       "/:uuid"
     )
   end

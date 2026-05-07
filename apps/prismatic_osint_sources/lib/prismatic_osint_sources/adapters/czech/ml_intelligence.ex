@@ -91,8 +91,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   @query_patterns %{
     ico: [~r/^\d{8}$/, ~r/^\d{2}\s*\d{3}\s*\d{3}$/],
     vat: [~r/^CZ\d{8,10}$/i, ~r/^DIČ:\s*CZ\d{8,10}$/i],
-    insolvency: [~r/INS\s*\d+\/\d+/i, ~r/KSOS\s*\d+/i, ~r/insolven/i],
-    court_case: [~r/\d+\s*[CSc]\s*\d+\/\d+/i, ~r/sp\.\s*zn\./i],
+    insolvency: [~r{INS\s*\d+/\d+}i, ~r/KSOS\s*\d+/i, ~r/insolven/i],
+    court_case: [~r{\d+\s*[CSc]\s*\d+/\d+}i, ~r/sp\.\s*zn\./i],
     person: [
       ~r/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+$/u
     ],

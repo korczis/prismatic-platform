@@ -534,7 +534,7 @@ defmodule PrismaticManipulation.Detection.Patterns do
       false_positive_filter: nil
     },
     %{
-      regex: ~r/\d+(?:\.\d)?(?:\s+out\s+of\s+\d)?(?:\s+stars?|\s*\/\s*\d)?\s+(?:rating|reviews?)/i,
+      regex: ~r{\d+(?:\.\d)?(?:\s+out\s+of\s+\d)?(?:\s+stars?|\s*/\s*\d)?\s+(?:rating|reviews?)}i,
       weight: 0.4,
       description: "Rating display",
       false_positive_filter: nil

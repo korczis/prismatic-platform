@@ -136,9 +136,9 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
 
   @behaviour PrismaticHealth.Checker
 
-  require Logger
-
   alias PrismaticHealth.{Checker, Telemetry}
+
+  require Logger
 
   @default_timeout 10_000
   @default_max_retries 2
@@ -156,7 +156,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
       config = build_config(opts)
 
       # Validate endpoints
-      unless config.endpoints && config.endpoints != [] do
+      if !(config.endpoints && config.endpoints != []) do
         raise ArgumentError, "at least one endpoint must be configured"
       end
 
@@ -199,7 +199,6 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
       })
 
       Checker.success_result(overall_status, data)
-
     rescue
       error ->
         duration = System.monotonic_time() - start_time
@@ -212,7 +211,6 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
 
         Logger.warning("External APIs health check failed: #{error_msg}")
         Checker.error_result({:external_apis_check_failed, error_msg})
-
     catch
       kind, error ->
         duration = System.monotonic_time() - start_time
@@ -252,8 +250,8 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
         {endpoint.name || endpoint.url, check_single_endpoint(endpoint, config)}
       end)
     end)
-    |> Enum.map(&Task.await(&1, config.timeout + 1000))  # Allow extra time for timeout
-    |> Enum.into(%{})
+    # Allow extra time for timeout
+    |> Map.new(&Task.await(&1, config.timeout + 1000))
   end
 
   defp check_single_endpoint(endpoint, config) do
@@ -295,7 +293,6 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
             timestamp: DateTime.utc_now()
           }
       end
-
     rescue
       error ->
         duration = System.monotonic_time() - start_time
@@ -310,7 +307,6 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
           request_method: endpoint[:method] || "GET",
           timestamp: DateTime.utc_now()
         }
-
     catch
       kind, error ->
         duration = System.monotonic_time() - start_time
@@ -405,7 +401,7 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     # Parse URL
     uri = URI.parse(request_config.url)
 
-    unless uri.host do
+    if !uri.host do
       raise ArgumentError, "Invalid URL: #{request_config.url}"
     end
 
@@ -413,22 +409,21 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     response = simulate_http_request(request_config, uri)
 
     {:ok, response}
-
   rescue
     error ->
       {:error, Exception.message(error)}
-
   catch
     kind, error ->
       {:error, inspect({kind, error})}
   end
 
-  defp simulate_http_request(request_config, uri) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_http_request(request_config, uri) do
     # This simulates an HTTP request - replace with real HTTP client
     # For now, we'll simulate based on the URL and method
 
     # Check if URL is reachable (basic TCP connection test)
-    port = uri.port || (if uri.scheme == "https", do: 443, else: 80)
+    port = uri.port || if uri.scheme == "https", do: 443, else: 80
 
     case :gen_tcp.connect(String.to_charlist(uri.host), port, [], 5000) do
       {:ok, socket} ->
@@ -462,7 +457,8 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     end
   end
 
-  defp simulate_response_body(uri, method) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_response_body(uri, method) do
     case method do
       "GET" ->
         if String.contains?(uri.path || "/", "health") do
@@ -492,32 +488,34 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     ]
 
     # Validate response body content if specified
-    validations = case Map.get(endpoint, :expected_body_contains) do
-      nil ->
-        validations
+    validations =
+      case Map.get(endpoint, :expected_body_contains) do
+        nil ->
+          validations
 
-      expected_content ->
-        body_valid = String.contains?(response.body || "", expected_content)
-        [{:body_content, body_valid, "Response body should contain '#{expected_content}'"} | validations]
-    end
+        expected_content ->
+          body_valid = String.contains?(response.body || "", expected_content)
+          [{:body_content, body_valid, "Response body should contain '#{expected_content}'"} | validations]
+      end
 
     # Check for any validation failures
     failed_validations = Enum.filter(validations, fn {_key, valid, _msg} -> not valid end)
 
     # Determine status based on validations and response time
-    status = cond do
-      not Enum.empty?(failed_validations) ->
-        :unhealthy
+    status =
+      cond do
+        not Enum.empty?(failed_validations) ->
+          :unhealthy
 
-      response_time_ms >= config.critical_response_time_ms ->
-        :unhealthy
+        response_time_ms >= config.critical_response_time_ms ->
+          :unhealthy
 
-      response_time_ms >= config.warning_response_time_ms ->
-        :degraded
+        response_time_ms >= config.warning_response_time_ms ->
+          :degraded
 
-      true ->
-        :healthy
-    end
+        true ->
+          :healthy
+      end
 
     # Build validation result
     result = %{
@@ -529,20 +527,23 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     }
 
     # Add validation details if there were failures
-    result = if not Enum.empty?(failed_validations) do
-      failure_messages = Enum.map(failed_validations, fn {_key, _valid, msg} -> msg end)
-      Map.put(result, :validation_errors, failure_messages)
-    else
-      result
-    end
+    result =
+      if Enum.empty?(failed_validations) do
+        result
+      else
+        failure_messages = Enum.map(failed_validations, fn {_key, _valid, msg} -> msg end)
+        Map.put(result, :validation_errors, failure_messages)
+      end
 
     # Add SSL information if HTTPS
-    result = case URI.parse(endpoint.url).scheme do
-      "https" ->
-        Map.put(result, :ssl_info, get_ssl_info(endpoint.url))
-      _ ->
-        result
-    end
+    result =
+      case URI.parse(endpoint.url).scheme do
+        "https" ->
+          Map.put(result, :ssl_info, get_ssl_info(endpoint.url))
+
+        _ ->
+          result
+      end
 
     result
   end
@@ -570,9 +571,10 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
   end
 
   defp calculate_overall_status(endpoint_results) do
-    statuses = endpoint_results
-    |> Map.values()
-    |> Enum.map(& &1[:status])
+    statuses =
+      endpoint_results
+      |> Map.values()
+      |> Enum.map(& &1[:status])
 
     cond do
       :unhealthy in statuses -> :unhealthy
@@ -583,9 +585,10 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
   end
 
   defp build_summary(endpoint_results) do
-    statuses = endpoint_results
-    |> Map.values()
-    |> Enum.map(& &1[:status])
+    statuses =
+      endpoint_results
+      |> Map.values()
+      |> Enum.map(& &1[:status])
 
     %{
       healthy: Enum.count(statuses, &(&1 == :healthy)),
@@ -599,62 +602,72 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
     recommendations = []
 
     # Check for slow endpoints
-    slow_endpoints = endpoint_results
-    |> Enum.filter(fn {_name, result} ->
-      case Map.get(result, :response_time_ms) do
-        ms when is_number(ms) -> ms > @default_warning_response_time_ms
-        _ -> false
-      end
-    end)
-    |> Enum.map(fn {name, _result} -> name end)
+    slow_endpoints =
+      endpoint_results
+      |> Enum.filter(fn {_name, result} ->
+        case Map.get(result, :response_time_ms) do
+          ms when is_number(ms) -> ms > @default_warning_response_time_ms
+          _ -> false
+        end
+      end)
+      |> Enum.map(fn {name, _result} -> name end)
 
-    recommendations = if not Enum.empty?(slow_endpoints) do
-      ["Monitor response times for: #{Enum.join(slow_endpoints, ", ")}" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.empty?(slow_endpoints) do
+        recommendations
+      else
+        ["Monitor response times for: #{Enum.join(slow_endpoints, ", ")}" | recommendations]
+      end
 
     # Check for SSL certificate issues
-    ssl_issues = endpoint_results
-    |> Enum.filter(fn {_name, result} ->
-      case Map.get(result, :ssl_info) do
-        %{valid: false} -> true
-        %{expires_in_days: days} when days < 30 -> true
-        _ -> false
-      end
-    end)
-    |> Enum.map(fn {name, _result} -> name end)
+    ssl_issues =
+      endpoint_results
+      |> Enum.filter(fn {_name, result} ->
+        case Map.get(result, :ssl_info) do
+          %{valid: false} -> true
+          %{expires_in_days: days} when days < 30 -> true
+          _ -> false
+        end
+      end)
+      |> Enum.map(fn {name, _result} -> name end)
 
-    recommendations = if not Enum.empty?(ssl_issues) do
-      ["SSL certificate issues detected for: #{Enum.join(ssl_issues, ", ")}" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.empty?(ssl_issues) do
+        recommendations
+      else
+        ["SSL certificate issues detected for: #{Enum.join(ssl_issues, ", ")}" | recommendations]
+      end
 
     # Check for validation failures
-    validation_failures = endpoint_results
-    |> Enum.filter(fn {_name, result} ->
-      Map.has_key?(result, :validation_errors)
-    end)
-    |> Enum.map(fn {name, _result} -> name end)
+    validation_failures =
+      endpoint_results
+      |> Enum.filter(fn {_name, result} ->
+        Map.has_key?(result, :validation_errors)
+      end)
+      |> Enum.map(fn {name, _result} -> name end)
 
-    recommendations = if not Enum.empty?(validation_failures) do
-      ["API validation failures for: #{Enum.join(validation_failures, ", ")}" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.empty?(validation_failures) do
+        recommendations
+      else
+        ["API validation failures for: #{Enum.join(validation_failures, ", ")}" | recommendations]
+      end
 
     # Add general recommendations based on overall status
-    recommendations = case overall_status do
-      :healthy ->
-        recommendations
-      :degraded ->
-        ["Some external APIs are responding slowly - consider timeout adjustments" | recommendations]
-      :unhealthy ->
-        ["Critical: External API failures detected - immediate attention required" | recommendations]
-      _ ->
-        ["Unable to determine external API status - manual verification recommended" | recommendations]
-    end
+    recommendations =
+      case overall_status do
+        :healthy ->
+          recommendations
+
+        :degraded ->
+          ["Some external APIs are responding slowly - consider timeout adjustments" | recommendations]
+
+        :unhealthy ->
+          ["Critical: External API failures detected - immediate attention required" | recommendations]
+
+        _ ->
+          ["Unable to determine external API status - manual verification recommended" | recommendations]
+      end
 
     case recommendations do
       [] -> ["All external APIs are responding normally"]

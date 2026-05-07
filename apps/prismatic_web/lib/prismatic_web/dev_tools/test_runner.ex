@@ -468,7 +468,7 @@ defmodule PrismaticWeb.DevTools.TestRunner do
   end
 
   defp extract_test_file(line) do
-    case Regex.run(~r/test\/.*\.exs/, line) do
+    case Regex.run(~r{test/.*\.exs}, line) do
       [file] -> file
       nil -> "unknown"
     end

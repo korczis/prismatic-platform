@@ -505,7 +505,7 @@ defmodule Mix.Tasks.Promo.CrossrefApplications do
 
     # Pattern: match term as a whole word, not inside existing links or inline code
     pattern =
-      ~r/(?<![`\[\/])(?<!\w)(#{Regex.escape(term)})(?!\w)(?![`\]\(])/i
+      ~r|(?<![`\[/])(?<!\w)(#{Regex.escape(term)})(?!\w)(?![`\]\(])|i
 
     if Regex.match?(pattern, text) do
       # Replace first occurrence, preserving the original casing from the text
@@ -715,6 +715,6 @@ defmodule Mix.Tasks.Promo.CrossrefApplications do
   end
 
   defp count_crossrefs(content) do
-    Regex.scan(~r/@\//, content) |> length()
+    Regex.scan(~r{@/}, content) |> length()
   end
 end

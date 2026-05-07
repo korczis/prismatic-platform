@@ -631,7 +631,7 @@ defmodule Mix.Tasks.Cosmic.Deploy do
   end
 
   defp extract_quality_score(quality_output) do
-    case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, quality_output) do
+    case Regex.run(~r{QUALITY SCORE: (\d+)/100}, quality_output) do
       [_, score_str] -> String.to_integer(score_str)
       nil -> 0
     end

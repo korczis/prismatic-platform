@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseEntity do
     |> validate_length(:name, min: 1, max: 255)
     |> validate_length(:legal_name, max: 500)
     |> validate_format(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/, message: "must be a valid email")
-    |> validate_format(:website, ~r/^https?:\/\/.+/, message: "must be a valid URL")
+    |> validate_format(:website, ~r{^https?://.+}, message: "must be a valid URL")
     |> validate_format(:country_code, ~r/^[A-Z]{2}$/, message: "must be a valid ISO country code")
     |> validate_number(:employee_count, greater_than_or_equal_to: 0)
     |> validate_number(:annual_revenue, greater_than_or_equal_to: 0)

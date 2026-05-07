@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
       # ISO format: 2024-01-15
       {~r/(\d{4})-(\d{2})-(\d{2})/, :iso},
       # European format: 15.01.2024 or 15/01/2024
-      {~r/(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})/, :european},
+      {~r|(\d{1,2})[\./](\d{1,2})[\./](\d{4})|, :european},
       # US format: 01/15/2024 or January 15, 2024
       {~r/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})/,
        :us_long},

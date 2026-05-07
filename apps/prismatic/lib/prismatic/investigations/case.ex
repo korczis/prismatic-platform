@@ -208,7 +208,7 @@ defmodule Prismatic.Investigations.Case do
   end
 
   defp validate_url_format(changeset) do
-    validate_format(changeset, :identifier, ~r/^https?:\/\/.+/,
+    validate_format(changeset, :identifier, ~r{^https?://.+},
       message: "must be a valid URL starting with http:// or https://"
     )
   end

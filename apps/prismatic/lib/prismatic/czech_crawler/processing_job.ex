@@ -123,7 +123,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJob do
 
   defp extract_court_cases(text) do
     # Extract court case references like "123 Cdo 456/2024"
-    Regex.scan(~r/\d+\s*[A-Za-z]+\s*\d+\/\d{4}/, text)
+    Regex.scan(~r|\d+\s*[A-Za-z]+\s*\d+/\d{4}|, text)
     |> Enum.map(&List.first/1)
     |> Enum.uniq()
   end
@@ -211,7 +211,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJob do
 
   defp extract_cadastral_numbers(text) do
     # Extract cadastral numbers
-    Regex.scan(~r/\d+\/\d+/, text)
+    Regex.scan(~r{\d+/\d+}, text)
     |> Enum.map(&List.first/1)
     |> Enum.uniq()
   end

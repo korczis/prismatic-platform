@@ -39,7 +39,7 @@ defmodule PVM.ExecutorPool do
   # Note: Pool sizing attributes reserved for future poolboy integration
   # @default_pool_size 4
   # @default_max_overflow 8
-  @connection_cache_ttl :timer.minutes(5)
+  @connection_cache_ttl to_timeout(minute: 5)
 
   @doc """
   Starts the executor pool supervisor.
@@ -86,16 +86,18 @@ defmodule PVM.ExecutorPool do
     supervisor_name = :"#{__MODULE__}.TaskSupervisor.#{System.unique_integer()}"
 
     children = [
-      {Task.Supervisor, [
-        name: supervisor_name,
-        max_children: pool_size + max_overflow,
-        strategy: strategy
-      ]},
-      {PVM.ExecutorPool.Monitor, [
-        pool_size: pool_size,
-        max_overflow: max_overflow,
-        task_supervisor: supervisor_name
-      ]}
+      {Task.Supervisor,
+       [
+         name: supervisor_name,
+         max_children: pool_size + max_overflow,
+         strategy: strategy
+       ]},
+      {PVM.ExecutorPool.Monitor,
+       [
+         pool_size: pool_size,
+         max_overflow: max_overflow,
+         task_supervisor: supervisor_name
+       ]}
     ]
 
     Supervisor.init(children, strategy: :one_for_one)
@@ -287,7 +289,7 @@ defmodule PVM.ExecutorPool do
     # Schedule flush if not already scheduled
     timer_key = {:flush_timer, batch_key}
 
-    unless Process.get(timer_key) do
+    if !Process.get(timer_key) do
       timer_ref = Process.send_after(self(), {:flush_batch, batch_key}, flush_interval)
       Process.put(timer_key, timer_ref)
     end
@@ -382,7 +384,7 @@ defmodule PVM.ExecutorPool.Monitor do
     # Check pool health and adjust if needed
     current_load = get_current_load()
 
-    if current_load > 0.8 && state.current_workers < (state.pool_size + state.max_overflow) do
+    if current_load > 0.8 && state.current_workers < state.pool_size + state.max_overflow do
       Logger.info("High load detected (#{Float.round(current_load, 2)}), pool auto-scaling")
     end
 
@@ -394,10 +396,10 @@ defmodule PVM.ExecutorPool.Monitor do
     # Collect performance statistics
     stats = collect_pool_stats()
 
-    updated_state = %State{
-      state |
-      worker_stats: stats,
-      load_history: [stats.load | state.load_history] |> Enum.take(20)
+    updated_state = %{
+      state
+      | worker_stats: stats,
+        load_history: [stats.load | state.load_history] |> Enum.take(20)
     }
 
     {:noreply, updated_state}
@@ -411,6 +413,7 @@ defmodule PVM.ExecutorPool.Monitor do
       run_queue when is_integer(run_queue) ->
         # Simple load calculation based on run queue
         min(run_queue / :erlang.system_info(:schedulers), 1.0)
+
       _ ->
         0.0
     end
@@ -449,7 +452,7 @@ defmodule PVM.ExecutorPool.Worker do
 
   def start_link(opts) do
     worker_id = Keyword.get(opts, :worker_id, :erlang.unique_integer())
-    GenServer.start_link(__MODULE__, [worker_id: worker_id])
+    GenServer.start_link(__MODULE__, worker_id: worker_id)
   end
 
   @doc """
@@ -483,41 +486,42 @@ defmodule PVM.ExecutorPool.Worker do
   def handle_call({:execute, instruction, runtime}, _from, %State{} = state) do
     start_time = System.monotonic_time(:millisecond)
 
-    result = case instruction.op do
-      :read_data ->
-        execute_read_data_optimized(instruction, runtime, state.execution_context)
+    result =
+      case instruction.op do
+        :read_data ->
+          execute_read_data_optimized(instruction, runtime, state.execution_context)
 
-      :transform ->
-        execute_transform_optimized(instruction, runtime, state.execution_context)
+        :transform ->
+          execute_transform_optimized(instruction, runtime, state.execution_context)
 
-      :aggregate ->
-        execute_aggregate_optimized(instruction, runtime, state.execution_context)
+        :aggregate ->
+          execute_aggregate_optimized(instruction, runtime, state.execution_context)
 
-      :write_data ->
-        execute_write_data_optimized(instruction, runtime, state.execution_context)
+        :write_data ->
+          execute_write_data_optimized(instruction, runtime, state.execution_context)
 
-      :call_tool ->
-        execute_call_tool_optimized(instruction, runtime, state.execution_context)
+        :call_tool ->
+          execute_call_tool_optimized(instruction, runtime, state.execution_context)
 
-      :mcp_call ->
-        execute_mcp_call_optimized(instruction, runtime, state.execution_context)
+        :mcp_call ->
+          execute_mcp_call_optimized(instruction, runtime, state.execution_context)
 
-      _ ->
-        # Fallback to standard execution
-        PVM.Executor.dispatch_instruction(runtime, instruction, [])
-    end
+        _ ->
+          # Fallback to standard execution
+          PVM.Executor.dispatch_instruction(runtime, instruction, [])
+      end
 
     duration = System.monotonic_time(:millisecond) - start_time
 
     # Update worker stats
     updated_stats = %{
-      state.stats |
-      instructions_executed: state.stats.instructions_executed + 1,
-      total_execution_time: state.stats.total_execution_time + duration,
-      last_execution: System.monotonic_time(:millisecond)
+      state.stats
+      | instructions_executed: state.stats.instructions_executed + 1,
+        total_execution_time: state.stats.total_execution_time + duration,
+        last_execution: System.monotonic_time(:millisecond)
     }
 
-    updated_state = %State{state | stats: updated_stats}
+    updated_state = %{state | stats: updated_stats}
 
     {:reply, result, updated_state}
   end
@@ -572,10 +576,11 @@ defmodule PVM.ExecutorPool.Worker do
 
   defp perform_transformation(instruction, runtime) do
     # Read inputs
-    input_values = Enum.map(instruction.inputs, fn reg ->
-      {:ok, value} = PVM.Runtime.get_register(runtime, reg)
-      value
-    end)
+    input_values =
+      Enum.map(instruction.inputs, fn reg ->
+        {:ok, value} = PVM.Runtime.get_register(runtime, reg)
+        value
+      end)
 
     # Simulate optimized transformation
     transformed = %{

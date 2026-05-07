@@ -318,7 +318,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   defp estimate_nesting_depth(html) do
     # Simple heuristic: count maximum consecutive opening tags
     html
-    |> String.split(~r/<\/[a-z][^>]*>/i)
+    |> String.split(~r{</[a-z][^>]*>}i)
     |> Enum.map(fn chunk ->
       chunk
       |> then(&Regex.scan(~r/<[a-z][^>]*>/i, &1))

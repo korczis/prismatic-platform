@@ -264,7 +264,7 @@ defmodule OsintCzechLegalBench do
         "prismatic_osint_czech_legal/ISIR.parse/case_number" => fn ->
           case_num = "KSPH 40 INS 1234/2024"
           Regex.named_captures(
-            ~r/(?<soud>[A-Z]+)\s+(?<senat>\d+)\s+INS\s+(?<cislo>\d+)\/(?<rok>\d+)/,
+            ~r{(?<soud>[A-Z]+)\s+(?<senat>\d+)\s+INS\s+(?<cislo>\d+)/(?<rok>\d+)},
             case_num
           )
         end,
@@ -338,7 +338,7 @@ defmodule OsintCzechLegalBench do
         "prismatic_osint_czech_legal/CourtCases.parse/case_reference" => fn ->
           ref = "12 C 1234/2024"
           Regex.named_captures(
-            ~r/(?<senat>\d+)\s+(?<typ>[A-Z]+)\s+(?<cislo>\d+)\/(?<rok>\d+)/,
+            ~r{(?<senat>\d+)\s+(?<typ>[A-Z]+)\s+(?<cislo>\d+)/(?<rok>\d+)},
             ref
           )
         end,
@@ -977,7 +977,7 @@ defmodule OsintCzechLegalBench do
         "prismatic_osint_czech_legal/CzechText.parse/address" => fn ->
           Enum.map(czech_addresses, fn addr ->
             case Regex.named_captures(
-              ~r/(?<street>.+?)\s+(?<number>\d+[\/\d]*),\s*(?<psc>\d{3}\s?\d{2})\s+(?<city>.+)/,
+              ~r|(?<street>.+?)\s+(?<number>\d+[/\d]*),\s*(?<psc>\d{3}\s?\d{2})\s+(?<city>.+)|,
               addr
             ) do
               nil -> %{raw: addr}

@@ -125,7 +125,7 @@ defmodule Mix.Tasks.Pvm.Estimate do
   end
 
   defp estimate_file(file_path, opts, quiet) do
-    unless quiet do
+    if !quiet do
       Mix.shell().info("Estimating: #{file_path}")
     end
 
@@ -206,7 +206,7 @@ defmodule Mix.Tasks.Pvm.Estimate do
     # Build IR.Case from JSON data
     # This is a simplified version - full implementation would use IR.Case.from_map/1
     ir_case = %IR.Case{
-      case_id: data["case_id"] || "case-#{:rand.uniform(10000)}",
+      case_id: data["case_id"] || "case-#{:rand.uniform(10_000)}",
       version: data["version"] || "1.0.0",
       pilot_scenario: String.to_existing_atom(data["pilot_scenario"] || "osint"),
       nodes: build_nodes(data["nodes"] || []),
@@ -339,7 +339,11 @@ defmodule Mix.Tasks.Pvm.Estimate do
     Mix.shell().info("  Time:       #{format_duration(estimate.time_ms)}")
     Mix.shell().info("  Cost:       $#{Float.round(estimate.financial_usd, 4)} USD")
     Mix.shell().info("  API Calls:  #{estimate.api_calls}")
-    Mix.shell().info("  LLM Tokens: #{format_number(estimate.llm_tokens.input)} in / #{format_number(estimate.llm_tokens.output)} out")
+
+    Mix.shell().info(
+      "  LLM Tokens: #{format_number(estimate.llm_tokens.input)} in / #{format_number(estimate.llm_tokens.output)} out"
+    )
+
     Mix.shell().info("  Memory:     #{format_bytes(estimate.memory_bytes)}")
     Mix.shell().info("  Network:    #{format_bytes(estimate.network_bytes)}")
     Mix.shell().info("  Confidence: #{round(estimate.confidence * 100)}%")
@@ -358,11 +362,12 @@ defmodule Mix.Tasks.Pvm.Estimate do
         estimate.breakdown
         |> Enum.sort_by(fn {_, data} -> data.financial_usd end, :desc)
         |> Enum.each(fn {category, data} ->
-          pct = if estimate.financial_usd > 0 do
-            round(data.financial_usd / estimate.financial_usd * 100)
-          else
-            0
-          end
+          pct =
+            if estimate.financial_usd > 0 do
+              round(data.financial_usd / estimate.financial_usd * 100)
+            else
+              0
+            end
 
           Mix.shell().info("  #{category}: $#{Float.round(data.financial_usd, 4)} (#{pct}%)")
         end)
@@ -432,7 +437,10 @@ defmodule Mix.Tasks.Pvm.Estimate do
 
         _ ->
           e = result.estimate
-          Mix.shell().info("| #{result.file} | #{format_duration(e.time_ms)} | $#{Float.round(e.financial_usd, 4)} | #{e.api_calls} | #{round(e.confidence * 100)}% |")
+
+          Mix.shell().info(
+            "| #{result.file} | #{format_duration(e.time_ms)} | $#{Float.round(e.financial_usd, 4)} | #{e.api_calls} | #{round(e.confidence * 100)}% |"
+          )
       end
     end)
   end

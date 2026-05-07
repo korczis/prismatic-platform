@@ -167,7 +167,7 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
 
   defp extract_company_name(html) do
     # Placeholder - implement with Floki
-    case Regex.run(~r/<h1[^>]*>(.*?)<\/h1>/, html) do
+    case Regex.run(~r{<h1[^>]*>(.*?)</h1>}, html) do
       [_, name] -> String.trim(name)
       _ -> nil
     end

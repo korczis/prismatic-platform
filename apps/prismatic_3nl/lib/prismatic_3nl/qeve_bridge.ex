@@ -654,7 +654,7 @@ defmodule Prismatic3NL.QeveBridge do
 
     # URL extraction
     entities =
-      case Regex.run(~r/https?:\/\/[\w.-]+(?:\/[\w\/?&=.-]*)?/, input) do
+      case Regex.run(~r{https?://[\w.-]+(?:/[\w/?&=.-]*)?}, input) do
         [url | _] -> [%{type: :url, value: url} | entities]
         nil -> entities
       end

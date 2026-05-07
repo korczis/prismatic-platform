@@ -1249,7 +1249,7 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
 
     # Extract street number
     number =
-      case Regex.run(~r/\b(\d+[a-zA-Z]?(?:\/\d+)?)\b/, normalized) do
+      case Regex.run(~r{\b(\d+[a-zA-Z]?(?:/\d+)?)\b}, normalized) do
         [_, num] -> num
         _ -> nil
       end
@@ -1508,9 +1508,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     pattern =
       case format do
         # European: DD.MM.YYYY or DD/MM/YYYY
-        :european -> ~r/^(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})$/
+        :european -> ~r|^(\d{1,2})[\./](\d{1,2})[\./](\d{4})$|
         # US: MM/DD/YYYY
-        :us -> ~r/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+        :us -> ~r|^(\d{1,2})/(\d{1,2})/(\d{4})$|
       end
 
     case Regex.run(pattern, trimmed) do

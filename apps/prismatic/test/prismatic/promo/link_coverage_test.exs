@@ -27,8 +27,8 @@ defmodule Prismatic.Promo.LinkCoverageTest do
 
   @expected_sections ~w(agents apps architecture capabilities commands faq glossary osint registry teams technologies)
 
-  @internal_link_regex ~r/@\/([^)\s"]+)/
-  @relative_url_regex ~r/\]\((\/[a-zA-Z0-9_\-\/]+\/?)\)/
+  @internal_link_regex ~r{@/([^)\s"]+)}
+  @relative_url_regex ~r{\]\((/[a-zA-Z0-9_\-/]+/?)\)}
   @frontmatter_title_regex ~r/^title\s*=\s*"(.+)"/m
   @frontmatter_extra_regex ~r/^\[extra\]/m
   @min_word_count 1_500

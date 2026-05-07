@@ -497,7 +497,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
       String.contains?(target, "@") -> "email"
       String.match?(target, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/) -> "ip_address"
       String.match?(target, ~r/^[a-zA-Z0-9][a-zA-Z0-9-]*\.[a-zA-Z]{2,}$/) -> "domain"
-      String.match?(target, ~r/^https?:\/\//) -> "url"
+      String.match?(target, ~r{^https?://}) -> "url"
       String.match?(target, ~r/^\d{8}$/) -> "czech_ico"
       String.match?(target, ~r/^\+?\d{9,15}$/) -> "phone"
       true -> "entity"

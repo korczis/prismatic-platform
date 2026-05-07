@@ -498,7 +498,7 @@ defmodule PrismaticDd.Decision.InputNormalizer do
   end
 
   defp extract_european_dates(text) do
-    ~r/\b(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})\b/
+    ~r|\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b|
     |> Regex.scan(text, capture: :all_but_first)
     |> Enum.flat_map(fn [day, month, year] ->
       case Date.new(String.to_integer(year), String.to_integer(month), String.to_integer(day)) do

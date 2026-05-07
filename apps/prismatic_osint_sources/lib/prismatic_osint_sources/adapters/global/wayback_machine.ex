@@ -215,8 +215,8 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
     url =
       subject
       |> String.trim()
-      |> String.replace(~r/^https?:\/\//, "")
-      |> String.replace(~r/\/$/, "")
+      |> String.replace(~r{^https?://}, "")
+      |> String.replace(~r{/$}, "")
 
     {:ok, url}
   end

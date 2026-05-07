@@ -175,7 +175,7 @@ defmodule Integration.CerLiveViewModalTest do
         # Should show either company name or "N/A"
         company_section = html |> String.split("Company Information") |> List.last()
 
-        assert company_section =~ ~r/(N\/A|s\.r\.o\.|a\.s\.|\.)/,
+        assert company_section =~ ~r{(N/A|s\.r\.o\.|a\.s\.|\.)},
           "Company name should be displayed or show N/A fallback"
       end
     end

@@ -393,7 +393,7 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
 
   defp derive_test_path(source_path, suffix) do
     source_path
-    |> String.replace(~r/^lib\//, "test/")
+    |> String.replace(~r{^lib/}, "test/")
     |> String.replace(~r/\.ex$/, "#{suffix}_test.exs")
   end
 
@@ -643,7 +643,7 @@ defmodule PrismaticSafety.TestGeneration.TestGenerator do
 
   defp parse_tested_function(test_name) do
     # Try to extract function/arity from test name
-    case Regex.run(~r/(\w+)\/(\d+)/, test_name) do
+    case Regex.run(~r{(\w+)/(\d+)}, test_name) do
       [_, name, arity] -> [{String.to_existing_atom(name), String.to_integer(arity)}]
       _ -> []
     end

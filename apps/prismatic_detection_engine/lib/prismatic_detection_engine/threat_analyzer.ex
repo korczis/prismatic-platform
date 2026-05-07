@@ -1686,7 +1686,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     # Check for base64 encoded data in URL
     patterns =
-      if String.match?(url, ~r/[A-Za-z0-9+\/]{20,}={0,2}/) do
+      if String.match?(url, ~r|[A-Za-z0-9+/]{20,}={0,2}|) do
         [%{pattern: "base64_data", type: :encoded_payload, severity: :medium} | patterns]
       else
         patterns

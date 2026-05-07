@@ -82,7 +82,7 @@ defmodule Credo.Check.Regression.DangerousRegexDelimiter do
   defp check_slash_delimiter_conflict(issues, line_text, line_no, issue_meta) do
     # Match ~r/ followed by content containing at least one more unescaped /
     # Pattern: ~r/ ... / ... / (3+ slashes = ambiguous)
-    if Regex.match?(~r/~r\/[^\/]*\/[^\/]*\//, line_text) do
+    if Regex.match?(~r{~r/[^/]*/[^/]*/}, line_text) do
       [
         format_issue(
           issue_meta,

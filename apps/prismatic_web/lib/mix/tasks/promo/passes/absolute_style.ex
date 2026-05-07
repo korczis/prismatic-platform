@@ -16,7 +16,7 @@ defmodule Mix.Tasks.Promo.Passes.AbsoluteStyle do
 
   alias Mix.Tasks.Promo.Passes.Helpers
 
-  @link_pattern ~r/\]\((\/[a-z][a-z0-9_\-\/]*?\/?)\)/
+  @link_pattern ~r{\]\((/[a-z][a-z0-9_\-/]*?/?)\)}
   @marker "NLLB:ABS_OK"
 
   @impl true

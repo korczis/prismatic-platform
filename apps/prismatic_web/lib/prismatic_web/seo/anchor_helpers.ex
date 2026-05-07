@@ -26,7 +26,7 @@ defmodule PrismaticWeb.SEO.AnchorHelpers do
   def add_heading_ids(html_content) when is_binary(html_content) do
     # Match heading tags and add IDs
     Regex.replace(
-      ~r/<(h[1-6])(?:\s+[^>]*)?>([^<]+)<\/\1>/i,
+      ~r{<(h[1-6])(?:\s+[^>]*)?>([^<]+)</\1>}i,
       html_content,
       fn full_match, tag, content ->
         # Extract existing ID if present
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.SEO.AnchorHelpers do
   """
   @spec extract_toc(String.t()) :: [map()]
   def extract_toc(html_content) when is_binary(html_content) do
-    ~r/<h([1-6])(?:[^>]*id="([^"]*)"[^>]*|[^>]*)>([^<]+)<\/h[1-6]>/i
+    ~r{<h([1-6])(?:[^>]*id="([^"]*)"[^>]*|[^>]*)>([^<]+)</h[1-6]>}i
     |> Regex.scan(html_content)
     |> Enum.map(fn
       [_full, level_str, id, text] when id != "" ->
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.SEO.AnchorHelpers do
     anchor_class = Keyword.get(opts, :class, "heading-anchor")
 
     Regex.replace(
-      ~r/<(h[1-6])(?:[^>]*id="([^"]*)"[^>]*)>([^<]+)<\/\1>/i,
+      ~r{<(h[1-6])(?:[^>]*id="([^"]*)"[^>]*)>([^<]+)</\1>}i,
       html_content,
       fn _full_match, tag, id, content ->
         anchor_link = "<a href=\"##{id}\" class=\"#{anchor_class}\">#{icon}</a>"
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.SEO.AnchorHelpers do
 
   defp add_aria_labels(html_content) do
     Regex.replace(
-      ~r/<(h[1-6])(?:[^>]*id="([^"]*)"[^>]*)>([^<]+)<\/\1>/i,
+      ~r{<(h[1-6])(?:[^>]*id="([^"]*)"[^>]*)>([^<]+)</\1>}i,
       html_content,
       fn _full, tag, id, content ->
         "<#{tag} id=\"#{id}\" aria-label=\"#{String.trim(content)}\">#{content}</#{tag}>"

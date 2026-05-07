@@ -500,7 +500,7 @@ defmodule PrismaticWebWeb.AiSalesAccelerationLiveTest do
       assert html =~ ~r/role=|aria-label=/
 
       # Verify proper heading hierarchy
-      assert html =~ ~r/<h1[^>]*>AI Sales Acceleration Engine<\/h1>/
+      assert html =~ ~r{<h1[^>]*>AI Sales Acceleration Engine</h1>}
       assert html =~ ~r/<h2[^>]*>/
     end
 

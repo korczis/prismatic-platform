@@ -50,9 +50,10 @@ defmodule PVM.Optimizer.BranchPredictor do
   """
 
   use GenServer
-  require Logger
 
   alias PVM.Instruction
+
+  require Logger
 
   # ============================================================================
   # Types
@@ -403,8 +404,7 @@ defmodule PVM.Optimizer.BranchPredictor do
     %{
       strategy: Keyword.get(opts, :strategy, @default_config.strategy),
       history_depth: Keyword.get(opts, :history_depth, @default_config.history_depth),
-      confidence_threshold:
-        Keyword.get(opts, :confidence_threshold, @default_config.confidence_threshold),
+      confidence_threshold: Keyword.get(opts, :confidence_threshold, @default_config.confidence_threshold),
       pattern_window: Keyword.get(opts, :pattern_window, @default_config.pattern_window),
       decay_factor: Keyword.get(opts, :decay_factor, @default_config.decay_factor)
     }
@@ -487,7 +487,7 @@ defmodule PVM.Optimizer.BranchPredictor do
       # Blend base confidence with recency-weighted confidence
       final_confidence =
         if weighted_confidence > 0 do
-          (base_confidence * 0.6 + weighted_confidence * 0.4)
+          base_confidence * 0.6 + weighted_confidence * 0.4
         else
           base_confidence
         end

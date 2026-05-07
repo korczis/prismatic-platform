@@ -311,7 +311,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
       {~r/\b(published|released|announced)\b/i, 0.2},
       {~r/\b(data from|source:|via|credit)\b/i, 0.3},
       # URLs
-      {~r/https?:\/\/\S+/i, 0.2}
+      {~r{https?://\S+}i, 0.2}
     ]
 
     score =

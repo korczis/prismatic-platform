@@ -21,6 +21,9 @@ defmodule PVM.ProcessPool.Worker do
   4. **Recovery**: Handle errors gracefully
 
   """
+  use GenServer
+  alias PVM.{Instruction, ProcessPool, Runtime}
+  require Logger
 
   # Suppress warnings for instruction handlers called via case dispatch
   @compile {:nowarn_unused_function,
@@ -31,12 +34,6 @@ defmodule PVM.ProcessPool.Worker do
               execute_compute: 2,
               execute_control_flow: 2
             ]}
-
-  use GenServer
-
-  require Logger
-
-  alias PVM.{Runtime, Instruction, ProcessPool}
 
   defmodule State do
     @moduledoc false
@@ -53,15 +50,15 @@ defmodule PVM.ProcessPool.Worker do
     ]
 
     @type t :: %__MODULE__{
-      worker_id: String.t(),
-      pool_name: atom(),
-      runtime_cache: map(),
-      instruction_cache: map(),
-      resource_connections: map(),
-      stats: map(),
-      last_used: DateTime.t(),
-      warmup_complete: boolean()
-    }
+            worker_id: String.t(),
+            pool_name: atom(),
+            runtime_cache: map(),
+            instruction_cache: map(),
+            resource_connections: map(),
+            stats: map(),
+            last_used: DateTime.t(),
+            warmup_complete: boolean()
+          }
   end
 
   # Client API
@@ -142,17 +139,18 @@ defmodule PVM.ProcessPool.Worker do
       state = %{state | last_used: DateTime.utc_now() |> DateTime.truncate(:second)}
 
       # Execute the instruction
-      result = case get_cached_result(state, runtime, instruction) do
-        {:hit, cached_result} ->
-          update_stats(state, :cache_hit)
-          cached_result
+      result =
+        case get_cached_result(state, runtime, instruction) do
+          {:hit, cached_result} ->
+            update_stats(state, :cache_hit)
+            cached_result
 
-        :miss ->
-          execution_result = execute_instruction_impl(runtime, instruction, state)
-          cache_result(state, runtime, instruction, execution_result)
-          update_stats(state, :cache_miss)
-          execution_result
-      end
+          :miss ->
+            execution_result = execute_instruction_impl(runtime, instruction, state)
+            cache_result(state, runtime, instruction, execution_result)
+            update_stats(state, :cache_miss)
+            execution_result
+        end
 
       duration = System.monotonic_time(:microsecond) - start_time
       new_state = update_execution_stats(state, duration, :success)
@@ -171,15 +169,16 @@ defmodule PVM.ProcessPool.Worker do
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      worker_id: state.worker_id,
-      pool_name: state.pool_name,
-      cache_size: map_size(state.instruction_cache),
-      runtime_cache_size: map_size(state.runtime_cache),
-      last_used: state.last_used,
-      warmup_complete: state.warmup_complete,
-      memory_usage: get_memory_usage()
-    })
+    stats =
+      Map.merge(state.stats, %{
+        worker_id: state.worker_id,
+        pool_name: state.pool_name,
+        cache_size: map_size(state.instruction_cache),
+        runtime_cache_size: map_size(state.runtime_cache),
+        last_used: state.last_used,
+        warmup_complete: state.warmup_complete,
+        memory_usage: get_memory_usage()
+      })
 
     {:reply, stats, state}
   end
@@ -192,11 +191,7 @@ defmodule PVM.ProcessPool.Worker do
 
   @impl true
   def handle_call(:reset, _from, state) do
-    new_state = %{state |
-      runtime_cache: %{},
-      instruction_cache: %{},
-      stats: initial_stats()
-    }
+    new_state = %{state | runtime_cache: %{}, instruction_cache: %{}, stats: initial_stats()}
 
     {:reply, :ok, new_state}
   end
@@ -406,12 +401,13 @@ defmodule PVM.ProcessPool.Worker do
 
     if operation && instruction.inputs != [] && instruction.outputs != [] do
       # Get input values
-      input_values = Enum.map(instruction.inputs, fn input_reg ->
-        case Runtime.get_register(runtime, input_reg) do
-          {:ok, value} -> value
-          {:error, _reason} -> nil
-        end
-      end)
+      input_values =
+        Enum.map(instruction.inputs, fn input_reg ->
+          case Runtime.get_register(runtime, input_reg) do
+            {:ok, value} -> value
+            {:error, _reason} -> nil
+          end
+        end)
 
       output_reg = hd(instruction.outputs)
 
@@ -498,15 +494,12 @@ defmodule PVM.ProcessPool.Worker do
     # Schedule periodic cache cleanup
     schedule_cache_cleanup()
 
-    %{state |
-      resource_connections: resource_connections,
-      warmup_complete: true
-    }
+    %{state | resource_connections: resource_connections, warmup_complete: true}
   end
 
   defp cleanup_old_cache_entries(state) do
     # Remove cache entries older than 5 minutes
-    _cutoff_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -5, :minute)
+    _cutoff_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-5, :minute)
 
     cleaned_instruction_cache = state.instruction_cache
     # In real implementation, would track timestamps and clean based on age
@@ -514,10 +507,7 @@ defmodule PVM.ProcessPool.Worker do
     cleaned_runtime_cache = state.runtime_cache
     # In real implementation, would clean based on usage patterns
 
-    %{state |
-      instruction_cache: cleaned_instruction_cache,
-      runtime_cache: cleaned_runtime_cache
-    }
+    %{state | instruction_cache: cleaned_instruction_cache, runtime_cache: cleaned_runtime_cache}
   end
 
   defp cleanup_resources(resource_connections) do
@@ -528,7 +518,8 @@ defmodule PVM.ProcessPool.Worker do
   end
 
   defp schedule_cache_cleanup do
-    Process.send_after(self(), :cleanup_caches, 300_000) # 5 minutes
+    # 5 minutes
+    Process.send_after(self(), :cleanup_caches, 300_000)
   end
 
   defp update_stats(state, stat_type) do
@@ -551,19 +542,22 @@ defmodule PVM.ProcessPool.Worker do
     new_executions = old_stats.executions + 1
     new_total_time = old_stats.total_execution_time_us + duration_us
 
-    new_stats = old_stats
-    |> Map.put(:executions, new_executions)
-    |> Map.put(:total_execution_time_us, new_total_time)
-    |> Map.put(:avg_execution_time_us, new_total_time / new_executions)
-    |> Map.put(:min_execution_time_us, min(old_stats.min_execution_time_us || duration_us, duration_us))
-    |> Map.put(:max_execution_time_us, max(old_stats.max_execution_time_us, duration_us))
+    new_stats =
+      old_stats
+      |> Map.put(:executions, new_executions)
+      |> Map.put(:total_execution_time_us, new_total_time)
+      |> Map.put(:avg_execution_time_us, new_total_time / new_executions)
+      |> Map.put(:min_execution_time_us, min(old_stats.min_execution_time_us || duration_us, duration_us))
+      |> Map.put(:max_execution_time_us, max(old_stats.max_execution_time_us, duration_us))
 
-    new_stats = case result_type do
-      :success ->
-        Map.update!(new_stats, :successful_executions, &(&1 + 1))
-      :error ->
-        Map.update!(new_stats, :failed_executions, &(&1 + 1))
-    end
+    new_stats =
+      case result_type do
+        :success ->
+          Map.update!(new_stats, :successful_executions, &(&1 + 1))
+
+        :error ->
+          Map.update!(new_stats, :failed_executions, &(&1 + 1))
+      end
 
     %{state | stats: new_stats}
   end

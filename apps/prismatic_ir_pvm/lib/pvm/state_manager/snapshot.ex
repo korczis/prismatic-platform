@@ -19,14 +19,14 @@ defmodule PVM.StateManager.Snapshot do
   ]
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    execution_id: String.t(),
-    timestamp: DateTime.t(),
-    registers: list({atom(), term()}),
-    metadata: map(),
-    checksum: String.t(),
-    compressed: boolean()
-  }
+          id: String.t(),
+          execution_id: String.t(),
+          timestamp: DateTime.t(),
+          registers: list({atom(), term()}),
+          metadata: map(),
+          checksum: String.t(),
+          compressed: boolean()
+        }
 
   @doc """
   Creates a new snapshot from state data.
@@ -37,11 +37,12 @@ defmodule PVM.StateManager.Snapshot do
     compressed = Map.get(data, :compressed, true)
 
     # Process registers for storage
-    processed_registers = if compressed do
-      compress_registers(registers)
-    else
-      registers
-    end
+    processed_registers =
+      if compressed do
+        compress_registers(registers)
+      else
+        registers
+      end
 
     snapshot = %__MODULE__{
       id: generate_snapshot_id(),
@@ -64,11 +65,8 @@ defmodule PVM.StateManager.Snapshot do
   @spec validate(t()) :: :ok | {:error, term()}
   def validate(%__MODULE__{} = snapshot) do
     with :ok <- validate_structure(snapshot),
-         :ok <- validate_checksum(snapshot),
-         :ok <- validate_timestamp(snapshot) do
-      :ok
-    else
-      error -> error
+         :ok <- validate_checksum(snapshot) do
+      validate_timestamp(snapshot)
     end
   end
 
@@ -118,10 +116,7 @@ defmodule PVM.StateManager.Snapshot do
   def compress(%__MODULE__{compressed: false, registers: registers} = snapshot) do
     compressed_registers = compress_registers(registers)
 
-    updated_snapshot = %{snapshot |
-      registers: compressed_registers,
-      compressed: true
-    }
+    updated_snapshot = %{snapshot | registers: compressed_registers, compressed: true}
 
     # Recalculate checksum after compression
     checksum = calculate_checksum(updated_snapshot)
@@ -138,10 +133,7 @@ defmodule PVM.StateManager.Snapshot do
   def decompress(%__MODULE__{compressed: true, registers: registers} = snapshot) do
     decompressed_registers = decompress_registers(registers)
 
-    updated_snapshot = %{snapshot |
-      registers: decompressed_registers,
-      compressed: false
-    }
+    updated_snapshot = %{snapshot | registers: decompressed_registers, compressed: false}
 
     # Recalculate checksum after decompression
     checksum = calculate_checksum(updated_snapshot)
@@ -173,16 +165,17 @@ defmodule PVM.StateManager.Snapshot do
   """
   @spec diff(t(), t()) :: map()
   def diff(%__MODULE__{} = snapshot1, %__MODULE__{} = snapshot2) do
-    registers1 = get_registers(snapshot1) |> Enum.into(%{})
-    registers2 = get_registers(snapshot2) |> Enum.into(%{})
+    registers1 = get_registers(snapshot1) |> Map.new()
+    registers2 = get_registers(snapshot2) |> Map.new()
 
     added = Map.drop(registers2, Map.keys(registers1)) |> Map.keys()
     removed = Map.drop(registers1, Map.keys(registers2)) |> Map.keys()
 
-    changed = Map.keys(registers1)
-    |> Enum.filter(fn key ->
-      Map.has_key?(registers2, key) and Map.get(registers1, key) != Map.get(registers2, key)
-    end)
+    changed =
+      Map.keys(registers1)
+      |> Enum.filter(fn key ->
+        Map.has_key?(registers2, key) and Map.get(registers1, key) != Map.get(registers2, key)
+      end)
 
     %{
       added_registers: added,
@@ -233,7 +226,7 @@ defmodule PVM.StateManager.Snapshot do
     # Snapshots should not be from the future (allowing 5 minute clock skew)
     future_threshold = DateTime.add(now, 5, :minute)
 
-    if DateTime.compare(timestamp, future_threshold) == :lt do
+    if DateTime.before?(timestamp, future_threshold) do
       :ok
     else
       {:error, :invalid_timestamp}

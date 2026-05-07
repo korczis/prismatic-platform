@@ -19,7 +19,7 @@ defmodule Mix.Tasks.Promo.Passes.AnchorMismatch do
 
   alias Mix.Tasks.Promo.Passes.Helpers
 
-  @anchor_ref_pattern ~r/@\/([a-zA-Z0-9_\-\/]+\.md)#([a-z0-9][a-z0-9_\-]*)/
+  @anchor_ref_pattern ~r{@/([a-zA-Z0-9_\-/]+\.md)#([a-z0-9][a-z0-9_\-]*)}
 
   @impl true
   def id, do: :anchor_mismatch

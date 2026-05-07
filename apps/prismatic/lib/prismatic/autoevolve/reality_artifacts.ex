@@ -81,7 +81,7 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
 
   def verify_artifact(%{type: :gitlab_write, ref: comment_ref} = artifact) do
     # Parse comment ref format: "project/issue_iid#comment:id"
-    case Regex.run(~r/(.+)\/(\d+)#comment:(\d+)/, comment_ref) do
+    case Regex.run(~r{(.+)/(\d+)#comment:(\d+)}, comment_ref) do
       [_, project, issue_iid, comment_id] ->
         verify_gitlab_comment(project, issue_iid, comment_id, artifact)
 

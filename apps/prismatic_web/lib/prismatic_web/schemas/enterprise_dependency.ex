@@ -307,7 +307,7 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependency do
       greater_than_or_equal_to: 0,
       less_than_or_equal_to: 100
     )
-    |> validate_format(:health_check_url, ~r/^https?:\/\/.+/, message: "must be a valid URL")
+    |> validate_format(:health_check_url, ~r{^https?://.+}, message: "must be a valid URL")
     |> validate_date_consistency()
     |> foreign_key_constraint(:entity_id)
   end

@@ -588,7 +588,7 @@ defmodule Prismatic.Agents.Osint.OsintEngines do
   @spec extract_page_metadata(String.t()) :: map()
   defp extract_page_metadata(content) do
     title =
-      case Regex.run(~r/<title>([^<]+)<\/title>/i, content) do
+      case Regex.run(~r{<title>([^<]+)</title>}i, content) do
         [_, t] -> t
         _ -> nil
       end

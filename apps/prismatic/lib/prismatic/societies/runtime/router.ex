@@ -136,14 +136,14 @@ defmodule Prismatic.Societies.Runtime.Router do
     default_rules = [
       # Society slash commands
       %{
-        pattern: %{type: :chat_message, content: ~r/^\/society\./},
+        pattern: %{type: :chat_message, content: ~r{^/society\.}},
         handler: {__MODULE__, :handle_society_command},
         priority: 100,
         enabled: true
       },
       # Agent slash commands
       %{
-        pattern: %{type: :chat_message, content: ~r/^\/agent\./},
+        pattern: %{type: :chat_message, content: ~r{^/agent\.}},
         handler: {__MODULE__, :handle_agent_command},
         priority: 90,
         enabled: true

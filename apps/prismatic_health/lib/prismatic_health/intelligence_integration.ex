@@ -26,10 +26,10 @@ defmodule PrismaticHealth.IntelligenceIntegration do
   - PrismaticIntelligenceFusion - Pipeline health
   """
 
+  @behaviour PrismaticHealth.Checker
+
   alias PrismaticHealth.Checker
   alias PrismaticHealth.Telemetry
-
-  @behaviour PrismaticHealth.Checker
 
   require Logger
 
@@ -224,6 +224,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
             error: Exception.message(error),
             checker: :intelligence
           })
+
           Checker.error_result({:exception, Exception.message(error)})
       catch
         kind, error ->
@@ -232,6 +233,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
             kind: kind,
             checker: :intelligence
           })
+
           Checker.error_result({kind, error})
       end
     end)
@@ -291,8 +293,6 @@ defmodule PrismaticHealth.IntelligenceIntegration do
   defp get_osint_last_scan do
     if function_exported?(PrismaticOsintCore.ToolRegistry, :last_scan_time, 0) do
       apply(PrismaticOsintCore.ToolRegistry, :last_scan_time, [])
-    else
-      nil
     end
   rescue
     _ -> nil
@@ -310,7 +310,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
 
   defp get_agent_system_stats do
     if Code.ensure_loaded?(PrismaticAgents.Stats) and
-       function_exported?(PrismaticAgents.Stats, :system_stats, 0) do
+         function_exported?(PrismaticAgents.Stats, :system_stats, 0) do
       apply(PrismaticAgents.Stats, :system_stats, [])
     else
       # Fallback stats based on known platform state
@@ -344,15 +344,17 @@ defmodule PrismaticHealth.IntelligenceIntegration do
 
     cond do
       total == 0 -> :unhealthy
-      failed > active / 10 -> :unhealthy  # More than 10% failed
-      active < total * 0.8 -> :degraded  # Less than 80% active
+      # More than 10% failed
+      failed > active / 10 -> :unhealthy
+      # Less than 80% active
+      active < total * 0.8 -> :degraded
       true -> :healthy
     end
   end
 
   defp get_workflow_stats do
     if Code.ensure_loaded?(PrismaticInvestigations.WorkflowStats) and
-       function_exported?(PrismaticInvestigations.WorkflowStats, :current_stats, 0) do
+         function_exported?(PrismaticInvestigations.WorkflowStats, :current_stats, 0) do
       apply(PrismaticInvestigations.WorkflowStats, :current_stats, [])
     else
       # Fallback stats
@@ -382,15 +384,17 @@ defmodule PrismaticHealth.IntelligenceIntegration do
 
     cond do
       total_processed == 0 -> :unknown
-      failed > 0 and failed / total_processed > 0.1 -> :degraded  # >10% failure rate
-      active > 100 -> :degraded  # Too many active workflows (backlog)
+      # >10% failure rate
+      failed > 0 and failed / total_processed > 0.1 -> :degraded
+      # Too many active workflows (backlog)
+      active > 100 -> :degraded
       true -> :healthy
     end
   end
 
   defp check_claude_integration do
     if Code.ensure_loaded?(PrismaticClaude) and
-       function_exported?(PrismaticClaude, :health_check, 0) do
+         function_exported?(PrismaticClaude, :health_check, 0) do
       case apply(PrismaticClaude, :health_check, []) do
         {:ok, _} -> :healthy
         {:error, _} -> :unhealthy
@@ -404,7 +408,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
 
   defp check_ollama_integration do
     if Code.ensure_loaded?(PrismaticOllama) and
-       function_exported?(PrismaticOllama, :health, 0) do
+         function_exported?(PrismaticOllama, :health, 0) do
       case apply(PrismaticOllama, :health, []) do
         {:ok, _} -> :healthy
         {:error, _} -> :unhealthy
@@ -418,7 +422,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
 
   defp check_mcp_integration do
     if Code.ensure_loaded?(PrismaticMcp) and
-       function_exported?(PrismaticMcp, :health_check, 0) do
+         function_exported?(PrismaticMcp, :health_check, 0) do
       case apply(PrismaticMcp, :health_check, []) do
         {:ok, _} -> :healthy
         {:error, _} -> :unhealthy
@@ -431,10 +435,11 @@ defmodule PrismaticHealth.IntelligenceIntegration do
   end
 
   defp determine_ai_overall_status(health_checks) do
-    statuses = Enum.map(health_checks, fn
-      status when is_atom(status) -> status
-      _ -> :unknown
-    end)
+    statuses =
+      Enum.map(health_checks, fn
+        status when is_atom(status) -> status
+        _ -> :unknown
+      end)
 
     cond do
       :unhealthy in statuses -> :unhealthy
@@ -485,9 +490,10 @@ defmodule PrismaticHealth.IntelligenceIntegration do
   end
 
   defp determine_pipeline_overall_status(pipeline_health) do
-    pipeline_statuses = pipeline_health
-    |> Map.values()
-    |> Enum.filter(&is_atom/1)
+    pipeline_statuses =
+      pipeline_health
+      |> Map.values()
+      |> Enum.filter(&is_atom/1)
 
     cond do
       :unhealthy in pipeline_statuses -> :unhealthy

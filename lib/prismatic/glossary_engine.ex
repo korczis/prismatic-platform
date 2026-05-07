@@ -341,7 +341,7 @@ defmodule Prismatic.GlossaryEngine do
 
   defp extract_glossary_references(content, source_file) do
     # Extract links to glossary terms: [text](@/glossary/term.md)
-    pattern = ~r/\[([^\]]+)\]\(@\/glossary\/([^)]+)\.md\)/
+    pattern = ~r{\[([^\]]+)\]\(@/glossary/([^)]+)\.md\)}
 
     Regex.scan(pattern, content)
     |> Enum.map(fn [_full_match, _link_text, term_name] ->

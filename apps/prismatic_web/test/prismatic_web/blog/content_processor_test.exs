@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Blog.ContentProcessorTest do
     test "links only the first occurrence of each term" do
       content = "Gen Server is great. Another Gen Server example."
       result = ContentProcessor.auto_link_glossary_terms(content, ["gen-server"])
-      link_count = length(Regex.scan(~r/\[Gen Server\]\(\/glossary\/gen-server\)/, result))
+      link_count = length(Regex.scan(~r{\[Gen Server\]\(/glossary/gen-server\)}, result))
       assert link_count == 1
     end
 

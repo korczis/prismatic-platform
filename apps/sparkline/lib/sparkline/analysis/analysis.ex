@@ -103,7 +103,7 @@ defmodule Sparkline.Analysis.Analysis do
         validate_required(changeset, [:input_metadata])
 
       "url" ->
-        validate_format(changeset, :input_content, ~r/^https?:\/\//)
+        validate_format(changeset, :input_content, ~r{^https?://})
 
       "combined" ->
         # Both text and image are present

@@ -906,7 +906,7 @@ Benchee.run(
     end,
     "prismatic_kernel/TestValidator.parse_failure_info/location" => fn ->
       line = "test/kernel_test.exs:42: test my_test failed"
-      case Regex.run(~r/test\/([^:]+):(\d+)/, line) do
+      case Regex.run(~r{test/([^:]+):(\d+)}, line) do
         [_, file, line_num] ->
           %{
             test_name: "unknown",

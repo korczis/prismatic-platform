@@ -51,10 +51,11 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   """
 
   use GenServer
-  require Logger
 
   alias Darwinization.DarwinEngine
   alias Darwinization.IR.VariantGenerator
+
+  require Logger
 
   # Type definitions
   @type genome :: %{
@@ -341,13 +342,11 @@ defmodule Darwinization.Mendel.GeneticIREngine do
     stats = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds:
-        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
+      uptime_seconds: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at, :second),
       config: state.config,
       active_populations: Map.keys(state.populations),
       metrics: state.metrics,
-      population_sizes:
-        Enum.map(state.populations, fn {k, v} -> {k, length(v)} end) |> Map.new()
+      population_sizes: Enum.map(state.populations, fn {k, v} -> {k, length(v)} end) |> Map.new()
     }
 
     {:reply, {:ok, stats}, state}
@@ -483,9 +482,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
             cond do
               # Target fitness achieved
               generation_result.best_fitness >= config.fitness_target ->
-                Logger.info(
-                  "[GeneticIREngine] Target fitness #{config.fitness_target} achieved at generation #{gen}"
-                )
+                Logger.info("[GeneticIREngine] Target fitness #{config.fitness_target} achieved at generation #{gen}")
 
                 {:halt, {generation_result, new_state, gen}}
 
@@ -514,8 +511,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
         generations_run: generations_run,
         final_generation: final_result,
         best_genome: Enum.max_by(final_result.population, & &1.fitness),
-        evolution_trajectory:
-          Map.get(final_state.generation_history, task_type, []) |> Enum.reverse(),
+        evolution_trajectory: Map.get(final_state.generation_history, task_type, []) |> Enum.reverse(),
         convergence_achieved: final_result.convergence_delta < config.convergence_threshold,
         target_achieved: final_result.best_fitness >= config.fitness_target
       }
@@ -554,12 +550,12 @@ defmodule Darwinization.Mendel.GeneticIREngine do
 
         # Generate variants from best existing
         generated =
-          if existing_genomes != [] do
-            base_genome = Enum.max_by(existing_genomes, & &1.fitness, fn -> hd(existing_genomes) end)
-            generate_variants(base_genome, needed)
-          else
+          if existing_genomes == [] do
             # Create minimal seed genomes
             create_seed_genomes(task_type, needed)
+          else
+            base_genome = Enum.max_by(existing_genomes, & &1.fitness, fn -> hd(existing_genomes) end)
+            generate_variants(base_genome, needed)
           end
 
         existing_genomes ++ generated
@@ -723,7 +719,9 @@ defmodule Darwinization.Mendel.GeneticIREngine do
       nil ->
         {genome, _} = List.last(ranked)
         genome
-      genome -> genome
+
+      genome ->
+        genome
     end
   end
 

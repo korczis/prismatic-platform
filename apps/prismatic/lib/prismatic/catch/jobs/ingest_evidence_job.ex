@@ -166,8 +166,8 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
       {:error, _reason} ->
         # Fallback: strip HTML tags manually
         html
-        |> String.replace(~r/<script[^>]*>.*?<\/script>/s, "")
-        |> String.replace(~r/<style[^>]*>.*?<\/style>/s, "")
+        |> String.replace(~r{<script[^>]*>.*?</script>}s, "")
+        |> String.replace(~r{<style[^>]*>.*?</style>}s, "")
         |> String.replace(~r/<[^>]+>/, " ")
         |> normalize_whitespace()
     end

@@ -56,7 +56,7 @@ defmodule IR.Serializer do
   detailed error messages for debugging.
   """
 
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
   alias IR.TypeGuards
 
   require Logger
@@ -358,9 +358,7 @@ defmodule IR.Serializer do
     required_fields = [:case_id, :version, :pilot_scenario, :nodes, :edges, :outputs]
     missing = Enum.filter(required_fields, &(!Map.has_key?(map, &1)))
 
-    if missing != [] do
-      {:error, "Missing required fields: #{inspect(missing)}"}
-    else
+    if missing == [] do
       # Parse nodes
       case parse_nodes(map.nodes) do
         {:ok, nodes} ->
@@ -377,6 +375,8 @@ defmodule IR.Serializer do
         {:error, _} = error ->
           error
       end
+    else
+      {:error, "Missing required fields: #{inspect(missing)}"}
     end
   end
 

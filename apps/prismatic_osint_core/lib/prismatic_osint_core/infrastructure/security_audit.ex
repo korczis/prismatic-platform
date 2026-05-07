@@ -77,7 +77,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
   # Injection patterns to detect
   @sql_injection_patterns [
     ~r/(\b(SELECT|INSERT|UPDATE|DELETE|DROP|UNION|ALTER|CREATE|EXEC|EXECUTE)\b)/i,
-    ~r/(--|;|\/\*|\*\/|xp_|sp_)/i,
+    ~r{(--|;|/\*|\*/|xp_|sp_)}i,
     ~r/(\bOR\b\s+\b\d+\b\s*=\s*\b\d+\b)/i
   ]
 
@@ -399,7 +399,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
 
   defp validate_format(input, :company_name) do
     # Allow Unicode letters, numbers, spaces, and common business punctuation
-    sanitized = String.replace(input, ~r/[^\p{L}\p{N}\s.,&'()\-\/]/, "")
+    sanitized = String.replace(input, ~r|[^\p{L}\p{N}\s.,&'()\-/]|, "")
 
     if String.length(sanitized) >= 2 do
       {:ok, sanitized}

@@ -46,7 +46,7 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
     ~r/on\w+\s*=/i,
     ~r/\x00/,
     ~r/%00/,
-    ~r/\.\.\//,
+    ~r{\.\./},
     ~r/;\s*(drop|delete|insert|update|union|select)/i
   ]
 
@@ -159,7 +159,7 @@ defmodule Prismatic.VisitorIntelligence.SafeCandidate do
 
   defp sanitize_string(str) when is_binary(str) do
     str
-    |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "[removed]")
+    |> String.replace(~r{<script[^>]*>.*?</script>}is, "[removed]")
     |> String.replace(~r/<[^>]*on\w+\s*=[^>]*>/i, "[removed]")
     |> String.replace(~r/javascript:/i, "[removed]:")
     |> String.replace(~r/vbscript:/i, "[removed]:")

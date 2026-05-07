@@ -187,7 +187,7 @@ defmodule AIAD.Bridge.Parser do
       String.match?(line, ~r/^##\s+Agent:\s+/) or
         String.match?(line, ~r/^###\s+Agent:\s+/) or
         String.match?(line, ~r/^####\s+\*\*.*\*\*/) or
-        String.match?(line, ~r/^-\s+\[.*\]\(\.\/agents\//)
+        String.match?(line, ~r{^-\s+\[.*\]\(\./agents/})
     end)
     |> Enum.map(fn {_line, start_idx} ->
       # Find next agent header or major section
@@ -287,7 +287,7 @@ defmodule AIAD.Bridge.Parser do
 
       # Format: "- [Agent Name](path/agent-id.md)"
       String.match?(header, ~r/^-\s+\[.*\]\(.*\.md\)/) ->
-        case Regex.run(~r/-\s+\[.*\]\(\.\/agents\/.*\/(.*)\.md\)/, header) do
+        case Regex.run(~r{-\s+\[.*\]\(\./agents/.*/(.*)\.md\)}, header) do
           [_, id] ->
             String.trim(id)
 

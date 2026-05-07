@@ -284,7 +284,7 @@ defmodule PrismaticOsintNetwork.Tools.Whatweb do
 
   defp parse_text_line(line) do
     # Format: http://example.com [200] [Apache/2.4.41]
-    case Regex.run(~r/^(https?:\/\/[^\s\[]+)\s*\[(\d+)\](.*)/, line) do
+    case Regex.run(~r{^(https?://[^\s\[]+)\s*\[(\d+)\](.*)}, line) do
       [_, url, status, rest] ->
         technologies = parse_technologies(rest)
 

@@ -459,7 +459,7 @@ defmodule Prismatic.OSINT.SourceNormalizer do
     # Remove trailing ?
     |> String.replace(~r/\?$/, "")
     # Remove trailing /
-    |> String.replace(~r/\/$/, "")
+    |> String.replace(~r{/$}, "")
   end
 
   defp normalize_domain(domain) do

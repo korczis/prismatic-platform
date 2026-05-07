@@ -46,7 +46,7 @@ defmodule PrismaticWeb.SwaggerUIControllerTest do
       body = conn |> get("/swaggerui") |> html_response(200)
 
       main_content =
-        case Regex.run(~r/<main[^>]*>(.*?)<\/main>/is, body) do
+        case Regex.run(~r{<main[^>]*>(.*?)</main>}is, body) do
           [_, content] -> content
           _ -> body
         end

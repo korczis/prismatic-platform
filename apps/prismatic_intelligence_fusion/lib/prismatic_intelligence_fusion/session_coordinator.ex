@@ -50,19 +50,20 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
   use GenServer
 
   alias PrismaticIntelligenceFusion.{
-    SessionRegistry,
-    PubSubBridge,
-    OsintAdapter,
-    DdIntegrator,
     AcademyContextInjector,
-    TrinityGateVerifier,
-    KnowledgeGraphUpdater
+    DdIntegrator,
+    KnowledgeGraphUpdater,
+    OsintAdapter,
+    PubSubBridge,
+    SessionRegistry,
+    TrinityGateVerifier
   }
 
   require Logger
 
   @timeout 30_000
-  @session_timeout 3_600_000  # 1 hour
+  # 1 hour
+  @session_timeout 3_600_000
 
   # Client API
 
@@ -379,10 +380,10 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
     evidence_chain = [event | state.evidence_chain]
 
     new_state = %{
-      state |
-      status: :complete,
-      evidence_chain: evidence_chain,
-      updated_at: DateTime.utc_now()
+      state
+      | status: :complete,
+        evidence_chain: evidence_chain,
+        updated_at: DateTime.utc_now()
     }
 
     # Publish completion event
@@ -446,13 +447,15 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
 
     # Get available tools for metadata
     {:ok, available_tools} = OsintAdapter.get_available_tools(state.entity.type)
-    tool_slugs = Enum.map(available_tools, fn t ->
-      cond do
-        is_binary(t) -> t
-        is_map(t) -> Map.get(t, :slug, Map.get(t, "slug", "unknown"))
-        true -> inspect(t)
-      end
-    end)
+
+    tool_slugs =
+      Enum.map(available_tools, fn t ->
+        cond do
+          is_binary(t) -> t
+          is_map(t) -> Map.get(t, :slug, Map.get(t, "slug", "unknown"))
+          true -> inspect(t)
+        end
+      end)
 
     event = %{
       timestamp: DateTime.utc_now(),
@@ -464,11 +467,11 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
     evidence_chain = [event | state.evidence_chain]
 
     new_state = %{
-      state |
-      status: :osint_running,
-      evidence_chain: evidence_chain,
-      updated_at: DateTime.utc_now(),
-      metadata: Map.put(state.metadata, :osint_run_ids, run_ids)
+      state
+      | status: :osint_running,
+        evidence_chain: evidence_chain,
+        updated_at: DateTime.utc_now(),
+        metadata: Map.put(state.metadata, :osint_run_ids, run_ids)
     }
 
     PubSubBridge.publish_session_event(
@@ -500,11 +503,11 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
         evidence_chain = [event | state.evidence_chain]
 
         new_state = %{
-          state |
-          status: :dd_processing,
-          dd_entity_id: entity_id,
-          evidence_chain: evidence_chain,
-          updated_at: DateTime.utc_now()
+          state
+          | status: :dd_processing,
+            dd_entity_id: entity_id,
+            evidence_chain: evidence_chain,
+            updated_at: DateTime.utc_now()
         }
 
         PubSubBridge.publish_session_event(
@@ -531,11 +534,11 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
         evidence_chain = [event | state.evidence_chain]
 
         new_state = %{
-          state |
-          status: :dd_processing,
-          dd_entity_id: entity_id,
-          evidence_chain: evidence_chain,
-          updated_at: DateTime.utc_now()
+          state
+          | status: :dd_processing,
+            dd_entity_id: entity_id,
+            evidence_chain: evidence_chain,
+            updated_at: DateTime.utc_now()
         }
 
         {:ok, new_state}
@@ -564,11 +567,11 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
         evidence_chain = [event | state.evidence_chain]
 
         new_state = %{
-          state |
-          status: :academy_generating,
-          academy_cases: case_ids,
-          evidence_chain: evidence_chain,
-          updated_at: DateTime.utc_now()
+          state
+          | status: :academy_generating,
+            academy_cases: case_ids,
+            evidence_chain: evidence_chain,
+            updated_at: DateTime.utc_now()
         }
 
         PubSubBridge.publish_session_event(
@@ -583,6 +586,7 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
         Logger.error("Academy phase initiation failed for session #{state.session_id}: #{inspect(reason)}")
         # Fallback: generate case IDs for pipeline continuity
         case_ids = ["intelligence-fusion-case-#{state.session_id}"]
+
         for case_id <- case_ids do
           send(self(), {:academy_case_generated, case_id})
         end
@@ -597,11 +601,11 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
         evidence_chain = [event | state.evidence_chain]
 
         new_state = %{
-          state |
-          status: :academy_generating,
-          academy_cases: case_ids,
-          evidence_chain: evidence_chain,
-          updated_at: DateTime.utc_now()
+          state
+          | status: :academy_generating,
+            academy_cases: case_ids,
+            evidence_chain: evidence_chain,
+            updated_at: DateTime.utc_now()
         }
 
         {:ok, new_state}
@@ -654,13 +658,11 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
     evidence_chain = [event | state.evidence_chain]
 
     new_state = %{
-      state |
-      status: :complete,
-      evidence_chain: evidence_chain,
-      updated_at: DateTime.utc_now(),
-      metadata: Map.merge(state.metadata, %{
-        verification_result: verification_result
-      })
+      state
+      | status: :complete,
+        evidence_chain: evidence_chain,
+        updated_at: DateTime.utc_now(),
+        metadata: Map.put(state.metadata, :verification_result, verification_result)
     }
 
     PubSubBridge.publish_session_event(

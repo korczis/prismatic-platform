@@ -327,7 +327,7 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
           case Regex.run(~r/## Related Applications.*?(?=## |---|\z)/s, content) do
             [section] ->
               links =
-                Regex.scan(~r/@\/applications\/([^\/]+)\//, section)
+                Regex.scan(~r{@/applications/([^/]+)/}, section)
                 |> Enum.map(fn [_, cat] -> cat end)
                 |> Enum.uniq()
 
@@ -357,7 +357,7 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
         |> Enum.flat_map(fn path ->
           content = File.read!(path)
           relative = Path.relative_to(path, @applications_root)
-          crossref_count = Regex.scan(~r/@\//, content) |> length()
+          crossref_count = Regex.scan(~r{@/}, content) |> length()
 
           if crossref_count >= 3 do
             []
@@ -498,7 +498,7 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
 
   defp find_broken_internal_links(content) do
     # Extract all @/path/file.md links
-    Regex.scan(~r/\(@\/([^)]+)\)/, content)
+    Regex.scan(~r{\(@/([^)]+)\)}, content)
     |> Enum.map(fn [_full, path] -> path end)
     |> Enum.uniq()
     |> Enum.flat_map(fn link_path ->
@@ -526,13 +526,13 @@ defmodule Mix.Tasks.Promo.LinkValidationTest do
   end
 
   defp extract_glossary_links(content) do
-    Regex.scan(~r/@\/glossary\/([^.)]+)\.md/, content)
+    Regex.scan(~r{@/glossary/([^.)]+)\.md}, content)
     |> Enum.map(fn [_full, slug] -> slug end)
     |> Enum.uniq()
   end
 
   defp extract_application_links(content) do
-    Regex.scan(~r/@\/(applications\/[^)]+\.md)/, content)
+    Regex.scan(~r{@/(applications/[^)]+\.md)}, content)
     |> Enum.map(fn [_full, path] -> path end)
     |> Enum.uniq()
   end

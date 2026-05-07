@@ -463,7 +463,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   @ico_regex ~r/^\d{8}$/
   @dic_regex ~r/^CZ\d{8,10}$/
   @date_iso_regex ~r/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?/
-  @url_regex ~r/^https?:\/\/[\w\-]+(\.[\w\-]+)+[\/#?]?.*$/
+  @url_regex ~r{^https?://[\w\-]+(\.[\w\-]+)+[/#?]?.*$}
 
   # ===== FRESHNESS THRESHOLDS =====
 

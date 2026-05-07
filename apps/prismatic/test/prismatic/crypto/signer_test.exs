@@ -229,7 +229,7 @@ defmodule Prismatic.Crypto.SignerTest do
       encoded = Signer.encode_signature(signature)
 
       assert is_binary(encoded)
-      assert String.match?(encoded, ~r/^[A-Za-z0-9+\/=]+$/)
+      assert String.match?(encoded, ~r{^[A-Za-z0-9+/=]+$})
     end
 
     test "decodes encoded signature correctly", %{signature: signature} do

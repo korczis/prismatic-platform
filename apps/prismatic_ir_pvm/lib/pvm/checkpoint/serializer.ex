@@ -287,6 +287,7 @@ defmodule PVM.Checkpoint.Serializer do
 
   defp encode_state(state, :json) do
     prepared = prepare_for_json(state)
+
     case Jason.encode(prepared) do
       {:ok, json} -> {:ok, json}
       {:error, reason} -> {:error, {:json_encode_failed, reason}}
@@ -349,8 +350,7 @@ defmodule PVM.Checkpoint.Serializer do
 
   defp prepare_for_json(state) when is_map(state) do
     state
-    |> Enum.map(fn {k, v} -> {to_string(k), prepare_for_json(v)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {k, v} -> {to_string(k), prepare_for_json(v)} end)
   end
 
   defp prepare_for_json(list) when is_list(list) do
@@ -390,7 +390,7 @@ defmodule PVM.Checkpoint.Serializer do
 
   defp atomize_keys(map) when is_map(map) do
     map
-    |> Enum.map(fn
+    |> Map.new(fn
       {k, v} when is_binary(k) ->
         key =
           try do
@@ -404,7 +404,6 @@ defmodule PVM.Checkpoint.Serializer do
       {k, v} ->
         {k, atomize_keys(v)}
     end)
-    |> Enum.into(%{})
   end
 
   defp atomize_keys(list) when is_list(list) do

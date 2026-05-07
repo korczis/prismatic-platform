@@ -516,7 +516,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
     # Parse InfoSoud HTML response
     # This is a simplified parser - production would use proper HTML parsing
 
-    case_pattern = ~r/<tr[^>]*class="vec"[^>]*>(.*?)<\/tr>/is
+    case_pattern = ~r{<tr[^>]*class="vec"[^>]*>(.*?)</tr>}is
 
     Regex.scan(case_pattern, body, capture: :all_but_first)
     |> Enum.take(limit)

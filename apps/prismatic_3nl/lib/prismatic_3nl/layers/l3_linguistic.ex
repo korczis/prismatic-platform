@@ -433,9 +433,9 @@ defmodule Prismatic3NL.Layers.L3Linguistic do
 
   defp extract_date_entities(text) do
     date_patterns = [
-      ~r/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/,
+      ~r|\b(\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4})\b|,
       ~r/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}\b/i,
-      ~r/\b(\d{4}[\/\-]\d{2}[\/\-]\d{2})\b/
+      ~r|\b(\d{4}[/\-]\d{2}[/\-]\d{2})\b|
     ]
 
     date_patterns

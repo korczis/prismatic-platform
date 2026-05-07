@@ -154,7 +154,7 @@ defmodule Mix.Tasks.Dx.SupremeToolchain do
     # Parse mix quality.gates output
     {output, 0} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
 
-    case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, output) do
+    case Regex.run(~r{QUALITY SCORE: (\d+)/100}, output) do
       [_, score_str] -> String.to_integer(score_str)
       _ -> 0
     end

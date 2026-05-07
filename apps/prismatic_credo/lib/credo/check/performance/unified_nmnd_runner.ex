@@ -252,7 +252,7 @@ defmodule Credo.Check.Performance.UnifiedNmndRunner do
 
   defp should_process_file?(filename) do
     # Fast file filtering using pre-compiled patterns
-    not Regex.match?(~r/_test\.exs$|\/test\/|\/mix\/tasks\/|\/scripts?\//, filename)
+    not Regex.match?(~r{_test\.exs$|/test/|/mix/tasks/|/scripts?/}, filename)
   end
 
   @doc """

@@ -182,7 +182,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Summarizer do
   @spec extract_file_path(String.t(), String.t()) :: String.t()
   defp extract_file_path(core, full_action) do
     # If original action had a file path, append it
-    case Regex.run(~r/(?:in|at|to)\s+([a-zA-Z0-9_\-\/\.]+\.exs?)/, full_action) do
+    case Regex.run(~r{(?:in|at|to)\s+([a-zA-Z0-9_\-/\.]+\.exs?)}, full_action) do
       [_, path] ->
         "#{core} (#{path})"
 

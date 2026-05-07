@@ -402,7 +402,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCz do
 
       text ->
         text
-        |> String.split(~r/[,;\/]/)
+        |> String.split(~r{[,;/]})
         |> Enum.map(&String.trim/1)
         |> Enum.reject(&(&1 == ""))
     end

@@ -366,7 +366,7 @@ defmodule Prismatic.SEADF.QualityGuardian do
 
   defp extract_overall_score(lines) do
     Enum.find_value(lines, 0, fn line ->
-      case Regex.run(~r/QUALITY SCORE:\s*(\d+)\/100/, line) do
+      case Regex.run(~r{QUALITY SCORE:\s*(\d+)/100}, line) do
         [_, score] -> String.to_integer(score)
         _ -> nil
       end

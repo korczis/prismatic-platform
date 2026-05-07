@@ -761,7 +761,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   defp normalize_source(source) when is_binary(source) do
     source
     |> String.downcase()
-    |> String.replace(~r/https?:\/\//, "")
+    |> String.replace(~r{https?://}, "")
     |> String.replace(~r/www\./, "")
     |> String.split("/")
     |> List.first()

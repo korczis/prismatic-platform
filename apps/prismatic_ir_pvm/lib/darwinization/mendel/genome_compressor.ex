@@ -109,9 +109,9 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   - `[:genome_compressor, :batch, :complete]`
   """
 
-  require Logger
-
   alias IR.Case, as: IRCase
+
+  require Logger
 
   # ============================================================================
   # Type Definitions
@@ -794,10 +794,10 @@ defmodule Darwinization.Mendel.GenomeCompressor do
     parent_map = Map.from_struct(parent)
 
     Enum.reduce(current_map, [], fn {key, value}, acc ->
-      if Map.get(parent_map, key) != value do
-        [{key, value} | acc]
-      else
+      if Map.get(parent_map, key) == value do
         acc
+      else
+        [{key, value} | acc]
       end
     end)
   end
@@ -817,8 +817,7 @@ defmodule Darwinization.Mendel.GenomeCompressor do
       |> MapSet.intersection(parent_keys)
       |> MapSet.to_list()
       |> Enum.filter(fn k -> Map.get(current, k) != Map.get(parent, k) end)
-      |> Enum.map(fn k -> {k, Map.get(current, k)} end)
-      |> Map.new()
+      |> Map.new(fn k -> {k, Map.get(current, k)} end)
 
     %{added: added, removed: removed, changed: changed}
   end
@@ -1076,9 +1075,13 @@ defmodule Darwinization.Mendel.GenomeCompressor do
     # Find closest parent by generation
     candidates = Enum.take(sorted_genomes, max_idx)
 
-    Enum.min_by(candidates, fn candidate ->
-      abs(candidate.generation - genome.generation + 1)
-    end, fn -> hd(sorted_genomes) end)
+    Enum.min_by(
+      candidates,
+      fn candidate ->
+        abs(candidate.generation - genome.generation + 1)
+      end,
+      fn -> hd(sorted_genomes) end
+    )
   end
 
   defp estimate_metadata_size(metadata) when is_map(metadata) do

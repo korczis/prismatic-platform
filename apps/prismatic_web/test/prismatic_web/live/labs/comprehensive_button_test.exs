@@ -367,7 +367,7 @@ defmodule PrismaticWeb.Labs.ComprehensiveButtonTest do
       new_view |> element("button", "Create Lab") |> render_click()
 
       # Should redirect to lab detail
-      assert_redirect(new_view, ~r/\/labs\/lab_\d+/)
+      assert_redirect(new_view, ~r{/labs/lab_\d+})
 
       # Navigate to Sessions from lab detail would be tested here
       # (mocked lab ID for testing)

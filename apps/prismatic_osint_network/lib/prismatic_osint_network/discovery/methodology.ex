@@ -364,7 +364,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
   end
 
   defp valid_cidr?(target) do
-    String.match?(target, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\/\d{1,2}$/)
+    String.match?(target, ~r|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/\d{1,2}$|)
   end
 
   defp extract_hosts(passive_results) do

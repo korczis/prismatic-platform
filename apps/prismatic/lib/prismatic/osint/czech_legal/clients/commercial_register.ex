@@ -181,7 +181,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
   end
 
   defp extract_id_from_url(url) do
-    case Regex.run(~r/detail[\/=](\w+)/, url) do
+    case Regex.run(~r{detail[/=](\w+)}, url) do
       [_, id] -> id
       _ -> "UNKNOWN_#{:rand.uniform(99999)}"
     end
@@ -256,7 +256,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
     # Try multiple Czech date formats
     formats = [
       ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
-      ~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/,
+      ~r|(\d{1,2})/(\d{1,2})/(\d{4})|,
       ~r/(\d{4})-(\d{1,2})-(\d{1,2})/
     ]
 

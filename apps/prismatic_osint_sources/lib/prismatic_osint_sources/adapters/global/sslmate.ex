@@ -162,8 +162,8 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
     domain =
       subject
       |> String.trim()
-      |> String.replace(~r/^https?:\/\//, "")
-      |> String.replace(~r/\/.*$/, "")
+      |> String.replace(~r{^https?://}, "")
+      |> String.replace(~r{/.*$}, "")
       |> String.replace(~r/:.*$/, "")
 
     {:ok, domain}

@@ -63,9 +63,9 @@ defmodule Credo.Check.Warning.OptimizedIoPutsInProduction do
            (exclude_scripts and is_script?(filename)))
   end
 
-  @test_file_pattern ~r/_test\.exs$|\/test\//
-  @mix_task_pattern ~r/\/mix\/tasks\/|mix_tasks|\/lib\/mix\/.*\.ex$/
-  @script_pattern ~r/\/scripts?\/|\.exs$(?!.*\/test\/)/
+  @test_file_pattern ~r{_test\.exs$|/test/}
+  @mix_task_pattern ~r{/mix/tasks/|mix_tasks|/lib/mix/.*\.ex$}
+  @script_pattern ~r{/scripts?/|\.exs$(?!.*/test/)}
 
   defp is_test_file?(filename), do: Regex.match?(@test_file_pattern, filename)
   defp is_mix_task?(filename), do: Regex.match?(@mix_task_pattern, filename)

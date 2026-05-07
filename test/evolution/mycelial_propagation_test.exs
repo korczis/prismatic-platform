@@ -134,7 +134,7 @@ defmodule EvolutionTest.MycelialPropagationTest do
       pattern = %{
         type: "regex-fix",
         description: "Fix invalid regex syntax",
-        find: ~r/text:\s*\/([^\/]+)\//,
+        find: ~r{text:\s*/([^/]+)/},
         replace: "text: ~r/\\1/",
         scope: "test-files",
         risk_level: "low"

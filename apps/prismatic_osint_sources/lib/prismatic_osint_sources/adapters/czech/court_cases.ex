@@ -553,7 +553,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
       # DD.MM.YYYY
       ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
       # DD/MM/YYYY
-      ~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/,
+      ~r|(\d{1,2})/(\d{1,2})/(\d{4})|,
       # YYYY-MM-DD
       ~r/(\d{4})-(\d{1,2})-(\d{1,2})/
     ]

@@ -656,7 +656,7 @@ defmodule PrismaticCer.TaxAuthority do
   defp extract_ownership_from_xml(xml_body) do
     # Extract ownership data from XML response
     # Pattern for typical Czech government XML format
-    owner_pattern = ~r/<majitel>.*?<jmeno>([^<]*)<\/jmeno>.*?<podil>([^<]*)<\/podil>.*?<\/majitel>/is
+    owner_pattern = ~r{<majitel>.*?<jmeno>([^<]*)</jmeno>.*?<podil>([^<]*)</podil>.*?</majitel>}is
 
     owners = Regex.scan(owner_pattern, xml_body)
     |> Enum.map(fn [_, name, share] ->

@@ -81,7 +81,7 @@ defmodule Prismatic.Healing.AutoFixer do
   # Known warning patterns and their fix strategies
   @warning_patterns [
     # Undefined function warnings
-    {~r/undefined function (\w+)\/(\d+)/, :add_missing_function},
+    {~r{undefined function (\w+)/(\d+)}, :add_missing_function},
     {~r/undefined module (\w+)/, :add_missing_module},
 
     # Telemetry warnings
@@ -266,7 +266,7 @@ defmodule Prismatic.Healing.AutoFixer do
   # Helper Functions
 
   defp extract_function_info(message) do
-    case Regex.run(~r/undefined function (\w+)\/(\d+)/, message) do
+    case Regex.run(~r{undefined function (\w+)/(\d+)}, message) do
       [_, function, arity] ->
         # Try to get module from context
         {:ok, "UnknownModule", function, String.to_integer(arity)}

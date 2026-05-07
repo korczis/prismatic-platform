@@ -218,7 +218,7 @@ defmodule PrismaticApi.Versioning.VersionRouter do
   defp extract_from_accept_header(conn) do
     case Plug.Conn.get_req_header(conn, "accept") do
       [accept | _] ->
-        case Regex.run(~r/application\/vnd\.prismatic\.v(\d+)\+json/, accept) do
+        case Regex.run(~r{application/vnd\.prismatic\.v(\d+)\+json}, accept) do
           [_, version] -> version
           _ -> nil
         end

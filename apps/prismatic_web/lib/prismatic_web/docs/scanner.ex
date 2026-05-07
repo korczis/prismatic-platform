@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Docs.Scanner do
       lines
       |> Enum.with_index(1)
       |> Enum.flat_map(fn {line_content, line_num} ->
-        ~r/<a\s+[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>([^<]*)<\/a>/i
+        ~r{<a\s+[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>([^<]*)</a>}i
         |> Regex.scan(line_content)
         |> Enum.map(fn [_, href, text] ->
           %{

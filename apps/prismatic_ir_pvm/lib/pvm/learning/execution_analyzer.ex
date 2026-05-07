@@ -72,6 +72,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
 
   use GenServer
+
   require Logger
 
   # ============================================================================
@@ -157,7 +158,8 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   @max_execution_records 100_000
 
   # Pattern analysis frequency
-  @pattern_analysis_interval_ms 300_000  # 5 minutes
+  # 5 minutes
+  @pattern_analysis_interval_ms 300_000
 
   # ============================================================================
   # Client API
@@ -270,17 +272,19 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     config = build_config(opts)
 
     # Create ETS tables for data storage
-    execution_history = :ets.new(:execution_history, [
-      :ordered_set,
-      :public,
-      read_concurrency: true
-    ])
+    execution_history =
+      :ets.new(:execution_history, [
+        :ordered_set,
+        :public,
+        read_concurrency: true
+      ])
 
-    pattern_cache = :ets.new(:pattern_cache, [
-      :set,
-      :public,
-      read_concurrency: true
-    ])
+    pattern_cache =
+      :ets.new(:pattern_cache, [
+        :set,
+        :public,
+        read_concurrency: true
+      ])
 
     state = %{
       config: config,
@@ -322,7 +326,12 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   @impl GenServer
   def handle_call({:get_recommendations, opts}, _from, state) do
     recommendations = generate_recommendations(opts, state)
-    new_stats = %{state.analysis_stats | recommendations_generated: state.analysis_stats.recommendations_generated + length(recommendations)}
+
+    new_stats = %{
+      state.analysis_stats
+      | recommendations_generated: state.analysis_stats.recommendations_generated + length(recommendations)
+    }
+
     {:reply, {:ok, recommendations}, %{state | analysis_stats: new_stats}}
   end
 
@@ -335,11 +344,13 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.analysis_stats, %{
-      execution_records_count: :ets.info(state.execution_history, :size),
-      cached_patterns_count: :ets.info(state.pattern_cache, :size),
-      window_size_hours: state.config.window_size_hours
-    })
+    stats =
+      Map.merge(state.analysis_stats, %{
+        execution_records_count: :ets.info(state.execution_history, :size),
+        cached_patterns_count: :ets.info(state.pattern_cache, :size),
+        window_size_hours: state.config.window_size_hours
+      })
+
     {:reply, stats, state}
   end
 
@@ -368,6 +379,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
       analysis_stats: state.analysis_stats,
       exported_at: DateTime.utc_now() |> DateTime.to_iso8601()
     }
+
     {:reply, {:ok, export}, state}
   end
 
@@ -431,9 +443,12 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   defp build_config(opts) do
     %{
       window_size_hours: Keyword.get(opts, :window_size_hours, @default_config.window_size_hours),
-      pattern_detection_threshold: Keyword.get(opts, :pattern_detection_threshold, @default_config.pattern_detection_threshold),
-      anomaly_detection_sensitivity: Keyword.get(opts, :anomaly_detection_sensitivity, @default_config.anomaly_detection_sensitivity),
-      recommendation_confidence_threshold: Keyword.get(opts, :recommendation_confidence_threshold, @default_config.recommendation_confidence_threshold)
+      pattern_detection_threshold:
+        Keyword.get(opts, :pattern_detection_threshold, @default_config.pattern_detection_threshold),
+      anomaly_detection_sensitivity:
+        Keyword.get(opts, :anomaly_detection_sensitivity, @default_config.anomaly_detection_sensitivity),
+      recommendation_confidence_threshold:
+        Keyword.get(opts, :recommendation_confidence_threshold, @default_config.recommendation_confidence_threshold)
     }
   end
 
@@ -446,7 +461,9 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   # ============================================================================
 
   defp calculate_performance_metrics(session_or_scope, opts, state) do
-    window_start = Keyword.get(opts, :window_start, DateTime.add(DateTime.utc_now(), -state.config.window_size_hours, :hour))
+    window_start =
+      Keyword.get(opts, :window_start, DateTime.add(DateTime.utc_now(), -state.config.window_size_hours, :hour))
+
     window_end = Keyword.get(opts, :window_end, DateTime.utc_now())
 
     executions = get_executions_in_window(session_or_scope, window_start, window_end, state)
@@ -471,27 +488,31 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     end_timestamp = DateTime.to_unix(window_end, :microsecond)
 
     # Traverse ETS table in timestamp order
-    :ets.foldl(fn {{timestamp, session_id, _instruction_id}, execution_data}, acc ->
-      cond do
-        timestamp < start_timestamp or timestamp > end_timestamp ->
-          acc
+    :ets.foldl(
+      fn {{timestamp, session_id, _instruction_id}, execution_data}, acc ->
+        cond do
+          timestamp < start_timestamp or timestamp > end_timestamp ->
+            acc
 
-        session_or_scope == :all ->
-          [execution_data | acc]
+          session_or_scope == :all ->
+            [execution_data | acc]
 
-        session_or_scope == session_id ->
-          [execution_data | acc]
+          session_or_scope == session_id ->
+            [execution_data | acc]
 
-        true ->
-          acc
-      end
-    end, [], state.execution_history)
+          true ->
+            acc
+        end
+      end,
+      [],
+      state.execution_history
+    )
   end
 
   defp calculate_metrics_from_executions(executions, window_start, window_end) do
     durations = Enum.map(executions, & &1.duration_ms)
-    successes = Enum.count(executions, & &1.result == :success)
-    failures = Enum.count(executions, & &1.result != :success)
+    successes = Enum.count(executions, &(&1.result == :success))
+    failures = Enum.count(executions, &(&1.result != :success))
     total = length(executions)
 
     # Calculate window duration in seconds
@@ -558,20 +579,23 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   defp find_repeated_sequences(sequence, session_id, executions) do
     # Simple pattern: look for sequences that repeat at least 3 times
     max_window = min(5, div(length(sequence), 3))
-    patterns = if max_window >= 2 do
-      for window_size <- 2..max_window do
-        find_patterns_of_size(sequence, window_size, session_id, executions)
+
+    patterns =
+      if max_window >= 2 do
+        for window_size <- 2..max_window do
+          find_patterns_of_size(sequence, window_size, session_id, executions)
+        end
+      else
+        []
       end
-    else
-      []
-    end
 
     List.flatten(patterns)
   end
 
   defp find_patterns_of_size(sequence, window_size, session_id, executions) do
-    windows = sequence
-              |> Enum.chunk_every(window_size, 1, :discard)
+    windows =
+      sequence
+      |> Enum.chunk_every(window_size, 1, :discard)
 
     window_counts = Enum.frequencies(windows)
 
@@ -581,7 +605,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
       %{
         type: :recurring,
         description: "Recurring instruction pattern in session #{session_id}: #{inspect(pattern)}",
-        frequency: (if windows != [], do: count / length(windows), else: 0.0),
+        frequency: if(windows == [], do: 0.0, else: count / length(windows)),
         impact: determine_pattern_impact(count, length(executions)),
         first_seen: executions |> Enum.map(& &1.start_time) |> Enum.min(),
         last_seen: executions |> Enum.map(& &1.end_time) |> Enum.max(),
@@ -606,30 +630,33 @@ defmodule PVM.Learning.ExecutionAnalyzer do
         []
       else
         mean = Enum.sum(durations) / length(durations)
-        variance = Enum.sum(Enum.map(durations, &(:math.pow(&1 - mean, 2)))) / length(durations)
+        variance = Enum.sum(Enum.map(durations, &:math.pow(&1 - mean, 2))) / length(durations)
         std_dev = :math.sqrt(variance)
 
         threshold = mean + state.config.anomaly_detection_sensitivity * std_dev
 
-        anomalies = Enum.filter(executions, & &1.duration_ms > threshold)
+        anomalies = Enum.filter(executions, &(&1.duration_ms > threshold))
 
-        if anomalies != [] do
-          [%{
-            type: :anomaly,
-            description: "Performance anomalies detected: #{length(anomalies)} executions significantly slower than average",
-            frequency: length(anomalies) / length(executions),
-            impact: determine_anomaly_impact(anomalies, mean),
-            first_seen: anomalies |> Enum.map(& &1.start_time) |> Enum.min(),
-            last_seen: anomalies |> Enum.map(& &1.end_time) |> Enum.max(),
-            occurrences: length(anomalies),
-            metadata: %{
-              threshold_ms: threshold,
-              mean_duration_ms: mean,
-              anomaly_sessions: anomalies |> Enum.map(& &1.session_id) |> Enum.uniq()
-            }
-          }]
-        else
+        if anomalies == [] do
           []
+        else
+          [
+            %{
+              type: :anomaly,
+              description:
+                "Performance anomalies detected: #{length(anomalies)} executions significantly slower than average",
+              frequency: length(anomalies) / length(executions),
+              impact: determine_anomaly_impact(anomalies, mean),
+              first_seen: anomalies |> Enum.map(& &1.start_time) |> Enum.min(),
+              last_seen: anomalies |> Enum.map(& &1.end_time) |> Enum.max(),
+              occurrences: length(anomalies),
+              metadata: %{
+                threshold_ms: threshold,
+                mean_duration_ms: mean,
+                anomaly_sessions: anomalies |> Enum.map(& &1.session_id) |> Enum.uniq()
+              }
+            }
+          ]
         end
       end
     end
@@ -639,29 +666,30 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     # Group by instruction and find consistently slow operations
     instruction_groups = Enum.group_by(executions, & &1.instruction_id)
 
-    bottlenecks = instruction_groups
-                   |> Enum.filter(fn {_instruction_id, group_executions} ->
-                     length(group_executions) >= 3 and
-                       consistent_slow_performance?(group_executions, state)
-                   end)
-                   |> Enum.map(fn {instruction_id, group_executions} ->
-                     avg_duration = Enum.sum(Enum.map(group_executions, & &1.duration_ms)) / length(group_executions)
+    bottlenecks =
+      instruction_groups
+      |> Enum.filter(fn {_instruction_id, group_executions} ->
+        length(group_executions) >= 3 and
+          consistent_slow_performance?(group_executions, state)
+      end)
+      |> Enum.map(fn {instruction_id, group_executions} ->
+        avg_duration = Enum.sum(Enum.map(group_executions, & &1.duration_ms)) / length(group_executions)
 
-                     %{
-                       type: :bottleneck,
-                       description: "Consistent bottleneck detected in instruction: #{instruction_id}",
-                       frequency: length(group_executions) / length(executions),
-                       impact: determine_bottleneck_impact(avg_duration, group_executions),
-                       first_seen: group_executions |> Enum.map(& &1.start_time) |> Enum.min(),
-                       last_seen: group_executions |> Enum.map(& &1.end_time) |> Enum.max(),
-                       occurrences: length(group_executions),
-                       metadata: %{
-                         instruction_id: instruction_id,
-                         avg_duration_ms: avg_duration,
-                         affected_sessions: group_executions |> Enum.map(& &1.session_id) |> Enum.uniq()
-                       }
-                     }
-                   end)
+        %{
+          type: :bottleneck,
+          description: "Consistent bottleneck detected in instruction: #{instruction_id}",
+          frequency: length(group_executions) / length(executions),
+          impact: determine_bottleneck_impact(avg_duration, group_executions),
+          first_seen: group_executions |> Enum.map(& &1.start_time) |> Enum.min(),
+          last_seen: group_executions |> Enum.map(& &1.end_time) |> Enum.max(),
+          occurrences: length(group_executions),
+          metadata: %{
+            instruction_id: instruction_id,
+            avg_duration_ms: avg_duration,
+            affected_sessions: group_executions |> Enum.map(& &1.session_id) |> Enum.uniq()
+          }
+        }
+      end)
 
     bottlenecks
   end
@@ -672,17 +700,21 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
     # Consider slow if average duration > 200ms and all executions > 100ms
     # More reasonable thresholds for realistic test scenarios
-    avg_duration > 200 and Enum.all?(durations, & &1 > 100)
+    avg_duration > 200 and Enum.all?(durations, &(&1 > 100))
   end
 
   defp detect_failure_patterns(executions, _state) do
-    failures = Enum.filter(executions, & &1.result != :success)
+    failures = Enum.filter(executions, &(&1.result != :success))
 
-    if failures != [] do
+    if failures == [] do
+      []
+
+      # More than 10% failure rate
+      # Group failures by error details to find common patterns
+    else
       failure_rate = length(failures) / length(executions)
 
-      if failure_rate > 0.1 do  # More than 10% failure rate
-        # Group failures by error details to find common patterns
+      if failure_rate > 0.1 do
         error_groups = Enum.group_by(failures, & &1.error_details)
 
         error_groups
@@ -706,8 +738,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
       else
         []
       end
-    else
-      []
     end
   end
 
@@ -736,9 +766,12 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
   defp determine_bottleneck_impact(avg_duration, _executions) do
     cond do
-      avg_duration > 10_000 -> :critical  # > 10 seconds
-      avg_duration > 5_000 -> :high       # > 5 seconds
-      avg_duration > 2_000 -> :medium     # > 2 seconds
+      # > 10 seconds
+      avg_duration > 10_000 -> :critical
+      # > 5 seconds
+      avg_duration > 5_000 -> :high
+      # > 2 seconds
+      avg_duration > 2_000 -> :medium
       true -> :low
     end
   end
@@ -757,56 +790,71 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     recommendations = recommendations ++ resource_optimization_recommendations(state)
 
     # Filter by confidence threshold
-    Enum.filter(recommendations, & &1.confidence >= state.config.recommendation_confidence_threshold)
+    Enum.filter(recommendations, &(&1.confidence >= state.config.recommendation_confidence_threshold))
   end
 
   defp performance_based_recommendations(metrics) do
     recommendations = []
 
     # High error rate recommendations
-    recommendations = if metrics.error_rate > 0.1 do
-      [%{
-        type: :monitoring,
-        priority: :high,
-        description: "High error rate detected (#{Float.round(metrics.error_rate * 100, 1)}%). Investigate failure patterns and implement error handling improvements.",
-        expected_impact: "Reduce error rate by 50-80% through targeted fixes",
-        implementation_effort: :medium,
-        confidence: 0.9,
-        supporting_data: %{current_error_rate: metrics.error_rate, target_error_rate: 0.05}
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if metrics.error_rate > 0.1 do
+        [
+          %{
+            type: :monitoring,
+            priority: :high,
+            description:
+              "High error rate detected (#{Float.round(metrics.error_rate * 100, 1)}%). Investigate failure patterns and implement error handling improvements.",
+            expected_impact: "Reduce error rate by 50-80% through targeted fixes",
+            implementation_effort: :medium,
+            confidence: 0.9,
+            supporting_data: %{current_error_rate: metrics.error_rate, target_error_rate: 0.05}
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Performance degradation recommendations
-    recommendations = if metrics.p95_duration > 5000 do
-      [%{
-        type: :optimization,
-        priority: :high,
-        description: "95th percentile latency is high (#{Float.round(metrics.p95_duration, 0)}ms). Consider performance optimization.",
-        expected_impact: "Reduce P95 latency by 30-60% through optimization",
-        implementation_effort: :high,
-        confidence: 0.8,
-        supporting_data: %{current_p95_ms: metrics.p95_duration, target_p95_ms: 2000}
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if metrics.p95_duration > 5000 do
+        [
+          %{
+            type: :optimization,
+            priority: :high,
+            description:
+              "95th percentile latency is high (#{Float.round(metrics.p95_duration, 0)}ms). Consider performance optimization.",
+            expected_impact: "Reduce P95 latency by 30-60% through optimization",
+            implementation_effort: :high,
+            confidence: 0.8,
+            supporting_data: %{current_p95_ms: metrics.p95_duration, target_p95_ms: 2000}
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Throughput optimization recommendations
-    recommendations = if metrics.throughput_per_second < 1.0 and metrics.total_executions > 100 do
-      [%{
-        type: :scaling,
-        priority: :medium,
-        description: "Low throughput detected (#{Float.round(metrics.throughput_per_second, 2)}/sec). Consider parallelization or scaling improvements.",
-        expected_impact: "Increase throughput by 2-5x through parallelization",
-        implementation_effort: :high,
-        confidence: 0.7,
-        supporting_data: %{current_throughput: metrics.throughput_per_second, target_throughput: 5.0}
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if metrics.throughput_per_second < 1.0 and metrics.total_executions > 100 do
+        [
+          %{
+            type: :scaling,
+            priority: :medium,
+            description:
+              "Low throughput detected (#{Float.round(metrics.throughput_per_second, 2)}/sec). Consider parallelization or scaling improvements.",
+            expected_impact: "Increase throughput by 2-5x through parallelization",
+            implementation_effort: :high,
+            confidence: 0.7,
+            supporting_data: %{current_throughput: metrics.throughput_per_second, target_throughput: 5.0}
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -816,40 +864,48 @@ defmodule PVM.Learning.ExecutionAnalyzer do
       case pattern.type do
         :recurring ->
           if pattern.impact in [:high, :critical] do
-            [%{
-              type: :optimization,
-              priority: impact_to_priority(pattern.impact),
-              description: "Optimize recurring pattern: #{pattern.description}. Consider caching or batch processing.",
-              expected_impact: "Reduce execution time by 40-70% through pattern optimization",
-              implementation_effort: :medium,
-              confidence: 0.8,
-              supporting_data: pattern.metadata
-            }]
+            [
+              %{
+                type: :optimization,
+                priority: impact_to_priority(pattern.impact),
+                description:
+                  "Optimize recurring pattern: #{pattern.description}. Consider caching or batch processing.",
+                expected_impact: "Reduce execution time by 40-70% through pattern optimization",
+                implementation_effort: :medium,
+                confidence: 0.8,
+                supporting_data: pattern.metadata
+              }
+            ]
           else
             []
           end
 
         :bottleneck ->
-          [%{
-            type: :optimization,
-            priority: impact_to_priority(pattern.impact),
-            description: "Address bottleneck: #{pattern.description}. Consider algorithm optimization or resource scaling.",
-            expected_impact: "Reduce bottleneck execution time by 50-80%",
-            implementation_effort: :high,
-            confidence: 0.9,
-            supporting_data: pattern.metadata
-          }]
+          [
+            %{
+              type: :optimization,
+              priority: impact_to_priority(pattern.impact),
+              description:
+                "Address bottleneck: #{pattern.description}. Consider algorithm optimization or resource scaling.",
+              expected_impact: "Reduce bottleneck execution time by 50-80%",
+              implementation_effort: :high,
+              confidence: 0.9,
+              supporting_data: pattern.metadata
+            }
+          ]
 
         :anomaly ->
-          [%{
-            type: :monitoring,
-            priority: impact_to_priority(pattern.impact),
-            description: "Investigate anomaly: #{pattern.description}. Set up monitoring and alerting.",
-            expected_impact: "Early detection and prevention of performance issues",
-            implementation_effort: :low,
-            confidence: 0.85,
-            supporting_data: pattern.metadata
-          }]
+          [
+            %{
+              type: :monitoring,
+              priority: impact_to_priority(pattern.impact),
+              description: "Investigate anomaly: #{pattern.description}. Set up monitoring and alerting.",
+              expected_impact: "Early detection and prevention of performance issues",
+              implementation_effort: :low,
+              confidence: 0.85,
+              supporting_data: pattern.metadata
+            }
+          ]
 
         _ ->
           []
@@ -863,19 +919,24 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     recommendations = []
 
     # Memory usage recommendations
-    recommendations = if execution_count > @max_execution_records * 0.8 do
-      [%{
-        type: :optimization,
-        priority: :medium,
-        description: "High memory usage from execution history. Consider implementing data archival or retention policies.",
-        expected_impact: "Reduce memory usage by 60-80% while maintaining analysis capability",
-        implementation_effort: :medium,
-        confidence: 0.8,
-        supporting_data: %{current_records: execution_count, recommended_max: @max_execution_records}
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if execution_count > @max_execution_records * 0.8 do
+        [
+          %{
+            type: :optimization,
+            priority: :medium,
+            description:
+              "High memory usage from execution history. Consider implementing data archival or retention policies.",
+            expected_impact: "Reduce memory usage by 60-80% while maintaining analysis capability",
+            implementation_effort: :medium,
+            confidence: 0.8,
+            supporting_data: %{current_records: execution_count, recommended_max: @max_execution_records}
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -908,8 +969,8 @@ defmodule PVM.Learning.ExecutionAnalyzer do
       recommendations: recommendations,
       summary: %{
         total_patterns: length(patterns),
-        critical_patterns: Enum.count(patterns, & &1.impact == :critical),
-        high_priority_recommendations: Enum.count(recommendations, & &1.priority == :high),
+        critical_patterns: Enum.count(patterns, &(&1.impact == :critical)),
+        high_priority_recommendations: Enum.count(recommendations, &(&1.priority == :high)),
         overall_health_score: calculate_health_score(performance_metrics, patterns)
       }
     }
@@ -920,16 +981,17 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     score = 100.0
 
     # Deduct for poor performance
-    score = score - (metrics.error_rate * 50)  # Error rate impact
+    # Error rate impact
+    score = score - metrics.error_rate * 50
     score = if metrics.p95_duration > 5000, do: score - 20, else: score
     score = if metrics.throughput_per_second < 1.0, do: score - 10, else: score
 
     # Deduct for critical patterns
-    critical_patterns = Enum.count(patterns, & &1.impact == :critical)
-    high_patterns = Enum.count(patterns, & &1.impact == :high)
+    critical_patterns = Enum.count(patterns, &(&1.impact == :critical))
+    high_patterns = Enum.count(patterns, &(&1.impact == :high))
 
-    score = score - (critical_patterns * 15)
-    score = score - (high_patterns * 5)
+    score = score - critical_patterns * 15
+    score = score - high_patterns * 5
 
     max(score, 0.0)
   end
@@ -964,11 +1026,16 @@ defmodule PVM.Learning.ExecutionAnalyzer do
       # Remove oldest 10% of records
       remove_count = div(current_size, 10)
 
-      oldest_keys = :ets.foldl(fn {key, _data}, acc ->
-        [key | acc]
-      end, [], execution_history)
-      |> Enum.sort()
-      |> Enum.take(remove_count)
+      oldest_keys =
+        :ets.foldl(
+          fn {key, _data}, acc ->
+            [key | acc]
+          end,
+          [],
+          execution_history
+        )
+        |> Enum.sort()
+        |> Enum.take(remove_count)
 
       Enum.each(oldest_keys, fn key ->
         :ets.delete(execution_history, key)
@@ -978,4 +1045,3 @@ defmodule PVM.Learning.ExecutionAnalyzer do
     end
   end
 end
-

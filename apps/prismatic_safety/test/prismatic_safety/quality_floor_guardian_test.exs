@@ -264,7 +264,7 @@ defmodule Prismatic.Safety.QualityFloorGuardianTest do
       output = "Quality Score: 95/100\nAll checks passed"
 
       # This simulates what the guardian does internally
-      case Regex.run(~r/Quality Score:\s*(\d+)\/100/, output) do
+      case Regex.run(~r{Quality Score:\s*(\d+)/100}, output) do
         [_, score_str] ->
           score = String.to_integer(score_str)
           assert score == 95
@@ -277,7 +277,7 @@ defmodule Prismatic.Safety.QualityFloorGuardianTest do
     test "handles missing quality score gracefully" do
       output = "Some output without score"
 
-      result = Regex.run(~r/Quality Score:\s*(\d+)\/100/, output)
+      result = Regex.run(~r{Quality Score:\s*(\d+)/100}, output)
       assert result == nil
     end
   end

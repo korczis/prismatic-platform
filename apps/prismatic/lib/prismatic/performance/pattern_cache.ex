@@ -83,7 +83,7 @@ defmodule Prismatic.Performance.PatternCache do
        "Remove debug IO.inspect calls from production code"},
       {"IO.puts debug prints", ~r/IO\.puts\(/, :warning,
        "Remove debug IO.puts calls from production code"},
-      {"Hardcoded localhost", ~r/"http:\/\/localhost/, :warning,
+      {"Hardcoded localhost", ~r{"http://localhost}, :warning,
        "Move URL to configuration or environment variable"}
     ],
     architecture_patterns: [

@@ -878,12 +878,12 @@ defmodule Mix.Tasks.Trinity.Generate do
   # Documentation enforcement for generated Lean4 files.
   # Raises Mix.Error if required documentation elements are missing.
   @lean4_required_docs [
-    {"file header", ~r/\/-\s*\n.*============/s},
+    {"file header", ~r{/-\s*\n.*============}s},
     {"entity identifier", ~r/Entity:\s+\S+/},
     {"generator attribution", ~r/Generator:\s+\S+/},
     {"generation timestamp", ~r/Generated:\s+\d{4}-\d{2}-\d{2}/},
     {"namespace declaration", ~r/namespace\s+\S+/},
-    {"theorem doc strings", ~r/\/--/},
+    {"theorem doc strings", ~r{/--}},
     {"cross-references", ~r/Cross-References|cross.?ref/i}
   ]
 
@@ -911,7 +911,7 @@ defmodule Mix.Tasks.Trinity.Generate do
     {"generation timestamp", ~r/Generated:\s+\d{4}-\d{2}-\d{2}/},
     {"exported predicates", ~r/Exported Predicates|module\(/},
     {"section markers", ~r/SECTION\s+\d+/},
-    {"predicate documentation", ~r/%\s+\w+\/\d+\s+-/},
+    {"predicate documentation", ~r{%\s+\w+/\d+\s+-}},
     {"cross-references", ~r/Cross-References|cross.?ref/i}
   ]
 

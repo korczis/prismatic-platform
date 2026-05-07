@@ -427,7 +427,7 @@ defmodule Mix.Tasks.Nclb.Validate do
         ~r/(\d+(?:,\d{3})*)\s+AIAD\s+commands/i,
         ~r/(\d+(?:,\d{3})*)\s+apps/i,
         ~r/(\d+(?:\.\d+)?M?)\s+LOC/i,
-        ~r/Quality\s+(\d+)\/(\d+)/i
+        ~r{Quality\s+(\d+)/(\d+)}i
       ]
 
       detected_claims = []

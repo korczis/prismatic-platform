@@ -57,7 +57,7 @@ defmodule SparklineWeb.Plugs.AuditLogger do
       conn.status == 429 ->
         Logger.warning("Rate limit exceeded", metadata)
 
-      conn.request_path =~ ~r/auth\/(login|register)/ && conn.status == 200 ->
+      conn.request_path =~ ~r{auth/(login|register)} && conn.status == 200 ->
         Logger.info("Authentication successful", metadata)
 
       true ->

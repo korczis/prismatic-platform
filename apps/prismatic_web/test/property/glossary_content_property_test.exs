@@ -72,7 +72,7 @@ defmodule PrismaticWeb.GlossaryContentPropertyTest do
         basename = Path.basename(file)
 
         # Find all @/glossary/ references
-        links = Regex.scan(~r/@\/glossary\/([a-z0-9-]+)\.md/, content)
+        links = Regex.scan(~r{@/glossary/([a-z0-9-]+)\.md}, content)
 
         for [_full, slug] <- links do
           assert Regex.match?(~r/^[a-z0-9]+(-[a-z0-9]+)*$/, slug),
@@ -187,7 +187,7 @@ defmodule PrismaticWeb.GlossaryContentPropertyTest do
             reduce: broken_links do
           acc ->
             content = File.read!(file)
-            links = Regex.scan(~r/@\/glossary\/([a-z0-9-]+)\.md/, content)
+            links = Regex.scan(~r{@/glossary/([a-z0-9-]+)\.md}, content)
 
             new_broken =
               for [_full, slug] <- links,

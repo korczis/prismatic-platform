@@ -448,7 +448,7 @@ defmodule Prismatic.Healing.CompileIngest do
     message
     |> String.replace(~r/line \d+/, "line N")
     |> String.replace(~r/\b[A-Z][a-zA-Z0-9_]*\.[A-Z][a-zA-Z0-9_]*/, "Module.Function")
-    |> String.replace(~r/\b[a-z_][a-zA-Z0-9_]*\/\d+/, "function/N")
+    |> String.replace(~r{\b[a-z_][a-zA-Z0-9_]*/\d+}, "function/N")
     |> String.replace(~r/"[^"]*"/, "\"string\"")
     |> String.replace(~r/\d+/, "N")
   end

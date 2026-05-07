@@ -423,7 +423,7 @@ defmodule Prismatic.NCLB.DocUpdater do
     changes = check_pattern_change(original, new, ~r/([\d.]+[KM]?)\s+LOC/, "lines of code") ++ changes
 
     # Quality score changes
-    changes = check_pattern_change(original, new, ~r/Quality (\d+)\/100/, "quality score") ++ changes
+    changes = check_pattern_change(original, new, ~r{Quality (\d+)/100}, "quality score") ++ changes
 
     changes
   end
@@ -525,7 +525,7 @@ defmodule Prismatic.NCLB.DocUpdater do
                            "<%= get_in(metrics, [:platform, :loc, :formatted_total]) || \"0\" %> LOC")
 
     # Replace quality scores
-    content = Regex.replace(~r/Quality (\d+)\/100/,
+    content = Regex.replace(~r{Quality (\d+)/100},
                            content,
                            "Quality <%= get_in(metrics, [:quality, :overall_score]) || 0 %>/100")
 

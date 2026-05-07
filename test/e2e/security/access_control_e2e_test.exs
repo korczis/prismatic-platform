@@ -291,7 +291,7 @@ defmodule PrismaticPlatform.E2E.Security.AccessControlTest do
   defp assert_redirect_to_login(session, original_route) do
     current = Wallaby.Browser.current_path(session)
 
-    if current =~ ~r/\/login|\/auth/ do
+    if current =~ ~r{/login|/auth} do
       # Verify redirect happened
       session
       |> assert_has(css(".login-form"))

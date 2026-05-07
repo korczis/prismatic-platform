@@ -220,7 +220,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
     url =
       subject
       |> String.trim()
-      |> String.replace(~r/^https?:\/\//, "")
+      |> String.replace(~r{^https?://}, "")
 
     {:ok, url}
   end

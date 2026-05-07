@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLinksTest do
       source = File.read!(source_path)
 
       literal_paths =
-        Regex.scan(~r/navigate=\{~p"(\/[a-zA-Z][^"#?{]*)"\}/, source)
+        Regex.scan(~r|navigate=\{~p"(/[a-zA-Z][^"#?{]*)"\}|, source)
         |> Enum.map(fn [_, p] -> p end)
         |> Enum.reject(fn p -> String.contains?(p, "#") or String.contains?(p, "{") end)
         |> Enum.uniq()

@@ -799,7 +799,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.Analyzer do
   defp beam_to_source_path(beam_path) do
     # Convert _build/.../ebin/module.beam to lib/.../module.ex
     beam_path
-    |> String.replace(~r/_build\/[^\/]+\/lib\/([^\/]+)\/ebin\/(.+)\.beam$/, "apps/\\1/lib/\\2.ex")
+    |> String.replace(~r{_build/[^/]+/lib/([^/]+)/ebin/(.+)\.beam$}, "apps/\\1/lib/\\2.ex")
     |> then(fn path ->
       if File.exists?(path), do: path, else: nil
     end)

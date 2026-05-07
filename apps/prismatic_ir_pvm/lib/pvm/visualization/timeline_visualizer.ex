@@ -12,65 +12,67 @@ defmodule PVM.Visualization.TimelineVisualizer do
   """
 
   use GenServer
-  require Logger
+
   alias PVM.Learning.{ExecutionAnalyzer, PatternClassifier}
+
+  require Logger
 
   # ============================================================================
   # Types and Constants
   # ============================================================================
 
   @type timeline_config :: %{
-    time_scale: :microseconds | :milliseconds | :seconds | :minutes | :hours,
-    max_executions: pos_integer(),
-    update_interval_ms: pos_integer(),
-    enable_patterns: boolean(),
-    enable_costs: boolean(),
-    interactive: boolean()
-  }
+          time_scale: :microseconds | :milliseconds | :seconds | :minutes | :hours,
+          max_executions: pos_integer(),
+          update_interval_ms: pos_integer(),
+          enable_patterns: boolean(),
+          enable_costs: boolean(),
+          interactive: boolean()
+        }
 
   @type timeline_event :: %{
-    id: String.t(),
-    session_id: String.t(),
-    instruction_id: String.t(),
-    start_time: DateTime.t(),
-    end_time: DateTime.t(),
-    duration_ms: non_neg_integer(),
-    status: :success | :failure | :timeout | :canceled,
-    resource_usage: %{
-      cpu_percentage: float(),
-      memory_bytes: non_neg_integer(),
-      io_reads: non_neg_integer(),
-      io_writes: non_neg_integer()
-    },
-    cost_data: %{
-      financial_usd: float(),
-      compute_units: non_neg_integer(),
-      estimated_efficiency: float()
-    },
-    metadata: map()
-  }
+          id: String.t(),
+          session_id: String.t(),
+          instruction_id: String.t(),
+          start_time: DateTime.t(),
+          end_time: DateTime.t(),
+          duration_ms: non_neg_integer(),
+          status: :success | :failure | :timeout | :canceled,
+          resource_usage: %{
+            cpu_percentage: float(),
+            memory_bytes: non_neg_integer(),
+            io_reads: non_neg_integer(),
+            io_writes: non_neg_integer()
+          },
+          cost_data: %{
+            financial_usd: float(),
+            compute_units: non_neg_integer(),
+            estimated_efficiency: float()
+          },
+          metadata: map()
+        }
 
   @type timeline_segment :: %{
-    start_time: DateTime.t(),
-    end_time: DateTime.t(),
-    events: [timeline_event()],
-    patterns: [map()],
-    summary: %{
-      total_executions: non_neg_integer(),
-      success_rate: float(),
-      avg_duration_ms: float(),
-      total_cost_usd: float(),
-      peak_resource_usage: map()
-    }
-  }
+          start_time: DateTime.t(),
+          end_time: DateTime.t(),
+          events: [timeline_event()],
+          patterns: [map()],
+          summary: %{
+            total_executions: non_neg_integer(),
+            success_rate: float(),
+            avg_duration_ms: float(),
+            total_cost_usd: float(),
+            peak_resource_usage: map()
+          }
+        }
 
   @type visualization_data :: %{
-    timeline_segments: [timeline_segment()],
-    overall_stats: map(),
-    pattern_annotations: [map()],
-    cost_breakdown: map(),
-    performance_markers: [map()]
-  }
+          timeline_segments: [timeline_segment()],
+          overall_stats: map(),
+          pattern_annotations: [map()],
+          cost_breakdown: map(),
+          performance_markers: [map()]
+        }
 
   @default_config %{
     time_scale: :second,
@@ -188,11 +190,13 @@ defmodule PVM.Visualization.TimelineVisualizer do
       cleanup_old_events(state.timeline_table, state.config.max_executions)
     end
 
-    {:noreply, %{state |
-      event_count: min(new_count, state.config.max_executions),
-      latest_timestamp: timeline_event.end_time,
-      stats: new_stats
-    }}
+    {:noreply,
+     %{
+       state
+       | event_count: min(new_count, state.config.max_executions),
+         latest_timestamp: timeline_event.end_time,
+         stats: new_stats
+     }}
   rescue
     error ->
       Logger.error("[TimelineVisualizer] Failed to add execution: #{inspect(error)}")
@@ -205,16 +209,19 @@ defmodule PVM.Visualization.TimelineVisualizer do
     timeline_events = Enum.map(executions, &convert_to_timeline_event/1)
 
     # Insert all events in batch
-    event_entries = Enum.map(timeline_events, fn event ->
-      {{event.start_time, event.id}, event}
-    end)
+    event_entries =
+      Enum.map(timeline_events, fn event ->
+        {{event.start_time, event.id}, event}
+      end)
 
     :ets.insert(state.timeline_table, event_entries)
 
     # Update statistics
-    new_stats = Enum.reduce(timeline_events, state.stats, fn event, acc_stats ->
-      update_statistics(acc_stats, event)
-    end)
+    new_stats =
+      Enum.reduce(timeline_events, state.stats, fn event, acc_stats ->
+        update_statistics(acc_stats, event)
+      end)
+
     new_count = state.event_count + length(timeline_events)
     latest_time = timeline_events |> Enum.map(& &1.end_time) |> Enum.max()
 
@@ -228,11 +235,13 @@ defmodule PVM.Visualization.TimelineVisualizer do
       cleanup_old_events(state.timeline_table, state.config.max_executions)
     end
 
-    {:noreply, %{state |
-      event_count: min(new_count, state.config.max_executions),
-      latest_timestamp: latest_time,
-      stats: new_stats
-    }}
+    {:noreply,
+     %{
+       state
+       | event_count: min(new_count, state.config.max_executions),
+         latest_timestamp: latest_time,
+         stats: new_stats
+     }}
   rescue
     error ->
       Logger.error("[TimelineVisualizer] Failed to add executions: #{inspect(error)}")
@@ -307,6 +316,7 @@ defmodule PVM.Visualization.TimelineVisualizer do
       timeline_span_hours: calculate_timeline_span_hours(state.timeline_table),
       throughput_per_hour: calculate_throughput_per_hour(state.stats, state.timeline_table)
     }
+
     {:reply, {:ok, summary}, state}
   rescue
     error ->
@@ -316,12 +326,14 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @impl GenServer
   def handle_call({:export_timeline, format}, _from, state) do
-    export_data = case format do
-      :json -> export_to_json(state)
-      :csv -> export_to_csv(state)
-      :svg -> export_to_svg(state)
-      _ -> {:error, :unsupported_format}
-    end
+    export_data =
+      case format do
+        :json -> export_to_json(state)
+        :csv -> export_to_csv(state)
+        :svg -> export_to_svg(state)
+        _ -> {:error, :unsupported_format}
+      end
+
     {:reply, export_data, state}
   rescue
     error ->
@@ -335,6 +347,7 @@ defmodule PVM.Visualization.TimelineVisualizer do
     if state.config.interactive do
       schedule_update()
     end
+
     {:noreply, state}
   end
 
@@ -343,11 +356,11 @@ defmodule PVM.Visualization.TimelineVisualizer do
   # ============================================================================
 
   defp build_config(opts) do
-    Map.merge(@default_config, Enum.into(opts, %{}))
+    Map.merge(@default_config, Map.new(opts))
   end
 
   defp start_pattern_classifier do
-    case PatternClassifier.start_link([name: :timeline_pattern_classifier]) do
+    case PatternClassifier.start_link(name: :timeline_pattern_classifier) do
       {:ok, pid} -> pid
       {:error, {:already_started, pid}} -> pid
       _ -> nil
@@ -355,7 +368,7 @@ defmodule PVM.Visualization.TimelineVisualizer do
   end
 
   defp start_execution_analyzer do
-    case ExecutionAnalyzer.start_link([name: :timeline_execution_analyzer]) do
+    case ExecutionAnalyzer.start_link(name: :timeline_execution_analyzer) do
       {:ok, pid} -> pid
       {:error, {:already_started, pid}} -> pid
       _ -> nil
@@ -406,6 +419,7 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   defp extract_cost_data(execution_data) do
     cost = Map.get(execution_data, :cost, %{})
+
     %{
       financial_usd: Map.get(cost, :financial_usd, 0.0),
       compute_units: Map.get(cost, :compute_units, 0),
@@ -418,20 +432,23 @@ defmodule PVM.Visualization.TimelineVisualizer do
       total_events: stats.total_events + 1,
       total_duration_ms: stats.total_duration_ms + timeline_event.duration_ms,
       total_cost_usd: stats.total_cost_usd + timeline_event.cost_data.financial_usd,
-      success_count: stats.success_count + (if timeline_event.status == :success, do: 1, else: 0),
-      failure_count: stats.failure_count + (if timeline_event.status != :success, do: 1, else: 0)
+      success_count: stats.success_count + if(timeline_event.status == :success, do: 1, else: 0),
+      failure_count: stats.failure_count + if(timeline_event.status == :success, do: 0, else: 1)
     }
   end
 
   defp analyze_patterns_async(nil, _event, _table), do: :ok
+
   defp analyze_patterns_async(classifier, timeline_event, timeline_table) do
     # Run pattern analysis in background task
     Task.start(fn ->
       recent_events = get_recent_events(timeline_table, 20) |> convert_events_for_pattern_classifier()
+
       if length(recent_events) >= 3 do
         case PatternClassifier.classify_patterns(classifier, recent_events) do
           {:ok, patterns} ->
             store_pattern_results(timeline_event.start_time, patterns)
+
           {:error, reason} ->
             Logger.debug("[TimelineVisualizer] Pattern classification failed: #{inspect(reason)}")
         end
@@ -440,14 +457,17 @@ defmodule PVM.Visualization.TimelineVisualizer do
   end
 
   defp analyze_patterns_batch(nil, _events, _table), do: :ok
+
   defp analyze_patterns_batch(classifier, timeline_events, _timeline_table) do
     if length(timeline_events) >= 3 do
       Task.start(fn ->
         converted_events = convert_events_for_pattern_classifier(timeline_events)
+
         case PatternClassifier.classify_patterns(classifier, converted_events) do
           {:ok, patterns} ->
             latest_time = timeline_events |> Enum.map(& &1.start_time) |> Enum.max()
             store_pattern_results(latest_time, patterns)
+
           {:error, reason} ->
             Logger.debug("[TimelineVisualizer] Batch pattern classification failed: #{inspect(reason)}")
         end
@@ -463,10 +483,12 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   defp cleanup_old_events(timeline_table, max_events) do
     current_count = :ets.info(timeline_table, :size)
+
     if current_count > max_events do
       excess = current_count - max_events
       # Delete oldest events
-      oldest_keys = :ets.tab2list(timeline_table)
+      oldest_keys =
+        :ets.tab2list(timeline_table)
         |> Enum.sort_by(fn {{time, _id}, _event} -> time end)
         |> Enum.take(excess)
         |> Enum.map(fn {key, _event} -> key end)
@@ -476,13 +498,19 @@ defmodule PVM.Visualization.TimelineVisualizer do
   end
 
   defp get_time_range(opts, latest_timestamp, time_scale) do
-    default_duration = case time_scale do
-      :microsecond -> 1000 # 1ms
-      :millisecond -> 60_000 # 1 minute
-      :second -> 3600 # 1 hour
-      :minute -> 1440 # 1 day
-      :hour -> 168 # 1 week
-    end
+    default_duration =
+      case time_scale do
+        # 1ms
+        :microsecond -> 1000
+        # 1 minute
+        :millisecond -> 60_000
+        # 1 hour
+        :second -> 3600
+        # 1 day
+        :minute -> 1440
+        # 1 week
+        :hour -> 168
+      end
 
     duration_units = Keyword.get(opts, :duration, default_duration)
     end_time = Keyword.get(opts, :end_time, latest_timestamp || DateTime.utc_now())
@@ -493,7 +521,9 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   defp build_timeline_data(state, {start_time, end_time}, _opts) do
     events = get_events_in_range(state.timeline_table, start_time, end_time)
-    patterns = if state.config.enable_patterns, do: get_patterns_in_range(state.pattern_table, start_time, end_time), else: []
+
+    patterns =
+      if state.config.enable_patterns, do: get_patterns_in_range(state.pattern_table, start_time, end_time), else: []
 
     segment_duration = calculate_segment_duration(state.config.time_scale)
     segments = create_timeline_segments(events, start_time, end_time, segment_duration)
@@ -547,7 +577,7 @@ defmodule PVM.Visualization.TimelineVisualizer do
     if Enum.empty?(events) do
       empty_summary
     else
-      success_count = Enum.count(events, & &1.status == :success)
+      success_count = Enum.count(events, &(&1.status == :success))
       total_duration = Enum.sum(Enum.map(events, & &1.duration_ms))
       total_cost = Enum.sum(Enum.map(events, & &1.cost_data.financial_usd))
 
@@ -569,38 +599,48 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   defp calculate_segment_duration(time_scale) do
     case time_scale do
-      :microsecond -> 100 # 100μs segments
-      :millisecond -> 100 # 100ms segments
-      :second -> 60 # 1 minute segments
-      :minute -> 60 # 1 hour segments
-      :hour -> 24 # 1 day segments
+      # 100μs segments
+      :microsecond -> 100
+      # 100ms segments
+      :millisecond -> 100
+      # 1 minute segments
+      :second -> 60
+      # 1 hour segments
+      :minute -> 60
+      # 1 day segments
+      :hour -> 24
     end
   end
 
   defp create_timeline_segments(events, start_time, end_time, segment_duration_units) do
-    time_scale = :second # Default for now
+    # Default for now
+    time_scale = :second
     current_time = start_time
     segments = []
 
     create_segments_recursive(events, current_time, end_time, segment_duration_units, time_scale, segments)
   end
 
-  defp create_segments_recursive(_events, current_time, end_time, _duration, _scale, segments) when current_time >= end_time do
+  defp create_segments_recursive(_events, current_time, end_time, _duration, _scale, segments)
+       when current_time >= end_time do
     Enum.reverse(segments)
   end
 
   defp create_segments_recursive(events, current_time, end_time, duration, scale, segments) do
     segment_end = DateTime.add(current_time, duration, scale)
-    segment_events = Enum.filter(events, fn event ->
-      DateTime.compare(event.start_time, current_time) != :lt and
-      DateTime.compare(event.start_time, segment_end) == :lt
-    end)
+
+    segment_events =
+      Enum.filter(events, fn event ->
+        DateTime.compare(event.start_time, current_time) != :lt and
+          DateTime.before?(event.start_time, segment_end)
+      end)
 
     segment = %{
       start_time: current_time,
       end_time: segment_end,
       events: segment_events,
-      patterns: [], # Would be populated with pattern data
+      # Would be populated with pattern data
+      patterns: [],
       summary: calculate_segment_summary(segment_events)
     }
 
@@ -610,13 +650,13 @@ defmodule PVM.Visualization.TimelineVisualizer do
   defp calculate_cost_breakdown(events) do
     total_cost = Enum.sum(Enum.map(events, & &1.cost_data.financial_usd))
 
-    by_session = events
+    by_session =
+      events
       |> Enum.group_by(& &1.session_id)
-      |> Enum.map(fn {session_id, session_events} ->
+      |> Map.new(fn {session_id, session_events} ->
         session_cost = Enum.sum(Enum.map(session_events, & &1.cost_data.financial_usd))
         {session_id, %{cost: session_cost, count: length(session_events)}}
       end)
-      |> Enum.into(%{})
 
     %{
       total_cost_usd: total_cost,
@@ -626,9 +666,11 @@ defmodule PVM.Visualization.TimelineVisualizer do
   end
 
   defp identify_performance_markers(events, patterns) do
-    duration_markers = events
+    duration_markers =
+      events
       |> Enum.with_index()
-      |> Enum.filter(fn {event, _idx} -> event.duration_ms > 1000 end) # >1s executions
+      # >1s executions
+      |> Enum.filter(fn {event, _idx} -> event.duration_ms > 1000 end)
       |> Enum.map(fn {event, _idx} ->
         %{
           type: :high_duration,
@@ -639,7 +681,8 @@ defmodule PVM.Visualization.TimelineVisualizer do
         }
       end)
 
-    error_markers = events
+    error_markers =
+      events
       |> Enum.filter(fn event -> event.status != :success end)
       |> Enum.map(fn event ->
         %{
@@ -650,24 +693,28 @@ defmodule PVM.Visualization.TimelineVisualizer do
         }
       end)
 
-    pattern_markers = Enum.map(patterns, fn pattern ->
-      %{
-        type: :pattern_detected,
-        timestamp: Map.get(pattern, :detected_at, DateTime.utc_now()),
-        description: "Pattern detected: #{pattern.pattern_type}",
-        confidence: pattern.confidence,
-        severity: determine_pattern_severity(pattern)
-      }
-    end)
+    pattern_markers =
+      Enum.map(patterns, fn pattern ->
+        %{
+          type: :pattern_detected,
+          timestamp: Map.get(pattern, :detected_at, DateTime.utc_now()),
+          description: "Pattern detected: #{pattern.pattern_type}",
+          confidence: pattern.confidence,
+          severity: determine_pattern_severity(pattern)
+        }
+      end)
 
     duration_markers ++ error_markers ++ pattern_markers
   end
 
   defp determine_duration_severity(duration_ms) do
     cond do
-      duration_ms > 10_000 -> :critical # >10s
-      duration_ms > 5_000 -> :warning  # >5s
-      duration_ms > 2_000 -> :info     # >2s
+      # >10s
+      duration_ms > 10_000 -> :critical
+      # >5s
+      duration_ms > 5_000 -> :warning
+      # >2s
+      duration_ms > 2_000 -> :info
       true -> :normal
     end
   end
@@ -697,7 +744,8 @@ defmodule PVM.Visualization.TimelineVisualizer do
         instruction_id: event.instruction_id,
         started_at: event.start_time,
         duration_ms: event.duration_ms,
-        result: event.status, # Convert :status to :result
+        # Convert :status to :result
+        result: event.status,
         cpu_usage: event.resource_usage.cpu_percentage,
         memory_usage: event.resource_usage.memory_bytes,
         cost: event.cost_data,
@@ -711,7 +759,9 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   defp calculate_timeline_span_hours(timeline_table) do
     case :ets.tab2list(timeline_table) do
-      [] -> 0.0
+      [] ->
+        0.0
+
       events ->
         times = Enum.map(events, fn {{time, _id}, _event} -> time end)
         earliest = Enum.min(times)
@@ -722,6 +772,7 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   defp calculate_throughput_per_hour(stats, timeline_table) do
     span_hours = calculate_timeline_span_hours(timeline_table)
+
     if span_hours > 0 do
       stats.total_events / span_hours
     else
@@ -731,12 +782,14 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   defp export_to_json(state) do
     events = :ets.tab2list(state.timeline_table) |> Enum.map(fn {_key, event} -> event end)
+
     data = %{
       events: events,
       stats: state.stats,
       config: state.config,
       exported_at: DateTime.utc_now()
     }
+
     {:ok, Jason.encode!(data)}
   end
 

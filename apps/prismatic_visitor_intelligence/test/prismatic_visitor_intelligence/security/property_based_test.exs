@@ -276,7 +276,7 @@ defmodule PrismaticVisitorIntelligence.Security.PropertyBasedTest do
 
   defp sanitize_html(input) when is_binary(input) do
     input
-    |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
+    |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
     |> String.replace(~r/javascript:/i, "")
     |> String.replace(~r/on\w+=/i, "")
     |> String.replace(~r/<[^>]+>/s, "")

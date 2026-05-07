@@ -177,6 +177,7 @@ defmodule IR.ArtifactBinding do
       if String.length(op) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, op) do
         # Log controlled atom creation for monitoring
         require Logger
+
         Logger.debug("[IR.ArtifactBinding] Creating operation atom: #{op}")
 
         # Memory Safety CASCADE: Controlled creation with strict validation

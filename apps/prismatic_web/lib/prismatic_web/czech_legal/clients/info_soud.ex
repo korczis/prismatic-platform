@@ -630,7 +630,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
   defp parse_proceedings_html(body, _context) do
     # Parse HTML table with court proceedings
     # Extract rows from the results table
-    case Regex.scan(~r/<tr[^>]*class="[^"]*vysledek[^"]*"[^>]*>(.*?)<\/tr>/s, body) do
+    case Regex.scan(~r{<tr[^>]*class="[^"]*vysledek[^"]*"[^>]*>(.*?)</tr>}s, body) do
       [] ->
         []
 
@@ -644,10 +644,10 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
   end
 
   defp parse_proceeding_row(row_content) do
-    case_number = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*spisZnacka[^"]*"[^>]*>([^<]+)<\/td>/i)
-    court = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*soud[^"]*"[^>]*>([^<]+)<\/td>/i)
-    status = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*stav[^"]*"[^>]*>([^<]+)<\/td>/i)
-    date = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*datum[^"]*"[^>]*>([^<]+)<\/td>/i)
+    case_number = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*spisZnacka[^"]*"[^>]*>([^<]+)</td>}i)
+    court = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*soud[^"]*"[^>]*>([^<]+)</td>}i)
+    status = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*stav[^"]*"[^>]*>([^<]+)</td>}i)
+    date = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*datum[^"]*"[^>]*>([^<]+)</td>}i)
 
     if case_number do
       %{
@@ -689,7 +689,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
   end
 
   defp parse_schedule_html(body) do
-    case Regex.scan(~r/<tr[^>]*class="[^"]*jednani[^"]*"[^>]*>(.*?)<\/tr>/s, body) do
+    case Regex.scan(~r{<tr[^>]*class="[^"]*jednani[^"]*"[^>]*>(.*?)</tr>}s, body) do
       [] ->
         []
 
@@ -703,11 +703,11 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
   end
 
   defp parse_hearing_row(row_content) do
-    case_number = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*spisZnacka[^"]*"[^>]*>([^<]+)<\/td>/i)
-    court = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*soud[^"]*"[^>]*>([^<]+)<\/td>/i)
-    date = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*datum[^"]*"[^>]*>([^<]+)<\/td>/i)
-    time = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*cas[^"]*"[^>]*>([^<]+)<\/td>/i)
-    room = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*mistnost[^"]*"[^>]*>([^<]+)<\/td>/i)
+    case_number = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*spisZnacka[^"]*"[^>]*>([^<]+)</td>}i)
+    court = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*soud[^"]*"[^>]*>([^<]+)</td>}i)
+    date = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*datum[^"]*"[^>]*>([^<]+)</td>}i)
+    time = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*cas[^"]*"[^>]*>([^<]+)</td>}i)
+    room = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*mistnost[^"]*"[^>]*>([^<]+)</td>}i)
 
     if case_number do
       %{

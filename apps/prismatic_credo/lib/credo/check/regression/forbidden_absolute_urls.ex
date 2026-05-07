@@ -61,16 +61,16 @@ defmodule Credo.Check.Regression.ForbiddenAbsoluteUrls do
   alias Credo.Check.Params
 
   @hardcoded_localhost_patterns [
-    ~r/http:\/\/localhost:\d+/,
-    ~r/https:\/\/localhost:\d+/,
-    ~r/http:\/\/127\.0\.0\.1:\d+/,
-    ~r/https:\/\/127\.0\.0\.1:\d+/
+    ~r{http://localhost:\d+},
+    ~r{https://localhost:\d+},
+    ~r{http://127\.0\.0\.1:\d+},
+    ~r{https://127\.0\.0\.1:\d+}
   ]
 
   @hardcoded_production_patterns [
-    ~r/https?:\/\/prismatic-reality\.com/,
-    ~r/https?:\/\/prismatic-prod\.fly\.dev/,
-    ~r/https?:\/\/prismatic-staging\.fly\.dev/
+    ~r{https?://prismatic-reality\.com},
+    ~r{https?://prismatic-prod\.fly\.dev},
+    ~r{https?://prismatic-staging\.fly\.dev}
   ]
 
   @allowed_contexts [

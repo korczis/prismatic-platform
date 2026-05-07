@@ -54,15 +54,14 @@ defmodule PrismaticHealth.Checkers.Database do
         status = determine_status(db_info, config)
 
         Checker.success_result(status, db_info)
-
       rescue
         error ->
           Telemetry.emit([:checker, :database, :error], %{
             error: Exception.message(error),
             checker: :database
           })
-          Checker.error_result({:exception, Exception.message(error)})
 
+          Checker.error_result({:exception, Exception.message(error)})
       catch
         kind, error ->
           Telemetry.emit([:checker, :database, :error], %{
@@ -70,6 +69,7 @@ defmodule PrismaticHealth.Checkers.Database do
             kind: kind,
             checker: :database
           })
+
           Checker.error_result({kind, error})
       end
     end)
@@ -108,8 +108,9 @@ defmodule PrismaticHealth.Checkers.Database do
 
   defp is_repo_module?(module) do
     Code.ensure_loaded(module)
+
     function_exported?(module, :__adapter__, 0) and
-    function_exported?(module, :query, 2)
+      function_exported?(module, :query, 2)
   rescue
     _ -> false
   end
@@ -150,11 +151,12 @@ defmodule PrismaticHealth.Checkers.Database do
       if repo_available?(repo) do
         connection_info = test_connection(repo, config)
 
-        info = Map.merge(base_info, %{
-          accessible: true,
-          adapter: get_adapter_name(repo),
-          connection_test: connection_info
-        })
+        info =
+          Map.merge(base_info, %{
+            accessible: true,
+            adapter: get_adapter_name(repo),
+            connection_test: connection_info
+          })
 
         info
         |> add_basic_queries(repo, config)
@@ -173,7 +175,7 @@ defmodule PrismaticHealth.Checkers.Database do
 
   defp repo_available?(repo) do
     Code.ensure_loaded(repo) == {:module, repo} and
-    function_exported?(repo, :__adapter__, 0)
+      function_exported?(repo, :__adapter__, 0)
   rescue
     _ -> false
   end
@@ -186,6 +188,7 @@ defmodule PrismaticHealth.Checkers.Database do
       case repo.query(config.health_query, [], timeout: config.query_timeout) do
         {:ok, %{num_rows: 1}} ->
           duration = calculate_duration(start_time)
+
           %{
             status: :connected,
             duration_ms: duration,
@@ -194,6 +197,7 @@ defmodule PrismaticHealth.Checkers.Database do
 
         {:ok, result} ->
           duration = calculate_duration(start_time)
+
           %{
             status: :connected,
             duration_ms: duration,
@@ -203,6 +207,7 @@ defmodule PrismaticHealth.Checkers.Database do
 
         {:error, reason} ->
           duration = calculate_duration(start_time)
+
           %{
             status: :error,
             duration_ms: duration,
@@ -213,6 +218,7 @@ defmodule PrismaticHealth.Checkers.Database do
     rescue
       error ->
         duration = calculate_duration(start_time)
+
         %{
           status: :exception,
           duration_ms: duration,
@@ -230,6 +236,7 @@ defmodule PrismaticHealth.Checkers.Database do
 
       kind, error ->
         duration = calculate_duration(start_time)
+
         %{
           status: :error,
           duration_ms: duration,
@@ -252,12 +259,13 @@ defmodule PrismaticHealth.Checkers.Database do
   defp add_adapter_specific_checks(info, repo, config) do
     adapter_name = get_adapter_name(repo)
 
-    adapter_checks = case adapter_name do
-      "Ecto.Adapters.Postgres" -> postgres_specific_checks(repo, config)
-      "Ecto.Adapters.MyXQL" -> mysql_specific_checks(repo, config)
-      "Ecto.Adapters.SQLite3" -> sqlite_specific_checks(repo, config)
-      _ -> %{adapter: adapter_name, specific_checks: :not_implemented}
-    end
+    adapter_checks =
+      case adapter_name do
+        "Ecto.Adapters.Postgres" -> postgres_specific_checks(repo, config)
+        "Ecto.Adapters.MyXQL" -> mysql_specific_checks(repo, config)
+        "Ecto.Adapters.SQLite3" -> sqlite_specific_checks(repo, config)
+        _ -> %{adapter: adapter_name, specific_checks: :not_implemented}
+      end
 
     Map.put(info, :adapter_checks, adapter_checks)
   end
@@ -265,38 +273,49 @@ defmodule PrismaticHealth.Checkers.Database do
   defp postgres_specific_checks(repo, config) do
     %{
       adapter: "PostgreSQL",
-      active_connections: execute_safe_query(repo,
-        "SELECT COUNT(*) as count FROM pg_stat_activity WHERE state = 'active'", config),
-      database_stats: execute_safe_query(repo,
-        "SELECT datname, numbackends, xact_commit, xact_rollback FROM pg_stat_database WHERE datname = current_database()", config),
-      replication_status: execute_safe_query(repo,
-        "SELECT COUNT(*) as replicas FROM pg_stat_replication", config),
-      locks_info: execute_safe_query(repo,
-        "SELECT COUNT(*) as blocked_queries FROM pg_stat_activity WHERE wait_event IS NOT NULL", config)
+      active_connections:
+        execute_safe_query(repo, "SELECT COUNT(*) as count FROM pg_stat_activity WHERE state = 'active'", config),
+      database_stats:
+        execute_safe_query(
+          repo,
+          "SELECT datname, numbackends, xact_commit, xact_rollback FROM pg_stat_database WHERE datname = current_database()",
+          config
+        ),
+      replication_status: execute_safe_query(repo, "SELECT COUNT(*) as replicas FROM pg_stat_replication", config),
+      locks_info:
+        execute_safe_query(
+          repo,
+          "SELECT COUNT(*) as blocked_queries FROM pg_stat_activity WHERE wait_event IS NOT NULL",
+          config
+        )
     }
   end
 
   defp mysql_specific_checks(repo, config) do
     %{
       adapter: "MySQL",
-      processlist: execute_safe_query(repo,
-        "SELECT COUNT(*) as active_connections FROM information_schema.processlist WHERE command != 'Sleep'", config),
-      innodb_status: execute_safe_query(repo,
-        "SELECT COUNT(*) as tables FROM information_schema.tables WHERE engine = 'InnoDB'", config),
-      replication_status: execute_safe_query(repo,
-        "SHOW SLAVE STATUS", config)
+      processlist:
+        execute_safe_query(
+          repo,
+          "SELECT COUNT(*) as active_connections FROM information_schema.processlist WHERE command != 'Sleep'",
+          config
+        ),
+      innodb_status:
+        execute_safe_query(
+          repo,
+          "SELECT COUNT(*) as tables FROM information_schema.tables WHERE engine = 'InnoDB'",
+          config
+        ),
+      replication_status: execute_safe_query(repo, "SHOW SLAVE STATUS", config)
     }
   end
 
   defp sqlite_specific_checks(repo, config) do
     %{
       adapter: "SQLite",
-      database_file: execute_safe_query(repo,
-        "PRAGMA database_list", config),
-      integrity_check: execute_safe_query(repo,
-        "PRAGMA quick_check", config),
-      wal_mode: execute_safe_query(repo,
-        "PRAGMA journal_mode", config)
+      database_file: execute_safe_query(repo, "PRAGMA database_list", config),
+      integrity_check: execute_safe_query(repo, "PRAGMA quick_check", config),
+      wal_mode: execute_safe_query(repo, "PRAGMA journal_mode", config)
     }
   end
 
@@ -307,6 +326,7 @@ defmodule PrismaticHealth.Checkers.Database do
       case repo.query(query, [], timeout: config.query_timeout) do
         {:ok, result} ->
           duration = calculate_duration(start_time)
+
           %{
             status: :success,
             duration_ms: duration,
@@ -316,6 +336,7 @@ defmodule PrismaticHealth.Checkers.Database do
 
         {:error, reason} ->
           duration = calculate_duration(start_time)
+
           %{
             status: :error,
             duration_ms: duration,
@@ -326,6 +347,7 @@ defmodule PrismaticHealth.Checkers.Database do
     rescue
       error ->
         duration = calculate_duration(start_time)
+
         %{
           status: :exception,
           duration_ms: duration,
@@ -343,6 +365,7 @@ defmodule PrismaticHealth.Checkers.Database do
 
       kind, error ->
         duration = calculate_duration(start_time)
+
         %{
           status: :error,
           duration_ms: duration,
@@ -356,7 +379,9 @@ defmodule PrismaticHealth.Checkers.Database do
     # Limit result size and remove sensitive data
     case result do
       %{rows: rows, columns: columns} when is_list(rows) ->
-        limited_rows = Enum.take(rows, 10)  # Limit to 10 rows
+        # Limit to 10 rows
+        limited_rows = Enum.take(rows, 10)
+
         %{
           num_rows: length(rows),
           columns: columns,
@@ -398,10 +423,17 @@ defmodule PrismaticHealth.Checkers.Database do
 
   defp get_size_query(repo) do
     case get_adapter_name(repo) do
-      "Ecto.Adapters.Postgres" -> "SELECT pg_size_pretty(pg_database_size(current_database())) as database_size"
-      "Ecto.Adapters.MyXQL" -> "SELECT SUM(data_length + index_length) as database_size FROM information_schema.tables"
-      "Ecto.Adapters.SQLite3" -> "SELECT page_count * page_size as database_size FROM pragma_page_count(), pragma_page_size()"
-      _ -> "SELECT 'unknown' as database_size"
+      "Ecto.Adapters.Postgres" ->
+        "SELECT pg_size_pretty(pg_database_size(current_database())) as database_size"
+
+      "Ecto.Adapters.MyXQL" ->
+        "SELECT SUM(data_length + index_length) as database_size FROM information_schema.tables"
+
+      "Ecto.Adapters.SQLite3" ->
+        "SELECT page_count * page_size as database_size FROM pragma_page_count(), pragma_page_size()"
+
+      _ ->
+        "SELECT 'unknown' as database_size"
     end
   end
 
@@ -409,17 +441,19 @@ defmodule PrismaticHealth.Checkers.Database do
     pool_stats = collect_pool_statistics(repos_info)
     Map.put(info, :pool_statistics, pool_stats)
   end
+
   defp maybe_add_pool_statistics(info, _repos_info, _config), do: info
 
   defp collect_pool_statistics(repos_info) do
     accessible_repos = Enum.filter(repos_info, & &1.accessible)
 
-    pool_stats = Enum.map(accessible_repos, fn repo_info ->
-      %{
-        repo: repo_info.repo,
-        pool_info: get_pool_info(repo_info.repo)
-      }
-    end)
+    pool_stats =
+      Enum.map(accessible_repos, fn repo_info ->
+        %{
+          repo: repo_info.repo,
+          pool_info: get_pool_info(repo_info.repo)
+        }
+      end)
 
     %{
       pools: pool_stats,
@@ -448,17 +482,19 @@ defmodule PrismaticHealth.Checkers.Database do
     slow_query_analysis = analyze_slow_queries(repos_info)
     Map.put(info, :slow_query_analysis, slow_query_analysis)
   end
+
   defp maybe_add_slow_query_analysis(info, _repos_info, _config), do: info
 
   defp analyze_slow_queries(repos_info) do
     # Analyze query times from connection tests and basic queries
-    query_times = Enum.flat_map(repos_info, fn repo_info ->
-      base_time = get_in(repo_info, [:connection_test, :duration_ms]) || []
-      query_times = get_in(repo_info, [:basic_queries]) || %{}
+    query_times =
+      Enum.flat_map(repos_info, fn repo_info ->
+        base_time = get_in(repo_info, [:connection_test, :duration_ms]) || []
+        query_times = get_in(repo_info, [:basic_queries]) || %{}
 
-      times = [base_time | extract_query_times(query_times)]
-      Enum.filter(times, &is_number/1)
-    end)
+        times = [base_time | extract_query_times(query_times)]
+        Enum.filter(times, &is_number/1)
+      end)
 
     case query_times do
       [] ->
@@ -470,7 +506,8 @@ defmodule PrismaticHealth.Checkers.Database do
           average_time_ms: Float.round(Enum.sum(times) / length(times), 2),
           max_time_ms: Enum.max(times),
           min_time_ms: Enum.min(times),
-          slow_queries_count: Enum.count(times, &(&1 > 1000))  # > 1 second
+          # > 1 second
+          slow_queries_count: Enum.count(times, &(&1 > 1000))
         }
     end
   end
@@ -481,6 +518,7 @@ defmodule PrismaticHealth.Checkers.Database do
     end)
     |> Enum.filter(&is_number/1)
   end
+
   defp extract_query_times(_), do: []
 
   defp add_database_recommendations(info, repos_info) do
@@ -492,56 +530,61 @@ defmodule PrismaticHealth.Checkers.Database do
     recommendations = []
 
     # Check for failed connections
-    failed_repos = Enum.filter(repos_info, fn repo_info ->
-      not repo_info.accessible or
-      get_in(repo_info, [:connection_test, :status]) != :connected
-    end)
+    failed_repos =
+      Enum.filter(repos_info, fn repo_info ->
+        not repo_info.accessible or
+          get_in(repo_info, [:connection_test, :status]) != :connected
+      end)
 
     recommendations =
-      if failed_repos != [] do
+      if failed_repos == [] do
+        recommendations
+      else
         failed_names = Enum.map(failed_repos, & &1.repo)
         ["Database connection issues detected: #{inspect(failed_names)}" | recommendations]
-      else
-        recommendations
       end
 
     # Check for slow queries
-    slow_repos = Enum.filter(repos_info, fn repo_info ->
-      duration = get_in(repo_info, [:connection_test, :duration_ms])
-      is_number(duration) and duration > 1000
-    end)
+    slow_repos =
+      Enum.filter(repos_info, fn repo_info ->
+        duration = get_in(repo_info, [:connection_test, :duration_ms])
+        is_number(duration) and duration > 1000
+      end)
 
     recommendations =
-      if slow_repos != [] do
+      if slow_repos == [] do
+        recommendations
+      else
         slow_names = Enum.map(slow_repos, & &1.repo)
         ["Slow database responses detected: #{inspect(slow_names)}" | recommendations]
-      else
-        recommendations
       end
 
     # Check for PostgreSQL-specific issues
-    postgres_repos = Enum.filter(repos_info, fn repo_info ->
-      get_in(repo_info, [:adapter_checks, :adapter]) == "PostgreSQL"
-    end)
+    postgres_repos =
+      Enum.filter(repos_info, fn repo_info ->
+        get_in(repo_info, [:adapter_checks, :adapter]) == "PostgreSQL"
+      end)
 
     recommendations =
-      if postgres_repos != [] do
-        # Check for blocking queries
-        blocking_repos = Enum.filter(postgres_repos, fn repo_info ->
-          locks_result = get_in(repo_info, [:adapter_checks, :locks_info, :result, :sample_rows])
-          case locks_result do
-            [[count]] when is_integer(count) and count > 10 -> true
-            _ -> false
-          end
-        end)
-
-        if blocking_repos != [] do
-          ["High number of blocked queries detected in PostgreSQL" | recommendations]
-        else
-          recommendations
-        end
-      else
+      if postgres_repos == [] do
         recommendations
+        # Check for blocking queries
+      else
+        blocking_repos =
+          Enum.filter(postgres_repos, fn repo_info ->
+            locks_result = get_in(repo_info, [:adapter_checks, :locks_info, :result, :sample_rows])
+
+            case locks_result do
+              [[count]] when is_integer(count) and count > 10 -> true
+              _ -> false
+            end
+          end)
+
+        if blocking_repos == [] do
+          recommendations
+        else
+          ["High number of blocked queries detected in PostgreSQL" | recommendations]
+        end
       end
 
     case recommendations do
@@ -553,22 +596,23 @@ defmodule PrismaticHealth.Checkers.Database do
   defp count_healthy_repos(repos_info) do
     Enum.count(repos_info, fn repo_info ->
       repo_info.accessible and
-      get_in(repo_info, [:connection_test, :status]) == :connected
+        get_in(repo_info, [:connection_test, :status]) == :connected
     end)
   end
 
   defp count_failed_repos(repos_info) do
     Enum.count(repos_info, fn repo_info ->
       not repo_info.accessible or
-      get_in(repo_info, [:connection_test, :status]) != :connected
+        get_in(repo_info, [:connection_test, :status]) != :connected
     end)
   end
 
   defp calculate_average_query_time(repos_info) do
-    durations = Enum.map(repos_info, fn repo_info ->
-      get_in(repo_info, [:connection_test, :duration_ms])
-    end)
-    |> Enum.filter(&is_number/1)
+    durations =
+      Enum.map(repos_info, fn repo_info ->
+        get_in(repo_info, [:connection_test, :duration_ms])
+      end)
+      |> Enum.filter(&is_number/1)
 
     case durations do
       [] -> 0.0

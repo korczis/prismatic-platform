@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
   alias Prismatic.Readme.SourceHierarchy
 
   @required_heading ~r/^#\s+.+/m
-  @parent_link ~r/\.\.\/(README\.md|\.\.\/)/
+  @parent_link ~r{\.\./(README\.md|\.\./)}
   @min_content_lines 5
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()

@@ -181,7 +181,7 @@ defmodule PrismaticAgents.Runtime.Loader do
     |> Enum.map(&Path.expand/1)
     |> Enum.uniq()
     |> Enum.find(fn path ->
-      File.dir?(path) && path =~ ~r/\.claude\/agents$/
+      File.dir?(path) && path =~ ~r{\.claude/agents$}
     end)
     |> case do
       nil -> {:error, :not_found}

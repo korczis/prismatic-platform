@@ -258,7 +258,7 @@ defmodule Mix.Tasks.Quality.Performance do
   defp group_warnings_by_file(warnings) do
     warnings
     |> Enum.group_by(fn w ->
-      case Regex.run(~r/lib\/[^:]+/, w.line) do
+      case Regex.run(~r{lib/[^:]+}, w.line) do
         [file] -> file
         _ -> "unknown"
       end

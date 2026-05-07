@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Content.MarkdownRenderer do
   defp enhance_code_blocks(html) when is_binary(html) do
     # Add copy buttons and language labels to code blocks
     Regex.replace(
-      ~r/<pre><code class="([^"]*)">(.*?)<\/code><\/pre>/s,
+      ~r{<pre><code class="([^"]*)">(.*?)</code></pre>}s,
       html,
       fn _full, class, code ->
         language = extract_language(class)
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.Content.MarkdownRenderer do
   defp optimize_links(html) when is_binary(html) do
     # Add security and UX attributes to external links
     Regex.replace(
-      ~r/<a href="(https?:\/\/[^"]+)"([^>]*)>/,
+      ~r{<a href="(https?://[^"]+)"([^>]*)>},
       html,
       ~s(<a href="\\1" target="_blank" rel="noopener noreferrer"\\2>)
     )

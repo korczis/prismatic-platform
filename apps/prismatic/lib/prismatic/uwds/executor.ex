@@ -539,8 +539,8 @@ defmodule Prismatic.UWDS.Executor do
     # Handles ${var} syntax and {{#each}} blocks (basic)
     template
     |> interpolate_string(context)
-    |> String.replace(~r/\{\{#if [^}]+\}\}.*?\{\{\/if\}\}/s, "")
-    |> String.replace(~r/\{\{#each [^}]+\}\}.*?\{\{\/each\}\}/s, "")
+    |> String.replace(~r|\{\{#if [^}]+\}\}.*?\{\{/if\}\}|s, "")
+    |> String.replace(~r|\{\{#each [^}]+\}\}.*?\{\{/each\}\}|s, "")
   end
 
   defp extract_fields(content, fields) do

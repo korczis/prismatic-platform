@@ -360,7 +360,7 @@ defmodule Sparkline.Analysis.CoreContractTest do
       sentences: length(String.split(content, ~r/[.!?]/)),
       hashtags: Regex.scan(~r/#\w+/, content) |> List.flatten(),
       mentions: Regex.scan(~r/@\w+/, content) |> List.flatten(),
-      urls: Regex.scan(~r/https?:\/\/[^\s]+/, content) |> List.flatten(),
+      urls: Regex.scan(~r{https?://[^\s]+}, content) |> List.flatten(),
       emojis: [],
       sentiment_indicators: %{positive_count: 0, negative_count: 0},
       engagement_triggers: []

@@ -344,7 +344,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   """
   @spec parse_case_number(String.t()) :: {:ok, String.t()} | {:error, term()}
   def parse_case_number(case_num) when is_binary(case_num) do
-    case Regex.run(~r/^([CTP])-(\d+)\/(\d{2})$/i, String.upcase(case_num)) do
+    case Regex.run(~r|^([CTP])-(\d+)/(\d{2})$|i, String.upcase(case_num)) do
       [_, case_type, number, year_suffix] ->
         full_year = 2000 + String.to_integer(year_suffix)
         padded_num = String.pad_leading(number, 4, "0")

@@ -110,7 +110,7 @@ defmodule PrismaticOsintCore.Bootstrap.Integration.ToolDefinitionsTest do
       for tool <- github_tools do
         repo = tool[:repo]
 
-        assert Regex.match?(~r/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+$/, repo),
+        assert Regex.match?(~r{^[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+$}, repo),
                "Tool '#{tool[:name]}' has invalid repo format: #{repo}"
       end
     end

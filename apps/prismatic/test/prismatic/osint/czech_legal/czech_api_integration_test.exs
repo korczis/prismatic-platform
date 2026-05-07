@@ -448,7 +448,7 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
         filing_date: ~D[2024-01-15]
       }
 
-      assert court_case.case_number =~ ~r/\d+\s*[A-Za-z]+\s*\d+\/\d{4}/
+      assert court_case.case_number =~ ~r|\d+\s*[A-Za-z]+\s*\d+/\d{4}|
       assert court_case.case_type in ["civil", "criminal", "administrative", "commercial"]
     end
 

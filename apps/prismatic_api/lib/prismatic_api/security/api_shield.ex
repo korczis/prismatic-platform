@@ -78,7 +78,7 @@ defmodule PrismaticApi.Security.APIShield do
 
   # XSS patterns
   @xss_patterns [
-    ~r/<script[^>]*>.*?<\/script>/is,
+    ~r{<script[^>]*>.*?</script>}is,
     ~r/<script[^>]*>/i,
     ~r/javascript:/i,
     ~r/vbscript:/i,
@@ -87,7 +87,7 @@ defmodule PrismaticApi.Security.APIShield do
     ~r/<object[^>]*>/i,
     ~r/<embed[^>]*>/i,
     ~r/<link[^>]*>/i,
-    ~r/<style[^>]*>.*?<\/style>/is,
+    ~r{<style[^>]*>.*?</style>}is,
     ~r/expression\s*\(/i,
     ~r/url\s*\(/i,
     ~r/<!--/,
@@ -101,8 +101,8 @@ defmodule PrismaticApi.Security.APIShield do
     ~r/[;&|`$]|\$\(/,
     ~r/\|\|/,
     ~r/&&/,
-    ~r/>\s*\/dev\/null/,
-    ~r/\bcat\b.*\//i,
+    ~r{>\s*/dev/null},
+    ~r{\bcat\b.*/}i,
     ~r/\bls\b.*-/i,
     ~r/\bwhoami\b/i,
     ~r/\buname\b/i,
@@ -111,8 +111,8 @@ defmodule PrismaticApi.Security.APIShield do
     ~r/\beval\b\s*\(/i,
     ~r/\bexec\b\s*\(/i,
     ~r/\bsystem\b\s*\(/i,
-    ~r/\/etc\/passwd/,
-    ~r/\/etc\/shadow/,
+    ~r{/etc/passwd},
+    ~r{/etc/shadow},
     ~r/\bbase64\b/i,
     ~r/\bcurl\b.*http/i,
     ~r/\bwget\b.*http/i
@@ -120,16 +120,16 @@ defmodule PrismaticApi.Security.APIShield do
 
   # Path traversal patterns
   @path_traversal_patterns [
-    ~r/\.\.[\/\\]/,
+    ~r{\.\.[/\\]},
     ~r/\.\.%2[fF]/,
-    ~r/%2e%2e[\/\\%]/i,
+    ~r{%2e%2e[/\\%]}i,
     ~r/\.\.%5[cC]/,
     ~r/\.\.\\/,
-    ~r/\/\.\.$/,
-    ~r/file:\/\//i,
-    ~r/\/etc\//,
-    ~r/\/proc\//,
-    ~r/\/var\/log\//,
+    ~r{/\.\.$},
+    ~r{file://}i,
+    ~r{/etc/},
+    ~r{/proc/},
+    ~r{/var/log/},
     ~r/C:\\Windows/i,
     ~r/C:\\Users/i
   ]
@@ -139,7 +139,7 @@ defmodule PrismaticApi.Security.APIShield do
     ~r/[\r\n]/,
     ~r/%0[aAdD]/,
     ~r/Set-Cookie:/i,
-    ~r/HTTP\/\d/i
+    ~r{HTTP/\d}i
   ]
 
   # ETS tables

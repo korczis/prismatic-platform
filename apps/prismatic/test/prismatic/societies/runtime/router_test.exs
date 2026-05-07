@@ -148,7 +148,7 @@ defmodule Prismatic.Societies.Runtime.RouterTest do
     end
 
     test "removes routing rule by pattern", %{router: _router} do
-      pattern = %{type: :chat_message, content: ~r/^\/society\./}
+      pattern = %{type: :chat_message, content: ~r{^/society\.}}
       assert :ok = Router.remove_rule(pattern)
     end
 
@@ -210,7 +210,7 @@ defmodule Prismatic.Societies.Runtime.RouterTest do
 
     test "regex patterns work", %{router: _router} do
       rule = %{
-        pattern: %{type: :chat_message, content: ~r/^\/custom\./},
+        pattern: %{type: :chat_message, content: ~r{^/custom\.}},
         handler: {Router, :handle_society_command},
         priority: 100,
         enabled: true

@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Routes.AuthenticationRoutesTest do
       if conn.status == 302 do
         location = conn |> get_resp_header("location") |> List.first()
         # Should redirect to home or login
-        assert location =~ ~r/\/|login|log_in/
+        assert location =~ ~r{/|login|log_in}
       end
     end
 

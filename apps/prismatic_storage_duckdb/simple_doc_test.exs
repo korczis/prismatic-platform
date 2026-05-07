@@ -49,7 +49,7 @@ if File.exists?(adr_file) do
   markdown_links = Regex.scan(~r/\[([^\]]+)\]\(([^)]+\.md)\)/, content)
   |> Enum.map(fn [_, _text, path] -> path end)
 
-  inline_refs = Regex.scan(~r/(?:\.claude|\.aiad|apps)\/[^\s)]+\.md/, content)
+  inline_refs = Regex.scan(~r{(?:\.claude|\.aiad|apps)/[^\s)]+\.md}, content)
   |> Enum.map(fn [path] -> path end)
 
   cross_refs = (markdown_links ++ inline_refs) |> Enum.uniq()

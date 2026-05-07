@@ -188,10 +188,10 @@ defmodule PrismaticWeb.SharedUtilitiesTest do
       html_string = Phoenix.HTML.safe_to_string(html)
 
       # Check for expected elements
-      assert html_string =~ ~r/<h1[^>]*id="test-heading"[^>]*>Test Heading<\/h1>/
-      assert html_string =~ ~r/<h2[^>]*id="subheading"[^>]*>Subheading<\/h2>/
+      assert html_string =~ ~r{<h1[^>]*id="test-heading"[^>]*>Test Heading</h1>}
+      assert html_string =~ ~r{<h2[^>]*id="subheading"[^>]*>Subheading</h2>}
       assert html_string =~ "<strong>bold</strong>"
-      assert html_string =~ ~r/href="http:\/\/example\.com"[^>]*target="_blank"/
+      assert html_string =~ ~r{href="http://example\.com"[^>]*target="_blank"}
       assert html_string =~ "prose prose-invert"
     end
 
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.SharedUtilitiesTest do
         html_string = Phoenix.HTML.safe_to_string(html)
         # Light theme class
         assert html_string =~ "prose prose-lg"
-        assert html_string =~ ~r/<h1[^>]*>Document \d<\/h1>/
+        assert html_string =~ ~r{<h1[^>]*>Document \d</h1>}
       end)
     end
 
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.SharedUtilitiesTest do
       Enum.each(results, fn {:ok, html} ->
         html_string = Phoenix.HTML.safe_to_string(html)
         assert html_string =~ "prose prose-invert"
-        assert html_string =~ ~r/<h1[^>]*>Doc \d<\/h1>/
+        assert html_string =~ ~r{<h1[^>]*>Doc \d</h1>}
       end)
     end
   end

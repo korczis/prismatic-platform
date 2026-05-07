@@ -190,7 +190,7 @@ defmodule Prismatic.Investigations.IR.CaseIR do
   end
 
   defp extract_urls(entities, text) do
-    url_regex = ~r/https?:\/\/[^\s]+/
+    url_regex = ~r{https?://[^\s]+}
 
     Regex.scan(url_regex, text)
     |> Enum.map(&List.first/1)
@@ -234,7 +234,7 @@ defmodule Prismatic.Investigations.IR.CaseIR do
     url
     |> String.trim()
     |> String.replace(~r/#.*$/, "")
-    |> String.replace(~r/\/$/, "")
+    |> String.replace(~r{/$}, "")
   end
 
   defp normalize_phone(phone) do

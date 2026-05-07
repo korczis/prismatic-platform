@@ -226,7 +226,7 @@ defmodule PrismaticClaude.SessionContext.Debrief do
     # Try to run quality gates check
     case System.cmd("mix", ["quality.gates", "--score-only"], stderr_to_stdout: true, cd: File.cwd!()) do
       {output, 0} ->
-        case Regex.run(~r/(\d+)\/100/, output) do
+        case Regex.run(~r{(\d+)/100}, output) do
           [_, score] -> String.to_integer(score)
           _ -> 100
         end

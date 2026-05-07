@@ -24,7 +24,7 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
 
   @contract_file_patterns [
     ~r/contract.*test\.exs$/i,
-    ~r/test\/contract\//
+    ~r{test/contract/}
   ]
 
   @contract_test_tag "contract"

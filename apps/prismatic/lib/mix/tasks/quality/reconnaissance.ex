@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
 
     # Hardcoded Strings - Environment-specific hardcoded values
     hardcoded_strings: %{
-      pattern: ~r/"(\/[^"]*|http[^"]*|localhost[^"]*)"/,
+      pattern: ~r{"(/[^"]*|http[^"]*|localhost[^"]*)"},
       check: :check_hardcoded_strings,
       priority: :high,
       category: :hardcoding,

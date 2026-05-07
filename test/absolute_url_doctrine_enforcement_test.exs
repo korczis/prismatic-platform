@@ -145,10 +145,10 @@ defmodule AbsoluteUrlDoctrineEnforcementTest do
 
             # Check for hardcoded localhost patterns
             localhost_patterns = [
-              ~r/http:\/\/localhost:\d+/,
-              ~r/https:\/\/localhost:\d+/,
-              ~r/http:\/\/127\.0\.0\.1:\d+/,
-              ~r/https:\/\/127\.0\.0\.1:\d+/
+              ~r{http://localhost:\d+},
+              ~r{https://localhost:\d+},
+              ~r{http://127\.0\.0\.1:\d+},
+              ~r{https://127\.0\.0\.1:\d+}
             ]
 
             violations = Enum.flat_map(localhost_patterns, fn pattern ->

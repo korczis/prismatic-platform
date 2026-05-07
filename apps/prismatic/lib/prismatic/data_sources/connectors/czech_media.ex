@@ -566,7 +566,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
     Logger.info("Using regex fallback for #{source}")
 
     # Extract title patterns from HTML
-    title_regex = ~r/<h3[^>]*>(.*?)<\/h3>/
+    title_regex = ~r{<h3[^>]*>(.*?)</h3>}
     url_regex = ~r/href="([^"]*#{Regex.escape(base_url)}[^"]*)"/
 
     titles = Regex.scan(title_regex, html) |> Enum.map(fn [_, title] -> clean_html(title) end)

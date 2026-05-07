@@ -362,8 +362,8 @@ defmodule PrismaticPerimeter.Sandbox.NetworkIsolation do
     host
     |> String.downcase()
     |> String.trim()
-    |> String.replace(~r/^(https?:\/\/)/, "")
-    |> String.replace(~r/[\/:].*$/, "")
+    |> String.replace(~r{^(https?://)}, "")
+    |> String.replace(~r{[/:].*$}, "")
   end
 
   defp determine_category(host, state) do

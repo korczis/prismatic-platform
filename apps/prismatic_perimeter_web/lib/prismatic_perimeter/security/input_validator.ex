@@ -25,7 +25,7 @@ defmodule PrismaticPerimeterWeb.Security.InputValidator do
   # Dangerous patterns for various injection types
   @sql_patterns ~r/(\bunion\b|\bselect\b|\binsert\b|\bupdate\b|\bdelete\b|\bdrop\b|\bexec\b|\bscript\b|--|;|\x00)/i
   @xss_patterns ~r/<script|javascript:|onerror=|onload=|<iframe|<object|<embed/i
-  @path_traversal_patterns ~r/\.\.\/|\.\.\\|\.\./
+  @path_traversal_patterns ~r{\.\./|\.\.\\|\.\.}
   @command_injection_patterns ~r/[;&|`$()]|\n|\r/
 
   @type validation_type :: :domain | :ip | :url | :email | :text | :identifier | :json | :integer

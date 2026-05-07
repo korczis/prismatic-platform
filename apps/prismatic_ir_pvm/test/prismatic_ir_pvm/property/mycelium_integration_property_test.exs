@@ -43,15 +43,17 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Agent Allocation Properties" do
     @tag property: true
     property "request_agent_allocation/3 always returns consistent correlation tracking" do
-      check all task_spec <- task_spec_generator(),
-                coordination_id <- coordination_id_generator(),
-                opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 5),
-                max_runs: @property_test_count do
-
+      check all(
+              task_spec <- task_spec_generator(),
+              coordination_id <- coordination_id_generator(),
+              opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 5),
+              max_runs: @property_test_count
+            ) do
         # Mock the GenServer to avoid actual PubSub dependencies
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, opts)
-        end)
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, opts)
+          end)
 
         case result do
           {:ok, agent_id} ->
@@ -71,13 +73,15 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "request_agent_allocation/3 handles edge cases gracefully" do
-      check all task_spec <- edge_case_task_spec_generator(),
-                coordination_id <- one_of([coordination_id_generator(), large_coordination_id_generator()]),
-                max_runs: @property_test_count do
-
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, [])
-        end)
+      check all(
+              task_spec <- edge_case_task_spec_generator(),
+              coordination_id <- one_of([coordination_id_generator(), large_coordination_id_generator()]),
+              max_runs: @property_test_count
+            ) do
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, [])
+          end)
 
         # Should never crash, even with invalid inputs
         assert result != :crash
@@ -87,15 +91,17 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "agent allocation maintains task spec immutability" do
-      check all task_spec <- task_spec_generator(),
-                coordination_id <- coordination_id_generator(),
-                max_runs: @property_test_count do
-
+      check all(
+              task_spec <- task_spec_generator(),
+              coordination_id <- coordination_id_generator(),
+              max_runs: @property_test_count
+            ) do
         original_task_spec = deep_copy(task_spec)
 
-        _result = with_mock_integration(fn ->
-          MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, [])
-        end)
+        _result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, [])
+          end)
 
         # Task spec should remain unchanged after operation
         assert task_spec == original_task_spec
@@ -106,14 +112,16 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Agent Claim/Release Properties" do
     @tag property: true
     property "claim_agent/3 with valid agent_id returns consistent results" do
-      check all agent_id <- agent_id_generator(),
-                coordination_id <- coordination_id_generator(),
-                opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
-                max_runs: @property_test_count do
-
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.claim_agent(agent_id, coordination_id, opts)
-        end)
+      check all(
+              agent_id <- agent_id_generator(),
+              coordination_id <- coordination_id_generator(),
+              opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
+              max_runs: @property_test_count
+            ) do
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.claim_agent(agent_id, coordination_id, opts)
+          end)
 
         case result do
           {:ok, returned_agent_id} ->
@@ -129,14 +137,16 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "release_agent/3 always succeeds or gracefully degrades" do
-      check all agent_id <- agent_id_generator(),
-                coordination_id <- coordination_id_generator(),
-                opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
-                max_runs: @property_test_count do
-
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.release_agent(agent_id, coordination_id, opts)
-        end)
+      check all(
+              agent_id <- agent_id_generator(),
+              coordination_id <- coordination_id_generator(),
+              opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
+              max_runs: @property_test_count
+            ) do
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.release_agent(agent_id, coordination_id, opts)
+          end)
 
         # Release should always return :ok or {:error, reason}
         assert result == :ok or match?({:error, _}, result)
@@ -145,18 +155,20 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "agent claim/release cycle maintains idempotency" do
-      check all agent_id <- agent_id_generator(),
-                coordination_id <- coordination_id_generator(),
-                max_runs: div(@property_test_count, 2) do
-
+      check all(
+              agent_id <- agent_id_generator(),
+              coordination_id <- coordination_id_generator(),
+              max_runs: div(@property_test_count, 2)
+            ) do
         # Multiple releases of the same agent should be idempotent
-        results = with_mock_integration(fn ->
-          [
-            MyceliumIntegration.release_agent(agent_id, coordination_id, []),
-            MyceliumIntegration.release_agent(agent_id, coordination_id, []),
-            MyceliumIntegration.release_agent(agent_id, coordination_id, [])
-          ]
-        end)
+        results =
+          with_mock_integration(fn ->
+            [
+              MyceliumIntegration.release_agent(agent_id, coordination_id, []),
+              MyceliumIntegration.release_agent(agent_id, coordination_id, []),
+              MyceliumIntegration.release_agent(agent_id, coordination_id, [])
+            ]
+          end)
 
         # All releases should succeed (idempotent)
         Enum.each(results, fn result ->
@@ -169,15 +181,17 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Signal Emission Properties" do
     @tag property: true
     property "emit_signal/4 validates signal type and strength consistency" do
-      check all signal_type <- signal_type_generator(),
-                strength <- signal_strength_generator(),
-                metadata <- metadata_generator(),
-                opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
-                max_runs: @property_test_count do
-
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.emit_signal(signal_type, strength, metadata, opts)
-        end)
+      check all(
+              signal_type <- signal_type_generator(),
+              strength <- signal_strength_generator(),
+              metadata <- metadata_generator(),
+              opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
+              max_runs: @property_test_count
+            ) do
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.emit_signal(signal_type, strength, metadata, opts)
+          end)
 
         # Signal emission should always return :ok or {:error, reason}
         assert result == :ok or match?({:error, _}, result)
@@ -186,16 +200,18 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "signal emission preserves metadata structure" do
-      check all signal_type <- signal_type_generator(),
-                strength <- signal_strength_generator(),
-                metadata <- metadata_generator(),
-                max_runs: @property_test_count do
-
+      check all(
+              signal_type <- signal_type_generator(),
+              strength <- signal_strength_generator(),
+              metadata <- metadata_generator(),
+              max_runs: @property_test_count
+            ) do
         original_metadata = deep_copy(metadata)
 
-        _result = with_mock_integration(fn ->
-          MyceliumIntegration.emit_signal(signal_type, strength, metadata, [])
-        end)
+        _result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.emit_signal(signal_type, strength, metadata, [])
+          end)
 
         # Metadata should remain unchanged
         assert metadata == original_metadata
@@ -204,16 +220,19 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "signal emission handles large metadata gracefully" do
-      check all signal_type <- signal_type_generator(),
-                strength <- signal_strength_generator(),
-                large_metadata <- map_of(string(:alphanumeric, min_length: 1, max_length: 100),
-                                       string(:alphanumeric, min_length: 100, max_length: 1000),
-                                       min_length: 10, max_length: 50),
-                max_runs: div(@property_test_count, 2) do
-
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.emit_signal(signal_type, strength, large_metadata, [])
-        end)
+      check all(
+              signal_type <- signal_type_generator(),
+              strength <- signal_strength_generator(),
+              large_metadata <-
+                map_of(
+                  string(:alphanumeric, min_length: 1, max_length: 100),
+                  string(:alphanumeric, min_length: 100, max_length: 1000), min_length: 10, max_length: 50),
+              max_runs: div(@property_test_count, 2)
+            ) do
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.emit_signal(signal_type, strength, large_metadata, [])
+          end)
 
         # Should handle large metadata without crashing
         assert result == :ok or match?({:error, _}, result)
@@ -224,16 +243,18 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Resource Reporting Properties" do
     @tag property: true
     property "report_resource_usage/3 maintains data consistency" do
-      check all exec_id <- string(:alphanumeric, min_length: 8, max_length: 32),
-                usage_data <- resource_usage_generator(),
-                opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
-                max_runs: @property_test_count do
-
+      check all(
+              exec_id <- string(:alphanumeric, min_length: 8, max_length: 32),
+              usage_data <- resource_usage_generator(),
+              opts <- list_of(tuple([atom(:alphanumeric), term()]), max_length: 3),
+              max_runs: @property_test_count
+            ) do
         original_usage_data = deep_copy(usage_data)
 
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.report_resource_usage(exec_id, usage_data, opts)
-        end)
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.report_resource_usage(exec_id, usage_data, opts)
+          end)
 
         # Usage data should remain unchanged
         assert usage_data == original_usage_data
@@ -245,19 +266,21 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "resource reporting handles numeric edge cases" do
-      check all exec_id <- string(:alphanumeric, min_length: 4, max_length: 16),
-                edge_amount <- one_of([constant(0), constant(-1), constant(999_999_999)]),
-                max_runs: @property_test_count do
-
+      check all(
+              exec_id <- string(:alphanumeric, min_length: 4, max_length: 16),
+              edge_amount <- one_of([constant(0), constant(-1), constant(999_999_999)]),
+              max_runs: @property_test_count
+            ) do
         usage_data = %{
           resource_type: :memory,
           amount: edge_amount,
           timestamp: DateTime.utc_now()
         }
 
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.report_resource_usage(exec_id, usage_data, [])
-        end)
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.report_resource_usage(exec_id, usage_data, [])
+          end)
 
         # Should handle edge cases gracefully
         assert result == :ok or match?({:error, _}, result)
@@ -268,12 +291,14 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Health Status Properties" do
     @tag property: true
     property "health_status/0 returns consistent structure" do
-      check all _iteration <- integer(1..@property_test_count),
-                max_runs: @property_test_count do
-
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.health_status()
-        end)
+      check all(
+              _iteration <- integer(1..@property_test_count),
+              max_runs: @property_test_count
+            ) do
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.health_status()
+          end)
 
         # Health status should always be a map with expected keys
         assert is_map(result)
@@ -303,10 +328,11 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Circuit Breaker Properties" do
     @tag property: true
     property "circuit breaker state transitions follow valid patterns" do
-      check all initial_state <- circuit_breaker_state_generator(),
-                failure_count <- non_negative_integer(),
-                max_runs: div(@property_test_count, 2) do
-
+      check all(
+              initial_state <- circuit_breaker_state_generator(),
+              failure_count <- non_negative_integer(),
+              max_runs: div(@property_test_count, 2)
+            ) do
         # Test state transition logic (would need access to private functions)
         # This property verifies the state machine invariants
         valid_transitions = %{
@@ -323,9 +349,10 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "circuit breaker failure counting is monotonic during failures" do
-      check all initial_failure_count <- non_negative_integer(),
-                max_runs: @property_test_count do
-
+      check all(
+              initial_failure_count <- non_negative_integer(),
+              max_runs: @property_test_count
+            ) do
         # Failure count should never decrease except on reset
         # This property would be tested through state observation
         assert initial_failure_count >= 0
@@ -336,18 +363,20 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Correlation ID Properties" do
     @tag property: true
     property "correlation IDs are unique across requests" do
-      check all task_spec <- task_spec_generator(),
-                coordination_id <- coordination_id_generator(),
-                request_count <- integer(2..10),
-                max_runs: div(@property_test_count, 4) do
-
-        correlation_ids = with_mock_integration(fn ->
-          Enum.map(1..request_count, fn _ ->
-            # Extract correlation ID from telemetry or logs
-            # For testing, we'll generate IDs using the same method
-            "pvm_#{:rand.uniform(1_000_000)}_#{System.system_time(:millisecond)}"
+      check all(
+              task_spec <- task_spec_generator(),
+              coordination_id <- coordination_id_generator(),
+              request_count <- integer(2..10),
+              max_runs: div(@property_test_count, 4)
+            ) do
+        correlation_ids =
+          with_mock_integration(fn ->
+            Enum.map(1..request_count, fn _ ->
+              # Extract correlation ID from telemetry or logs
+              # For testing, we'll generate IDs using the same method
+              "pvm_#{:rand.uniform(1_000_000)}_#{System.system_time(:millisecond)}"
+            end)
           end)
-        end)
 
         # All correlation IDs should be unique
         assert length(correlation_ids) == length(Enum.uniq(correlation_ids))
@@ -361,9 +390,10 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
 
     @tag property: true
     property "correlation IDs contain valid timestamp components" do
-      check all _iteration <- integer(1..@property_test_count),
-                max_runs: @property_test_count do
-
+      check all(
+              _iteration <- integer(1..@property_test_count),
+              max_runs: @property_test_count
+            ) do
         # Generate correlation ID using the same method as MyceliumIntegration
         correlation_id = "pvm_#{:rand.uniform(1_000_000)}_#{System.system_time(:millisecond)}"
 
@@ -386,20 +416,22 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Timeout Behavior Properties" do
     @tag property: true
     property "operations respect configured timeouts" do
-      check all custom_timeout <- timeout_generator(),
-                task_spec <- task_spec_generator(),
-                coordination_id <- coordination_id_generator(),
-                max_runs: div(@property_test_count, 2) do
-
+      check all(
+              custom_timeout <- timeout_generator(),
+              task_spec <- task_spec_generator(),
+              coordination_id <- coordination_id_generator(),
+              max_runs: div(@property_test_count, 2)
+            ) do
         start_time = System.monotonic_time(:millisecond)
 
-        result = with_mock_integration(fn ->
-          MyceliumIntegration.request_agent_allocation(
-            task_spec,
-            coordination_id,
-            [timeout: custom_timeout]
-          )
-        end)
+        result =
+          with_mock_integration(fn ->
+            MyceliumIntegration.request_agent_allocation(
+              task_spec,
+              coordination_id,
+              timeout: custom_timeout
+            )
+          end)
 
         end_time = System.monotonic_time(:millisecond)
         elapsed = end_time - start_time
@@ -407,8 +439,10 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
         case result do
           {:error, :timeout} ->
             # Timeout should occur within reasonable bounds of configured timeout
-            assert elapsed >= custom_timeout - 100  # Allow 100ms tolerance
-            assert elapsed <= custom_timeout + 1000  # Allow 1s overhead
+            # Allow 100ms tolerance
+            assert elapsed >= custom_timeout - 100
+            # Allow 1s overhead
+            assert elapsed <= custom_timeout + 1000
 
           _ ->
             # Non-timeout results should complete quickly in mock
@@ -421,11 +455,12 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Telemetry Properties" do
     @tag property: true
     property "telemetry events maintain consistent structure" do
-      check all signal_type <- signal_type_generator(),
-                strength <- signal_strength_generator(),
-                metadata <- metadata_generator(),
-                max_runs: @property_test_count do
-
+      check all(
+              signal_type <- signal_type_generator(),
+              strength <- signal_strength_generator(),
+              metadata <- metadata_generator(),
+              max_runs: @property_test_count
+            ) do
         # Telemetry event structure should be consistent
         # (This would require mocking :telemetry.execute/3)
         expected_event_pattern = [:prismatic_ir_pvm, :mycelium, :signal_emission, :success]
@@ -441,9 +476,10 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "State Management Properties" do
     @tag property: true
     property "MyceliumIntegration state structure is always valid" do
-      check all state <- mycelium_state_generator(),
-                max_runs: @property_test_count do
-
+      check all(
+              state <- mycelium_state_generator(),
+              max_runs: @property_test_count
+            ) do
         # State should always have required fields
         assert is_map(state)
         assert Map.has_key?(state, :circuit_breaker_state)
@@ -465,12 +501,13 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Error Handling Properties" do
     @tag property: true
     property "all public APIs handle errors gracefully" do
-      check all error_reason <- error_reason_generator(),
-                task_spec <- task_spec_generator(),
-                coordination_id <- coordination_id_generator(),
-                agent_id <- agent_id_generator(),
-                max_runs: @property_test_count do
-
+      check all(
+              error_reason <- error_reason_generator(),
+              task_spec <- task_spec_generator(),
+              coordination_id <- coordination_id_generator(),
+              agent_id <- agent_id_generator(),
+              max_runs: @property_test_count
+            ) do
         # Test error injection scenarios
         apis_to_test = [
           fn ->
@@ -503,22 +540,24 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   describe "Concurrency Properties" do
     @tag property: true
     property "concurrent requests maintain state consistency" do
-      check all task_spec <- task_spec_generator(),
-                coordination_id <- coordination_id_generator(),
-                concurrent_requests <- integer(2..10),
-                max_runs: div(@property_test_count, 5) do
-
+      check all(
+              task_spec <- task_spec_generator(),
+              coordination_id <- coordination_id_generator(),
+              concurrent_requests <- integer(2..10),
+              max_runs: div(@property_test_count, 5)
+            ) do
         # Simulate concurrent requests
-        tasks = Task.async_stream(
-          1..concurrent_requests,
-          fn _ ->
-            with_mock_integration(fn ->
-              MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, [])
-            end)
-          end,
-          max_concurrency: concurrent_requests,
-          timeout: 5000
-        )
+        tasks =
+          Task.async_stream(
+            1..concurrent_requests,
+            fn _ ->
+              with_mock_integration(fn ->
+                MyceliumIntegration.request_agent_allocation(task_spec, coordination_id, [])
+              end)
+            end,
+            max_concurrency: concurrent_requests,
+            timeout: 5000
+          )
 
         results = Enum.map(tasks, fn {:ok, result} -> result end)
 
@@ -543,9 +582,11 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
         # 70% success rate
         test_function.()
         {:ok, "mock_agent_#{:rand.uniform(1000)}"}
+
       8 ->
         # 10% no agents available
         {:ok, nil}
+
       _ ->
         # 20% various errors
         {:error, Enum.random([:timeout, :service_unavailable, :invalid_request])}

@@ -424,7 +424,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
     # Extract SDN entries using regex (simplified parser)
     # Production should use proper XML parsing like SweetXml
 
-    sdn_pattern = ~r/<sdnEntry>(.*?)<\/sdnEntry>/is
+    sdn_pattern = ~r{<sdnEntry>(.*?)</sdnEntry>}is
 
     Regex.scan(sdn_pattern, xml_body, capture: :all_but_first)
     |> Enum.map(fn [entry_xml] -> parse_sdn_entry(entry_xml) end)
@@ -468,7 +468,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   end
 
   defp extract_xml_field(xml, field_name) do
-    pattern = ~r/<#{field_name}>([^<]*)<\/#{field_name}>/i
+    pattern = ~r|<#{field_name}>([^<]*)</#{field_name}>|i
 
     case Regex.run(pattern, xml, capture: :all_but_first) do
       [value] -> String.trim(value)
@@ -477,7 +477,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   end
 
   defp extract_aliases(entry_xml) do
-    alias_pattern = ~r/<aka>(.*?)<\/aka>/is
+    alias_pattern = ~r{<aka>(.*?)</aka>}is
 
     Regex.scan(alias_pattern, entry_xml, capture: :all_but_first)
     |> Enum.flat_map(fn [aka_xml] ->
@@ -496,7 +496,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   end
 
   defp extract_addresses(entry_xml) do
-    address_pattern = ~r/<address>(.*?)<\/address>/is
+    address_pattern = ~r{<address>(.*?)</address>}is
 
     Regex.scan(address_pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [addr_xml] ->
@@ -509,7 +509,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   end
 
   defp extract_id_numbers(entry_xml) do
-    id_pattern = ~r/<id>(.*?)<\/id>/is
+    id_pattern = ~r{<id>(.*?)</id>}is
 
     Regex.scan(id_pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [id_xml] ->

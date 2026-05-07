@@ -591,8 +591,8 @@ defmodule PrismaticWeb.BlogComponents do
   @spec inject_heading_ids(String.t()) :: String.t()
   def inject_heading_ids(html) when is_binary(html) do
     html
-    |> then(&Regex.replace(~r/<h2>([^<]+)<\/h2>/u, &1, fn _, text -> build_heading(2, text) end))
-    |> then(&Regex.replace(~r/<h3>([^<]+)<\/h3>/u, &1, fn _, text -> build_heading(3, text) end))
+    |> then(&Regex.replace(~r{<h2>([^<]+)</h2>}u, &1, fn _, text -> build_heading(2, text) end))
+    |> then(&Regex.replace(~r{<h3>([^<]+)</h3>}u, &1, fn _, text -> build_heading(3, text) end))
   end
 
   def inject_heading_ids(other), do: other

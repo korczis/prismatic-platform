@@ -642,7 +642,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       String.match?(identifier, ~r/^CZ\d{8,10}$/) -> :dic
       String.match?(identifier, ~r/@/) -> :email
       String.match?(identifier, ~r/^\+?[\d\s\-\(\)]+$/) -> :phone
-      String.match?(identifier, ~r/^https?:\/\//) -> :url
+      String.match?(identifier, ~r{^https?://}) -> :url
       true -> :unknown
     end
   end

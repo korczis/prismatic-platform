@@ -643,7 +643,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @spec parse_quality_score(String.t()) :: integer() | nil
   defp parse_quality_score(output) when is_binary(output) do
-    case Regex.run(~r/Quality Score:\s*(\d+)\/100/, output) do
+    case Regex.run(~r{Quality Score:\s*(\d+)/100}, output) do
       [_, score_str] -> String.to_integer(score_str)
       _ -> nil
     end

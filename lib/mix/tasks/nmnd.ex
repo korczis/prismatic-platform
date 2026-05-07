@@ -81,7 +81,7 @@ defmodule Mix.Tasks.Nmnd do
      "Remove Process.sleep - use GenServer timeouts or async patterns"},
     {"IO.inspect debug prints", ~r/IO\.inspect\(/, :warning, "Remove debug IO.inspect calls from production code"},
     {"IO.puts debug prints", ~r/IO\.puts\(/, :warning, "Remove debug IO.puts calls from production code"},
-    {"Hardcoded localhost", ~r/"http:\/\/localhost/, :warning, "Move URL to configuration or environment variable"}
+    {"Hardcoded localhost", ~r{"http://localhost}, :warning, "Move URL to configuration or environment variable"}
   ]
 
   @architecture_patterns [
@@ -94,29 +94,29 @@ defmodule Mix.Tasks.Nmnd do
   ]
 
   @exclude_patterns [
-    ~r/deps\//,
-    ~r/_build\//,
-    ~r/node_modules\//,
-    ~r/\.git\//,
-    ~r/priv\/static\//,
-    ~r/tmp\//,
-    ~r/\.claude\//,
-    ~r/\.aiad\//,
-    ~r/sites\/promo\//,
-    ~r/scripts\//,
-    ~r/garden\//
+    ~r{deps/},
+    ~r{_build/},
+    ~r{node_modules/},
+    ~r{\.git/},
+    ~r{priv/static/},
+    ~r{tmp/},
+    ~r{\.claude/},
+    ~r{\.aiad/},
+    ~r{sites/promo/},
+    ~r{scripts/},
+    ~r{garden/}
   ]
 
   @warning_exempt_patterns [
-    ~r/test\//,
-    ~r/config\//,
-    ~r/bench\//,
+    ~r{test/},
+    ~r{config/},
+    ~r{bench/},
     ~r/\.exs$/
   ]
 
   @architecture_exempt_patterns [
-    ~r/lib\/mix\/tasks\//,
-    ~r/lib\/prismatic_credo\//
+    ~r{lib/mix/tasks/},
+    ~r{lib/prismatic_credo/}
   ]
 
   @impl Mix.Task

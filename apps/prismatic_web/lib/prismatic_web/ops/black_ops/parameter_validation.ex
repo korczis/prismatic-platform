@@ -362,7 +362,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
 
   defp sanitize_value(value) when is_binary(value) do
     value
-    |> String.replace(~r/<script.*?>.*?<\/script>/i, "")
+    |> String.replace(~r{<script.*?>.*?</script>}i, "")
     |> String.replace(~r/<.*?>/, "")
     |> String.trim()
   end

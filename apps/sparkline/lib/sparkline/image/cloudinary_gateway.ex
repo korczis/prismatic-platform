@@ -161,7 +161,7 @@ defmodule Sparkline.Image.CloudinaryGateway do
         {:error, :data_uri_not_supported}
 
       # REJECT non-HTTP(S) URLs
-      not String.match?(url, ~r/^https?:\/\//) ->
+      not String.match?(url, ~r{^https?://}) ->
         Logger.error("Cloudinary gateway: Invalid URL format",
           request_id: request_id,
           url_prefix: String.slice(url, 0, 20)

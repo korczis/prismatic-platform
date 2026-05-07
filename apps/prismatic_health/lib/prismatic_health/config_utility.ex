@@ -102,7 +102,8 @@ defmodule PrismaticHealth.ConfigUtility do
     },
     environment: %{
       auto_detect: true,
-      type: :auto,  # :development, :test, :staging, :production, :auto
+      # :development, :test, :staging, :production, :auto
+      type: :auto,
       adapters: []
     }
   }
@@ -239,7 +240,8 @@ defmodule PrismaticHealth.ConfigUtility do
           check_timeout: 10_000,
           telemetry: %{log_level: :debug},
           checkers: %{
-            external_apis: %{check_interval: 300_000}  # Less frequent in dev
+            # Less frequent in dev
+            external_apis: %{check_interval: 300_000}
           }
         }
 
@@ -298,10 +300,11 @@ defmodule PrismaticHealth.ConfigUtility do
           acc
 
         value ->
-          {path, type} = case path_and_type do
-            [single_key, type] -> {single_key, type}
-            path_list when is_list(path_list) -> {Enum.drop(path_list, -1), List.last(path_list)}
-          end
+          {path, type} =
+            case path_and_type do
+              [single_key, type] -> {single_key, type}
+              path_list when is_list(path_list) -> {Enum.drop(path_list, -1), List.last(path_list)}
+            end
 
           case parse_env_value(value, type) do
             {:ok, parsed_value} -> update(acc, path, parsed_value)
@@ -312,18 +315,19 @@ defmodule PrismaticHealth.ConfigUtility do
   end
 
   defp merge_runtime_options(config, opts) do
-    opts_map = Enum.into(opts, %{})
+    opts_map = Map.new(opts)
     deep_merge(config, opts_map)
   end
 
   defp adapt_to_environment(config) do
     env = get(config, [:environment, :type], :auto)
 
-    actual_env = if env == :auto do
-      detect_environment()
-    else
-      env
-    end
+    actual_env =
+      if env == :auto do
+        detect_environment()
+      else
+        env
+      end
 
     env_defaults = environment_defaults(actual_env)
     base_config = deep_merge(config, env_defaults)
@@ -344,12 +348,14 @@ defmodule PrismaticHealth.ConfigUtility do
 
   defp validate_timeouts(config) do
     check_timeout = get(config, :check_timeout)
-    unless is_integer(check_timeout) and check_timeout > 0 do
+
+    if !(is_integer(check_timeout) and check_timeout > 0) do
       raise ArgumentError, "check_timeout must be a positive integer, got: #{inspect(check_timeout)}"
     end
 
     max_concurrent = get(config, :max_concurrent_checks)
-    unless is_integer(max_concurrent) and max_concurrent > 0 do
+
+    if !(is_integer(max_concurrent) and max_concurrent > 0) do
       raise ArgumentError, "max_concurrent_checks must be a positive integer, got: #{inspect(max_concurrent)}"
     end
 
@@ -364,9 +370,9 @@ defmodule PrismaticHealth.ConfigUtility do
       critical = Map.get(checker_config, :critical_threshold)
 
       if warning && critical do
-        unless is_number(warning) and is_number(critical) and warning <= critical do
+        if !(is_number(warning) and is_number(critical) and warning <= critical) do
           raise ArgumentError,
-            "Invalid thresholds for #{checker_name}: warning=#{warning}, critical=#{critical}"
+                "Invalid thresholds for #{checker_name}: warning=#{warning}, critical=#{critical}"
         end
       end
     end)
@@ -379,7 +385,8 @@ defmodule PrismaticHealth.ConfigUtility do
 
     Enum.each([:failure_threshold, :reset_timeout, :success_threshold], fn key ->
       value = Map.get(cb_config, key)
-      unless is_integer(value) and value > 0 do
+
+      if !(is_integer(value) and value > 0) do
         raise ArgumentError, "circuit_breaker.#{key} must be a positive integer, got: #{inspect(value)}"
       end
     end)
@@ -391,12 +398,13 @@ defmodule PrismaticHealth.ConfigUtility do
     checkers = get(config, :checkers, %{})
 
     Enum.each(checkers, fn {checker_name, checker_config} ->
-      unless is_map(checker_config) do
+      if !is_map(checker_config) do
         raise ArgumentError, "Checker config for #{checker_name} must be a map"
       end
 
       enabled = Map.get(checker_config, :enabled, true)
-      unless is_boolean(enabled) do
+
+      if !is_boolean(enabled) do
         raise ArgumentError, "Checker #{checker_name}.enabled must be boolean"
       end
     end)
@@ -409,7 +417,8 @@ defmodule PrismaticHealth.ConfigUtility do
 
     log_level = Map.get(telemetry, :log_level)
     valid_levels = [:emergency, :alert, :critical, :error, :warning, :notice, :info, :debug]
-    unless log_level in valid_levels do
+
+    if log_level not in valid_levels do
       raise ArgumentError, "telemetry.log_level must be one of #{inspect(valid_levels)}"
     end
 
@@ -417,29 +426,30 @@ defmodule PrismaticHealth.ConfigUtility do
   end
 
   defp parse_env_value(value, type) do
-    parsed = case type do
-      :integer ->
-        String.to_integer(value)
+    parsed =
+      case type do
+        :integer ->
+          String.to_integer(value)
 
-      :float ->
-        String.to_float(value)
+        :float ->
+          String.to_float(value)
 
-      :boolean ->
-        case String.downcase(value) do
-          v when v in ["true", "1", "yes", "on"] -> true
-          v when v in ["false", "0", "no", "off"] -> false
-          _ -> raise ArgumentError, "Invalid boolean value: #{value}"
-        end
+        :boolean ->
+          case String.downcase(value) do
+            v when v in ["true", "1", "yes", "on"] -> true
+            v when v in ["false", "0", "no", "off"] -> false
+            _ -> raise ArgumentError, "Invalid boolean value: #{value}"
+          end
 
-      :atom ->
-        String.to_existing_atom(value)
+        :atom ->
+          String.to_existing_atom(value)
 
-      :string ->
-        value
+        :string ->
+          value
 
-      _ ->
-        value
-    end
+        _ ->
+          value
+      end
 
     {:ok, parsed}
   rescue

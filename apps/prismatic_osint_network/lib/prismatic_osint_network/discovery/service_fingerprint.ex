@@ -26,12 +26,12 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
     },
     http: %{
       ports: [80, 8080, 8000],
-      banner_pattern: ~r/^HTTP\/\d+\.\d+/,
+      banner_pattern: ~r{^HTTP/\d+\.\d+},
       probe: "GET / HTTP/1.0\r\nHost: probe\r\n\r\n"
     },
     https: %{
       ports: [443, 8443],
-      banner_pattern: ~r/^HTTP\/\d+\.\d+/,
+      banner_pattern: ~r{^HTTP/\d+\.\d+},
       probe: :ssl_handshake
     },
     ftp: %{
@@ -73,9 +73,9 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
 
   @technology_signatures %{
     # Web Servers
-    nginx: {~r/nginx\/?([\d\.]+)?/i, :header_server},
-    apache: {~r/Apache\/?([\d\.]+)?/i, :header_server},
-    iis: {~r/Microsoft-IIS\/?([\d\.]+)?/i, :header_server},
+    nginx: {~r{nginx/?([\d\.]+)?}i, :header_server},
+    apache: {~r{Apache/?([\d\.]+)?}i, :header_server},
+    iis: {~r{Microsoft-IIS/?([\d\.]+)?}i, :header_server},
 
     # Application Frameworks
     rails: {~r/Phusion Passenger|X-Powered-By: Phusion/i, :header_any},
@@ -84,8 +84,8 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
     phoenix: {~r/Phoenix|Cowboy/i, :header_any},
 
     # Languages
-    php: {~r/PHP\/?([\d\.]+)?|X-Powered-By: PHP/i, :header_any},
-    python: {~r/Python\/?([\d\.]+)?/i, :header_any},
+    php: {~r{PHP/?([\d\.]+)?|X-Powered-By: PHP}i, :header_any},
+    python: {~r{Python/?([\d\.]+)?}i, :header_any},
     ruby: {~r/Ruby|Phusion/i, :header_any},
     java: {~r/Java|Tomcat|JBoss|WebLogic|WebSphere/i, :header_any},
 
@@ -349,7 +349,7 @@ defmodule PrismaticOsintNetwork.Discovery.ServiceFingerprint do
   defp extract_version(_, _), do: nil
 
   defp parse_server_version(server_string) do
-    case Regex.run(~r/(\S+)\/(\S+)/, server_string) do
+    case Regex.run(~r{(\S+)/(\S+)}, server_string) do
       [_, _name, version] -> version
       _ -> nil
     end

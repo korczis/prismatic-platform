@@ -878,7 +878,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   defp do_extract_quality_score(output) do
     # Extract quality score from mix quality.gates output
-    case Regex.run(~r/QUALITY SCORE:\s*(\d+)\/100/, output) do
+    case Regex.run(~r{QUALITY SCORE:\s*(\d+)/100}, output) do
       [_, score] -> String.to_integer(score) / 100.0
       _ -> 0.0
     end

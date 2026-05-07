@@ -524,7 +524,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
     # Simplified link density calculation
     # In real implementation, would parse links from HTML
     link_chars =
-      Regex.scan(~r/https?:\/\/\S+/, text)
+      Regex.scan(~r{https?://\S+}, text)
       |> Enum.map(&List.first/1)
       |> Enum.map(&String.length/1)
       |> Enum.sum()

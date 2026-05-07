@@ -689,7 +689,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
       has_price:
         if(String.match?(text, ~r/\d+[\s,.]?\d*\s*(Kč|CZK|EUR|USD|\$|€)/i), do: 1.0, else: 0.0),
       has_date:
-        if(String.match?(text, ~r/\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4}/), do: 1.0, else: 0.0),
+        if(String.match?(text, ~r|\d{1,2}[./\-]\d{1,2}[./\-]\d{2,4}|), do: 1.0, else: 0.0),
       has_ico: if(String.match?(text, ~r/IČO?[:\s]*\d{8}/i), do: 1.0, else: 0.0),
       has_address:
         if(

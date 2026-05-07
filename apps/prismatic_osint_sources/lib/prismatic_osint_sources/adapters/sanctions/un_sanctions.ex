@@ -376,8 +376,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
 
   defp extract_sanctions_entries(xml_body) do
     # UN format uses <INDIVIDUAL> and <ENTITY> elements
-    individual_pattern = ~r/<INDIVIDUAL>(.*?)<\/INDIVIDUAL>/is
-    entity_pattern = ~r/<ENTITY>(.*?)<\/ENTITY>/is
+    individual_pattern = ~r{<INDIVIDUAL>(.*?)</INDIVIDUAL>}is
+    entity_pattern = ~r{<ENTITY>(.*?)</ENTITY>}is
 
     individuals =
       Regex.scan(individual_pattern, xml_body, capture: :all_but_first)
@@ -455,7 +455,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   end
 
   defp extract_xml_content(xml, tag) do
-    pattern = ~r/<#{tag}[^>]*>([^<]*)<\/#{tag}>/i
+    pattern = ~r|<#{tag}[^>]*>([^<]*)</#{tag}>|i
 
     case Regex.run(pattern, xml, capture: :all_but_first) do
       [value] -> String.trim(value)
@@ -477,8 +477,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   end
 
   defp extract_aliases(entry_xml) do
-    alias_pattern = ~r/<INDIVIDUAL_ALIAS[^>]*>(.*?)<\/INDIVIDUAL_ALIAS>/is
-    entity_alias_pattern = ~r/<ENTITY_ALIAS[^>]*>(.*?)<\/ENTITY_ALIAS>/is
+    alias_pattern = ~r{<INDIVIDUAL_ALIAS[^>]*>(.*?)</INDIVIDUAL_ALIAS>}is
+    entity_alias_pattern = ~r{<ENTITY_ALIAS[^>]*>(.*?)</ENTITY_ALIAS>}is
 
     individual_aliases =
       Regex.scan(alias_pattern, entry_xml, capture: :all_but_first)
@@ -498,7 +498,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   end
 
   defp extract_nationalities(entry_xml) do
-    pattern = ~r/<NATIONALITY[^>]*>.*?<VALUE>([^<]*)<\/VALUE>.*?<\/NATIONALITY>/is
+    pattern = ~r{<NATIONALITY[^>]*>.*?<VALUE>([^<]*)</VALUE>.*?</NATIONALITY>}is
 
     Regex.scan(pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [nat] -> String.trim(nat) end)
@@ -506,7 +506,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   end
 
   defp extract_addresses(entry_xml) do
-    pattern = ~r/<INDIVIDUAL_ADDRESS[^>]*>(.*?)<\/INDIVIDUAL_ADDRESS>/is
+    pattern = ~r{<INDIVIDUAL_ADDRESS[^>]*>(.*?)</INDIVIDUAL_ADDRESS>}is
 
     Regex.scan(pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [addr_xml] ->
@@ -520,7 +520,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   end
 
   defp extract_dobs(entry_xml) do
-    pattern = ~r/<INDIVIDUAL_DATE_OF_BIRTH[^>]*>(.*?)<\/INDIVIDUAL_DATE_OF_BIRTH>/is
+    pattern = ~r{<INDIVIDUAL_DATE_OF_BIRTH[^>]*>(.*?)</INDIVIDUAL_DATE_OF_BIRTH>}is
 
     Regex.scan(pattern, entry_xml, capture: :all_but_first)
     |> Enum.flat_map(fn [dob_xml] ->
@@ -536,7 +536,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   end
 
   defp extract_pobs(entry_xml) do
-    pattern = ~r/<INDIVIDUAL_PLACE_OF_BIRTH[^>]*>(.*?)<\/INDIVIDUAL_PLACE_OF_BIRTH>/is
+    pattern = ~r{<INDIVIDUAL_PLACE_OF_BIRTH[^>]*>(.*?)</INDIVIDUAL_PLACE_OF_BIRTH>}is
 
     Regex.scan(pattern, entry_xml, capture: :all_but_first)
     |> Enum.flat_map(fn [pob_xml] ->
@@ -554,7 +554,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   end
 
   defp extract_documents(entry_xml) do
-    pattern = ~r/<INDIVIDUAL_DOCUMENT[^>]*>(.*?)<\/INDIVIDUAL_DOCUMENT>/is
+    pattern = ~r{<INDIVIDUAL_DOCUMENT[^>]*>(.*?)</INDIVIDUAL_DOCUMENT>}is
 
     Regex.scan(pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [doc_xml] ->

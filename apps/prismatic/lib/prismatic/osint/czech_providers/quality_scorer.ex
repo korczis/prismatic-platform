@@ -777,7 +777,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
     accuracy =
       case get_nested_field(data, "parcel_number") do
         parcel when is_binary(parcel) ->
-          if Regex.match?(~r/^\d+-\d+\/\d+$/, parcel) do
+          if Regex.match?(~r{^\d+-\d+/\d+$}, parcel) do
             accuracy
           else
             accuracy - 0.4

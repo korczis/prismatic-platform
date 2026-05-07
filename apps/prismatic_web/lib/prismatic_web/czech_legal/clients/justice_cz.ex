@@ -824,10 +824,10 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_company_html(body, ico) do
     # Basic HTML parsing for business register pages
     # Extract key data using regex patterns
-    name = extract_html_value(body, ~r/<td[^>]*>Obchodní firma[^<]*<\/td>\s*<td[^>]*>([^<]+)<\/td>/i)
-    address = extract_html_value(body, ~r/<td[^>]*>Sídlo[^<]*<\/td>\s*<td[^>]*>([^<]+)<\/td>/i)
-    legal_form = extract_html_value(body, ~r/<td[^>]*>Právní forma[^<]*<\/td>\s*<td[^>]*>([^<]+)<\/td>/i)
-    registration_date = extract_html_value(body, ~r/<td[^>]*>Datum zápisu[^<]*<\/td>\s*<td[^>]*>([^<]+)<\/td>/i)
+    name = extract_html_value(body, ~r{<td[^>]*>Obchodní firma[^<]*</td>\s*<td[^>]*>([^<]+)</td>}i)
+    address = extract_html_value(body, ~r{<td[^>]*>Sídlo[^<]*</td>\s*<td[^>]*>([^<]+)</td>}i)
+    legal_form = extract_html_value(body, ~r{<td[^>]*>Právní forma[^<]*</td>\s*<td[^>]*>([^<]+)</td>}i)
+    registration_date = extract_html_value(body, ~r{<td[^>]*>Datum zápisu[^<]*</td>\s*<td[^>]*>([^<]+)</td>}i)
 
     %{
       ico: ico,

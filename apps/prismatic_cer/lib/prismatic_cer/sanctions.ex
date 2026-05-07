@@ -302,13 +302,13 @@ defmodule PrismaticCer.Sanctions do
     # Supports multiple XML formats (EU, OFAC, UN)
 
     # EU format: <ENTITY><NAME>...</NAME></ENTITY>
-    eu_pattern = ~r/<(?:ENTITY|INDIVIDUAL)[^>]*>.*?<(?:NAME|WHOLE_NAME)>([^<]+)<\/(?:NAME|WHOLE_NAME)>.*?<\/(?:ENTITY|INDIVIDUAL)>/is
+    eu_pattern = ~r{<(?:ENTITY|INDIVIDUAL)[^>]*>.*?<(?:NAME|WHOLE_NAME)>([^<]+)</(?:NAME|WHOLE_NAME)>.*?</(?:ENTITY|INDIVIDUAL)>}is
 
     # OFAC format: <sdnEntry><lastName>...</lastName><firstName>...</firstName></sdnEntry>
-    ofac_pattern = ~r/<sdnEntry>.*?<lastName>([^<]*)<\/lastName>.*?(?:<firstName>([^<]*)<\/firstName>)?.*?<\/sdnEntry>/is
+    ofac_pattern = ~r{<sdnEntry>.*?<lastName>([^<]*)</lastName>.*?(?:<firstName>([^<]*)</firstName>)?.*?</sdnEntry>}is
 
     # UN format: <INDIVIDUAL><FIRST_NAME>...</FIRST_NAME><SECOND_NAME>...</SECOND_NAME></INDIVIDUAL>
-    un_pattern = ~r/<(?:INDIVIDUAL|ENTITY)>.*?<(?:FIRST_NAME|NAME)>([^<]*)<\/(?:FIRST_NAME|NAME)>.*?<\/(?:INDIVIDUAL|ENTITY)>/is
+    un_pattern = ~r{<(?:INDIVIDUAL|ENTITY)>.*?<(?:FIRST_NAME|NAME)>([^<]*)</(?:FIRST_NAME|NAME)>.*?</(?:INDIVIDUAL|ENTITY)>}is
 
     # Try each pattern and combine results
     eu_matches = Regex.scan(eu_pattern, xml_body) |> Enum.map(&List.last/1) |> Enum.map(&String.trim/1)

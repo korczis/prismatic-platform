@@ -168,7 +168,7 @@ defmodule SparklineWeb.OpenApiValidation do
           match?({:ok, _, _}, DateTime.from_iso8601(value))
 
         :url ->
-          String.match?(value, ~r/^https?:\/\//)
+          String.match?(value, ~r{^https?://})
 
         _ ->
           true

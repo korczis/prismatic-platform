@@ -295,7 +295,7 @@ defmodule Mix.Tasks.Quality.ImplCoverage do
     |> Enum.with_index()
     |> Enum.reduce(MapSet.new(), fn {line, idx}, acc ->
       # Check if this is a function definition
-      case Regex.run(~r/^\s*def\s+(\w+)\s*[(\/]/, line) do
+      case Regex.run(~r{^\s*def\s+(\w+)\s*[(/]}, line) do
         [_, callback_name] ->
           # Look for @impl in the previous 4 lines
           prev_lines =
@@ -386,7 +386,7 @@ defmodule Mix.Tasks.Quality.ImplCoverage do
 
         nil ->
           # Try matching def name/arity pattern (e.g., def foo/1)
-          Regex.match?(~r/^\s*def\s+#{name}\/#{arity}/, line)
+          Regex.match?(~r|^\s*def\s+#{name}/#{arity}|, line)
       end
     end)
   end

@@ -468,7 +468,7 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
 
   @spec valid_prefix?(String.t()) :: boolean()
   defp valid_prefix?(string) do
-    String.match?(string, ~r/^[\d\.]+\/\d+$/) or String.match?(string, ~r/^[\da-fA-F:]+\/\d+$/)
+    String.match?(string, ~r{^[\d\.]+/\d+$}) or String.match?(string, ~r{^[\da-fA-F:]+/\d+$})
   end
 
   # ============================================================================

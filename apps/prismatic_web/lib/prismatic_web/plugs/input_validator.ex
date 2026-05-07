@@ -279,11 +279,11 @@ defmodule PrismaticWeb.Plugs.InputValidator do
       ~r/\bEXEC(\s+|\()/i,
       ~r/;\s*(DROP|DELETE|UPDATE|INSERT|ALTER)\b/i,
       # XSS patterns
-      ~r/<script[\s\S]*?>[\s\S]*?<\/script>/i,
+      ~r{<script[\s\S]*?>[\s\S]*?</script>}i,
       ~r/javascript:/i,
       ~r/on(load|error|click|mouseover|focus|blur)\s*=/i,
       # Path traversal patterns
-      ~r/\.\.\//,
+      ~r{\.\./},
       ~r/\.\.\\/,
       # Command injection: backticks and $() subshells (not bare semicolons/parens)
       ~r/`[^`]+`/,

@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeadersRegressionTest do
           refute String.contains?(csp_header, " //#{host}"),
                  "CSP should not contain space-prefixed protocol-relative //#{host} for test host #{host}, but got: #{csp_header}"
 
-          refute String.match?(csp_header, ~r/(?<![s:])\/\/#{Regex.escape(host)}/),
+          refute String.match?(csp_header, ~r|(?<![s:])//#{Regex.escape(host)}|),
                  "CSP must not contain protocol-relative URL for host #{host}, but got: #{csp_header}"
         end
       after

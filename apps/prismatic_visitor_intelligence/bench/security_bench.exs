@@ -65,7 +65,7 @@ end
 
 sanitize_html = fn input ->
   input
-  |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
+  |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
   |> String.replace(~r/javascript:/i, "")
   |> String.replace(~r/on\w+=/i, "")
 end

@@ -382,7 +382,7 @@ defmodule PrismaticPerimeter.Breach.Detector do
   # Sanitize context to prevent injection attacks
   defp sanitize_context(context) when is_binary(context) do
     context
-    |> String.replace(~r/<script.*?>.*?<\/script>/i, "[REMOVED]")
+    |> String.replace(~r{<script.*?>.*?</script>}i, "[REMOVED]")
     |> String.replace(~r/javascript:/i, "[REMOVED]")
     |> String.replace(~r/on\w+\s*=/i, "[REMOVED]")
     |> String.slice(0, 500)  # Limit context length

@@ -604,7 +604,7 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
   end
 
   defp extract_title(body) when is_binary(body) do
-    case Regex.run(~r/<title[^>]*>([^<]+)<\/title>/i, body) do
+    case Regex.run(~r{<title[^>]*>([^<]+)</title>}i, body) do
       [_, title] -> String.trim(title)
       _ -> nil
     end

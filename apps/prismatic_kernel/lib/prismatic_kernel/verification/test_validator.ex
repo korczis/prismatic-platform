@@ -244,7 +244,7 @@ defmodule PrismaticKernel.Verification.TestValidator do
     |> Enum.filter(&String.contains?(&1, "test/"))
     |> Enum.map(fn line ->
       # Extract basic failure info
-      case Regex.run(~r/test\/([^:]+):(\d+)/, line) do
+      case Regex.run(~r{test/([^:]+):(\d+)}, line) do
         [_, file, line_num] ->
           %{
             test_name: "unknown",

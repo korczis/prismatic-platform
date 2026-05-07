@@ -255,7 +255,7 @@ defmodule Prismatic.LLM.Clients.Local do
 
     # Extract URLs
     urls =
-      Regex.scan(~r/https?:\/\/[^\s]+/, text)
+      Regex.scan(~r{https?://[^\s]+}, text)
       |> Enum.map(&List.first/1)
       |> Enum.map(fn url ->
         %{

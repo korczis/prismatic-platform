@@ -56,8 +56,8 @@ defmodule AIAD.AdaptationEngine do
     # Project name patterns
     ~r/Prismatic Platform/i,
     ~r/prismatic-platform/,
-    ~r/apps\/prismatic\//,
-    ~r/lib\/prismatic\//,
+    ~r{apps/prismatic/},
+    ~r{lib/prismatic/},
 
     # URL patterns
     ~r/localhost:4000/,
@@ -215,8 +215,8 @@ defmodule AIAD.AdaptationEngine do
       |> String.replace("PrismaticCrawler", "#{project_module}Crawler")
       |> String.replace("Prismatic Platform", analysis.project_name || "Your Project")
       |> String.replace("prismatic-platform", analysis.project_name || "your-project")
-      |> String.replace(~r/apps\/prismatic\//, "src/")
-      |> String.replace(~r/lib\/prismatic\//, "src/")
+      |> String.replace(~r{apps/prismatic/}, "src/")
+      |> String.replace(~r{lib/prismatic/}, "src/")
       |> String.replace("localhost:4000", "localhost:#{get_default_port(analysis.framework)}")
       |> String.replace(~r/prismatic\.fly\.dev/, "yourapp.example.com")
 

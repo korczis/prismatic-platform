@@ -200,7 +200,7 @@ defmodule Prismatic.OSINT.Enrichment.MetadataParser do
   end
 
   defp extract_urls(content) do
-    ~r/https?:\/\/[^\s\)]+/
+    ~r{https?://[^\s\)]+}
     |> Regex.scan(content)
     |> Enum.map(&hd/1)
     |> Enum.uniq()

@@ -436,7 +436,7 @@ defmodule Mix.Tasks.Quality.OsintGates do
     case run_mix_task("quality.impl_coverage", [], 120) do
       {:ok, output} ->
         # Parse @impl coverage from quality task output
-        if match = Regex.run(~r/(\d+)\/(\d+) implementations/, output) do
+        if match = Regex.run(~r{(\d+)/(\d+) implementations}, output) do
           [_, implemented, total] = match
           implemented_count = String.to_integer(implemented)
           total_count = String.to_integer(total)

@@ -196,7 +196,7 @@ defmodule Mix.Tasks.Todo.Scan do
   end
 
   defp extract_app(path) do
-    case Regex.run(~r/apps\/([^\/]+)\//, path) do
+    case Regex.run(~r{apps/([^/]+)/}, path) do
       [_, app] -> app
       _ -> "root"
     end

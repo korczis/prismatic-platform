@@ -294,7 +294,7 @@ defmodule PrismaticCrawlerCore.GraphBuilder do
 
   defp extract_url_entities(content, _url) do
     # URL pattern
-    ~r/https?:\/\/[^\s<>"]+/
+    ~r{https?://[^\s<>"]+}
     |> Regex.scan(content)
     |> Enum.map(fn [discovered_url] ->
       %{

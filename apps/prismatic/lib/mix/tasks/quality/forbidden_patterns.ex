@@ -59,7 +59,7 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
     {~r/#\s*naive\b/i, :naive, :block, :lib, "Naive implementation marker"},
     {~r/#\s*temporary\b/i, :naive, :block, :lib, "Temporary implementation marker"},
     {~r/#\s*quick and dirty\b/i, :naive, :block, :lib, "Quick and dirty marker"},
-    {~r/"http:\/\/localhost/, :localhost, :warn, :lib, "Hardcoded localhost URL"},
+    {~r{"http://localhost}, :localhost, :warn, :lib, "Hardcoded localhost URL"},
     # Only match exact `:skip` tag — categorical tags like `:skip_db`, `:skip_ci`
     # are excluded via `mix test --exclude <tag>` and are NOT broken-test markers.
     {~r/@tag\s+:skip(?![_a-zA-Z])/, :test_skips, :warn, :test,
@@ -115,7 +115,7 @@ defmodule Mix.Tasks.Quality.ForbiddenPatterns do
     ~r{@\w+\s+"http://localhost},
     # Map literal default value: %{... endpoint: "http://localhost..." ...}.
     # Use slash sigil to avoid escaping the closing brace in the character class.
-    ~r/%\{[^}]*=>?\s*"http:\/\/localhost/,
+    ~r|%\{[^}]*=>?\s*"http://localhost|,
     # `||` fallback: `expr || "http://localhost..."` — dev default when nil/false.
     ~r{\|\|\s*"http://localhost},
     # `else:` keyword in `if condition, do: x, else: "http://localhost..."`.

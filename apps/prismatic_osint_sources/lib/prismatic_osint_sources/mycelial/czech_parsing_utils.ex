@@ -101,7 +101,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
       # DD.MM.YYYY or DD. MM. YYYY
       {~r/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/, :dmy},
       # DD/MM/YYYY
-      {~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/, :dmy},
+      {~r|(\d{1,2})/(\d{1,2})/(\d{4})|, :dmy},
       # YYYY-MM-DD (ISO)
       {~r/(\d{4})-(\d{1,2})-(\d{1,2})/, :ymd}
     ]

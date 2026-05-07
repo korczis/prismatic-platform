@@ -52,11 +52,11 @@ defmodule PrismaticPerimeterWeb.CVE.Inference do
   defstruct [:workspace_id, :started_at]
 
   @tech_signatures %{
-    "nginx" => ~r/nginx\/(\d+\.\d+(?:\.\d+)?)/i,
-    "apache" => ~r/Apache\/(\d+\.\d+(?:\.\d+)?)/i,
-    "php" => ~r/PHP\/(\d+\.\d+(?:\.\d+)?)/i,
-    "wordpress" => ~r/WordPress\/(\d+\.\d+(?:\.\d+)?)/i,
-    "openssl" => ~r/OpenSSL\/(\d+\.\d+\.\d+)/i
+    "nginx" => ~r{nginx/(\d+\.\d+(?:\.\d+)?)}i,
+    "apache" => ~r{Apache/(\d+\.\d+(?:\.\d+)?)}i,
+    "php" => ~r{PHP/(\d+\.\d+(?:\.\d+)?)}i,
+    "wordpress" => ~r{WordPress/(\d+\.\d+(?:\.\d+)?)}i,
+    "openssl" => ~r{OpenSSL/(\d+\.\d+\.\d+)}i
   }
 
   # Client API

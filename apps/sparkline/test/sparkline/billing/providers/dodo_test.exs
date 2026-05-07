@@ -128,7 +128,7 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       assert Map.has_key?(session, :checkout_url), "checkout_url field must be present"
       assert session.checkout_url == session.url, "checkout_url must match url field"
       assert is_binary(session.checkout_url), "checkout_url must be a string"
-      assert session.checkout_url =~ ~r/^https:\/\//, "checkout_url must be a valid URL"
+      assert session.checkout_url =~ ~r{^https://}, "checkout_url must be a valid URL"
 
       # Verify the URL comes from simulated Dodo response (will be real API in production)
       assert session.checkout_url =~ "checkout.dodopayments.com"

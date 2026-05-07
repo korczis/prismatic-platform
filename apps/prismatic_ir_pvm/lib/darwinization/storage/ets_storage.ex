@@ -49,9 +49,9 @@ defmodule Darwinization.Storage.ETSStorage do
 
   @behaviour Darwinization.StorageBehaviour
 
-  require Logger
+  alias Darwinization.{FitnessSample, FitnessStats, Lineage}
 
-  alias Darwinization.{Lineage, FitnessStats, FitnessSample}
+  require Logger
 
   # Default configuration
   @default_table_name :darwin_ets_storage
@@ -229,8 +229,7 @@ defmodule Darwinization.Storage.ETSStorage do
   @impl Darwinization.StorageBehaviour
   @spec put_fitness_stats(String.t(), FitnessStats.t(), state()) ::
           {:ok, state()} | {:error, term()}
-  def put_fitness_stats(lineage_id, %FitnessStats{} = stats, %{table: table} = state)
-      when is_binary(lineage_id) do
+  def put_fitness_stats(lineage_id, %FitnessStats{} = stats, %{table: table} = state) when is_binary(lineage_id) do
     key = {:fitness_stats, lineage_id}
     :ets.insert(table, {key, stats})
     {:ok, state}

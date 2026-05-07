@@ -294,7 +294,7 @@ defmodule Mix.Tasks.UniversalTesting do
     tested =
       routes
       |> Enum.count(fn {_method, path, _plug, _action} ->
-        path_pattern = String.replace(path, ~r/:[^\/]+/, "")
+        path_pattern = String.replace(path, ~r{:[^/]+}, "")
 
         String.contains?(test_content, path_pattern) or
           String.contains?(test_content, path)

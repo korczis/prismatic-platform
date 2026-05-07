@@ -40,7 +40,7 @@ defmodule PrismaticWeb.StaleStatsPreventionTest do
     test "no UI files contain fake 'Quality Score' with hardcoded 100/100" do
       violations =
         scan_for_pattern(
-          ~r/Quality Score.*100.*\/.*100/,
+          ~r{Quality Score.*100.*/.*100},
           "Quality Score 100/100 (use mix health.score)"
         )
 

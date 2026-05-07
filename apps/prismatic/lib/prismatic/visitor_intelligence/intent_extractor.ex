@@ -28,45 +28,45 @@ defmodule Prismatic.VisitorIntelligence.IntentExtractor do
   # Intent category patterns for Logic Layer
   @intent_patterns %{
     transactional: [
-      {~r/\/pricing/i, 0.35},
-      {~r/\/demo/i, 0.40},
-      {~r/\/trial/i, 0.40},
-      {~r/\/signup/i, 0.45},
-      {~r/\/checkout/i, 0.50},
-      {~r/\/buy/i, 0.50},
-      {~r/\/purchase/i, 0.50},
-      {~r/\/quote/i, 0.35},
-      {~r/\/enterprise/i, 0.30}
+      {~r{/pricing}i, 0.35},
+      {~r{/demo}i, 0.40},
+      {~r{/trial}i, 0.40},
+      {~r{/signup}i, 0.45},
+      {~r{/checkout}i, 0.50},
+      {~r{/buy}i, 0.50},
+      {~r{/purchase}i, 0.50},
+      {~r{/quote}i, 0.35},
+      {~r{/enterprise}i, 0.30}
     ],
     investigational: [
-      {~r/\/features/i, 0.20},
-      {~r/\/compare/i, 0.25},
-      {~r/\/vs/i, 0.25},
-      {~r/\/case-stud/i, 0.20},
-      {~r/\/testimonial/i, 0.20},
-      {~r/\/review/i, 0.20},
-      {~r/\/integration/i, 0.15},
-      {~r/\/api/i, 0.15}
+      {~r{/features}i, 0.20},
+      {~r{/compare}i, 0.25},
+      {~r{/vs}i, 0.25},
+      {~r{/case-stud}i, 0.20},
+      {~r{/testimonial}i, 0.20},
+      {~r{/review}i, 0.20},
+      {~r{/integration}i, 0.15},
+      {~r{/api}i, 0.15}
     ],
     informational: [
-      {~r/\/blog/i, 0.10},
-      {~r/\/resources/i, 0.10},
-      {~r/\/guide/i, 0.10},
-      {~r/\/docs/i, 0.10},
-      {~r/\/about/i, 0.05},
-      {~r/\/team/i, 0.05}
+      {~r{/blog}i, 0.10},
+      {~r{/resources}i, 0.10},
+      {~r{/guide}i, 0.10},
+      {~r{/docs}i, 0.10},
+      {~r{/about}i, 0.05},
+      {~r{/team}i, 0.05}
     ],
     support: [
-      {~r/\/contact/i, 0.25},
-      {~r/\/support/i, 0.25},
-      {~r/\/help/i, 0.20},
-      {~r/\/faq/i, 0.15}
+      {~r{/contact}i, 0.25},
+      {~r{/support}i, 0.25},
+      {~r{/help}i, 0.20},
+      {~r{/faq}i, 0.15}
     ],
     navigational: [
-      {~r/\/login/i, 0.15},
-      {~r/\/signin/i, 0.15},
-      {~r/\/dashboard/i, 0.15},
-      {~r/\/account/i, 0.15}
+      {~r{/login}i, 0.15},
+      {~r{/signin}i, 0.15},
+      {~r{/dashboard}i, 0.15},
+      {~r{/account}i, 0.15}
     ]
   }
 

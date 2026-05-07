@@ -671,7 +671,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   end
 
   defp parse_properties_html(body, _context) do
-    case Regex.scan(~r/<tr[^>]*class="[^"]*vlastnictvi[^"]*"[^>]*>(.*?)<\/tr>/s, body) do
+    case Regex.scan(~r{<tr[^>]*class="[^"]*vlastnictvi[^"]*"[^>]*>(.*?)</tr>}s, body) do
       [] ->
         []
 
@@ -685,9 +685,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   end
 
   defp parse_property_row(row_content) do
-    lv = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*lv[^"]*"[^>]*>([^<]+)<\/td>/i)
-    ku = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*ku[^"]*"[^>]*>([^<]+)<\/td>/i)
-    share = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*podil[^"]*"[^>]*>([^<]+)<\/td>/i)
+    lv = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*lv[^"]*"[^>]*>([^<]+)</td>}i)
+    ku = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*ku[^"]*"[^>]*>([^<]+)</td>}i)
+    share = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*podil[^"]*"[^>]*>([^<]+)</td>}i)
 
     if lv do
       %{
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   end
 
   defp parse_cadastre_html(body) do
-    case Regex.scan(~r/<tr[^>]*class="[^"]*parcela[^"]*"[^>]*>(.*?)<\/tr>/s, body) do
+    case Regex.scan(~r{<tr[^>]*class="[^"]*parcela[^"]*"[^>]*>(.*?)</tr>}s, body) do
       [] ->
         []
 
@@ -739,9 +739,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   end
 
   defp parse_parcel_row(row_content) do
-    number = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*cislo[^"]*"[^>]*>([^<]+)<\/td>/i)
-    area = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*vymera[^"]*"[^>]*>([^<]+)<\/td>/i)
-    land_type = extract_html_value(row_content, ~r/<td[^>]*class="[^"]*druh[^"]*"[^>]*>([^<]+)<\/td>/i)
+    number = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*cislo[^"]*"[^>]*>([^<]+)</td>}i)
+    area = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*vymera[^"]*"[^>]*>([^<]+)</td>}i)
+    land_type = extract_html_value(row_content, ~r{<td[^>]*class="[^"]*druh[^"]*"[^>]*>([^<]+)</td>}i)
 
     if number do
       %{

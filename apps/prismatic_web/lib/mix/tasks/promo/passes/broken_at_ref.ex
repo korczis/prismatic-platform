@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Promo.Passes.BrokenAtRef do
 
   @behaviour Mix.Tasks.Promo.Passes.Pass
 
-  @at_ref_pattern ~r/@\/([a-zA-Z0-9_\-\/]+\.md)/
+  @at_ref_pattern ~r{@/([a-zA-Z0-9_\-/]+\.md)}
 
   @impl true
   def id, do: :broken_at_ref

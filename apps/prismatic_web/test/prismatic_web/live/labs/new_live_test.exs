@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Labs.NewLiveTest do
       |> render_click()
 
       # Should redirect to the new lab
-      assert_redirect(view, ~r/\/labs\/lab_\d+/)
+      assert_redirect(view, ~r{/labs/lab_\d+})
     end
   end
 

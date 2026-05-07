@@ -130,13 +130,14 @@ defmodule IRPipeline.NextGen do
   """
 
   use GenServer
-  require Logger
 
   alias Darwinization.DarwinEngine
   alias Darwinization.FitnessSample
   alias Darwinization.Mendel.GeneticIREngine
   alias Darwinization.Mycelial.IRPropagator
   alias IR.Case, as: IRCase
+
+  require Logger
 
   # ============================================================================
   # Type Definitions
@@ -924,6 +925,7 @@ defmodule IRPipeline.NextGen do
           selection_strategy: stats.selection_strategy
         }
       }
+
       DarwinEngine.record_outcome(sample)
     rescue
       _ -> :ok
@@ -941,6 +943,7 @@ defmodule IRPipeline.NextGen do
         execution_results: results
       }
     }
+
     DarwinEngine.record_outcome(sample)
   rescue
     _ -> :ok

@@ -25,9 +25,9 @@ defmodule PVM.ProcessPool.ResourceManager do
 
   use GenServer
 
-  require Logger
-
   alias PVM.ProcessPool.ResourceManager.{ConnectionPool, HealthMonitor, LoadBalancer}
+
+  require Logger
 
   defmodule State do
     @moduledoc false
@@ -42,22 +42,22 @@ defmodule PVM.ProcessPool.ResourceManager do
     ]
 
     @type t :: %__MODULE__{
-      pool_name: atom(),
-      resource_pools: map(),
-      health_monitor: pid(),
-      load_balancer: pid(),
-      stats: map(),
-      config: map()
-    }
+            pool_name: atom(),
+            resource_pools: map(),
+            health_monitor: pid(),
+            load_balancer: pid(),
+            stats: map(),
+            config: map()
+          }
   end
 
   @type resource_type :: :database | :http | :file | :crypto | :memory
   @type resource_config :: [
-    type: resource_type(),
-    pool_size: pos_integer(),
-    max_overflow: non_neg_integer(),
-    connection_opts: keyword()
-  ]
+          type: resource_type(),
+          pool_size: pos_integer(),
+          max_overflow: non_neg_integer(),
+          connection_opts: keyword()
+        ]
 
   @default_config %{
     database: [
@@ -67,7 +67,8 @@ defmodule PVM.ProcessPool.ResourceManager do
       connection_opts: [
         database: "prismatic_dev",
         username: "postgres",
-        password: "postgres", # SEAL:HARDCODED_OK
+        # SEAL:HARDCODED_OK
+        password: "postgres",
         hostname: "localhost"
       ]
     ],
@@ -211,13 +212,14 @@ defmodule PVM.ProcessPool.ResourceManager do
   def handle_call({:acquire_resource, resource_type}, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
-    result = case Map.get(state.resource_pools, resource_type) do
-      nil ->
-        {:error, :resource_pool_not_found}
+    result =
+      case Map.get(state.resource_pools, resource_type) do
+        nil ->
+          {:error, :resource_pool_not_found}
 
-      pool_pid ->
-        acquire_from_pool(pool_pid, resource_type)
-    end
+        pool_pid ->
+          acquire_from_pool(pool_pid, resource_type)
+      end
 
     duration = System.monotonic_time(:microsecond) - start_time
     new_state = update_acquire_stats(state, resource_type, duration, result)
@@ -245,10 +247,7 @@ defmodule PVM.ProcessPool.ResourceManager do
         new_pools = Map.put(state.resource_pools, resource_type, pool_pid)
         new_config = Map.put(state.config, resource_type, config)
 
-        new_state = %{state |
-          resource_pools: new_pools,
-          config: new_config
-        }
+        new_state = %{state | resource_pools: new_pools, config: new_config}
 
         Logger.info("Added resource pool #{resource_type} to #{state.pool_name}")
         {:reply, :ok, new_state}
@@ -272,10 +271,7 @@ defmodule PVM.ProcessPool.ResourceManager do
         new_pools = Map.delete(state.resource_pools, resource_type)
         new_config = Map.delete(state.config, resource_type)
 
-        new_state = %{state |
-          resource_pools: new_pools,
-          config: new_config
-        }
+        new_state = %{state | resource_pools: new_pools, config: new_config}
 
         Logger.info("Removed resource pool #{resource_type} from #{state.pool_name}")
         {:reply, :ok, new_state}
@@ -328,7 +324,8 @@ defmodule PVM.ProcessPool.ResourceManager do
     new_state = %{state | stats: new_stats}
 
     # Schedule next collection
-    Process.send_after(self(), :collect_stats, 60_000) # Every minute
+    # Every minute
+    Process.send_after(self(), :collect_stats, 60_000)
 
     {:noreply, new_state}
   end
@@ -367,18 +364,19 @@ defmodule PVM.ProcessPool.ResourceManager do
   end
 
   defp initialize_resource_pools(state, config) do
-    pools = Enum.reduce(config, %{}, fn {resource_type, pool_config}, acc ->
-      case create_resource_pool(resource_type, pool_config, state.pool_name) do
-        {:ok, pool_pid} ->
-          # Schedule health check for this pool
-          schedule_health_check(resource_type)
-          Map.put(acc, resource_type, pool_pid)
+    pools =
+      Enum.reduce(config, %{}, fn {resource_type, pool_config}, acc ->
+        case create_resource_pool(resource_type, pool_config, state.pool_name) do
+          {:ok, pool_pid} ->
+            # Schedule health check for this pool
+            schedule_health_check(resource_type)
+            Map.put(acc, resource_type, pool_pid)
 
-        {:error, reason} ->
-          Logger.error("Failed to create #{resource_type} pool: #{inspect(reason)}")
-          acc
-      end
-    end)
+          {:error, reason} ->
+            Logger.error("Failed to create #{resource_type} pool: #{inspect(reason)}")
+            acc
+        end
+      end)
 
     # Schedule periodic stats collection
     Process.send_after(self(), :collect_stats, 60_000)
@@ -416,19 +414,23 @@ defmodule PVM.ProcessPool.ResourceManager do
   end
 
   defp update_acquire_stats(state, resource_type, duration, result) do
-    stats = state.stats
-    |> Map.update!(:total_acquisitions, &(&1 + 1))
-    |> update_in([:acquisition_times, resource_type], fn times ->
-      (times || []) ++ [duration]
-    end)
+    stats =
+      state.stats
+      |> Map.update!(:total_acquisitions, &(&1 + 1))
+      |> update_in([:acquisition_times, resource_type], fn times ->
+        (times || []) ++ [duration]
+      end)
 
-    stats = case result do
-      {:ok, _} -> stats
-      {:error, _reason} ->
-        update_in(stats, [:error_counts, resource_type], fn count ->
-          (count || 0) + 1
-        end)
-    end
+    stats =
+      case result do
+        {:ok, _} ->
+          stats
+
+        {:error, _reason} ->
+          update_in(stats, [:error_counts, resource_type], fn count ->
+            (count || 0) + 1
+          end)
+      end
 
     %{state | stats: stats}
   end
@@ -439,11 +441,12 @@ defmodule PVM.ProcessPool.ResourceManager do
   end
 
   defp calculate_usage_stats(state) do
-    pool_stats = Enum.map(state.resource_pools, fn {resource_type, pool_pid} ->
-      pool_usage = ConnectionPool.get_stats(pool_pid)
-      {resource_type, pool_usage}
-    end)
-    |> Enum.into(%{})
+    pool_stats =
+      Enum.map(state.resource_pools, fn {resource_type, pool_pid} ->
+        pool_usage = ConnectionPool.get_stats(pool_pid)
+        {resource_type, pool_usage}
+      end)
+      |> Map.new()
 
     %{
       pool_stats: pool_stats,
@@ -451,20 +454,22 @@ defmodule PVM.ProcessPool.ResourceManager do
       total_releases: state.stats.total_releases,
       avg_acquisition_times: calculate_avg_acquisition_times(state.stats.acquisition_times),
       error_rates: calculate_error_rates(state.stats),
-      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.stats.started_at)
+      uptime_seconds: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.stats.started_at)
     }
   end
 
   defp calculate_avg_acquisition_times(acquisition_times) do
     Enum.map(acquisition_times, fn {resource_type, times} ->
-      avg_time = if times != [] do
-        Enum.sum(times) / length(times)
-      else
-        0
-      end
+      avg_time =
+        if times == [] do
+          0
+        else
+          Enum.sum(times) / length(times)
+        end
+
       {resource_type, avg_time}
     end)
-    |> Enum.into(%{})
+    |> Map.new()
   end
 
   defp calculate_error_rates(stats) do
@@ -473,16 +478,17 @@ defmodule PVM.ProcessPool.ResourceManager do
       error_rate = error_count / total_requests
       {resource_type, error_rate}
     end)
-    |> Enum.into(%{})
+    |> Map.new()
   end
 
   defp collect_pool_stats(state) do
     # Collect current statistics from all pools
-    pool_utilization = Enum.map(state.resource_pools, fn {resource_type, pool_pid} ->
-      utilization = ConnectionPool.get_utilization(pool_pid)
-      {resource_type, utilization}
-    end)
-    |> Enum.into(%{})
+    pool_utilization =
+      Enum.map(state.resource_pools, fn {resource_type, pool_pid} ->
+        utilization = ConnectionPool.get_utilization(pool_pid)
+        {resource_type, utilization}
+      end)
+      |> Map.new()
 
     Map.put(state.stats, :pool_utilization, pool_utilization)
   end

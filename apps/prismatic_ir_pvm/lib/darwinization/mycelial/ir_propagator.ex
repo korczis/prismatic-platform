@@ -62,10 +62,11 @@ defmodule Darwinization.Mycelial.IRPropagator do
   """
 
   use GenServer
-  require Logger
 
   alias Darwinization.DarwinEngine
   alias Darwinization.Mendel.GeneticIREngine
+
+  require Logger
 
   # Signal types for IR evolution
   @signal_types [
@@ -324,13 +325,11 @@ defmodule Darwinization.Mycelial.IRPropagator do
     metrics = %{
       propagator_id: state.propagator_id,
       started_at: state.started_at,
-      uptime_seconds:
-        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
+      uptime_seconds: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at, :second),
       pattern_counts:
         Enum.map(state.patterns, fn {type, patterns} -> {type, map_size(patterns)} end)
         |> Map.new(),
-      total_patterns:
-        Enum.reduce(state.patterns, 0, fn {_, patterns}, acc -> acc + map_size(patterns) end),
+      total_patterns: Enum.reduce(state.patterns, 0, fn {_, patterns}, acc -> acc + map_size(patterns) end),
       metrics: state.metrics,
       config: state.config
     }
@@ -434,12 +433,17 @@ defmodule Darwinization.Mycelial.IRPropagator do
       broadcast_propagation_event(:pattern_created, pattern)
 
       # Emit chemical signal
-      do_emit_signal(:mutation_success, :moderate, %{
-        pattern_id: pattern.id,
-        pattern_type: pattern_type,
-        fitness_impact: fitness_impact,
-        task_type: task_type
-      }, state)
+      do_emit_signal(
+        :mutation_success,
+        :moderate,
+        %{
+          pattern_id: pattern.id,
+          pattern_type: pattern_type,
+          fitness_impact: fitness_impact,
+          task_type: task_type
+        },
+        state
+      )
 
       # Cross-domain propagation if enabled
       if state.config.enable_cross_domain do
@@ -451,9 +455,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
         | patterns_propagated: state.metrics.patterns_propagated + 1
       }
 
-      Logger.info(
-        "[IRPropagator] Propagated pattern #{pattern.id} (type=#{pattern_type}, impact=#{fitness_impact})"
-      )
+      Logger.info("[IRPropagator] Propagated pattern #{pattern.id} (type=#{pattern_type}, impact=#{fitness_impact})")
 
       {:ok, %{state | patterns: new_patterns, metrics: new_metrics}}
     end
@@ -485,7 +487,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
     |> Enum.filter(fn pattern ->
       pattern.task_type == task_type and
         pattern.fitness_impact >= min_impact and
-        DateTime.compare(pattern.expires_at, now) == :gt
+        DateTime.after?(pattern.expires_at, now)
     end)
     |> Enum.sort_by(& &1.fitness_impact, :desc)
     |> Enum.take(limit)
@@ -803,7 +805,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
       Enum.map(state.patterns, fn {type, patterns} ->
         filtered =
           Enum.filter(patterns, fn {_id, pattern} ->
-            DateTime.compare(pattern.expires_at, now) == :gt
+            DateTime.after?(pattern.expires_at, now)
           end)
           |> Map.new()
 

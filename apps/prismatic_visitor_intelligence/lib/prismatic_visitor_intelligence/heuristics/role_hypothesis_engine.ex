@@ -102,13 +102,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 1.0,
       indicators: %{
         pages: [
-          {~r/\/about/i, 0.3},
-          {~r/\/company/i, 0.3},
-          {~r/\/vision/i, 0.4},
-          {~r/\/leadership/i, 0.4},
-          {~r/\/investors/i, 0.5},
-          {~r/\/board/i, 0.5},
-          {~r/\/strategy/i, 0.5}
+          {~r{/about}i, 0.3},
+          {~r{/company}i, 0.3},
+          {~r{/vision}i, 0.4},
+          {~r{/leadership}i, 0.4},
+          {~r{/investors}i, 0.5},
+          {~r{/board}i, 0.5},
+          {~r{/strategy}i, 0.5}
         ],
         timing: %{
           business_hours: 0.7,
@@ -133,14 +133,14 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 1.0,
       indicators: %{
         pages: [
-          {~r/\/api/i, 0.5},
-          {~r/\/docs/i, 0.5},
-          {~r/\/technical/i, 0.5},
-          {~r/\/architecture/i, 0.6},
-          {~r/\/security/i, 0.5},
-          {~r/\/integration/i, 0.5},
-          {~r/\/github/i, 0.4},
-          {~r/\/developers/i, 0.4}
+          {~r{/api}i, 0.5},
+          {~r{/docs}i, 0.5},
+          {~r{/technical}i, 0.5},
+          {~r{/architecture}i, 0.6},
+          {~r{/security}i, 0.5},
+          {~r{/integration}i, 0.5},
+          {~r{/github}i, 0.4},
+          {~r{/developers}i, 0.4}
         ],
         timing: %{
           business_hours: 0.6,
@@ -165,13 +165,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 1.0,
       indicators: %{
         pages: [
-          {~r/\/pricing/i, 0.6},
-          {~r/\/plans/i, 0.5},
-          {~r/\/roi/i, 0.6},
-          {~r/\/calculator/i, 0.5},
-          {~r/\/enterprise/i, 0.4},
-          {~r/\/billing/i, 0.4},
-          {~r/\/compliance/i, 0.4}
+          {~r{/pricing}i, 0.6},
+          {~r{/plans}i, 0.5},
+          {~r{/roi}i, 0.6},
+          {~r{/calculator}i, 0.5},
+          {~r{/enterprise}i, 0.4},
+          {~r{/billing}i, 0.4},
+          {~r{/compliance}i, 0.4}
         ],
         timing: %{
           business_hours: 0.8,
@@ -197,13 +197,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 0.8,
       indicators: %{
         pages: [
-          {~r/\/features/i, 0.5},
-          {~r/\/roadmap/i, 0.5},
-          {~r/\/changelog/i, 0.4},
-          {~r/\/use-cases/i, 0.4},
-          {~r/\/integrations/i, 0.4},
-          {~r/\/comparison/i, 0.5},
-          {~r/\/demo/i, 0.4}
+          {~r{/features}i, 0.5},
+          {~r{/roadmap}i, 0.5},
+          {~r{/changelog}i, 0.4},
+          {~r{/use-cases}i, 0.4},
+          {~r{/integrations}i, 0.4},
+          {~r{/comparison}i, 0.5},
+          {~r{/demo}i, 0.4}
         ],
         timing: %{
           business_hours: 0.7,
@@ -228,13 +228,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 0.8,
       indicators: %{
         pages: [
-          {~r/\/docs/i, 0.4},
-          {~r/\/api/i, 0.4},
-          {~r/\/team/i, 0.3},
-          {~r/\/support/i, 0.3},
-          {~r/\/implementation/i, 0.4},
-          {~r/\/training/i, 0.3},
-          {~r/\/enterprise/i, 0.3}
+          {~r{/docs}i, 0.4},
+          {~r{/api}i, 0.4},
+          {~r{/team}i, 0.3},
+          {~r{/support}i, 0.3},
+          {~r{/implementation}i, 0.4},
+          {~r{/training}i, 0.3},
+          {~r{/enterprise}i, 0.3}
         ],
         timing: %{
           business_hours: 0.7,
@@ -260,14 +260,14 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 0.6,
       indicators: %{
         pages: [
-          {~r/\/api/i, 0.6},
-          {~r/\/docs/i, 0.6},
-          {~r/\/github/i, 0.5},
-          {~r/\/code/i, 0.5},
-          {~r/\/sdk/i, 0.5},
-          {~r/\/reference/i, 0.5},
-          {~r/\/tutorial/i, 0.4},
-          {~r/\/example/i, 0.4}
+          {~r{/api}i, 0.6},
+          {~r{/docs}i, 0.6},
+          {~r{/github}i, 0.5},
+          {~r{/code}i, 0.5},
+          {~r{/sdk}i, 0.5},
+          {~r{/reference}i, 0.5},
+          {~r{/tutorial}i, 0.4},
+          {~r{/example}i, 0.4}
         ],
         timing: %{
           business_hours: 0.5,
@@ -292,13 +292,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 0.6,
       indicators: %{
         pages: [
-          {~r/\/pricing/i, 0.5},
-          {~r/\/compare/i, 0.5},
-          {~r/\/competitors/i, 0.5},
-          {~r/\/case-study/i, 0.4},
-          {~r/\/testimonials/i, 0.4},
-          {~r/\/features/i, 0.4},
-          {~r/\/benefits/i, 0.4}
+          {~r{/pricing}i, 0.5},
+          {~r{/compare}i, 0.5},
+          {~r{/competitors}i, 0.5},
+          {~r{/case-study}i, 0.4},
+          {~r{/testimonials}i, 0.4},
+          {~r{/features}i, 0.4},
+          {~r{/benefits}i, 0.4}
         ],
         timing: %{
           business_hours: 0.8,
@@ -324,13 +324,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 0.7,
       indicators: %{
         pages: [
-          {~r/\/pricing/i, 0.5},
-          {~r/\/security/i, 0.4},
-          {~r/\/compliance/i, 0.5},
-          {~r/\/terms/i, 0.4},
-          {~r/\/sla/i, 0.4},
-          {~r/\/vendor/i, 0.4},
-          {~r/\/contract/i, 0.4}
+          {~r{/pricing}i, 0.5},
+          {~r{/security}i, 0.4},
+          {~r{/compliance}i, 0.5},
+          {~r{/terms}i, 0.4},
+          {~r{/sla}i, 0.4},
+          {~r{/vendor}i, 0.4},
+          {~r{/contract}i, 0.4}
         ],
         timing: %{
           business_hours: 0.9,
@@ -355,13 +355,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 0.7,
       indicators: %{
         pages: [
-          {~r/\/security/i, 0.6},
-          {~r/\/compliance/i, 0.5},
-          {~r/\/infrastructure/i, 0.5},
-          {~r/\/authentication/i, 0.5},
-          {~r/\/sso/i, 0.5},
-          {~r/\/audit/i, 0.4},
-          {~r/\/gdpr/i, 0.4}
+          {~r{/security}i, 0.6},
+          {~r{/compliance}i, 0.5},
+          {~r{/infrastructure}i, 0.5},
+          {~r{/authentication}i, 0.5},
+          {~r{/sso}i, 0.5},
+          {~r{/audit}i, 0.4},
+          {~r{/gdpr}i, 0.4}
         ],
         timing: %{
           business_hours: 0.7,
@@ -386,13 +386,13 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
       weight: 0.6,
       indicators: %{
         pages: [
-          {~r/\/features/i, 0.4},
-          {~r/\/pricing/i, 0.4},
-          {~r/\/compare/i, 0.5},
-          {~r/\/case-study/i, 0.4},
-          {~r/\/whitepaper/i, 0.4},
-          {~r/\/research/i, 0.4},
-          {~r/\/report/i, 0.4}
+          {~r{/features}i, 0.4},
+          {~r{/pricing}i, 0.4},
+          {~r{/compare}i, 0.5},
+          {~r{/case-study}i, 0.4},
+          {~r{/whitepaper}i, 0.4},
+          {~r{/research}i, 0.4},
+          {~r{/report}i, 0.4}
         ],
         timing: %{
           business_hours: 0.6,
@@ -1291,11 +1291,11 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
   # Helper functions
 
   defp technical_page?(url) do
-    Regex.match?(~r/\/(api|docs|github|code|sdk|technical|developer|reference)/i, url)
+    Regex.match?(~r{/(api|docs|github|code|sdk|technical|developer|reference)}i, url)
   end
 
   defp business_page?(url) do
-    Regex.match?(~r/\/(pricing|about|company|team|contact|sales|demo|roi)/i, url)
+    Regex.match?(~r{/(pricing|about|company|team|contact|sales|demo|roi)}i, url)
   end
 
   defp safe_divide(num, denom) when denom > 0, do: num / denom
@@ -1439,12 +1439,12 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
 
   defp detect_quick_role(page_url) do
     cond do
-      Regex.match?(~r/\/(api|docs|github|code|technical|architecture)/i, page_url) -> :software_engineer
-      Regex.match?(~r/\/(engineering|tech-stack|infrastructure)/i, page_url) -> :cto_vp_engineering
-      Regex.match?(~r/\/(pricing|roi|calculator|cost)/i, page_url) -> :cfo_vp_finance
-      Regex.match?(~r/\/(features|demo|trial|product)/i, page_url) -> :product_manager
-      Regex.match?(~r/\/(security|compliance|audit)/i, page_url) -> :it_security_admin
-      Regex.match?(~r/\/(about|company|leadership|vision)/i, page_url) -> :ceo_president
+      Regex.match?(~r{/(api|docs|github|code|technical|architecture)}i, page_url) -> :software_engineer
+      Regex.match?(~r{/(engineering|tech-stack|infrastructure)}i, page_url) -> :cto_vp_engineering
+      Regex.match?(~r{/(pricing|roi|calculator|cost)}i, page_url) -> :cfo_vp_finance
+      Regex.match?(~r{/(features|demo|trial|product)}i, page_url) -> :product_manager
+      Regex.match?(~r{/(security|compliance|audit)}i, page_url) -> :it_security_admin
+      Regex.match?(~r{/(about|company|leadership|vision)}i, page_url) -> :ceo_president
       true -> :unknown_visitor
     end
   end
@@ -1494,7 +1494,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
     events
     |> Enum.filter(fn event ->
       page = Map.get(event, :page_url, "")
-      Regex.match?(~r/\/(pricing|demo|signup|contact)/i, page)
+      Regex.match?(~r{/(pricing|demo|signup|contact)}i, page)
     end)
     |> Enum.map(fn event ->
       %{

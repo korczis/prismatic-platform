@@ -41,10 +41,10 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
 
   # Pattern definitions for Claude format
   @claude_thinking_open ~r/<thinking>/i
-  @claude_thinking_close ~r/<\/thinking>/i
+  @claude_thinking_close ~r{</thinking>}i
   @claude_artifact_open ~r/<artifact[^>]*>/i
   # Note: claude_artifact_close reserved for future artifact detection
-  # @claude_artifact_close ~r/<\/artifact>/i
+  # @claude_artifact_close ~r{</artifact>}i
   @claude_human_role ~r/^Human:\s*/mi
   @claude_assistant_role ~r/^Assistant:\s*/mi
 
@@ -413,14 +413,14 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
     # Replace <artifact type="code" language="elixir">code</artifact>
     # with ```elixir\ncode\n```
     Regex.replace(
-      ~r/<artifact[^>]*type="code"[^>]*language="(\w+)"[^>]*>([\s\S]*?)<\/artifact>/i,
+      ~r{<artifact[^>]*type="code"[^>]*language="(\w+)"[^>]*>([\s\S]*?)</artifact>}i,
       prompt,
       fn _, lang, code -> "```#{lang}\n#{String.trim(code)}\n```" end
     )
     |> then(fn p ->
       # Handle artifacts without language
       Regex.replace(
-        ~r/<artifact[^>]*type="code"[^>]*>([\s\S]*?)<\/artifact>/i,
+        ~r{<artifact[^>]*type="code"[^>]*>([\s\S]*?)</artifact>}i,
         p,
         fn _, code -> "```\n#{String.trim(code)}\n```" end
       )
@@ -428,7 +428,7 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
     |> then(fn p ->
       # Handle generic artifacts
       Regex.replace(
-        ~r/<artifact[^>]*>([\s\S]*?)<\/artifact>/i,
+        ~r{<artifact[^>]*>([\s\S]*?)</artifact>}i,
         p,
         fn _, content -> "```\n#{String.trim(content)}\n```" end
       )
@@ -445,7 +445,7 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
     # Convert remaining XML-like structures to markdown
     prompt
     |> String.replace(~r/<(\w+)>/, "**\\1:**\n")
-    |> String.replace(~r/<\/\w+>/, "\n")
+    |> String.replace(~r{</\w+>}, "\n")
   end
 
   # ============================================================================
@@ -522,8 +522,8 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
   defp simplify_structure(prompt, :gpt) do
     # GPT prefers markdown over XML
     prompt
-    |> String.replace(~r/<emphasis>([^<]+)<\/emphasis>/, "**\\1**")
-    |> String.replace(~r/<important>([^<]+)<\/important>/, "**\\1**")
+    |> String.replace(~r{<emphasis>([^<]+)</emphasis>}, "**\\1**")
+    |> String.replace(~r{<important>([^<]+)</important>}, "**\\1**")
   end
 
   defp simplify_structure(prompt, _), do: prompt

@@ -150,7 +150,7 @@ defmodule Prismatic.PromptEngine.TemplateEngine do
 
   defp process_sections(template, context) do
     # Match {{#key}}...{{/key}} patterns
-    regex = ~r/\{\{#(\w+(?:\.\w+)*)\}\}(.*?)\{\{\/\1\}\}/s
+    regex = ~r|\{\{#(\w+(?:\.\w+)*)\}\}(.*?)\{\{/\1\}\}|s
 
     result =
       Regex.replace(regex, template, fn _, key, content ->
@@ -179,7 +179,7 @@ defmodule Prismatic.PromptEngine.TemplateEngine do
 
   defp process_inverted_sections(template, context) do
     # Match {{^key}}...{{/key}} patterns (inverted)
-    regex = ~r/\{\{\^(\w+(?:\.\w+)*)\}\}(.*?)\{\{\/\1\}\}/s
+    regex = ~r|\{\{\^(\w+(?:\.\w+)*)\}\}(.*?)\{\{/\1\}\}|s
 
     result =
       Regex.replace(regex, template, fn _, key, content ->

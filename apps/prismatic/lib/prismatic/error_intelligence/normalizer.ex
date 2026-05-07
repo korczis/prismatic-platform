@@ -33,7 +33,7 @@ defmodule Prismatic.ErrorIntelligence.Normalizer do
 
   # credo:disable-for-lines:3 Credo.Check.Readability.StringSigils
   @sensitive_patterns [
-    ~r/Bearer\s+[A-Za-z0-9\-._~+\/]+=*/i,
+    ~r{Bearer\s+[A-Za-z0-9\-._~+/]+=*}i,
     ~r/(api[_-]?key|token|secret|password|passwd|authorization|cookie|session[_-]?id|csrf)[=:]\s*[^\s&;,]+/i,
     ~r/\b(sk|pk|key|token)-[A-Za-z0-9]{16,}\b/
   ]

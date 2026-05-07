@@ -813,7 +813,7 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
   end
 
   defp extract_page_views(html) do
-    ~r/<td[^>]*>(\d+) views<\/td>/
+    ~r{<td[^>]*>(\d+) views</td>}
     |> Regex.scan(html)
     |> Enum.map(fn [_, count] -> String.to_integer(count) end)
   end

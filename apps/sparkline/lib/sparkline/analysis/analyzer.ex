@@ -493,7 +493,7 @@ defmodule Sparkline.Analysis.Analyzer do
   end
 
   defp extract_urls(content) do
-    ~r/https?:\/\/[^\s]+/
+    ~r{https?://[^\s]+}
     |> Regex.scan(content)
     |> List.flatten()
   end

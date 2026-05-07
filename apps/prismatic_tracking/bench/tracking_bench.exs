@@ -731,7 +731,7 @@ IO.puts(String.duplicate("=", 80))
 
 tracker_patterns = [
   ~r/google-analytics\.com/,
-  ~r/facebook\.com\/tr/,
+  ~r{facebook\.com/tr},
   ~r/doubleclick\.net/,
   ~r/hotjar\.com/,
   ~r/mixpanel\.com/,

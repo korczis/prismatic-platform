@@ -62,7 +62,7 @@ defmodule Credo.Check.Design.OptimizedModuleNaming do
     end
   end
 
-  @test_file_pattern ~r/_test\.exs$|\/test\//
+  @test_file_pattern ~r{_test\.exs$|/test/}
 
   defp is_test_file?(filename), do: Regex.match?(@test_file_pattern, filename)
 end

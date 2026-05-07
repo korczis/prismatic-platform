@@ -90,9 +90,9 @@ defmodule PrismaticTranscendence.MixProject do
         "guides/anticipation-engine.md"
       ],
       groups_for_extras: [
-        "L4 Transcendence": ~r/guides\/l4-.*/,
-        "Quality Evolution": ~r/guides\/quality-.*/,
-        "Analysis Engines": ~r/guides\/(temporal|semantic|anticipation).*/
+        "L4 Transcendence": ~r{guides/l4-.*},
+        "Quality Evolution": ~r{guides/quality-.*},
+        "Analysis Engines": ~r{guides/(temporal|semantic|anticipation).*}
       ],
       groups_for_modules: [
         "Core Engine": [

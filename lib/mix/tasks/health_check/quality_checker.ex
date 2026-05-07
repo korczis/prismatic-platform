@@ -64,7 +64,7 @@ defmodule Mix.Tasks.Health.Check.QualityChecker do
         {nil, :warning}
 
       line ->
-        case Regex.run(~r/Score:\s*(\d+)\/100/, line) do
+        case Regex.run(~r{Score:\s*(\d+)/100}, line) do
           [_, score_str] ->
             score = String.to_integer(score_str)
 

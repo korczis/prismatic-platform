@@ -230,7 +230,7 @@ defmodule Mix.Tasks.Feature.New do
       new_content =
         String.replace(
           router_content,
-          ~r/(scope "\/", PrismaticWeb do\s+pipe_through :browser\s+)/,
+          ~r{(scope "/", PrismaticWeb do\s+pipe_through :browser\s+)},
           "\\1\n#{route_line}\n"
         )
 

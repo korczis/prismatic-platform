@@ -349,7 +349,7 @@ defmodule Sparkline.Vision.Analyzer do
 
   defp sanitize_text(text) when is_binary(text) do
     text
-    |> String.replace(~r/<script[^>]*>.*?<\/script>/i, "")
+    |> String.replace(~r{<script[^>]*>.*?</script>}i, "")
     |> String.replace(~r/<[^>]+>/i, "")
     |> String.replace(~r/javascript:/i, "")
     |> String.replace(~r/on\w+\s*=/i, "")

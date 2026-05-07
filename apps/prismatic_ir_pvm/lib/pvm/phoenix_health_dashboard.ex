@@ -59,9 +59,9 @@ defmodule PVM.PhoenixHealthDashboard do
 
   use GenServer
 
-  require Logger
-
   alias PVM.{IntegratedExecutor, ProcessPool, Scheduler, StateManager}
+
+  require Logger
 
   @type health_status :: :green | :yellow | :red | :unknown
   @type component :: :integrated_executor | :process_pool | :scheduler | :state_manager
@@ -82,30 +82,39 @@ defmodule PVM.PhoenixHealthDashboard do
     ]
 
     @type t :: %__MODULE__{
-      execution_id: String.t(),
-      components: map(),
-      baseline_metrics: map(),
-      current_metrics: map(),
-      alert_history: list(),
-      health_status: map(),
-      started_at: DateTime.t(),
-      monitoring_interval: integer(),
-      alert_thresholds: map()
-    }
+            execution_id: String.t(),
+            components: map(),
+            baseline_metrics: map(),
+            current_metrics: map(),
+            alert_history: list(),
+            health_status: map(),
+            started_at: DateTime.t(),
+            monitoring_interval: integer(),
+            alert_thresholds: map()
+          }
   end
 
   @default_alert_thresholds %{
-    availability_yellow: 0.99,      # 99% availability triggers yellow
-    availability_red: 0.95,          # 95% availability triggers red
-    latency_yellow_multiplier: 2.0,  # 2× baseline triggers yellow
-    latency_red_multiplier: 5.0,     # 5× baseline triggers red
-    memory_yellow_mb: 500,           # 500MB triggers yellow
-    memory_red_mb: 1000,             # 1GB triggers red
-    queue_depth_yellow: 100,         # 100 queued tasks triggers yellow
-    queue_depth_red: 500             # 500 queued tasks triggers red
+    # 99% availability triggers yellow
+    availability_yellow: 0.99,
+    # 95% availability triggers red
+    availability_red: 0.95,
+    # 2× baseline triggers yellow
+    latency_yellow_multiplier: 2.0,
+    # 5× baseline triggers red
+    latency_red_multiplier: 5.0,
+    # 500MB triggers yellow
+    memory_yellow_mb: 500,
+    # 1GB triggers red
+    memory_red_mb: 1000,
+    # 100 queued tasks triggers yellow
+    queue_depth_yellow: 100,
+    # 500 queued tasks triggers red
+    queue_depth_red: 500
   }
 
-  @monitoring_interval 5_000  # 5 seconds
+  # 5 seconds
+  @monitoring_interval 5_000
 
   # Client API
 
@@ -321,11 +330,7 @@ defmodule PVM.PhoenixHealthDashboard do
       end)
     end
 
-    %{state |
-      current_metrics: new_current_metrics,
-      health_status: health_status,
-      alert_history: new_alert_history
-    }
+    %{state | current_metrics: new_current_metrics, health_status: health_status, alert_history: new_alert_history}
   end
 
   defp collect_component_metrics(state) do
@@ -341,6 +346,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp collect_executor_metrics(nil), do: %{available: false}
+
   defp collect_executor_metrics(executor_pid) when is_pid(executor_pid) do
     stats = IntegratedExecutor.get_stats(executor_pid)
 
@@ -359,6 +365,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp collect_pool_metrics(nil), do: %{available: false}
+
   defp collect_pool_metrics(pool_name) when is_atom(pool_name) do
     stats = ProcessPool.get_stats(pool_name)
 
@@ -378,6 +385,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp collect_scheduler_metrics(nil), do: %{available: false}
+
   defp collect_scheduler_metrics(scheduler_pid) when is_pid(scheduler_pid) do
     stats = Scheduler.get_stats(scheduler_pid)
 
@@ -395,6 +403,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp collect_state_manager_metrics(nil), do: %{available: false}
+
   defp collect_state_manager_metrics(state_manager_pid) when is_pid(state_manager_pid) do
     metrics = StateManager.get_metrics(state_manager_pid)
 
@@ -503,30 +512,35 @@ defmodule PVM.PhoenixHealthDashboard do
   defp detect_alerts(state, health_status) do
     current_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    new_alerts = Enum.flat_map(health_status, fn {component, health} ->
-      case health.status do
-        :red ->
-          [%{
-            component: component,
-            severity: :critical,
-            status: :red,
-            message: "Critical: #{component} - #{health.reason}",
-            timestamp: current_time
-          }]
+    new_alerts =
+      Enum.flat_map(health_status, fn {component, health} ->
+        case health.status do
+          :red ->
+            [
+              %{
+                component: component,
+                severity: :critical,
+                status: :red,
+                message: "Critical: #{component} - #{health.reason}",
+                timestamp: current_time
+              }
+            ]
 
-        :yellow ->
-          [%{
-            component: component,
-            severity: :warning,
-            status: :yellow,
-            message: "Warning: #{component} - #{health.reason}",
-            timestamp: current_time
-          }]
+          :yellow ->
+            [
+              %{
+                component: component,
+                severity: :warning,
+                status: :yellow,
+                message: "Warning: #{component} - #{health.reason}",
+                timestamp: current_time
+              }
+            ]
 
-        _ ->
-          []
-      end
-    end)
+          _ ->
+            []
+        end
+      end)
 
     # Keep last 100 alerts in history
     new_alert_history = (new_alerts ++ state.alert_history) |> Enum.take(100)
@@ -536,15 +550,15 @@ defmodule PVM.PhoenixHealthDashboard do
 
   defp get_active_alerts(state) do
     # Return alerts from last 5 minutes
-    five_minutes_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -300, :second)
+    five_minutes_ago = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
 
     Enum.filter(state.alert_history, fn alert ->
-      DateTime.compare(alert.timestamp, five_minutes_ago) == :gt
+      DateTime.after?(alert.timestamp, five_minutes_ago)
     end)
   end
 
   defp calculate_system_status(state) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
+    uptime_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at)
 
     overall_status = determine_overall_status(state.health_status)
     active_alerts = get_active_alerts(state)
@@ -577,11 +591,12 @@ defmodule PVM.PhoenixHealthDashboard do
     # 3. System uptime > 60 seconds (warm-up period)
     # 4. Baseline established
 
-    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
+    uptime_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at)
 
-    all_available = Enum.all?(state.health_status, fn {_component, health} ->
-      health.status != :red
-    end)
+    all_available =
+      Enum.all?(state.health_status, fn {_component, health} ->
+        health.status != :red
+      end)
 
     baseline_established = map_size(state.baseline_metrics) > 0
 
@@ -597,16 +612,17 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp generate_comprehensive_report(state) do
-    uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
+    uptime = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at)
     overall_status = determine_overall_status(state.health_status)
     active_alerts = get_active_alerts(state)
 
-    status_symbol = case overall_status do
-      :green -> "✅"
-      :yellow -> "⚠️ "
-      :red -> "🔴"
-      :unknown -> "❓"
-    end
+    status_symbol =
+      case overall_status do
+        :green -> "✅"
+        :yellow -> "⚠️ "
+        :red -> "🔴"
+        :unknown -> "❓"
+      end
 
     """
     ╔══════════════════════════════════════════════════════════════════════════════╗
@@ -644,12 +660,13 @@ defmodule PVM.PhoenixHealthDashboard do
 
   defp format_component_health(health_status, metrics) do
     Enum.map(health_status, fn {component, health} ->
-      status_symbol = case health.status do
-        :green -> "✅"
-        :yellow -> "⚠️ "
-        :red -> "🔴"
-        :unknown -> "❓"
-      end
+      status_symbol =
+        case health.status do
+          :green -> "✅"
+          :yellow -> "⚠️ "
+          :red -> "🔴"
+          :unknown -> "❓"
+        end
 
       component_metrics = Map.get(metrics, component, %{})
       metrics_text = format_component_metrics(component, component_metrics)
@@ -702,13 +719,15 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp format_alerts([]), do: "No active alerts\n"
+
   defp format_alerts(alerts) do
     Enum.map(alerts, fn alert ->
-      severity_symbol = case alert.severity do
-        :critical -> "🔴"
-        :warning -> "⚠️ "
-        :info -> "ℹ️ "
-      end
+      severity_symbol =
+        case alert.severity do
+          :critical -> "🔴"
+          :warning -> "⚠️ "
+          :info -> "ℹ️ "
+        end
 
       "#{severity_symbol} [#{alert.timestamp}] #{alert.message}"
     end)
@@ -729,7 +748,7 @@ defmodule PVM.PhoenixHealthDashboard do
       ✅ Baseline metrics established
       """
     else
-      uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
+      uptime = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at)
       baseline_ok = map_size(state.baseline_metrics) > 0
 
       """
@@ -755,6 +774,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
+
   defp format_uptime(seconds) when seconds < 3600 do
     minutes = div(seconds, 60)
     secs = rem(seconds, 60)
@@ -767,15 +787,13 @@ defmodule PVM.PhoenixHealthDashboard do
     "#{hours}h #{minutes}m"
   end
 
-  defp calculate_checkout_success_rate(%{total_checkouts: total, failed_checkouts: failed})
-    when total > 0 do
+  defp calculate_checkout_success_rate(%{total_checkouts: total, failed_checkouts: failed}) when total > 0 do
     (total - failed) / total
   end
 
   defp calculate_checkout_success_rate(_stats), do: 1.0
 
-  defp calculate_processing_rate(%{total_tasks_completed: completed, uptime_seconds: uptime})
-    when uptime > 0 do
+  defp calculate_processing_rate(%{total_tasks_completed: completed, uptime_seconds: uptime}) when uptime > 0 do
     completed / uptime
   end
 

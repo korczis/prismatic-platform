@@ -120,12 +120,12 @@ defmodule Prismatic.ErrorIntelligence.Fingerprinter do
     # Strip UUIDs from route segments
     # credo:disable-for-next-line Credo.Check.Readability.StringSigils
     |> String.replace(
-      ~r/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+      ~r|/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|i,
       "/<ID>"
     )
     # Strip numeric IDs
     # credo:disable-for-next-line Credo.Check.Readability.StringSigils
-    |> String.replace(~r/\/\d+/, "/<N>")
+    |> String.replace(~r{/\d+}, "/<N>")
     # Strip query string
     |> String.replace(~r/\?.*$/, "")
   end

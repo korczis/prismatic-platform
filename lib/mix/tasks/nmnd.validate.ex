@@ -221,8 +221,8 @@ defmodule Mix.Tasks.Nmnd.Validate do
       ~r/_test\.exs$/,
       ~r/\.githooks/,
       ~r/\.gitlab-ci/,
-      ~r/mix\/tasks\/(quality|archer|forbidden|nmnd)/,
-      ~r/\.aiad\/agents/
+      ~r{mix/tasks/(quality|archer|forbidden|nmnd)},
+      ~r{\.aiad/agents}
     ]
   end
 

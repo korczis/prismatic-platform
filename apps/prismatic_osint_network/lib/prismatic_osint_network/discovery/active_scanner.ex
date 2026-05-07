@@ -453,7 +453,7 @@ defmodule PrismaticOsintNetwork.Discovery.ActiveScanner do
       match = Regex.run(~r/SSH-[\d.]+-(.+)/, banner) ->
         List.last(match)
 
-      match = Regex.run(~r/Server: [\w\/]+([\d.]+)/, banner) ->
+      match = Regex.run(~r{Server: [\w/]+([\d.]+)}, banner) ->
         List.last(match)
 
       match = Regex.run(~r/([\d.]+)/, banner) ->

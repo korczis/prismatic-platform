@@ -611,8 +611,8 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGenerator do
   @spec capitalize_path_name(String.t()) :: String.t()
   defp capitalize_path_name(path) do
     path
-    |> String.replace(~r/^\//, "")
-    |> String.replace(~r/\//, "_")
+    |> String.replace(~r{^/}, "")
+    |> String.replace(~r{/}, "_")
     |> String.replace(~r/-/, "_")
     |> Macro.camelize()
   end

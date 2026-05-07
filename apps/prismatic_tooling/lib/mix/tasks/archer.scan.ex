@@ -144,7 +144,7 @@ defmodule Mix.Tasks.Archer.Scan do
         extract_unused_alias(line)
 
       # Pattern 3: "warning: Module.function/arity is undefined"
-      String.match?(line, ~r/warning: .*\/.* is undefined/) ->
+      String.match?(line, ~r{warning: .*/.* is undefined}) ->
         extract_undefined_function(line)
 
       # Pattern 4: "warning: this clause for ... cannot match"
@@ -213,7 +213,7 @@ defmodule Mix.Tasks.Archer.Scan do
   defp extract_undefined_function(line) do
     # Extract module and function
     function_call =
-      case Regex.run(~r/warning: ([A-Za-z0-9._]+\.[a-z_]+\/\d+) is undefined/, line) do
+      case Regex.run(~r{warning: ([A-Za-z0-9._]+\.[a-z_]+/\d+) is undefined}, line) do
         [_, call] -> call
         _ -> "unknown"
       end

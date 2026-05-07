@@ -445,8 +445,8 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
               |> String.split("\n")
               |> Enum.count(fn line ->
                 String.contains?(line, "warning:") and
-                  (String.match?(line, ~r/apps\/[^\/]+\/lib\/.*\.ex:\d+:/) or
-                     String.match?(line, ~r/lib\/[^\/]+\/.*\.ex:\d+:/)) and
+                  (String.match?(line, ~r{apps/[^/]+/lib/.*\.ex:\d+:}) or
+                     String.match?(line, ~r{lib/[^/]+/.*\.ex:\d+:})) and
                   not String.contains?(line, "deps/") and
                   not String.contains?(line, "_build/")
               end)

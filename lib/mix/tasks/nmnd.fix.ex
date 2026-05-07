@@ -184,7 +184,7 @@ defmodule Mix.Tasks.Nmnd.Fix do
         ~r/_test\.exs$/,
         ~r/\.githooks/,
         ~r/\.gitlab-ci/,
-        ~r/mix\/tasks\/(quality|archer|forbidden|nmnd)/
+        ~r{mix/tasks/(quality|archer|forbidden|nmnd)}
       ]
     }
   end

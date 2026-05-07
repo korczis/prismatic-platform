@@ -30,7 +30,7 @@ defmodule QualityRegressionTest do
         stderr_to_stdout: true, cd: ".")
 
       # Extract quality score
-      quality_score = case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, quality_output) do
+      quality_score = case Regex.run(~r{QUALITY SCORE: (\d+)/100}, quality_output) do
         [_, score_str] -> String.to_integer(score_str)
         nil -> 0
       end

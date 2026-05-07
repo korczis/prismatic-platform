@@ -43,12 +43,12 @@ defmodule Prismatic.IR.BEAM.Scanner do
   Scan options.
   """
   @type scan_opts :: [
-    filters: keyword(),
-    include_private: boolean(),
-    include_generated: boolean(),
-    max_modules: pos_integer() | :infinity,
-    telemetry: boolean()
-  ]
+          filters: keyword(),
+          include_private: boolean(),
+          include_generated: boolean(),
+          max_modules: pos_integer() | :infinity,
+          telemetry: boolean()
+        ]
 
   @typedoc """
   Scan result.
@@ -68,12 +68,13 @@ defmodule Prismatic.IR.BEAM.Scanner do
 
     start_time = System.monotonic_time(:millisecond)
 
-    result = try do
-      modules = get_loaded_modules(opts)
-      scan_modules(modules, opts)
-    rescue
-      e -> {:error, e}
-    end
+    result =
+      try do
+        modules = get_loaded_modules(opts)
+        scan_modules(modules, opts)
+      rescue
+        e -> {:error, e}
+      end
 
     if telemetry_enabled do
       duration_ms = System.monotonic_time(:millisecond) - start_time
@@ -85,6 +86,7 @@ defmodule Prismatic.IR.BEAM.Scanner do
             %{duration_ms: duration_ms, capabilities_count: length(capabilities)},
             %{scope: :all_modules, success: true}
           )
+
         {:error, reason} ->
           :telemetry.execute(
             [:prismatic, :ir, :beam, :scan, :stop],
@@ -106,12 +108,14 @@ defmodule Prismatic.IR.BEAM.Scanner do
     include_private = Keyword.get(opts, :include_private, false)
     filters = Keyword.get(opts, :filters, [])
 
-    capabilities = modules
+    capabilities =
+      modules
       |> Enum.reduce([], fn module, acc ->
         case scan_module(module, include_private, telemetry_enabled) do
           {:ok, module_capabilities} ->
             filtered_capabilities = apply_filters(module_capabilities, filters)
             acc ++ filtered_capabilities
+
           {:error, reason} ->
             Logger.warning("Failed to scan module #{module}: #{inspect(reason)}")
             acc
@@ -133,7 +137,8 @@ defmodule Prismatic.IR.BEAM.Scanner do
     attributes = get_module_attributes(module)
 
     # Extract capabilities for each function
-    capabilities = functions
+    capabilities =
+      functions
       |> Enum.map(fn {function, arity} ->
         extract_capability(module, function, arity, docs, specs, attributes)
       end)
@@ -158,7 +163,8 @@ defmodule Prismatic.IR.BEAM.Scanner do
     max_modules = Keyword.get(opts, :max_modules, :infinity)
     include_generated = Keyword.get(opts, :include_generated, false)
 
-    modules = :code.all_loaded()
+    modules =
+      :code.all_loaded()
       |> Enum.map(fn {module, _beam_file} -> module end)
       |> Enum.filter(&should_include_module?(&1, include_generated))
 
@@ -177,17 +183,14 @@ defmodule Prismatic.IR.BEAM.Scanner do
       String.starts_with?(module_str, "Elixir.PrismaticStorage") -> true
       String.starts_with?(module_str, "Elixir.PrismaticAgents") -> true
       String.starts_with?(module_str, "Elixir.PrismaticWeb") -> true
-
       # Exclude Elixir standard library unless generated modules are included
       String.starts_with?(module_str, "Elixir.Elixir") -> include_generated
       String.starts_with?(module_str, "Elixir.Enum") -> include_generated
       String.starts_with?(module_str, "Elixir.Stream") -> include_generated
       String.starts_with?(module_str, "Elixir.GenServer") -> include_generated
       String.starts_with?(module_str, "Elixir.Process") -> include_generated
-
       # Exclude Erlang modules
       not String.starts_with?(module_str, "Elixir.") -> false
-
       # Include everything else if generated modules are included
       true -> include_generated
     end
@@ -212,9 +215,13 @@ defmodule Prismatic.IR.BEAM.Scanner do
         Enum.reduce(docs, %{}, fn
           {{:function, function, arity}, _annotation, _signature, doc, metadata}, acc ->
             Map.put(acc, {function, arity}, {doc, metadata})
-          _, acc -> acc
+
+          _, acc ->
+            acc
         end)
-      _ -> %{}
+
+      _ ->
+        %{}
     end
   rescue
     _ -> %{}
@@ -226,7 +233,9 @@ defmodule Prismatic.IR.BEAM.Scanner do
         Enum.reduce(specs, %{}, fn {{function, arity}, spec}, acc ->
           Map.put(acc, {function, arity}, spec)
         end)
-      _ -> %{}
+
+      _ ->
+        %{}
     end
   rescue
     _ -> %{}
@@ -241,7 +250,7 @@ defmodule Prismatic.IR.BEAM.Scanner do
   defp extract_capability(module, function, arity, docs, specs, attributes) do
     # Get documentation and typespec for this function
     doc_info = Map.get(docs, {function, arity}, {nil, %{}})
-    spec_info = Map.get(specs, {function, arity}, nil)
+    spec_info = Map.get(specs, {function, arity})
 
     # Extract capability metadata from various sources
     category = infer_category(module, function, doc_info, spec_info, attributes)
@@ -249,18 +258,19 @@ defmodule Prismatic.IR.BEAM.Scanner do
     performance_class = infer_performance_class(module, function, doc_info)
 
     # Build capability
-    capability = Capability.new(module, function, arity,
-      category: category,
-      domain: domain,
-      performance_class: performance_class,
-      documentation: extract_documentation(doc_info),
-      typespec: spec_info,
-      attributes: extract_relevant_attributes(attributes, function),
-      beam_metadata: %{
-        module_file: get_module_file(module),
-        function_exported: module_function_exported?(module, function, arity)
-      }
-    )
+    capability =
+      Capability.new(module, function, arity,
+        category: category,
+        domain: domain,
+        performance_class: performance_class,
+        documentation: extract_documentation(doc_info),
+        typespec: spec_info,
+        attributes: extract_relevant_attributes(attributes, function),
+        beam_metadata: %{
+          module_file: get_module_file(module),
+          function_exported: module_function_exported?(module, function, arity)
+        }
+      )
 
     # Emit telemetry for extracted capability
     :telemetry.execute(
@@ -287,34 +297,31 @@ defmodule Prismatic.IR.BEAM.Scanner do
   defp infer_category(module, function, {doc, _metadata}, _spec, _attributes) do
     function_str = to_string(function)
     module_str = to_string(module)
-    doc_str = case doc do
-      %{"en" => text} -> String.downcase(text)
-      _ -> ""
-    end
+
+    doc_str =
+      case doc do
+        %{"en" => text} -> String.downcase(text)
+        _ -> ""
+      end
 
     cond do
       # I/O bound operations
       String.contains?(function_str, ["read", "write", "fetch", "save", "load", "file"]) -> :io_bound
       String.contains?(module_str, ["Storage", "File", "Database", "Repo"]) -> :io_bound
       String.contains?(doc_str, ["file", "database", "storage", "read", "write"]) -> :io_bound
-
       # External API calls
       String.contains?(function_str, ["http", "api", "request", "call", "fetch"]) -> :external_api
       String.contains?(module_str, ["HTTP", "API", "Client", "External"]) -> :external_api
       String.contains?(doc_str, ["http", "api", "external", "remote", "network"]) -> :external_api
-
       # CPU bound operations
       String.contains?(function_str, ["process", "compute", "calculate", "parse", "transform"]) -> :cpu_bound
       String.contains?(doc_str, ["compute", "calculate", "process", "algorithm", "parse"]) -> :cpu_bound
-
       # Coordination operations
       String.contains?(function_str, ["coordinate", "orchestrate", "manage", "supervise"]) -> :coordination
       String.contains?(module_str, ["Orchestrator", "Coordinator", "Supervisor", "Manager"]) -> :coordination
-
       # Lookup operations
       String.contains?(function_str, ["get", "find", "lookup", "select", "query"]) -> :lookup
       String.contains?(doc_str, ["lookup", "find", "retrieve", "get"]) -> :lookup
-
       # Default
       true -> :transformation
     end
@@ -342,32 +349,29 @@ defmodule Prismatic.IR.BEAM.Scanner do
   defp infer_performance_class(module, function, {doc, _metadata}) do
     function_str = to_string(function)
     module_str = to_string(module)
-    doc_str = case doc do
-      %{"en" => text} -> String.downcase(text)
-      _ -> ""
-    end
+
+    doc_str =
+      case doc do
+        %{"en" => text} -> String.downcase(text)
+        _ -> ""
+      end
 
     cond do
       # Instant operations
       String.contains?(function_str, ["constant", "immediate", "cached"]) -> :instant
       String.contains?(doc_str, ["constant", "immediate", "cache", "instant"]) -> :instant
-
       # Fast operations
       String.contains?(function_str, ["get", "lookup", "find", "check"]) -> :fast
       String.contains?(module_str, ["ETS", "Cache", "Memory"]) -> :fast
-
       # Slow operations
       String.contains?(function_str, ["migrate", "backup", "restore", "heavy"]) -> :slow
       String.contains?(doc_str, ["heavy", "expensive", "slow", "complex"]) -> :slow
-
       # Batch operations
       String.contains?(function_str, ["batch", "bulk", "mass", "all"]) -> :batch
       String.contains?(doc_str, ["batch", "bulk", "all", "mass", "streaming"]) -> :batch
-
       # Streaming operations
       String.contains?(function_str, ["stream", "flow", "continuous"]) -> :streaming
       String.contains?(doc_str, ["stream", "flow", "continuous", "long-running"]) -> :streaming
-
       # Default to medium
       true -> :medium
     end
@@ -403,6 +407,7 @@ defmodule Prismatic.IR.BEAM.Scanner do
   end
 
   defp apply_filters(capabilities, []), do: capabilities
+
   defp apply_filters(capabilities, filters) do
     Enum.filter(capabilities, fn capability ->
       Enum.all?(filters, fn {key, expected_value} ->

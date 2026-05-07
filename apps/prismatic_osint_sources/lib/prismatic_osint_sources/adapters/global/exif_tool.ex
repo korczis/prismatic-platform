@@ -158,7 +158,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
         {:ok, subject}
 
       # Base64 encoded
-      String.match?(subject, ~r/^[A-Za-z0-9+\/=]+$/) and byte_size(subject) > 100 ->
+      String.match?(subject, ~r{^[A-Za-z0-9+/=]+$}) and byte_size(subject) > 100 ->
         decode_and_save(subject, state)
 
       true ->

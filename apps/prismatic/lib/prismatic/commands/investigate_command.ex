@@ -91,7 +91,7 @@ defmodule Prismatic.Commands.InvestigateCommand do
     # Remove `/investigate` prefix and trim
     args =
       command_string
-      |> String.replace(~r/^\/investigate\s*/i, "")
+      |> String.replace(~r{^/investigate\s*}i, "")
       |> String.trim()
 
     cond do

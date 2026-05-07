@@ -31,11 +31,11 @@ defmodule GlossaryHoverApiRegressionTest do
         content = File.read!(base_template_path)
 
         # Verify the correct API endpoint is used
-        assert content =~ ~r/apiBase:\s*['"]\/api\/glossary\/hover['"]/,
+        assert content =~ ~r{apiBase:\s*['"]/api/glossary/hover['"]},
                "base.html should use /api/glossary/hover, not /api/v1/glossary/hover"
 
         # Verify the old incorrect endpoint is NOT present
-        refute content =~ ~r/api\/v1\/glossary\/hover/,
+        refute content =~ ~r{api/v1/glossary/hover},
                "base.html should not contain deprecated /api/v1/glossary/hover endpoint"
       else
         Logger.warning("base.html template not found at #{base_template_path}")

@@ -175,11 +175,11 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
     # Only look for inline files if no files section found
     inline_files = if Enum.empty?(normalized_section) do
       file_patterns = [
-        ~r/`([a-zA-Z0-9_\-\/\.]+\.exs?)`/,
-        ~r/`([a-zA-Z0-9_\-\/\.]+\.md)`/,
-        ~r/`([a-zA-Z0-9_\-\/\.]+\.json)`/,
-        ~r/(?:Created|Modified|Updated|Changed):\s*`?([a-zA-Z0-9_\-\/\.]+\.exs?)`?/i,
-        ~r/(?:apps\/[a-zA-Z0-9_\-\/]+\.exs?)/
+        ~r{`([a-zA-Z0-9_\-/\.]+\.exs?)`},
+        ~r{`([a-zA-Z0-9_\-/\.]+\.md)`},
+        ~r{`([a-zA-Z0-9_\-/\.]+\.json)`},
+        ~r{(?:Created|Modified|Updated|Changed):\s*`?([a-zA-Z0-9_\-/\.]+\.exs?)`?}i,
+        ~r{(?:apps/[a-zA-Z0-9_\-/]+\.exs?)}
       ]
 
       Enum.flat_map(file_patterns, fn pattern ->
@@ -228,7 +228,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
     metrics = %{}
 
     # Extract quality score
-    metrics = case Regex.run(~r/Quality\s*Score:?\s*(\d+)\/100/i, markdown) do
+    metrics = case Regex.run(~r{Quality\s*Score:?\s*(\d+)/100}i, markdown) do
       [_, score] -> Map.put(metrics, :quality_score, String.to_integer(score))
       _ -> metrics
     end
@@ -240,7 +240,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
     end
 
     # Extract test status
-    metrics = case Regex.run(~r/Tests:?\s*(✅|❌|PASS|FAIL|\d+\/\d+\s*passing)/i, markdown) do
+    metrics = case Regex.run(~r{Tests:?\s*(✅|❌|PASS|FAIL|\d+/\d+\s*passing)}i, markdown) do
       [_, status] -> Map.put(metrics, :tests, normalize_status(status))
       _ -> metrics
     end

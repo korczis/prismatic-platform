@@ -36,14 +36,14 @@ defmodule PrismaticIsds.Soap.Parser do
     # Try dmStatus first (message operations)
     dm_code = extract_local(doc, "dmStatusCode")
 
-    if dm_code != "" do
-      dm_message = extract_local(doc, "dmStatusMessage")
-      {dm_code, dm_message}
-    else
+    if dm_code == "" do
       # Try dbStatus (data box / account operations)
       db_code = extract_local(doc, "dbStatusCode")
       db_message = extract_local(doc, "dbStatusMessage")
       {db_code, db_message}
+    else
+      dm_message = extract_local(doc, "dmStatusMessage")
+      {dm_code, dm_message}
     end
   end
 
@@ -85,8 +85,11 @@ defmodule PrismaticIsds.Soap.Parser do
       |> xpath(~x"//*[local-name()='Fault']/*[local-name()='faultcode']/text()"os)
 
     case fault_code do
-      nil -> :ok
-      "" -> :ok
+      nil ->
+        :ok
+
+      "" ->
+        :ok
 
       code ->
         fault_string =

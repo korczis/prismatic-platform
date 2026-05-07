@@ -924,7 +924,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   @spec valid_czech_case_number?(String.t()) :: boolean()
   defp valid_czech_case_number?(case_number) do
     # Pattern: KSXX ## XXX ####/YYYY (e.g., "KSPH 45 INS 12345/2023")
-    Regex.match?(~r/^KS[A-Z]{2}\s+\d{1,2}\s+[A-Z]{3}\s+\d{1,5}\/\d{4}$/i, case_number)
+    Regex.match?(~r|^KS[A-Z]{2}\s+\d{1,2}\s+[A-Z]{3}\s+\d{1,5}/\d{4}$|i, case_number)
   end
 
   @spec valid_czech_court_name?(String.t()) :: boolean()

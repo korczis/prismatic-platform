@@ -29,10 +29,10 @@ defmodule PrismaticWeb.Live.DD.CasesNmndRegressionTest do
 
       sanitized =
         html
-        |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
-        |> String.replace(~r/<iframe[^>]*>.*?<\/iframe>/is, "")
-        |> String.replace(~r/<style[^>]*>.*?<\/style>/is, "")
-        |> String.replace(~r/<link[^>]*\/?>/is, "")
+        |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
+        |> String.replace(~r{<iframe[^>]*>.*?</iframe>}is, "")
+        |> String.replace(~r{<style[^>]*>.*?</style>}is, "")
+        |> String.replace(~r{<link[^>]*/?>}is, "")
         |> String.replace(~r/\bon\w+\s*=/i, "data-blocked=")
 
       refute sanitized =~ "<script"
@@ -43,7 +43,7 @@ defmodule PrismaticWeb.Live.DD.CasesNmndRegressionTest do
 
     test "strips iframe tags" do
       html = "<p>Safe</p><iframe src=\"evil.com\"></iframe>"
-      sanitized = String.replace(html, ~r/<iframe[^>]*>.*?<\/iframe>/is, "")
+      sanitized = String.replace(html, ~r{<iframe[^>]*>.*?</iframe>}is, "")
       refute sanitized =~ "<iframe"
       assert sanitized =~ "<p>Safe</p>"
     end
@@ -60,8 +60,8 @@ defmodule PrismaticWeb.Live.DD.CasesNmndRegressionTest do
 
       sanitized =
         html
-        |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
-        |> String.replace(~r/<iframe[^>]*>.*?<\/iframe>/is, "")
+        |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
+        |> String.replace(~r{<iframe[^>]*>.*?</iframe>}is, "")
 
       assert sanitized == html
     end

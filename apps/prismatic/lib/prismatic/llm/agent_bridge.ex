@@ -301,7 +301,7 @@ defmodule Prismatic.LLM.AgentBridge do
   defp parse_tool_use_commands(commands, content) do
     # Pattern: <tool_use><tool_name>...</tool_name><parameters>...</parameters></tool_use>
     pattern =
-      ~r/<tool_use>\s*<tool_name>([^<]+)<\/tool_name>\s*<parameters>([^<]+)<\/parameters>\s*<\/tool_use>/s
+      ~r{<tool_use>\s*<tool_name>([^<]+)</tool_name>\s*<parameters>([^<]+)</parameters>\s*</tool_use>}s
 
     matches = Regex.scan(pattern, content)
 

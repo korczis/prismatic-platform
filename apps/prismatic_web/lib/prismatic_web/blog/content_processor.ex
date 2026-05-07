@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Blog.ContentProcessor do
 
   require Logger
 
-  @heading_regex ~r/<(h[1-6])(?:\s+[^>]*)?>(.+?)<\/\1>/is
+  @heading_regex ~r{<(h[1-6])(?:\s+[^>]*)?>(.+?)</\1>}is
 
   @doc """
   Render blog markdown content to HTML with glossary auto-linking.
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Blog.ContentProcessor do
   defp replace_first_occurrence(line, term, slug) do
     escaped = Regex.escape(term)
 
-    case Regex.run(~r/(?<![[\w\/])#{escaped}(?![]\w\/])/, line, return: :index) do
+    case Regex.run(~r|(?<![[\w/])#{escaped}(?![]\w/])|, line, return: :index) do
       [{start, len}] ->
         before = String.slice(line, 0, start)
         matched = String.slice(line, start, len)

@@ -124,7 +124,7 @@ defmodule Mix.Tasks.Quality.Realtime do
     {result, 0} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
 
     # Parse score from output
-    case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, result) do
+    case Regex.run(~r{QUALITY SCORE: (\d+)/100}, result) do
       [_, score_str] -> String.to_integer(score_str)
       nil -> 0  # Failed to parse
     end

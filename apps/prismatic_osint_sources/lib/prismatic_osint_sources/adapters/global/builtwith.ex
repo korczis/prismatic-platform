@@ -225,8 +225,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
     # Clean domain - remove protocol, path, etc.
     domain =
       subject
-      |> String.replace(~r/^https?:\/\//, "")
-      |> String.replace(~r/\/.*$/, "")
+      |> String.replace(~r{^https?://}, "")
+      |> String.replace(~r{/.*$}, "")
       |> String.downcase()
 
     if valid_domain?(domain) do

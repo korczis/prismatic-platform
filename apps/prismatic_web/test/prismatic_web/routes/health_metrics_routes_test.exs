@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Routes.HealthMetricsRoutesTest do
         content_type = conn |> get_resp_header("content-type") |> List.first() || ""
 
         # Should return HTML or JSON depending on negotiation
-        assert content_type =~ ~r/text\/html|application\/json/
+        assert content_type =~ ~r{text/html|application/json}
       else
         assert conn.status in [429, 503]
       end
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.Routes.HealthMetricsRoutesTest do
         # Accept rate limited or service unavailable
         if conn.status == 200 do
           content_type = conn |> get_resp_header("content-type") |> List.first() || ""
-          assert content_type =~ ~r/application\/json/
+          assert content_type =~ ~r{application/json}
         else
           assert conn.status in [404, 429, 503]
         end
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Routes.HealthMetricsRoutesTest do
         content_type = conn |> get_resp_header("content-type") |> List.first() || ""
 
         # Prometheus format or plain text
-        assert content_type =~ ~r/text\/plain|application\/openmetrics/
+        assert content_type =~ ~r{text/plain|application/openmetrics}
       end
     end
 
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Routes.HealthMetricsRoutesTest do
       # Accept rate limited or service unavailable
       if conn.status == 200 do
         content_type = conn |> get_resp_header("content-type") |> List.first() || ""
-        assert content_type =~ ~r/application\/json/
+        assert content_type =~ ~r{application/json}
       else
         assert conn.status in [429, 503]
       end

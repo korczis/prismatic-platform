@@ -757,7 +757,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         href = Floki.attribute(link, "href") |> List.first()
 
         if href do
-          case Regex.run(~r/(?:subjektId=|\/|=)(\d+)/, href) do
+          case Regex.run(~r{(?:subjektId=|/|=)(\d+)}, href) do
             [_, id] -> id
             _ -> "UNKNOWN_#{:rand.uniform(99999)}"
           end
@@ -781,7 +781,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
       _ ->
         # Fallback: try old detail URL format
-        case Regex.run(~r/detail[\/=](\w+)/, url) do
+        case Regex.run(~r{detail[/=](\w+)}, url) do
           [_, id] -> id
           _ -> "UNKNOWN_#{:rand.uniform(99999)}"
         end
@@ -877,7 +877,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         # Try European formats
         formats = [
           ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
-          ~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/
+          ~r|(\d{1,2})/(\d{1,2})/(\d{4})|
         ]
 
         Enum.find_value(formats, fn regex ->

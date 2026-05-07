@@ -69,13 +69,15 @@ defmodule Darwinization.RuntimeIntegration do
   ```
   """
 
-  require Logger
   alias Darwinization.{DarwinEngine, FitnessSample}
+
+  require Logger
 
   @type request_context :: map()
   @type session_metadata :: map()
   @type request_outcome :: map()
-  @type lineage_decision :: {String.t(), String.t()}  # {lineage_id, task_type}
+  # {lineage_id, task_type}
+  @type lineage_decision :: {String.t(), String.t()}
 
   # Task type detection rules (configurable)
   @task_type_rules %{
@@ -144,7 +146,7 @@ defmodule Darwinization.RuntimeIntegration do
       # => {:ok, {"lin_abc123", "email_investigation"}}
   """
   @spec select_lineage_for_request(request_context(), keyword()) ::
-    {:ok, lineage_decision()} | {:error, term()}
+          {:ok, lineage_decision()} | {:error, term()}
   def select_lineage_for_request(context, opts \\ []) do
     session_id = Map.get(context, :session_id)
 
@@ -155,7 +157,6 @@ defmodule Darwinization.RuntimeIntegration do
       # Normal selection flow
       with {:ok, task_type} <- determine_task_type(context, opts),
            {:ok, lineage} <- DarwinEngine.select_lineage(task_type, opts) do
-
         lineage_decision = {lineage.id, task_type}
 
         # Log to Blackboard for replay capability
@@ -201,17 +202,19 @@ defmodule Darwinization.RuntimeIntegration do
       )
   """
   @spec record_request_outcome(lineage_decision(), request_outcome(), session_metadata()) ::
-    :ok | {:error, term()}
+          :ok | {:error, term()}
   def record_request_outcome({lineage_id, task_type}, outcome, session_metadata) do
     session_id = Map.get(session_metadata, :session_id)
 
     with {:ok, sample} <- build_fitness_sample(lineage_id, task_type, outcome, session_metadata),
          :ok <- DarwinEngine.record_outcome(sample) do
-
       # Log to Blackboard
       log_outcome_recorded(session_id, sample, outcome)
 
-      Logger.debug("Recorded outcome for lineage #{lineage_id}: success=#{sample.success?}, latency=#{sample.latency_ms}ms")
+      Logger.debug(
+        "Recorded outcome for lineage #{lineage_id}: success=#{sample.success?}, latency=#{sample.latency_ms}ms"
+      )
+
       :ok
     end
   end
@@ -266,7 +269,7 @@ defmodule Darwinization.RuntimeIntegration do
       {:ok, {lineage_id, task_type}} = replay_lineage_decision("session_123", context)
   """
   @spec replay_lineage_decision(String.t(), request_context()) ::
-    {:ok, lineage_decision()} | {:error, term()}
+          {:ok, lineage_decision()} | {:error, term()}
   def replay_lineage_decision(session_id, context) when is_binary(session_id) do
     # Query Blackboard for lineage_selected events
     case query_blackboard_lineage_events(session_id, context) do
@@ -281,7 +284,8 @@ defmodule Darwinization.RuntimeIntegration do
           {:error, :invalid_replay_event}
         end
 
-      {:error, reason} -> {:error, reason}
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -297,9 +301,8 @@ defmodule Darwinization.RuntimeIntegration do
   """
   @spec health_check() :: :ok | {:error, term()}
   def health_check do
-    with :ok <- check_darwin_engine(),
-         :ok <- check_blackboard_access() do
-      :ok
+    with :ok <- check_darwin_engine() do
+      check_blackboard_access()
     end
   end
 
@@ -310,7 +313,9 @@ defmodule Darwinization.RuntimeIntegration do
 
     # Rule 1: Explicit task type
     case Map.get(context, :task_type) do
-      nil -> apply_context_patterns(context, rules)
+      nil ->
+        apply_context_patterns(context, rules)
+
       explicit_type when is_binary(explicit_type) ->
         normalized = Map.get(rules.explicit, explicit_type, explicit_type)
         {:ok, normalized}
@@ -345,7 +350,9 @@ defmodule Darwinization.RuntimeIntegration do
           nil -> apply_prompt_keyword_rules(context, rules)
           task_type -> {:ok, task_type}
         end
-      task_type -> {:ok, task_type}
+
+      task_type ->
+        {:ok, task_type}
     end
   end
 
@@ -395,6 +402,7 @@ defmodule Darwinization.RuntimeIntegration do
     warnings = Enum.count(issues, &(&1.severity == :warning))
     {errors, warnings}
   end
+
   defp extract_ir_metrics(_outcome), do: {0, 0}
 
   defp extract_sample_metadata(outcome, session_metadata) do
@@ -427,6 +435,7 @@ defmodule Darwinization.RuntimeIntegration do
     # Log to Blackboard (optional - only if module available)
     # Use apply/3 to avoid compile-time warnings when module is not available
     blackboard_module = Prismatic.SignalBlackboard
+
     if Code.ensure_loaded?(blackboard_module) do
       blackboard_key = "darwin_lineage_events:#{session_id}"
       apply(blackboard_module, :append_memory, [blackboard_key, event])
@@ -452,6 +461,7 @@ defmodule Darwinization.RuntimeIntegration do
 
     # Use apply/3 to avoid compile-time warnings when module is not available
     blackboard_module = Prismatic.SignalBlackboard
+
     if Code.ensure_loaded?(blackboard_module) do
       blackboard_key = "darwin_lineage_events:#{session_id}"
       apply(blackboard_module, :append_memory, [blackboard_key, event])
@@ -463,6 +473,7 @@ defmodule Darwinization.RuntimeIntegration do
   defp query_blackboard_lineage_events(session_id, _context) do
     # Use apply/3 to avoid compile-time warnings when module is not available
     blackboard_module = Prismatic.SignalBlackboard
+
     if Code.ensure_loaded?(blackboard_module) do
       blackboard_key = "darwin_lineage_events:#{session_id}"
 
@@ -476,7 +487,8 @@ defmodule Darwinization.RuntimeIntegration do
             event -> {:ok, event}
           end
 
-        {:error, reason} -> {:error, reason}
+        {:error, reason} ->
+          {:error, reason}
       end
     else
       {:error, :blackboard_unavailable}
@@ -495,6 +507,7 @@ defmodule Darwinization.RuntimeIntegration do
   defp check_blackboard_access do
     # Use apply/3 to avoid compile-time warnings when module is not available
     blackboard_module = Prismatic.SignalBlackboard
+
     if Code.ensure_loaded?(blackboard_module) do
       try do
         # Test Blackboard access with a simple operation
@@ -512,5 +525,4 @@ defmodule Darwinization.RuntimeIntegration do
       {:error, :blackboard_module_not_available}
     end
   end
-
 end

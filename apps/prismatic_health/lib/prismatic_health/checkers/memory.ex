@@ -51,15 +51,14 @@ defmodule PrismaticHealth.Checkers.Memory do
         status = determine_status(memory_info, config)
 
         Checker.success_result(status, memory_info)
-
       rescue
         error ->
           Telemetry.emit([:checker, :memory, :error], %{
             error: Exception.message(error),
             checker: :memory
           })
-          Checker.error_result({:exception, Exception.message(error)})
 
+          Checker.error_result({:exception, Exception.message(error)})
       catch
         kind, error ->
           Telemetry.emit([:checker, :memory, :error], %{
@@ -67,6 +66,7 @@ defmodule PrismaticHealth.Checkers.Memory do
             kind: kind,
             checker: :memory
           })
+
           Checker.error_result({kind, error})
       end
     end)
@@ -134,8 +134,10 @@ defmodule PrismaticHealth.Checkers.Memory do
     else
       # Fallback: estimate based on VM behavior
       # Most VMs will start struggling around certain thresholds
-      vm_threshold = 1_073_741_824  # 1GB baseline
-      Float.round(memory.total / vm_threshold * 50, 2)  # Conservative estimate
+      # 1GB baseline
+      vm_threshold = 1_073_741_824
+      # Conservative estimate
+      Float.round(memory.total / vm_threshold * 50, 2)
     end
   end
 
@@ -168,6 +170,7 @@ defmodule PrismaticHealth.Checkers.Memory do
     gc_stats = collect_gc_statistics()
     Map.put(info, :gc_statistics, gc_stats)
   end
+
   defp maybe_add_gc_stats(info, _), do: info
 
   defp collect_gc_statistics do
@@ -195,21 +198,22 @@ defmodule PrismaticHealth.Checkers.Memory do
     sample_size = min(100, total_processes)
     sampled_processes = Enum.take_random(processes, sample_size)
 
-    gc_info = Enum.reduce(sampled_processes, %{total_heap_size: 0, total_stack_size: 0}, fn pid, acc ->
-      case Process.info(pid, [:heap_size, :stack_size]) do
-        [heap_size: heap_size, stack_size: stack_size] ->
-          %{
-            total_heap_size: acc.total_heap_size + heap_size,
-            total_stack_size: acc.total_stack_size + stack_size
-          }
+    gc_info =
+      Enum.reduce(sampled_processes, %{total_heap_size: 0, total_stack_size: 0}, fn pid, acc ->
+        case Process.info(pid, [:heap_size, :stack_size]) do
+          [heap_size: heap_size, stack_size: stack_size] ->
+            %{
+              total_heap_size: acc.total_heap_size + heap_size,
+              total_stack_size: acc.total_stack_size + stack_size
+            }
 
-        nil ->
-          acc
+          nil ->
+            acc
 
-        _ ->
-          acc
-      end
-    end)
+          _ ->
+            acc
+        end
+      end)
 
     Map.put(gc_info, :sampled_processes, sample_size)
   rescue
@@ -221,6 +225,7 @@ defmodule PrismaticHealth.Checkers.Memory do
     process_stats = collect_process_statistics()
     Map.put(info, :process_statistics, process_stats)
   end
+
   defp maybe_add_process_stats(info, _), do: info
 
   defp collect_process_statistics do
@@ -248,12 +253,13 @@ defmodule PrismaticHealth.Checkers.Memory do
     sample_size = min(50, length(processes))
     sampled = Enum.take_random(processes, sample_size)
 
-    queue_lengths = Enum.map(sampled, fn pid ->
-      case Process.info(pid, :message_queue_len) do
-        {:message_queue_len, len} -> len
-        nil -> 0
-      end
-    end)
+    queue_lengths =
+      Enum.map(sampled, fn pid ->
+        case Process.info(pid, :message_queue_len) do
+          {:message_queue_len, len} -> len
+          nil -> 0
+        end
+      end)
 
     %{
       max_queue_length: Enum.max(queue_lengths, fn -> 0 end),
@@ -270,6 +276,7 @@ defmodule PrismaticHealth.Checkers.Memory do
     binary_stats = collect_binary_statistics()
     Map.put(info, :binary_statistics, binary_stats)
   end
+
   defp maybe_add_binary_stats(info, _), do: info
 
   defp collect_binary_statistics do
@@ -277,21 +284,23 @@ defmodule PrismaticHealth.Checkers.Memory do
     binary_memory = Keyword.get(memory_info, :binary, 0)
 
     # Try to get more detailed binary info
-    binary_info = try do
-      :erlang.system_info(:allocated_areas)
-      |> Enum.find(fn {name, _} -> name == :binary_alloc end)
-      |> case do
-        {_, info} -> info
-        nil -> []
+    binary_info =
+      try do
+        :erlang.system_info(:allocated_areas)
+        |> Enum.find(fn {name, _} -> name == :binary_alloc end)
+        |> case do
+          {_, info} -> info
+          nil -> []
+        end
+      rescue
+        _ -> []
       end
-    rescue
-      _ -> []
-    end
 
     %{
       total_binary_memory: binary_memory,
       binary_alloc_info: binary_info,
-      large_binary_threshold: 64 * 1024  # 64KB threshold
+      # 64KB threshold
+      large_binary_threshold: 64 * 1024
     }
   rescue
     _ ->
@@ -305,6 +314,7 @@ defmodule PrismaticHealth.Checkers.Memory do
     ets_stats = collect_ets_statistics()
     Map.put(info, :ets_statistics, ets_stats)
   end
+
   defp maybe_add_ets_stats(info, _), do: info
 
   defp collect_ets_statistics do
@@ -315,20 +325,22 @@ defmodule PrismaticHealth.Checkers.Memory do
     sample_size = min(20, total_tables)
     sampled_tables = Enum.take(all_tabs, sample_size)
 
-    table_info = Enum.map(sampled_tables, fn tab ->
-      try do
-        info = :ets.info(tab)
-        %{
-          name: Keyword.get(info, :name),
-          size: Keyword.get(info, :size, 0),
-          memory: Keyword.get(info, :memory, 0),
-          type: Keyword.get(info, :type)
-        }
-      rescue
-        _ ->
-          %{name: tab, size: 0, memory: 0, type: :unknown}
-      end
-    end)
+    table_info =
+      Enum.map(sampled_tables, fn tab ->
+        try do
+          info = :ets.info(tab)
+
+          %{
+            name: Keyword.get(info, :name),
+            size: Keyword.get(info, :size, 0),
+            memory: Keyword.get(info, :memory, 0),
+            type: Keyword.get(info, :type)
+          }
+        rescue
+          _ ->
+            %{name: tab, size: 0, memory: 0, type: :unknown}
+        end
+      end)
 
     total_ets_memory = Enum.sum(Enum.map(table_info, & &1.memory))
 
@@ -381,6 +393,7 @@ defmodule PrismaticHealth.Checkers.Memory do
       case Map.get(info, :process_statistics) do
         %{process_usage_percentage: proc_usage} when proc_usage > 80 ->
           ["Process limit approaching, consider increasing process_limit" | recommendations]
+
         _ ->
           recommendations
       end
@@ -389,6 +402,7 @@ defmodule PrismaticHealth.Checkers.Memory do
       case Map.get(info, :gc_statistics) do
         %{recent_gc_info: %{total_heap_size: heap_size}} when heap_size > 1_000_000 ->
           ["Large heap sizes detected, consider memory optimization" | recommendations]
+
         _ ->
           recommendations
       end
@@ -415,6 +429,7 @@ defmodule PrismaticHealth.Checkers.Memory do
   end
 
   defp calculate_average([]), do: 0.0
+
   defp calculate_average(list) do
     sum = Enum.sum(list)
     count = length(list)

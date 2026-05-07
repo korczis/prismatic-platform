@@ -488,7 +488,7 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
 
   @spec valid_prefix?(String.t()) :: boolean()
   defp valid_prefix?(string) do
-    String.match?(string, ~r/^[\d.:]+\/\d+$/)
+    String.match?(string, ~r{^[\d.:]+/\d+$})
   end
 
   # ============================================================================

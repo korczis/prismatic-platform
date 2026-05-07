@@ -1220,8 +1220,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         end
 
       # Czech format: "15.1.2024" or "15/1/2024"
-      Regex.match?(~r/^\d{1,2}[\.\/]\d{1,2}[\.\/]\d{4}$/, date_string) ->
-        [day, month, year] = Regex.split(~r/[\.\/]/, date_string)
+      Regex.match?(~r|^\d{1,2}[\./]\d{1,2}[\./]\d{4}$|, date_string) ->
+        [day, month, year] = Regex.split(~r{[\./]}, date_string)
 
         with {day_int, ""} <- Integer.parse(day),
              {month_int, ""} <- Integer.parse(month),

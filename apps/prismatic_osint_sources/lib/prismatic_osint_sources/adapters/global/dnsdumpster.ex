@@ -259,8 +259,8 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   defp extract_domain(subject) when is_binary(subject) do
     domain =
       subject
-      |> String.replace(~r/^https?:\/\//, "")
-      |> String.replace(~r/\/.*$/, "")
+      |> String.replace(~r{^https?://}, "")
+      |> String.replace(~r{/.*$}, "")
       |> String.downcase()
 
     if valid_domain?(domain) do

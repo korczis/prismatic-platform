@@ -434,7 +434,7 @@ defmodule PrismaticWeb.Osint.CategoryLiveTest do
     test "tool cards link to detail page with category", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/osint/tools/czech")
 
-      assert html =~ ~r/href="[^"]*\/osint\/tools\/czech\/cat-test-czech-ares"/
+      assert html =~ ~r{href="[^"]*/osint/tools/czech/cat-test-czech-ares"}
     end
 
     test "shows category badge on tool cards", %{conn: conn} do

@@ -476,7 +476,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
   end
 
   defp extract_urls_regex(entities, text) do
-    url_regex = ~r/https?:\/\/[^\s]+/
+    url_regex = ~r{https?://[^\s]+}
 
     Regex.scan(url_regex, text)
     |> Enum.map(&List.first/1)

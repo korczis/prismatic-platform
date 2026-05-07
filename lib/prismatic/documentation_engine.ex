@@ -281,7 +281,7 @@ defmodule Prismatic.DocumentationEngine do
       |> String.replace(~r/\d+,?\d*\s+agents/, "#{variables["agent_count"]} agents")
       |> String.replace(~r/\d+\s+AIAD\s+commands/, "#{variables["command_count"]} AIAD commands")
       |> String.replace(~r/\d+\s+mix\s+tasks/, "#{variables["mix_task_count"]} mix tasks")
-      |> String.replace(~r/Quality\s+\d+\/\d+/, "Quality #{variables["quality_score"]}")
+      |> String.replace(~r{Quality\s+\d+/\d+}, "Quality #{variables["quality_score"]}")
       |> String.replace(~r/Gen\s+\d+/, "Gen #{variables["generation"]}")
       |> String.replace(~r/Generation\s+\d+/, "Generation #{variables["generation"]}")
       |> String.replace(~r/\d+\s+OSINT\s+tools/, "#{variables["osint_tool_count"]} OSINT tools")
@@ -334,7 +334,7 @@ defmodule Prismatic.DocumentationEngine do
       {~r/(\d+)\s+agents/, "agent_count"},
       {~r/(\d+(\.\d+)?[MK]?)\s+LOC/, "loc_count"},
       {~r/(\d+)\s+commands/, "command_count"},
-      {~r/Quality\s+(\d+\/\d+)/, "quality_score"},
+      {~r{Quality\s+(\d+/\d+)}, "quality_score"},
       {~r/Gen(?:eration)?\s+(\d+)/, "generation"},
       {~r/(\d+)\s+OSINT\s+tools/, "osint_tool_count"}
     ]

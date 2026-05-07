@@ -351,8 +351,8 @@ defmodule PrismaticWebWeb.Osint.ToolboxLiveTest do
       {:ok, _view, html} = live(conn, ~p"/osint/tools")
 
       # Should have links to tool detail pages
-      assert html =~ ~r/href="[^"]*\/osint\/tools\/test-czech-ares"/
-      assert html =~ ~r/href="[^"]*\/osint\/tools\/test-global-shodan"/
+      assert html =~ ~r{href="[^"]*/osint/tools/test-czech-ares"}
+      assert html =~ ~r{href="[^"]*/osint/tools/test-global-shodan"}
     end
 
     test "displays availability indicators", %{conn: conn} do

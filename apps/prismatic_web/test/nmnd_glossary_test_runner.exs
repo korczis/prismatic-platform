@@ -178,10 +178,10 @@ defmodule NMNDGlossaryTestRunner do
       if File.exists?(base_template_path) do
         content = File.read!(base_template_path)
 
-        assert content =~ ~r/apiBase:\s*['"]\/api\/glossary\/hover['"]/,
+        assert content =~ ~r{apiBase:\s*['"]/api/glossary/hover['"]},
                "base.html should use correct API endpoint /api/glossary/hover"
 
-        refute content =~ ~r/api\/v1\/glossary\/hover/,
+        refute content =~ ~r{api/v1/glossary/hover},
                "base.html should not contain old broken endpoint"
 
         IO.puts("✅ Template regression protection: base.html configuration verified")

@@ -518,7 +518,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
         "UNKNOWN_#{:rand.uniform(99999)}"
 
       url ->
-        case Regex.run(~r/subjekt\/(\w+)|subjektId=(\w+)/, url) do
+        case Regex.run(~r{subjekt/(\w+)|subjektId=(\w+)}, url) do
           [_, id] when is_binary(id) -> id
           [_, nil, id] when is_binary(id) -> id
           _ -> "UNKNOWN_#{:rand.uniform(99999)}"

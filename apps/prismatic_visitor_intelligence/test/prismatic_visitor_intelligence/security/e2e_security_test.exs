@@ -483,7 +483,7 @@ defmodule PrismaticVisitorIntelligence.Security.E2ESecurityTest do
 
   defp sanitize_string(str) when is_binary(str) do
     str
-    |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
+    |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
     |> String.replace(~r/javascript:/i, "")
     |> String.replace(~r/on\w+=/i, "")
   end

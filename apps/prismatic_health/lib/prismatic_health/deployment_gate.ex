@@ -55,10 +55,14 @@ defmodule PrismaticHealth.DeploymentGate do
         }
 
   # Deployment readiness thresholds
-  @tier1_block_threshold 0.95    # Block if Tier 1 < 95%
-  @tier1_caution_threshold 0.98  # Caution if Tier 1 < 98%
-  @tier2_caution_threshold 0.85  # Caution if Tier 2 < 85%
-  @overall_pass_threshold 0.90   # Overall health must be > 90%
+  # Block if Tier 1 < 95%
+  @tier1_block_threshold 0.95
+  # Caution if Tier 1 < 98%
+  @tier1_caution_threshold 0.98
+  # Caution if Tier 2 < 85%
+  @tier2_caution_threshold 0.85
+  # Overall health must be > 90%
+  @overall_pass_threshold 0.90
 
   @doc """
   Evaluate if a deployment should proceed.
@@ -71,7 +75,6 @@ defmodule PrismaticHealth.DeploymentGate do
 
     with {:ok, platform_health} <- get_platform_health(),
          {:ok, tier_scores} <- get_tier_scores() do
-
       evaluation = %{
         decision: determine_deployment_decision(platform_health, tier_scores),
         overall_score: get_overall_score(platform_health, tier_scores),
@@ -88,18 +91,21 @@ defmodule PrismaticHealth.DeploymentGate do
         Logger.error("[DeploymentGate] Failed to evaluate deployment: #{inspect(reason)}")
 
         # Fail-safe: block deployment if we can't assess health
-        {:ok, %{
-          decision: :block,
-          overall_score: 0.0,
-          tier_scores: %{},
-          blocking_issues: [%{
-            type: :health_check_failed,
-            message: "Unable to assess platform health",
-            details: inspect(reason)
-          }],
-          recommendations: ["Fix health monitoring system before attempting deployment"],
-          timestamp: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           decision: :block,
+           overall_score: 0.0,
+           tier_scores: %{},
+           blocking_issues: [
+             %{
+               type: :health_check_failed,
+               message: "Unable to assess platform health",
+               details: inspect(reason)
+             }
+           ],
+           recommendations: ["Fix health monitoring system before attempting deployment"],
+           timestamp: DateTime.utc_now()
+         }}
     end
   end
 
@@ -112,8 +118,10 @@ defmodule PrismaticHealth.DeploymentGate do
   def validate_deployment(deployment_id, opts \\ []) do
     Logger.info("[DeploymentGate] Validating deployment: #{deployment_id}")
 
-    validation_duration = Keyword.get(opts, :validation_duration_ms, 300_000)  # 5 minutes
-    check_interval = Keyword.get(opts, :check_interval_ms, 30_000)  # 30 seconds
+    # 5 minutes
+    validation_duration = Keyword.get(opts, :validation_duration_ms, 300_000)
+    # 30 seconds
+    check_interval = Keyword.get(opts, :check_interval_ms, 30_000)
 
     validation_result = run_deployment_validation(deployment_id, validation_duration, check_interval)
 
@@ -142,11 +150,12 @@ defmodule PrismaticHealth.DeploymentGate do
 
       {:error, reason} ->
         # Fail-safe: don't accept traffic if we can't assess health
-        {:ok, %{
-          can_accept_traffic: false,
-          percentage: 0,
-          reason: "Health assessment failed: #{inspect(reason)}"
-        }}
+        {:ok,
+         %{
+           can_accept_traffic: false,
+           percentage: 0,
+           reason: "Health assessment failed: #{inspect(reason)}"
+         }}
     end
   end
 
@@ -196,7 +205,7 @@ defmodule PrismaticHealth.DeploymentGate do
   defp get_overall_score(platform_health, tier_scores) do
     # Try to get from supervisor first, fallback to platform health
     Map.get(tier_scores, :overall_score) ||
-    Map.get(platform_health, :overall_score, 0.0)
+      Map.get(platform_health, :overall_score, 0.0)
   end
 
   defp determine_deployment_decision(platform_health, tier_scores) do
@@ -209,22 +218,34 @@ defmodule PrismaticHealth.DeploymentGate do
 
     cond do
       # Block conditions
-      has_critical_failures -> :block
-      tier1_score < @tier1_block_threshold -> :block
-      overall_score < 0.80 -> :block
+      has_critical_failures ->
+        :block
+
+      tier1_score < @tier1_block_threshold ->
+        :block
+
+      overall_score < 0.80 ->
+        :block
 
       # Caution conditions
-      tier1_score < @tier1_caution_threshold -> :caution
-      tier2_score < @tier2_caution_threshold -> :caution
-      overall_score < @overall_pass_threshold -> :caution
+      tier1_score < @tier1_caution_threshold ->
+        :caution
+
+      tier2_score < @tier2_caution_threshold ->
+        :caution
+
+      overall_score < @overall_pass_threshold ->
+        :caution
 
       # Pass conditions
       tier1_score >= @tier1_caution_threshold and
-      tier2_score >= @tier2_caution_threshold and
-      overall_score >= @overall_pass_threshold -> :pass
+        tier2_score >= @tier2_caution_threshold and
+          overall_score >= @overall_pass_threshold ->
+        :pass
 
       # Default to caution for unknown states
-      true -> :caution
+      true ->
+        :caution
     end
   end
 
@@ -233,47 +254,62 @@ defmodule PrismaticHealth.DeploymentGate do
 
     # Check critical failures
     critical_failures = Map.get(platform_health, :critical_failures, [])
-    issues = if critical_failures != [] do
-      [%{
-        type: :critical_failures,
-        severity: :blocking,
-        message: "Critical system failures detected",
-        failures: critical_failures,
-        action: "Resolve critical failures before deployment"
-      } | issues]
-    else
-      issues
-    end
+
+    issues =
+      if critical_failures == [] do
+        issues
+      else
+        [
+          %{
+            type: :critical_failures,
+            severity: :blocking,
+            message: "Critical system failures detected",
+            failures: critical_failures,
+            action: "Resolve critical failures before deployment"
+          }
+          | issues
+        ]
+      end
 
     # Check Tier 1 health
     tier1_score = Map.get(tier_scores, :tier1, 0.0)
-    issues = if tier1_score < @tier1_block_threshold do
-      [%{
-        type: :tier1_insufficient,
-        severity: :blocking,
-        message: "Tier 1 infrastructure health insufficient for deployment",
-        score: tier1_score,
-        threshold: @tier1_block_threshold,
-        action: "Improve Tier 1 infrastructure health before deployment"
-      } | issues]
-    else
-      issues
-    end
+
+    issues =
+      if tier1_score < @tier1_block_threshold do
+        [
+          %{
+            type: :tier1_insufficient,
+            severity: :blocking,
+            message: "Tier 1 infrastructure health insufficient for deployment",
+            score: tier1_score,
+            threshold: @tier1_block_threshold,
+            action: "Improve Tier 1 infrastructure health before deployment"
+          }
+          | issues
+        ]
+      else
+        issues
+      end
 
     # Check Tier 2 health (warning level)
     tier2_score = Map.get(tier_scores, :tier2, 0.0)
-    issues = if tier2_score < @tier2_caution_threshold do
-      [%{
-        type: :tier2_degraded,
-        severity: :warning,
-        message: "Tier 2 services health below recommended threshold",
-        score: tier2_score,
-        threshold: @tier2_caution_threshold,
-        action: "Monitor deployment closely due to degraded Tier 2 services"
-      } | issues]
-    else
-      issues
-    end
+
+    issues =
+      if tier2_score < @tier2_caution_threshold do
+        [
+          %{
+            type: :tier2_degraded,
+            severity: :warning,
+            message: "Tier 2 services health below recommended threshold",
+            score: tier2_score,
+            threshold: @tier2_caution_threshold,
+            action: "Monitor deployment closely due to degraded Tier 2 services"
+          }
+          | issues
+        ]
+      else
+        issues
+      end
 
     issues
   end
@@ -283,42 +319,49 @@ defmodule PrismaticHealth.DeploymentGate do
     overall_score = get_overall_score(platform_health, tier_scores)
 
     # Overall health recommendations
-    recommendations = case overall_score do
-      score when score >= 0.95 ->
-        ["Platform health is excellent - safe to deploy"] ++ recommendations
+    recommendations =
+      case overall_score do
+        score when score >= 0.95 ->
+          ["Platform health is excellent - safe to deploy"] ++ recommendations
 
-      score when score >= 0.90 ->
-        ["Platform health is good - proceed with normal monitoring"] ++ recommendations
+        score when score >= 0.90 ->
+          ["Platform health is good - proceed with normal monitoring"] ++ recommendations
 
-      score when score >= 0.80 ->
-        ["Platform health is acceptable - increase monitoring during deployment"] ++ recommendations
+        score when score >= 0.80 ->
+          ["Platform health is acceptable - increase monitoring during deployment"] ++ recommendations
 
-      _ ->
-        ["Platform health is poor - consider delaying deployment"] ++ recommendations
-    end
+        _ ->
+          ["Platform health is poor - consider delaying deployment"] ++ recommendations
+      end
 
     # Tier-specific recommendations
     tier1_score = Map.get(tier_scores, :tier1, 0.0)
-    recommendations = if tier1_score < @tier1_caution_threshold do
-      ["Investigate Tier 1 infrastructure issues before proceeding"] ++ recommendations
-    else
-      recommendations
-    end
+
+    recommendations =
+      if tier1_score < @tier1_caution_threshold do
+        ["Investigate Tier 1 infrastructure issues before proceeding"] ++ recommendations
+      else
+        recommendations
+      end
 
     tier2_score = Map.get(tier_scores, :tier2, 0.0)
-    recommendations = if tier2_score < @tier2_caution_threshold do
-      ["Monitor Tier 2 services closely during and after deployment"] ++ recommendations
-    else
-      recommendations
-    end
+
+    recommendations =
+      if tier2_score < @tier2_caution_threshold do
+        ["Monitor Tier 2 services closely during and after deployment"] ++ recommendations
+      else
+        recommendations
+      end
 
     # Add recovery preparedness
     recovery_actions = Map.get(platform_health, :recovery_actions_available, 0)
-    recommendations = if recovery_actions > 0 do
-      ["#{recovery_actions} recovery actions available if needed"] ++ recommendations
-    else
-      ["Ensure recovery procedures are ready before deployment"] ++ recommendations
-    end
+
+    recommendations =
+      if recovery_actions > 0 do
+        ["#{recovery_actions} recovery actions available if needed"] ++ recommendations
+      else
+        ["Ensure recovery procedures are ready before deployment"] ++ recommendations
+      end
 
     recommendations
   end
@@ -335,9 +378,11 @@ defmodule PrismaticHealth.DeploymentGate do
       :caution ->
         # Reduce traffic percentage based on health score
         percentage = trunc(evaluation.overall_score * 100)
+
         %{
           can_accept_traffic: true,
-          percentage: max(percentage, 50),  # Minimum 50% traffic
+          # Minimum 50% traffic
+          percentage: max(percentage, 50),
           reason: "Platform health degraded, reducing traffic to #{percentage}%"
         }
 
@@ -396,8 +441,8 @@ defmodule PrismaticHealth.DeploymentGate do
       {:error, :no_validation_data}
     else
       # Analyze trends
-      decisions = Enum.map(validation_checks, &(&1.evaluation.decision))
-      overall_scores = Enum.map(validation_checks, &(&1.evaluation.overall_score))
+      decisions = Enum.map(validation_checks, & &1.evaluation.decision)
+      overall_scores = Enum.map(validation_checks, & &1.evaluation.overall_score)
 
       # Count outcomes
       block_count = Enum.count(decisions, &(&1 == :block))
@@ -405,33 +450,36 @@ defmodule PrismaticHealth.DeploymentGate do
       pass_count = Enum.count(decisions, &(&1 == :pass))
 
       # Determine final status
-      final_status = cond do
-        block_count > 0 -> :failed
-        caution_count > pass_count -> :degraded
-        pass_count > 0 -> :passed
-        true -> :unknown
-      end
+      final_status =
+        cond do
+          block_count > 0 -> :failed
+          caution_count > pass_count -> :degraded
+          pass_count > 0 -> :passed
+          true -> :unknown
+        end
 
-      avg_score = if overall_scores != [] do
-        Enum.sum(overall_scores) / length(overall_scores)
-      else
-        0.0
-      end
+      avg_score =
+        if overall_scores == [] do
+          0.0
+        else
+          Enum.sum(overall_scores) / length(overall_scores)
+        end
 
-      {:ok, %{
-        deployment_id: deployment_id,
-        status: final_status,
-        validation_duration_ms: 300_000,
-        checks_performed: length(validation_checks),
-        average_score: Float.round(avg_score, 3),
-        decision_counts: %{
-          block: block_count,
-          caution: caution_count,
-          pass: pass_count
-        },
-        recommendation: get_validation_recommendation(final_status, avg_score),
-        completed_at: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         deployment_id: deployment_id,
+         status: final_status,
+         validation_duration_ms: 300_000,
+         checks_performed: length(validation_checks),
+         average_score: Float.round(avg_score, 3),
+         decision_counts: %{
+           block: block_count,
+           caution: caution_count,
+           pass: pass_count
+         },
+         recommendation: get_validation_recommendation(final_status, avg_score),
+         completed_at: DateTime.utc_now()
+       }}
     end
   end
 

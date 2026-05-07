@@ -34,7 +34,7 @@ defmodule PrismaticDd.Extraction.PropertyTracker do
   @lv_pattern ~r/LV\s*(?:č\.\s*)?(\d+)/
 
   # Parcel lead: "parc. č. 197/1" or "pozemek č. 197/1"
-  @parcel_pattern ~r/(?:pozemky?|pa(?:rc))\.\s*č\.\s*([\d\/]+)((?:\s*,\s*[\d\/]+|\s+a\s+[\d\/]+)*)/iu
+  @parcel_pattern ~r{(?:pozemky?|pa(?:rc))\.\s*č\.\s*([\d/]+)((?:\s*,\s*[\d/]+|\s+a\s+[\d/]+)*)}iu
 
   # Encumbrance types
   @encumbrance_pattern ~r/(?:věcné\s+břemeno|zástavní\s+právo|předkupní\s+právo)/iu
@@ -167,7 +167,7 @@ defmodule PrismaticDd.Extraction.PropertyTracker do
         tail
         |> String.split(~r/,\s*|\s+a\s+/)
         |> Enum.map(&String.trim/1)
-        |> Enum.filter(&String.match?(&1, ~r/^[\d\/]+$/))
+        |> Enum.filter(&String.match?(&1, ~r{^[\d/]+$}))
 
       [lead | additional]
       |> Enum.map(fn parcel ->

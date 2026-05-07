@@ -403,7 +403,7 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
       domain
       |> String.downcase()
       |> String.trim()
-      |> String.replace(~r/^https?:\/\//, "")
+      |> String.replace(~r{^https?://}, "")
       |> String.replace(~r/^www\./, "")
       |> String.split("/")
       |> List.first()

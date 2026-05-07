@@ -148,7 +148,7 @@ defmodule PrismaticCzechCourts.Extraction.EntityExtractor do
   def extract_addresses(text) do
     # Pattern: Street name + number, PSČ (3 digits space 2 digits) + City
     regex =
-      ~r/([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž\s]+?)\s+(\d+(?:\/\d+)?),?\s*(\d{3}\s?\d{2})\s+([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž\s\-]+)/u
+      ~r|([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž\s]+?)\s+(\d+(?:/\d+)?),?\s*(\d{3}\s?\d{2})\s+([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž\s\-]+)|u
 
     Regex.scan(regex, text)
     |> Enum.map(fn [raw, street, number, psc, city] ->
@@ -176,7 +176,7 @@ defmodule PrismaticCzechCourts.Extraction.EntityExtractor do
   def extract_case_numbers(text) do
     # Pattern for case numbers: number + letter code + number/year
     # Common codes: A, C, Cdo, Co, Az, Cm, T, To, Nt, VSPH, ICm, Nc, P, Exe, E
-    regex = ~r/(\d+)\s+([A-Z][a-z]*(?:\s+[A-Z][a-z]*)?)\s+(\d+)\/(\d{2,4})(?:-\d+)?/
+    regex = ~r|(\d+)\s+([A-Z][a-z]*(?:\s+[A-Z][a-z]*)?)\s+(\d+)/(\d{2,4})(?:-\d+)?|
 
     Regex.scan(regex, text)
     |> Enum.map(fn [match | _] -> match end)

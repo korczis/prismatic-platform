@@ -347,7 +347,7 @@ defmodule PrismaticWeb.RouteTestTypes do
     clean_path =
       path
       |> String.replace(~r/[:\*]/, "")
-      |> String.replace(~r/[\/\-]+/, "_")
+      |> String.replace(~r{[/\-]+}, "_")
       |> String.trim("_")
       |> String.downcase()
 

@@ -836,7 +836,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
           # Check if it's a URL with /firma/
           String.contains?(text, "/firma/") ->
             # Extract ICO from URL like /rejstrik-firem/firma/12345678/
-            case Regex.run(~r/\/firma\/(\d{8})/, text) do
+            case Regex.run(~r|/firma/(\d{8})|, text) do
               [_, ico_match] -> ico_match
               _ -> nil
             end

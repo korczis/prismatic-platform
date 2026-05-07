@@ -467,7 +467,7 @@ defmodule Prismatic.OSINT.CzechProviders.DataValidator do
       case Map.get(data, "parcel_number") do
         parcel when is_binary(parcel) ->
           # Czech parcel number format: KKKKK-PPPP/D
-          if Regex.match?(~r/^\d{1,5}-\d{1,4}\/\d+$/, parcel) do
+          if Regex.match?(~r|^\d{1,5}-\d{1,4}/\d+$|, parcel) do
             issues
           else
             [

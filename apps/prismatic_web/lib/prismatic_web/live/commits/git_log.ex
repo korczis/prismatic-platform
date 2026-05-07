@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Live.Commits.GitLog do
   defp sanitize_ref(ref) do
     ref
     |> String.trim()
-    |> String.replace(~r/[^a-zA-Z0-9_\-\/\.]/, "")
+    |> String.replace(~r{[^a-zA-Z0-9_\-/\.]}, "")
     |> String.slice(0, 64)
   end
 

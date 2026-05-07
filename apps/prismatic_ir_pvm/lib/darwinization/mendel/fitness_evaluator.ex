@@ -104,12 +104,12 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   - `[:mendel, :fitness, :landscape, :adapt]`
   """
 
-  require Logger
-
   alias Darwinization.Fitness, as: BaseFitness
   alias Darwinization.FitnessStats
   alias IR.Case, as: IRCase
   alias IR.Validator
+
+  require Logger
 
   # ============================================================================
   # Type Definitions
@@ -516,6 +516,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
 
     # Edge connectivity (should be reasonable ratio to nodes)
     edge_ratio = if node_count > 0, do: edge_count / node_count, else: 0.0
+
     edge_score =
       cond do
         edge_ratio < 1.0 -> edge_ratio
@@ -576,6 +577,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
 
     # Validation pass rate
     validation_result = Validator.validate(ir_case)
+
     validation_score =
       case validation_result do
         :ok -> 1.0
@@ -774,6 +776,7 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
     else
       # Fewer edges relative to nodes = more parallelization potential
       serial_ratio = edge_count / (node_count - 1)
+
       (1.0 - serial_ratio / 2)
       |> clamp(0.0, 1.0)
     end

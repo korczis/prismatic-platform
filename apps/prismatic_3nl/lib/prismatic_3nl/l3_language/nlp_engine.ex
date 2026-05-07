@@ -423,7 +423,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
     # URL detection
     entities =
       if :url in entity_types do
-        urls = extract_pattern(text, ~r/https?:\/\/[^\s]+/, :url)
+        urls = extract_pattern(text, ~r{https?://[^\s]+}, :url)
         entities ++ urls
       else
         entities
@@ -489,7 +489,7 @@ defmodule Prismatic3NL.L3Language.NLPEngine do
       # ISO format
       {~r/\d{4}-\d{2}-\d{2}/, :iso},
       # European format
-      {~r/\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}/, :european},
+      {~r|\d{1,2}[./]\d{1,2}[./]\d{2,4}|, :european},
       # Relative dates
       {~r/\b(?:today|tomorrow|yesterday)\b/i, :relative},
       {~r/\b(?:next|last)\s+(?:week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i, :relative}

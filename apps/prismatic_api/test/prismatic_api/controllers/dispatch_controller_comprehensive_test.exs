@@ -226,7 +226,7 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
       response = json_response(conn, 200)
 
       for endpoint <- response["data"] do
-        assert endpoint["function"] =~ ~r/\/\d+$/
+        assert endpoint["function"] =~ ~r{/\d+$}
       end
     end
 

@@ -279,7 +279,7 @@ defmodule Mix.Tasks.Dx.ArcherSupreme do
   defp get_quality_gates_status do
     case Mix.Shell.cmd("mix quality.gates 2>&1", stderr_to_stdout: true) do
       {output, _} ->
-        score = case Regex.run(~r/Quality Score: (\d+)\/100/, output) do
+        score = case Regex.run(~r{Quality Score: (\d+)/100}, output) do
           [_, score_str] -> String.to_integer(score_str)
           _ -> 0
         end

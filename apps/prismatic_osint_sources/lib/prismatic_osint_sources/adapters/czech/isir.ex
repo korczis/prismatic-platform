@@ -580,7 +580,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isir do
         # Fallback: look for INS pattern in full text
         full_text = Floki.text(element)
 
-        case Regex.run(~r/([A-Z]{2,4})\s*(\d+)\s*INS\s*(\d+)\s*\/\s*(\d{4})/i, full_text) do
+        case Regex.run(~r|([A-Z]{2,4})\s*(\d+)\s*INS\s*(\d+)\s*/\s*(\d{4})|i, full_text) do
           [_, court, senate, case_num, year] ->
             "#{court} #{senate} INS #{case_num}/#{year}"
 
@@ -598,7 +598,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isir do
     # Combine consecutive spans to form the case number
     combined = Enum.join(spans, " ")
 
-    case Regex.run(~r/([A-Z]{2,4})\s*(\d+)\s*INS\s*(\d+)\s*\/\s*(\d{4})/i, combined) do
+    case Regex.run(~r|([A-Z]{2,4})\s*(\d+)\s*INS\s*(\d+)\s*/\s*(\d{4})|i, combined) do
       [_, court, senate, case_num, year] ->
         "#{court} #{senate} INS #{case_num}/#{year}"
 

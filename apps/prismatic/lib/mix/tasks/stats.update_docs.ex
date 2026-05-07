@@ -141,11 +141,11 @@ defmodule Mix.Tasks.Stats.UpdateDocs do
       # Pattern: "N,NNN test files" (4-5 digit comma-formatted)
       {~r/[\d]{1,2},[\d]{3} test files/, "#{formatted_test} test files"},
       # Pattern: "NN,NNN total .ex/.exs" or "NN,NNN .ex/.exs"
-      {~r/[\d]{2},[\d]{3} (?:total )?\.ex\/\.exs/, "#{formatted_source} total .ex/.exs"},
+      {~r|[\d]{2},[\d]{3} (?:total )?\.ex/\.exs|, "#{formatted_source} total .ex/.exs"},
       # Pattern: "N,NNN *_test.exs" variant
       {~r/[\d]{1,2},[\d]{3} \*_test\.exs/, "#{formatted_test} *_test.exs"},
       # Pattern: "NN,NNN `.ex`/`.exs`" (README table format)
-      {~r/[\d]{2},[\d]{3}(?= `\.ex`\/`\.exs`)/, formatted_source}
+      {~r|[\d]{2},[\d]{3}(?= `\.ex`/`\.exs`)|, formatted_source}
     ]
   end
 

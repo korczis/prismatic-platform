@@ -376,7 +376,7 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
     # Simple regex-based parsing for Atom feed
     # SEC returns company entries in Atom format
     company_pattern =
-      ~r/<company[^>]*>.*?<conformed-name>([^<]+)<\/conformed-name>.*?<cik>(\d+)<\/cik>.*?<\/company>/s
+      ~r{<company[^>]*>.*?<conformed-name>([^<]+)</conformed-name>.*?<cik>(\d+)</cik>.*?</company>}s
 
     Regex.scan(company_pattern, xml_body)
     |> Enum.map(fn [_full, name, cik] ->

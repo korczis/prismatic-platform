@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Systematic.Plan do
 
   # Extract app name from file path
   defp extract_app_name(file) do
-    case Regex.run(~r/apps\/([^\/]+)\//, file) do
+    case Regex.run(~r{apps/([^/]+)/}, file) do
       [_, app] -> app
       _ -> "unknown"
     end
@@ -193,7 +193,7 @@ defmodule Mix.Tasks.Systematic.Plan do
 
   # Extract category from file path
   defp extract_category(file) do
-    case Regex.run(~r/test\/[^\/]+\/([^\/]+)/, file) do
+    case Regex.run(~r{test/[^/]+/([^/]+)}, file) do
       [_, category] -> category
       _ -> "general"
     end

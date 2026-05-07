@@ -99,13 +99,13 @@ defmodule PrismaticPerimeter.Discovery.ServiceFingerprinter do
     # HTTP
     80 => %{
       name: "http",
-      banner_pattern: ~r/^HTTP\/\d+\.\d+/,
+      banner_pattern: ~r{^HTTP/\d+\.\d+},
       probe: "GET / HTTP/1.0\r\nHost: probe\r\n\r\n"
     },
     # HTTPS
     443 => %{
       name: "https",
-      banner_pattern: ~r/^HTTP\/\d+\.\d+/,
+      banner_pattern: ~r{^HTTP/\d+\.\d+},
       probe: :ssl_handshake
     },
     # MySQL
@@ -141,12 +141,12 @@ defmodule PrismaticPerimeter.Discovery.ServiceFingerprinter do
     # Alternative HTTP ports
     8080 => %{
       name: "http-proxy",
-      banner_pattern: ~r/^HTTP\/\d+\.\d+/,
+      banner_pattern: ~r{^HTTP/\d+\.\d+},
       probe: "GET / HTTP/1.0\r\nHost: probe\r\n\r\n"
     },
     8443 => %{
       name: "https-alt",
-      banner_pattern: ~r/^HTTP\/\d+\.\d+/,
+      banner_pattern: ~r{^HTTP/\d+\.\d+},
       probe: :ssl_handshake
     }
   }
@@ -154,10 +154,10 @@ defmodule PrismaticPerimeter.Discovery.ServiceFingerprinter do
   # Technology signatures for web services
   @technology_signatures %{
     # Web Servers
-    nginx: {~r/nginx\/?([\d\.]+)?/i, :server},
-    apache: {~r/Apache\/?([\d\.]+)?/i, :server},
-    iis: {~r/Microsoft-IIS\/?([\d\.]+)?/i, :server},
-    lighttpd: {~r/lighttpd\/?([\d\.]+)?/i, :server},
+    nginx: {~r{nginx/?([\d\.]+)?}i, :server},
+    apache: {~r{Apache/?([\d\.]+)?}i, :server},
+    iis: {~r{Microsoft-IIS/?([\d\.]+)?}i, :server},
+    lighttpd: {~r{lighttpd/?([\d\.]+)?}i, :server},
 
     # Application Frameworks
     phoenix: {~r/Phoenix|Cowboy/i, :framework},
@@ -168,7 +168,7 @@ defmodule PrismaticPerimeter.Discovery.ServiceFingerprinter do
     spring: {~r/Spring/i, :framework},
 
     # Languages
-    php: {~r/PHP\/?([\d\.]+)?|X-Powered-By: PHP/i, :language},
+    php: {~r{PHP/?([\d\.]+)?|X-Powered-By: PHP}i, :language},
     asp_net: {~r/ASP\.NET|X-AspNet-Version/i, :language},
     java: {~r/Java|Tomcat|JBoss|WebLogic|WebSphere/i, :language},
 
@@ -635,7 +635,7 @@ defmodule PrismaticPerimeter.Discovery.ServiceFingerprinter do
 
   @spec parse_status_code(String.t()) :: non_neg_integer() | nil
   defp parse_status_code(response) when is_binary(response) do
-    case Regex.run(~r/HTTP\/\d+\.\d+ (\d+)/, response) do
+    case Regex.run(~r{HTTP/\d+\.\d+ (\d+)}, response) do
       [_, code] -> String.to_integer(code)
       _ -> nil
     end

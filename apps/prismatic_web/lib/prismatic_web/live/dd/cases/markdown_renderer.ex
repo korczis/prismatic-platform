@@ -56,10 +56,10 @@ defmodule PrismaticWeb.DD.Cases.Helpers.MarkdownRenderer do
 
     safe_html =
       html
-      |> String.replace(~r/<script[^>]*>.*?<\/script>/is, "")
-      |> String.replace(~r/<iframe[^>]*>.*?<\/iframe>/is, "")
-      |> String.replace(~r/<style[^>]*>.*?<\/style>/is, "")
-      |> String.replace(~r/<link[^>]*\/?>/is, "")
+      |> String.replace(~r{<script[^>]*>.*?</script>}is, "")
+      |> String.replace(~r{<iframe[^>]*>.*?</iframe>}is, "")
+      |> String.replace(~r{<style[^>]*>.*?</style>}is, "")
+      |> String.replace(~r{<link[^>]*/?>}is, "")
       |> String.replace(~r/\bon\w+\s*=/i, "data-blocked=")
 
     Phoenix.HTML.raw(safe_html)

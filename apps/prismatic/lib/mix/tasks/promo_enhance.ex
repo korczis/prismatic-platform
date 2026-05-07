@@ -265,7 +265,7 @@ defmodule Mix.Tasks.Promo.Enhance do
 
   @spec count_crossrefs(String.t()) :: non_neg_integer()
   defp count_crossrefs(content) do
-    Regex.scan(~r/@\//, content) |> length()
+    Regex.scan(~r{@/}, content) |> length()
   end
 
   @spec calculate_score_breakdown(

@@ -920,7 +920,7 @@ defmodule OsintNetworkBench do
         end,
         "prismatic_osint_network/Fingerprint.extract/version_from_header" => fn ->
           Enum.map(server_headers, fn header ->
-            case Regex.run(~r/^([^\/]+)\/?([\d.]+)?/, header) do
+            case Regex.run(~r{^([^/]+)/?([\d.]+)?}, header) do
               [_, software, version] -> {software, version}
               [_, software] -> {software, nil}
               _ -> {header, nil}
@@ -1003,7 +1003,7 @@ defmodule OsintNetworkBench do
             score =
               cond do
                 # Has version
-                Regex.match?(~r/\/\d+\.\d+/, header) -> 0.9
+                Regex.match?(~r{/\d+\.\d+}, header) -> 0.9
                 String.contains?(header, "/") -> 0.7
                 true -> 0.5
               end

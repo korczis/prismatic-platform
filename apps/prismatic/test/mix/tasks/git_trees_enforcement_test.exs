@@ -22,15 +22,15 @@ defmodule Mix.Tasks.GitTreesEnforcementTest do
 
   @whitelisted_paths [
     # Test files are allowed
-    ~r/test\//,
+    ~r{test/},
     # The git_trees implementation itself
     ~r/git_trees\.ex$/,
     # Benchmark files
-    ~r/benchmark\//,
+    ~r{benchmark/},
     # Demo files
-    ~r/demo\//,
+    ~r{demo/},
     # Scripts (shell, not Elixir)
-    ~r/scripts\//
+    ~r{scripts/}
   ]
 
   describe "protocol documentation" do
@@ -179,7 +179,7 @@ defmodule Mix.Tasks.GitTreesEnforcementTest do
 
     output
     |> String.split("\n")
-    |> Enum.filter(&String.match?(&1, ~r/lib\/.*\.ex$/))
+    |> Enum.filter(&String.match?(&1, ~r{lib/.*\.ex$}))
     |> Enum.reject(&whitelisted?/1)
     |> Enum.flat_map(&scan_file_for_patterns/1)
   end

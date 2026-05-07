@@ -401,8 +401,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
 
   defp extract_sanctions_entries(xml_body) do
     # EU format uses <ENTITY> and <PERSON> elements
-    entity_pattern = ~r/<ENTITY[^>]*>(.*?)<\/ENTITY>/is
-    person_pattern = ~r/<PERSON[^>]*>(.*?)<\/PERSON>/is
+    entity_pattern = ~r{<ENTITY[^>]*>(.*?)</ENTITY>}is
+    person_pattern = ~r{<PERSON[^>]*>(.*?)</PERSON>}is
 
     entities =
       Regex.scan(entity_pattern, xml_body, capture: :all_but_first)
@@ -444,7 +444,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   end
 
   defp extract_xml_content(xml, tag) do
-    pattern = ~r/<#{tag}[^>]*>([^<]*)<\/#{tag}>/i
+    pattern = ~r|<#{tag}[^>]*>([^<]*)</#{tag}>|i
 
     case Regex.run(pattern, xml, capture: :all_but_first) do
       [value] -> String.trim(value)
@@ -462,7 +462,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   end
 
   defp extract_aliases(entry_xml) do
-    alias_pattern = ~r/<ALIAS[^>]*>(.*?)<\/ALIAS>/is
+    alias_pattern = ~r{<ALIAS[^>]*>(.*?)</ALIAS>}is
 
     Regex.scan(alias_pattern, entry_xml, capture: :all_but_first)
     |> Enum.flat_map(fn [alias_xml] ->
@@ -475,7 +475,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   end
 
   defp extract_addresses(entry_xml) do
-    address_pattern = ~r/<ADDRESS[^>]*>(.*?)<\/ADDRESS>/is
+    address_pattern = ~r{<ADDRESS[^>]*>(.*?)</ADDRESS>}is
 
     Regex.scan(address_pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [addr_xml] ->
@@ -489,7 +489,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   end
 
   defp extract_identifications(entry_xml) do
-    id_pattern = ~r/<IDENTIFICATION[^>]*>(.*?)<\/IDENTIFICATION>/is
+    id_pattern = ~r{<IDENTIFICATION[^>]*>(.*?)</IDENTIFICATION>}is
 
     Regex.scan(id_pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [id_xml] ->
@@ -518,7 +518,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   end
 
   defp extract_citizenship(entry_xml) do
-    citizenship_pattern = ~r/<CITIZENSHIP[^>]*>([^<]*)<\/CITIZENSHIP>/i
+    citizenship_pattern = ~r{<CITIZENSHIP[^>]*>([^<]*)</CITIZENSHIP>}i
 
     Regex.scan(citizenship_pattern, entry_xml, capture: :all_but_first)
     |> Enum.map(fn [c] -> String.trim(c) end)
@@ -542,7 +542,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
 
       _ ->
         # Try DD/MM/YYYY format
-        case Regex.run(~r/(\d{2})\/(\d{2})\/(\d{4})/, date_str) do
+        case Regex.run(~r|(\d{2})/(\d{2})/(\d{4})|, date_str) do
           [_, d, m, y] ->
             case Date.new(String.to_integer(y), String.to_integer(m), String.to_integer(d)) do
               {:ok, date} -> date

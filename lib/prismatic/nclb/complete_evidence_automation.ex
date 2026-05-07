@@ -469,7 +469,7 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
     Enum.reduce(claude_files, 0, fn file, acc ->
       case File.read(file) do
         {:ok, content} ->
-          aiad_refs = Regex.scan(~r/\.aiad\//, content) |> length()
+          aiad_refs = Regex.scan(~r{\.aiad/}, content) |> length()
           acc + aiad_refs
 
         _ ->

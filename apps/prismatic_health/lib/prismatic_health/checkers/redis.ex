@@ -86,9 +86,9 @@ defmodule PrismaticHealth.Checkers.Redis do
 
   @behaviour PrismaticHealth.Checker
 
-  require Logger
-
   alias PrismaticHealth.{Checker, Telemetry}
+
+  require Logger
 
   @default_host "localhost"
   @default_port 6379
@@ -110,10 +110,10 @@ defmodule PrismaticHealth.Checkers.Redis do
       case Map.get(config, :instances) do
         nil ->
           check_single_instance(config, start_time)
+
         instances when is_list(instances) ->
           check_multiple_instances(instances, config, start_time)
       end
-
     rescue
       error ->
         duration = System.monotonic_time() - start_time
@@ -126,7 +126,6 @@ defmodule PrismaticHealth.Checkers.Redis do
 
         Logger.warning("Redis health check failed: #{error_msg}")
         Checker.error_result({:redis_check_failed, error_msg})
-
     catch
       kind, error ->
         duration = System.monotonic_time() - start_time
@@ -177,13 +176,14 @@ defmodule PrismaticHealth.Checkers.Redis do
           status = determine_status(results, response_time_ms, config)
 
           # Build response data
-          data = Map.merge(results, %{
-            response_time_ms: response_time_ms,
-            connection_status: :connected,
-            host: config.host,
-            port: config.port,
-            database: config.database
-          })
+          data =
+            Map.merge(results, %{
+              response_time_ms: response_time_ms,
+              connection_status: :connected,
+              host: config.host,
+              port: config.port,
+              database: config.database
+            })
 
           # Emit telemetry
           Telemetry.emit([:health, :check, :redis, :success], %{
@@ -195,7 +195,6 @@ defmodule PrismaticHealth.Checkers.Redis do
 
           close_connection(connection)
           Checker.success_result(status, data)
-
         after
           close_connection(connection)
         end
@@ -224,16 +223,17 @@ defmodule PrismaticHealth.Checkers.Redis do
   end
 
   defp check_multiple_instances(instances, base_config, start_time) do
-    results = Enum.map(instances, fn instance_config ->
-      # Merge instance config with base config
-      config = Map.merge(base_config, Map.new(instance_config))
-      instance_start = System.monotonic_time()
+    results =
+      Enum.map(instances, fn instance_config ->
+        # Merge instance config with base config
+        config = Map.merge(base_config, Map.new(instance_config))
+        instance_start = System.monotonic_time()
 
-      case check_single_instance(config, instance_start) do
-        {:ok, status, data} ->
-          {instance_identifier(config), status, data}
-      end
-    end)
+        case check_single_instance(config, instance_start) do
+          {:ok, status, data} ->
+            {instance_identifier(config), status, data}
+        end
+      end)
 
     # Aggregate results
     overall_status = aggregate_instance_statuses(results)
@@ -242,9 +242,10 @@ defmodule PrismaticHealth.Checkers.Redis do
 
     data = %{
       overall_status: overall_status,
-      instances: Enum.into(results, %{}, fn {id, status, result_data} ->
-        {id, Map.put(result_data, :status, status)}
-      end),
+      instances:
+        Map.new(results, fn {id, status, result_data} ->
+          {id, Map.put(result_data, :status, status)}
+        end),
       total_instances: length(instances),
       healthy_instances: count_instances_by_status(results, :healthy),
       degraded_instances: count_instances_by_status(results, :degraded),
@@ -271,10 +272,10 @@ defmodule PrismaticHealth.Checkers.Redis do
     case attempt_connection_with_retry(connection_opts, config.max_retries) do
       {:ok, conn} ->
         {:ok, conn}
+
       {:error, reason} ->
         {:error, reason}
     end
-
   rescue
     error ->
       {:error, Exception.message(error)}
@@ -303,6 +304,7 @@ defmodule PrismaticHealth.Checkers.Redis do
     case simulate_redis_connection(connection_opts) do
       {:ok, conn} ->
         {:ok, conn}
+
       {:error, reason} ->
         if retries > 1 do
           attempt_connection_with_retry(connection_opts, retries - 1)
@@ -316,7 +318,8 @@ defmodule PrismaticHealth.Checkers.Redis do
     {:error, :max_retries_exceeded}
   end
 
-  defp simulate_redis_connection(connection_opts) do # REAL:DEMO_OK - demo/simulation data generator
+  # REAL:DEMO_OK - demo/simulation data generator
+  defp simulate_redis_connection(connection_opts) do
     # This is a simulation - in real implementation you'd use Redix.start_link/1
     host = Keyword.get(connection_opts, :host)
     port = Keyword.get(connection_opts, :port)
@@ -327,6 +330,7 @@ defmodule PrismaticHealth.Checkers.Redis do
         {:ok, socket} ->
           :gen_tcp.close(socket)
           {:ok, %{host: host, port: port, connected_at: DateTime.utc_now()}}
+
         {:error, reason} ->
           {:error, reason}
       end
@@ -343,35 +347,39 @@ defmodule PrismaticHealth.Checkers.Redis do
     results = %{}
 
     # Test basic connectivity with PING command
-    results = if config.test_commands do
-      Map.put(results, :ping_result, test_ping_command(connection, config))
-    else
-      results
-    end
+    results =
+      if config.test_commands do
+        Map.put(results, :ping_result, test_ping_command(connection, config))
+      else
+        results
+      end
 
     # Get server information
     results = Map.put(results, :server_info, get_server_info(connection, config))
 
     # Get memory information
-    results = if config.check_memory do
-      Map.put(results, :memory_info, get_memory_info(connection, config))
-    else
-      results
-    end
+    results =
+      if config.check_memory do
+        Map.put(results, :memory_info, get_memory_info(connection, config))
+      else
+        results
+      end
 
     # Get keyspace information
-    results = if config.check_keyspace do
-      Map.put(results, :keyspace_info, get_keyspace_info(connection, config))
-    else
-      results
-    end
+    results =
+      if config.check_keyspace do
+        Map.put(results, :keyspace_info, get_keyspace_info(connection, config))
+      else
+        results
+      end
 
     # Get replication information
-    results = if config.check_replication do
-      Map.put(results, :replication_info, get_replication_info(connection, config))
-    else
-      results
-    end
+    results =
+      if config.check_replication do
+        Map.put(results, :replication_info, get_replication_info(connection, config))
+      else
+        results
+      end
 
     results
   end
@@ -424,9 +432,10 @@ defmodule PrismaticHealth.Checkers.Redis do
       used_memory_human: format_bytes(used_memory),
       used_memory_rss: used_memory + :rand.uniform(1_000_000),
       used_memory_peak: used_memory + :rand.uniform(10_000_000),
-      maxmemory: 0,  # 0 means no limit
+      # 0 means no limit
+      maxmemory: 0,
       maxmemory_human: "0B",
-      mem_fragmentation_ratio: 1.0 + (:rand.uniform(50) / 100)
+      mem_fragmentation_ratio: 1.0 + :rand.uniform(50) / 100
     }
   rescue
     error ->
@@ -440,16 +449,18 @@ defmodule PrismaticHealth.Checkers.Redis do
     # Simulate Redis keyspace info
     db_count = :rand.uniform(3)
 
-    keyspaces = for db_num <- 0..db_count do
-      keys = :rand.uniform(10_000)
-      expires = :rand.uniform(keys)
+    keyspaces =
+      for db_num <- 0..db_count do
+        keys = :rand.uniform(10_000)
+        expires = :rand.uniform(keys)
 
-      {:"db#{db_num}", %{
-        keys: keys,
-        expires: expires,
-        avg_ttl: (if expires > 0, do: :rand.uniform(86_400) + 3600, else: 0)
-      }}
-    end
+        {:"db#{db_num}",
+         %{
+           keys: keys,
+           expires: expires,
+           avg_ttl: if(expires > 0, do: :rand.uniform(86_400) + 3600, else: 0)
+         }}
+      end
 
     Map.new(keyspaces)
   rescue
@@ -503,19 +514,20 @@ defmodule PrismaticHealth.Checkers.Redis do
     # Check connection and command results
     connection_healthy = Map.get(results, :ping_result, %{}) |> Map.get(:success, false)
 
-    if not connection_healthy do
-      :unhealthy
-    else
-
+    if connection_healthy do
       # Check response time
       cond do
         response_time_ms >= config.critical_response_time_ms ->
           :unhealthy
+
         response_time_ms >= config.warning_response_time_ms ->
           :degraded
+
         true ->
           :healthy
       end
+    else
+      :unhealthy
     end
   end
 
@@ -545,12 +557,15 @@ defmodule PrismaticHealth.Checkers.Redis do
   end
 
   defp format_bytes(bytes) when bytes < 1024, do: "#{bytes}B"
+
   defp format_bytes(bytes) when bytes < 1_048_576 do
     "#{Float.round(bytes / 1024, 2)}KB"
   end
+
   defp format_bytes(bytes) when bytes < 1_073_741_824 do
     "#{Float.round(bytes / 1_048_576, 2)}MB"
   end
+
   defp format_bytes(bytes) do
     "#{Float.round(bytes / 1_073_741_824, 2)}GB"
   end

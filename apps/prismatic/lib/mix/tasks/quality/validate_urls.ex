@@ -28,7 +28,7 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
   @shortdoc "Validates no hardcoded production URLs exist"
 
   @prohibited_patterns [
-    ~r/https?:\/\/prismatic-prod\.fly\.dev(?!\/\.\.\.docs)/,
+    ~r{https?://prismatic-prod\.fly\.dev(?!/\.\.\.docs)},
     ~r/prismatic-prod\.fly\.dev(?!.*\.md)/
   ]
 
@@ -49,7 +49,7 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
     # Documentation is allowed to have hardcoded URLs
     ~r/\.md$/,
     # Test fixtures
-    ~r/test\/.*\/fixtures\//,
+    ~r{test/.*/fixtures/},
     # This policy file itself
     ~r/hardcoded-url-prevention\.policy\.md$/
   ]
@@ -95,12 +95,12 @@ defmodule Mix.Tasks.Quality.ValidateUrls do
   defp relevant_file?(path) do
     # Skip build directories, deps, git, etc.
     skip_patterns = [
-      ~r/_build\//,
-      ~r/deps\//,
-      ~r/\.git\//,
-      ~r/node_modules\//,
-      ~r/priv\/static\//,
-      ~r/\.elixir_ls\//
+      ~r{_build/},
+      ~r{deps/},
+      ~r{\.git/},
+      ~r{node_modules/},
+      ~r{priv/static/},
+      ~r{\.elixir_ls/}
     ]
 
     # Check if file should be skipped

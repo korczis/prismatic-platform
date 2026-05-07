@@ -90,9 +90,9 @@ defmodule PrismaticBlackboard.MixProject do
 
   defp groups_for_extras do
     [
-      "Getting Started": ~r/guides\/(overview|biological_memory)/,
-      Features: ~r/guides\/(query_language)/,
-      Deployment: ~r/guides\/(production_deployment)/
+      "Getting Started": ~r{guides/(overview|biological_memory)},
+      Features: ~r{guides/(query_language)},
+      Deployment: ~r{guides/(production_deployment)}
     ]
   end
 

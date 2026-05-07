@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Routes.PublicLandingRoutesTest do
         assert conn.status == 200
 
         assert_response_headers(conn, %{
-          "content-type" => ~r/text\/html/
+          "content-type" => ~r{text/html}
         })
       end
     end
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Routes.PublicLandingRoutesTest do
       if conn.status == 302 do
         location = conn |> get_resp_header("location") |> List.first()
         # Should redirect to login or main app
-        assert location =~ ~r/login|log_in|dashboard|\//
+        assert location =~ ~r{login|log_in|dashboard|/}
       end
 
       # Rate limited or 200 is also acceptable

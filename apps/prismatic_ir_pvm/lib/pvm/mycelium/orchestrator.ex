@@ -62,14 +62,13 @@ defmodule PVM.Mycelium.Orchestrator do
   - **Signal Network**: Event propagation and coordination
   """
 
-  require Logger
+  alias PrismaticIrPvm.MyceliumIntegration
+  alias PVM.{Blackboard, Instruction, MCPBridge, Program}
 
-  alias PVM.{Blackboard, MCPBridge, Program, Instruction}
+  require Logger
 
   # Mycelium integration modules (BRAVO-1)
   # Enterprise Mycelium integration - always available through unified interface
-  alias PrismaticIrPvm.MyceliumIntegration
-
   @max_parallel_instructions 10
   # @signal_propagation_delay 100  # Future use
   # @progress_update_interval 1000  # Future use
@@ -163,7 +162,10 @@ defmodule PVM.Mycelium.Orchestrator do
   """
   @spec cancel_execution(String.t() | integer()) :: term()
   def cancel_execution(exec_id) do
-    with :ok <- Blackboard.update_status(exec_id, :cancelled, %{cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second)}),
+    with :ok <-
+           Blackboard.update_status(exec_id, :cancelled, %{
+             cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           }),
          :ok <- Blackboard.propagate_signal(exec_id, :cancel, %{reason: :user_requested}) do
       cleanup_execution(exec_id, :cancelled)
     end
@@ -234,6 +236,7 @@ defmodule PVM.Mycelium.Orchestrator do
 
     # BRAVO-3: Emit to mycelium Signals network first
     mycelium_signal_type = map_signal_to_mycelium(signal_type)
+
     emit_mycelium_signal(mycelium_signal_type, signal_strength(signal_type), %{
       execution_id: exec_id,
       original_signal: signal_type,
@@ -241,9 +244,8 @@ defmodule PVM.Mycelium.Orchestrator do
     })
 
     # Then propagate via Blackboard for MCP coordination
-    with :ok <- Blackboard.propagate_signal(exec_id, signal_type, payload),
-         :ok <- route_signal_to_subscribers(exec_id, signal_type, payload) do
-      :ok
+    with :ok <- Blackboard.propagate_signal(exec_id, signal_type, payload) do
+      route_signal_to_subscribers(exec_id, signal_type, payload)
     end
   end
 
@@ -382,6 +384,7 @@ defmodule PVM.Mycelium.Orchestrator do
       {:error, :mycelium_not_available} ->
         # Fallback to Blackboard allocation
         Logger.debug("[PVM.Mycelium] Falling back to Blackboard allocation")
+
         case Blackboard.allocate_agents(exec_id, requirements) do
           {:ok, agents} ->
             Logger.info("[PVM.Mycelium] Allocated #{length(agents)} agents via blackboard fallback")
@@ -442,16 +445,16 @@ defmodule PVM.Mycelium.Orchestrator do
         end
       end)
 
-    if agents != [] do
+    if agents == [] do
+      {:error, :no_agents_available}
       # Track resource allocation
+    else
       track_mycelium_resource(exec_id, :agents, length(agents), %{
         coordination_id: coordination_id,
         agent_ids: Enum.map(agents, & &1.agent_id)
       })
 
       {:ok, agents}
-    else
-      {:error, :no_agents_available}
     end
   rescue
     e ->
@@ -743,9 +746,10 @@ defmodule PVM.Mycelium.Orchestrator do
 
   defp calculate_parallel_potential(instructions) do
     # Simple heuristic: instructions without dependencies can run in parallel
-    independent_count = Enum.count(instructions, fn instr ->
-      Map.get(instr.registers, :depends_on, []) == []
-    end)
+    independent_count =
+      Enum.count(instructions, fn instr ->
+        Map.get(instr.registers, :depends_on, []) == []
+      end)
 
     independent_count / max(length(instructions), 1)
   end
@@ -943,27 +947,26 @@ defmodule PVM.Mycelium.Orchestrator do
 
   # BRAVO-4: Track resource allocation via ResourceOptimizer
   defp track_mycelium_resource(exec_id, resource_type, amount, metadata) do
-    try do
-      # Report resource usage via enterprise Mycelium integration
-      usage_data = %{
-        resource_type: resource_type,
-        amount: amount,
-        metadata: metadata,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-      MyceliumIntegration.report_resource_usage(exec_id, usage_data)
+    # Report resource usage via enterprise Mycelium integration
+    usage_data = %{
+      resource_type: resource_type,
+      amount: amount,
+      metadata: metadata,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      Logger.debug("[PVM.Mycelium] Tracked resource: #{resource_type} = #{amount} for #{exec_id}")
+    MyceliumIntegration.report_resource_usage(exec_id, usage_data)
+
+    Logger.debug("[PVM.Mycelium] Tracked resource: #{resource_type} = #{amount} for #{exec_id}")
+    :ok
+  rescue
+    e ->
+      Logger.warning("[PVM.Mycelium] Failed to track resource: #{inspect(e)}")
       :ok
-    rescue
-      e ->
-        Logger.warning("[PVM.Mycelium] Failed to track resource: #{inspect(e)}")
-        :ok
-    catch
-        :exit, {:timeout, _} ->
-          Logger.warning("[PVM.Mycelium] Resource tracking timeout")
-          :ok
-      end
+  catch
+    :exit, {:timeout, _} ->
+      Logger.warning("[PVM.Mycelium] Resource tracking timeout")
+      :ok
   end
 
   # BRAVO-4: Release agents back to mycelium network

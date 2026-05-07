@@ -435,7 +435,7 @@ defmodule PrismaticWeb.Lab.GlossaryTest do
   end
 
   defp extract_cross_references(content) do
-    ~r/@\/glossary\/([a-z0-9\-_]+)\.md/
+    ~r{@/glossary/([a-z0-9\-_]+)\.md}
     |> Regex.scan(content, capture: :all_but_first)
     |> List.flatten()
     |> Enum.uniq()

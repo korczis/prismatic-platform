@@ -440,8 +440,8 @@ defmodule PrismaticPerimeter.Monitoring.MetricsCollector do
   defp normalize_path(path) do
     # Normalize paths for cardinality control
     path
-    |> String.replace(~r/\/\d+/, "/:id")  # Replace numeric IDs
-    |> String.replace(~r/\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/, "/:uuid")  # Replace UUIDs
+    |> String.replace(~r{/\d+}, "/:id")  # Replace numeric IDs
+    |> String.replace(~r|/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|, "/:uuid")  # Replace UUIDs
   end
 
   defp status_class(status) when status < 300, do: "2xx"

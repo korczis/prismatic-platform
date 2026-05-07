@@ -768,13 +768,13 @@ defmodule Prismatic.Registries.JusticeClient do
 
       text ->
         # Extract case number pattern (e.g., "INS 12345/2024")
-        case Regex.run(~r/INS\s+\d+\/\d{4}/i, text) do
+        case Regex.run(~r|INS\s+\d+/\d{4}|i, text) do
           [case_number] ->
             String.trim(case_number)
 
           _ ->
             # Try broader pattern for any case number format
-            case Regex.run(~r/\d+\s*\/\s*\d{4}/, text) do
+            case Regex.run(~r|\d+\s*/\s*\d{4}|, text) do
               [case_number] -> String.trim(case_number)
               _ -> nil
             end
@@ -916,7 +916,7 @@ defmodule Prismatic.Registries.JusticeClient do
 
           nil ->
             # Try DD/MM/YYYY format
-            case Regex.run(~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/, text) do
+            case Regex.run(~r|(\d{1,2})/(\d{1,2})/(\d{4})|, text) do
               [_, day, month, year] ->
                 try do
                   date =

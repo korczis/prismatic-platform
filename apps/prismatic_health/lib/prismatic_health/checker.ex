@@ -73,12 +73,14 @@ defmodule PrismaticHealth.Checker do
           # Test with empty opts to ensure basic functionality
           try do
             case apply(module, :health_check, [[]]) do
-              {:ok, status, data} when status in [:healthy, :unhealthy, :degraded, :unknown]
-                                   and is_map(data) ->
+              {:ok, status, data}
+              when status in [:healthy, :unhealthy, :degraded, :unknown] and
+                     is_map(data) ->
                 :ok
 
               {:error, _reason} ->
-                :ok  # Error is acceptable for validation
+                # Error is acceptable for validation
+                :ok
 
               invalid ->
                 {:error, {:invalid_return_value, invalid}}
@@ -125,17 +127,17 @@ defmodule PrismaticHealth.Checker do
   """
   @spec create_health_data(map()) :: map()
   def create_health_data(base_data) when is_map(base_data) do
-    Map.merge(%{
-      timestamp: DateTime.utc_now(),
-      checker_version: "1.0.0"
-    }, base_data)
+    Map.merge(
+      %{
+        timestamp: DateTime.utc_now(),
+        checker_version: "1.0.0"
+      },
+      base_data
+    )
   end
 
-  def create_health_data(_), do: %{
-    timestamp: DateTime.utc_now(),
-    checker_version: "1.0.0",
-    error: "invalid_data_format"
-  }
+  def create_health_data(_),
+    do: %{timestamp: DateTime.utc_now(), checker_version: "1.0.0", error: "invalid_data_format"}
 
   @doc """
   Helper to create a standard error result.

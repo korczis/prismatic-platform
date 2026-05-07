@@ -9,7 +9,7 @@ defmodule Prismatic.Todo.Classifier do
   @type todo_priority :: :critical | :high | :medium | :low
 
   @stub_pattern ~r/(raise\s+"not implemented"|raise\s+"TODO|stub|placeholder)/i
-  @third_party_pattern ~r/(vendor\/|deps\/|node_modules\/|_build\/)/
+  @third_party_pattern ~r{(vendor/|deps/|node_modules/|_build/)}
   @meta_pattern ~r/^#\s*TODO\s*$/i
   @critical_pattern ~r/(FIXME|hack|HACK|XXX|security|SECURITY|critical|CRITICAL)/i
   @high_pattern ~r/(urgent|URGENT|performance|PERFORMANCE|memory leak|race condition)/i

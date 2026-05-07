@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Security.InputValidation do
   @sql_injection_patterns [
     ~r/(\bUNION\b|\bSELECT\b|\bINSERT\b|\bDELETE\b|\bUPDATE\b|\bDROP\b|\bCREATE\b|\bALTER\b)/i,
     ~r/['\";\\]/,
-    ~r/--|\*\/|\*\//,
+    ~r{--|\*/|\*/},
     ~r/\bOR\b\s+\d+\s*=\s*\d+/i,
     ~r/\bAND\b\s+\d+\s*=\s*\d+/i,
     ~r/\bHAVING\b\s+\d+\s*=\s*\d+/i,
@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Security.InputValidation do
 
   # XSS patterns
   @xss_patterns [
-    ~r/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/mi,
+    ~r{<script\b[^<]*(?:(?!</script>)<[^<]*)*</script>}mi,
     ~r/<iframe\b[^>]*>/i,
     ~r/<object\b[^>]*>/i,
     ~r/<embed\b[^>]*>/i,
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.Security.InputValidation do
     ~r/<meta\b[^>]*>/i,
     ~r/javascript:/i,
     ~r/vbscript:/i,
-    ~r/data:text\/html/i,
+    ~r{data:text/html}i,
     ~r/on\w+\s*=/i,
     ~r/expression\s*\(/i,
     ~r/eval\s*\(/i,
@@ -85,20 +85,20 @@ defmodule PrismaticWeb.Security.InputValidation do
   @command_injection_patterns [
     ~r/[;&|`$(){}[\]\\]/,
     ~r/\.\./,
-    ~r/\/bin\/|\/usr\/bin\/|\/sbin\//i,
+    ~r{/bin/|/usr/bin/|/sbin/}i,
     ~r/\bsh\b|\bbash\b|\bcmd\b|\bpowershell\b/i,
     ~r/\bwget\b|\bcurl\b|\bchmod\b|\bchown\b/i,
     ~r/\brm\b|\bmv\b|\bcp\b|\bcat\b/i,
-    ~r/>\s*\/|<\s*\//,
+    ~r{>\s*/|<\s*/},
     ~r/\|\s*\w+/
   ]
 
   # Path traversal patterns
   @path_traversal_patterns [
-    ~r/\.\.\/|\.\.\\|%2e%2e%2f|%2e%2e%5c/i,
-    ~r/\.\.\//,
-    ~r/\~\/|%7e/i,
-    ~r/\/etc\/|\/proc\/|\/sys\//i,
+    ~r{\.\./|\.\.\\|%2e%2e%2f|%2e%2e%5c}i,
+    ~r{\.\./},
+    ~r{\~/|%7e}i,
+    ~r{/etc/|/proc/|/sys/}i,
     ~r/\\windows\\|\\system32\\/i
   ]
 
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Security.InputValidation do
         validate_format(changeset, field, ~r/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
 
       :url ->
-        validate_format(changeset, field, ~r/^https?:\/\/([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/)
+        validate_format(changeset, field, ~r|^https?://([\da-z\.-]+)\.([a-z\.]{2,6})([/\w \.-]*)*/?$|)
 
       :json ->
         validate_json_format(changeset, field)
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Security.InputValidation do
 
         :path ->
           # Remove path traversal attempts and normalize
-          cleaned_input = String.replace(input, ~r/\.\.\/|\.\.\\|%2e%2e/i, "")
+          cleaned_input = String.replace(input, ~r{\.\./|\.\.\\|%2e%2e}i, "")
 
           case Path.type(cleaned_input) do
             :absolute -> Path.expand(cleaned_input)

@@ -131,7 +131,7 @@ defmodule Mix.Tasks.Quality.Guard do
   end
 
   defp extract_quality_score(output) do
-    case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, output) do
+    case Regex.run(~r{QUALITY SCORE: (\d+)/100}, output) do
       [_, score_str] -> String.to_integer(score_str)
       nil -> 0
     end

@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Assets.D3SesLockdownRegressionTest do
       cdn_injectors =
         Enum.filter(js_files, fn file ->
           content = File.read!(file)
-          content =~ ~r/d3js\.org\/d3\.v[0-9]+/
+          content =~ ~r{d3js\.org/d3\.v[0-9]+}
         end)
 
       assert cdn_injectors == [],

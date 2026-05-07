@@ -307,7 +307,7 @@ defmodule Mix.Tasks.Session.Monitor do
   defp check_quality_score do
     case System.cmd("mix", ["quality.gates"], stderr_to_stdout: true) do
       {output, 0} ->
-        case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, output) do
+        case Regex.run(~r{QUALITY SCORE: (\d+)/100}, output) do
           [_, score] -> String.to_integer(score)
           _ -> 0
         end

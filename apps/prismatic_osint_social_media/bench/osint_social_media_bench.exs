@@ -1120,7 +1120,7 @@ defmodule OsintSocialMediaBench do
 
         "prismatic_osint_social_media/Extraction.extract/urls_regex" => fn ->
           Enum.flat_map(posts, fn post ->
-            Regex.scan(~r/https?:\/\/[^\s]+/, post.content)
+            Regex.scan(~r{https?://[^\s]+}, post.content)
             |> Enum.map(&List.first/1)
           end)
         end,
@@ -1130,7 +1130,7 @@ defmodule OsintSocialMediaBench do
             %{
               hashtags: Regex.scan(~r/#(\w+)/, text) |> Enum.map(fn [_, t] -> t end),
               mentions: Regex.scan(~r/@(\w+)/, text) |> Enum.map(fn [_, m] -> m end),
-              urls: Regex.scan(~r/https?:\/\/[^\s]+/, text) |> Enum.map(&List.first/1)
+              urls: Regex.scan(~r{https?://[^\s]+}, text) |> Enum.map(&List.first/1)
             }
           end)
         end,

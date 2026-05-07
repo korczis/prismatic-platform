@@ -890,7 +890,7 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   defp extract_basic_entities(input) do
     # Simple entity extraction using patterns
     emails = Regex.scan(~r/[\w.-]+@[\w.-]+\.\w+/, input) |> List.flatten()
-    urls = Regex.scan(~r/https?:\/\/[\w.-]+(?:\/[\w.-]*)*/, input) |> List.flatten()
+    urls = Regex.scan(~r{https?://[\w.-]+(?:/[\w.-]*)*}, input) |> List.flatten()
 
     capitalized =
       Regex.scan(~r/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b/, input)

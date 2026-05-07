@@ -123,7 +123,7 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
     ~r/\.spec\.ts$/,
     ~r/\.spec\.js$/,
     ~r/_spec\.rb$/,
-    ~r/test_[^\/]+\.py$/,
+    ~r{test_[^/]+\.py$},
     ~r/_test\.py$/,
     ~r/_test\.go$/
   ]

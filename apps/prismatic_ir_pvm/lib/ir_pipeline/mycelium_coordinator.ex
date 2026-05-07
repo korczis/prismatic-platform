@@ -75,7 +75,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       hir_id: hir.id,
       goal: hir.goal,
       strategy: hir.strategy,
-      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       status: :initializing
     }
 
@@ -88,7 +88,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       output_count: length(hir.outputs),
       constraints: hir.constraints,
       coordination_id: coordination_id,
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Wire actual Signals.emit with fallback (ALPHA-2: Signal emission integration)
@@ -211,8 +211,8 @@ defmodule IRPipeline.MyceliumCoordinator do
     metadata = %{
       coordination_id: coordination_id,
       result_count: map_size(results),
-      completed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     emit_signal_safe(:investigation_complete, :strong, metadata)
@@ -280,7 +280,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       priority: Map.get(state, :priority, :normal),
       runtime_ms: calculate_runtime_ms(state),
       pool_health: check_resource_pool_health(),
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     {:ok, resources}
@@ -295,7 +295,7 @@ defmodule IRPipeline.MyceliumCoordinator do
      %{
        claimed_agents: [],
        priority: :normal,
-       started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+       started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
      }}
   end
 
@@ -329,8 +329,13 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   # Calculate runtime in milliseconds
   defp calculate_runtime_ms(state) do
-    started_at = Map.get(state, :started_at, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second))
-    DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), started_at, :millisecond)
+    started_at =
+      Map.get(state, :started_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+
+    DateTime.utc_now()
+    |> DateTime.truncate(:second)
+    |> DateTime.truncate(:second)
+    |> DateTime.diff(started_at, :millisecond)
   end
 
   # Check resource pool health
@@ -385,7 +390,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       required_capabilities: requirement.capabilities,
       estimated_duration_ms: requirement.estimated_duration_ms,
       coordination_id: coordination_id,
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Wire actual Signals.emit (ALPHA-2: Signal emission integration)
@@ -399,7 +404,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       data_type: infer_data_type(data),
       data_size: estimate_data_size(data),
       coordination_id: coordination_id,
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Wire actual Signals.emit (ALPHA-2: Signal emission integration)
@@ -411,7 +416,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     pattern_data = %{
       coordination_id: coordination_id,
       node_count: map_size(results),
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Wire actual Emergence.analyze_patterns with fallback
@@ -422,7 +427,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     _metrics = %{
       node_count: length(lir.nodes),
       completed_nodes: map_size(results),
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # ResourceOptimizer.update_investigation_metrics(coordination_id, metrics)
@@ -456,7 +461,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     message = %{
       coordination_id: coordination_id,
       result_count: map_size(investigation_results),
-      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Wire actual MCPBridge.emit_signal_to_mcp (ALPHA-3: MCPBridge integration)
@@ -580,7 +585,10 @@ defmodule IRPipeline.MyceliumCoordinator do
       :ok
   catch
     :exit, reason ->
-      Logger.warning("MyceliumIntegration MCP notification exited: #{inspect(reason)}, notification degraded gracefully")
+      Logger.warning(
+        "MyceliumIntegration MCP notification exited: #{inspect(reason)}, notification degraded gracefully"
+      )
+
       :ok
   end
 
@@ -594,15 +602,22 @@ defmodule IRPipeline.MyceliumCoordinator do
       source: :ir_pipeline,
       timestamp: DateTime.utc_now()
     }
+
     PrismaticIrPvm.MyceliumIntegration.emit_signal(:emergence_pattern, :weak, metadata)
     :ok
   rescue
     e ->
-      Logger.warning("MyceliumIntegration pattern detection failed: #{inspect(e)}, pattern detection degraded gracefully")
+      Logger.warning(
+        "MyceliumIntegration pattern detection failed: #{inspect(e)}, pattern detection degraded gracefully"
+      )
+
       :ok
   catch
     :exit, reason ->
-      Logger.warning("MyceliumIntegration pattern detection exited: #{inspect(reason)}, pattern detection degraded gracefully")
+      Logger.warning(
+        "MyceliumIntegration pattern detection exited: #{inspect(reason)}, pattern detection degraded gracefully"
+      )
+
       :ok
   end
 

@@ -6,24 +6,29 @@ defmodule PVM.Learning.PatternClassifier do
   """
 
   use GenServer
+
   require Logger
 
   # ============================================================================
   # Types and Constants
   # ============================================================================
 
-  @type pattern_type :: :performance_degradation | :resource_utilization |
-                        :error_propagation | :optimization_opportunity |
-                        :scaling_behavior | :temporal_dependency
+  @type pattern_type ::
+          :performance_degradation
+          | :resource_utilization
+          | :error_propagation
+          | :optimization_opportunity
+          | :scaling_behavior
+          | :temporal_dependency
 
   @type pattern_prediction :: %{
-    pattern_type: pattern_type(),
-    confidence: float(),
-    predicted_impact: :low | :medium | :high | :critical,
-    time_horizon: non_neg_integer(),
-    recommended_actions: [String.t()],
-    feature_importance: map()
-  }
+          pattern_type: pattern_type(),
+          confidence: float(),
+          predicted_impact: :low | :medium | :high | :critical,
+          time_horizon: non_neg_integer(),
+          recommended_actions: [String.t()],
+          feature_importance: map()
+        }
 
   @confidence_threshold 0.5
   @min_training_samples 10
@@ -97,15 +102,17 @@ defmodule PVM.Learning.PatternClassifier do
 
   @impl GenServer
   def handle_call({:classify_patterns, executions}, _from, state) do
-    patterns = if length(executions) >= 3 do
-      classify_execution_patterns(executions, state)
-    else
-      []
-    end
+    patterns =
+      if length(executions) >= 3 do
+        classify_execution_patterns(executions, state)
+      else
+        []
+      end
 
-    new_stats = %{state.stats |
-      total_classifications: state.stats.total_classifications + length(patterns),
-      successful_predictions: state.stats.successful_predictions + count_successful(patterns)
+    new_stats = %{
+      state.stats
+      | total_classifications: state.stats.total_classifications + length(patterns),
+        successful_predictions: state.stats.successful_predictions + count_successful(patterns)
     }
 
     {:reply, {:ok, patterns}, %{state | stats: new_stats}}
@@ -131,10 +138,11 @@ defmodule PVM.Learning.PatternClassifier do
       updated_models = train_classification_models(training_data, state.models)
       accuracy_scores = calculate_accuracy(updated_models, training_data)
 
-      new_stats = Map.merge(state.stats, %{
-        model_accuracy: accuracy_scores,
-        last_training: DateTime.utc_now()
-      })
+      new_stats =
+        Map.merge(state.stats, %{
+          model_accuracy: accuracy_scores,
+          last_training: DateTime.utc_now()
+        })
 
       {:reply, {:ok, accuracy_scores}, %{state | models: updated_models, stats: new_stats}}
     else
@@ -149,10 +157,12 @@ defmodule PVM.Learning.PatternClassifier do
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:get_model_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      model_count: map_size(state.models),
-      feature_history_size: 0
-    })
+    stats =
+      Map.merge(state.stats, %{
+        model_count: map_size(state.models),
+        feature_history_size: 0
+      })
+
     {:reply, {:ok, stats}, state}
   end
 
@@ -162,6 +172,7 @@ defmodule PVM.Learning.PatternClassifier do
     if Map.has_key?(state.models, pattern_type) do
       Logger.debug("[PatternClassifier] Adaptive threshold update for #{pattern_type}")
     end
+
     {:noreply, state}
   end
 
@@ -180,7 +191,8 @@ defmodule PVM.Learning.PatternClassifier do
     %{
       pattern_type: pattern_type,
       weights: initialize_weights(pattern_type),
-      threshold: 0.3,  # Lower threshold for better detection in tests
+      # Lower threshold for better detection in tests
+      threshold: 0.3,
       accuracy: 0.0,
       training_count: 0
     }
@@ -211,14 +223,16 @@ defmodule PVM.Learning.PatternClassifier do
       score = calculate_pattern_score(features, model)
 
       if score >= model.threshold and score >= state.config.confidence_threshold do
-        [%{
-          pattern_type: pattern_type,
-          confidence: score,
-          predicted_impact: determine_impact(score),
-          time_horizon: calculate_time_horizon(pattern_type),
-          recommended_actions: get_recommendations(pattern_type),
-          feature_importance: model.weights
-        }]
+        [
+          %{
+            pattern_type: pattern_type,
+            confidence: score,
+            predicted_impact: determine_impact(score),
+            time_horizon: calculate_time_horizon(pattern_type),
+            recommended_actions: get_recommendations(pattern_type),
+            feature_importance: model.weights
+          }
+        ]
       else
         []
       end
@@ -227,15 +241,16 @@ defmodule PVM.Learning.PatternClassifier do
 
   defp extract_features(executions) do
     durations = Enum.map(executions, & &1.duration_ms)
-    cpu_usages = Enum.map(executions, & Map.get(&1, :cpu_usage, 0.0))
-    memory_usages = Enum.map(executions, & Map.get(&1, :memory_usage, 0))
-    error_count = Enum.count(executions, & &1.result != :success)
+    cpu_usages = Enum.map(executions, &Map.get(&1, :cpu_usage, 0.0))
+    memory_usages = Enum.map(executions, &Map.get(&1, :memory_usage, 0))
+    error_count = Enum.count(executions, &(&1.result != :success))
 
     %{
       avg_duration: Enum.sum(durations) / length(durations),
       max_duration: Enum.max(durations),
       avg_cpu: Enum.sum(cpu_usages) / length(cpu_usages),
-      avg_memory: Enum.sum(memory_usages) / length(memory_usages) / 1_000_000, # MB
+      # MB
+      avg_memory: Enum.sum(memory_usages) / length(memory_usages) / 1_000_000,
       error_rate: error_count / length(executions),
       execution_count: length(executions)
     }
@@ -246,7 +261,10 @@ defmodule PVM.Learning.PatternClassifier do
     weights = model.weights || %{}
 
     duration_score = normalize_duration(features.avg_duration) * Map.get(weights, :duration_trend, 0.25)
-    resource_score = (features.avg_cpu + normalize_memory(features.avg_memory)) * 0.5 * Map.get(weights, :resource_usage_trend, 0.25)
+
+    resource_score =
+      (features.avg_cpu + normalize_memory(features.avg_memory)) * 0.5 * Map.get(weights, :resource_usage_trend, 0.25)
+
     error_score = features.error_rate * Map.get(weights, :error_rate_trend, 0.25)
     throughput_score = normalize_throughput(features.execution_count) * Map.get(weights, :throughput_trend, 0.25)
 
@@ -276,9 +294,12 @@ defmodule PVM.Learning.PatternClassifier do
   defp determine_impact(score) when score >= 0.3, do: :medium
   defp determine_impact(_score), do: :low
 
-  defp calculate_time_horizon(:performance_degradation), do: 3600  # 1 hour
-  defp calculate_time_horizon(:error_propagation), do: 1800       # 30 minutes
-  defp calculate_time_horizon(_pattern_type), do: 7200           # 2 hours
+  # 1 hour
+  defp calculate_time_horizon(:performance_degradation), do: 3600
+  # 30 minutes
+  defp calculate_time_horizon(:error_propagation), do: 1800
+  # 2 hours
+  defp calculate_time_horizon(_pattern_type), do: 7200
 
   defp get_recommendations(:performance_degradation) do
     ["Investigate performance bottlenecks", "Consider scaling resources", "Review recent changes"]
@@ -317,13 +338,10 @@ defmodule PVM.Learning.PatternClassifier do
     # Simple training simulation - update thresholds based on data
     data_features = Enum.map(training_data, &extract_features([&1]))
 
-    Enum.into(models, %{}, fn {pattern_type, model} ->
+    Map.new(models, fn {pattern_type, model} ->
       # Simple threshold adjustment based on training data patterns
       new_threshold = calculate_optimal_threshold(data_features, pattern_type)
-      updated_model = %{model |
-        threshold: new_threshold,
-        training_count: model.training_count + length(training_data)
-      }
+      updated_model = %{model | threshold: new_threshold, training_count: model.training_count + length(training_data)}
       {pattern_type, updated_model}
     end)
   end
@@ -334,9 +352,11 @@ defmodule PVM.Learning.PatternClassifier do
       :performance_degradation ->
         avg_duration = features_list |> Enum.map(& &1.avg_duration) |> Enum.sum() |> Kernel./(length(features_list))
         if avg_duration > 1000, do: 0.6, else: 0.8
+
       :error_propagation ->
         avg_error_rate = features_list |> Enum.map(& &1.error_rate) |> Enum.sum() |> Kernel./(length(features_list))
         if avg_error_rate > 0.1, do: 0.5, else: 0.7
+
       _ ->
         0.7
     end
@@ -344,22 +364,24 @@ defmodule PVM.Learning.PatternClassifier do
 
   defp calculate_accuracy(models, _training_data) do
     # Simple accuracy calculation - percentage of models with reasonable thresholds
-    Enum.into(models, %{}, fn {pattern_type, model} ->
-      accuracy = if model.training_count > 0 do
-        # Simple accuracy based on threshold reasonableness
-        cond do
-          model.threshold > 0.9 -> 0.6
-          model.threshold < 0.3 -> 0.6
-          true -> 0.8
+    Map.new(models, fn {pattern_type, model} ->
+      accuracy =
+        if model.training_count > 0 do
+          # Simple accuracy based on threshold reasonableness
+          cond do
+            model.threshold > 0.9 -> 0.6
+            model.threshold < 0.3 -> 0.6
+            true -> 0.8
+          end
+        else
+          0.5
         end
-      else
-        0.5
-      end
+
       {pattern_type, accuracy}
     end)
   end
 
   defp count_successful(patterns) do
-    Enum.count(patterns, & &1.confidence >= @confidence_threshold)
+    Enum.count(patterns, &(&1.confidence >= @confidence_threshold))
   end
 end

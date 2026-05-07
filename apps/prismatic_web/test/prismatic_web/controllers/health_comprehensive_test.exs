@@ -229,7 +229,7 @@ defmodule PrismaticWeb.HealthComprehensiveTest do
       conn = get(conn, "/health")
 
       assert_response_headers(conn, %{
-        "content-type" => ~r/application\/json/
+        "content-type" => ~r{application/json}
       })
     end
 
@@ -401,9 +401,9 @@ defmodule PrismaticWeb.HealthComprehensiveTest do
       body_string = Jason.encode!(body)
 
       # Should not include file paths, internal IPs, etc.
-      refute body_string =~ ~r/\/home\//
-      refute body_string =~ ~r/\/var\//
-      refute body_string =~ ~r/\/etc\//
+      refute body_string =~ ~r{/home/}
+      refute body_string =~ ~r{/var/}
+      refute body_string =~ ~r{/etc/}
       refute body_string =~ ~r/192\.168\./
     end
 

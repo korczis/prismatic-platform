@@ -136,24 +136,24 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
   # High-value URL patterns
   @high_value_patterns [
-    ~r/\/article\//i,
-    ~r/\/product\//i,
-    ~r/\/detail\//i,
-    ~r/\/profile\//i,
-    ~r/\/company\//i,
-    ~r/\/news\//i,
-    ~r/\/press-release\//i
+    ~r{/article/}i,
+    ~r{/product/}i,
+    ~r{/detail/}i,
+    ~r{/profile/}i,
+    ~r{/company/}i,
+    ~r{/news/}i,
+    ~r{/press-release/}i
   ]
 
   # Low-value URL patterns
   @low_value_patterns [
-    ~r/\/login\//i,
-    ~r/\/logout\//i,
-    ~r/\/admin\//i,
-    ~r/\/api\//i,
-    ~r/\/static\//i,
-    ~r/\/assets\//i,
-    ~r/\/cdn\//i,
+    ~r{/login/}i,
+    ~r{/logout/}i,
+    ~r{/admin/}i,
+    ~r{/api/}i,
+    ~r{/static/}i,
+    ~r{/assets/}i,
+    ~r{/cdn/}i,
     ~r/\.(css|js|ico|woff|ttf)$/i
   ]
 
@@ -623,11 +623,11 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
     total_chars = max(Enum.count(chars), 1)
 
     digits = Enum.count(chars, &(&1 =~ ~r/\d/))
-    specials = Enum.count(chars, &(&1 =~ ~r/[^\w\/\.\-]/))
+    specials = Enum.count(chars, &(&1 =~ ~r{[^\w/\.\-]}))
     uppercase = Enum.count(chars, &(&1 =~ ~r/[A-Z]/))
 
     # Token analysis
-    tokens = String.split(path, ~r/[\/\-_\.]/, trim: true)
+    tokens = String.split(path, ~r{[/\-_\.]}, trim: true)
 
     %{
       url_length: String.length(url),
@@ -648,7 +648,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
         ),
       has_hash: if(String.match?(url, ~r/[a-f0-9]{32,}/i), do: 1.0, else: 0.0),
       has_date_pattern:
-        if(String.match?(path, ~r/\d{4}[\/\-]\d{2}[\/\-]\d{2}/), do: 1.0, else: 0.0),
+        if(String.match?(path, ~r|\d{4}[/\-]\d{2}[/\-]\d{2}|), do: 1.0, else: 0.0),
       high_value_pattern: high_value_pattern_score(url),
       low_value_pattern: low_value_pattern_score(url)
     }

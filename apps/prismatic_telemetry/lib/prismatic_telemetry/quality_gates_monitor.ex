@@ -58,7 +58,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
     # No naive implementations
     ~r/#\s*(naive|temporary|quick and dirty)/i,
     # No hardcoded localhost (non-config)
-    ~r/"http:\/\/localhost[^"]*"/,
+    ~r{"http://localhost[^"]*"},
     # No test skips without issue reference
     ~r/@tag\s+:skip(?!\s+#\s*issue)/
   ]

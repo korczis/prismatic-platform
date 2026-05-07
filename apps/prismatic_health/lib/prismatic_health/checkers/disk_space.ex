@@ -57,15 +57,14 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
         status = determine_status(disk_info, config)
 
         Checker.success_result(status, disk_info)
-
       rescue
         error ->
           Telemetry.emit([:checker, :disk_space, :error], %{
             error: Exception.message(error),
             checker: :disk_space
           })
-          Checker.error_result({:exception, Exception.message(error)})
 
+          Checker.error_result({:exception, Exception.message(error)})
       catch
         kind, error ->
           Telemetry.emit([:checker, :disk_space, :error], %{
@@ -73,6 +72,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
             kind: kind,
             checker: :disk_space
           })
+
           Checker.error_result({kind, error})
       end
     end)
@@ -128,13 +128,14 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       if File.exists?(path) and File.dir?(path) do
         space_info = get_disk_space(path)
 
-        info = Map.merge(base_info, %{
-          accessible: true,
-          total_bytes: space_info.total,
-          available_bytes: space_info.available,
-          used_bytes: space_info.used,
-          usage_percentage: space_info.usage_percentage
-        })
+        info =
+          Map.merge(base_info, %{
+            accessible: true,
+            total_bytes: space_info.total,
+            available_bytes: space_info.available,
+            used_bytes: space_info.used,
+            usage_percentage: space_info.usage_percentage
+          })
 
         info
         |> maybe_add_inode_info(path, config)
@@ -166,6 +167,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
       disk_data when is_list(disk_data) ->
         # Find the mount point that contains our path
         mount_info = find_mount_for_path(disk_data, path)
+
         case mount_info do
           nil -> {:error, :mount_not_found}
           info -> {:ok, parse_disksup_info(info)}
@@ -181,12 +183,15 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
 
   defp find_mount_for_path(disk_data, path) do
     # Find the longest matching mount point
-    matching_mounts = Enum.filter(disk_data, fn {mount_point, _usage} ->
-      String.starts_with?(path, mount_point)
-    end)
+    matching_mounts =
+      Enum.filter(disk_data, fn {mount_point, _usage} ->
+        String.starts_with?(path, mount_point)
+      end)
 
     case matching_mounts do
-      [] -> nil
+      [] ->
+        nil
+
       mounts ->
         # Get the mount with the longest path (most specific)
         Enum.max_by(mounts, fn {mount_point, _usage} ->
@@ -198,7 +203,8 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp parse_disksup_info({_mount_point, usage_percentage}) do
     # :disksup only gives us usage percentage, so we need to estimate
     # This is a limitation, but better than nothing
-    estimated_total = 100_000_000_000  # 100GB estimate
+    # 100GB estimate
+    estimated_total = 100_000_000_000
     used_percentage = usage_percentage / 100
     used_bytes = round(estimated_total * used_percentage)
     available_bytes = estimated_total - used_bytes
@@ -226,6 +232,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     {output, 0} = System.cmd("df", ["-B1", path], stderr_to_stdout: true)
 
     lines = String.split(output, "\n", trim: true)
+
     case lines do
       [_header | [data_line | _]] ->
         parse_df_output(data_line)
@@ -266,7 +273,9 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
 
   defp get_disk_space_windows(path) do
     # Use PowerShell for Windows
-    script = "Get-WmiObject -Class Win32_LogicalDisk | Where-Object {$_.DeviceID -eq '#{String.slice(path, 0, 2)}'} | Select-Object Size,FreeSpace"
+    script =
+      "Get-WmiObject -Class Win32_LogicalDisk | Where-Object {$_.DeviceID -eq '#{String.slice(path, 0, 2)}'} | Select-Object Size,FreeSpace"
+
     {output, 0} = System.cmd("powershell", ["-Command", script], stderr_to_stdout: true)
 
     parse_windows_output(output)
@@ -279,7 +288,8 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     # Parse PowerShell output - this is simplified
     # In production, you'd want more robust parsing
     %{
-      total: 100_000_000_000,  # Placeholder
+      # Placeholder
+      total: 100_000_000_000,
       used: 50_000_000_000,
       available: 50_000_000_000,
       usage_percentage: 50.0,
@@ -303,6 +313,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     inode_info = get_inode_info(path)
     Map.put(info, :inode_info, inode_info)
   end
+
   defp maybe_add_inode_info(info, _path, _config), do: info
 
   defp get_inode_info(path) do
@@ -321,9 +332,11 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
 
   defp parse_inode_output(output) do
     lines = String.split(output, "\n", trim: true)
+
     case lines do
       [_header | [data_line | _]] ->
         parts = String.split(data_line, ~r/\s+/, trim: true)
+
         case parts do
           [_fs, total_str, used_str, available_str, usage_str | _] ->
             %{
@@ -352,6 +365,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp parse_inode_usage(usage_str) do
     # Remove % and parse
     clean_str = String.trim_trailing(usage_str, "%")
+
     case Float.parse(clean_str) do
       {usage, _} -> usage
       _ -> 0.0
@@ -362,6 +376,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     fs_info = get_filesystem_info(path)
     Map.put(info, :filesystem_info, fs_info)
   end
+
   defp maybe_add_fs_info(info, _path, _config), do: info
 
   defp get_filesystem_info(path) do
@@ -381,9 +396,11 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
 
   defp parse_filesystem_output(output) do
     lines = String.split(output, "\n", trim: true)
+
     case lines do
       [_header | [data_line | _]] ->
         parts = String.split(data_line, ~r/\s+/, trim: true)
+
         case parts do
           [_fs, fs_type | _] ->
             %{
@@ -411,12 +428,14 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
         []
     end
   end
+
   defp get_mount_options(_), do: []
 
   defp maybe_add_mount_info(info, path, %{include_mount_info: true}) do
     mount_info = get_mount_info(path)
     Map.put(info, :mount_info, mount_info)
   end
+
   defp maybe_add_mount_info(info, _path, _config), do: info
 
   defp get_mount_info(path) do
@@ -439,13 +458,15 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp parse_proc_mounts(content, path) do
     lines = String.split(content, "\n", trim: true)
 
-    matching_mount = Enum.find(lines, fn line ->
-      parts = String.split(line, " ")
-      case parts do
-        [_device, mount_point | _] -> String.starts_with?(path, mount_point)
-        _ -> false
-      end
-    end)
+    matching_mount =
+      Enum.find(lines, fn line ->
+        parts = String.split(line, " ")
+
+        case parts do
+          [_device, mount_point | _] -> String.starts_with?(path, mount_point)
+          _ -> false
+        end
+      end)
 
     case matching_mount do
       nil ->
@@ -453,6 +474,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
 
       line ->
         parts = String.split(line, " ")
+
         case parts do
           [device, mount_point, fs_type, options | _] ->
             %{
@@ -481,6 +503,7 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     system_info = get_system_disk_info()
     Map.put(info, :system_disk_info, system_info)
   end
+
   defp maybe_add_system_disk_info(info, _config), do: info
 
   defp get_system_disk_info do
@@ -552,17 +575,19 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     # For now, we'll provide basic analysis based on current state
     %{
       note: "Growth analysis requires historical data",
-      high_usage_paths: Enum.filter(paths_info, fn path_info ->
-        Map.get(path_info, :usage_percentage, 0) > 80
-      end),
+      high_usage_paths:
+        Enum.filter(paths_info, fn path_info ->
+          Map.get(path_info, :usage_percentage, 0) > 80
+        end),
       recommendations: generate_growth_recommendations(paths_info)
     }
   end
 
   defp generate_growth_recommendations(paths_info) do
-    high_usage = Enum.filter(paths_info, fn path_info ->
-      Map.get(path_info, :usage_percentage, 0) > 85
-    end)
+    high_usage =
+      Enum.filter(paths_info, fn path_info ->
+        Map.get(path_info, :usage_percentage, 0) > 85
+      end)
 
     case high_usage do
       [] ->
@@ -570,8 +595,11 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
 
       paths ->
         path_names = Enum.map(paths, & &1.path)
-        ["High disk usage detected on: #{Enum.join(path_names, ", ")}",
-         "Consider cleaning up files or expanding storage"]
+
+        [
+          "High disk usage detected on: #{Enum.join(path_names, ", ")}",
+          "Consider cleaning up files or expanding storage"
+        ]
     end
   end
 
@@ -584,46 +612,49 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
     recommendations = []
 
     # Check for paths over critical threshold
-    critical_paths = Enum.filter(paths_info, fn path_info ->
-      Map.get(path_info, :usage_percentage, 0) >= config.critical_threshold
-    end)
+    critical_paths =
+      Enum.filter(paths_info, fn path_info ->
+        Map.get(path_info, :usage_percentage, 0) >= config.critical_threshold
+      end)
 
     recommendations =
-      if critical_paths != [] do
+      if critical_paths == [] do
+        recommendations
+      else
         paths = Enum.map(critical_paths, & &1.path)
         ["CRITICAL: Disk space critically low on: #{Enum.join(paths, ", ")}" | recommendations]
-      else
-        recommendations
       end
 
     # Check for paths over warning threshold
-    warning_paths = Enum.filter(paths_info, fn path_info ->
-      usage = Map.get(path_info, :usage_percentage, 0)
-      usage >= config.warning_threshold and usage < config.critical_threshold
-    end)
+    warning_paths =
+      Enum.filter(paths_info, fn path_info ->
+        usage = Map.get(path_info, :usage_percentage, 0)
+        usage >= config.warning_threshold and usage < config.critical_threshold
+      end)
 
     recommendations =
-      if warning_paths != [] do
+      if warning_paths == [] do
+        recommendations
+      else
         paths = Enum.map(warning_paths, & &1.path)
         ["WARNING: Disk space low on: #{Enum.join(paths, ", ")}" | recommendations]
-      else
-        recommendations
       end
 
     # Check for inode issues
-    inode_issues = Enum.filter(paths_info, fn path_info ->
-      case Map.get(path_info, :inode_info) do
-        %{usage_percentage: usage} when usage > 90 -> true
-        _ -> false
-      end
-    end)
+    inode_issues =
+      Enum.filter(paths_info, fn path_info ->
+        case Map.get(path_info, :inode_info) do
+          %{usage_percentage: usage} when usage > 90 -> true
+          _ -> false
+        end
+      end)
 
     recommendations =
-      if inode_issues != [] do
+      if inode_issues == [] do
+        recommendations
+      else
         paths = Enum.map(inode_issues, & &1.path)
         ["Inode usage high on: #{Enum.join(paths, ", ")}" | recommendations]
-      else
-        recommendations
       end
 
     case recommendations do
@@ -633,9 +664,10 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   end
 
   defp calculate_worst_usage(paths_info) do
-    usage_percentages = Enum.map(paths_info, fn path_info ->
-      Map.get(path_info, :usage_percentage, 0)
-    end)
+    usage_percentages =
+      Enum.map(paths_info, fn path_info ->
+        Map.get(path_info, :usage_percentage, 0)
+      end)
 
     case usage_percentages do
       [] -> 0.0

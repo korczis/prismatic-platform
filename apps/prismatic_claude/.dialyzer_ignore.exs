@@ -10,8 +10,8 @@
 
   # Unknown function calls for Mix functions
   # These exist but are dynamically loaded at runtime
-  ~r/unknown_function.*Function Mix\.shell\/0 does not exist/,
-  ~r/unknown_function.*Function Mix\.Task\.run\/1 does not exist/,
+  ~r{unknown_function.*Function Mix\.shell/0 does not exist},
+  ~r{unknown_function.*Function Mix\.Task\.run/1 does not exist},
 
   # Unknown types for modules that exist but aren't compiled yet
   # These are dependency order issues
@@ -32,9 +32,9 @@
 
   # No return from functions that call non-returning functions
   # These are typically functions that intentionally raise/throw
-  ~r/:no_return.*Function run\/1 has no local return/,
-  ~r/:no_return.*Function record_event\/4 has no local return/,
-  ~r/:no_return.*Function get_audit_trail\/2 has no local return/,
+  ~r{:no_return.*Function run/1 has no local return},
+  ~r{:no_return.*Function record_event/4 has no local return},
+  ~r{:no_return.*Function get_audit_trail/2 has no local return},
 
   # Invalid type specs from macros and behaviour callbacks
   # These are often generated code or evolving interfaces
@@ -44,7 +44,7 @@
   ~r/Invalid type specification for function.*chat_completion/,
   ~r/Invalid type specification for function.*embeddings/,
   ~r/Invalid type specification for function.*list_models/,
-  ~r/Invalid type specification for function.*run\/1/,
+  ~r{Invalid type specification for function.*run/1},
 
   # Contract breaks for dynamically typed storage operations
   # Storage adapters have flexible contracts that Dialyzer can't fully infer

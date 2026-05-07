@@ -34,7 +34,7 @@ defmodule PrismaticTelemetry.SecurityMonitor do
       # XSS attempts
       ~r/(<script|javascript:|vbscript:|onload=|onerror=)/i,
       # Path traversal
-      ~r/(\.\.\/|\.\.\\|%2e%2e%2f)/i,
+      ~r{(\.\./|\.\.\\|%2e%2e%2f)}i,
       # Command injection
       ~r/(\bwget\b|\bcurl\b|\bpowershell\b|\bcmd\.exe\b)/i
     ],

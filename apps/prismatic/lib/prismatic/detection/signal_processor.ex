@@ -1081,8 +1081,8 @@ defmodule Prismatic.Detection.SignalProcessor do
     url_lower = String.downcase(url)
 
     # Check for suspicious URL patterns
-    has_ip_address = String.match?(url_lower, ~r/https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/)
-    has_suspicious_port = String.match?(url_lower, ~r/:\d{4,5}\//)
+    has_ip_address = String.match?(url_lower, ~r|https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}|)
+    has_suspicious_port = String.match?(url_lower, ~r|:\d{4,5}/|)
     has_encoded_chars = String.contains?(url_lower, "%3c") or String.contains?(url_lower, "%3e")
     has_double_extension = String.match?(url_lower, ~r/\.(php|asp|jsp)\.[a-z]{2,4}$/)
 
@@ -1092,7 +1092,7 @@ defmodule Prismatic.Detection.SignalProcessor do
   @spec encoded_payload?(String.t()) :: boolean()
   defp encoded_payload?(url) do
     # Check for potential encoded payloads in URL
-    has_base64 = String.match?(url, ~r/[A-Za-z0-9+\/]{20,}={0,2}/)
+    has_base64 = String.match?(url, ~r|[A-Za-z0-9+/]{20,}={0,2}|)
 
     has_script_tag =
       String.contains?(String.downcase(url), "script") or

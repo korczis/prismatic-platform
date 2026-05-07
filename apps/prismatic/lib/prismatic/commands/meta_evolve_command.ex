@@ -122,7 +122,7 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     # Remove `/meta-evolve` prefix and trim
     args =
       command_string
-      |> String.replace(~r/^\/meta-evolve\s*/i, "")
+      |> String.replace(~r{^/meta-evolve\s*}i, "")
       |> String.trim()
 
     case args do

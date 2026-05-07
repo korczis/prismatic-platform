@@ -499,8 +499,8 @@ defmodule Mix.Tasks.Test.Generate do
 
   defp derive_test_path(source_path, suffix) do
     source_path
-    |> String.replace(~r/^lib\//, "test/")
-    |> String.replace(~r/^apps\/([^\/]+)\/lib\//, "apps/\\1/test/")
+    |> String.replace(~r{^lib/}, "test/")
+    |> String.replace(~r{^apps/([^/]+)/lib/}, "apps/\\1/test/")
     |> String.replace(~r/\.ex$/, "#{suffix}_test.exs")
   end
 

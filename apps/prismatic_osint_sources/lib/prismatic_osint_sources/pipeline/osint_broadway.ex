@@ -249,7 +249,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   defp extract_domains(data) do
     text = Map.get(data, :content, "")
 
-    Regex.scan(~r/(?:https?:\/\/)?(?:www\.)?([a-zA-Z0-9-]+\.[a-zA-Z]{2,})/, text)
+    Regex.scan(~r|(?:https?://)?(?:www\.)?([a-zA-Z0-9-]+\.[a-zA-Z]{2,})|, text)
     |> Enum.map(&List.last/1)
     |> Enum.uniq()
   end
@@ -267,7 +267,7 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
     %{
       twitter: Regex.scan(~r/@[a-zA-Z0-9_]{1,15}/, text) |> Enum.map(&List.first/1),
-      github: Regex.scan(~r/github\.com\/([a-zA-Z0-9-]+)/, text) |> Enum.map(&List.last/1)
+      github: Regex.scan(~r{github\.com/([a-zA-Z0-9-]+)}, text) |> Enum.map(&List.last/1)
     }
   end
 

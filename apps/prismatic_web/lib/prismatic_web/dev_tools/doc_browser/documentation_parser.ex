@@ -102,11 +102,11 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParser do
   def sanitize_html(html_content) when is_binary(html_content) do
     # Basic HTML sanitization - remove script tags and dangerous attributes
     html_content
-    |> String.replace(~r/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/mi, "")
+    |> String.replace(~r{<script\b[^<]*(?:(?!</script>)<[^<]*)*</script>}mi, "")
     |> String.replace(~r/on\w+\s*=\s*"[^"]*"/i, "")
     |> String.replace(~r/javascript:/i, "")
-    |> String.replace(~r/<iframe\b[^>]*>.*?<\/iframe>/mi, "")
-    |> String.replace(~r/<object\b[^>]*>.*?<\/object>/mi, "")
+    |> String.replace(~r{<iframe\b[^>]*>.*?</iframe>}mi, "")
+    |> String.replace(~r{<object\b[^>]*>.*?</object>}mi, "")
     |> String.replace(~r/<embed\b[^>]*>/i, "")
   end
 
@@ -122,14 +122,14 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParser do
   end
 
   defp extract_title(html_content) do
-    case Regex.run(~r/<title>(.*?)<\/title>/i, html_content) do
+    case Regex.run(~r{<title>(.*?)</title>}i, html_content) do
       [_full, title] -> String.trim(title)
       nil -> "Untitled"
     end
   end
 
   defp extract_html_sections(html_content) do
-    ~r/<h[1-6][^>]*>(.*?)<\/h[1-6]>/i
+    ~r{<h[1-6][^>]*>(.*?)</h[1-6]>}i
     |> Regex.scan(html_content)
     |> Enum.map(fn [_full, heading] ->
       clean_heading = heading |> strip_html_tags() |> String.trim()
@@ -146,21 +146,21 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParser do
   end
 
   defp extract_functions_from_html(html_content) do
-    ~r/id="([a-z_]+\/\d+)"/
+    ~r{id="([a-z_]+/\d+)"}
     |> Regex.scan(html_content)
     |> Enum.map(fn [_full, func_id] -> func_id end)
     |> Enum.uniq()
   end
 
   defp extract_types_from_html(html_content) do
-    ~r/id="t:([a-z_]+\/\d+)"/
+    ~r{id="t:([a-z_]+/\d+)"}
     |> Regex.scan(html_content)
     |> Enum.map(fn [_full, type_id] -> type_id end)
     |> Enum.uniq()
   end
 
   defp extract_callbacks_from_html(html_content) do
-    ~r/id="c:([a-z_]+\/\d+)"/
+    ~r{id="c:([a-z_]+/\d+)"}
     |> Regex.scan(html_content)
     |> Enum.map(fn [_full, callback_id] -> callback_id end)
     |> Enum.uniq()

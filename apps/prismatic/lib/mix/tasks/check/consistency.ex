@@ -131,7 +131,7 @@ defmodule Mix.Tasks.Check.Consistency do
     Enum.flat_map(docs, fn {file, content} ->
       # Match patterns like "75/100" or "61.6/100" in health score context
       cond do
-        Regex.match?(~r/Health Score[:\s]*~?\d+[\d.]*\/100/i, content) ->
+        Regex.match?(~r{Health Score[:\s]*~?\d+[\d.]*/100}i, content) ->
           [
             %{
               type: :hardcoded_health,
@@ -141,7 +141,7 @@ defmodule Mix.Tasks.Check.Consistency do
             }
           ]
 
-        Regex.match?(~r/Quality Score[:\s]*\d+\/100/i, content) and
+        Regex.match?(~r{Quality Score[:\s]*\d+/100}i, content) and
             not String.contains?(content, "mix health.score") ->
           [
             %{

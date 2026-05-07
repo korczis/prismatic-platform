@@ -841,7 +841,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     # Infer hierarchy based on naming patterns
     categories
     |> Enum.map(fn {name, files} ->
-      parts = String.split(name, ~r/[_\-\/]/)
+      parts = String.split(name, ~r{[_\-/]})
       depth = length(parts)
       parent = if depth > 1, do: parts |> Enum.take(depth - 1) |> Enum.join("_")
 
