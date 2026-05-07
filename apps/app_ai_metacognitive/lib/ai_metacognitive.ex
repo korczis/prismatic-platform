@@ -40,12 +40,12 @@ defmodule AppAiMetacognitive do
   """
 
   alias AppAiMetacognitive.{
+    AxiomEnforcer,
     BiasDetection,
-    UncertaintyQuantification,
-    SelfModel,
-    ReasoningPatterns,
     MycelialBridge,
-    AxiomEnforcer
+    ReasoningPatterns,
+    SelfModel,
+    UncertaintyQuantification
   }
 
   # Reasoning Analysis

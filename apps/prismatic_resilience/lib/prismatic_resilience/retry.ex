@@ -127,7 +127,11 @@ defmodule PrismaticResilience.Retry do
   end
 
   defp add_jitter(delay) do
-    # Full jitter: random value between 0 and delay
+    # Full jitter: random value between 0 and delay.
+    # ZERO/non-determinism doctrine: jitter MUST be non-deterministic by design —
+    # deterministic jitter defeats thundering-herd protection. :rand.uniform/1 is
+    # correct here; seeded generators would synchronize all callers.
+    # credo:disable-for-next-line Credo.Check.Warning.RandInProduction
     :rand.uniform(max(delay, 1))
   end
 

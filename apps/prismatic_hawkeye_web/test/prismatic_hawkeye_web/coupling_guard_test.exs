@@ -38,10 +38,10 @@ defmodule PrismaticHawkeyeWeb.CouplingGuardTest do
     dir
     |> Path.join("**/*")
     |> Path.wildcard()
-    |> Enum.filter(&is_elixir_file?/1)
+    |> Enum.filter(&elixir_file?/1)
   end
 
-  defp is_elixir_file?(path) do
+  defp elixir_file?(path) do
     File.regular?(path) && Enum.any?(@extensions, &String.ends_with?(path, &1))
   end
 

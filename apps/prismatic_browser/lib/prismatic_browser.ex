@@ -35,7 +35,7 @@ defmodule PrismaticBrowser do
   """
 
   alias PrismaticBrowser.BrowserPool
-  alias PrismaticBrowser.Sources.{JusticeCz, InfoSoudCz, CUZK, RZP}
+  alias PrismaticBrowser.Sources.{CUZK, InfoSoudCz, JusticeCz, RZP}
 
   @doc """
   Search for company in Commercial Register (Justice.cz OR).

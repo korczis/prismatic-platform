@@ -47,8 +47,8 @@ defmodule PrismaticOsintCzechLegal.Domain do
   alias PrismaticOsintCzechLegal.{
     Correlation,
     EntityResolver,
-    RiskAssessment,
-    ProfileBuilder
+    ProfileBuilder,
+    RiskAssessment
   }
 
   require Logger

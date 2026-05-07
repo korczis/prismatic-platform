@@ -14,7 +14,7 @@ defmodule PrismaticIrPvmWeb.Integration.SessionsIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{SessionManager, Job, EventLogger, DeterministicUUID}
+  alias Prismatic.Orchestrator.{DeterministicUUID, EventLogger, Job, SessionManager}
   alias IR.Engine
 
   require Logger

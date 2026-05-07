@@ -27,7 +27,7 @@ defmodule AppAiValueAlign do
 
   """
 
-  alias AppAiValueAlign.{ValueSystem, Assessor, Violations, Reconciliation, MycelialBridge}
+  alias AppAiValueAlign.{Assessor, MycelialBridge, Reconciliation, ValueSystem, Violations}
 
   # Value System Management
 

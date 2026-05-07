@@ -38,8 +38,8 @@ defmodule PrismaticIsds do
       {:ok, boxes} = PrismaticIsds.find_data_box(name: "Ministerstvo", type: "OVM")
   """
 
-  alias PrismaticIsds.Operations.{Info, Messages, Search, System}
   alias PrismaticIsds.Config
+  alias PrismaticIsds.Operations.{Info, Messages, Search, System}
 
   # --- System ---
 
