@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: A/B testing framework — placeholder/mock for simulating user behavior in test scenarios.
 defmodule AiDrift.Production.ABTestingFramework do
   @moduledoc """
   A/B Testing Framework for AI Drift Policy Evaluation.

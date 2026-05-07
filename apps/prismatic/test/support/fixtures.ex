@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Test fixtures — synthetic test data.
 defmodule PrismaticTest.Fixtures do
   @moduledoc """
   Test data fixtures for Prismatic Platform tests.

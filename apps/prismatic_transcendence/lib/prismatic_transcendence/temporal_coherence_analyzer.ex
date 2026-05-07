@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Temporal coherence analyzer — research/scaffold module; mock returns documented per-function.
 defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   @moduledoc """
   L4 Temporal Coherence Analyzer

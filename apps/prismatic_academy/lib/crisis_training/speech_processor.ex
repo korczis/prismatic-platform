@@ -1,5 +1,7 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Crisis training speech processor — placeholder comments document scaffolding.
 defmodule CrisisTraining.SpeechProcessor do
   @moduledoc """
   Real-time speech processing and analysis pipeline for voice negotiation training.

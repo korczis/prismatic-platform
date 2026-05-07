@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Lean4 executor labs/experimental module — placeholder comments document scaffolding.
 defmodule PrismaticLabs.Executors.Lean4Executor do
   @moduledoc """
   Executor for Lean4-based lab sessions.

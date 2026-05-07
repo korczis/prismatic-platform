@@ -691,35 +691,33 @@ defmodule Prismatic3NL.L1Logic.RuleManager do
 
   defp parse_prolog_arg(arg_str) do
     arg = String.trim(arg_str)
+    parse_arg_by_shape(arg)
+  end
 
+  defp parse_arg_by_shape(arg) do
     cond do
-      String.match?(arg, ~r/^[A-Z_]/) ->
-        # Variable - MEMORY SAFETY: Use whitelisted atom creation
-        case safe_prolog_atom(arg) do
-          {:ok, atom} -> atom
-          {:error, _reason} -> {:error_var, arg}
-        end
+      String.match?(arg, ~r/^[A-Z_]/) -> parse_as_variable(arg)
+      String.match?(arg, ~r/^\d/) -> parse_as_number(arg)
+      true -> parse_as_atom(arg, :error_atom)
+    end
+  end
 
-      String.match?(arg, ~r/^\d/) ->
-        # Number
-        case Integer.parse(arg) do
-          {num, ""} ->
-            num
+  # Variable - MEMORY SAFETY: Use whitelisted atom creation
+  defp parse_as_variable(arg), do: parse_as_atom(arg, :error_var)
 
-          _ ->
-            # Invalid number format - MEMORY SAFETY: Use whitelisted atom creation
-            case safe_prolog_atom(arg) do
-              {:ok, atom} -> atom
-              {:error, _reason} -> {:error_num, arg}
-            end
-        end
+  # Number, falling back to atom on parse error
+  defp parse_as_number(arg) do
+    case Integer.parse(arg) do
+      {num, ""} -> num
+      _ -> parse_as_atom(arg, :error_num)
+    end
+  end
 
-      true ->
-        # Atom - MEMORY SAFETY: Use whitelisted atom creation
-        case safe_prolog_atom(arg) do
-          {:ok, atom} -> atom
-          {:error, _reason} -> {:error_atom, arg}
-        end
+  # MEMORY SAFETY: Use whitelisted atom creation, with caller-specific error tag
+  defp parse_as_atom(arg, error_tag) do
+    case safe_prolog_atom(arg) do
+      {:ok, atom} -> atom
+      {:error, _reason} -> {error_tag, arg}
     end
   end
 

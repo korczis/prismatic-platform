@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Event capture test helper — stdout output for test diagnostics.
 defmodule Prismatic.Test.EventCaptureHelper do
   @moduledoc """
   Helper module for capturing and asserting on mycelial runtime events in tests.

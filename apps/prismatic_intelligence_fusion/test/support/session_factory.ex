@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Session factory for tests — synthetic session data.
 defmodule PrismaticIntelligenceFusion.SessionFactory do
   @moduledoc """
   Factory for creating test sessions and related data structures.

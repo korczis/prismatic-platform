@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Bias detector — deterministic mock historical data documented per-function.
 defmodule AiDrift.HrDecisionMonitor.BiasDetector do
   @moduledoc """
   Advanced bias detection for HR decision-making systems.

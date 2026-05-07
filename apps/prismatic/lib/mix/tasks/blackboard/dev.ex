@@ -1,5 +1,7 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Blackboard debug mix task — REAL:SIMULATION_OK; mock comments are intentional dev tooling.
 defmodule Mix.Tasks.Blackboard.Debug do
   @moduledoc """
   Advanced debugging tools for the Blackboard system.

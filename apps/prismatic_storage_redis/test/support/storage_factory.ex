@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Redis storage test factory — synthetic data for adapter tests.
 defmodule PrismaticStorageRedis.Test.StorageFactory do
   @moduledoc """
   Test data factory for storage adapter testing.

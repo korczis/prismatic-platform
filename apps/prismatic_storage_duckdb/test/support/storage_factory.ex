@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Test data factory — synthetic data for storage adapter tests.
 defmodule PrismaticStorageDuckdb.Test.StorageFactory do
   @moduledoc """
   Test data factory for storage adapters.

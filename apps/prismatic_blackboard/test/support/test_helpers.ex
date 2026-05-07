@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Blackboard test helpers — synthetic test data.
 defmodule PrismaticBlackboard.TestHelpers do
   @moduledoc """
   Helper functions for PrismaticBlackboard tests.

@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Meilisearch storage test factory — synthetic data.
 defmodule PrismaticStorageMeilisearch.Test.StorageFactory do
   @moduledoc """
   Test data factory for storage adapter testing.

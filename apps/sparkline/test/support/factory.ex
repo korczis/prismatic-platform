@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Sparkline test factory — synthetic test data.
 defmodule Sparkline.Factory do
   @moduledoc """
   Test factory for creating test data.

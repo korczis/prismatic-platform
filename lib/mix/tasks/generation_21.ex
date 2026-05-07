@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Mix dev task for Gen21+ transcendent architecture — placeholder/mock comments are intentional in scaffolding.
 defmodule Mix.Tasks.Generation21 do
   @shortdoc "Generation 21+ Transcendent Architecture management"
 

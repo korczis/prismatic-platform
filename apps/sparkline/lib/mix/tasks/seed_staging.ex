@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Staging seed mix task — synthetic seed data + stdout progress.
 defmodule Mix.Tasks.SeedStaging do
   @moduledoc """
   Seeds the staging database with a test user, workspace, and credits.

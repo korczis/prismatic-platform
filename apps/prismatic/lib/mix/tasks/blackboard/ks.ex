@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Knowledge store debug mix task — placeholder/mock comments are intentional dev tooling.
 defmodule Mix.Tasks.Blackboard.Ks do
   @moduledoc """
   Knowledge Source management commands for the Blackboard system.

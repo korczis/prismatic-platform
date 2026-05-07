@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Enterprise test factories — synthetic data for enterprise tests.
 defmodule PrismaticWeb.EnterpriseTestFactories do
   @moduledoc """
   Factory functions for generating consistent test data across enterprise tests.

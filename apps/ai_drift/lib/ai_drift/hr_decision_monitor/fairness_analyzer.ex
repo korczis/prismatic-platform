@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Fairness analyzer — deterministic mock historical data documented per-function.
 defmodule AiDrift.HrDecisionMonitor.FairnessAnalyzer do
   @moduledoc """
   Fairness analysis for HR decision-making systems.

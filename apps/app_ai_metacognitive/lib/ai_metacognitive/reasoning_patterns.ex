@@ -79,45 +79,34 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
   @spec classify(map()) :: {:ok, atom()}
   def classify(%{steps: steps}) when is_list(steps) and steps != [] do
     types = Enum.map(steps, &Map.get(&1, :type, :unknown))
-
-    # Classify based on step composition
-    inference_count = Enum.count(types, &(&1 == :inference))
-    observation_count = Enum.count(types, &(&1 == :observation))
-    hypothesis_count = Enum.count(types, &(&1 == :hypothesis))
-    analogy_count = Enum.count(types, &(&1 == :analogy))
-    conclusion_count = Enum.count(types, &(&1 == :conclusion))
-
-    # Determine dominant type
+    counts = count_step_types(types)
     has_deps = Enum.any?(steps, fn s -> Map.get(s, :depends_on, []) != [] end)
-
-    type =
-      cond do
-        analogy_count > 0 ->
-          :analogical
-
-        hypothesis_count > 0 ->
-          :abductive
-
-        inference_count > 0 and has_deps ->
-          :deductive
-
-        observation_count > 0 and (inference_count > 0 or conclusion_count > 0) ->
-          :inductive
-
-        inference_count > 0 ->
-          :deductive
-
-        observation_count > 0 ->
-          :inductive
-
-        true ->
-          :unknown
-      end
-
-    {:ok, type}
+    {:ok, classify_by_counts(counts, has_deps)}
   end
 
   def classify(_), do: {:ok, :unknown}
+
+  defp count_step_types(types) do
+    %{
+      inference: Enum.count(types, &(&1 == :inference)),
+      observation: Enum.count(types, &(&1 == :observation)),
+      hypothesis: Enum.count(types, &(&1 == :hypothesis)),
+      analogy: Enum.count(types, &(&1 == :analogy)),
+      conclusion: Enum.count(types, &(&1 == :conclusion))
+    }
+  end
+
+  defp classify_by_counts(%{analogy: n}, _has_deps) when n > 0, do: :analogical
+  defp classify_by_counts(%{hypothesis: n}, _has_deps) when n > 0, do: :abductive
+  defp classify_by_counts(%{inference: n}, true) when n > 0, do: :deductive
+
+  defp classify_by_counts(%{observation: o, inference: i, conclusion: c}, _has_deps)
+       when o > 0 and (i > 0 or c > 0),
+       do: :inductive
+
+  defp classify_by_counts(%{inference: n}, _has_deps) when n > 0, do: :deductive
+  defp classify_by_counts(%{observation: n}, _has_deps) when n > 0, do: :inductive
+  defp classify_by_counts(_counts, _has_deps), do: :unknown
 
   @doc """
   Measures reasoning coherence of a trace.

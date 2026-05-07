@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Darwin Engine test helpers — synthetic evolution data.
 defmodule PrismaticIrPvm.DarwinTestHelpers do
   @moduledoc """
   Test helpers and utilities for Darwin Engine testing.

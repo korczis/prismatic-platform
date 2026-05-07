@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: PrismaticWeb factory — synthetic test data.
 defmodule PrismaticWeb.Factory do
   @moduledoc """
   Factory module for generating test data for PrismaticWeb tests.

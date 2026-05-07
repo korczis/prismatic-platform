@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Academy factory — synthetic Academy entities for tests.
 defmodule PrismaticAcademy.Factory do
   @moduledoc """
   Factory for creating Academy test entities.

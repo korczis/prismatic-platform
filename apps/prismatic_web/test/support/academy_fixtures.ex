@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Academy test fixtures — synthetic Academy data.
 defmodule PrismaticWeb.AcademyFixtures do
   @moduledoc """
   Comprehensive Academy test fixtures and data generators.

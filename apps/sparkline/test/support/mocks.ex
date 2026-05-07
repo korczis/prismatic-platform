@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock behaviour for tests — synthetic test data.
 defmodule Sparkline.Claude.Behaviour do
   @moduledoc """
   Behaviour for Claude API client.
