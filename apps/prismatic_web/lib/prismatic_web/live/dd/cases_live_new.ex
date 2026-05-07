@@ -26,6 +26,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   import PrismaticWeb.DD.Cases.Components.GraphTab, only: [graph_tab: 1]
   import PrismaticWeb.DD.Cases.Components.InvestigationsTab, only: [investigations_tab: 1]
   import PrismaticWeb.DD.Cases.Components.List.EmptyState, only: [cases_empty_state: 1]
+  import PrismaticWeb.DD.Cases.Components.List.FilterBar, only: [cases_filter_bar: 1]
   import PrismaticWeb.DD.Cases.Components.MarkdownTab, only: [markdown_tab: 1]
   import PrismaticWeb.DD.Cases.Components.Overview.CaseInfoCard, only: [case_info_card: 1]
   import PrismaticWeb.DD.Cases.Components.Overview.DigitalFootprintPanel, only: [digital_footprint_panel: 1]
@@ -860,30 +861,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </.link>
         </div>
         
-    <!-- Filter + Search -->
-        <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
-          <select
-            phx-change="filter_status"
-            name="status"
-            class="rounded-lg border-white/10 bg-white/5 text-white text-sm"
-          >
-            <option value="">All Statuses</option>
-            <option value="draft" selected={@filter_status == :draft}>Draft</option>
-            <option value="active" selected={@filter_status == :active}>Active</option>
-            <option value="review" selected={@filter_status == :review}>Review</option>
-            <option value="closed" selected={@filter_status == :closed}>Closed</option>
-          </select>
-          <form phx-change="search_cases" class="flex-1 max-w-md">
-            <input
-              type="text"
-              name="query"
-              value={@search_query}
-              placeholder="Search cases..."
-              class="w-full rounded-lg border-white/10 bg-white/5 text-white text-sm"
-              phx-debounce="300"
-            />
-          </form>
-        </div>
+        <.cases_filter_bar filter_status={@filter_status} search_query={@search_query} />
         
     <!-- Cases List -->
         <%= if Enum.empty?(@cases) do %>
