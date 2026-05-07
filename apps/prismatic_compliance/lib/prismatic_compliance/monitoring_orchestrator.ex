@@ -890,8 +890,8 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
         # Check for private IP ranges more precisely
         cond do
           String.starts_with?(host, "192.168.") -> {:error, "private IP ranges not allowed"}
-          String.starts_with?(host, "10.") and is_private_10_network?(host) -> {:error, "private IP ranges not allowed"}
-          is_private_172_network?(host) -> {:error, "private IP ranges not allowed"}
+          String.starts_with?(host, "10.") and private_10_network?(host) -> {:error, "private IP ranges not allowed"}
+          private_172_network?(host) -> {:error, "private IP ranges not allowed"}
           true -> :ok
         end
     end
@@ -900,7 +900,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   defp validate_host(_), do: {:error, "host must be a string"}
 
   # Helper to check if it's actually a 10.x.x.x IP (not just a domain starting with "10")
-  defp is_private_10_network?(host) do
+  defp private_10_network?(host) do
     case String.split(host, ".") do
       ["10", _b, _c, _d] ->
         # Ensure all parts are numeric
@@ -912,7 +912,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   end
 
   # Helper to check if it's in the 172.16-31.x.x range
-  defp is_private_172_network?(host) do
+  defp private_172_network?(host) do
     case String.split(host, ".") do
       ["172", b, _c, _d] ->
         # Check if second octet is between 16-31

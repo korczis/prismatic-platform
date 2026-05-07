@@ -19,7 +19,7 @@ defmodule SparklineWeb.ApiServer do
   def generate_servers(conn \\ nil) do
     cond do
       # Check if we're on the custom domain
-      conn && is_custom_domain?(conn) ->
+      conn && custom_domain?(conn) ->
         [custom_domain_server(conn)]
 
       # Check if we're in staging environment
@@ -36,7 +36,7 @@ defmodule SparklineWeb.ApiServer do
     end
   end
 
-  defp is_custom_domain?(conn) do
+  defp custom_domain?(conn) do
     host = get_host(conn)
     host == "api.viral.expert"
   end

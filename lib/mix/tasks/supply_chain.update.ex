@@ -235,7 +235,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
           Enum.filter(updates, & &1.is_security)
 
         context.minor_only ->
-          Enum.filter(updates, &is_minor_or_patch_update?(&1.current, &1.latest))
+          Enum.filter(updates, &minor_or_patch_update?(&1.current, &1.latest))
 
         true ->
           updates
@@ -244,7 +244,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
     # Check each update for safety
     safe_updates =
       Enum.filter(filtered_updates, fn update ->
-        is_safe_update?(update, context)
+        safe_update?(update, context)
       end)
 
     if context.dry_run do
@@ -257,7 +257,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
     %{context | filtered_updates: safe_updates}
   end
 
-  defp is_minor_or_patch_update?(current, latest) do
+  defp minor_or_patch_update?(current, latest) do
     current_parts = parse_version(current)
     latest_parts = parse_version(latest)
 
@@ -282,13 +282,13 @@ defmodule Mix.Tasks.SupplyChain.Update do
     _ -> nil
   end
 
-  defp is_safe_update?(update, context) do
+  defp safe_update?(update, context) do
     # Check for known security issues with the target version
     # Check license compatibility
     # Check for breaking changes (if major version)
 
     cond do
-      is_major_update?(update.current, update.latest) && !context.force_update ->
+      major_update?(update.current, update.latest) && !context.force_update ->
         Mix.shell().info("⚠️  Skipping major update: #{update.name} #{update.current} -> #{update.latest}")
         false
 
@@ -301,7 +301,7 @@ defmodule Mix.Tasks.SupplyChain.Update do
     end
   end
 
-  defp is_major_update?(current, latest) do
+  defp major_update?(current, latest) do
     case {parse_version(current), parse_version(latest)} do
       {{c_major, _, _}, {l_major, _, _}} -> l_major > c_major
       _ -> false

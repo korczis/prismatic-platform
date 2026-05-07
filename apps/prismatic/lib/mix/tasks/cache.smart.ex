@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Cache.Smart do
         path = Path.join(File.cwd!(), target.path)
         size = calculate_size(path, target.pattern)
         age = calculate_age(path)
-        stale = is_stale?(path, age)
+        stale = stale?(path, age)
 
         Map.merge(target, %{
           full_path: path,
@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Cache.Smart do
     |> DateTime.to_unix()
   end
 
-  defp is_stale?(path, age_hours) do
+  defp stale?(path, age_hours) do
     # Older than 1 week
     File.exists?(path) && age_hours > 168
   end

@@ -386,7 +386,7 @@ defmodule Prismatic.Transcendence.Production.Alerting do
 
   defp process_new_alert(alert, state) do
     # Check maintenance mode
-    if is_maintenance_mode_active?(state) and alert.level not in [:emergency, :critical] do
+    if maintenance_mode_active?(state) and alert.level not in [:emergency, :critical] do
       {:suppressed, :maintenance_mode}
     else
       # Check for duplicate alerts
@@ -412,7 +412,7 @@ defmodule Prismatic.Transcendence.Production.Alerting do
     cutoff_time = DateTime.add(DateTime.utc_now(), -@deduplication_window_ms, :millisecond)
 
     Enum.find_value(state.active_alerts, fn {_id, existing_alert} ->
-      if is_duplicate?(alert, existing_alert) and
+      if duplicate?(alert, existing_alert) and
            DateTime.compare(existing_alert.timestamp, cutoff_time) == :gt do
         existing_alert
       else
@@ -421,7 +421,7 @@ defmodule Prismatic.Transcendence.Production.Alerting do
     end)
   end
 
-  defp is_duplicate?(alert1, alert2) do
+  defp duplicate?(alert1, alert2) do
     alert1.level == alert2.level and
       alert1.title == alert2.title and
       alert1.context == alert2.context
@@ -432,7 +432,7 @@ defmodule Prismatic.Transcendence.Production.Alerting do
     alert
   end
 
-  defp is_maintenance_mode_active?(state) do
+  defp maintenance_mode_active?(state) do
     maintenance = state.maintenance_mode
 
     if maintenance.enabled and maintenance.until do

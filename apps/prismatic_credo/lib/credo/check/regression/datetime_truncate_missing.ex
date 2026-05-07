@@ -40,14 +40,14 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissing do
   def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
-    if is_ecto_schema_file?(source_file) do
+    if ecto_schema_file?(source_file) do
       Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
     else
       []
     end
   end
 
-  defp is_ecto_schema_file?(source_file) do
+  defp ecto_schema_file?(source_file) do
     # Skip all test files
     filename = source_file.filename
     is_test_file = String.ends_with?(filename, "_test.exs")

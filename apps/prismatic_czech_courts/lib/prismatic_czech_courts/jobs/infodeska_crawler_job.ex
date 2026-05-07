@@ -83,7 +83,7 @@ defmodule PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob do
     file_url = Map.get(doc, :file_url) || Map.get(doc, "file_url")
     document_id = Map.get(doc, :document_id) || Map.get(doc, "document_id")
 
-    if file_url && is_pdf?(file_url) do
+    if file_url && pdf?(file_url) do
       Logger.debug("Processing document #{document_id} from #{file_url}")
 
       full_url = build_full_url(file_url)
@@ -110,12 +110,12 @@ defmodule PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob do
     end
   end
 
-  defp is_pdf?(url) when is_binary(url) do
+  defp pdf?(url) when is_binary(url) do
     String.contains?(url, "soubor.aspx") or
       String.ends_with?(String.downcase(url), ".pdf")
   end
 
-  defp is_pdf?(_), do: false
+  defp pdf?(_), do: false
 
   defp build_full_url(url) when is_binary(url) do
     if String.starts_with?(url, "http") do

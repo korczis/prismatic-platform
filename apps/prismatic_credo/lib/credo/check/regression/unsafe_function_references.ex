@@ -109,7 +109,7 @@ defmodule Credo.Check.Regression.UnsafeFunctionReferences do
     module_name = Module.concat(module_parts)
     full_module = inspect(module_name)
 
-    if is_risky_module?(full_module, risky_modules) and not in_safe_wrapper?(ast) do
+    if risky_module?(full_module, risky_modules) and not in_safe_wrapper?(ast) do
       {ast,
        [
          issue_for(
@@ -130,7 +130,7 @@ defmodule Credo.Check.Regression.UnsafeFunctionReferences do
     {ast, issues}
   end
 
-  defp is_risky_module?(full_module, risky_modules) do
+  defp risky_module?(full_module, risky_modules) do
     Enum.any?(risky_modules, fn risky ->
       String.contains?(full_module, risky)
     end)

@@ -158,7 +158,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
         # All parameters in offspring should be valid distributions
         Enum.each(offspring, fn {_param_name, distribution} ->
-          assert is_valid_distribution?(distribution)
+          assert valid_distribution?(distribution)
         end)
 
         # Offspring should have same parameter names as parents
@@ -195,7 +195,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
 
         # All distributions remain valid
         Enum.each(mutated, fn {_param_name, distribution} ->
-          assert is_valid_distribution?(distribution)
+          assert valid_distribution?(distribution)
         end)
       end
     end
@@ -533,7 +533,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
     all_better_or_equal and at_least_one_strictly_better and keys != []
   end
 
-  defp is_valid_distribution?({dist_type, params}) when is_atom(dist_type) and is_map(params) do
+  defp valid_distribution?({dist_type, params}) when is_atom(dist_type) and is_map(params) do
     case dist_type do
       :uniform ->
         Map.has_key?(params, :min) and Map.has_key?(params, :max) and
@@ -573,5 +573,5 @@ defmodule Prismatic.EvoStats.PropertyTest do
     end
   end
 
-  defp is_valid_distribution?(_), do: false
+  defp valid_distribution?(_), do: false
 end

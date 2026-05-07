@@ -45,7 +45,7 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLines do
     |> SourceFile.lines()
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.reduce([], fn [{line1, _line_no1}, {line2, line_no2}], issues ->
-      if is_blank?(line1) and is_blank?(line2) do
+      if blank?(line1) and blank?(line2) do
         [issue_for(issue_meta, line_no2) | issues]
       else
         issues
@@ -53,11 +53,11 @@ defmodule Credo.Check.Regression.ConsecutiveBlankLines do
     end)
   end
 
-  defp is_blank?(line) when is_binary(line) do
+  defp blank?(line) when is_binary(line) do
     String.trim(line) == ""
   end
 
-  defp is_blank?(_), do: false
+  defp blank?(_), do: false
 
   defp issue_for(issue_meta, line_no) do
     format_issue(

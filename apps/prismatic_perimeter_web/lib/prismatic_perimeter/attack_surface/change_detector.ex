@@ -398,7 +398,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.ChangeDetector do
     # Check for misconfigurations in new resources
     misconfig_changes =
       new_resources
-      |> Enum.filter(&is_misconfigured?/1)
+      |> Enum.filter(&misconfigured?/1)
       |> Enum.map(fn resource ->
         %{
           type: :cloud_misconfiguration,
@@ -420,11 +420,11 @@ defmodule PrismaticPerimeterWeb.AttackSurface.ChangeDetector do
 
   defp get_cloud_resources(_), do: []
 
-  defp is_misconfigured?(%{misconfigurations: misconfigs}) when is_list(misconfigs) do
+  defp misconfigured?(%{misconfigurations: misconfigs}) when is_list(misconfigs) do
     match?([_ | _], misconfigs)
   end
 
-  defp is_misconfigured?(_), do: false
+  defp misconfigured?(_), do: false
 
   # ============================================================================
   # Helpers

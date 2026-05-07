@@ -268,10 +268,10 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
     files
     |> Enum.map(&Path.join(directory, &1))
     |> Enum.filter(&File.regular?/1)
-    |> Enum.filter(&is_agent_definition_file?/1)
+    |> Enum.filter(&agent_definition_file?/1)
   end
 
-  defp is_agent_definition_file?(file_path) do
+  defp agent_definition_file?(file_path) do
     # Exclude non-agent files (documentation, guides, templates, etc.)
     basename = Path.basename(file_path)
 

@@ -456,7 +456,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     relevant_frames =
       knowledge_cache
       |> Map.values()
-      |> Enum.filter(&is_relevant_for_llm?/1)
+      |> Enum.filter(&relevant_for_llm?/1)
       |> Enum.map(& &1.frame)
 
     # M5M:DECOMPOSITION_OK - This would use the actual LLM Hub API
@@ -470,7 +470,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     agent_relevant_frames =
       knowledge_cache
       |> Map.values()
-      |> Enum.filter(&is_relevant_for_agents?/1)
+      |> Enum.filter(&relevant_for_agents?/1)
       |> Enum.map(& &1.frame)
 
     # M5M:DECOMPOSITION_OK - This would integrate with Agent Registry API
@@ -484,7 +484,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     society_relevant_frames =
       knowledge_cache
       |> Map.values()
-      |> Enum.filter(&is_relevant_for_societies?/1)
+      |> Enum.filter(&relevant_for_societies?/1)
       |> Enum.map(& &1.frame)
 
     # M5M:DECOMPOSITION_OK - This would integrate with Societies API
@@ -942,21 +942,21 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     |> Map.put(:second, 0)
   end
 
-  defp is_relevant_for_llm?(cache_entry) do
+  defp relevant_for_llm?(cache_entry) do
     frame = cache_entry.frame
     content_type = get_frame_content_type(frame)
 
     content_type in ["conversation", "prompt", "response", "analysis"]
   end
 
-  defp is_relevant_for_agents?(cache_entry) do
+  defp relevant_for_agents?(cache_entry) do
     frame = cache_entry.frame
     content_type = get_frame_content_type(frame)
 
     content_type in ["task", "capability", "performance", "configuration"]
   end
 
-  defp is_relevant_for_societies?(cache_entry) do
+  defp relevant_for_societies?(cache_entry) do
     frame = cache_entry.frame
     content_type = get_frame_content_type(frame)
 

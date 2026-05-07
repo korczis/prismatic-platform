@@ -111,7 +111,7 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
       ]
 
       for name <- corporate_names do
-        assert is_corporate_entity?(name),
+        assert corporate_entity?(name),
                "Should detect '#{name}' as corporate entity"
       end
     end
@@ -124,7 +124,7 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
       ]
 
       for name <- corporate_names do
-        assert is_corporate_entity?(name),
+        assert corporate_entity?(name),
                "Should detect '#{name}' as corporate entity"
       end
     end
@@ -136,7 +136,7 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
       ]
 
       for name <- corporate_names do
-        assert is_corporate_entity?(name),
+        assert corporate_entity?(name),
                "Should detect '#{name}' as corporate entity"
       end
     end
@@ -149,7 +149,7 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
       ]
 
       for name <- corporate_names do
-        assert is_corporate_entity?(name),
+        assert corporate_entity?(name),
                "Should detect '#{name}' as corporate entity"
       end
     end
@@ -163,7 +163,7 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
       ]
 
       for name <- corporate_names do
-        assert is_corporate_entity?(name),
+        assert corporate_entity?(name),
                "Should detect '#{name}' as corporate entity"
       end
     end
@@ -177,7 +177,7 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
       ]
 
       for name <- natural_person_names do
-        refute is_corporate_entity?(name),
+        refute corporate_entity?(name),
                "Should NOT detect '#{name}' as corporate entity"
       end
     end
@@ -213,27 +213,27 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
 
   describe "type validation" do
     test "recognizes :person type as natural person" do
-      assert is_natural_person?(%{type: :person})
+      assert natural_person?(%{type: :person})
     end
 
     test "recognizes 'person' string type as natural person" do
-      assert is_natural_person?(%{type: "person"})
+      assert natural_person?(%{type: "person"})
     end
 
     test "recognizes 'natural' in type as natural person" do
-      assert is_natural_person?(%{type: "natural_person"})
+      assert natural_person?(%{type: "natural_person"})
     end
 
     test "recognizes 'individual' in type as natural person" do
-      assert is_natural_person?(%{type: "individual"})
+      assert natural_person?(%{type: "individual"})
     end
 
     test "rejects :company type as natural person" do
-      refute is_natural_person?(%{type: :company})
+      refute natural_person?(%{type: :company})
     end
 
     test "rejects nil type as natural person" do
-      refute is_natural_person?(%{type: nil})
+      refute natural_person?(%{type: nil})
     end
   end
 
@@ -257,16 +257,16 @@ defmodule PrismaticCer.BeneficialOwnershipUboFilterTest do
     end)
   end
 
-  defp is_corporate_entity?(name) when is_binary(name) do
+  defp corporate_entity?(name) when is_binary(name) do
     String.match?(String.downcase(name), ~r/(a\.s\.|s\.r\.o\.|spol\.|holding|group|corp|ltd|inc|gmbh)/i)
   end
 
-  defp is_corporate_entity?(_), do: false
+  defp corporate_entity?(_), do: false
 
-  defp is_natural_person?(%{type: type}) do
+  defp natural_person?(%{type: type}) do
     type == :person or type == "person" or
       String.contains?(to_string(type || ""), ["person", "natural", "individual"])
   end
 
-  defp is_natural_person?(_), do: false
+  defp natural_person?(_), do: false
 end

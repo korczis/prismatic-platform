@@ -642,7 +642,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     # For now, postconditions are validated as achievable
     invalid =
       Enum.filter(postconditions, fn post ->
-        not is_achievable?(post, operation)
+        not achievable?(post, operation)
       end)
 
     if Enum.empty?(invalid) do
@@ -654,7 +654,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
 
   defp evaluate_condition(_condition), do: true
   defp check_invariant_holds?(_invariant, _operation), do: true
-  defp is_achievable?(_postcondition, _operation), do: true
+  defp achievable?(_postcondition, _operation), do: true
 
   ## Layer 3: Formal Necessity
 
@@ -866,7 +866,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     # Check for unauthorized entanglement
     unauthorized =
       Enum.filter(entangled_nodes, fn node ->
-        not is_authorized_entanglement_target?(node)
+        not authorized_entanglement_target?(node)
       end)
 
     if Enum.empty?(unauthorized) do
@@ -895,7 +895,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     end
   end
 
-  defp is_authorized_entanglement_target?(_node), do: true
+  defp authorized_entanglement_target?(_node), do: true
 
   ## Layer 6: Transcendent Verification (NEW - Generation 15)
 

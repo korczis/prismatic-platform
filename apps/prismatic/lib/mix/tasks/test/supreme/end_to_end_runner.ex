@@ -95,11 +95,11 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
   defp filter_e2e_apps(apps) do
     apps
     |> Enum.filter(fn app ->
-      is_priority_app?(app) || has_e2e_tests?(app)
+      priority_app?(app) || has_e2e_tests?(app)
     end)
   end
 
-  defp is_priority_app?(app) do
+  defp priority_app?(app) do
     app in @priority_apps ||
       String.contains?(app, ["web", "api", "osint", "agents"])
   end
@@ -154,7 +154,7 @@ defmodule Mix.Tasks.Test.Supreme.EndToEndRunner do
 
     # Generate missing E2E tests for critical apps
     generated_tests =
-      if is_priority_app?(app) && Enum.empty?(existing_tests) do
+      if priority_app?(app) && Enum.empty?(existing_tests) do
         generate_e2e_tests_for_app(app)
       else
         []

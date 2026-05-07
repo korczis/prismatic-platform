@@ -107,14 +107,14 @@ defmodule Mix.Tasks.Quality.FlowbiteCompliance do
 
   defp scan_design_files(opts) do
     design_files = Path.wildcard("**/*.{ex,eex,heex,leex,css,scss}")
-    |> Enum.filter(&is_design_file?/1)
+    |> Enum.filter(&design_file?/1)
 
     Enum.reduce(design_files, [], fn file, violations ->
       violations ++ scan_design_file(file, opts)
     end)
   end
 
-  defp is_design_file?(file_path) do
+  defp design_file?(file_path) do
     # Focus on web-related files
     String.contains?(file_path, "web/") or
     String.contains?(file_path, "templates/") or
@@ -240,7 +240,7 @@ defmodule Mix.Tasks.Quality.FlowbiteCompliance do
 
   defp analyze_component_usage do
     flowbite_files = Path.wildcard("**/*.{ex,eex,heex}")
-    |> Enum.filter(&is_design_file?/1)
+    |> Enum.filter(&design_file?/1)
 
     component_usage = Enum.reduce(@flowbite_components, %{}, fn component, acc ->
       usage_count = Enum.count(flowbite_files, fn file ->

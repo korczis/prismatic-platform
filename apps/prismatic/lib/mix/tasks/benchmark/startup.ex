@@ -452,7 +452,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
     Process.registered()
     |> Enum.filter(fn name ->
       pid = Process.whereis(name)
-      pid != nil and is_supervisor?(pid)
+      pid != nil and supervisor?(pid)
     end)
     |> Enum.map(fn name -> {name, Process.whereis(name)} end)
     |> Enum.filter(fn {_name, pid} -> pid != nil end)
@@ -461,24 +461,24 @@ defmodule Mix.Tasks.Benchmark.Startup do
     |> Enum.take(50)
   end
 
-  defp is_supervisor?(pid) do
+  defp supervisor?(pid) do
     case Process.info(pid, :dictionary) do
       {:dictionary, dict} ->
-        Keyword.get(dict, :"$initial_call") |> is_supervisor_initial_call?()
+        Keyword.get(dict, :"$initial_call") |> supervisor_initial_call?()
 
       _ ->
         false
     end
   end
 
-  defp is_supervisor_initial_call?({:supervisor, _, _}), do: true
+  defp supervisor_initial_call?({:supervisor, _, _}), do: true
 
-  defp is_supervisor_initial_call?({mod, _, _}) when is_atom(mod) do
+  defp supervisor_initial_call?({mod, _, _}) when is_atom(mod) do
     mod_str = to_string(mod)
     String.contains?(mod_str, "Supervisor") or String.contains?(mod_str, "supervisor")
   end
 
-  defp is_supervisor_initial_call?(_), do: false
+  defp supervisor_initial_call?(_), do: false
 
   defp measure_tree(pid, current_depth) do
     children =

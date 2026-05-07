@@ -54,14 +54,14 @@ defmodule Credo.Check.Regression.GenServerWithoutImpl do
   def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
-    if is_genserver_module?(source_file) do
+    if genserver_module?(source_file) do
       Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta))
     else
       []
     end
   end
 
-  defp is_genserver_module?(source_file) do
+  defp genserver_module?(source_file) do
     content = SourceFile.source(source_file)
     String.contains?(content, "use GenServer")
   end

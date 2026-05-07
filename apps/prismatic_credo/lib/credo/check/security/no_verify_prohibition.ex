@@ -62,7 +62,7 @@ defmodule Credo.Check.Security.NoVerifyProhibition do
 
   defp find_violations(line, line_no, issue_meta) do
     # Skip comments and documentation
-    if is_comment_or_doc?(line) do
+    if comment_or_doc?(line) do
       []
     else
       @banned_patterns
@@ -78,7 +78,7 @@ defmodule Credo.Check.Security.NoVerifyProhibition do
     end
   end
 
-  defp is_comment_or_doc?(line) do
+  defp comment_or_doc?(line) do
     trimmed = String.trim(line)
 
     # Skip if it's a comment, @moduledoc, @doc, or detection code

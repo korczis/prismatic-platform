@@ -421,7 +421,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
         url: href,
         text: text,
         title: title,
-        internal: is_internal_link?(href),
+        internal: internal_link?(href),
         type: classify_link_type(href)
       }
     end)
@@ -823,8 +823,8 @@ defmodule Prismatic.HtmlExtract.Extractor do
 
   defp parse_attributes(_), do: %{}
 
-  @spec is_internal_link?(String.t()) :: boolean()
-  defp is_internal_link?(url) do
+  @spec internal_link?(String.t()) :: boolean()
+  defp internal_link?(url) do
     not String.starts_with?(url, "http") and not String.starts_with?(url, "//")
   end
 

@@ -195,14 +195,14 @@ defmodule Mix.Tasks.TodoAnalyzeTest do
   defp find_placeholder_functions(ast) do
     {_, placeholders} = Macro.prewalk(ast, [], fn
       {:def, _, [{function_name, _, _} | [do: body]]} = node, acc ->
-        if is_placeholder_body?(body) do
+        if placeholder_body?(body) do
           {node, [function_name | acc]}
         else
           {node, acc}
         end
 
       {:defp, _, [{function_name, _, _} | [do: body]]} = node, acc ->
-        if is_placeholder_body?(body) do
+        if placeholder_body?(body) do
           {node, [function_name | acc]}
         else
           {node, acc}
@@ -215,7 +215,7 @@ defmodule Mix.Tasks.TodoAnalyzeTest do
     placeholders
   end
 
-  defp is_placeholder_body?(body) do
+  defp placeholder_body?(body) do
     case body do
       {:__block__, _, [{:@, _, _}, {:raise, _, [message]}]} when is_binary(message) ->
         String.contains?(message, "not implemented")

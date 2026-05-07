@@ -1908,7 +1908,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       has_high_failure_correlation?(recent_failures) ->
         :one_for_all
 
-      is_dynamic_worker_pool?(prediction) ->
+      dynamic_worker_pool?(prediction) ->
         :simple_one_for_one
 
       true ->
@@ -2189,7 +2189,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
     variance > 0.1
   end
 
-  defp is_dynamic_worker_pool?(prediction) do
+  defp dynamic_worker_pool?(prediction) do
     # Check if prediction suggests dynamic scaling
     Map.get(prediction, :dynamic_scaling, false)
   end

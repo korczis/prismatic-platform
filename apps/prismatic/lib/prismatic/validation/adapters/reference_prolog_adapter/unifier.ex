@@ -47,7 +47,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Unifier do
   def apply_substitution({predicate, args}, substitution) do
     new_args =
       Enum.map(args, fn arg ->
-        if is_variable?(arg) do
+        if variable?(arg) do
           Map.get(substitution, arg, arg)
         else
           arg
@@ -75,7 +75,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Unifier do
         {:ok, subst}
 
       # term1 is a variable
-      is_variable?(term1) ->
+      variable?(term1) ->
         case Map.get(subst, term1) do
           nil ->
             # Bind variable to term2
@@ -91,7 +91,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Unifier do
         end
 
       # term2 is a variable
-      is_variable?(term2) ->
+      variable?(term2) ->
         case Map.get(subst, term2) do
           nil ->
             {:ok, Map.put(subst, term2, term1)}
@@ -110,11 +110,11 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Unifier do
     end
   end
 
-  defp is_variable?(term) when is_atom(term) do
+  defp variable?(term) when is_atom(term) do
     # Variable if starts with uppercase or underscore
     term_str = Atom.to_string(term)
     Regex.match?(~r/^[A-Z_]/, term_str)
   end
 
-  defp is_variable?(_), do: false
+  defp variable?(_), do: false
 end

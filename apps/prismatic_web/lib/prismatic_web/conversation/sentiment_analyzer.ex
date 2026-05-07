@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Conversation.SentimentAnalyzer do
       next_word = if idx < length(words) - 1, do: Enum.at(words, idx + 1)
 
       multiplier = get_multiplier(prev_word, next_word)
-      is_negated = is_negation?(prev_word)
+      is_negated = negation?(prev_word)
 
       cond do
         word in @positive_lexicon and !is_negated ->
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Conversation.SentimentAnalyzer do
     if prev_word in @intensifiers, do: 2, else: 1
   end
 
-  defp is_negation?(word) do
+  defp negation?(word) do
     word in @negations
   end
 

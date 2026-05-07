@@ -55,7 +55,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
   defp determine_canonical_counterfactuals(top_level, top_level_all, extensions) do
     cond do
       # If extensions already has proper structure, use it
-      is_proper_extensions_structure?(extensions) ->
+      proper_extensions_structure?(extensions) ->
         extensions
         |> fix_counterfactual_items()
         |> populate_flattened_fields()
@@ -70,13 +70,13 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     end
   end
 
-  defp is_proper_extensions_structure?(extensions) when is_map(extensions) do
+  defp proper_extensions_structure?(extensions) when is_map(extensions) do
     Map.has_key?(extensions, "version") ||
       Map.has_key?(extensions, "items") ||
       Map.has_key?(extensions, "stratified")
   end
 
-  defp is_proper_extensions_structure?(_), do: false
+  defp proper_extensions_structure?(_), do: false
 
   defp build_canonical_from_legacy(items, items_all) do
     # Use items_all if available and longer, otherwise items
@@ -381,7 +381,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     # Ensure counterfactuals structure
     updated_extensions =
       Map.update(extensions, "counterfactuals", build_empty_canonical_structure(), fn cf ->
-        if is_proper_extensions_structure?(cf) do
+        if proper_extensions_structure?(cf) do
           cf
         else
           build_empty_canonical_structure()

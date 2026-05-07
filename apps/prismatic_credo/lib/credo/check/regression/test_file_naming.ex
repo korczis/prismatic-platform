@@ -92,17 +92,17 @@ defmodule Credo.Check.Regression.TestFileNaming do
   end
 
   defp should_check?(filename) do
-    is_test_directory?(filename) and not is_excluded?(filename)
+    test_directory?(filename) and not excluded?(filename)
   end
 
-  defp is_test_directory?(filename) do
+  defp test_directory?(filename) do
     (String.contains?(filename, "/test/") or String.starts_with?(filename, "test/")) and
       String.ends_with?(filename, ".exs") and
       not String.contains?(filename, "/test/support/") and
       not String.starts_with?(filename, "test/support/")
   end
 
-  defp is_excluded?(filename) do
+  defp excluded?(filename) do
     basename = Path.basename(filename)
     Enum.any?(@excluded_patterns, fn pattern -> Regex.match?(pattern, basename) end)
   end

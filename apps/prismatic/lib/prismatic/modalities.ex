@@ -1593,7 +1593,7 @@ defmodule Prismatic.Modalities do
       ico && valid_ico_format?(ico) ->
         confidence = calculate_legal_entity_confidence(ico, legal_form_code)
 
-        if is_special_legal_form?(legal_form_code) do
+        if special_legal_form?(legal_form_code) do
           nil
         else
           %{
@@ -1605,7 +1605,7 @@ defmodule Prismatic.Modalities do
         end
 
       legal_form != nil and
-          not is_special_legal_form?(legal_form_code) ->
+          not special_legal_form?(legal_form_code) ->
         %{
           modality: :legal_entity,
           confidence: 0.6,
@@ -1618,9 +1618,9 @@ defmodule Prismatic.Modalities do
     end
   end
 
-  defp is_special_legal_form?(nil), do: false
+  defp special_legal_form?(nil), do: false
 
-  defp is_special_legal_form?(code) do
+  defp special_legal_form?(code) do
     code in @financial_legal_form_codes or
       code in @government_legal_form_codes or
       code in @nonprofit_legal_form_codes

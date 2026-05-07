@@ -138,7 +138,7 @@ defmodule Credo.Check.Prismatic.MCPToolUsage do
          issue_meta,
          _params
        ) do
-    if is_mcp_target?(target) do
+    if mcp_target?(target) do
       issue = issue_for_genserver_mcp(issue_meta, Keyword.get(meta, :line))
       {ast, [issue | issues]}
     else
@@ -190,7 +190,7 @@ defmodule Credo.Check.Prismatic.MCPToolUsage do
     end)
   end
 
-  defp is_mcp_target?({:__aliases__, _, parts}) when is_list(parts) do
+  defp mcp_target?({:__aliases__, _, parts}) when is_list(parts) do
     module_name =
       parts
       |> Enum.map(fn
@@ -203,7 +203,7 @@ defmodule Credo.Check.Prismatic.MCPToolUsage do
     String.contains?(module_name, "MCP")
   end
 
-  defp is_mcp_target?(_), do: false
+  defp mcp_target?(_), do: false
 
   defp issue_for_blackboard_key(issue_meta, line_no, :missing_namespace) do
     format_issue(

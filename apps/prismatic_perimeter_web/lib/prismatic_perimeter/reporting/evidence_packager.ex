@@ -100,7 +100,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackager do
   # Merkle tree constraints
   @max_leaf_size 10 * 1024 * 1024  # 10MB per leaf
   @max_tree_depth 32  # Maximum tree depth to prevent DoS
-  # Minimum leaf data size - currently enforced by is_empty_data? check
+  # Minimum leaf data size - currently enforced by empty_data? check
   # @min_leaf_data_size 1
 
   # ============================================================================
@@ -196,7 +196,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackager do
 
   defp validate_leaf_size(data) do
     # Check if data is effectively empty
-    if is_empty_data?(data) do
+    if empty_data?(data) do
       {:error, :leaf_too_small}
     else
       binary = :erlang.term_to_binary(data)
@@ -211,11 +211,11 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackager do
     ArgumentError -> {:error, :unserializable_data}
   end
 
-  defp is_empty_data?(""), do: true
-  defp is_empty_data?([]), do: true
-  defp is_empty_data?(%{} = map) when map_size(map) == 0, do: true
-  defp is_empty_data?(nil), do: true
-  defp is_empty_data?(_), do: false
+  defp empty_data?(""), do: true
+  defp empty_data?([]), do: true
+  defp empty_data?(%{} = map) when map_size(map) == 0, do: true
+  defp empty_data?(nil), do: true
+  defp empty_data?(_), do: false
 
   defp compute_leaf_hash(data) do
     canonical = Jason.encode!(data, keys: :atoms!)

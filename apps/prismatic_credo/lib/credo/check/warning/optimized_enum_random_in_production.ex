@@ -99,8 +99,8 @@ defmodule Credo.Check.Warning.OptimizedEnumRandomInProduction do
   defp should_check?(filename, exclude_test_files, exclude_seed_files) do
     # Optimized file filtering with cached patterns
     cond do
-      exclude_test_files and is_test_file?(filename) -> false
-      exclude_seed_files and is_seed_file?(filename) -> false
+      exclude_test_files and test_file?(filename) -> false
+      exclude_seed_files and seed_file?(filename) -> false
       true -> true
     end
   end
@@ -117,11 +117,11 @@ defmodule Credo.Check.Warning.OptimizedEnumRandomInProduction do
     ~r/fixture/
   ]
 
-  defp is_test_file?(filename) do
+  defp test_file?(filename) do
     Enum.any?(@test_file_patterns, &Regex.match?(&1, filename))
   end
 
-  defp is_seed_file?(filename) do
+  defp seed_file?(filename) do
     Enum.any?(@seed_file_patterns, &Regex.match?(&1, filename))
   end
 end

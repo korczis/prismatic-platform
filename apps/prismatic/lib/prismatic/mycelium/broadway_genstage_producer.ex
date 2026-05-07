@@ -98,7 +98,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
     # Filter for pattern-related events and convert to Broadway Messages
     pattern_messages =
       events
-      |> Enum.filter(&is_pattern_event?/1)
+      |> Enum.filter(&pattern_event?/1)
       |> Enum.map(&convert_to_broadway_message/1)
 
     pattern_count = length(pattern_messages)
@@ -160,8 +160,8 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
       {:noreply, [], state}
   end
 
-  @spec is_pattern_event?(StreamEvent.t()) :: boolean()
-  defp is_pattern_event?(%StreamEvent{type: type}) do
+  @spec pattern_event?(StreamEvent.t()) :: boolean()
+  defp pattern_event?(%StreamEvent{type: type}) do
     # Pattern-related event types
     pattern_types = [
       :pattern_encoded,
@@ -175,7 +175,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
     type in pattern_types
   end
 
-  defp is_pattern_event?(_), do: false
+  defp pattern_event?(_), do: false
 
   @spec convert_to_broadway_message(StreamEvent.t()) :: Message.t()
   defp convert_to_broadway_message(%StreamEvent{} = stream_event) do

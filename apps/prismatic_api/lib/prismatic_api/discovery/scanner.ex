@@ -111,7 +111,7 @@ defmodule PrismaticApi.Discovery.Scanner do
 
       last_param ->
         type_name = extract_type_name(last_param)
-        type_name in [:keyword, :opts, :options, :list] or is_opts_type?(last_param)
+        type_name in [:keyword, :opts, :options, :list] or opts_type?(last_param)
     end
   end
 
@@ -334,11 +334,11 @@ defmodule PrismaticApi.Discovery.Scanner do
   defp complex_param?(_), do: false
 
   # Check if the type AST represents an opts/keyword type
-  defp is_opts_type?({:user_type, _line, name, []}) when name in [:opts, :options, :keyword] do
+  defp opts_type?({:user_type, _line, name, []}) when name in [:opts, :options, :keyword] do
     true
   end
 
-  defp is_opts_type?({:type, _line, :keyword, _}), do: true
-  defp is_opts_type?({:type, _line, :list, [{:type, _, :tuple, _}]}), do: true
-  defp is_opts_type?(_), do: false
+  defp opts_type?({:type, _line, :keyword, _}), do: true
+  defp opts_type?({:type, _line, :list, [{:type, _, :tuple, _}]}), do: true
+  defp opts_type?(_), do: false
 end

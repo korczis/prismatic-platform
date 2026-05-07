@@ -905,7 +905,7 @@ defmodule PrismaticWeb.VisitorChannel do
 
     cond do
       # Check for rapid navigation pattern (bot-like)
-      event.type == "pageview" and is_rapid_navigation?(event) ->
+      event.type == "pageview" and rapid_navigation?(event) ->
         %{
           patterns
           | is_significant: true,
@@ -914,11 +914,11 @@ defmodule PrismaticWeb.VisitorChannel do
             details: %{speed: "high", behavior: "automated"}
         }
 
-      # Deep engagement pattern handled by is_rapid_navigation? above
+      # Deep engagement pattern handled by rapid_navigation? above
       # Removed redundant clause that caused typing violation
 
       # Check for conversion funnel pattern
-      is_funnel_progression?(event) ->
+      funnel_progression?(event) ->
         %{
           patterns
           | is_significant: true,
@@ -1020,7 +1020,7 @@ defmodule PrismaticWeb.VisitorChannel do
     end
   end
 
-  defp is_rapid_navigation?(event) do
+  defp rapid_navigation?(event) do
     # Check if navigation speed indicates automated behavior
     table = ensure_ets_table(:visitor_events)
     visitor_id = event.visitor_id
@@ -1060,15 +1060,15 @@ defmodule PrismaticWeb.VisitorChannel do
     _ -> false
   end
 
-  # Commented out - functionality merged into is_rapid_navigation?
-  # defp is_deep_engagement_pattern?(_event) do
+  # Commented out - functionality merged into rapid_navigation?
+  # defp deep_engagement_pattern?(_event) do
   #   # Check for deep engagement patterns
   #   # This would typically analyze time on page, scroll depth, etc.
   #   # Simplified for this implementation
   #   false
   # end
 
-  defp is_funnel_progression?(event) do
+  defp funnel_progression?(event) do
     # Check if visitor is progressing through conversion funnel
     if event.data && is_map(event.data) do
       url = event.data["url"] || ""

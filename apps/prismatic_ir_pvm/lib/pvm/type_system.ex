@@ -229,9 +229,9 @@ defmodule PVM.TypeSystem do
     cond do
       sub_type == super_type -> true
       super_type == :any -> true
-      is_integer_subtype?(sub_type, super_type) -> true
-      is_string_subtype?(sub_type, super_type) -> true
-      is_collection_subtype?(sub_type, super_type) -> true
+      integer_subtype?(sub_type, super_type) -> true
+      string_subtype?(sub_type, super_type) -> true
+      collection_subtype?(sub_type, super_type) -> true
       true -> false
     end
   end
@@ -417,17 +417,17 @@ defmodule PVM.TypeSystem do
   # Private - Type Relations
   # ============================================================================
 
-  defp is_integer_subtype?(sub, super) do
+  defp integer_subtype?(sub, super) do
     sub in [:integer, :float] and super == :float
   end
 
-  defp is_string_subtype?(sub, super) do
+  defp string_subtype?(sub, super) do
     sub in [:atom, :binary] and super == :string
   end
 
-  defp is_collection_subtype?({:list, _}, {:list, :any}), do: true
-  defp is_collection_subtype?({:map, _, _}, {:map, :any, :any}), do: true
-  defp is_collection_subtype?(_, _), do: false
+  defp collection_subtype?({:list, _}, {:list, :any}), do: true
+  defp collection_subtype?({:map, _, _}, {:map, :any, :any}), do: true
+  defp collection_subtype?(_, _), do: false
 
   defp has_implicit_conversion?(from, to) do
     case {from, to} do

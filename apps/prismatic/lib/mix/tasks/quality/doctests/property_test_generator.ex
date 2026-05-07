@@ -39,7 +39,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
         String.starts_with?(to_string(func.name), "_") or
           func.name in [:__struct__, :__changeset__, :__schema__] or
           func.arity == 0 or
-          is_effectful_function?(func.name)
+          effectful_function?(func.name)
       end)
       |> Enum.map(fn func ->
         generate_property_tests(func, analysis.module)
@@ -170,7 +170,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
 
     # Idempotency for certain operations
     properties =
-      if is_idempotent_candidate?(name_str) do
+      if idempotent_candidate?(name_str) do
         [:idempotency | properties]
       else
         properties
@@ -186,7 +186,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
 
     # Associativity for reduce-like operations
     properties =
-      if is_associative_candidate?(name_str) do
+      if associative_candidate?(name_str) do
         [:associativity | properties]
       else
         properties
@@ -202,7 +202,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
 
     # Ordering properties
     properties =
-      if is_ordering_operation?(name_str) do
+      if ordering_operation?(name_str) do
         [:ordering | properties]
       else
         properties
@@ -210,7 +210,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
 
     # Commutativity
     properties =
-      if is_commutative_candidate?(name_str, func.arity) do
+      if commutative_candidate?(name_str, func.arity) do
         [:commutativity | properties]
       else
         properties
@@ -219,7 +219,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
     Enum.reverse(properties)
   end
 
-  defp is_idempotent_candidate?(name) do
+  defp idempotent_candidate?(name) do
     String.starts_with?(name, "normalize_") or
       String.starts_with?(name, "clean_") or
       String.starts_with?(name, "sanitize_") or
@@ -240,7 +240,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
       String.starts_with?(name, "compress_")
   end
 
-  defp is_associative_candidate?(name) do
+  defp associative_candidate?(name) do
     String.starts_with?(name, "reduce_") or
       String.starts_with?(name, "fold_") or
       String.starts_with?(name, "combine_") or
@@ -258,7 +258,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
       end)
   end
 
-  defp is_ordering_operation?(name) do
+  defp ordering_operation?(name) do
     String.starts_with?(name, "sort_") or
       String.starts_with?(name, "order_") or
       String.starts_with?(name, "rank_") or
@@ -267,7 +267,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
       String.ends_with?(name, "_desc")
   end
 
-  defp is_commutative_candidate?(name, arity) do
+  defp commutative_candidate?(name, arity) do
     arity >= 2 and
       (String.starts_with?(name, "add_") or
          String.starts_with?(name, "sum_") or
@@ -277,7 +277,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
          String.starts_with?(name, "intersect_"))
   end
 
-  defp is_effectful_function?(name) do
+  defp effectful_function?(name) do
     name_str = to_string(name)
 
     String.starts_with?(name_str, "send_") or

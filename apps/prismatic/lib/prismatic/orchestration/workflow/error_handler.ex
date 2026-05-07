@@ -128,7 +128,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
 
           {:error, :no_fallback} ->
             # No fallback available - decide whether to skip or fail
-            if is_critical_job?(workflow_run, job_id) do
+            if critical_job?(workflow_run, job_id) do
               {:ok, :fail_workflow}
             else
               Logger.info("Skipping non-critical job: #{job_id}")
@@ -136,7 +136,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
             end
         end
 
-      is_critical_job?(workflow_run, job_id) ->
+      critical_job?(workflow_run, job_id) ->
         Logger.error("Critical job failed, failing workflow: #{job_id}")
         {:ok, :fail_workflow}
 
@@ -392,7 +392,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
     end
   end
 
-  defp is_critical_job?(workflow_run, job_id) do
+  defp critical_job?(workflow_run, job_id) do
     # Determine if job is critical based on workflow metadata
     job_def = State.get_job_definition(workflow_run, job_id)
     critical_flag = get_in(job_def, [:metadata, :critical]) || false

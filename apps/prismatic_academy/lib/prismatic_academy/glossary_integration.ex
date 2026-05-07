@@ -402,7 +402,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
     content_term_frequencies
     |> Enum.filter(fn {_term, frequency} -> frequency < 2 end)
-    |> Enum.filter(fn {term, _frequency} -> is_advanced_term?(term, topic_config) end)
+    |> Enum.filter(fn {term, _frequency} -> advanced_term?(term, topic_config) end)
     |> Enum.map(fn {term, frequency} ->
       %{
         term: term,
@@ -426,14 +426,14 @@ defmodule PrismaticAcademy.GlossaryIntegration do
           else: :beginner
 
       :intermediate ->
-        if is_highly_technical_term?(term), do: :advanced, else: :intermediate
+        if highly_technical_term?(term), do: :advanced, else: :intermediate
 
       :advanced ->
         :advanced
     end
   end
 
-  defp is_highly_technical_term?(term) do
+  defp highly_technical_term?(term) do
     highly_technical_patterns = [
       ~r/algorithm/i,
       ~r/cryptograph/i,
@@ -446,7 +446,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     Enum.any?(highly_technical_patterns, &Regex.match?(&1, term))
   end
 
-  defp is_advanced_term?(term, topic_config) do
+  defp advanced_term?(term, topic_config) do
     advanced_indicators = [
       String.length(term) > 20,
       String.contains?(term, "meta"),
@@ -499,11 +499,11 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     # Identify terms that appear in content but might not have glossary definitions
     # This would integrate with actual glossary data in production
     Enum.filter(content_terms, fn term ->
-      String.length(term) > 3 and is_technical_term?(term)
+      String.length(term) > 3 and technical_term?(term)
     end)
   end
 
-  defp is_technical_term?(term) do
+  defp technical_term?(term) do
     technical_patterns = [
       # Acronyms
       ~r/[A-Z]{2,}/,
@@ -626,14 +626,14 @@ defmodule PrismaticAcademy.GlossaryIntegration do
 
   defp categorize_term_by_hierarchy(term, topic_config) do
     cond do
-      is_foundational_term?(term, topic_config) -> :foundational
-      is_specialized_term?(term, topic_config) -> :specialized
+      foundational_term?(term, topic_config) -> :foundational
+      specialized_term?(term, topic_config) -> :specialized
       topic_config.difficulty == :advanced -> :advanced
       true -> :core
     end
   end
 
-  defp is_foundational_term?(term, _topic_config) do
+  defp foundational_term?(term, _topic_config) do
     foundational_patterns = [
       ~r/basic/i,
       ~r/introduction/i,
@@ -644,7 +644,7 @@ defmodule PrismaticAcademy.GlossaryIntegration do
     Enum.any?(foundational_patterns, &Regex.match?(&1, term))
   end
 
-  defp is_specialized_term?(term, topic_config) do
+  defp specialized_term?(term, topic_config) do
     case topic_config.category do
       :security -> Regex.match?(~r/(cryptograph|penetration|vulnerability)/i, term)
       :ai -> Regex.match?(~r/(neural|machine.*learning|adversarial)/i, term)

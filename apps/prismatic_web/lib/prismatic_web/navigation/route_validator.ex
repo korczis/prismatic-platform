@@ -148,10 +148,10 @@ defmodule PrismaticWeb.Navigation.RouteValidator do
     href_regex
     |> Regex.scan(content)
     |> Enum.map(&List.last/1)
-    |> Enum.filter(&is_route_path?/1)
+    |> Enum.filter(&route_path?/1)
   end
 
-  defp is_route_path?(path) do
+  defp route_path?(path) do
     String.starts_with?(path, "/") and
       not String.contains?(path, "mailto:") and
       not String.contains?(path, "http://") and

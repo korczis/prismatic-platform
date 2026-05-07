@@ -334,8 +334,8 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
     local_time = shift_to_timezone(timestamp, timezone)
 
     features
-    |> Map.put(:business_hours_visit, is_business_hours?(local_time))
-    |> Map.put(:weekday_visit, is_weekday?(local_time))
+    |> Map.put(:business_hours_visit, business_hours?(local_time))
+    |> Map.put(:weekday_visit, weekday?(local_time))
     |> Map.put(:time_of_day, categorize_time_of_day(local_time))
   end
 
@@ -369,12 +369,12 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
     end
   end
 
-  defp is_business_hours?(datetime) do
+  defp business_hours?(datetime) do
     hour = datetime.hour
-    is_weekday?(datetime) && hour >= 8 && hour < 18
+    weekday?(datetime) && hour >= 8 && hour < 18
   end
 
-  defp is_weekday?(datetime) do
+  defp weekday?(datetime) do
     Date.day_of_week(DateTime.to_date(datetime)) in 1..5
   end
 
@@ -396,7 +396,7 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
     |> Map.put(:company_industry, get_company_industry(company_data))
     |> Map.put(:company_revenue, get_company_revenue(company_data))
     |> Map.put(:company_location, get_company_location(company_data))
-    |> Map.put(:company_is_tech, is_tech_company?(company_data))
+    |> Map.put(:company_is_tech, tech_company?(company_data))
   end
 
   defp get_company_data(session) do
@@ -445,7 +445,7 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
       Map.get(company_data, :headquarters)
   end
 
-  defp is_tech_company?(company_data) do
+  defp tech_company?(company_data) do
     industry = get_company_industry(company_data)
 
     case industry do
@@ -640,8 +640,8 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
     local_time = shift_to_timezone(timestamp, timezone)
 
     %{
-      business_hours_visit: is_business_hours?(local_time),
-      weekday_visit: is_weekday?(local_time),
+      business_hours_visit: business_hours?(local_time),
+      weekday_visit: weekday?(local_time),
       time_of_day: categorize_time_of_day(local_time)
     }
   end
@@ -654,7 +654,7 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
       company_industry: get_company_industry(company),
       company_revenue: get_company_revenue(company),
       company_location: get_company_location(company),
-      company_is_tech: is_tech_company?(company)
+      company_is_tech: tech_company?(company)
     }
   end
 end

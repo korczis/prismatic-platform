@@ -1493,11 +1493,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isir do
 
   defp identify_ownership_from_creditors(creditors) do
     creditors
-    |> Enum.filter(&is_shareholder_creditor?/1)
+    |> Enum.filter(&shareholder_creditor?/1)
     |> Enum.map(&build_ownership_indicator/1)
   end
 
-  defp is_shareholder_creditor?(creditor) do
+  defp shareholder_creditor?(creditor) do
     # Large claims may indicate ownership
     String.contains?(String.downcase(creditor.claim_type || ""), [
       "shareholder",

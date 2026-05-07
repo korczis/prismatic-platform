@@ -95,7 +95,7 @@ defmodule PrismaticHealth.Checkers.Database do
     |> case do
       {:ok, modules} ->
         modules
-        |> Enum.filter(&is_repo_module?/1)
+        |> Enum.filter(&repo_module?/1)
 
       _ ->
         # Fallback to common repo names
@@ -106,7 +106,7 @@ defmodule PrismaticHealth.Checkers.Database do
       []
   end
 
-  defp is_repo_module?(module) do
+  defp repo_module?(module) do
     Code.ensure_loaded(module)
 
     function_exported?(module, :__adapter__, 0) and

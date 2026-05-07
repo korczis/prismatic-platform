@@ -292,7 +292,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
     # Check for duplicate message
     message_id = extract_message_id(message)
 
-    if is_duplicate?(state, message_id) do
+    if duplicate?(state, message_id) do
       Logger.debug("🔗 Duplicate MCP message ignored: #{message_id}")
       {:noreply, state}
     else
@@ -530,7 +530,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
     Map.get(message, :message_id, Map.get(message, :id, generate_message_id()))
   end
 
-  defp is_duplicate?(state, message_id) do
+  defp duplicate?(state, message_id) do
     Map.has_key?(state.dedup_cache, message_id)
   end
 

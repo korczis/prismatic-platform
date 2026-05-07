@@ -222,7 +222,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
     metadata = %{
       local_part: local_part,
       domain: domain,
-      is_role_account: is_role_account?(local_part),
+      is_role_account: role_account?(local_part),
       is_free_provider: domain in @free_providers,
       is_disposable: domain in @disposable_domains,
       provider_info: identify_provider(domain)
@@ -231,7 +231,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
     {:ok, metadata}
   end
 
-  defp is_role_account?(local_part) do
+  defp role_account?(local_part) do
     Enum.any?(@role_prefixes, &String.starts_with?(local_part, &1))
   end
 

@@ -760,11 +760,11 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp classify_indicator_type(indicator) do
     cond do
-      is_valid_ip?(indicator) -> :ip_address
-      is_valid_domain?(indicator) -> :domain
-      is_valid_url?(indicator) -> :url
-      is_valid_hash?(indicator) -> :file_hash
-      is_valid_email?(indicator) -> :email
+      valid_ip?(indicator) -> :ip_address
+      valid_domain?(indicator) -> :domain
+      valid_url?(indicator) -> :url
+      valid_hash?(indicator) -> :file_hash
+      valid_email?(indicator) -> :email
       true -> :unknown
     end
   end
@@ -1063,11 +1063,11 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   # for security-critical threat indicator validation.
 
   @doc false
-  @spec is_valid_ip?(String.t() | nil) :: boolean()
-  defp is_valid_ip?(nil), do: false
-  defp is_valid_ip?(indicator) when not is_binary(indicator), do: false
+  @spec valid_ip?(String.t() | nil) :: boolean()
+  defp valid_ip?(nil), do: false
+  defp valid_ip?(indicator) when not is_binary(indicator), do: false
 
-  defp is_valid_ip?(indicator) do
+  defp valid_ip?(indicator) do
     # First check basic format with regex, then validate octet ranges
     case String.match?(indicator, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/) do
       true ->
@@ -1099,11 +1099,11 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   end
 
   @doc false
-  @spec is_valid_domain?(String.t() | nil) :: boolean()
-  defp is_valid_domain?(nil), do: false
-  defp is_valid_domain?(indicator) when not is_binary(indicator), do: false
+  @spec valid_domain?(String.t() | nil) :: boolean()
+  defp valid_domain?(nil), do: false
+  defp valid_domain?(indicator) when not is_binary(indicator), do: false
 
-  defp is_valid_domain?(indicator) do
+  defp valid_domain?(indicator) do
     # Domain validation requirements:
     # 1. Contains at least one dot
     # 2. Total length <= 253 characters
@@ -1147,12 +1147,12 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   end
 
   @doc false
-  @spec is_valid_url?(String.t() | nil) :: boolean()
-  defp is_valid_url?(nil), do: false
-  defp is_valid_url?(indicator) when not is_binary(indicator), do: false
-  defp is_valid_url?(""), do: false
+  @spec valid_url?(String.t() | nil) :: boolean()
+  defp valid_url?(nil), do: false
+  defp valid_url?(indicator) when not is_binary(indicator), do: false
+  defp valid_url?(""), do: false
 
-  defp is_valid_url?(indicator) do
+  defp valid_url?(indicator) do
     # URL validation requirements:
     # 1. URL length within limits
     # 2. Parseable by URI module
@@ -1229,7 +1229,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
       # Otherwise validate as domain
       true ->
-        is_valid_domain?(host)
+        valid_domain?(host)
     end
   end
 
@@ -1257,11 +1257,11 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   end
 
   @doc false
-  @spec is_valid_hash?(String.t() | nil) :: boolean()
-  defp is_valid_hash?(nil), do: false
-  defp is_valid_hash?(indicator) when not is_binary(indicator), do: false
+  @spec valid_hash?(String.t() | nil) :: boolean()
+  defp valid_hash?(nil), do: false
+  defp valid_hash?(indicator) when not is_binary(indicator), do: false
 
-  defp is_valid_hash?(indicator) do
+  defp valid_hash?(indicator) do
     # Valid hash lengths: MD5 (32), SHA1 (40), SHA256 (64), SHA512 (128)
     # Only hex characters allowed
     len = String.length(indicator)
@@ -1271,11 +1271,11 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   end
 
   @doc false
-  @spec is_valid_email?(String.t() | nil) :: boolean()
-  defp is_valid_email?(nil), do: false
-  defp is_valid_email?(indicator) when not is_binary(indicator), do: false
+  @spec valid_email?(String.t() | nil) :: boolean()
+  defp valid_email?(nil), do: false
+  defp valid_email?(indicator) when not is_binary(indicator), do: false
 
-  defp is_valid_email?(indicator) do
+  defp valid_email?(indicator) do
     # Basic email validation:
     # 1. Contains exactly one @
     # 2. Local part (before @) is non-empty and valid
@@ -1292,7 +1292,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       true ->
         case String.split(indicator, "@") do
           [local, domain] when local != "" and domain != "" ->
-            valid_email_local_part?(local) and is_valid_domain?(domain)
+            valid_email_local_part?(local) and valid_domain?(domain)
 
           _ ->
             false
@@ -1590,7 +1590,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     encoding_abuse = detect_encoding_abuse(url)
 
     # Check for IP-based URL
-    is_ip_based = is_ip_address?(host)
+    is_ip_based = ip_address?(host)
 
     # Check path depth
     path_depth = if path, do: length(String.split(path, "/")) - 1, else: 0
@@ -1609,7 +1609,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       has_query_params: map_size(query_params) > 0,
       query_param_count: map_size(query_params),
       url_length: String.length(url),
-      is_shortened: is_shortened_url?(host),
+      is_shortened: shortened_url?(host),
       risk_score: calculate_url_risk_score(suspicious_patterns, entropy, is_ip_based)
     }
   end
@@ -1745,10 +1745,10 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     abuses
   end
 
-  @spec is_ip_address?(String.t() | nil) :: boolean()
-  defp is_ip_address?(nil), do: false
+  @spec ip_address?(String.t() | nil) :: boolean()
+  defp ip_address?(nil), do: false
 
-  defp is_ip_address?(host) do
+  defp ip_address?(host) do
     # Validate IPv4 format and ensure octets are in valid range
     case String.match?(host, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/) do
       true ->
@@ -1766,10 +1766,10 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     end
   end
 
-  @spec is_shortened_url?(String.t() | nil) :: boolean()
-  defp is_shortened_url?(nil), do: false
+  @spec shortened_url?(String.t() | nil) :: boolean()
+  defp shortened_url?(nil), do: false
 
-  defp is_shortened_url?(host) do
+  defp shortened_url?(host) do
     # Use module attribute for consistency and single source of truth
     host_lower = String.downcase(host)
 
@@ -2331,7 +2331,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
         src_ip = Map.get(conn, :source_ip) || Map.get(conn, :src_ip)
 
         dest_indicator =
-          if dest_ip && is_external_ip?(dest_ip) do
+          if dest_ip && external_ip?(dest_ip) do
             [
               %{
                 type: :ip,
@@ -2346,7 +2346,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
           end
 
         src_indicator =
-          if src_ip && is_external_ip?(src_ip) do
+          if src_ip && external_ip?(src_ip) do
             [
               %{
                 type: :ip,
@@ -2399,27 +2399,27 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp extract_network_indicators(_), do: []
 
-  @spec is_external_ip?(String.t() | nil) :: boolean()
-  defp is_external_ip?(nil), do: false
+  @spec external_ip?(String.t() | nil) :: boolean()
+  defp external_ip?(nil), do: false
 
-  defp is_external_ip?(ip) when is_binary(ip) do
+  defp external_ip?(ip) when is_binary(ip) do
     # Parse IP and check against RFC 1918 private ranges, loopback, and special addresses
     # Returns true only if the IP is a valid public/external IP address
     case parse_ipv4_to_tuple(ip) do
       {:ok, {a, b, c, d}} ->
-        not is_private_or_special_ip?(a, b, c, d)
+        not private_or_special_ip?(a, b, c, d)
 
       :error ->
         # Not a valid IPv4, could be IPv6 - for now treat as external if valid IPv6
         # IPv6 private ranges would need separate handling (fc00::/7, fe80::/10, ::1)
         case :inet.parse_address(String.to_charlist(ip)) do
-          {:ok, {_, _, _, _, _, _, _, _}} -> not is_private_ipv6?(ip)
+          {:ok, {_, _, _, _, _, _, _, _}} -> not private_ipv6?(ip)
           _ -> false
         end
     end
   end
 
-  defp is_external_ip?(_), do: false
+  defp external_ip?(_), do: false
 
   @spec parse_ipv4_to_tuple(String.t()) ::
           {:ok, {integer(), integer(), integer(), integer()}} | :error
@@ -2441,8 +2441,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     end
   end
 
-  @spec is_private_or_special_ip?(integer(), integer(), integer(), integer()) :: boolean()
-  defp is_private_or_special_ip?(a, b, c, d) do
+  @spec private_or_special_ip?(integer(), integer(), integer(), integer()) :: boolean()
+  defp private_or_special_ip?(a, b, c, d) do
     cond do
       # RFC 1918 - 10.0.0.0/8 (Private)
       a == 10 -> true
@@ -2473,8 +2473,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     end
   end
 
-  @spec is_private_ipv6?(String.t()) :: boolean()
-  defp is_private_ipv6?(ip) do
+  @spec private_ipv6?(String.t()) :: boolean()
+  defp private_ipv6?(ip) do
     ip_lower = String.downcase(ip)
 
     cond do
@@ -2517,7 +2517,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       parent = Map.get(process, :parent) || Map.get(process, :parent_name)
 
       # Filter for suspicious processes
-      if is_suspicious_process?(process_name, command_line) do
+      if suspicious_process?(process_name, command_line) do
         [
           %{
             process_name: process_name,
@@ -2537,10 +2537,10 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp extract_process_indicators(_), do: []
 
-  @spec is_suspicious_process?(String.t() | nil, String.t() | nil) :: boolean()
-  defp is_suspicious_process?(nil, _), do: false
+  @spec suspicious_process?(String.t() | nil, String.t() | nil) :: boolean()
+  defp suspicious_process?(nil, _), do: false
 
-  defp is_suspicious_process?(process_name, command_line) do
+  defp suspicious_process?(process_name, command_line) do
     name_lower = String.downcase(process_name || "")
     cmd_lower = String.downcase(command_line || "")
 
@@ -2642,7 +2642,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
           description: "Process #{Map.get(proc, :name, "unknown")} started",
           source: :process,
           severity:
-            if(is_suspicious_process?(Map.get(proc, :name), Map.get(proc, :command_line)),
+            if(suspicious_process?(Map.get(proc, :name), Map.get(proc, :command_line)),
               do: :high,
               else: :low
             )
@@ -3257,7 +3257,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       Enum.flat_map(reg_ops, fn op ->
         key = Map.get(op, :key, "")
 
-        if is_persistence_registry_key?(key) do
+        if persistence_registry_key?(key) do
           [
             %{
               mechanism: "Registry Run Key",
@@ -3316,8 +3316,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp identify_persistence_mechanisms(_), do: []
 
-  @spec is_persistence_registry_key?(String.t()) :: boolean()
-  defp is_persistence_registry_key?(key) do
+  @spec persistence_registry_key?(String.t()) :: boolean()
+  defp persistence_registry_key?(key) do
     key_lower = String.downcase(key)
 
     persistence_keys = [
@@ -3561,7 +3561,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     timestamp = Map.get(log, :timestamp)
 
     reasons =
-      if timestamp && is_unusual_time?(timestamp) do
+      if timestamp && unusual_time?(timestamp) do
         ["unusual_time_connection" | reasons]
       else
         reasons
@@ -3574,8 +3574,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     reasons
   end
 
-  @spec is_unusual_time?(DateTime.t()) :: boolean()
-  defp is_unusual_time?(timestamp) do
+  @spec unusual_time?(DateTime.t()) :: boolean()
+  defp unusual_time?(timestamp) do
     hour = timestamp.hour
     # Outside business hours (before 7am or after 8pm)
     hour < 7 or hour > 20
@@ -3774,7 +3774,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       if length(dest_logs) >= 5 do
         intervals = calculate_connection_intervals(dest_logs)
 
-        if is_regular_interval?(intervals) do
+        if regular_interval?(intervals) do
           avg_interval = Enum.sum(intervals) / length(intervals)
 
           [
@@ -3806,11 +3806,11 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     |> Enum.map(fn [t1, t2] -> DateTime.diff(t2, t1, :second) end)
   end
 
-  @spec is_regular_interval?(list(integer())) :: boolean()
-  defp is_regular_interval?([]), do: false
-  defp is_regular_interval?(intervals) when length(intervals) < 3, do: false
+  @spec regular_interval?(list(integer())) :: boolean()
+  defp regular_interval?([]), do: false
+  defp regular_interval?(intervals) when length(intervals) < 3, do: false
 
-  defp is_regular_interval?(intervals) do
+  defp regular_interval?(intervals) do
     mean = Enum.sum(intervals) / length(intervals)
 
     variance =

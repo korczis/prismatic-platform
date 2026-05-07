@@ -56,7 +56,7 @@ defmodule Credo.Check.Design.OptimizedModuleNaming do
     filename = source_file.filename
 
     if exclude_test_files do
-      not is_test_file?(filename)
+      not test_file?(filename)
     else
       true
     end
@@ -64,5 +64,5 @@ defmodule Credo.Check.Design.OptimizedModuleNaming do
 
   @test_file_pattern ~r{_test\.exs$|/test/}
 
-  defp is_test_file?(filename), do: Regex.match?(@test_file_pattern, filename)
+  defp test_file?(filename), do: Regex.match?(@test_file_pattern, filename)
 end

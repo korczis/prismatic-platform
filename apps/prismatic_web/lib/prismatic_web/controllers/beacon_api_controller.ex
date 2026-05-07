@@ -576,7 +576,7 @@ defmodule PrismaticWeb.BeaconApiController do
     case :inet.parse_address(String.to_charlist(ip_string)) do
       {:ok, ip_tuple} ->
         # Exclude private IPs
-        if is_private_ip?(ip_tuple) do
+        if private_ip?(ip_tuple) do
           {:error, :private_ip}
         else
           {:ok, ip_string}
@@ -589,11 +589,11 @@ defmodule PrismaticWeb.BeaconApiController do
 
   defp validate_ip_address(_), do: {:error, :invalid_format}
 
-  defp is_private_ip?({10, _, _, _}), do: true
-  defp is_private_ip?({172, b, _, _}) when b >= 16 and b <= 31, do: true
-  defp is_private_ip?({192, 168, _, _}), do: true
-  defp is_private_ip?({127, _, _, _}), do: true
-  defp is_private_ip?(_), do: false
+  defp private_ip?({10, _, _, _}), do: true
+  defp private_ip?({172, b, _, _}) when b >= 16 and b <= 31, do: true
+  defp private_ip?({192, 168, _, _}), do: true
+  defp private_ip?({127, _, _, _}), do: true
+  defp private_ip?(_), do: false
 
   defp get_ip_geolocation(_ip) do
     # In production, would use MaxMind or similar

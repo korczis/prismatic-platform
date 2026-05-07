@@ -325,7 +325,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
 
         true ->
           # Try to get from database if it's a real UUID
-          if is_valid_uuid?(workspace_id) do
+          if valid_uuid?(workspace_id) do
             case Billing.get_current_subscription(workspace_id) do
               {:ok, subscription} ->
                 Map.get(@enrichment_limits, subscription.plan, 100)
@@ -342,7 +342,7 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
     limit
   end
 
-  defp is_valid_uuid?(string) do
+  defp valid_uuid?(string) do
     case Ecto.UUID.cast(string) do
       {:ok, _} -> true
       :error -> false

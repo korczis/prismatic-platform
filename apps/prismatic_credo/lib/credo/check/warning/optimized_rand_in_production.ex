@@ -58,16 +58,16 @@ defmodule Credo.Check.Warning.OptimizedRandInProduction do
 
     filename = source_file.filename
 
-    not ((exclude_test_files and is_test_file?(filename)) or
-           (exclude_seed_files and is_seed_file?(filename)) or
-           (exclude_config_files and is_config_file?(filename)))
+    not ((exclude_test_files and test_file?(filename)) or
+           (exclude_seed_files and seed_file?(filename)) or
+           (exclude_config_files and config_file?(filename)))
   end
 
   @test_file_pattern ~r{_test\.exs$|/test/}
   @seed_file_pattern ~r/seed|factory|fixture/
   @config_file_pattern ~r{/config/|config.*\.exs$}
 
-  defp is_test_file?(filename), do: Regex.match?(@test_file_pattern, filename)
-  defp is_seed_file?(filename), do: Regex.match?(@seed_file_pattern, filename)
-  defp is_config_file?(filename), do: Regex.match?(@config_file_pattern, filename)
+  defp test_file?(filename), do: Regex.match?(@test_file_pattern, filename)
+  defp seed_file?(filename), do: Regex.match?(@seed_file_pattern, filename)
+  defp config_file?(filename), do: Regex.match?(@config_file_pattern, filename)
 end

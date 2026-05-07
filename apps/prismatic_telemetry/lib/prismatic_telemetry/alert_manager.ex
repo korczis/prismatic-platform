@@ -427,7 +427,7 @@ defmodule PrismaticTelemetry.AlertManager do
       |> Enum.filter(fn existing_alert ->
         DateTime.compare(existing_alert.timestamp, correlation_window_start) == :gt &&
         existing_alert.status == :active &&
-        is_similar_alert?(alert, existing_alert)
+        similar_alert?(alert, existing_alert)
       end)
 
     case similar_alerts do
@@ -494,7 +494,7 @@ defmodule PrismaticTelemetry.AlertManager do
     end
   end
 
-  defp is_similar_alert?(alert1, alert2) do
+  defp similar_alert?(alert1, alert2) do
     # Check if alerts are similar based on source, tags, and content
     source_match = alert1.source == alert2.source
     tag_overlap = (alert1.tags -- (alert1.tags -- alert2.tags)) != []

@@ -45,7 +45,7 @@ defmodule Credo.Check.Regression.PidInGenServerState do
   def run(source_file, params \\ []) do
     issue_meta = IssueMeta.for(source_file, params)
 
-    if is_genserver_module?(source_file) do
+    if genserver_module?(source_file) do
       {has_pid_in_state, has_code_change} =
         Credo.Code.prewalk(source_file, &check_genserver(&1, &2), {false, false})
 
@@ -59,7 +59,7 @@ defmodule Credo.Check.Regression.PidInGenServerState do
     end
   end
 
-  defp is_genserver_module?(source_file) do
+  defp genserver_module?(source_file) do
     content = SourceFile.source(source_file)
     String.contains?(content, "use GenServer")
   end

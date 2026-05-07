@@ -44,14 +44,14 @@ defmodule Credo.Check.Regression.LargeFunction do
     max_lines = Params.get(params, :max_lines, @default_params)
     ignore_test = Params.get(params, :ignore_test_files, @default_params)
 
-    if not (ignore_test and is_test_file?(source_file)) do
+    if not (ignore_test and test_file?(source_file)) do
       Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta, max_lines))
     else
       []
     end
   end
 
-  defp is_test_file?(source_file) do
+  defp test_file?(source_file) do
     String.ends_with?(source_file.filename, "_test.exs")
   end
 

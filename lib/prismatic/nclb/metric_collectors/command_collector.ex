@@ -118,7 +118,7 @@ defmodule Prismatic.NCLB.MetricCollectors.CommandCollector do
         |> Path.wildcard()
       end)
     end)
-    |> Enum.filter(&is_valid_mix_task?/1)
+    |> Enum.filter(&valid_mix_task?/1)
     |> Enum.uniq()
     |> length()
   end
@@ -149,7 +149,7 @@ defmodule Prismatic.NCLB.MetricCollectors.CommandCollector do
     cli_patterns
     |> Enum.flat_map(&Path.wildcard/1)
     |> Enum.filter(&File.regular?/1)
-    |> Enum.filter(&is_executable?/1)
+    |> Enum.filter(&executable?/1)
     |> length()
   end
 
@@ -170,7 +170,7 @@ defmodule Prismatic.NCLB.MetricCollectors.CommandCollector do
     |> length()
   end
 
-  defp is_valid_mix_task?(file_path) do
+  defp valid_mix_task?(file_path) do
     case File.read(file_path) do
       {:ok, content} ->
         # Check if file contains Mix.Task behavior
@@ -234,7 +234,7 @@ defmodule Prismatic.NCLB.MetricCollectors.CommandCollector do
     end
   end
 
-  defp is_executable?(file_path) do
+  defp executable?(file_path) do
     case File.stat(file_path) do
       {:ok, %File.Stat{mode: mode}} ->
         # Check if any execute bit is set

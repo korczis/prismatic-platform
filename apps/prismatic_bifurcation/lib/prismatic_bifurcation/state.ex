@@ -181,7 +181,7 @@ defmodule PrismaticBifurcation.State do
       eigenvalues: eigenvals,
       lyapunov_exponents: lyapunov,
       dominant_eigenvalue: dominant,
-      is_stable: is_stable?(eigenvals),
+      is_stable: stable?(eigenvals),
       stability_margin: compute_stability_margin(eigenvals)
     }
 
@@ -834,8 +834,8 @@ defmodule PrismaticBifurcation.State do
     end)
   end
 
-  @spec is_stable?([complex()]) :: boolean()
-  defp is_stable?(eigenvalues) do
+  @spec stable?([complex()]) :: boolean()
+  defp stable?(eigenvalues) do
     eigenvalues
     |> Enum.all?(fn eigenval ->
       get_real_from_complex(eigenval) < 0

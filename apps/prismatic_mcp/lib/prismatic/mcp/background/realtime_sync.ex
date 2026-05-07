@@ -200,7 +200,7 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
       skip_dedup ->
         do_broadcast(event_type, event, state)
 
-      is_duplicate?(state.dedup_cache, event_hash) ->
+      duplicate?(state.dedup_cache, event_hash) ->
         updated_stats = Map.update!(state.stats, :duplicates_filtered, &(&1 + 1))
         {:reply, {:error, :duplicate}, %{state | stats: updated_stats}}
 
@@ -345,7 +345,7 @@ defmodule Prismatic.MCP.Background.RealtimeSync do
     {:reply, :ok, %{state | dedup_cache: updated_cache, stats: updated_stats}}
   end
 
-  defp is_duplicate?(cache, hash) do
+  defp duplicate?(cache, hash) do
     case Map.get(cache, hash) do
       nil ->
         false

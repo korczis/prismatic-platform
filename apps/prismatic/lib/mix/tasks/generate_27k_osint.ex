@@ -449,7 +449,7 @@ defmodule Mix.Tasks.Generate27kOsint do
 
     ### Data Protection
 
-    - **GDPR Compliance**: #{is_gdpr_compliant?(country.code)}
+    - **GDPR Compliance**: #{gdpr_compliant?(country.code)}
     - **Data Privacy Laws**: #{get_privacy_laws(country.code)}
     - **Usage Restrictions**: #{get_usage_restrictions(category.id, subcategory.id)}
 
@@ -774,7 +774,7 @@ defmodule Mix.Tasks.Generate27kOsint do
     """
   end
 
-  defp is_gdpr_compliant?(country_code) do
+  defp gdpr_compliant?(country_code) do
     if country_code in [
          "CZ",
          "DE",

@@ -352,12 +352,12 @@ defmodule Mix.Tasks.SupplyChain.Monitor do
     cond do
       new_dep.risk_level == "HIGH" and old_dep.risk_level != "HIGH" -> "RISK_INCREASE"
       new_dep.vulnerabilities > old_dep.vulnerabilities -> "NEW_VULNERABILITIES"
-      is_major_version_change?(old_dep.version, new_dep.version) -> "MAJOR_UPGRADE"
+      major_version_change?(old_dep.version, new_dep.version) -> "MAJOR_UPGRADE"
       true -> "MINOR"
     end
   end
 
-  defp is_major_version_change?(old_version, new_version) do
+  defp major_version_change?(old_version, new_version) do
     old_major = extract_major_version(old_version)
     new_major = extract_major_version(new_version)
     old_major != new_major

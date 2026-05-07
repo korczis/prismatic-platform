@@ -383,12 +383,12 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
       target == "" ->
         {:error, :empty_target}
 
-      is_localhost?(target) ->
+      localhost?(target) ->
         # Allow localhost for testing but log warning
         Logger.warning("Scanning localhost target: #{target}")
         :ok
 
-      is_private_ip?(target) ->
+      private_ip?(target) ->
         # Allow private IPs but log warning
         Logger.warning("Scanning private IP target: #{target}")
         :ok
@@ -475,7 +475,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
     {tool, result}
   end
 
-  defp is_localhost?(target) do
+  defp localhost?(target) do
     target_lower = String.downcase(target)
 
     target_lower == "localhost" or
@@ -484,7 +484,7 @@ defmodule PrismaticOsintNetwork.Tools.Scanner do
       target_lower == "::1"
   end
 
-  defp is_private_ip?(target) do
+  defp private_ip?(target) do
     case :inet.parse_address(String.to_charlist(target)) do
       {:ok, {10, _, _, _}} -> true
       {:ok, {172, b, _, _}} when b >= 16 and b <= 31 -> true

@@ -357,13 +357,13 @@ defmodule PrismaticNabla.Core.ConsciousnessDetection do
     self_ref_count =
       Enum.count(beliefs_list, fn belief ->
         content = Map.get(belief, :content, %{})
-        is_self_referential?(content)
+        self_referential?(content)
       end)
 
     min(1.0, self_ref_count / total * 3.0) |> Float.round(3)
   end
 
-  defp is_self_referential?(content) when is_map(content) do
+  defp self_referential?(content) when is_map(content) do
     about = Map.get(content, :about, "")
     subject = Map.get(content, :subject, "")
 
@@ -375,7 +375,7 @@ defmodule PrismaticNabla.Core.ConsciousnessDetection do
     end)
   end
 
-  defp is_self_referential?(_), do: false
+  defp self_referential?(_), do: false
 
   defp estimate_temporal_continuity(beliefs) do
     beliefs_list = Map.values(beliefs)

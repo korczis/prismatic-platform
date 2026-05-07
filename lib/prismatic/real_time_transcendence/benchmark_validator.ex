@@ -868,7 +868,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
           []
 
         baseline ->
-          if is_regression?(result, baseline, state) do
+          if regression?(result, baseline, state) do
             [create_regression_alert(result, baseline)]
           else
             []
@@ -877,8 +877,8 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
     end)
   end
 
-  @spec is_regression?(benchmark_result(), performance_baseline(), map()) :: boolean()
-  defp is_regression?(result, baseline, state) do
+  @spec regression?(benchmark_result(), performance_baseline(), map()) :: boolean()
+  defp regression?(result, baseline, state) do
     # Check if current result represents a performance regression
     regression_threshold = state.validation_config.regression_threshold
 

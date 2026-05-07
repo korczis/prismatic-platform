@@ -152,7 +152,7 @@ defmodule SparklineWeb.OpenApiValidationTest do
         is_binary(value) && String.starts_with?(value, "Elixir.") ->
           [{Enum.join(new_path, "."), value}]
 
-        is_atom(value) && is_module_name?(value) ->
+        is_atom(value) && module_name?(value) ->
           [{Enum.join(new_path, "."), inspect(value)}]
 
         # Recurse into nested structures
@@ -172,13 +172,13 @@ defmodule SparklineWeb.OpenApiValidationTest do
 
   defp find_invalid_references(_obj, _path), do: []
 
-  defp is_module_name?(atom) when is_atom(atom) do
+  defp module_name?(atom) when is_atom(atom) do
     name = Atom.to_string(atom)
     # Check if it looks like a module (starts with capital, contains dots or is CamelCase)
     String.match?(name, ~r/^[A-Z]/) && String.contains?(name, ".")
   end
 
-  defp is_module_name?(_), do: false
+  defp module_name?(_), do: false
 
   defp format_invalid_refs(refs) do
     refs

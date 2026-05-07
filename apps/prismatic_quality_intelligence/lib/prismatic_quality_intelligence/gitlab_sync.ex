@@ -390,7 +390,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_sync(quality_state, _opts, state) do
-    if not is_configured?(state) do
+    if not configured?(state) do
       {:ok, %{skipped: true, reason: :not_configured}, state}
     else
       Logger.info("[GitLab Sync] Syncing quality state with GitLab...")
@@ -427,7 +427,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
     end
   end
 
-  defp is_configured?(state) do
+  defp configured?(state) do
     state.config.token != nil and state.config.token != ""
   end
 
@@ -458,7 +458,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_create_issue(violation, state) do
-    if not is_configured?(state) do
+    if not configured?(state) do
       {:error, :not_configured}
     else
       title = build_issue_title(violation)
@@ -491,7 +491,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_update_issue(issue_id, updates, state) do
-    if not is_configured?(state) do
+    if not configured?(state) do
       {:error, :not_configured}
     else
       gitlab_api_call(
@@ -504,7 +504,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_close_issue(issue_id, state) do
-    if not is_configured?(state) do
+    if not configured?(state) do
       {:error, :not_configured}
     else
       updates = %{state_event: "close"}
@@ -519,7 +519,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_comment_on_mr(mr_iid, comment, state) do
-    if not is_configured?(state) do
+    if not configured?(state) do
       {:error, :not_configured}
     else
       body = %{body: comment}
@@ -534,7 +534,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_get_quality_issues(opts, state) do
-    if not is_configured?(state) do
+    if not configured?(state) do
       {:error, :not_configured}
     else
       labels = Keyword.get(opts, :labels, state.config.quality_label)
@@ -556,7 +556,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_trigger_pipeline(opts, state) do
-    if not is_configured?(state) do
+    if not configured?(state) do
       {:error, :not_configured}
     else
       ref = Keyword.get(opts, :ref, "main")

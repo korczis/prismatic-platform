@@ -669,7 +669,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
     expired_sessions =
       :ets.tab2list(@ets_table)
       |> Enum.filter(fn {_id, session_data, last_access} ->
-        is_session_expired?(session_data, last_access, timeout_threshold, retention_threshold)
+        session_expired?(session_data, last_access, timeout_threshold, retention_threshold)
       end)
 
     # Remove expired sessions
@@ -685,7 +685,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionRegistry do
     length(expired_sessions)
   end
 
-  defp is_session_expired?(session_data, last_access, timeout_threshold, retention_threshold) do
+  defp session_expired?(session_data, last_access, timeout_threshold, retention_threshold) do
     case session_data.status do
       :active ->
         # Active sessions expire based on last access

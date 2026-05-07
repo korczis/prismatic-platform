@@ -843,25 +843,25 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
   defp format_perception_hypotheses(hypotheses) do
     hypotheses
-    |> Enum.filter(&is_perception_hypothesis?/1)
+    |> Enum.filter(&perception_hypothesis?/1)
     |> Enum.map(&format_hypothesis/1)
   end
 
   defp format_reputation_hypotheses(hypotheses) do
     hypotheses
-    |> Enum.filter(&is_reputation_hypothesis?/1)
+    |> Enum.filter(&reputation_hypothesis?/1)
     |> Enum.map(&format_hypothesis/1)
   end
 
   defp format_role_hypotheses(hypotheses) do
     hypotheses
-    |> Enum.filter(&is_role_hypothesis?/1)
+    |> Enum.filter(&role_hypothesis?/1)
     |> Enum.map(&format_hypothesis/1)
   end
 
-  defp is_perception_hypothesis?(h), do: Map.get(h, :observer_model) != nil
-  defp is_reputation_hypothesis?(h), do: Map.get(h, :domain) != nil
-  defp is_role_hypothesis?(h), do: Map.get(h, :role_type) != nil
+  defp perception_hypothesis?(h), do: Map.get(h, :observer_model) != nil
+  defp reputation_hypothesis?(h), do: Map.get(h, :domain) != nil
+  defp role_hypothesis?(h), do: Map.get(h, :role_type) != nil
 
   defp format_hypothesis(hypothesis) do
     %{
@@ -876,9 +876,9 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
   defp determine_hypothesis_type(h) do
     cond do
-      is_perception_hypothesis?(h) -> :perception
-      is_reputation_hypothesis?(h) -> :reputation
-      is_role_hypothesis?(h) -> :role
+      perception_hypothesis?(h) -> :perception
+      reputation_hypothesis?(h) -> :reputation
+      role_hypothesis?(h) -> :role
       true -> :unknown
     end
   end
@@ -931,7 +931,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
   defp generate_observer_perspectives(hypotheses) do
     hypotheses
-    |> Enum.filter(&is_perception_hypothesis?/1)
+    |> Enum.filter(&perception_hypothesis?/1)
     |> Enum.group_by(&Map.get(&1, :observer_model))
     |> Enum.map(fn {observer, hyps} ->
       %{

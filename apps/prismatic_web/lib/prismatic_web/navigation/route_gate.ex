@@ -147,10 +147,10 @@ defmodule PrismaticWeb.Navigation.RouteGate do
           | {:error, term()}
   def get_route_permissions(route_path) do
     cond do
-      is_public_route?(route_path) ->
+      public_route?(route_path) ->
         {:public}
 
-      is_authenticated_route?(route_path) ->
+      authenticated_route?(route_path) ->
         case get_rbac_config_for_route(route_path) do
           nil -> {:authenticated}
           rbac_config -> {:rbac, rbac_config}
@@ -192,11 +192,11 @@ defmodule PrismaticWeb.Navigation.RouteGate do
 
   ## Private Functions
 
-  defp is_public_route?(route_path) do
+  defp public_route?(route_path) do
     Enum.any?(public_route_prefixes(), &String.starts_with?(route_path, &1))
   end
 
-  defp is_authenticated_route?(route_path) do
+  defp authenticated_route?(route_path) do
     Enum.any?(authenticated_route_prefixes(), &String.starts_with?(route_path, &1))
   end
 

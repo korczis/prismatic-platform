@@ -569,7 +569,7 @@ defmodule Prismatic.MCP.Introspection do
 
     processes =
       Process.list()
-      |> Enum.filter(&is_genserver?/1)
+      |> Enum.filter(&genserver?/1)
       |> Enum.map(&extract_genserver_info/1)
       |> Enum.reject(&is_nil/1)
       |> apply_genserver_filter(filter)
@@ -750,7 +750,7 @@ defmodule Prismatic.MCP.Introspection do
 
   defp extract_module_refs(_), do: []
 
-  defp is_genserver?(pid) do
+  defp genserver?(pid) do
     case Process.info(pid, :dictionary) do
       {:dictionary, dict} ->
         Keyword.get(dict, :"$initial_call") == {GenServer, :init, 1} ||

@@ -150,7 +150,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
 
     # Check subject for agent-like entities
     agents =
-      if is_agent_reference?(subject) do
+      if agent_reference?(subject) do
         [create_agent_from_reference(subject) | agents]
       else
         agents
@@ -162,7 +162,7 @@ defmodule PrismaticNabla.Levels.SocialInference do
         is_map(value) and Map.has_key?(value, :agent) ->
           [create_agent_from_reference(Map.get(value, :agent)) | agents]
 
-        is_agent_reference?(value) ->
+        agent_reference?(value) ->
           [create_agent_from_reference(value) | agents]
 
         true ->
@@ -172,17 +172,17 @@ defmodule PrismaticNabla.Levels.SocialInference do
     agents
   end
 
-  defp is_agent_reference?(ref) when is_atom(ref) do
+  defp agent_reference?(ref) when is_atom(ref) do
     ref not in [:unknown, :text, :composite, nil]
   end
 
-  defp is_agent_reference?(ref) when is_binary(ref) do
+  defp agent_reference?(ref) when is_binary(ref) do
     # Check if looks like a person/agent name
     String.match?(ref, ~r/^[A-Z][a-z]+$/) or
       String.contains?(ref, ["person", "agent", "user", "they", "he", "she"])
   end
 
-  defp is_agent_reference?(_), do: false
+  defp agent_reference?(_), do: false
 
   defp create_agent_from_reference(ref) do
     id =

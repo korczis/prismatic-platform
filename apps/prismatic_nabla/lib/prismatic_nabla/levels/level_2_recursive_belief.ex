@@ -293,10 +293,10 @@ defmodule PrismaticNabla.Levels.RecursiveBelief do
   end
 
   defp count_self_referential(meta_beliefs) do
-    Enum.count(meta_beliefs, &is_self_referential?/1)
+    Enum.count(meta_beliefs, &self_referential?/1)
   end
 
-  defp is_self_referential?(belief) do
+  defp self_referential?(belief) do
     content = Map.get(belief, :content, %{})
     agent = Map.get(content, :agent, :unknown)
 

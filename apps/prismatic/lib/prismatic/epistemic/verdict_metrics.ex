@@ -423,7 +423,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       quality_delta: safe_subtract(m2.decision_quality, m1.decision_quality),
       confidence_delta: safe_subtract(m2.confidence_score, m1.confidence_score),
       latency_delta: safe_subtract(m2.decision_latency_ms, m1.decision_latency_ms),
-      improved: is_improved?(m1, m2),
+      improved: improved?(m1, m2),
       comparison_summary: generate_comparison_summary(m1, m2)
     }
   end
@@ -799,7 +799,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   defp safe_subtract(_, nil), do: nil
   defp safe_subtract(a, b), do: a - b
 
-  defp is_improved?(m1, m2) do
+  defp improved?(m1, m2) do
     improvements = [
       (m2.decision_quality || 0) >= (m1.decision_quality || 0),
       (m2.false_positive_rate || 1) <= (m1.false_positive_rate || 1),
@@ -811,7 +811,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
 
   defp generate_comparison_summary(m1, m2) do
     cond do
-      is_improved?(m1, m2) -> "Metrics improved from #{m1.id} to #{m2.id}"
+      improved?(m1, m2) -> "Metrics improved from #{m1.id} to #{m2.id}"
       true -> "Metrics regressed or unchanged from #{m1.id} to #{m2.id}"
     end
   end

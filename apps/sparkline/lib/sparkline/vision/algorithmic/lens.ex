@@ -394,7 +394,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
 
     # Check for meme format
     signals =
-      if is_meme_format?(perception_result) do
+      if meme_format?(perception_result) do
         Map.put(signals, :meme_format, %{
           detected: true,
           template_type: detect_meme_template(perception_result),
@@ -406,7 +406,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
 
     # Check mobile optimization
     signals =
-      if is_mobile_optimized?(perception_result) do
+      if mobile_optimized?(perception_result) do
         Map.put(signals, :mobile_optimized, %{
           detected: true,
           factors: [:proper_aspect, :readable_text, :simple_layout],
@@ -811,7 +811,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
     types
   end
 
-  defp is_meme_format?(perception_result) do
+  defp meme_format?(perception_result) do
     scene = Map.get(perception_result, :scene_description, "")
     text_regions = Map.get(perception_result, :text_regions, [])
 
@@ -827,7 +827,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
     :generic_meme
   end
 
-  defp is_mobile_optimized?(perception_result) do
+  defp mobile_optimized?(perception_result) do
     # Check for mobile-friendly characteristics
     text_regions = Map.get(perception_result, :text_regions, [])
 

@@ -147,8 +147,8 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
       {:ok, {child1, child2}} = AdvancedCrossover.structural_crossover(p1, p2)
 
       # Verify DAG properties (no cycles)
-      assert is_dag?(child1.ir_case)
-      assert is_dag?(child2.ir_case)
+      assert dag?(child1.ir_case)
+      assert dag?(child2.ir_case)
 
       # Verify structural integrity
       assert valid_edge_references?(child1.ir_case)
@@ -337,8 +337,8 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
       {:ok, {child1, child2}} = AdvancedCrossover.order_preserving_crossover(p1, p2)
 
       # Verify topological ordering is valid
-      assert is_topologically_sorted?(child1.ir_case)
-      assert is_topologically_sorted?(child2.ir_case)
+      assert topologically_sorted?(child1.ir_case)
+      assert topologically_sorted?(child2.ir_case)
     end
 
     test "preserves sequential dependencies", %{complex_parent1: p1, complex_parent2: p2} do
@@ -349,8 +349,8 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
       assert valid_edge_references?(child2.ir_case)
 
       # No cycles should exist
-      assert is_dag?(child1.ir_case)
-      assert is_dag?(child2.ir_case)
+      assert dag?(child1.ir_case)
+      assert dag?(child2.ir_case)
     end
 
     test "handles parents with different topologies", %{parent1: p1, parent2: p2} do
@@ -568,8 +568,8 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
         {:ok, {child1, child2}} = AdvancedCrossover.structural_crossover(p1, p2)
 
         # Verify DAG properties
-        assert is_dag?(child1.ir_case)
-        assert is_dag?(child2.ir_case)
+        assert dag?(child1.ir_case)
+        assert dag?(child2.ir_case)
         assert valid_edge_references?(child1.ir_case)
         assert valid_edge_references?(child2.ir_case)
       end
@@ -963,7 +963,7 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
     end)
   end
 
-  defp is_dag?(ir_case) do
+  defp dag?(ir_case) do
     # Simple cycle detection using DFS
     adj_map = build_adjacency_map(ir_case)
     node_ids = Enum.map(ir_case.nodes, & &1.id)
@@ -1016,7 +1016,7 @@ defmodule Darwinization.Mendel.AdvancedCrossoverTest do
     Enum.any?(node_ids, fn id -> not MapSet.member?(sources, id) end)
   end
 
-  defp is_topologically_sorted?(ir_case) do
+  defp topologically_sorted?(ir_case) do
     # Create position map
     position_map =
       ir_case.nodes

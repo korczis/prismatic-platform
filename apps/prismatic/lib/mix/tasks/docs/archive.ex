@@ -140,7 +140,7 @@ defmodule Mix.Tasks.Docs.Archive do
       Path.wildcard(Path.join(@session_dir, "*.md"))
       |> Enum.reject(&String.ends_with?(&1, "LATEST_SESSION.md"))
       |> Enum.filter(fn file ->
-        is_older_than?(file, cutoff_date)
+        older_than?(file, cutoff_date)
       end)
       |> Enum.sort()
 
@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Docs.Archive do
       Path.wildcard(Path.join(@reports_dir, "*.md"))
       |> Enum.reject(&String.ends_with?(&1, "README.md"))
       |> Enum.filter(fn file ->
-        is_older_than?(file, cutoff_date)
+        older_than?(file, cutoff_date)
       end)
       |> Enum.sort()
 
@@ -208,7 +208,7 @@ defmodule Mix.Tasks.Docs.Archive do
   end
 
   # Check if file is older than cutoff date
-  defp is_older_than?(file, cutoff_date) do
+  defp older_than?(file, cutoff_date) do
     %{mtime: mtime} = File.stat!(file)
     file_time = DateTime.from_unix!(mtime)
     DateTime.compare(file_time, cutoff_date) == :lt

@@ -71,7 +71,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuardInfiniteLoopTest do
       # BUG: This should pass through but currently validates and creates 500
 
       # The guard detects this as a JWT endpoint (using our helper function)
-      assert is_jwt_endpoint?(auth_conn) == true
+      assert jwt_endpoint?(auth_conn) == true
 
       # The guard attempts to validate the error JSON
       # This should NOT happen - error responses should be excluded
@@ -87,7 +87,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuardInfiniteLoopTest do
   end
 
   # Helper functions for testing
-  defp is_jwt_endpoint?(conn) do
+  defp jwt_endpoint?(conn) do
     case conn.path_info do
       ["api", "v1", "analyze_jwt"] -> true
       ["api", "v1", "analyses", _id] when conn.method == "GET" -> true

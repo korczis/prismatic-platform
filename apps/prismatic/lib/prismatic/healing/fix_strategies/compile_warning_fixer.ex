@@ -19,10 +19,10 @@ defmodule Prismatic.Healing.FixStrategies.CompileWarningFixer do
     has_source_file = source_file != nil and File.exists?(source_file || "")
 
     has_source_file and
-      (is_missing_impl_warning?(message) or
-         is_unused_variable_warning?(message) or
-         is_logger_warn_deprecation?(message) or
-         is_function_grouping_warning?(message))
+      (missing_impl_warning?(message) or
+         unused_variable_warning?(message) or
+         logger_warn_deprecation?(message) or
+         function_grouping_warning?(message))
   end
 
   @impl true
@@ -32,16 +32,16 @@ defmodule Prismatic.Healing.FixStrategies.CompileWarningFixer do
     source_line = Map.get(warning, :source_line)
 
     cond do
-      is_missing_impl_warning?(message) ->
+      missing_impl_warning?(message) ->
         fix_missing_impl(source_file, source_line, message)
 
-      is_unused_variable_warning?(message) ->
+      unused_variable_warning?(message) ->
         fix_unused_variable(source_file, source_line, message)
 
-      is_logger_warn_deprecation?(message) ->
+      logger_warn_deprecation?(message) ->
         fix_logger_warn(source_file, source_line)
 
-      is_function_grouping_warning?(message) ->
+      function_grouping_warning?(message) ->
         # Function grouping requires more complex analysis
         {:ok, :no_fix_needed}
 
@@ -70,22 +70,22 @@ defmodule Prismatic.Healing.FixStrategies.CompileWarningFixer do
 
   # Pattern detection
 
-  defp is_missing_impl_warning?(message) do
+  defp missing_impl_warning?(message) do
     String.contains?(message, "this clause for") and
       String.contains?(message, "does not have a matching @impl")
   end
 
-  defp is_unused_variable_warning?(message) do
+  defp unused_variable_warning?(message) do
     String.contains?(message, "variable") and
       String.contains?(message, "is unused")
   end
 
-  defp is_logger_warn_deprecation?(message) do
+  defp logger_warn_deprecation?(message) do
     String.contains?(message, "Logger.warn") and
       String.contains?(message, "deprecated")
   end
 
-  defp is_function_grouping_warning?(message) do
+  defp function_grouping_warning?(message) do
     String.contains?(message, "clauses with the same name") and
       String.contains?(message, "should be grouped")
   end

@@ -19,8 +19,8 @@ defmodule Prismatic.Healing.FixStrategies.CredoFixer do
     has_source_file = source_file != nil and File.exists?(source_file || "")
 
     has_source_file and
-      (is_unsafe_map_access?(message) or
-         is_pipe_chain_start?(message))
+      (unsafe_map_access?(message) or
+         pipe_chain_start?(message))
   end
 
   @impl true
@@ -30,10 +30,10 @@ defmodule Prismatic.Healing.FixStrategies.CredoFixer do
     source_line = Map.get(warning, :source_line)
 
     cond do
-      is_unsafe_map_access?(message) ->
+      unsafe_map_access?(message) ->
         fix_unsafe_map_access(source_file, source_line, message)
 
-      is_pipe_chain_start?(message) ->
+      pipe_chain_start?(message) ->
         fix_pipe_chain_start(source_file, source_line)
 
       true ->
@@ -62,12 +62,12 @@ defmodule Prismatic.Healing.FixStrategies.CredoFixer do
 
   # Pattern detection
 
-  defp is_unsafe_map_access?(message) do
+  defp unsafe_map_access?(message) do
     String.contains?(message, "UnsafeMapAccess") or
       (String.contains?(message, "bracket") and String.contains?(message, "map"))
   end
 
-  defp is_pipe_chain_start?(message) do
+  defp pipe_chain_start?(message) do
     String.contains?(message, "PipeChainStart") or
       (String.contains?(message, "pipe") and String.contains?(message, "start"))
   end

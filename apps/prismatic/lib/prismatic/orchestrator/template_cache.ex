@@ -121,7 +121,7 @@ defmodule Prismatic.Orchestrator.TemplateCache do
         :miss
 
       [{^key, entry}] ->
-        if is_expired?(entry, now) do
+        if expired?(entry, now) do
           :ets.delete(@table_name, key)
           record_miss()
           :miss
@@ -256,7 +256,7 @@ defmodule Prismatic.Orchestrator.TemplateCache do
     deleted_count =
       :ets.foldl(
         fn {key, entry}, acc ->
-          if is_expired?(entry, now) do
+          if expired?(entry, now) do
             :ets.delete(@table_name, key)
             acc + 1
           else
@@ -342,10 +342,10 @@ defmodule Prismatic.Orchestrator.TemplateCache do
     |> Map.new()
   end
 
-  @spec is_expired?(cache_entry(), integer()) :: boolean()
-  defp is_expired?(%{ttl: :infinity}, _now), do: false
+  @spec expired?(cache_entry(), integer()) :: boolean()
+  defp expired?(%{ttl: :infinity}, _now), do: false
 
-  defp is_expired?(entry, now) do
+  defp expired?(entry, now) do
     now - entry.inserted_at > entry.ttl
   end
 

@@ -424,11 +424,11 @@ defmodule PrismaticApi.Types.Mapper do
         ok_type = extract_ok_type(ok_tuple)
         {:ok_bare, ok_type}
 
-      is_nullable_union?(types) ->
+      nullable_union?(types) ->
         non_nil = Enum.reject(types, &nil_type?/1)
         {:nullable, hd(non_nil)}
 
-      Enum.all?(types, &is_literal_atom?/1) ->
+      Enum.all?(types, &literal_atom?/1) ->
         values = Enum.map(types, fn {:atom, _, v} -> Atom.to_string(v) end)
         {:enum, values}
 
@@ -454,14 +454,14 @@ defmodule PrismaticApi.Types.Mapper do
   defp nil_type?({:type, _, nil, []}), do: true
   defp nil_type?(_), do: false
 
-  defp is_nullable_union?(types) do
+  defp nullable_union?(types) do
     has_nil = Enum.any?(types, &nil_type?/1)
     non_nil_count = Enum.count(types, &(not nil_type?(&1)))
     has_nil and non_nil_count == 1
   end
 
-  defp is_literal_atom?({:atom, _, _}), do: true
-  defp is_literal_atom?(_), do: false
+  defp literal_atom?({:atom, _, _}), do: true
+  defp literal_atom?(_), do: false
 
   defp extract_ok_type({:type, _, :tuple, [{:atom, _, :ok}, inner_type]}), do: inner_type
   defp extract_ok_type({:type, _, :tuple, [{:atom, _, :ok}]}), do: {:atom, 0, :ok}
@@ -946,7 +946,7 @@ defmodule PrismaticApi.Types.Mapper do
         {:nullable, inner}
 
       # Check if all are literal atoms (enum)
-      Enum.all?(types, &is_literal_atom?/1) ->
+      Enum.all?(types, &literal_atom?/1) ->
         values = Enum.map(types, fn {:atom, _, v} -> Atom.to_string(v) end)
         {:enum, values}
 

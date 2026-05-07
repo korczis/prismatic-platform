@@ -74,14 +74,14 @@ defmodule Credo.Check.Prismatic.AgentBehaviourCompliance do
     exclude_patterns = Params.get(params, :exclude_patterns, @default_params)
 
     # Only check agent-related modules
-    if is_agent_module?(source_file.filename, agent_patterns, exclude_patterns) do
+    if agent_module?(source_file.filename, agent_patterns, exclude_patterns) do
       check_agent_compliance(source_file, issue_meta, params)
     else
       []
     end
   end
 
-  defp is_agent_module?(filename, agent_patterns, exclude_patterns) do
+  defp agent_module?(filename, agent_patterns, exclude_patterns) do
     basename = Path.basename(filename, ".ex")
     downcased = String.downcase(basename)
 

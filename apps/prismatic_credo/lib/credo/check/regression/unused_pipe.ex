@@ -38,7 +38,7 @@ defmodule Credo.Check.Regression.UnusedPipe do
     # Check if this is a single pipe (not part of a chain)
     line_no = Keyword.get(meta, :line)
 
-    if is_single_pipe?(ast) do
+    if single_pipe?(ast) do
       {ast, [issue_for(issue_meta, line_no) | issues]}
     else
       {ast, issues}
@@ -49,11 +49,11 @@ defmodule Credo.Check.Regression.UnusedPipe do
     {ast, issues}
   end
 
-  defp is_single_pipe?({:|>, _, [left, _right]}) do
+  defp single_pipe?({:|>, _, [left, _right]}) do
     not match?({:|>, _, _}, left)
   end
 
-  defp is_single_pipe?(_), do: false
+  defp single_pipe?(_), do: false
 
   defp issue_for(issue_meta, line_no) do
     format_issue(

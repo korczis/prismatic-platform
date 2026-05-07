@@ -321,11 +321,11 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
     patterns = extract_level_data(level_results, 11, :patterns, [])
 
     patterns
-    |> Enum.filter(&is_crisis_pattern?/1)
+    |> Enum.filter(&crisis_pattern?/1)
     |> Enum.map(&normalize_crisis_pattern/1)
   end
 
-  defp is_crisis_pattern?(pattern) do
+  defp crisis_pattern?(pattern) do
     Map.get(pattern, :type) in [:crisis, :instability, :fragmentation, :conflict] or
       Map.get(pattern, :severity) in [:high, :critical]
   end

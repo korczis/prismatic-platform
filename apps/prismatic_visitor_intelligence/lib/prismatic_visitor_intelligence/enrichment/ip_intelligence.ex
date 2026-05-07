@@ -63,7 +63,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.IPIntelligence do
               org: nil,
               is_vpn: false,
               is_proxy: false,
-              is_datacenter: is_datacenter_range?(ip_address)
+              is_datacenter: datacenter_range?(ip_address)
             }}
 
           _ ->
@@ -89,12 +89,12 @@ defmodule PrismaticVisitorIntelligence.Enrichment.IPIntelligence do
       org: nil,
       is_vpn: false,
       is_proxy: false,
-      is_datacenter: is_datacenter_range?(ip_address)
+      is_datacenter: datacenter_range?(ip_address)
     }
   end
 
   # Known datacenter IP ranges (simplified)
-  defp is_datacenter_range?(ip) do
+  defp datacenter_range?(ip) do
     datacenter_prefixes = [
       "52.94.",   # AWS
       "54.239.",  # AWS

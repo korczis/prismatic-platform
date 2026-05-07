@@ -368,13 +368,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
   defp build_semantic_index(snapshot) do
     Enum.reduce(snapshot, %{security: [], config: [], structural: [], other: []}, fn item, acc ->
       cond do
-        is_security_item?(item) ->
+        security_item?(item) ->
           Map.update!(acc, :security, &[item | &1])
 
-        is_config_item?(item) ->
+        config_item?(item) ->
           Map.update!(acc, :config, &[item | &1])
 
-        is_structural_item?(item) ->
+        structural_item?(item) ->
           Map.update!(acc, :structural, &[item | &1])
 
         true ->
@@ -596,10 +596,10 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
   end
 
   defp has_security_data?(snapshot) do
-    Enum.any?(snapshot, &is_security_item?/1)
+    Enum.any?(snapshot, &security_item?/1)
   end
 
-  defp is_security_item?(item) when is_map(item) do
+  defp security_item?(item) when is_map(item) do
     Map.has_key?(item, :security) or
       Map.has_key?(item, "security") or
       Map.has_key?(item, :vulnerability) or
@@ -608,25 +608,25 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       Map.has_key?(item, "threat")
   end
 
-  defp is_security_item?(_), do: false
+  defp security_item?(_), do: false
 
-  defp is_config_item?(item) when is_map(item) do
+  defp config_item?(item) when is_map(item) do
     Map.has_key?(item, :config) or
       Map.has_key?(item, "config") or
       Map.has_key?(item, :settings) or
       Map.has_key?(item, "settings")
   end
 
-  defp is_config_item?(_), do: false
+  defp config_item?(_), do: false
 
-  defp is_structural_item?(item) when is_map(item) do
+  defp structural_item?(item) when is_map(item) do
     Map.has_key?(item, :structure) or
       Map.has_key?(item, "structure") or
       Map.has_key?(item, :schema) or
       Map.has_key?(item, "schema")
   end
 
-  defp is_structural_item?(_), do: false
+  defp structural_item?(_), do: false
 
   defp analyze_security_impact(item) when is_map(item) do
     severity = Map.get(item, :severity, Map.get(item, "severity", "medium"))

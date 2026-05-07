@@ -72,14 +72,14 @@ defmodule Credo.Check.Prismatic.OSINTConfidenceScore do
     osint_patterns = Params.get(params, :osint_module_patterns, @default_params)
 
     # Only check OSINT-related modules
-    if is_osint_module?(source_file.filename, osint_patterns) do
+    if osint_module?(source_file.filename, osint_patterns) do
       Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta, params))
     else
       []
     end
   end
 
-  defp is_osint_module?(filename, patterns) do
+  defp osint_module?(filename, patterns) do
     downcased = String.downcase(filename)
 
     Enum.any?(patterns, fn pattern ->

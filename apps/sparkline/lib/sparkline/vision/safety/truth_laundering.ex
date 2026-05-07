@@ -267,7 +267,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     %{
       total_count: Enum.count(sources),
       unique_count: unique_sources,
-      has_primary_sources: Enum.any?(sources, &is_primary_source?/1)
+      has_primary_sources: Enum.any?(sources, &primary_source?/1)
     }
   end
 
@@ -769,12 +769,12 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
   defp normalize_source(_), do: ""
 
-  defp is_primary_source?(source) when is_binary(source) do
+  defp primary_source?(source) when is_binary(source) do
     primary_indicators = ~r/\b(study|research|survey|experiment|trial|data|dataset)\b/i
     Regex.match?(primary_indicators, source)
   end
 
-  defp is_primary_source?(_), do: false
+  defp primary_source?(_), do: false
 
   defp describe_visual_authority_factors(visual_authority) do
     factors = []

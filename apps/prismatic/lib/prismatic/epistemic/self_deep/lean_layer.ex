@@ -335,7 +335,7 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     confidence = Map.get(assertion, :confidence, 0.0)
 
     # Check for weak signal reliance
-    weak_signal_only = Enum.all?(evidence, &is_weak_signal?/1)
+    weak_signal_only = Enum.all?(evidence, &weak_signal?/1)
 
     cond do
       unique_sources < @identity_evidence_threshold ->
@@ -1037,8 +1037,8 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
     Map.get(evidence, :platform) || Map.get(evidence, :source) || :unknown
   end
 
-  defp is_weak_signal?(%WeakSignal{}), do: true
-  defp is_weak_signal?(evidence), do: Map.get(evidence, :requires_interpretation, false)
+  defp weak_signal?(%WeakSignal{}), do: true
+  defp weak_signal?(evidence), do: Map.get(evidence, :requires_interpretation, false)
 
   defp get_evidence_type(%ContentArtifact{}), do: :content_artifact
   defp get_evidence_type(%Metadata{}), do: :metadata

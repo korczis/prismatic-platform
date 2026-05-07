@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Quality.TodoTriage do
       |> String.split("\n")
       |> Enum.with_index(1)
       |> Enum.filter(fn {line, _line_num} ->
-        String.contains?(line, "TODO") and is_actual_todo_comment?(line)
+        String.contains?(line, "TODO") and actual_todo_comment?(line)
       end)
       |> Enum.map(fn {line, line_num} ->
         valid = Regex.match?(@valid_todo_pattern, line)
@@ -122,7 +122,7 @@ defmodule Mix.Tasks.Quality.TodoTriage do
 
   # Filter out false positives - lines where "TODO" appears in string literals,
   # regex patterns, or documentation examples rather than actual TODO comments
-  defp is_actual_todo_comment?(line) do
+  defp actual_todo_comment?(line) do
     trimmed = String.trim(line)
 
     cond do

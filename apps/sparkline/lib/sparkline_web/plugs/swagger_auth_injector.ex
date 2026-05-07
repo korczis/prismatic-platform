@@ -14,7 +14,7 @@ defmodule SparklineWeb.Plugs.SwaggerAuthInjector do
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    if staging_swagger_test_mode?() && is_swagger_ui_request?(conn) do
+    if staging_swagger_test_mode?() && swagger_ui_request?(conn) do
       inject_test_credentials(conn)
     else
       conn
@@ -32,7 +32,7 @@ defmodule SparklineWeb.Plugs.SwaggerAuthInjector do
       System.get_env("FLY_APP_NAME") == "sparkline-staging"
   end
 
-  defp is_swagger_ui_request?(conn) do
+  defp swagger_ui_request?(conn) do
     conn.request_path == "/api/swaggerui"
   end
 

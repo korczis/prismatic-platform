@@ -630,7 +630,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
   defp add_cloud_evidence_to_chain(chain, %{assets: %{cloud_resources: resources}}) when is_list(resources) do
     evidence_items =
       resources
-      |> Enum.filter(&is_misconfigured?/1)
+      |> Enum.filter(&misconfigured?/1)
       |> Enum.map(fn resource ->
         %{
           source: :cloud_security_scan,
@@ -1094,7 +1094,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
 
   defp extract_cloud_findings(%{assets: %{cloud_resources: resources}}) when is_list(resources) do
     resources
-    |> Enum.filter(&is_misconfigured?/1)
+    |> Enum.filter(&misconfigured?/1)
     |> Enum.map(fn resource ->
       %{
         type: :cloud_misconfiguration,
@@ -1107,9 +1107,9 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
 
   defp extract_cloud_findings(_), do: []
 
-  defp is_misconfigured?(%{public: true}), do: true
-  defp is_misconfigured?(%{misconfigurations: [_ | _]}), do: true
-  defp is_misconfigured?(_), do: false
+  defp misconfigured?(%{public: true}), do: true
+  defp misconfigured?(%{misconfigurations: [_ | _]}), do: true
+  defp misconfigured?(_), do: false
 
   defp analyze_service_risk(%{port: port, protocol: _protocol}) do
     # High-risk ports

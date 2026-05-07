@@ -607,20 +607,20 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
 
     %{
       insolvency: %{
-        active: Enum.filter(insolvency, &is_active_proceeding?/1),
-        historical: Enum.reject(insolvency, &is_active_proceeding?/1),
+        active: Enum.filter(insolvency, &active_proceeding?/1),
+        historical: Enum.reject(insolvency, &active_proceeding?/1),
         count: length(insolvency)
       },
       court_cases: %{
-        active: Enum.filter(court_cases, &is_active_proceeding?/1),
-        historical: Enum.reject(court_cases, &is_active_proceeding?/1),
+        active: Enum.filter(court_cases, &active_proceeding?/1),
+        historical: Enum.reject(court_cases, &active_proceeding?/1),
         count: length(court_cases),
         as_defendant: Enum.count(court_cases, &(&1[:role] == :defendant)),
         as_plaintiff: Enum.count(court_cases, &(&1[:role] == :plaintiff))
       },
       executions: %{
-        active: Enum.filter(executions, &is_active_proceeding?/1),
-        historical: Enum.reject(executions, &is_active_proceeding?/1),
+        active: Enum.filter(executions, &active_proceeding?/1),
+        historical: Enum.reject(executions, &active_proceeding?/1),
         count: length(executions)
       }
     }
@@ -1120,15 +1120,15 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
 
     has_active_insolvency =
       case isir_result do
-        data when is_list(data) -> Enum.any?(data, &is_active_proceeding?/1)
-        %{proceedings: procs} when is_list(procs) -> Enum.any?(procs, &is_active_proceeding?/1)
+        data when is_list(data) -> Enum.any?(data, &active_proceeding?/1)
+        %{proceedings: procs} when is_list(procs) -> Enum.any?(procs, &active_proceeding?/1)
         _ -> false
       end
 
     has_active_execution =
       case exec_result do
-        data when is_list(data) -> Enum.any?(data, &is_active_proceeding?/1)
-        %{executions: execs} when is_list(execs) -> Enum.any?(execs, &is_active_proceeding?/1)
+        data when is_list(data) -> Enum.any?(data, &active_proceeding?/1)
+        %{executions: execs} when is_list(execs) -> Enum.any?(execs, &active_proceeding?/1)
         _ -> false
       end
 
@@ -1190,12 +1190,12 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     end
   end
 
-  defp is_active_proceeding?(proceeding) when is_map(proceeding) do
+  defp active_proceeding?(proceeding) when is_map(proceeding) do
     status = Map.get(proceeding, :status) || Map.get(proceeding, "status")
     status in ["aktivní", "active", "PROBÍHÁ", "probíhá", "pending"]
   end
 
-  defp is_active_proceeding?(_), do: false
+  defp active_proceeding?(_), do: false
 
   defp normalize_person_id(name) do
     name

@@ -42,7 +42,7 @@ defmodule Credo.Check.Regression.MissingSpec do
     issue_meta = IssueMeta.for(source_file, params)
     ignore_test = Params.get(params, :ignore_test_files, @default_params)
 
-    if not (ignore_test and is_test_file?(source_file)) do
+    if not (ignore_test and test_file?(source_file)) do
       # Use stateful traversal to track @spec attributes
       # First pass: collect all @spec declarations
       specs = collect_specs(source_file)
@@ -54,7 +54,7 @@ defmodule Credo.Check.Regression.MissingSpec do
     end
   end
 
-  defp is_test_file?(source_file) do
+  defp test_file?(source_file) do
     String.ends_with?(source_file.filename, "_test.exs")
   end
 
@@ -130,7 +130,7 @@ defmodule Credo.Check.Regression.MissingSpec do
         fn ast, issues ->
           case ast do
             {:def, meta, [{name, _, args}, _body]} when is_list(args) ->
-              if (not ignore_private or is_public_function?(name)) and
+              if (not ignore_private or public_function?(name)) and
                    not has_spec_for_function?(specs, name) do
                 issue = issue_for(issue_meta, Keyword.get(meta, :line), name, length(args))
                 {ast, [issue | issues]}
@@ -148,7 +148,7 @@ defmodule Credo.Check.Regression.MissingSpec do
     issues
   end
 
-  defp is_public_function?(name) do
+  defp public_function?(name) do
     not String.starts_with?(Atom.to_string(name), "_")
   end
 

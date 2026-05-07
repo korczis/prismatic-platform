@@ -125,7 +125,7 @@ defmodule MIR.Compiler do
             required: true,
             max_retries: 2,
             timeout_ms: op.time_estimate_ms * 2,
-            idempotent: is_idempotent_operation?(op.type)
+            idempotent: idempotent_operation?(op.type)
           },
           guards: nil,
           tags: generate_node_tags(op)
@@ -171,7 +171,7 @@ defmodule MIR.Compiler do
 
     all_inputs =
       Enum.flat_map(operations, fn op -> op.inputs end)
-      |> Enum.reject(&is_external_input?/1)
+      |> Enum.reject(&external_input?/1)
       |> MapSet.new()
 
     final_outputs = MapSet.difference(all_outputs, all_inputs) |> MapSet.to_list()
@@ -217,7 +217,7 @@ defmodule MIR.Compiler do
 
   defp generate_node_inputs(op) do
     Enum.map(op.inputs, fn input ->
-      if is_external_input?(input) do
+      if external_input?(input) do
         %{from: "external", artifact: input}
       else
         # Will be connected via edges
@@ -241,10 +241,10 @@ defmodule MIR.Compiler do
   defp infer_artifact_type(:synthesis), do: :json
   defp infer_artifact_type(_), do: :json
 
-  defp is_idempotent_operation?(:osint_check), do: true
-  defp is_idempotent_operation?(:analysis), do: true
-  defp is_idempotent_operation?(:synthesis), do: false
-  defp is_idempotent_operation?(_), do: true
+  defp idempotent_operation?(:osint_check), do: true
+  defp idempotent_operation?(:analysis), do: true
+  defp idempotent_operation?(:synthesis), do: false
+  defp idempotent_operation?(_), do: true
 
   defp generate_node_tags(op) do
     base_tags = ["mir_operation:#{op.op}", "phase:#{op.phase}"]
@@ -268,7 +268,7 @@ defmodule MIR.Compiler do
     end)
   end
 
-  defp is_external_input?(input_name) do
+  defp external_input?(input_name) do
     # External inputs are simple names without operation prefixes
     not String.starts_with?(input_name, "op_") and
       not String.contains?(input_name, "_breaches") and

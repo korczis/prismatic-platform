@@ -37,7 +37,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
   def check_installed(%{binary_name: binary_name, version: expected_version} = tool) do
     bin_path = Path.join(Platform.bin_dir(), binary_name)
 
-    if File.exists?(bin_path) and is_executable?(bin_path) do
+    if File.exists?(bin_path) and executable?(bin_path) do
       case get_version(tool, bin_path) do
         {:ok, version} when version == expected_version -> {:ok, version}
         {:ok, _other} -> :not_installed
@@ -237,7 +237,7 @@ defmodule PrismaticOsintCore.Bootstrap.Installers.GithubRelease do
     _ in [ErlangError, File.Error, ArgumentError, Regex.CompileError, RuntimeError] -> :error
   end
 
-  defp is_executable?(path) do
+  defp executable?(path) do
     case File.stat(path) do
       {:ok, %{access: access}} when access in [:read_write, :read] ->
         case System.cmd("test", ["-x", path], stderr_to_stdout: true) do

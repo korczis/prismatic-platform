@@ -645,7 +645,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
       processes_using: find_processes_using_module(module),
       dependencies: get_module_dependencies(module),
       dependents: get_module_dependents(module),
-      state_sensitive: is_state_sensitive?(module)
+      state_sensitive: state_sensitive?(module)
     }
   end
 
@@ -691,7 +691,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
     0
   end
 
-  defp is_state_sensitive?(module) do
+  defp state_sensitive?(module) do
     # Check if module manages state (GenServer, Agent, etc.)
     if Code.ensure_loaded?(module) do
       behaviours =
@@ -731,7 +731,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
 
   defp estimate_downtime(module) do
     # Estimate downtime in milliseconds
-    if is_state_sensitive?(module) do
+    if state_sensitive?(module) do
       # State-sensitive modules need more time
       500
     else

@@ -211,7 +211,7 @@ defmodule Prismatic.NGAGeonamesLoader do
     file_path
     |> File.stream!([], :line)
     |> Flow.from_enumerable(stages: stages)
-    |> Flow.reject(&is_comment?/1)
+    |> Flow.reject(&comment?/1)
     |> Flow.map(&parse_nga_line(&1, import_batch_id, data_source))
     |> Flow.reject(&is_nil/1)
     |> Flow.map(&build_changeset(&1, skip_validation))
@@ -278,7 +278,7 @@ defmodule Prismatic.NGAGeonamesLoader do
        ) do
     file_path
     |> File.stream!([], :line)
-    |> Stream.reject(&is_comment?/1)
+    |> Stream.reject(&comment?/1)
     |> Stream.map(&parse_nga_line(&1, import_batch_id, data_source))
     |> Stream.reject(&is_nil/1)
     |> Stream.map(&build_changeset(&1, skip_validation))
@@ -544,7 +544,7 @@ defmodule Prismatic.NGAGeonamesLoader do
   defp parse_feature_class("V"), do: :V
   defp parse_feature_class(_), do: :P
 
-  defp is_comment?(line) do
+  defp comment?(line) do
     String.starts_with?(line, "#") or String.starts_with?(line, "rk\t")
   end
 
@@ -672,7 +672,7 @@ defmodule Prismatic.NGAGeonamesLoader do
         |> Enum.reduce(%{total: 0, valid: 0, invalid: 0}, fn line, acc ->
           acc = %{acc | total: acc.total + 1}
 
-          if is_comment?(line) do
+          if comment?(line) do
             acc
           else
             case parse_nga_line(line) do

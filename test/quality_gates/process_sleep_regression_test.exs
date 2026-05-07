@@ -310,7 +310,7 @@ defmodule QualityGates.ProcessSleepRegressionTest do
         |> String.split("\n")
         |> Enum.with_index(1)
         |> Enum.filter(fn {line, _line_no} ->
-          is_executable_sleep_call?(line, content)
+          executable_sleep_call?(line, content)
         end)
         |> Enum.map(fn {line, line_no} ->
           relative = Path.relative_to(file_path, project_root())
@@ -329,7 +329,7 @@ defmodule QualityGates.ProcessSleepRegressionTest do
         |> String.split("\n")
         |> Enum.with_index(1)
         |> Enum.filter(fn {line, _line_no} ->
-          is_executable_timer_sleep_call?(line, content)
+          executable_timer_sleep_call?(line, content)
         end)
         |> Enum.map(fn {line, line_no} ->
           relative = Path.relative_to(file_path, project_root())
@@ -360,7 +360,7 @@ defmodule QualityGates.ProcessSleepRegressionTest do
     end
   end
 
-  defp is_executable_sleep_call?(line, full_content) do
+  defp executable_sleep_call?(line, full_content) do
     trimmed = String.trim(line)
 
     # Must contain Process.sleep( as executable code
@@ -368,25 +368,25 @@ defmodule QualityGates.ProcessSleepRegressionTest do
 
     if has_sleep do
       # Exclude if it is a comment, doc string, or known non-executable context
-      not is_in_non_executable_context?(trimmed, full_content)
+      not in_non_executable_context?(trimmed, full_content)
     else
       false
     end
   end
 
-  defp is_executable_timer_sleep_call?(line, full_content) do
+  defp executable_timer_sleep_call?(line, full_content) do
     trimmed = String.trim(line)
 
     has_timer_sleep = Regex.match?(~r/:timer\.sleep\s*\(/, trimmed)
 
     if has_timer_sleep do
-      not is_in_non_executable_context?(trimmed, full_content)
+      not in_non_executable_context?(trimmed, full_content)
     else
       false
     end
   end
 
-  defp is_in_non_executable_context?(line, _full_content) do
+  defp in_non_executable_context?(line, _full_content) do
     # Check if the line is a comment
     String.starts_with?(line, "#") or
       # Check if line is inside a string literal (rough heuristic)

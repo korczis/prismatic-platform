@@ -216,7 +216,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
         %{
           priority: investigation.priority || :normal,
           source: :ir_system,
-          compliance_relevant: is_compliance_relevant?(investigation)
+          compliance_relevant: compliance_relevant?(investigation)
         }
       )
     }
@@ -386,7 +386,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     }
   end
 
-  defp is_compliance_relevant?(investigation) do
+  defp compliance_relevant?(investigation) do
     # Determine if investigation has compliance implications
     case investigation do
       %{priority: :critical} -> true

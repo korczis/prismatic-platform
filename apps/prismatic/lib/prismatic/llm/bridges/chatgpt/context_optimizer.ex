@@ -350,7 +350,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizer do
     # Separate system messages and others
     {system_messages, other_messages} =
       if preserve_system do
-        Enum.split_with(messages, &is_system_message?/1)
+        Enum.split_with(messages, &system_message?/1)
       else
         {[], messages}
       end
@@ -393,7 +393,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizer do
     # Keep first few and last few messages, truncate middle
     {system_messages, other_messages} =
       if preserve_system do
-        Enum.split_with(messages, &is_system_message?/1)
+        Enum.split_with(messages, &system_message?/1)
       else
         {[], messages}
       end
@@ -427,7 +427,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizer do
     # Keep messages marked with priority in metadata
     {system_messages, other_messages} =
       if preserve_system do
-        Enum.split_with(messages, &is_system_message?/1)
+        Enum.split_with(messages, &system_message?/1)
       else
         {[], messages}
       end
@@ -520,7 +520,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizer do
     end
   end
 
-  defp is_system_message?(msg) do
+  defp system_message?(msg) do
     get_role(msg) == "system"
   end
 

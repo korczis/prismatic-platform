@@ -265,11 +265,11 @@ defmodule Prismatic.NCLB.MetricCollectors.PlatformCollector do
     # Check for published npm packages
     Path.join(platform_root, "**/package.json")
     |> Path.wildcard()
-    |> Enum.filter(&is_published_package?/1)
+    |> Enum.filter(&published_package?/1)
     |> length()
   end
 
-  defp is_published_package?(package_json_path) do
+  defp published_package?(package_json_path) do
     case File.read(package_json_path) do
       {:ok, content} ->
         try do

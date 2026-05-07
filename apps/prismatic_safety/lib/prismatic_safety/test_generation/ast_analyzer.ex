@@ -400,7 +400,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
     line = Keyword.get(meta, :line, 0)
 
     # Detect if function is pure by analyzing body
-    pure = is_pure_function?(body)
+    pure = pure_function?(body)
 
     %{
       name: name,
@@ -577,7 +577,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
     end)
   end
 
-  defp is_pure_function?(body) do
+  defp pure_function?(body) do
     # Flatten body to list of statements
     statements =
       case body do
@@ -599,7 +599,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
       # Module.function call pattern (e.g., IO.puts)
       {{:., _, [{:__aliases__, _, module_parts}, _func]}, _, _args} ->
         module_name = Module.concat(module_parts)
-        is_impure_module?(module_name)
+        impure_module?(module_name)
 
       # Atom module call (e.g., :ets.lookup)
       {{:., _, [module, _func]}, _, _args} when is_atom(module) ->
@@ -608,7 +608,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
       # Alias reference in function call
       {:., _, [{:__aliases__, _, module_parts}, _func]} ->
         module_name = Module.concat(module_parts)
-        is_impure_module?(module_name)
+        impure_module?(module_name)
 
       # Recursive check for nested tuples
       tuple when is_tuple(tuple) ->
@@ -626,7 +626,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzer do
   end
 
   # Check if a module is known to have side effects
-  defp is_impure_module?(module) do
+  defp impure_module?(module) do
     # Check exact match
     if module in @impure_patterns do
       true

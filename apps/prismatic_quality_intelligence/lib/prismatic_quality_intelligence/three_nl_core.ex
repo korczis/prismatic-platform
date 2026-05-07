@@ -510,7 +510,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   defp detect_quality_anomalies(features) do
     # Detect anomalies using statistical methods
     Enum.filter(features, fn feature ->
-      feature.type == :current and is_anomalous?(feature)
+      feature.type == :current and anomalous?(feature)
     end)
     |> Enum.map(fn feature ->
       %{
@@ -522,7 +522,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
     end)
   end
 
-  defp is_anomalous?(feature) do
+  defp anomalous?(feature) do
     # Simple anomaly detection
     case feature.name do
       :quality_score -> feature.value < 90 or feature.value > 100

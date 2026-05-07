@@ -348,7 +348,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
       case Map.get(state.agent_loads, agent_id) do
         # No capacity info, assume available
         nil -> true
-        capacity_info -> not is_overloaded?(capacity_info)
+        capacity_info -> not overloaded?(capacity_info)
       end
     end)
   end
@@ -454,7 +454,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
     (task_load + cpu_load + memory_load) / 3.0
   end
 
-  defp is_overloaded?(capacity_info) do
+  defp overloaded?(capacity_info) do
     load = get_current_load(capacity_info)
     # Consider overloaded if >90% capacity
     load > 0.9

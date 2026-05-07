@@ -348,7 +348,7 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
       {:ok, files} ->
         old_files = files
         |> Enum.filter(&Regex.match?(pattern, &1))
-        |> Enum.filter(&is_old_enough?(&1, cutoff_date))
+        |> Enum.filter(&old_enough?(&1, cutoff_date))
         |> Enum.map(&Path.join(dir, &1))
 
         {:ok, old_files}
@@ -362,8 +362,8 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
     end
   end
 
-  @spec is_old_enough?(String.t(), Date.t()) :: boolean()
-  defp is_old_enough?(filename, cutoff_date) do
+  @spec old_enough?(String.t(), Date.t()) :: boolean()
+  defp old_enough?(filename, cutoff_date) do
     case extract_date_from_filename(filename) do
       {:ok, file_date} -> Date.compare(file_date, cutoff_date) == :lt
       {:error, _} -> false

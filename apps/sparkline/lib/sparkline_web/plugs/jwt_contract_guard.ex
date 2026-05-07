@@ -20,7 +20,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
 
   def call(conn, _opts) do
     # Only validate JWT endpoints
-    if is_jwt_endpoint?(conn) do
+    if jwt_endpoint?(conn) do
       register_before_send(conn, &validate_jwt_response/1)
     else
       conn
@@ -33,7 +33,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
   """
   def validate_jwt_response(conn) do
     # Skip validation for error responses to prevent infinite loops
-    if is_error_response?(conn) do
+    if error_response?(conn) do
       conn
     else
       case get_resp_header(conn, "content-type") do
@@ -58,7 +58,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
     end
   end
 
-  defp is_jwt_endpoint?(conn) do
+  defp jwt_endpoint?(conn) do
     # Check if this is a JWT endpoint by path
     case conn.path_info do
       ["api", "v1", "analyze_jwt"] -> true
@@ -67,7 +67,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
     end
   end
 
-  defp is_error_response?(conn) do
+  defp error_response?(conn) do
     # Skip contract validation for HTTP error status codes to prevent infinite loops
     # Error responses (4xx/5xx) should not be validated against the JWT contract
     case conn.status do

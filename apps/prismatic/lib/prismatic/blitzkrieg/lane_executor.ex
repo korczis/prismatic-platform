@@ -442,7 +442,7 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
 
     cond do
       # All agents completed or failed
-      is_execution_complete?(plan) ->
+      execution_complete?(plan) ->
         finalize_execution(run_id, lane_id, plan, opts, start_time)
 
       # No agents ready but not complete - check for failures blocking progress
@@ -479,7 +479,7 @@ defmodule Prismatic.Blitzkrieg.LaneExecutor do
     end)
   end
 
-  defp is_execution_complete?(plan) do
+  defp execution_complete?(plan) do
     total = length(plan.lane_def.agents)
     completed = MapSet.size(plan.completed_agents)
     failed = MapSet.size(plan.failed_agents)

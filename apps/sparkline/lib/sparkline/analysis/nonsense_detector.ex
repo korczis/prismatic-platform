@@ -37,11 +37,11 @@ defmodule Sparkline.Analysis.NonsenseDetector do
         {:nonsense, "empty_input"}
 
       # Check for too-short content (but check this AFTER repetitive check)
-      content_length < @min_meaningful_length and not is_repetitive?(normalized) ->
+      content_length < @min_meaningful_length and not repetitive?(normalized) ->
         {:nonsense, "input_too_short"}
 
       # Check for repetitive characters (e.g., "bbbbbb") - even if short
-      is_repetitive?(normalized) ->
+      repetitive?(normalized) ->
         {:nonsense, "repetitive_characters"}
 
       # Check for keyboard mashing patterns
@@ -53,7 +53,7 @@ defmodule Sparkline.Analysis.NonsenseDetector do
         {:nonsense, "low_character_diversity"}
 
       # Check for random character sequences (high entropy but no words)
-      is_random_gibberish?(normalized) ->
+      random_gibberish?(normalized) ->
         {:nonsense, "random_gibberish"}
 
       # Check length again if nothing else caught it
@@ -67,7 +67,7 @@ defmodule Sparkline.Analysis.NonsenseDetector do
 
   # Private helper functions
 
-  defp is_repetitive?(content) do
+  defp repetitive?(content) do
     chars = String.graphemes(content)
     total_chars = Enum.count(chars)
 
@@ -165,7 +165,7 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     end
   end
 
-  defp is_random_gibberish?(content) do
+  defp random_gibberish?(content) do
     # Check if it's random characters without recognizable words
     # Simple heuristic: check for common English words or letter patterns
 

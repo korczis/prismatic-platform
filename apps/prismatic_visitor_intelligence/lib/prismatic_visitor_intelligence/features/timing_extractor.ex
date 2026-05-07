@@ -237,7 +237,7 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     timestamp = get_timestamp(event)
 
     # Quick business hours check
-    is_business = is_business_hours?(timestamp)
+    is_business = business_hours?(timestamp)
 
     # Quick timing classification
     time_category = get_time_of_day_category(timestamp)
@@ -316,15 +316,15 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     local_time = convert_to_timezone(timestamp, timezone)
 
     # Check if within business hours
-    is_business = is_business_hours?(local_time)
+    is_business = business_hours?(local_time)
 
     # Classify the timing
     cond do
       is_business -> "working_hours"
-      is_weekend?(local_time) -> "weekend"
-      is_early_morning?(local_time) -> "early_morning"
-      is_evening?(local_time) -> "after_hours"
-      is_late_night?(local_time) -> "late_night"
+      weekend?(local_time) -> "weekend"
+      early_morning?(local_time) -> "early_morning"
+      evening?(local_time) -> "after_hours"
+      late_night?(local_time) -> "late_night"
       true -> "off_hours"
     end
   end
@@ -435,7 +435,7 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
     time_of_day = get_time_of_day_category(timestamp)
 
     # Check patterns
-    is_business = is_business_hours?(timestamp)
+    is_business = business_hours?(timestamp)
     is_weekend = day_of_week in @day_patterns.weekend
     is_lunch_time = time_of_day == :lunch
 
@@ -594,25 +594,25 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
 
   # Helper functions for business hours and time classification
 
-  defp is_business_hours?(timestamp) do
+  defp business_hours?(timestamp) do
     local_time = timestamp.hour  # Simplified - would use timezone conversion in production
-    local_time >= 9 && local_time < 17 && !is_weekend?(timestamp)
+    local_time >= 9 && local_time < 17 && !weekend?(timestamp)
   end
 
-  defp is_weekend?(timestamp) do
+  defp weekend?(timestamp) do
     day = get_day_of_week(timestamp)
     day in [:saturday, :sunday]
   end
 
-  defp is_early_morning?(timestamp) do
+  defp early_morning?(timestamp) do
     timestamp.hour >= 5 && timestamp.hour < 8
   end
 
-  defp is_evening?(timestamp) do
+  defp evening?(timestamp) do
     timestamp.hour >= 17 && timestamp.hour < 20
   end
 
-  defp is_late_night?(timestamp) do
+  defp late_night?(timestamp) do
     timestamp.hour >= 23 || timestamp.hour < 5
   end
 

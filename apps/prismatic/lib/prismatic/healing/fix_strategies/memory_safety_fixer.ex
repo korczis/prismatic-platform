@@ -17,8 +17,8 @@ defmodule Prismatic.Healing.FixStrategies.MemorySafetyFixer do
     has_source_file = source_file != nil and File.exists?(source_file || "")
 
     has_source_file and
-      (is_string_to_atom_warning?(message) or
-         is_process_sleep_warning?(message))
+      (string_to_atom_warning?(message) or
+         process_sleep_warning?(message))
   end
 
   @impl true
@@ -28,10 +28,10 @@ defmodule Prismatic.Healing.FixStrategies.MemorySafetyFixer do
     source_line = Map.get(warning, :source_line)
 
     cond do
-      is_string_to_atom_warning?(message) ->
+      string_to_atom_warning?(message) ->
         fix_string_to_atom(source_file, source_line)
 
-      is_process_sleep_warning?(message) ->
+      process_sleep_warning?(message) ->
         fix_process_sleep(source_file, source_line)
 
       true ->
@@ -51,7 +51,7 @@ defmodule Prismatic.Healing.FixStrategies.MemorySafetyFixer do
         String.contains?(content, "String.to_atom(") ->
           {:error, :string_to_atom_still_present}
 
-        is_lib_file?(source_file) and String.contains?(content, "Process.sleep(") ->
+        lib_file?(source_file) and String.contains?(content, "Process.sleep(") ->
           {:error, :process_sleep_still_present}
 
         true ->
@@ -67,12 +67,12 @@ defmodule Prismatic.Healing.FixStrategies.MemorySafetyFixer do
 
   # Pattern detection
 
-  defp is_string_to_atom_warning?(message) do
+  defp string_to_atom_warning?(message) do
     String.contains?(message, "String.to_atom") or
       (String.contains?(message, "memory leak") and String.contains?(message, "atom"))
   end
 
-  defp is_process_sleep_warning?(message) do
+  defp process_sleep_warning?(message) do
     String.contains?(message, "Process.sleep") and
       String.contains?(message, "lib/")
   end
@@ -145,7 +145,7 @@ defmodule Prismatic.Healing.FixStrategies.MemorySafetyFixer do
 
   defp fix_process_sleep(source_file, source_line) do
     # Only fix Process.sleep in lib/ directories (not test)
-    unless is_lib_file?(source_file) do
+    unless lib_file?(source_file) do
       {:ok, :no_fix_needed}
     else
       case File.read(source_file) do
@@ -218,7 +218,7 @@ defmodule Prismatic.Healing.FixStrategies.MemorySafetyFixer do
 
   # Helper functions
 
-  defp is_lib_file?(path) do
+  defp lib_file?(path) do
     String.contains?(path || "", "/lib/") and not String.contains?(path || "", "/test/")
   end
 

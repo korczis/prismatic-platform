@@ -24,20 +24,20 @@ defmodule Sparkline.Analysis.EmojiInterpreter do
   def detect_emojis(content) when is_binary(content) do
     content
     |> String.graphemes()
-    |> Enum.filter(&is_emoji_grapheme?/1)
+    |> Enum.filter(&emoji_grapheme?/1)
     |> Enum.uniq()
   end
 
-  defp is_emoji_grapheme?(grapheme) do
+  defp emoji_grapheme?(grapheme) do
     # Filter out standalone variation selectors
     if grapheme in ["\uFE0F", "\uFE0E"] do
       false
     else
-      is_emoji?(grapheme)
+      emoji?(grapheme)
     end
   end
 
-  defp is_emoji?(char) do
+  defp emoji?(char) do
     case String.to_charlist(char) do
       # Emoticons & faces (😀-😷)
       [cp] when cp >= 0x1F600 and cp <= 0x1F64F -> true

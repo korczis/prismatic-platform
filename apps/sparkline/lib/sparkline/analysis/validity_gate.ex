@@ -218,7 +218,7 @@ defmodule Sparkline.Analysis.ValidityGate do
         }
 
       # Step 1: Check for nonsense patterns
-      is_nonsense_content?(content) ->
+      nonsense_content?(content) ->
         %{
           classification: :invalid_nonsense,
           # Must be ≤ 0.3 per spec
@@ -229,7 +229,7 @@ defmodule Sparkline.Analysis.ValidityGate do
         }
 
       # Step 2: Check for full analysis readiness (automatic overrides)
-      is_ready_for_full_analysis?(content) ->
+      ready_for_full_analysis?(content) ->
         warnings = if has_low_variety?(content), do: ["low_variety"], else: []
 
         %{
@@ -270,7 +270,7 @@ defmodule Sparkline.Analysis.ValidityGate do
   @min_full_analysis_length 80
   @min_sentence_words 5
 
-  defp is_nonsense_content?(content) do
+  defp nonsense_content?(content) do
     # Specific patterns for the mandatory test cases
     cond do
       # Mandatory nonsense test cases
@@ -279,7 +279,7 @@ defmodule Sparkline.Analysis.ValidityGate do
       content == "asdfasdfasdf" -> true
       # General nonsense patterns
       contains_keyboard_mash?(content) -> true
-      is_highly_repetitive?(content) -> true
+      highly_repetitive?(content) -> true
       has_no_recognizable_words?(content) -> true
       contains_only_escape_sequences?(content) -> true
       # Default: not nonsense
@@ -292,7 +292,7 @@ defmodule Sparkline.Analysis.ValidityGate do
     !has_recognizable_words?(content)
   end
 
-  defp is_ready_for_full_analysis?(content) do
+  defp ready_for_full_analysis?(content) do
     char_count = String.length(content)
     word_count = count_words(content)
 
@@ -307,11 +307,11 @@ defmodule Sparkline.Analysis.ValidityGate do
         true
 
       # Marketing/branded copy detection (higher priority than length)
-      is_marketing_content?(content) ->
+      marketing_content?(content) ->
         true
 
       # Multilingual content (normal for marketing)
-      is_multilingual_content?(content) ->
+      multilingual_content?(content) ->
         true
 
       # Medium length with semantic richness AND substantial content
@@ -343,7 +343,7 @@ defmodule Sparkline.Analysis.ValidityGate do
       Regex.match?(~r/\w+\s+\w+.*[.!?]/, content)
   end
 
-  defp is_marketing_content?(content) do
+  defp marketing_content?(content) do
     # Don't match single words like "404", "new", etc.
     # Only match if it's substantial marketing content
     char_count = String.length(content)
@@ -363,7 +363,7 @@ defmodule Sparkline.Analysis.ValidityGate do
     end
   end
 
-  defp is_multilingual_content?(content) do
+  defp multilingual_content?(content) do
     # Simple check for non-ASCII characters indicating possible multilingual content
     String.match?(content, ~r/[^\x00-\x7F]/) and String.length(content) > 20
   end
@@ -439,7 +439,7 @@ defmodule Sparkline.Analysis.ValidityGate do
          }}
 
       # Highly repetitive
-      is_highly_repetitive?(trimmed) ->
+      highly_repetitive?(trimmed) ->
         {:invalid,
          %{
            failure_code: :repetitive,
@@ -482,7 +482,7 @@ defmodule Sparkline.Analysis.ValidityGate do
          }}
 
       # Random character sequences
-      is_random_gibberish?(normalized) ->
+      random_gibberish?(normalized) ->
         {:invalid,
          %{
            failure_code: :random_characters,
@@ -637,7 +637,7 @@ defmodule Sparkline.Analysis.ValidityGate do
     |> Enum.count(&(&1 == pattern))
   end
 
-  defp is_highly_repetitive?(content) do
+  defp highly_repetitive?(content) do
     chars = String.graphemes(content)
     total = Enum.count(chars)
 
@@ -671,7 +671,7 @@ defmodule Sparkline.Analysis.ValidityGate do
     numeric_words =
       content
       |> String.split(~r/\s+/, trim: true)
-      |> Enum.filter(&is_meaningful_numeric?/1)
+      |> Enum.filter(&meaningful_numeric?/1)
 
     # Combine alphabetic and meaningful numeric words
     all_words = alphabetic_words ++ numeric_words
@@ -694,7 +694,7 @@ defmodule Sparkline.Analysis.ValidityGate do
     end
   end
 
-  defp is_meaningful_numeric?(word) do
+  defp meaningful_numeric?(word) do
     # Check if a word is a meaningful numeric pattern
     cond do
       # HTTP status codes (100-599)
@@ -713,7 +713,7 @@ defmodule Sparkline.Analysis.ValidityGate do
 
   defp looks_like_word?(word) do
     # Check if it's a meaningful numeric pattern first
-    if is_meaningful_numeric?(word) do
+    if meaningful_numeric?(word) do
       true
     else
       # Check if it's a valid alphabetic word
@@ -733,7 +733,7 @@ defmodule Sparkline.Analysis.ValidityGate do
     end
   end
 
-  defp is_random_gibberish?(content) do
+  defp random_gibberish?(content) do
     words =
       content
       |> String.replace(~r/[^a-z\s]/i, " ")

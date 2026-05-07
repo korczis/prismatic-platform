@@ -682,9 +682,9 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
 
   defp apply_business_rules(event) do
     %{
-      workspace_active: is_workspace_active?(event.workspace_id),
+      workspace_active: workspace_active?(event.workspace_id),
       rate_limit_passed: check_rate_limits(event),
-      feature_enabled: is_feature_enabled?(event.workspace_id, :visitor_intelligence),
+      feature_enabled: feature_enabled?(event.workspace_id, :visitor_intelligence),
       quality_score: calculate_event_quality_score(event)
     }
   end
@@ -852,9 +852,9 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
   defp check_ccpa_compliance(_event), do: true
   defp requires_anonymization?(_event), do: false
   defp get_consent_status(_event), do: :granted
-  defp is_workspace_active?(_workspace_id), do: true
+  defp workspace_active?(_workspace_id), do: true
   defp check_rate_limits(_event), do: :passed
-  defp is_feature_enabled?(_workspace_id, _feature), do: true
+  defp feature_enabled?(_workspace_id, _feature), do: true
   defp calculate_event_quality_score(_event), do: rand_float(0.7, 1.0)
   defp high_value_event?(_event), do: :rand.uniform() > 0.8
   defp real_time_required?(_event), do: :rand.uniform() > 0.7

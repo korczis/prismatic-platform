@@ -301,7 +301,7 @@ defmodule MIR.Plan do
       undefined_inputs =
         Enum.reject(op.inputs, fn input ->
           # Input is either an external input or produced by another operation
-          is_external_input?(input) or MapSet.member?(all_outputs, input)
+          external_input?(input) or MapSet.member?(all_outputs, input)
         end)
 
       if Enum.empty?(undefined_inputs) do
@@ -314,7 +314,7 @@ defmodule MIR.Plan do
     end)
   end
 
-  defp is_external_input?(input_name) do
+  defp external_input?(input_name) do
     # External inputs are typically simple names without prefixes
     # (e.g., "email", "person_name", not "op_email_breaches")
     not String.contains?(input_name, "_") or

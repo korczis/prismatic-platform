@@ -260,7 +260,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
   @impl true
   def handle_call(:get_status, _from, state) do
     status = %{
-      gitlab_configured: is_gitlab_configured?(state),
+      gitlab_configured: gitlab_configured?(state),
       aiad_agents_active: length(state.agents),
       three_nl_engines_ready: map_size(state.three_nl_engines),
       mycelial_nodes: map_size(state.mycelial_state),
@@ -302,7 +302,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
   # ===========================================================================
 
   defp execute_full_circle_sync(opts, state) do
-    if not is_gitlab_configured?(state) do
+    if not gitlab_configured?(state) do
       {:error, :gitlab_not_configured}
     else
       try do
@@ -513,7 +513,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
     Process.send_after(self(), :scheduled_evolution, interval)
   end
 
-  defp is_gitlab_configured?(state) do
+  defp gitlab_configured?(state) do
     token = state.gitlab_config.token
     token != nil and token != ""
   end

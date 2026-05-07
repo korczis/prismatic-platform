@@ -46,7 +46,7 @@ defmodule PrismaticClaude.Tickets.CompressionWorker do
         sessions =
           files
           |> Enum.filter(&String.ends_with?(&1, "-session.md"))
-          |> Enum.filter(&is_old_enough?(&1, cutoff_date))
+          |> Enum.filter(&old_enough?(&1, cutoff_date))
           |> Enum.map(&Path.join(session_dir, &1))
 
         {:ok, sessions}
@@ -56,7 +56,7 @@ defmodule PrismaticClaude.Tickets.CompressionWorker do
     end
   end
 
-  defp is_old_enough?(filename, cutoff_date) do
+  defp old_enough?(filename, cutoff_date) do
     case extract_date_from_filename(filename) do
       {:ok, file_date} -> Date.compare(file_date, cutoff_date) == :lt
       {:error, _} -> false

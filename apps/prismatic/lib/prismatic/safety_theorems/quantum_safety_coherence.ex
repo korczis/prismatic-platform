@@ -137,11 +137,11 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     coherence = compute_coherence(pre_state, post_state)
 
     cond do
-      not is_safe_state?(pre_state) ->
+      not safe_state?(pre_state) ->
         # Pre-condition not met, theorem vacuously holds
         {:ok, :coherent}
 
-      not is_safe_state?(post_state) ->
+      not safe_state?(post_state) ->
         {:error, :incoherent,
          %{
            reason: :safety_lost_on_collapse,
@@ -427,7 +427,7 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   defp compute_safety_expectation(%{safe: false}), do: 0.0
   defp compute_safety_expectation(_), do: 1.0
 
-  defp is_safe_state?(state) do
+  defp safe_state?(state) do
     compute_safety_expectation(state) >= 0.5
   end
 

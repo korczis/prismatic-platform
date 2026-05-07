@@ -435,14 +435,14 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
 
   defp discover_genservers do
     Process.list()
-    |> Enum.filter(&is_genserver?/1)
+    |> Enum.filter(&genserver?/1)
     |> Map.new(fn pid ->
       name = Process.info(pid, :registered_name) |> elem(1)
       {pid, %{name: name, tier: classify_tier(name)}}
     end)
   end
 
-  defp is_genserver?(pid) do
+  defp genserver?(pid) do
     case Process.info(pid, :dictionary) do
       {:dictionary, dict} ->
         Keyword.has_key?(dict, :"$initial_call")

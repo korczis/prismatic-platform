@@ -87,14 +87,14 @@ defmodule Credo.Check.Prismatic.LiveViewComponentPatterns do
     exclude_paths = Params.get(params, :exclude_paths, @default_params)
 
     # Only check LiveView modules
-    if is_liveview_file?(source_file.filename, exclude_paths) do
+    if liveview_file?(source_file.filename, exclude_paths) do
       check_liveview_patterns(source_file, issue_meta, params)
     else
       []
     end
   end
 
-  defp is_liveview_file?(filename, exclude_paths) do
+  defp liveview_file?(filename, exclude_paths) do
     downcased = String.downcase(filename)
 
     is_live = String.contains?(downcased, "_live") or String.contains?(downcased, "/live/")

@@ -180,7 +180,7 @@ defmodule PrismaticWeb.Docs.Scanner do
       # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       |> Path.wildcard()
       |> Enum.filter(&File.regular?/1)
-      |> Enum.filter(&is_documentation_file?/1)
+      |> Enum.filter(&documentation_file?/1)
       |> Enum.sort()
 
     {:ok, files}
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Docs.Scanner do
     cross_refs =
       Enum.flat_map(documents, fn doc ->
         doc.links
-        |> Enum.filter(&is_internal_link?/1)
+        |> Enum.filter(&internal_link?/1)
         |> Enum.map(fn link ->
           %{
             source: doc.path,
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Docs.Scanner do
     }
   end
 
-  defp is_documentation_file?(file_path) do
+  defp documentation_file?(file_path) do
     extension = Path.extname(file_path)
     extension in @doc_extensions
   end
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.Docs.Scanner do
     |> Map.put(:has_frontmatter, frontmatter != %{})
   end
 
-  defp is_internal_link?(%{href: href}) do
+  defp internal_link?(%{href: href}) do
     not String.starts_with?(href, "http://") and
       not String.starts_with?(href, "https://") and
       not String.starts_with?(href, "mailto:") and

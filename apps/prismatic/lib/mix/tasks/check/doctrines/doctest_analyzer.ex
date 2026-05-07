@@ -71,8 +71,8 @@ defmodule Mix.Tasks.Check.Doctrines.DoctestAnalyzer do
             line: line,
             has_doc: has_doc?(lines, line),
             has_doctest: has_doctest?(lines, line),
-            is_callback: is_callback?(name, uses, impl_lines, line),
-            is_delegate: is_delegate?(ast, name),
+            is_callback: callback?(name, uses, impl_lines, line),
+            is_delegate: delegate?(ast, name),
             doc_is_false: has_doc_false?(lines, line)
           }
         end)
@@ -160,7 +160,7 @@ defmodule Mix.Tasks.Check.Doctrines.DoctestAnalyzer do
   end
 
   # Check if function name is a known callback
-  defp is_callback?(name, uses, impl_lines, def_line) do
+  defp callback?(name, uses, impl_lines, def_line) do
     # Check explicit @impl true within 3 lines above def
     impl_nearby =
       Enum.any?((def_line - 3)..max(def_line - 1, 1)//1, fn l ->
@@ -198,25 +198,25 @@ defmodule Mix.Tasks.Check.Doctrines.DoctestAnalyzer do
   defp uses_phoenix_controller?(_), do: false
 
   # Check if function is a defdelegate
-  defp is_delegate?(ast, name) do
-    is_delegate_acc?(ast, name)
+  defp delegate?(ast, name) do
+    delegate_acc?(ast, name)
   end
 
-  defp is_delegate_acc?({:defdelegate, _, [{name, _, _} | _]}, name), do: true
+  defp delegate_acc?({:defdelegate, _, [{name, _, _} | _]}, name), do: true
 
-  defp is_delegate_acc?({_op, _meta, children}, name) when is_list(children) do
-    Enum.any?(children, &is_delegate_acc?(&1, name))
+  defp delegate_acc?({_op, _meta, children}, name) when is_list(children) do
+    Enum.any?(children, &delegate_acc?(&1, name))
   end
 
-  defp is_delegate_acc?({left, right}, name) do
-    is_delegate_acc?(left, name) or is_delegate_acc?(right, name)
+  defp delegate_acc?({left, right}, name) do
+    delegate_acc?(left, name) or delegate_acc?(right, name)
   end
 
-  defp is_delegate_acc?(list, name) when is_list(list) do
-    Enum.any?(list, &is_delegate_acc?(&1, name))
+  defp delegate_acc?(list, name) when is_list(list) do
+    Enum.any?(list, &delegate_acc?(&1, name))
   end
 
-  defp is_delegate_acc?(_, _name), do: false
+  defp delegate_acc?(_, _name), do: false
 
   # Scan backwards from def line to find @doc (up to 30 lines for long docstrings)
   defp has_doc?(lines, def_line) do

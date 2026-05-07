@@ -489,7 +489,7 @@ defmodule Prismatic.Formal.PrologRulesTest do
             String.split(args, ",")
             |> Enum.map(&String.trim/1)
             |> Enum.filter(&(String.length(&1) > 0))
-            |> Enum.filter(&is_variable?/1)
+            |> Enum.filter(&variable?/1)
 
           for var <- vars do
             first_char = String.at(var, 0)
@@ -537,7 +537,7 @@ defmodule Prismatic.Formal.PrologRulesTest do
     |> length()
   end
 
-  defp is_variable?(term) do
+  defp variable?(term) do
     # A Prolog variable starts with uppercase or underscore
     # and contains only alphanumeric and underscore
     term = String.trim(term)

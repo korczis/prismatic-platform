@@ -358,7 +358,7 @@ defmodule Prismatic.Evolution.Analyzer do
         |> Enum.map(fn %{file: file, line: line_num, content: content} ->
           parse_todo_line("#{file}:#{line_num}:#{content}")
         end)
-        |> Enum.reject(&is_excluded_todo?/1)
+        |> Enum.reject(&excluded_todo?/1)
 
       with_ticket = Enum.count(todos, & &1.has_ticket)
       without_ticket = length(todos) - with_ticket
@@ -377,7 +377,7 @@ defmodule Prismatic.Evolution.Analyzer do
   end
 
   # Advanced TODO filtering with comprehensive exclusion patterns
-  defp is_excluded_todo?(todo) do
+  defp excluded_todo?(todo) do
     cond do
       # Exclude test fixtures for TODO validation
       String.contains?(todo.file, "todo_without_ticket_test.exs") ->

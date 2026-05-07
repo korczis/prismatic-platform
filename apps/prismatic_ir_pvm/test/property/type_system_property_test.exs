@@ -129,7 +129,7 @@ defmodule PVM.TypeSystemPropertyTest do
 
     property "type is always subtype of itself" do
       check all(type <- pvm_type(), max_runs: 100) do
-        assert is_subtype?(type, type)
+        assert subtype?(type, type)
       end
     end
   end
@@ -149,7 +149,7 @@ defmodule PVM.TypeSystemPropertyTest do
 
     property "any is supertype of all types" do
       check all(type <- pvm_type(), max_runs: 100) do
-        assert is_subtype?(type, :any)
+        assert subtype?(type, :any)
       end
     end
   end
@@ -157,7 +157,7 @@ defmodule PVM.TypeSystemPropertyTest do
   describe "numeric type properties" do
     property "integer is subtype of float" do
       check all(_ <- constant(:ok), max_runs: 10) do
-        assert is_subtype?(:integer, :float)
+        assert subtype?(:integer, :float)
       end
     end
 
@@ -183,13 +183,13 @@ defmodule PVM.TypeSystemPropertyTest do
   describe "string type properties" do
     property "atom is subtype of string" do
       check all(_ <- constant(:ok), max_runs: 10) do
-        assert is_subtype?(:atom, :string)
+        assert subtype?(:atom, :string)
       end
     end
 
     property "binary is subtype of string" do
       check all(_ <- constant(:ok), max_runs: 10) do
-        assert is_subtype?(:binary, :string)
+        assert subtype?(:binary, :string)
       end
     end
 
@@ -206,7 +206,7 @@ defmodule PVM.TypeSystemPropertyTest do
         specific_list = {:list, element_type}
         generic_list = {:list, :any}
 
-        assert is_subtype?(specific_list, generic_list)
+        assert subtype?(specific_list, generic_list)
       end
     end
 
@@ -219,7 +219,7 @@ defmodule PVM.TypeSystemPropertyTest do
         specific_map = {:map, key_type, value_type}
         generic_map = {:map, :any, :any}
 
-        assert is_subtype?(specific_map, generic_map)
+        assert subtype?(specific_map, generic_map)
       end
     end
   end
@@ -234,7 +234,7 @@ defmodule PVM.TypeSystemPropertyTest do
 
         # All values should be valid types
         Enum.each(Map.values(env), fn value ->
-          assert is_valid_type?(value)
+          assert valid_type?(value)
         end)
       end
     end
@@ -356,34 +356,34 @@ defmodule PVM.TypeSystemPropertyTest do
       from_type == to_type -> true
       from_type == :any -> true
       to_type == :any -> true
-      is_subtype?(from_type, to_type) -> true
+      subtype?(from_type, to_type) -> true
       has_implicit_conversion?(from_type, to_type) -> true
       true -> false
     end
   end
 
-  defp is_subtype?(sub_type, super_type) do
+  defp subtype?(sub_type, super_type) do
     cond do
       sub_type == super_type -> true
       super_type == :any -> true
-      is_integer_subtype?(sub_type, super_type) -> true
-      is_string_subtype?(sub_type, super_type) -> true
-      is_collection_subtype?(sub_type, super_type) -> true
+      integer_subtype?(sub_type, super_type) -> true
+      string_subtype?(sub_type, super_type) -> true
+      collection_subtype?(sub_type, super_type) -> true
       true -> false
     end
   end
 
-  defp is_integer_subtype?(sub, super) do
+  defp integer_subtype?(sub, super) do
     sub in [:integer, :float] and super == :float
   end
 
-  defp is_string_subtype?(sub, super) do
+  defp string_subtype?(sub, super) do
     sub in [:atom, :binary] and super == :string
   end
 
-  defp is_collection_subtype?({:list, _}, {:list, :any}), do: true
-  defp is_collection_subtype?({:map, _, _}, {:map, :any, :any}), do: true
-  defp is_collection_subtype?(_, _), do: false
+  defp collection_subtype?({:list, _}, {:list, :any}), do: true
+  defp collection_subtype?({:map, _, _}, {:map, :any, :any}), do: true
+  defp collection_subtype?(_, _), do: false
 
   defp has_implicit_conversion?(from, to) do
     case {from, to} do
@@ -397,7 +397,7 @@ defmodule PVM.TypeSystemPropertyTest do
     end
   end
 
-  defp is_valid_type?(type) do
+  defp valid_type?(type) do
     case type do
       t when is_atom(t) -> true
       {:list, _} -> true

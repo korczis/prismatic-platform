@@ -214,7 +214,7 @@ defmodule PrismaticApi.Health do
             app_name: app_name,
             endpoints_from_app: count_app_endpoints(app_name),
             tier: determine_app_tier(app_name),
-            critical: is_critical_app?(app_name),
+            critical: critical_app?(app_name),
             recovery_available: recovery_available?(app_name)
           })
 
@@ -577,7 +577,7 @@ defmodule PrismaticApi.Health do
     end
   end
 
-  defp is_critical_app?(app_name) do
+  defp critical_app?(app_name) do
     determine_app_tier(app_name) <= 2
   end
 

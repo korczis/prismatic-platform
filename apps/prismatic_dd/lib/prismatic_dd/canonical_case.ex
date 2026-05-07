@@ -222,7 +222,7 @@ defmodule PrismaticDd.CanonicalCase do
     source_format =
       cond do
         Map.get(manifest, "status") in @stub_statuses -> :stub_manifest
-        is_stub_findings?(manifest) -> :stub_manifest
+        stub_findings?(manifest) -> :stub_manifest
         true -> :static_manifest
       end
 
@@ -420,7 +420,7 @@ defmodule PrismaticDd.CanonicalCase do
 
   defp normalize_key_findings(_), do: %{positive: [], yellow_flags: [], red_flags_blocking: []}
 
-  defp is_stub_findings?(manifest) do
+  defp stub_findings?(manifest) do
     kf = Map.get(manifest, "key_findings", %{})
     pos = Map.get(kf, "positive", [])
     yel = Map.get(kf, "yellow_flags", [])

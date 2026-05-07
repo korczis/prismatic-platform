@@ -165,12 +165,12 @@ defmodule Prismatic.Modalities.Schema.ModalityEvent do
         is_nil(old_value) ->
           %{type: :initial, value: nil}
 
-        is_scalar_value?(old_value) and is_scalar_value?(new_value) ->
+        scalar_value?(old_value) and scalar_value?(new_value) ->
           old_scalar = Map.get(old_value, "value") || Map.get(old_value, :value) || 0
           new_scalar = Map.get(new_value, "value") || Map.get(new_value, :value) || 0
           %{type: :scalar, delta: new_scalar - old_scalar}
 
-        is_vector_value?(old_value) and is_vector_value?(new_value) ->
+        vector_value?(old_value) and vector_value?(new_value) ->
           old_vec = Map.get(old_value, "value") || Map.get(old_value, :value) || []
           new_vec = Map.get(new_value, "value") || Map.get(new_value, :value) || []
 
@@ -193,19 +193,19 @@ defmodule Prismatic.Modalities.Schema.ModalityEvent do
     put_change(changeset, :delta, delta)
   end
 
-  defp is_scalar_value?(value) when is_map(value) do
+  defp scalar_value?(value) when is_map(value) do
     val = Map.get(value, "value") || Map.get(value, :value)
     is_number(val)
   end
 
-  defp is_scalar_value?(_), do: false
+  defp scalar_value?(_), do: false
 
-  defp is_vector_value?(value) when is_map(value) do
+  defp vector_value?(value) when is_map(value) do
     val = Map.get(value, "value") || Map.get(value, :value)
     is_list(val) and Enum.all?(val, &is_number/1)
   end
 
-  defp is_vector_value?(_), do: false
+  defp vector_value?(_), do: false
 
   @doc """
   Returns all available entity types.

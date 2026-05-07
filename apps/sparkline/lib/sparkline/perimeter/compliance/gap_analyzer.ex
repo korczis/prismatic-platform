@@ -166,7 +166,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
         paragraph: gap.paragraph,
         priority_score: calculate_priority_score(gap),
         effort_estimate: estimate_effort(gap),
-        quick_win: is_quick_win?(gap),
+        quick_win: quick_win?(gap),
         dependencies: identify_gap_dependencies(gap)
       }
     end)
@@ -579,7 +579,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp identify_quick_wins(gap_analysis) do
     gap_analysis.detailed_gaps
-    |> Enum.filter(&is_quick_win?/1)
+    |> Enum.filter(&quick_win?/1)
     |> Enum.take(10)
     |> Enum.map(fn gap ->
       %{
@@ -592,7 +592,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
     end)
   end
 
-  defp is_quick_win?(gap) do
+  defp quick_win?(gap) do
     gap.coverage_percentage >= 80 and
       length(gap.missing_requirements) <= 2
   end

@@ -83,7 +83,7 @@ defmodule PrismaticWeb.PubSubPropertyTest do
         parent_topic = parent
         child_topic = "#{parent}:#{child}"
 
-        assert is_subtopic?(child_topic, parent_topic)
+        assert subtopic?(child_topic, parent_topic)
       end
     end
 
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.PubSubPropertyTest do
     |> String.replace(~r/[^a-z0-9:_-]/, "")
   end
 
-  defp is_subtopic?(child, parent) do
+  defp subtopic?(child, parent) do
     String.starts_with?(child, parent <> ":")
   end
 
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.PubSubPropertyTest do
   defp simulate_broadcast(topic, _message, subscriptions) do
     subscriptions
     |> Enum.filter(fn sub ->
-      sub.topic == topic or is_subtopic?(topic, sub.topic)
+      sub.topic == topic or subtopic?(topic, sub.topic)
     end)
     |> length()
   end
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.PubSubPropertyTest do
   defp simulate_filtered_broadcast(topic, message, subscriptions) do
     subscriptions
     |> Enum.filter(fn sub ->
-      topic_matches = sub.topic == topic or is_subtopic?(topic, sub.topic)
+      topic_matches = sub.topic == topic or subtopic?(topic, sub.topic)
       filter_matches = sub.filter == nil or sub.filter.event_type == message.type
       topic_matches and filter_matches
     end)

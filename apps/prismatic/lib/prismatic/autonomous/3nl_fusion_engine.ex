@@ -223,7 +223,7 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine do
   def should_analyze?(input) do
     # Quick heuristics to determine if full analysis is needed
     cond do
-      is_critical_issue?(input) -> true
+      critical_issue?(input) -> true
       has_pattern_match?(input) -> true
       exceeds_threshold?(input) -> true
       true -> false
@@ -288,13 +288,13 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine do
     end
   end
 
-  defp is_critical_issue?(input) when is_map(input) do
+  defp critical_issue?(input) when is_map(input) do
     Map.get(input, :severity) == :critical or
       Map.get(input, :type) == :compilation_error or
       Map.get(input, :blocking, false)
   end
 
-  defp is_critical_issue?(_), do: false
+  defp critical_issue?(_), do: false
 
   defp has_pattern_match?(input) when is_map(input) do
     patterns = Map.get(input, :patterns, [])

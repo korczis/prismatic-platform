@@ -1023,7 +1023,7 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
       # Partition into true positives and Phoenix safe patterns
       {true_positives, phoenix_safe} =
         Enum.split_with(all_violations, fn v ->
-          not is_phoenix_safe_pattern?(v.full_line)
+          not phoenix_safe_pattern?(v.full_line)
         end)
 
       {true_positives, length(phoenix_safe)}
@@ -1031,7 +1031,7 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
   end
 
   # Check if a line contains a Phoenix safe pattern or Keyword list safe pattern
-  defp is_phoenix_safe_pattern?(line) do
+  defp phoenix_safe_pattern?(line) do
     is_phoenix_safe =
       Enum.any?(@phoenix_safe_patterns, fn pattern ->
         Regex.match?(pattern, line)

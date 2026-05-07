@@ -95,7 +95,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
     limitations = get_in(analysis_result, [:decision_brief, :limitations]) || []
 
     Enum.reduce(limitations, contradictions, fn limitation, acc ->
-      if is_unjustified_limitation?(limitation) do
+      if unjustified_limitation?(limitation) do
         [
           %{
             type: :unjustified_limitation,
@@ -537,7 +537,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
     Enum.any?(positive_phrases, &String.contains?(String.downcase(text), &1))
   end
 
-  defp is_unjustified_limitation?(limitation) do
+  defp unjustified_limitation?(limitation) do
     justification_patterns = [
       ~r/score.*below.*\d+\.\d+/,
       ~r/under.*\d+.*characters?/,

@@ -159,7 +159,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CTLogClient do
       certificates
       |> Enum.map(&transform_crtsh_entry/1)
       |> Enum.filter(fn cert ->
-        include_expired || is_certificate_valid?(cert, now)
+        include_expired || certificate_valid?(cert, now)
       end)
       |> Enum.take(100)  # Limit results
 
@@ -196,7 +196,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CTLogClient do
     {:ok, []}
   end
 
-  defp is_certificate_valid?(cert, now) do
+  defp certificate_valid?(cert, now) do
     case parse_timestamp(cert.not_after) do
       {:ok, expiry} -> DateTime.compare(expiry, now) == :gt
       _ -> false

@@ -162,11 +162,11 @@ defmodule PrismaticNabla.Levels.SelfModeling do
       subject = Map.get(content, :subject)
 
       subject == :self or subject == "self" or subject == "I" or
-        is_self_referential?(content)
+        self_referential?(content)
     end)
   end
 
-  defp is_self_referential?(content) when is_map(content) do
+  defp self_referential?(content) when is_map(content) do
     text =
       content
       |> Map.values()
@@ -177,7 +177,7 @@ defmodule PrismaticNabla.Levels.SelfModeling do
     String.contains?(text, ["myself", "my own", "i am", "i believe", "i want"])
   end
 
-  defp is_self_referential?(_), do: false
+  defp self_referential?(_), do: false
 
   defp extract_traits(self_beliefs) do
     # Use centralized Trait module - focus on cognitive and emotional traits for self-modeling

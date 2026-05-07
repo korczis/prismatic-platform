@@ -101,19 +101,19 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
 
   defp validate_not_private_host(host) do
     cond do
-      is_localhost?(host) -> {:error, :localhost_blocked}
-      is_private_ip?(host) -> {:error, :private_ip_blocked}
+      localhost?(host) -> {:error, :localhost_blocked}
+      private_ip?(host) -> {:error, :private_ip_blocked}
       true -> :ok
     end
   end
 
-  defp is_localhost?(host) do
+  defp localhost?(host) do
     host in ["localhost", "127.0.0.1", "::1", "0.0.0.0"]
   end
 
-  defp is_private_ip?(host) do
+  defp private_ip?(host) do
     case parse_ip_address(host) do
-      {:ok, ip_tuple} -> is_private_ip_tuple?(ip_tuple)
+      {:ok, ip_tuple} -> private_ip_tuple?(ip_tuple)
       # Not an IP, let DNS validation handle it
       :error -> false
     end
@@ -126,24 +126,24 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     end
   end
 
-  defp is_private_ip_tuple?({a, _, _, _}) when a == 0, do: true
-  defp is_private_ip_tuple?({a, _, _, _}) when a == 10, do: true
-  defp is_private_ip_tuple?({a, _, _, _}) when a == 127, do: true
-  defp is_private_ip_tuple?({a, b, _, _}) when a == 169 and b == 254, do: true
-  defp is_private_ip_tuple?({a, b, _, _}) when a == 172 and b >= 16 and b <= 31, do: true
-  defp is_private_ip_tuple?({a, b, _, _}) when a == 192 and b == 168, do: true
+  defp private_ip_tuple?({a, _, _, _}) when a == 0, do: true
+  defp private_ip_tuple?({a, _, _, _}) when a == 10, do: true
+  defp private_ip_tuple?({a, _, _, _}) when a == 127, do: true
+  defp private_ip_tuple?({a, b, _, _}) when a == 169 and b == 254, do: true
+  defp private_ip_tuple?({a, b, _, _}) when a == 172 and b >= 16 and b <= 31, do: true
+  defp private_ip_tuple?({a, b, _, _}) when a == 192 and b == 168, do: true
   # Multicast + reserved
-  defp is_private_ip_tuple?({a, _, _, _}) when a >= 224, do: true
+  defp private_ip_tuple?({a, _, _, _}) when a >= 224, do: true
   # IPv6 private ranges
   # ::1 loopback
-  defp is_private_ip_tuple?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
+  defp private_ip_tuple?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
   # fe80::/10 link-local
-  defp is_private_ip_tuple?({0xFE80, _, _, _, _, _, _, _}), do: true
+  defp private_ip_tuple?({0xFE80, _, _, _, _, _, _, _}), do: true
   # fc00::/7 unique local
-  defp is_private_ip_tuple?({0xFC00, _, _, _, _, _, _, _}), do: true
+  defp private_ip_tuple?({0xFC00, _, _, _, _, _, _, _}), do: true
   # fd00::/8 unique local
-  defp is_private_ip_tuple?({0xFD00, _, _, _, _, _, _, _}), do: true
-  defp is_private_ip_tuple?(_), do: false
+  defp private_ip_tuple?({0xFD00, _, _, _, _, _, _, _}), do: true
+  defp private_ip_tuple?(_), do: false
 
   # No whitelist = allow all external
   defp validate_whitelist(_host, []), do: :ok
@@ -179,7 +179,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     # the resolved IP is not a private address
     case resolve_host_with_timeout(host, @dns_timeout) do
       {:ok, ip_addresses} ->
-        if Enum.any?(ip_addresses, &is_private_ip_tuple?/1) do
+        if Enum.any?(ip_addresses, &private_ip_tuple?/1) do
           Logger.warning("[SSRF] DNS rebinding attempt detected for host: #{host}")
           {:error, :dns_rebinding_detected}
         else

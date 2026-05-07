@@ -248,7 +248,7 @@ defmodule Mix.Tasks.Hygiene.Clean do
   defp find_contaminated_files(base_path) do
     # Use File.ls!/1 and recursively traverse directories
     find_files_recursive(base_path)
-    |> Enum.filter(&is_contaminated_file?/1)
+    |> Enum.filter(&contaminated_file?/1)
   end
 
   defp find_files_recursive(dir) do
@@ -290,7 +290,7 @@ defmodule Mix.Tasks.Hygiene.Clean do
     ] or String.starts_with?(dirname, ".")
   end
 
-  defp is_contaminated_file?(file_path) do
+  defp contaminated_file?(file_path) do
     basename = Path.basename(file_path)
 
     Enum.any?(@all_patterns, fn pattern ->
@@ -417,7 +417,7 @@ defmodule Mix.Tasks.Hygiene.Clean do
           |> String.split("\n")
           |> Enum.filter(&(&1 != ""))
 
-        contaminated_staged = Enum.filter(staged_files, &is_contaminated_file?/1)
+        contaminated_staged = Enum.filter(staged_files, &contaminated_file?/1)
 
         if contaminated_staged == [] do
           Mix.shell().info("#{IO.ANSI.green()}✅ Git staging area is clean#{IO.ANSI.reset()}")

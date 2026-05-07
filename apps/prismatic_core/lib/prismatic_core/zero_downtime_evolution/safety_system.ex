@@ -314,7 +314,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SafetySystem do
     concerns = ["Module hot-loading may cause process crashes"]
 
     # Add specific concerns based on module analysis
-    if is_critical_module?(old_module) do
+    if critical_module?(old_module) do
       concerns ++ ["Critical module replacement requires extra caution"]
     else
       concerns
@@ -629,12 +629,12 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.SafetySystem do
   defp involves_data_changes?({:modify_schema, _, _}), do: true
   defp involves_data_changes?(_), do: false
 
-  defp is_critical_module?(module) when is_atom(module) do
+  defp critical_module?(module) when is_atom(module) do
     # Define critical modules that require extra safety
     critical_modules = [:application_controller, :kernel, :code_server]
     module in critical_modules
   end
-  defp is_critical_module?(_), do: false
+  defp critical_module?(_), do: false
 
   ## Default implementations for complex validation operations
   ## These would need actual implementation based on system internals

@@ -438,13 +438,13 @@ defmodule Mix.Tasks.Mycelial.Propagate do
   defp identify_domain_targets(domains) do
     if "all" in domains do
       Path.wildcard("**/*.{ex,exs,md}")
-      |> Enum.filter(&is_propagation_target?/1)
+      |> Enum.filter(&propagation_target?/1)
     else
       Enum.flat_map(domains, &get_domain_files/1)
     end
   end
 
-  defp is_propagation_target?(file_path) do
+  defp propagation_target?(file_path) do
     # Avoid propagating to certain paths
     not (String.contains?(file_path, "_build/") or
          String.contains?(file_path, "deps/") or

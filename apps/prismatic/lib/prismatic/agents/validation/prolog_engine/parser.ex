@@ -208,19 +208,19 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
         nil
 
       # Numbers
-      is_number_string?(term_string) ->
+      number_string?(term_string) ->
         parse_number(term_string)
 
       # Quoted strings
-      is_quoted_string?(term_string) ->
+      quoted_string?(term_string) ->
         parse_quoted_string(term_string)
 
       # Lists
-      is_list_string?(term_string) ->
+      list_string?(term_string) ->
         parse_list(term_string)
 
       # Compound terms
-      is_compound_term?(term_string) ->
+      compound_term?(term_string) ->
         parse_compound_term(term_string)
 
       # Atoms
@@ -229,7 +229,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     end
   end
 
-  defp is_number_string?(string) do
+  defp number_string?(string) do
     String.match?(string, ~r/^-?\d+(\.\d+)?$/)
   end
 
@@ -241,7 +241,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     end
   end
 
-  defp is_quoted_string?(string) do
+  defp quoted_string?(string) do
     (String.starts_with?(string, "\"") and String.ends_with?(string, "\"")) or
       (String.starts_with?(string, "'") and String.ends_with?(string, "'"))
   end
@@ -260,7 +260,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     |> String.replace("\\\\", "\\")
   end
 
-  defp is_list_string?(string) do
+  defp list_string?(string) do
     String.starts_with?(string, "[") and String.ends_with?(string, "]")
   end
 
@@ -278,7 +278,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     end
   end
 
-  defp is_compound_term?(string) do
+  defp compound_term?(string) do
     String.contains?(string, "(") and String.ends_with?(string, ")")
   end
 
@@ -470,7 +470,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
       is_tuple(term) and tuple_size(term) == 0 ->
         {:error, :empty_tuple}
 
-      is_list(term) and not is_proper_list?(term) ->
+      is_list(term) and not proper_list?(term) ->
         {:error, :improper_list}
 
       true ->
@@ -478,7 +478,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     end
   end
 
-  defp is_proper_list?(list) do
+  defp proper_list?(list) do
     _length = length(list)
     true
   rescue

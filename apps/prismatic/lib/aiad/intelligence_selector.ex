@@ -262,7 +262,7 @@ defmodule AIAD.IntelligenceSelector do
         :p2
 
       # P3: Domain-specific agents
-      is_domain_specialist?(agent, analysis) ->
+      domain_specialist?(agent, analysis) ->
         :p3
 
       # P4: Optional agents
@@ -271,7 +271,7 @@ defmodule AIAD.IntelligenceSelector do
     end
   end
 
-  defp is_domain_specialist?(agent, analysis) do
+  defp domain_specialist?(agent, analysis) do
     agent_domains = Map.get(agent, "primary_domains", [])
 
     (analysis.structure.has_api and Enum.any?(agent_domains, &String.contains?(&1, "API"))) or

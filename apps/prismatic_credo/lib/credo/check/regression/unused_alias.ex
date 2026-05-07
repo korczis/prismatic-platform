@@ -48,7 +48,7 @@ defmodule Credo.Check.Regression.UnusedAlias do
 
     unused_aliases =
       Enum.filter(aliases, fn {alias_name, _line} ->
-        not is_alias_used?(module_ast, alias_name)
+        not alias_used?(module_ast, alias_name)
       end)
 
     Enum.map(unused_aliases, fn {alias_name, line_no} ->
@@ -77,9 +77,9 @@ defmodule Credo.Check.Regression.UnusedAlias do
     {ast, aliases}
   end
 
-  defp is_alias_used?(nil, _alias_name), do: false
+  defp alias_used?(nil, _alias_name), do: false
 
-  defp is_alias_used?(ast, alias_name) do
+  defp alias_used?(ast, alias_name) do
     {_ast, found} =
       Macro.prewalk(ast, false, fn
         {:__aliases__, _, [^alias_name | _]} = node, _acc ->

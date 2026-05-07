@@ -714,7 +714,7 @@ defmodule Prismatic.Investigations.IRResult do
                 ip: trimmed,
                 version: :ipv4,
                 valid: true,
-                private: is_private_ipv4?(parts),
+                private: private_ipv4?(parts),
                 class: classify_ipv4(first_octet)
               }
 
@@ -987,8 +987,8 @@ defmodule Prismatic.Investigations.IRResult do
   end
 
   # Check if IPv4 is private
-  @spec is_private_ipv4?(list(integer())) :: boolean()
-  defp is_private_ipv4?([first, second | _rest]) do
+  @spec private_ipv4?(list(integer())) :: boolean()
+  defp private_ipv4?([first, second | _rest]) do
     cond do
       # 10.0.0.0/8
       first == 10 -> true

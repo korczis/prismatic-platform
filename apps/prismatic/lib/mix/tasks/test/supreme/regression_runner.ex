@@ -110,11 +110,11 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
   defp filter_regression_apps(apps) do
     apps
     |> Enum.filter(fn app ->
-      is_critical_app?(app) || has_regression_tests?(app)
+      critical_app?(app) || has_regression_tests?(app)
     end)
   end
 
-  defp is_critical_app?(app) do
+  defp critical_app?(app) do
     app in @critical_apps ||
       String.contains?(app, ["web", "api", "storage", "osint", "agent"])
   end
@@ -178,7 +178,7 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
 
     # Generate missing regression tests for critical apps
     generated_tests =
-      if is_critical_app?(app) && Enum.empty?(existing_tests) do
+      if critical_app?(app) && Enum.empty?(existing_tests) do
         generate_regression_tests_for_app(app)
       else
         []

@@ -679,7 +679,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
 
     deduplicated =
       Enum.reduce(all_artifacts, [], fn artifact, acc ->
-        if is_duplicate_artifact?(artifact, acc) do
+        if duplicate_artifact?(artifact, acc) do
           acc
         else
           [artifact | acc]
@@ -1169,7 +1169,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
     end
   end
 
-  defp is_duplicate_artifact?(artifact, existing_artifacts) do
+  defp duplicate_artifact?(artifact, existing_artifacts) do
     artifact_data_hash = hash_data(Map.get(artifact, :data, %{}))
 
     Enum.any?(existing_artifacts, fn existing ->

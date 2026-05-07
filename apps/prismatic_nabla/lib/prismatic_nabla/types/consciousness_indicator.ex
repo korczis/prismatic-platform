@@ -148,7 +148,7 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicator do
       beliefs
       |> Enum.count(fn belief ->
         content = Map.get(belief, :content, %{})
-        is_self_referential?(content)
+        self_referential?(content)
       end)
 
     total = max(1, length(beliefs))
@@ -328,7 +328,7 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicator do
 
   # Private functions
 
-  defp is_self_referential?(content) when is_map(content) do
+  defp self_referential?(content) when is_map(content) do
     subject = Map.get(content, :subject, "")
     about = Map.get(content, :about, "")
 
@@ -340,7 +340,7 @@ defmodule PrismaticNabla.Types.ConsciousnessIndicator do
     end)
   end
 
-  defp is_self_referential?(_), do: false
+  defp self_referential?(_), do: false
 
   defp calculate_overall_score(measurements) do
     weighted_sum =

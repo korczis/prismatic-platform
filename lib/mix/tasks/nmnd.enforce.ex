@@ -173,7 +173,7 @@ defmodule Mix.Tasks.Nmnd.Enforce do
               line_content: String.trim(line),
               violation: match,
               severity: determine_violation_severity(type, file_path),
-              auto_fixable: is_auto_fixable?(type, line)
+              auto_fixable: auto_fixable?(type, line)
             }
           ]
       end
@@ -198,7 +198,7 @@ defmodule Mix.Tasks.Nmnd.Enforce do
     end
   end
 
-  defp is_auto_fixable?(type, line) do
+  defp auto_fixable?(type, line) do
     case type do
       :hardcoded_scores -> String.contains?(line, "# TODO")
       :placeholder_code -> String.contains?(line, "# TODO")

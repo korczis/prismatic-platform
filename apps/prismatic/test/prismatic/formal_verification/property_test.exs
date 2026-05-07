@@ -310,13 +310,13 @@ defmodule Prismatic.FormalVerification.PropertyTest do
 
     property "blocking errors are error level or above" do
       check all(severity <- StreamData.member_of([:error, :critical, :fatal])) do
-        assert is_blocking_error?(severity)
+        assert blocking_error?(severity)
       end
     end
 
     property "non-blocking errors are info or warning" do
       check all(severity <- StreamData.member_of([:info, :warning])) do
-        refute is_blocking_error?(severity)
+        refute blocking_error?(severity)
       end
     end
 
@@ -437,7 +437,7 @@ defmodule Prismatic.FormalVerification.PropertyTest do
     point.severity * (1 + div(point.age_days, 7))
   end
 
-  defp is_blocking_error?(severity) do
+  defp blocking_error?(severity) do
     severity in [:error, :critical, :fatal]
   end
 

@@ -82,7 +82,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
     # Determine applicable regulations
     country_code = get_country_code(event)
     applies_gdpr = is_gdpr_region?(country_code)
-    applies_ccpa = is_ccpa_region?(country_code)
+    applies_ccpa = ccpa_region?(country_code)
 
     # Check privacy signals
     dnt_enabled = check_dnt_internal(event)
@@ -135,7 +135,7 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
         # GDPR requires consent for analytics and enrichment
         [:analytics, :enrichment, :marketing]
 
-      is_ccpa_region?(country_code) ->
+      ccpa_region?(country_code) ->
         # CCPA allows opt-out model
         [:marketing]
 
@@ -312,8 +312,8 @@ defmodule PrismaticVisitorIntelligence.Compliance.DecisionEngine do
     end
   end
 
-  defp is_ccpa_region?(nil), do: false
-  defp is_ccpa_region?(code) when is_binary(code), do: code == "US-CA"
+  defp ccpa_region?(nil), do: false
+  defp ccpa_region?(code) when is_binary(code), do: code == "US-CA"
 
   defp generate_fingerprint(event) do
     ip = Map.get(event, :ip_address, "")

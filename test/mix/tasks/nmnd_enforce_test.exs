@@ -107,8 +107,8 @@ defmodule Mix.Tasks.Nmnd.EnforceTest do
       fixable_line = "overall_score: 100,  # TODO: Integrate with quality gate system"
       non_fixable_line = "raise \"not implemented\""
 
-      assert is_auto_fixable?(:hardcoded_scores, fixable_line) == true
-      assert is_auto_fixable?(:not_implemented, non_fixable_line) == false
+      assert auto_fixable?(:hardcoded_scores, fixable_line) == true
+      assert auto_fixable?(:not_implemented, non_fixable_line) == false
     end
   end
 
@@ -139,7 +139,7 @@ defmodule Mix.Tasks.Nmnd.EnforceTest do
               line_content: String.trim(line),
               violation: match,
               severity: determine_violation_severity(type, file_path),
-              auto_fixable: is_auto_fixable?(type, line)
+              auto_fixable: auto_fixable?(type, line)
             }]
         end
       end)
@@ -162,7 +162,7 @@ defmodule Mix.Tasks.Nmnd.EnforceTest do
     end
   end
 
-  defp is_auto_fixable?(type, line) do
+  defp auto_fixable?(type, line) do
     case type do
       :hardcoded_scores -> String.contains?(line, "# TODO")
       :placeholder_code -> String.contains?(line, "# TODO")

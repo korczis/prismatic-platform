@@ -139,7 +139,7 @@ defmodule Prismatic.MemoryTranscendence.ProcessScanner do
           current_function: process_info[:current_function],
           process_type: classify_process_type(process_info),
           priority: process_info[:priority] || :normal,
-          hibernation_candidate: is_hibernation_candidate?(process_info)
+          hibernation_candidate: hibernation_candidate?(process_info)
         }
     end
   end
@@ -292,7 +292,7 @@ defmodule Prismatic.MemoryTranscendence.ProcessScanner do
       info ->
         if should_include_process?(info, options) do
           enhanced_info = enhance_process_info(info)
-          %{enhanced_info | hibernation_candidate: is_hibernation_candidate?(enhanced_info)}
+          %{enhanced_info | hibernation_candidate: hibernation_candidate?(enhanced_info)}
         else
           nil
         end
@@ -301,12 +301,12 @@ defmodule Prismatic.MemoryTranscendence.ProcessScanner do
 
   defp should_include_process?(info, options) do
     memory_check = info.memory >= (options[:min_memory_mb] * 1024 * 1024)
-    system_check = options[:include_system_processes] or not is_system_process?(info)
+    system_check = options[:include_system_processes] or not system_process?(info)
 
     memory_check and system_check
   end
 
-  defp is_system_process?(info) do
+  defp system_process?(info) do
     case info.registered_name do
       nil -> false
       name -> name in @system_process_names
@@ -390,10 +390,10 @@ defmodule Prismatic.MemoryTranscendence.ProcessScanner do
     end
   end
 
-  defp is_hibernation_candidate?(process_info) do
+  defp hibernation_candidate?(process_info) do
     type_eligible = process_info[:process_type] in @hibernation_eligible_types
     not_hibernating = process_info[:status] != :hibernating
-    not_system = not is_system_process?(process_info)
+    not_system = not system_process?(process_info)
     sufficient_memory = process_info[:memory] > (1024 * 1024) # 1MB minimum
 
     type_eligible and not_hibernating and not_system and sufficient_memory

@@ -179,7 +179,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
       # Recent cache
       recent_fetched_at = DateTime.utc_now() |> DateTime.to_iso8601()
 
-      assert is_cache_fresh?(recent_fetched_at, :timer.hours(1))
+      assert cache_fresh?(recent_fetched_at, :timer.hours(1))
     end
 
     test "detects stale cache" do
@@ -189,7 +189,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
         |> DateTime.add(-2, :hour)
         |> DateTime.to_iso8601()
 
-      refute is_cache_fresh?(old_fetched_at, :timer.hours(1))
+      refute cache_fresh?(old_fetched_at, :timer.hours(1))
     end
 
     test "saves trends to cache", context do
@@ -618,7 +618,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
     _ -> []
   end
 
-  defp is_cache_fresh?(fetched_at_iso, max_age_ms) do
+  defp cache_fresh?(fetched_at_iso, max_age_ms) do
     case DateTime.from_iso8601(fetched_at_iso) do
       {:ok, fetched_at, _} ->
         age_ms = DateTime.diff(DateTime.utc_now(), fetched_at, :millisecond)

@@ -107,7 +107,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # This ensures 1:1 parity with the sync endpoint which returns the same formatted structure.
 
     # Check if this is already a canonical formatted response (has the canonical structure)
-    if is_canonical_response?(result) do
+    if canonical_response?(result) do
       # Already formatted by ResponseFormatter - return as-is with minimal transformation
       # Just ensure atom keys are converted to strings for JSON consistency
       result
@@ -119,7 +119,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   # Check if the result has the canonical structure from ResponseFormatter
-  defp is_canonical_response?(result) when is_map(result) do
+  defp canonical_response?(result) when is_map(result) do
     # A canonical response will have these top-level keys from ResponseFormatter
     # Check for both string and atom keys since JSONB might store as atoms
     (Map.has_key?(result, "meta") or Map.has_key?(result, :meta)) and
@@ -129,7 +129,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       (Map.has_key?(result, "interpretation") or Map.has_key?(result, :interpretation))
   end
 
-  defp is_canonical_response?(_), do: false
+  defp canonical_response?(_), do: false
 
   # ENHANCED STRING KEY CONVERSION: Ensures NO atom keys remain at any nesting level
   defp ensure_string_keys(struct) when is_struct(struct) do
@@ -170,7 +170,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     golden_result =
       case analysis.status do
         "completed" ->
-          if is_canonical_response?(result) do
+          if canonical_response?(result) do
             # Already formatted by ResponseFormatter - keep as-is
             result
           else
@@ -2785,7 +2785,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         {:suppress, :platform_contamination}
 
       # Trigger 4: Generic fallback detection
-      is_generic_fallback?(trait_key, trait_value) ->
+      generic_fallback?(trait_key, trait_value) ->
         {:suppress, :generic_fallback}
 
       # ENGINE v1.6.0: Genre-specific suppression
@@ -2898,7 +2898,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   # Check if this is generic fallback content
-  defp is_generic_fallback?(trait_key, trait_value) do
+  defp generic_fallback?(trait_key, trait_value) do
     # Generic traits with mid-range values are likely fallbacks
     generic_traits = ["general", "default", "standard", "basic", "unknown"]
     key_str = to_string(trait_key) |> String.downcase()

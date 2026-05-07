@@ -411,12 +411,12 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapter do
   @spec extract_storage_changes(map()) :: [map()]
   defp extract_storage_changes(operations_result) do
     Map.get(operations_result, :files_modified, [])
-    |> Enum.filter(&is_storage_file?/1)
+    |> Enum.filter(&storage_file?/1)
     |> Enum.map(&analyze_storage_change/1)
   end
 
-  @spec is_storage_file?(String.t()) :: boolean()
-  defp is_storage_file?(file_path) do
+  @spec storage_file?(String.t()) :: boolean()
+  defp storage_file?(file_path) do
     String.contains?(file_path, "prismatic_storage") or
       String.contains?(file_path, "storage")
   end

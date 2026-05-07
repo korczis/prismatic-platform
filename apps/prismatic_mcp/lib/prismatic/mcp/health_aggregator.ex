@@ -251,9 +251,9 @@ defmodule Prismatic.MCP.HealthAggregator do
     case Prismatic.MCP.ServerManager.list_servers() do
       servers when is_list(servers) ->
         # Group servers by priority
-        essential_servers = Enum.filter(servers, &is_essential_server?(&1.name))
-        important_servers = Enum.filter(servers, &is_important_server?(&1.name))
-        optional_servers = Enum.filter(servers, &is_optional_server?(&1.name))
+        essential_servers = Enum.filter(servers, &essential_server?(&1.name))
+        important_servers = Enum.filter(servers, &important_server?(&1.name))
+        optional_servers = Enum.filter(servers, &optional_server?(&1.name))
 
         %{
           essential: calculate_tier_health(essential_servers),
@@ -291,19 +291,19 @@ defmodule Prismatic.MCP.HealthAggregator do
     }
   end
 
-  defp is_essential_server?(server_name) do
+  defp essential_server?(server_name) do
     essential_servers = ["prismatic-mcp", "context7", "filesystem", "github"]
     server_name in essential_servers
   end
 
-  defp is_important_server?(server_name) do
+  defp important_server?(server_name) do
     important_servers = ["postgres", "redis", "docker", "prismatic-agents"]
     server_name in important_servers
   end
 
-  defp is_optional_server?(server_name) do
+  defp optional_server?(server_name) do
     # If not essential or important, it's optional
-    not is_essential_server?(server_name) and not is_important_server?(server_name)
+    not essential_server?(server_name) and not important_server?(server_name)
   end
 
   defp check_system_health do

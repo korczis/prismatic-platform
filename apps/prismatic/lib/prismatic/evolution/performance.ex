@@ -253,7 +253,7 @@ defmodule Prismatic.Evolution.Performance do
     bottlenecks =
       benchmarks
       |> Enum.filter(fn benchmark ->
-        is_bottleneck?(benchmark)
+        bottleneck?(benchmark)
       end)
       |> Enum.map(fn benchmark ->
         %{
@@ -268,7 +268,7 @@ defmodule Prismatic.Evolution.Performance do
     bottlenecks
   end
 
-  defp is_bottleneck?(benchmark) do
+  defp bottleneck?(benchmark) do
     thresholds = %{
       # 5 seconds
       quick_analysis: 5_000,

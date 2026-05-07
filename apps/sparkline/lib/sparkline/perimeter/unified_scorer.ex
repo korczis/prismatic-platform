@@ -620,7 +620,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
 
   defp extract_cloud_findings(%{assets: %{cloud_resources: resources}}) when is_list(resources) do
     resources
-    |> Enum.filter(&is_misconfigured?/1)
+    |> Enum.filter(&misconfigured?/1)
     |> Enum.map(fn resource ->
       %{
         type: :cloud_misconfiguration,
@@ -633,9 +633,9 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
 
   defp extract_cloud_findings(_), do: []
 
-  defp is_misconfigured?(%{public: true}), do: true
-  defp is_misconfigured?(%{misconfigurations: [_ | _]}), do: true
-  defp is_misconfigured?(_), do: false
+  defp misconfigured?(%{public: true}), do: true
+  defp misconfigured?(%{misconfigurations: [_ | _]}), do: true
+  defp misconfigured?(_), do: false
 
   defp analyze_service_risk(%{port: port}) do
     high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]

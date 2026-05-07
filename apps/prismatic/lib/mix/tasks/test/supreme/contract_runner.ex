@@ -157,13 +157,13 @@ defmodule Mix.Tasks.Test.Supreme.ContractRunner do
       test_path
       |> Path.join("**/*.exs")
       |> Path.wildcard()
-      |> Enum.filter(&is_contract_file?/1)
+      |> Enum.filter(&contract_file?/1)
     else
       []
     end
   end
 
-  defp is_contract_file?(file_path) do
+  defp contract_file?(file_path) do
     pattern_match = Enum.any?(@contract_file_patterns, &Regex.match?(&1, file_path))
 
     content_match =

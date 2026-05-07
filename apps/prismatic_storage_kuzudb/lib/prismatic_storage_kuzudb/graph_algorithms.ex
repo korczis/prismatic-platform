@@ -427,7 +427,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
       if return_properties do
         variables
         |> Enum.map(fn var ->
-          if is_relationship_variable?(var, pattern) do
+          if relationship_variable?(var, pattern) do
             "{type: type(#{var}), properties: properties(#{var})} AS #{var}"
           else
             "{id: #{var}.id, properties: #{var}.properties} AS #{var}"
@@ -437,7 +437,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
       else
         variables
         |> Enum.map(fn var ->
-          if is_relationship_variable?(var, pattern) do
+          if relationship_variable?(var, pattern) do
             "type(#{var}) AS #{var}"
           else
             "#{var}.id AS #{var}"
@@ -1032,7 +1032,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
     |> Enum.uniq()
   end
 
-  defp is_relationship_variable?(var, pattern) do
+  defp relationship_variable?(var, pattern) do
     # Check if variable appears in square brackets (relationship)
     String.contains?(pattern, "[#{var}") or String.contains?(pattern, "[#{var}:")
   end
@@ -1040,20 +1040,20 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
   defp extract_path_from_bindings(bindings, variables) do
     nodes =
       variables
-      |> Enum.filter(fn var -> not is_map_key_relationship?(bindings, var) end)
+      |> Enum.filter(fn var -> not map_key_relationship?(bindings, var) end)
       |> Enum.map(fn var -> Map.get(bindings, var) end)
       |> Enum.reject(&is_nil/1)
 
     edges =
       variables
-      |> Enum.filter(fn var -> is_map_key_relationship?(bindings, var) end)
+      |> Enum.filter(fn var -> map_key_relationship?(bindings, var) end)
       |> Enum.map(fn var -> Map.get(bindings, var) end)
       |> Enum.reject(&is_nil/1)
 
     %{nodes: nodes, edges: edges}
   end
 
-  defp is_map_key_relationship?(bindings, var) do
+  defp map_key_relationship?(bindings, var) do
     case Map.get(bindings, var) do
       %{"type" => _} -> true
       _ -> false

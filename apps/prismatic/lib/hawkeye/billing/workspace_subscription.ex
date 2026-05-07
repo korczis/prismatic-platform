@@ -478,7 +478,7 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
       current_subscription.plan == new_plan ->
         {:error, :same_plan}
 
-      !is_valid_upgrade?(current_subscription.plan, new_plan) ->
+      !valid_upgrade?(current_subscription.plan, new_plan) ->
         {:error, :invalid_upgrade_path}
 
       current_subscription.status not in ["active", "trialing"] ->
@@ -494,7 +494,7 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
       current_subscription.plan == new_plan ->
         {:error, :same_plan}
 
-      !is_valid_downgrade?(current_subscription.plan, new_plan) ->
+      !valid_downgrade?(current_subscription.plan, new_plan) ->
         {:error, :invalid_downgrade_path}
 
       current_subscription.status not in ["active", "trialing"] ->
@@ -562,13 +562,13 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
     "enterprise" => 4
   }
 
-  defp is_valid_upgrade?(current_plan, new_plan) do
+  defp valid_upgrade?(current_plan, new_plan) do
     current_tier = @plan_tiers[current_plan] || 0
     new_tier = @plan_tiers[new_plan] || 0
     new_tier > current_tier
   end
 
-  defp is_valid_downgrade?(current_plan, new_plan) do
+  defp valid_downgrade?(current_plan, new_plan) do
     current_tier = @plan_tiers[current_plan] || 0
     new_tier = @plan_tiers[new_plan] || 0
     new_tier < current_tier

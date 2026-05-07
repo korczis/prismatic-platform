@@ -204,7 +204,7 @@ defmodule PrismaticAgents.Runtime.Loader do
         |> String.split("\n", trim: true)
         |> Enum.filter(&String.ends_with?(&1, ".md"))
         |> Enum.map(&Path.join(repo_root, &1))
-        |> Enum.filter(&is_agent_spec_file?/1)
+        |> Enum.filter(&agent_spec_file?/1)
 
       {_error, _exit_code} ->
         # Fallback to filesystem traversal if git command fails
@@ -223,7 +223,7 @@ defmodule PrismaticAgents.Runtime.Loader do
       |> Enum.filter(&String.ends_with?(&1, ".md"))
       |> Enum.map(&Path.join(directory, &1))
       |> Enum.filter(&File.regular?/1)
-      |> Enum.filter(&is_agent_spec_file?/1)
+      |> Enum.filter(&agent_spec_file?/1)
 
     # Get all subdirectories
     subdirs =
@@ -251,7 +251,7 @@ defmodule PrismaticAgents.Runtime.Loader do
     end
   end
 
-  defp is_agent_spec_file?(file_path) do
+  defp agent_spec_file?(file_path) do
     # Exclude non-agent files (documentation, guides, templates, etc.)
     basename = Path.basename(file_path)
 

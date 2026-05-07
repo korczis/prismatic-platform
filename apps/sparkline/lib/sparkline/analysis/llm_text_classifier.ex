@@ -276,7 +276,7 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
     words = String.split(normalized, ~r/\s+/, trim: true)
 
     # Check for keyboard mashing patterns
-    has_keyboard_mash = Enum.any?(words, &is_keyboard_mash?/1)
+    has_keyboard_mash = Enum.any?(words, &keyboard_mash?/1)
 
     # Check for repetitive patterns
     has_repetition = check_repetitive_pattern(normalized)
@@ -333,7 +333,7 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
     end
   end
 
-  defp is_keyboard_mash?(word) do
+  defp keyboard_mash?(word) do
     # Check for common keyboard mashing patterns
     patterns = [
       # qwerty row

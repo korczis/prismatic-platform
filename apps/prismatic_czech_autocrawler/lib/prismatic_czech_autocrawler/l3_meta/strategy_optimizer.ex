@@ -468,7 +468,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
         current_value = Map.get(current_stats, metric, 0.0)
         baseline = Map.get(state.anomaly_baselines, metric)
 
-        if baseline && is_anomaly?(current_value, baseline) do
+        if baseline && anomaly?(current_value, baseline) do
           anomaly = %{
             metric: metric,
             current_value: current_value,
@@ -839,7 +839,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
     1000
   end
 
-  defp is_anomaly?(current_value, baseline) do
+  defp anomaly?(current_value, baseline) do
     if baseline.std > 0 do
       z_score = abs(current_value - baseline.mean) / baseline.std
       z_score > @learning_params.anomaly_threshold

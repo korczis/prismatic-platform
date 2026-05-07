@@ -500,7 +500,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
 
   defp parse_vuln_scripts(scripts, port) do
     scripts
-    |> Enum.filter(&is_vuln_script?/1)
+    |> Enum.filter(&vuln_script?/1)
     |> Enum.map(fn script ->
       %{
         id: script.id,
@@ -514,7 +514,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScanner do
     end)
   end
 
-  defp is_vuln_script?(script) do
+  defp vuln_script?(script) do
     id = Map.get(script, :id, "")
     output = Map.get(script, :output, "")
 

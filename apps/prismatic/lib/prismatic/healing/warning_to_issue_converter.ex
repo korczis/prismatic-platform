@@ -124,7 +124,7 @@ defmodule Prismatic.Healing.WarningToIssueConverter do
       metadata: %{
         warning_id: Map.get(warning, :id),
         message_hash: Map.get(warning, :message_hash),
-        auto_fixable: is_auto_fixable?(warning),
+        auto_fixable: auto_fixable?(warning),
         source_file: Map.get(warning, :source_file),
         source_line: Map.get(warning, :source_line)
       }
@@ -202,7 +202,7 @@ defmodule Prismatic.Healing.WarningToIssueConverter do
 
   defp build_labels(warning) do
     category = Map.get(warning, :category, :general)
-    auto_fixable = is_auto_fixable?(warning)
+    auto_fixable = auto_fixable?(warning)
 
     base_labels = [:auto_generated, :runtime_warning, category]
 
@@ -223,7 +223,7 @@ defmodule Prismatic.Healing.WarningToIssueConverter do
     end
   end
 
-  defp is_auto_fixable?(warning) do
+  defp auto_fixable?(warning) do
     category = Map.get(warning, :category, :general)
     message = Map.get(warning, :message, "")
 

@@ -1195,7 +1195,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
         {:error, :day_limit_exceeded}
 
       # Check burst status
-      is_burst_active?(state, config) ->
+      burst_active?(state, config) ->
         {:error, :burst_detected}
 
       true ->
@@ -1607,7 +1607,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     end
   end
 
-  defp is_burst_active?(state, config) do
+  defp burst_active?(state, config) do
     burst_count = count_modifications_in_window(state, div(config.burst_window_ms, 1000))
     burst_count >= config.burst_threshold
   end

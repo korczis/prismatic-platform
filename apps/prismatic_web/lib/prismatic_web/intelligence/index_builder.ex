@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     all_files = intelligence.categories |> Map.values() |> List.flatten()
 
     # Extract agent-related patterns from file paths and content
-    agent_files = Enum.filter(all_files, &is_agent_related?/1)
+    agent_files = Enum.filter(all_files, &agent_related?/1)
 
     coordination_patterns =
       agent_files
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     }
   end
 
-  defp is_agent_related?(file) do
+  defp agent_related?(file) do
     path = String.downcase(file.relative_path)
 
     String.contains?(path, "agent") ||
@@ -644,7 +644,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
 
   defp map_workflow_dependencies(intelligence) do
     all_files = intelligence.categories |> Map.values() |> List.flatten()
-    workflow_files = Enum.filter(all_files, &is_workflow_file?/1)
+    workflow_files = Enum.filter(all_files, &workflow_file?/1)
 
     workflows =
       Enum.map(workflow_files, fn file ->
@@ -667,7 +667,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
     }
   end
 
-  defp is_workflow_file?(file) do
+  defp workflow_file?(file) do
     path = String.downcase(file.relative_path)
 
     String.contains?(path, "workflow") ||
