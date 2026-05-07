@@ -61,8 +61,15 @@ defmodule Credo.Check.Regression.DangerousRegexDelimiter do
   end
 
   # Detect empty regex patterns: ~r//, ~r{}, ~r||, ~r()
+  #
+  # The previous regex `~r[\/\{|\(][\}|\)\/]` produced false positives because
+  # it matched ANY opener char followed by ANY closer char — including
+  # `~r{/...}` (open-brace + slash, where the slash is part of the pattern body
+  # not the delimiter). The fix requires same opener and closer with NO content
+  # between them.
+  @empty_regex_patterns ~r{~r(?://|\{\}|\|\||\(\))}
   defp check_empty_regex(issues, line_text, line_no, issue_meta) do
-    if Regex.match?(~r/~r[\/\{|\(][\}|\)\/]/, line_text) do
+    if Regex.match?(@empty_regex_patterns, line_text) do
       [
         format_issue(
           issue_meta,
