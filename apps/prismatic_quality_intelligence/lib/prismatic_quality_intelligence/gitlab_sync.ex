@@ -390,9 +390,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_sync(quality_state, _opts, state) do
-    if not configured?(state) do
-      {:ok, %{skipped: true, reason: :not_configured}, state}
-    else
+    if configured?(state) do
       Logger.info("[GitLab Sync] Syncing quality state with GitLab...")
 
       violations = Map.get(quality_state, :violations, [])
@@ -424,6 +422,8 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
       emit_telemetry(:sync_completed, result)
 
       {:ok, result, new_state}
+    else
+      {:ok, %{skipped: true, reason: :not_configured}, state}
     end
   end
 
@@ -432,9 +432,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp create_issues_for_violations(violations, state) do
-    if not state.config.auto_create_issues do
-      []
-    else
+    if state.config.auto_create_issues do
       violations
       |> Enum.take(state.config.max_issues_per_sync)
       |> Enum.filter(fn v -> not Map.has_key?(state.active_issues, v.id) end)
@@ -444,6 +442,8 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
           {:error, _} -> []
         end
       end)
+    else
+      []
     end
   end
 
@@ -458,9 +458,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   defp do_create_issue(violation, state) do
-    if not configured?(state) do
-      {:error, :not_configured}
-    else
+    if configured?(state) do
       title = build_issue_title(violation)
       description = build_issue_description(violation)
       labels = build_issue_labels(violation, state)
@@ -487,26 +485,26 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
         error ->
           error
       end
+    else
+      {:error, :not_configured}
     end
   end
 
   defp do_update_issue(issue_id, updates, state) do
-    if not configured?(state) do
-      {:error, :not_configured}
-    else
+    if configured?(state) do
       gitlab_api_call(
         :put,
         "/projects/#{encode_project_id(state)}/issues/#{issue_id}",
         updates,
         state
       )
+    else
+      {:error, :not_configured}
     end
   end
 
   defp do_close_issue(issue_id, state) do
-    if not configured?(state) do
-      {:error, :not_configured}
-    else
+    if configured?(state) do
       updates = %{state_event: "close"}
 
       gitlab_api_call(
@@ -515,13 +513,13 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
         updates,
         state
       )
+    else
+      {:error, :not_configured}
     end
   end
 
   defp do_comment_on_mr(mr_iid, comment, state) do
-    if not configured?(state) do
-      {:error, :not_configured}
-    else
+    if configured?(state) do
       body = %{body: comment}
 
       gitlab_api_call(
@@ -530,13 +528,13 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
         body,
         state
       )
+    else
+      {:error, :not_configured}
     end
   end
 
   defp do_get_quality_issues(opts, state) do
-    if not configured?(state) do
-      {:error, :not_configured}
-    else
+    if configured?(state) do
       labels = Keyword.get(opts, :labels, state.config.quality_label)
       limit = Keyword.get(opts, :limit, 100)
 
@@ -552,13 +550,13 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
         error ->
           error
       end
+    else
+      {:error, :not_configured}
     end
   end
 
   defp do_trigger_pipeline(opts, state) do
-    if not configured?(state) do
-      {:error, :not_configured}
-    else
+    if configured?(state) do
       ref = Keyword.get(opts, :ref, "main")
       variables = Keyword.get(opts, :variables, [])
 
@@ -568,6 +566,8 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
       }
 
       gitlab_api_call(:post, "/projects/#{encode_project_id(state)}/pipeline", body, state)
+    else
+      {:error, :not_configured}
     end
   end
 

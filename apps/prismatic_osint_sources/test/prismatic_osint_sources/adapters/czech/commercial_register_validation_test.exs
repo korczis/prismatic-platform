@@ -414,12 +414,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterValidationTest 
 
       assert {:ok, results} = CommercialRegister.search_by_ico("45244782")
 
-      if !Enum.empty?(results) do
+      if Enum.empty?(results) do
+        IO.puts("\n[INFO] Tesla (Czech electronics) may have changed status")
+      else
         first_result = List.first(results)
         assert first_result.data.ico == "45244782"
         log_validation_result(fixture, first_result)
-      else
-        IO.puts("\n[INFO] Tesla (Czech electronics) may have changed status")
       end
     end
 

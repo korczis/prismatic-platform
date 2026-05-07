@@ -650,10 +650,10 @@ defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
       issues
     end
 
-    if !has_dmarc_record?(txt_records) do
-      [%{type: "missing_dmarc", severity: "medium", description: "No DMARC policy"} | issues]
-    else
+    if has_dmarc_record?(txt_records) do
       issues
+    else
+      [%{type: "missing_dmarc", severity: "medium", description: "No DMARC policy"} | issues]
     end
   end
 

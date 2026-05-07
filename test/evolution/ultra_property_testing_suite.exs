@@ -574,11 +574,11 @@ defmodule EvolutionUltraPropertyTestingSuite do
     # Verify no dirty reads occurred during concurrent operations
     concurrent_operations = Enum.filter(operations, & &1.concurrent)
 
-    if not Enum.empty?(concurrent_operations) do
+    if Enum.empty?(concurrent_operations) do
+      true
+    else
       # Check for dirty read patterns
       !detect_dirty_read_patterns(initial_state, final_state, concurrent_operations)
-    else
-      true
     end
   end
 

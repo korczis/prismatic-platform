@@ -839,7 +839,9 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
 
     # DNSSEC not enabled
     risks =
-      if not Map.get(dns_result, :dnssec_enabled, false) do
+      if Map.get(dns_result, :dnssec_enabled, false) do
+        risks
+      else
         [
           %{
             type: :dnssec_not_enabled,
@@ -850,8 +852,6 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
           }
           | risks
         ]
-      else
-        risks
       end
 
     risks

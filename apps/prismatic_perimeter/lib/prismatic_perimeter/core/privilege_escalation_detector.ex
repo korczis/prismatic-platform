@@ -368,7 +368,9 @@ defmodule PrismaticPerimeter.Core.PrivilegeEscalationDetector do
       current_hour >= start_hour or current_hour <= end_hour
     end
 
-    if not in_normal_hours do
+    if in_normal_hours do
+      nil
+    else
       %{
         type: :temporal_anomaly,
         risk_score: 0.7,
@@ -377,8 +379,6 @@ defmodule PrismaticPerimeter.Core.PrivilegeEscalationDetector do
           normal_hours: {start_hour, end_hour}
         }
       }
-    else
-      nil
     end
   end
 

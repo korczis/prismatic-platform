@@ -836,10 +836,10 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   defp validate_offspring(offspring) do
     # Simplified validation
-    if !Enum.empty?(offspring.capabilities) do
-      {:ok, offspring}
-    else
+    if Enum.empty?(offspring.capabilities) do
       {:error, :no_capabilities_inherited}
+    else
+      {:ok, offspring}
     end
   end
 

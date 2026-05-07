@@ -492,9 +492,7 @@ fi
   defp validate_environment_attestation(attestation_path) do
     # Validate environment attestation for tamper detection
 
-    if not File.exists?(attestation_path) do
-      {:invalid, "Attestation file missing"}
-    else
+    if File.exists?(attestation_path) do
       case File.read(attestation_path) do
         {:ok, content} ->
           case Jason.decode(content) do
@@ -506,6 +504,8 @@ fi
         {:error, _} ->
           {:invalid, "Cannot read attestation file"}
       end
+    else
+      {:invalid, "Attestation file missing"}
     end
   end
 

@@ -609,10 +609,10 @@ defmodule Prismatic.Investigations.IRResult do
     result =
       Map.merge(field_checks, %{valid: valid})
       |> then(fn r ->
-        if not valid do
-          Map.put(r, :missing_fields, missing)
-        else
+        if valid do
           r
+        else
+          Map.put(r, :missing_fields, missing)
         end
       end)
 

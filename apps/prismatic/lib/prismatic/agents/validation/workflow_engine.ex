@@ -1148,17 +1148,17 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
     # Check required fields
     errors =
-      if not Map.has_key?(workflow_definition, :name) do
-        ["missing required field: name" | errors]
-      else
+      if Map.has_key?(workflow_definition, :name) do
         errors
+      else
+        ["missing required field: name" | errors]
       end
 
     errors =
-      if not Map.has_key?(workflow_definition, :steps) do
-        ["missing required field: steps" | errors]
-      else
+      if Map.has_key?(workflow_definition, :steps) do
         errors
+      else
+        ["missing required field: steps" | errors]
       end
 
     # Validate steps

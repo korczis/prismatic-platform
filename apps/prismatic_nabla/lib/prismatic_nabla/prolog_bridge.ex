@@ -211,13 +211,7 @@ defmodule PrismaticNabla.PrologBridge do
   """
   @spec assert_beliefs(t(), [prolog_belief() | Belief.t()]) :: {:ok, t()} | {:error, term()}
   def assert_beliefs(bridge, beliefs) when is_list(beliefs) do
-    if not connected?(bridge) do
-      # Store beliefs for later assertion when connected
-      belief_ids = Enum.map(beliefs, &extract_belief_id/1) |> MapSet.new()
-      updated_asserted = MapSet.union(bridge.asserted_beliefs, belief_ids)
-
-      {:ok, %{bridge | asserted_beliefs: updated_asserted}}
-    else
+    if connected?(bridge) do
       results =
         Enum.map(beliefs, fn belief ->
           assert_single_belief(bridge, belief)
@@ -234,6 +228,12 @@ defmodule PrismaticNabla.PrologBridge do
         end)
 
       {:ok, updated_bridge}
+    else
+      # Store beliefs for later assertion when connected
+      belief_ids = Enum.map(beliefs, &extract_belief_id/1) |> MapSet.new()
+      updated_asserted = MapSet.union(bridge.asserted_beliefs, belief_ids)
+
+      {:ok, %{bridge | asserted_beliefs: updated_asserted}}
     end
   end
 
@@ -242,11 +242,11 @@ defmodule PrismaticNabla.PrologBridge do
   """
   @spec assert_contradiction(t(), String.t(), String.t(), atom()) :: {:ok, t()} | {:error, term()}
   def assert_contradiction(bridge, belief_a_id, belief_b_id, severity \\ :medium) do
-    if not connected?(bridge) do
-      {:ok, bridge}
-    else
+    if connected?(bridge) do
       fact = build_contradiction_fact(belief_a_id, belief_b_id, severity)
       assert_prolog_fact(bridge, fact)
+      {:ok, bridge}
+    else
       {:ok, bridge}
     end
   end
@@ -256,11 +256,11 @@ defmodule PrismaticNabla.PrologBridge do
   """
   @spec assert_paradox(t(), String.t(), atom(), [String.t()]) :: {:ok, t()} | {:error, term()}
   def assert_paradox(bridge, paradox_id, paradox_type, involved_beliefs) do
-    if not connected?(bridge) do
-      {:ok, bridge}
-    else
+    if connected?(bridge) do
       fact = build_paradox_fact(paradox_id, paradox_type, involved_beliefs)
       assert_prolog_fact(bridge, fact)
+      {:ok, bridge}
+    else
       {:ok, bridge}
     end
   end
@@ -308,9 +308,7 @@ defmodule PrismaticNabla.PrologBridge do
   """
   @spec detect_logical_contradictions(t()) :: {:ok, [map()]} | {:error, term()}
   def detect_logical_contradictions(bridge) do
-    if not connected?(bridge) do
-      {:ok, []}
-    else
+    if connected?(bridge) do
       goal = build_contradiction_query()
 
       case query_inference(bridge, goal, use_cache: false) do
@@ -330,6 +328,8 @@ defmodule PrismaticNabla.PrologBridge do
         {:error, reason} ->
           {:error, reason}
       end
+    else
+      {:ok, []}
     end
   end
 
@@ -338,9 +338,7 @@ defmodule PrismaticNabla.PrologBridge do
   """
   @spec query_supporting_beliefs(t(), String.t()) :: {:ok, [String.t()]} | {:error, term()}
   def query_supporting_beliefs(bridge, hypothesis) do
-    if not connected?(bridge) do
-      {:ok, []}
-    else
+    if connected?(bridge) do
       goal = build_support_query(hypothesis)
 
       case query_inference(bridge, goal) do
@@ -355,6 +353,8 @@ defmodule PrismaticNabla.PrologBridge do
         {:error, reason} ->
           {:error, reason}
       end
+    else
+      {:ok, []}
     end
   end
 
@@ -375,9 +375,7 @@ defmodule PrismaticNabla.PrologBridge do
   """
   @spec import_inferences(t()) :: {:ok, {t(), [map()]}} | {:error, term()}
   def import_inferences(bridge) do
-    if not connected?(bridge) do
-      {:ok, {bridge, []}}
-    else
+    if connected?(bridge) do
       goal = build_inference_export_query()
 
       case query_inference(bridge, goal, use_cache: false) do
@@ -403,6 +401,8 @@ defmodule PrismaticNabla.PrologBridge do
         {:error, reason} ->
           {:error, reason}
       end
+    else
+      {:ok, {bridge, []}}
     end
   end
 
@@ -636,9 +636,7 @@ defmodule PrismaticNabla.PrologBridge do
   # ===========================================================================
 
   defp execute_query(bridge, goal, limit, cache_key) do
-    if not connected?(bridge) do
-      {:ok, %{goal: goal, solutions: [], success: false, timestamp: DateTime.utc_now()}}
-    else
+    if connected?(bridge) do
       prolog_module = Module.concat([PrismaticLogicProlog])
 
       if Code.ensure_loaded?(prolog_module) and function_exported?(prolog_module, :find_all, 3) do
@@ -662,6 +660,8 @@ defmodule PrismaticNabla.PrologBridge do
       else
         {:error, :prolog_query_unavailable}
       end
+    else
+      {:ok, %{goal: goal, solutions: [], success: false, timestamp: DateTime.utc_now()}}
     end
   end
 

@@ -400,10 +400,10 @@ defmodule Mix.Tasks.Quality.Osint do
         Enum.reduce(auth_tools, [], fn {module, config}, acc ->
           env_var = Map.get(config, :auth_env_var)
 
-          if !is_binary(env_var) || String.length(env_var) < 3 do
-            [module | acc]
-          else
+          if is_binary(env_var) || String.length(env_var) < 3 do
             acc
+          else
+            [module | acc]
           end
         end)
 

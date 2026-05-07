@@ -207,10 +207,10 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
 
       new_state = %{state | buffer: remaining_buffer, demand: remaining_demand}
 
-      if !Enum.empty?(events) do
-        {:noreply, events, new_state}
-      else
+      if Enum.empty?(events) do
         {:noreply, [], new_state}
+      else
+        {:noreply, events, new_state}
       end
     end
 

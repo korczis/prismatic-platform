@@ -429,15 +429,15 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     significant_clusters = Enum.filter(contradictions, & &1.is_cluster)
 
     reasons =
-      if not Enum.empty?(significant_clusters) do
+      if Enum.empty?(significant_clusters) do
+        reasons
+      else
         cluster_desc =
           significant_clusters
           |> Enum.map(&"#{&1.count} #{&1.type} contradictions")
           |> Enum.join(", ")
 
         ["Contradiction clusters detected: #{cluster_desc}" | reasons]
-      else
-        reasons
       end
 
     # Confidence-based reasons
@@ -556,18 +556,18 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     sparsity_score = Map.get(sparsity, :sparsity_score, 0)
 
     contradiction_score =
-      if not Enum.empty?(contradictions) do
+      if Enum.empty?(contradictions) do
+        0.0
+      else
         significant = Enum.count(contradictions, & &1.is_cluster)
         min(1.0, significant * 0.3 + Enum.count(contradictions) * 0.1)
-      else
-        0.0
       end
 
     ambiguity_score =
-      if not Enum.empty?(ambiguity_spikes) do
-        min(1.0, Enum.count(ambiguity_spikes) * 0.25)
-      else
+      if Enum.empty?(ambiguity_spikes) do
         0.0
+      else
+        min(1.0, Enum.count(ambiguity_spikes) * 0.25)
       end
 
     disagreement_score =
@@ -676,10 +676,10 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     significant_clusters = Enum.filter(contradictions, & &1.is_cluster)
 
     recs =
-      if not Enum.empty?(significant_clusters) do
-        ["Investigate and resolve contradiction clusters before drawing conclusions" | recs]
-      else
+      if Enum.empty?(significant_clusters) do
         recs
+      else
+        ["Investigate and resolve contradiction clusters before drawing conclusions" | recs]
       end
 
     recs = ["Always present 'why this might be wrong' section with any conclusion" | recs]

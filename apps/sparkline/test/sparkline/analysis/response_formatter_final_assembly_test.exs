@@ -158,7 +158,9 @@ defmodule Sparkline.Analysis.ResponseFormatterFinalAssemblyTest do
       clarification_exists =
         Enum.any?(existing_explanations, &String.contains?(&1, "Viral detection:"))
 
-      if not clarification_exists do
+      if clarification_exists do
+        response
+      else
         detection_status = if viral_detected, do: "true", else: "false"
         threshold_percent = Float.round(viral_threshold * 100, 1)
 
@@ -167,8 +169,6 @@ defmodule Sparkline.Analysis.ResponseFormatterFinalAssemblyTest do
 
         updated_explanations = existing_explanations ++ [clarification]
         put_in(response, [:explanations, :why], updated_explanations)
-      else
-        response
       end
     else
       response

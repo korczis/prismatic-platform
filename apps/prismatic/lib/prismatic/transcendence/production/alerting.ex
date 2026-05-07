@@ -549,13 +549,13 @@ defmodule Prismatic.Transcendence.Production.Alerting do
     if alert.level in [:critical, :emergency] do
       phone_numbers = Map.get(config, :phone_numbers, [])
 
-      if not Enum.empty?(phone_numbers) do
+      if Enum.empty?(phone_numbers) do
+        Logger.warning("[Production.Alerting] SMS phone numbers not configured")
+      else
         message = format_sms_message(alert)
 
         # In production, would send via SMS service (Twilio, etc.)
         Logger.debug("[Production.Alerting] SMS message: #{message}")
-      else
-        Logger.warning("[Production.Alerting] SMS phone numbers not configured")
       end
     end
   end

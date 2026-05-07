@@ -380,17 +380,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
     else
       critical_violations = filter_critical_performance_violations(sla_violations)
 
-      if not Enum.empty?(critical_violations) do
-        %{
-          domain: :performance_benchmarks,
-          score: 0.0,
-          status: :critical_violation,
-          violations: sla_violations,
-          enforcement_level: :critical,
-          details: "Critical performance SLA violations detected - NMND violation",
-          blocked: true
-        }
-      else
+      if Enum.empty?(critical_violations) do
         score = calculate_performance_score(sla_violations)
 
         %{
@@ -400,6 +390,16 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
           violations: sla_violations,
           enforcement_level: :high,
           details: "Non-critical performance degradations detected"
+        }
+      else
+        %{
+          domain: :performance_benchmarks,
+          score: 0.0,
+          status: :critical_violation,
+          violations: sla_violations,
+          enforcement_level: :critical,
+          details: "Critical performance SLA violations detected - NMND violation",
+          blocked: true
         }
       end
     end
@@ -424,17 +424,7 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
       {:ok, %{vulnerabilities: vulnerabilities}} ->
         critical_vulns = filter_critical_vulnerabilities(vulnerabilities)
 
-        if not Enum.empty?(critical_vulns) do
-          %{
-            domain: :security_scanning,
-            score: 0.0,
-            status: :critical_violation,
-            violations: vulnerabilities,
-            enforcement_level: :critical,
-            details: "Critical security vulnerabilities detected - NMND violation",
-            blocked: true
-          }
-        else
+        if Enum.empty?(critical_vulns) do
           score = calculate_security_score(vulnerabilities)
 
           %{
@@ -444,6 +434,16 @@ defmodule Mix.Tasks.Test.Supreme.QualityEnforcer do
             violations: vulnerabilities,
             enforcement_level: :high,
             details: "Non-critical security issues detected"
+          }
+        else
+          %{
+            domain: :security_scanning,
+            score: 0.0,
+            status: :critical_violation,
+            violations: vulnerabilities,
+            enforcement_level: :critical,
+            details: "Critical security vulnerabilities detected - NMND violation",
+            blocked: true
           }
         end
 

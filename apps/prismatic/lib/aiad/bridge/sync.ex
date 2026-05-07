@@ -227,9 +227,7 @@ defmodule AIAD.Bridge.Sync do
     else
       registry_path_str = to_string(registry_path)
 
-      if not File.exists?(registry_path_str) do
-        {:error, "Registry file does not exist: #{registry_path_str}"}
-      else
+      if File.exists?(registry_path_str) do
         # Load current registry state
         case AIAD.Bridge.Parser.parse_agent_registry(registry_path_str) do
           {:ok, current_agents} ->
@@ -249,6 +247,8 @@ defmodule AIAD.Bridge.Sync do
           {:error, reason} ->
             {:error, "Failed to parse registry: #{inspect(reason)}"}
         end
+      else
+        {:error, "Registry file does not exist: #{registry_path_str}"}
       end
     end
   rescue

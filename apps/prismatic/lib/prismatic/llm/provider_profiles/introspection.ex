@@ -362,13 +362,13 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     recommendations = []
 
     recommendations =
-      if !Map.get(status, :ollama) && !Map.get(status, :lmstudio) do
+      if Map.get(status, :ollama) && !Map.get(status, :lmstudio) do
+        recommendations
+      else
         [
           "No local providers available. Consider starting Ollama (ollama serve) or LM Studio for zero-cost LLM access."
           | recommendations
         ]
-      else
-        recommendations
       end
 
     recommendations =

@@ -1010,7 +1010,9 @@ defmodule Prismatic.Labs do
     # Hash verification is only available if we have replay infrastructure
     # For MVP, we'll do basic verification
 
-    if !Enum.empty?(timeline_events) do
+    if Enum.empty?(timeline_events) do
+      false
+    else
       # Calculate simple hash of timeline
       timeline_string =
         timeline_events
@@ -1023,8 +1025,6 @@ defmodule Prismatic.Labs do
       # For demo, we'll indicate verification based on data quality
       # Valid SHA256 hash length
       String.length(calculated_hash) == 64
-    else
-      false
     end
   end
 

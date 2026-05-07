@@ -120,11 +120,11 @@ defmodule Mix.Tasks.Release.Build do
         end
       end)
 
-    if !all_passed do
+    if all_passed do
+      Mix.shell().info("✓ Release validation passed")
+    else
       Mix.shell().error("✗ Release validation failed")
       System.halt(1)
-    else
-      Mix.shell().info("✓ Release validation passed")
     end
   end
 

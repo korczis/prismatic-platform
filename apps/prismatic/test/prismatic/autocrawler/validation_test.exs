@@ -969,7 +969,9 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
     # Verify each processing entry has corresponding source
     source_attribution =
-      if !Enum.empty?(processing_entries) do
+      if Enum.empty?(processing_entries) do
+        1.0
+      else
         attributed_count =
           Enum.count(processing_entries, fn proc_entry ->
             Enum.any?(source_entries, fn src_entry ->
@@ -979,8 +981,6 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
           end)
 
         attributed_count / length(processing_entries)
-      else
-        1.0
       end
 
     %{

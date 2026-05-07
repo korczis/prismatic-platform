@@ -504,7 +504,9 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
           end
         end)
 
-      if !Enum.empty?(values) do
+      if Enum.empty?(values) do
+        Map.put(acc, op, %{count: 0})
+      else
         sorted = Enum.sort(values)
         count = length(sorted)
 
@@ -517,8 +519,6 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
           p90: percentile(sorted, 90),
           p99: percentile(sorted, 99)
         })
-      else
-        Map.put(acc, op, %{count: 0})
       end
     end)
   end

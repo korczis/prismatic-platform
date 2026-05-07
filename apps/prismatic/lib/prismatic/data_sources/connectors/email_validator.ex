@@ -352,10 +352,10 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
     recommendations = []
 
     recommendations =
-      if !is_valid do
-        recommendations ++ ["Email address is invalid and cannot receive mail"]
-      else
+      if is_valid do
         recommendations
+      else
+        recommendations ++ ["Email address is invalid and cannot receive mail"]
       end
 
     recommendations =

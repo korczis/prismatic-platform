@@ -142,7 +142,9 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
           violations = []
 
           violations =
-            if not Regex.match?(@required_heading, content) do
+            if Regex.match?(@required_heading, content) do
+              violations
+            else
               [
                 Helpers.violation(
                   readme,
@@ -152,8 +154,6 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
                 )
                 | violations
               ]
-            else
-              violations
             end
 
           non_empty_lines =
@@ -177,7 +177,9 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
             end
 
           violations =
-            if not Regex.match?(@parent_link, content) do
+            if Regex.match?(@parent_link, content) do
+              violations
+            else
               [
                 Helpers.violation(
                   readme,
@@ -187,8 +189,6 @@ defmodule Mix.Tasks.Check.Doctrines.Rdme do
                 )
                 | violations
               ]
-            else
-              violations
             end
 
           Enum.reverse(violations)

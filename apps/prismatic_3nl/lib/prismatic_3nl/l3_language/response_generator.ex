@@ -654,13 +654,13 @@ defmodule Prismatic3NL.L3Language.ResponseGenerator do
     tokens = estimate_tokens(response)
 
     new_cache =
-      if !was_cached && String.length(response) < 1000 do
+      if was_cached && String.length(response) < 1000 do
+        state.cache
+      else
         # Only cache shorter responses
         Map.put(state.cache, cache_key, response)
         # Max 100 cached responses
         |> prune_cache(100)
-      else
-        state.cache
       end
 
     %{

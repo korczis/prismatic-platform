@@ -103,7 +103,9 @@ defmodule Prismatic.Application do
     configure_safe_io()
 
     # Check if we should start based on product isolation
-    if not should_start?() do
+    if should_start?() do
+      start_full_application()
+    else
       mode =
         if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
           PrismaticKernel.ProductGate.mode_description()
@@ -115,8 +117,6 @@ defmodule Prismatic.Application do
 
       # Return minimal supervisor to satisfy OTP requirements
       Supervisor.start_link([], strategy: :one_for_one, name: Prismatic.MinimalSupervisor)
-    else
-      start_full_application()
     end
   end
 

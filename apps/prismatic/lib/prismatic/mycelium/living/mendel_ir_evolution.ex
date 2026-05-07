@@ -278,7 +278,10 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     # Get historical executions for similar params
     history = Map.get(execution_history, gene.instruction_type, [])
 
-    if !Enum.empty?(history) do
+    if Enum.empty?(history) do
+      # No history - random initial fitness
+      0.5 + :rand.uniform() * 0.1
+    else
       # Find executions with similar parameters
       similar =
         Enum.filter(history, fn exec ->
@@ -292,9 +295,6 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
         # Base fitness with small random variation
         0.5 + :rand.uniform() * 0.1
       end
-    else
-      # No history - random initial fitness
-      0.5 + :rand.uniform() * 0.1
     end
   end
 
@@ -411,7 +411,9 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
     params = gene.parameters
     keys = Map.keys(params)
 
-    if !Enum.empty?(keys) do
+    if Enum.empty?(keys) do
+      gene
+    else
       key_to_mutate = Enum.random(keys)
       current_value = Map.get(params, key_to_mutate)
 
@@ -419,8 +421,6 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
       new_params = Map.put(params, key_to_mutate, mutated_value)
 
       %{gene | parameters: new_params, fitness: 0.0}
-    else
-      gene
     end
   end
 

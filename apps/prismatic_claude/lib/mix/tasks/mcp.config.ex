@@ -190,17 +190,17 @@ defmodule Mix.Tasks.Mcp.Config do
       type = Map.get(server_config, "type")
       errors = case type do
         "http" ->
-          if !Map.has_key?(server_config, "baseUrl") do
-            ["missing 'baseUrl' for HTTP server" | errors]
-          else
+          if Map.has_key?(server_config, "baseUrl") do
             errors
+          else
+            ["missing 'baseUrl' for HTTP server" | errors]
           end
 
         "stdio" ->
-          if !Map.has_key?(server_config, "command") do
-            ["missing 'command' for stdio server" | errors]
-          else
+          if Map.has_key?(server_config, "command") do
             errors
+          else
+            ["missing 'command' for stdio server" | errors]
           end
 
         _ ->

@@ -390,7 +390,9 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
     # Randomly select a parameter to change distribution type
     param_keys = Map.keys(individual.param_distributions)
 
-    if not Enum.empty?(param_keys) do
+    if Enum.empty?(param_keys) do
+      individual
+    else
       target_key = Enum.random(param_keys)
       current_dist = individual.param_distributions[target_key]
 
@@ -407,8 +409,6 @@ defmodule Prismatic.EvoStats.BayesianGenetics do
           # Higher uncertainty for type change
           uncertainty: min(1.0, individual.uncertainty + 0.2)
       }
-    else
-      individual
     end
   end
 

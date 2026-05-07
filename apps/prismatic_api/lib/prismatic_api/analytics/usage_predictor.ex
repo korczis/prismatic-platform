@@ -333,7 +333,9 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
     # Check variance between hours
     values = Map.values(hourly_averages)
 
-    if not Enum.empty?(values) do
+    if Enum.empty?(values) do
+      :none
+    else
       count = Enum.count(values)
       mean = Enum.sum(values) / count
       max_val = Enum.max(values)
@@ -346,8 +348,6 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
         variation > 0.2 -> :weekly
         true -> :none
       end
-    else
-      :none
     end
   end
 
@@ -363,7 +363,16 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
         Date.day_of_week(DateTime.to_date(m.timestamp)) == day_of_week
       end)
 
-    if not Enum.empty?(historical) do
+    if Enum.empty?(historical) do
+      %{
+        date: date,
+        predicted_requests_per_minute: 100.0,
+        predicted_response_time_p95: 100.0,
+        predicted_peak_connections: 50,
+        recommended_instances: 2,
+        confidence: :low
+      }
+    else
       avg_requests = Enum.map(historical, & &1.requests_per_minute) |> average()
       avg_response_time = Enum.map(historical, & &1.response_time_p95) |> average()
       avg_connections = Enum.map(historical, & &1.active_connections) |> average()
@@ -383,15 +392,6 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
         predicted_peak_connections: round(avg_connections * growth_factor * 1.5),
         recommended_instances: calculate_recommended_instances(avg_requests * growth_factor),
         confidence: if(Enum.count(historical) > 100, do: :high, else: :medium)
-      }
-    else
-      %{
-        date: date,
-        predicted_requests_per_minute: 100.0,
-        predicted_response_time_p95: 100.0,
-        predicted_peak_connections: 50,
-        recommended_instances: 2,
-        confidence: :low
       }
     end
   end
@@ -436,7 +436,13 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   defp calculate_current_stats do
     metrics = get_recent_metrics(@short_window)
 
-    if not Enum.empty?(metrics) do
+    if Enum.empty?(metrics) do
+      %{
+        period_minutes: @short_window,
+        data_points: 0,
+        message: "Insufficient data for statistics"
+      }
+    else
       requests = Enum.map(metrics, & &1.requests_per_minute)
       response_times = Enum.map(metrics, & &1.response_time_p95)
       error_rates = Enum.map(metrics, & &1.error_rate)
@@ -465,12 +471,6 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
           next_hour: predict_value(requests, 60),
           next_day: predict_value(requests, 1440)
         }
-      }
-    else
-      %{
-        period_minutes: @short_window,
-        data_points: 0,
-        message: "Insufficient data for statistics"
       }
     end
   end
@@ -527,12 +527,12 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   defp find_predicted_peak do
     predictions = generate_predictions(24 * 60)
 
-    if not Enum.empty?(predictions) do
+    if Enum.empty?(predictions) do
+      nil
+    else
       predictions
       |> Enum.max_by(& &1.predicted_value)
       |> Map.get(:timestamp)
-    else
-      nil
     end
   end
 

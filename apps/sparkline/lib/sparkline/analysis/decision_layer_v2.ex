@@ -270,10 +270,10 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     has_vision = get_in(platform_intel, ["meta", "has_vision"]) || false
 
     factors =
-      if !has_vision && platform == "instagram" do
-        ["No visual content for visual-first platform" | factors]
-      else
+      if has_vision && platform == "instagram" do
         factors
+      else
+        ["No visual content for visual-first platform" | factors]
       end
 
     # Return top 3 factors, or default message

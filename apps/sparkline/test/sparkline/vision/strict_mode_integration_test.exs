@@ -140,9 +140,7 @@ defmodule Sparkline.Vision.StrictModeIntegrationTest do
     @describetag :integration
     setup do
       # Check if we have a real API key first
-      if !System.get_env("ANTHROPIC_API_KEY") do
-        {:ok, skip: true}
-      else
+      if System.get_env("ANTHROPIC_API_KEY") do
         # Save original env vars
         original_no_mock = System.get_env("VISION_NO_MOCK")
 
@@ -163,6 +161,8 @@ defmodule Sparkline.Vision.StrictModeIntegrationTest do
         end)
 
         :ok
+      else
+        {:ok, skip: true}
       end
     end
 

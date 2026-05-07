@@ -157,9 +157,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
     Logger.info("🚀 OMEGA NOVEMBER: Starting autonomous threat detection...")
 
     try do
-      if !all_models_ready?(state.ai_models) do
-        {:reply, {:error, :models_not_ready}, state}
-      else
+      if all_models_ready?(state.ai_models) do
         # Activate all detection vectors
         detection_vectors = %{
           network_traffic: :active,
@@ -209,6 +207,8 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
         )
 
         {:reply, {:ok, detection_deployment}, updated_state}
+      else
+        {:reply, {:error, :models_not_ready}, state}
       end
     rescue
       e ->
@@ -221,9 +221,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
   def handle_call({:analyze_indicators, indicators}, _from, state) do
     Logger.info("🔍 OMEGA NOVEMBER: Analyzing #{length(indicators)} threat indicators...")
 
-    if !state.detection_active do
-      {:reply, {:error, :detection_not_active}, state}
-    else
+    if state.detection_active do
       try do
         analysis_start = System.monotonic_time(:millisecond)
 
@@ -293,6 +291,8 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
           Logger.error("❌ OMEGA NOVEMBER: Threat indicator analysis failed: #{inspect(e)}")
           {:reply, {:error, {:analysis_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :detection_not_active}, state}
     end
   end
 
@@ -300,9 +300,7 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
   def handle_call(:correlate_threats, _from, state) do
     Logger.info("🔗 OMEGA NOVEMBER: Executing real-time threat correlation...")
 
-    if !state.detection_active do
-      {:reply, {:error, :detection_not_active}, state}
-    else
+    if state.detection_active do
       try do
         # Get recent threats from database
         recent_threats = get_recent_threats(state.threat_database, @threat_correlation_window)
@@ -360,6 +358,8 @@ defmodule PrismaticTranscendence.AutonomousThreatDetector do
           Logger.error("❌ OMEGA NOVEMBER: Threat correlation failed: #{inspect(e)}")
           {:reply, {:error, {:correlation_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :detection_not_active}, state}
     end
   end
 

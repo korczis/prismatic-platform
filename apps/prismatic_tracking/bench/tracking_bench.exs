@@ -452,11 +452,11 @@ defmodule TrackingBench.AnalyticsEngine do
   end
 
   defp calculate_avg_duration(sessions) do
-    if not Enum.empty?(sessions) do
+    if Enum.empty?(sessions) do
+      0
+    else
       total = Enum.reduce(sessions, 0, fn s, acc -> acc + Map.get(s, :duration, 0) end)
       total / length(sessions)
-    else
-      0
     end
   end
 
@@ -474,20 +474,20 @@ defmodule TrackingBench.AnalyticsEngine do
   end
 
   defp calculate_bounce_rate(sessions) do
-    if not Enum.empty?(sessions) do
+    if Enum.empty?(sessions) do
+      0
+    else
       bounces = Enum.count(sessions, &(Map.get(&1, :page_views, 1) == 1))
       bounces / length(sessions) * 100
-    else
-      0
     end
   end
 
   defp calculate_pages_per_session(sessions) do
-    if not Enum.empty?(sessions) do
+    if Enum.empty?(sessions) do
+      0
+    else
       total_pages = Enum.reduce(sessions, 0, fn s, acc -> acc + Map.get(s, :page_views, 1) end)
       total_pages / length(sessions)
-    else
-      0
     end
   end
 
@@ -910,11 +910,11 @@ Benchee.run(
       patterns = Helpers.random_fingerprint_vectors()[:behavioral][:mouse_patterns]
 
       # Analyze mouse movement patterns
-      if not Enum.empty?(patterns) do
+      if Enum.empty?(patterns) do
+        0
+      else
         variance = Enum.reduce(patterns, 0, fn p, acc -> acc + p.x * p.y end) / length(patterns)
         min(variance / 10_000, 100)
-      else
-        0
       end
     end,
     "prismatic_tracking/OSINTRisk.calculate/identity_correlation" => fn ->

@@ -937,10 +937,10 @@ defmodule PrismaticStorage.ChartData do
     issues = []
 
     issues =
-      if not metrics.healthy do
-        ["unhealthy" | issues]
-      else
+      if metrics.healthy do
         issues
+      else
+        ["unhealthy" | issues]
       end
 
     issues =

@@ -549,7 +549,9 @@ defmodule Prismatic.Coherence.Detector do
 
     # Check for required metadata fields
     violations =
-      if not Map.has_key?(frame.meta, :created_at) do
+      if Map.has_key?(frame.meta, :created_at) do
+        violations
+      else
         [
           %{
             id: Ecto.UUID.generate(),
@@ -564,8 +566,6 @@ defmodule Prismatic.Coherence.Detector do
           }
           | violations
         ]
-      else
-        violations
       end
 
     # Check for empty slots (potential data loss)

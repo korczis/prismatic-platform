@@ -467,10 +467,10 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
     # Add warning if no text extracted
     warnings =
-      if !raw_result[:text_summary] || Map.get(raw_result, :text_summary) == "" do
-        ["No text extracted from image" | warnings]
-      else
+      if raw_result[:text_summary] || Map.get(raw_result, :text_summary) == "" do
         warnings
+      else
+        ["No text extracted from image" | warnings]
       end
 
     warnings

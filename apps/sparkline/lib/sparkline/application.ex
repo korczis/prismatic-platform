@@ -14,7 +14,9 @@ defmodule Sparkline.Application do
     require Logger
 
     # Use new ProductGate for application gating
-    if not PrismaticKernel.ProductGate.should_start?(:sparkline) do
+    if PrismaticKernel.ProductGate.should_start?(:sparkline) do
+      do_start(nil, nil)
+    else
       mode = PrismaticKernel.ProductGate.mode_description()
       Logger.warning("[Sparkline] Skipping Sparkline startup - Running in #{mode}")
 
@@ -23,8 +25,6 @@ defmodule Sparkline.Application do
       children = []
       opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
       Supervisor.start_link(children, opts)
-    else
-      do_start(nil, nil)
     end
   end
 

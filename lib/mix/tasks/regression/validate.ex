@@ -114,9 +114,7 @@ defmodule Mix.Tasks.Regression.Validate do
     fix_keywords = ["fix", "bug", "error", "issue", "patch", "resolve"]
     is_bug_fix = Enum.any?(fix_keywords, &String.contains?(String.downcase(commit_msg), &1))
 
-    if not is_bug_fix do
-      []
-    else
+    if is_bug_fix do
 
     # Extract modified files
     modified_files = diff_output
@@ -139,6 +137,8 @@ defmodule Mix.Tasks.Regression.Validate do
       severity: classify_severity(commit_msg, modified_files),
       scope: analyze_fix_scope(modified_files)
     }]
+    else
+      []
     end
   end
 

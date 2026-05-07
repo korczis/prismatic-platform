@@ -201,11 +201,11 @@ defmodule Mix.Tasks.Mycelial.Propagate do
         else
           safety_check = verify_propagation_safety(propagation_plan)
 
-          if not safety_check.safe do
+          if safety_check.safe do
+            true
+          else
             Mix.shell().error("🚨 Safety check failed: #{safety_check.reason}")
             confirm_proceed()
-          else
-            true
           end
         end
 

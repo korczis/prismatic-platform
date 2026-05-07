@@ -867,30 +867,30 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   defp calculate_avg_response_time do
     performance_data = collect_performance_training_data()
 
-    if not Enum.empty?(performance_data) do
+    if Enum.empty?(performance_data) do
+      # Default
+      5000
+    else
       total_time =
         performance_data
         |> Enum.map(fn data -> Map.get(data.metrics, :response_time, 5000) end)
         |> Enum.sum()
 
       total_time / Enum.count(performance_data)
-    else
-      # Default
-      5000
     end
   end
 
   defp calculate_success_rate do
     performance_data = collect_performance_training_data()
 
-    if not Enum.empty?(performance_data) do
+    if Enum.empty?(performance_data) do
+      # Default
+      0.5
+    else
       successful =
         Enum.count(performance_data, fn data -> Map.get(data.metrics, :success, false) end)
 
       successful / Enum.count(performance_data)
-    else
-      # Default
-      0.5
     end
   end
 
@@ -933,11 +933,11 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   defp calculate_avg_fitness(populations) do
     all_individuals = populations |> Map.values() |> List.flatten()
 
-    if not Enum.empty?(all_individuals) do
+    if Enum.empty?(all_individuals) do
+      0.5
+    else
       total_fitness = all_individuals |> Enum.map(& &1.fitness) |> Enum.sum()
       total_fitness / Enum.count(all_individuals)
-    else
-      0.5
     end
   end
 

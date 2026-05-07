@@ -195,9 +195,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   def handle_call(:deploy_security_supremacy, _from, state) do
     Logger.info("🚀 OMEGA NOVEMBER: Deploying ABSOLUTE SECURITY SUPREMACY...")
 
-    if !all_engines_transcendent?(state.supremacy_engines) do
-      {:reply, {:error, :engines_not_transcendent}, state}
-    else
+    if all_engines_transcendent?(state.supremacy_engines) do
       try do
         # Deploy supremacy across all security dimensions
         supremacy_deployment_tasks = [
@@ -311,6 +309,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
           Logger.error("❌ OMEGA NOVEMBER: Security supremacy deployment failed: #{inspect(e)}")
           {:reply, {:error, {:supremacy_deployment_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :engines_not_transcendent}, state}
     end
   end
 
@@ -318,9 +318,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   def handle_call(:evolve_security_capabilities, _from, state) do
     Logger.info("🧬 OMEGA NOVEMBER: Executing autonomous security capability evolution...")
 
-    if !state.supremacy_active do
-      {:reply, {:error, :supremacy_not_active}, state}
-    else
+    if state.supremacy_active do
       try do
         # Execute evolutionary enhancement across all security dimensions
         evolution_tasks = [
@@ -439,6 +437,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
           Logger.error("❌ OMEGA NOVEMBER: Security evolution failed: #{inspect(e)}")
           {:reply, {:error, {:security_evolution_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :supremacy_not_active}, state}
     end
   end
 
@@ -446,9 +446,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
   def handle_call(:activate_threat_immunity, _from, state) do
     Logger.info("🛡️ OMEGA NOVEMBER: Activating universal threat immunity protocols...")
 
-    if !state.supremacy_active do
-      {:reply, {:error, :supremacy_not_active}, state}
-    else
+    if state.supremacy_active do
       try do
         # Activate comprehensive threat immunity across all vectors
         immunity_activation_tasks = [
@@ -555,6 +553,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
           Logger.error("❌ OMEGA NOVEMBER: Threat immunity activation failed: #{inspect(e)}")
           {:reply, {:error, {:immunity_activation_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :supremacy_not_active}, state}
     end
   end
 
@@ -564,9 +564,7 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
       "🔮 OMEGA NOVEMBER: Executing predictive security intelligence with consciousness integration..."
     )
 
-    if !state.supremacy_active do
-      {:reply, {:error, :supremacy_not_active}, state}
-    else
+    if state.supremacy_active do
       try do
         # Execute advanced predictive intelligence across multiple dimensions
         intelligence_tasks = [
@@ -665,6 +663,8 @@ defmodule PrismaticTranscendence.SecuritySupremacyEngine do
 
           {:reply, {:error, {:predictive_intelligence_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :supremacy_not_active}, state}
     end
   end
 

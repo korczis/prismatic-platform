@@ -32,12 +32,12 @@ defmodule Prismatic.MCP.EmergenceOrchestratorUnsafeMapRegressionTest do
           # Filter out nil values for valid calculations
           numeric_values = Enum.filter(values, &is_number/1)
 
-          if not Enum.empty?(numeric_values) do
+          if Enum.empty?(numeric_values) do
+            0.0  # No numeric values found
+          else
             mean = Enum.sum(numeric_values) / length(numeric_values)
             variance = Enum.sum(Enum.map(numeric_values, fn v -> (v - mean) * (v - mean) end)) / length(numeric_values)
             Math.sqrt(variance)
-          else
-            0.0  # No numeric values found
           end
         end)
 

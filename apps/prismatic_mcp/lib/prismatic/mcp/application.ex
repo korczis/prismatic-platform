@@ -23,7 +23,9 @@ defmodule Prismatic.MCP.Application do
     require Logger
 
     # Use new ProductGate for application gating
-    if not PrismaticKernel.ProductGate.should_start?(:prismatic_mcp) do
+    if PrismaticKernel.ProductGate.should_start?(:prismatic_mcp) do
+      do_start(type, args)
+    else
       mode = PrismaticKernel.ProductGate.mode_description()
       Logger.warning("[Prismatic.MCP] Skipping Prismatic MCP startup - Running in #{mode}")
       Logger.info("[Prismatic.MCP] Starting noop supervisor to satisfy OTP Application contract")
@@ -32,8 +34,6 @@ defmodule Prismatic.MCP.Application do
         Supervisor.start_link([], strategy: :one_for_one, name: Prismatic.MCP.NoopSupervisor)
 
       {:ok, pid}
-    else
-      do_start(type, args)
     end
   end
 

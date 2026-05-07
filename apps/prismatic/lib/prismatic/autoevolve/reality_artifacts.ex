@@ -121,10 +121,10 @@ defmodule Prismatic.Autoevolve.RealityArtifacts do
     verification_count = length(verified_artifacts)
 
     trust_score =
-      if not Enum.empty?(artifacts) do
-        verification_count / length(artifacts)
-      else
+      if Enum.empty?(artifacts) do
         0.0
+      else
+        verification_count / length(artifacts)
       end
 
     %{

@@ -619,7 +619,9 @@ defmodule Prismatic.IR do
     errors = []
 
     errors =
-      if not Map.has_key?(entity, :type) do
+      if Map.has_key?(entity, :type) do
+        errors
+      else
         [
           %{
             field: :entities,
@@ -628,12 +630,12 @@ defmodule Prismatic.IR do
           }
           | errors
         ]
-      else
-        errors
       end
 
     errors =
-      if not Map.has_key?(entity, :value) do
+      if Map.has_key?(entity, :value) do
+        errors
+      else
         [
           %{
             field: :entities,
@@ -642,12 +644,12 @@ defmodule Prismatic.IR do
           }
           | errors
         ]
-      else
-        errors
       end
 
     errors =
-      if not Map.has_key?(entity, :id) do
+      if Map.has_key?(entity, :id) do
+        errors
+      else
         [
           %{
             field: :entities,
@@ -656,8 +658,6 @@ defmodule Prismatic.IR do
           }
           | errors
         ]
-      else
-        errors
       end
 
     errors
@@ -689,33 +689,33 @@ defmodule Prismatic.IR do
       errors = []
 
       errors =
-        if not Map.has_key?(task, :id) do
+        if Map.has_key?(task, :id) do
+          errors
+        else
           [
             %{field: :tasks, message: "task at index #{index} missing :id", value: task}
             | errors
           ]
-        else
-          errors
         end
 
       errors =
-        if not Map.has_key?(task, :type) do
+        if Map.has_key?(task, :type) do
+          errors
+        else
           [
             %{field: :tasks, message: "task at index #{index} missing :type", value: task}
             | errors
           ]
-        else
-          errors
         end
 
       errors =
-        if not Map.has_key?(task, :operation) do
+        if Map.has_key?(task, :operation) do
+          errors
+        else
           [
             %{field: :tasks, message: "task at index #{index} missing :operation", value: task}
             | errors
           ]
-        else
-          errors
         end
 
       errors
@@ -728,11 +728,7 @@ defmodule Prismatic.IR do
     # (basic structure validation happens in validate_task_structures)
     all_tasks_have_ids = Enum.all?(tasks, &Map.has_key?(&1, :id))
 
-    if not all_tasks_have_ids do
-      # Skip DAG validation if tasks don't have IDs yet
-      # (will be caught by validate_task_structures)
-      []
-    else
+    if all_tasks_have_ids do
       task_ids = MapSet.new(tasks, & &1.id)
       errors = []
 
@@ -773,6 +769,10 @@ defmodule Prismatic.IR do
             | errors
           ]
       end
+    else
+      # Skip DAG validation if tasks don't have IDs yet
+      # (will be caught by validate_task_structures)
+      []
     end
   end
 

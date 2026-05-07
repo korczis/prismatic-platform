@@ -29,9 +29,7 @@ defmodule Prismatic.MCP.Integration.GatewayTest do
     setup context do
       available = Map.get(context, :server_available, false)
 
-      if not available do
-        {:ok, skip: true}
-      else
+      if available do
         # Clear registry and register local server
         case :ets.whereis(:mcp_instances) do
           :undefined -> :ok
@@ -47,6 +45,8 @@ defmodule Prismatic.MCP.Integration.GatewayTest do
           })
 
         {:ok, skip: false, instance_id: instance_id}
+      else
+        {:ok, skip: true}
       end
     end
 

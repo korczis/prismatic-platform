@@ -345,7 +345,10 @@ defmodule Prismatic.QuantumSecurity.Foundation do
 
   @impl true
   def handle_info(:evolution_assessment, state) do
-    if not state.evolution_in_progress do
+    if state.evolution_in_progress do
+      schedule_evolution_assessment()
+      {:noreply, state}
+    else
       case AutonomousCryptoEvolution.assess_evolution_need() do
         {:evolution_needed, evolution_data} ->
           Logger.info("Autonomous evolution triggered: #{inspect(evolution_data.trigger_type)}")
@@ -371,9 +374,6 @@ defmodule Prismatic.QuantumSecurity.Foundation do
           schedule_evolution_assessment()
           {:noreply, state}
       end
-    else
-      schedule_evolution_assessment()
-      {:noreply, state}
     end
   end
 

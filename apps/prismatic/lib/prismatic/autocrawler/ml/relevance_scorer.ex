@@ -794,11 +794,11 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
 
     # Keyword presence estimation
     keyword_presence =
-      if !Enum.empty?(query_context.keywords) do
+      if Enum.empty?(query_context.keywords) do
+        0.2
+      else
         # Simplified estimation
         0.4
-      else
-        0.2
       end
 
     min(1.0, content_density / 10.0) * 0.4 + structure_score * 0.3 + keyword_presence * 0.3

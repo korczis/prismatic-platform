@@ -168,7 +168,10 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
 
   def validate_invariant(:inv_4_every_change_has_gate, state) do
     # INV_4: ∀ commit ∈ Commits : ∃ gate ∈ Gates : gate.hard_stop = true ∧ gate.executed = true ∧ gate.passed = true
-    if not Enum.empty?(state.commits) do
+    if Enum.empty?(state.commits) do
+      # No changes to validate
+      :ok
+    else
       gate_passed =
         Enum.any?(state.gate_results, fn gate ->
           gate.status == :pass and Map.get(gate, :hard_stop, false)
@@ -184,9 +187,6 @@ defmodule Prismatic.Autoevolve.InvariantEnforcer do
           %{commits: length(state.commits), gates_passed: count_passed_gates(state.gate_results)}
         )
       end
-    else
-      # No changes to validate
-      :ok
     end
   end
 

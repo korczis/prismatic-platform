@@ -248,9 +248,7 @@ defmodule AiDrift.Production.ConfigurationManager do
 
   @impl true
   def handle_call({:rollback_to_version, version}, _from, state) do
-    if not state.rollback_enabled do
-      {:reply, {:error, "Rollback is disabled"}, state}
-    else
+    if state.rollback_enabled do
       case :ets.lookup(@version_table, version) do
         [{^version, config}] ->
           # Execute rollback
@@ -272,6 +270,8 @@ defmodule AiDrift.Production.ConfigurationManager do
         [] ->
           {:reply, {:error, "Version not found: #{version}"}, state}
       end
+    else
+      {:reply, {:error, "Rollback is disabled"}, state}
     end
   end
 

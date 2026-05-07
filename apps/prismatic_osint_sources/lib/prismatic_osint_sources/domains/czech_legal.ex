@@ -501,7 +501,9 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
     insolvency = extract_insolvency(results)
 
     {score, factors} =
-      if !Enum.empty?(insolvency) do
+      if Enum.empty?(insolvency) do
+        {score, factors}
+      else
         active =
           Enum.any?(insolvency, fn i ->
             Map.get(i, :status) in ["aktivní", "active", "PROBÍHÁ"]
@@ -514,15 +516,15 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
           {score + @risk_weights.past_insolvency,
            [{:past_insolvency, @risk_weights.past_insolvency} | factors]}
         end
-      else
-        {score, factors}
       end
 
     # Execution risk
     executions = extract_executions(results)
 
     {score, factors} =
-      if !Enum.empty?(executions) do
+      if Enum.empty?(executions) do
+        {score, factors}
+      else
         active =
           Enum.any?(executions, fn e ->
             Map.get(e, :status) in ["aktivní", "active", "PROBÍHÁ"]
@@ -535,8 +537,6 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
           {score + @risk_weights.past_execution,
            [{:past_execution, @risk_weights.past_execution} | factors]}
         end
-      else
-        {score, factors}
       end
 
     # Court cases risk

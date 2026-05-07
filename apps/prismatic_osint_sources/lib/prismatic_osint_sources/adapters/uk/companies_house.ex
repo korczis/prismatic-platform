@@ -291,9 +291,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
           {:ok, cached_data}
 
         :miss ->
-          if not circuit_breaker_allows_request?() do
-            {:error, :circuit_open}
-          else
+          if circuit_breaker_allows_request?() do
             case get_api_key() do
               nil ->
                 {:error, :invalid_credentials}
@@ -303,6 +301,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
                   fetch_and_cache_company(company_number, api_key)
                 end
             end
+          else
+            {:error, :circuit_open}
           end
       end
 
@@ -397,9 +397,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
     start_time = System.monotonic_time()
 
     result =
-      if not circuit_breaker_allows_request?() do
-        {:error, :circuit_open}
-      else
+      if circuit_breaker_allows_request?() do
         case get_api_key() do
           nil ->
             {:error, :invalid_credentials}
@@ -418,6 +416,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
               end
             end
         end
+      else
+        {:error, :circuit_open}
       end
 
     emit_telemetry(:get_officers, result, start_time)
@@ -450,9 +450,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
     start_time = System.monotonic_time()
 
     result =
-      if not circuit_breaker_allows_request?() do
-        {:error, :circuit_open}
-      else
+      if circuit_breaker_allows_request?() do
         case get_api_key() do
           nil ->
             {:error, :invalid_credentials}
@@ -474,6 +472,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
               end
             end
         end
+      else
+        {:error, :circuit_open}
       end
 
     emit_telemetry(:get_psc, result, start_time)
@@ -534,9 +534,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
     limit = Keyword.get(opts, :limit, 25)
 
     result =
-      if not circuit_breaker_allows_request?() do
-        {:error, :circuit_open}
-      else
+      if circuit_breaker_allows_request?() do
         case get_api_key() do
           nil ->
             {:error, :invalid_credentials}
@@ -557,6 +555,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
               end
             end
         end
+      else
+        {:error, :circuit_open}
       end
 
     emit_telemetry(:get_filings, result, start_time)

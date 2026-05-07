@@ -311,9 +311,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   end
 
   defp learn_from_execution(raw_input, result, state) do
-    if not state.learning_enabled do
-      {:ok, %{}}
-    else
+    if state.learning_enabled do
       # Build learned patterns map functionally
       patterns =
         %{}
@@ -323,6 +321,8 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
         |> maybe_add_quality_pattern(raw_input, result)
 
       {:ok, patterns}
+    else
+      {:ok, %{}}
     end
   end
 
@@ -458,10 +458,10 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   end
 
   defp maybe_add_parallelization(opportunities, raw_input) do
-    if not Map.get(raw_input.context, :parallel_execution) do
-      [:enable_parallelization | opportunities]
-    else
+    if Map.get(raw_input.context, :parallel_execution) do
       opportunities
+    else
+      [:enable_parallelization | opportunities]
     end
   end
 
@@ -474,10 +474,10 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   end
 
   defp maybe_add_agent_optimization(opportunities, raw_input) do
-    if not Map.get(raw_input.context, :agents) do
-      [:optimize_agent_selection | opportunities]
-    else
+    if Map.get(raw_input.context, :agents) do
       opportunities
+    else
+      [:optimize_agent_selection | opportunities]
     end
   end
 

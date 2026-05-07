@@ -251,17 +251,17 @@ defmodule Prismatic.Orchestrator.IRInvariants do
         missing_refs = []
 
         missing_refs =
-          if not MapSet.member?(node_ids, from_id) do
-            [from_id | missing_refs]
-          else
+          if MapSet.member?(node_ids, from_id) do
             missing_refs
+          else
+            [from_id | missing_refs]
           end
 
         missing_refs =
-          if not MapSet.member?(node_ids, to_id) do
-            [to_id | missing_refs]
-          else
+          if MapSet.member?(node_ids, to_id) do
             missing_refs
+          else
+            [to_id | missing_refs]
           end
 
         if Enum.any?(missing_refs) do

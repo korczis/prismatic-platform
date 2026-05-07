@@ -241,7 +241,9 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
 
     # Check if unhealthy
     alerts =
-      if not health.healthy do
+      if health.healthy do
+        alerts
+      else
         [
           %{
             adapter: adapter,
@@ -252,8 +254,6 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
           }
           | alerts
         ]
-      else
-        alerts
       end
 
     # Check response time

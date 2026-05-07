@@ -164,11 +164,11 @@ defmodule Mix.Tasks.Test.Supreme.RegressionRunner do
 
     app_path = Path.join(["apps", app])
 
-    if not File.dir?(app_path) do
+    if File.dir?(app_path) do
+      do_regression_test_app(app, app_path, opts)
+    else
       Logger.warning("App directory not found: #{app_path}")
       %{app: app, success: false, reason: :app_not_found}
-    else
-      do_regression_test_app(app, app_path, opts)
     end
   end
 

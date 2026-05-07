@@ -106,11 +106,11 @@ defmodule ArcherSupremeWarningFixer do
     if line_idx >= 0 and line_idx < length(lines) do
       old_line = Enum.at(lines, line_idx)
       # Replace variable with _variable if not already prefixed
-      if not String.contains?(old_line, "_#{var}") do
+      if String.contains?(old_line, "_#{var}") do
+        lines
+      else
         new_line = String.replace(old_line, ~r/\b#{var}\b/, "_#{var}")
         List.replace_at(lines, line_idx, new_line)
-      else
-        lines
       end
     else
       lines

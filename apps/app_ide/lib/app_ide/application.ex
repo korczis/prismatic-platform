@@ -8,13 +8,7 @@ defmodule AppIde.Application do
   @impl true
   @spec start(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start(_type, _args) do
-    if not PrismaticKernel.ProductGate.should_start?(:app_ide) do
-      mode = PrismaticKernel.ProductGate.mode_description()
-      Logger.warning("[AppIde] Skipping IDE startup - Running in #{mode}")
-      Logger.info("[AppIde] Starting noop supervisor to satisfy OTP Application contract")
-
-      Supervisor.start_link([], strategy: :one_for_one, name: AppIde.NoopSupervisor)
-    else
+    if PrismaticKernel.ProductGate.should_start?(:app_ide) do
       children = [
         # PubSub for real-time updates between IDE sessions
         {Phoenix.PubSub, name: AppIde.PubSub},
@@ -58,6 +52,12 @@ defmodule AppIde.Application do
       ]
 
       Supervisor.start_link(children, opts)
+    else
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[AppIde] Skipping IDE startup - Running in #{mode}")
+      Logger.info("[AppIde] Starting noop supervisor to satisfy OTP Application contract")
+
+      Supervisor.start_link([], strategy: :one_for_one, name: AppIde.NoopSupervisor)
     end
   end
 

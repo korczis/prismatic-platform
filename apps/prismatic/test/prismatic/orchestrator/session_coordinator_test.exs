@@ -146,15 +146,15 @@ defmodule Prismatic.Orchestrator.SessionCoordinatorTest do
   describe "start_session/1 (without Blackboard)" do
     @tag :requires_blackboard
     test "transitions from :pending to :active", %{blackboard_available: blackboard_available} do
-      if not blackboard_available do
-        # Skip this test if Blackboard is not available
-        :ok
-      else
+      if blackboard_available do
         {:ok, pid} = start_coordinator()
         assert :ok = SessionCoordinator.start_session(pid)
 
         {:ok, status} = SessionCoordinator.get_status(pid)
         assert status == :active
+      else
+        # Skip this test if Blackboard is not available
+        :ok
       end
     end
   end

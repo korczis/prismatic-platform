@@ -213,9 +213,7 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   def handle_call(:deploy_zero_trust, _from, state) do
     Logger.info("🚀 OMEGA NOVEMBER: Deploying comprehensive zero-trust architecture...")
 
-    if !all_engines_ready?(state.trust_engines) do
-      {:reply, {:error, :engines_not_ready}, state}
-    else
+    if all_engines_ready?(state.trust_engines) do
       try do
         # Deploy zero-trust architecture components
         deployment_tasks = [
@@ -319,6 +317,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
           Logger.error("❌ OMEGA NOVEMBER: Zero-trust deployment failed: #{inspect(e)}")
           {:reply, {:error, {:zero_trust_deployment_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :engines_not_ready}, state}
     end
   end
 
@@ -326,9 +326,7 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   def handle_call({:verify_trust, identity, context}, _from, state) do
     Logger.info("🔍 OMEGA NOVEMBER: Executing trust verification for identity...")
 
-    if !state.zero_trust_active do
-      {:reply, {:error, :zero_trust_not_active}, state}
-    else
+    if state.zero_trust_active do
       try do
         verification_start = System.monotonic_time(:millisecond)
 
@@ -442,6 +440,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
           Logger.error("❌ OMEGA NOVEMBER: Trust verification failed: #{inspect(e)}")
           {:reply, {:error, {:trust_verification_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :zero_trust_not_active}, state}
     end
   end
 
@@ -449,9 +449,7 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   def handle_call({:update_trust_policies, policy_updates}, _from, state) do
     Logger.info("📋 OMEGA NOVEMBER: Updating zero-trust policies...")
 
-    if !state.zero_trust_active do
-      {:reply, {:error, :zero_trust_not_active}, state}
-    else
+    if state.zero_trust_active do
       try do
         # Process policy updates
         policy_update_results = process_policy_updates(state.trust_policies, policy_updates)
@@ -504,6 +502,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
           Logger.error("❌ OMEGA NOVEMBER: Trust policy update failed: #{inspect(e)}")
           {:reply, {:error, {:policy_update_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :zero_trust_not_active}, state}
     end
   end
 
@@ -511,9 +511,7 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
   def handle_call(:deploy_micro_segmentation, _from, state) do
     Logger.info("🏭 OMEGA NOVEMBER: Deploying micro-segmentation architecture...")
 
-    if !state.zero_trust_active do
-      {:reply, {:error, :zero_trust_not_active}, state}
-    else
+    if state.zero_trust_active do
       try do
         # Execute micro-segmentation deployment
         segmentation_tasks = [
@@ -596,6 +594,8 @@ defmodule PrismaticTranscendence.ZeroTrustArchitect do
           Logger.error("❌ OMEGA NOVEMBER: Micro-segmentation deployment failed: #{inspect(e)}")
           {:reply, {:error, {:micro_segmentation_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :zero_trust_not_active}, state}
     end
   end
 

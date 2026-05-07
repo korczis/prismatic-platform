@@ -821,7 +821,9 @@ Benchee.run(
       recent = Enum.take(trend_data_short, 5)
       older = Enum.drop(trend_data_short, 5) |> Enum.take(5)
 
-      if not Enum.empty?(older) do
+      if Enum.empty?(older) do
+        :unknown
+      else
         recent_avg = Enum.sum(recent) / length(recent)
         older_avg = Enum.sum(older) / length(older)
 
@@ -830,8 +832,6 @@ Benchee.run(
           recent_avg > older_avg + 5 -> :degrading
           true -> :stable
         end
-      else
-        :unknown
       end
     end,
     "prismatic_safety/TrendAnalysis.compute_trajectory/long" => fn ->

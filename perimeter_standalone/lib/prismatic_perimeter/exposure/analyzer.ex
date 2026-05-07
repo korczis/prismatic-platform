@@ -259,10 +259,10 @@ defmodule PrismaticPerimeterWeb.Exposure.Analyzer do
 
     # DNS findings
     findings =
-      if not dns_email.dnssec do
-        [%{type: :dnssec_disabled, severity: :low, description: "DNSSEC not enabled"} | findings]
-      else
+      if dns_email.dnssec do
         findings
+      else
+        [%{type: :dnssec_disabled, severity: :low, description: "DNSSEC not enabled"} | findings]
       end
 
     findings

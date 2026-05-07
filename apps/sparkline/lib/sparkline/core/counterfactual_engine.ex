@@ -723,7 +723,9 @@ defmodule Sparkline.Core.CounterfactualEngine do
     content = content_features[:content] || ""
     current_cta = extract_cta(content)
 
-    if !has_strong_cta?(current_cta) do
+    if has_strong_cta?(current_cta) do
+      []
+    else
       best_cta = determine_best_cta_type(content_features)
       cta_data = Map.get(@cta_improvements, best_cta, @cta_improvements["clear_action"])
 
@@ -743,8 +745,6 @@ defmodule Sparkline.Core.CounterfactualEngine do
           base_distribution
         )
       ]
-    else
-      []
     end
   end
 
@@ -984,31 +984,31 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
     # Check for missing elements
     improvements =
-      if not String.contains?(headline, "?") do
+      if String.contains?(headline, "?") do
+        improvements
+      else
         Map.put(improvements, "question_hook", @headline_improvements["question_hook"])
-      else
-        improvements
       end
 
     improvements =
-      if not Regex.match?(~r/\d+/, headline) do
+      if Regex.match?(~r/\d+/, headline) do
+        improvements
+      else
         Map.put(improvements, "number_hook", @headline_improvements["number_hook"])
-      else
-        improvements
       end
 
     improvements =
-      if not check_power_words(headline_lower) do
+      if check_power_words(headline_lower) do
+        improvements
+      else
         Map.put(improvements, "power_words", @headline_improvements["power_words"])
-      else
-        improvements
       end
 
     improvements =
-      if not String.match?(headline, ~r/\b(you|your)\b/i) do
-        Map.put(improvements, "personalization", @headline_improvements["personalization"])
-      else
+      if String.match?(headline, ~r/\b(you|your)\b/i) do
         improvements
+      else
+        Map.put(improvements, "personalization", @headline_improvements["personalization"])
       end
 
     improvements

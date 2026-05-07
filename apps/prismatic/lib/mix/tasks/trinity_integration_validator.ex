@@ -697,24 +697,24 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
     issues = []
 
     issues =
-      if not checks.hooks_directory_exists do
+      if checks.hooks_directory_exists do
+        issues
+      else
         ["hooks_directory_missing" | issues]
-      else
-        issues
       end
 
     issues =
-      if not checks.installer_script_exists do
+      if checks.installer_script_exists do
+        issues
+      else
         ["installer_script_missing" | issues]
-      else
-        issues
       end
 
     issues =
-      if not checks.manager_script_exists do
-        ["manager_script_missing" | issues]
-      else
+      if checks.manager_script_exists do
         issues
+      else
+        ["manager_script_missing" | issues]
       end
 
     hook_issues =

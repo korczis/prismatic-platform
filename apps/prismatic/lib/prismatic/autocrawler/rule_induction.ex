@@ -962,7 +962,9 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   defp calculate_overall_confidence([], _rules), do: 0.0
 
   defp calculate_overall_confidence(extractions, rules) do
-    if !Enum.empty?(extractions) do
+    if Enum.empty?(extractions) do
+      0.0
+    else
       extractions_count = Enum.count(extractions)
       rules_count = Enum.count(rules)
 
@@ -976,8 +978,6 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
       agreement_boost = min(0.2, extractions_count / rules_count)
 
       min(1.0, avg_extraction_confidence + agreement_boost)
-    else
-      0.0
     end
   end
 
@@ -1070,7 +1070,9 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   defp calculate_profile_quality_metrics(profile) do
     recent_history = profile.learning_history |> Enum.take(20)
 
-    if !Enum.empty?(recent_history) do
+    if Enum.empty?(recent_history) do
+      %{learning_velocity: 0.0, pattern_diversity: 0.0, profile_maturity: 0.0}
+    else
       recent_history_count = Enum.count(recent_history)
       learning_history_count = Enum.count(profile.learning_history)
 
@@ -1085,8 +1087,6 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
         pattern_diversity: map_size(profile.page_type_rules),
         profile_maturity: min(1.0, learning_history_count / 50.0)
       }
-    else
-      %{learning_velocity: 0.0, pattern_diversity: 0.0, profile_maturity: 0.0}
     end
   end
 

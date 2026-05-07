@@ -840,9 +840,7 @@ defmodule Mix.Tasks.Quality.Gates do
     session_age_days = 30
     total_dir_size_mb = 50
 
-    if !File.dir?(session_dir) do
-      {:pass, %{message: "No session directory found (OK for new projects)"}}
-    else
+    if File.dir?(session_dir) do
       # Get all session files
       sessions = Path.wildcard(Path.join(session_dir, "*.md"))
                  |> Enum.reject(&(String.contains?(&1, "/archive/") ||
@@ -929,6 +927,8 @@ defmodule Mix.Tasks.Quality.Gates do
             total_mb: total_mb
           }}
       end
+    else
+      {:pass, %{message: "No session directory found (OK for new projects)"}}
     end
   end
 

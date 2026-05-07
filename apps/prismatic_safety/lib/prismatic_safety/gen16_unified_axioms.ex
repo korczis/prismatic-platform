@@ -649,10 +649,10 @@ defmodule Prismatic.Safety.Gen16UnifiedAxioms do
     safety = Map.get(operation, :safety, %{})
     catastrophic_potential = Map.get(safety, :catastrophic_potential, false)
 
-    if not catastrophic_potential do
-      :ok
-    else
+    if catastrophic_potential do
       {:error, :catastrophic_potential_detected}
+    else
+      :ok
     end
   end
 

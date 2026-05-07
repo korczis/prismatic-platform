@@ -154,13 +154,7 @@ defmodule IntegrationTest.ProductionScenarioIntegrationTest do
       end_time = System.monotonic_time(:microsecond)
       duration_us = end_time - start_time
 
-      if not Enum.empty?(failures) do
-        {:error, %{
-          task: task,
-          failures: failures,
-          duration_us: duration_us
-        }}
-      else
+      if Enum.empty?(failures) do
         agents = Enum.map(selected_agents, fn {:ok, _, agent} -> agent end)
 
         {:ok, %{
@@ -168,6 +162,12 @@ defmodule IntegrationTest.ProductionScenarioIntegrationTest do
           agents: agents,
           duration_us: duration_us,
           within_timeout: duration_us < (timeout_ms * 1000)
+        }}
+      else
+        {:error, %{
+          task: task,
+          failures: failures,
+          duration_us: duration_us
         }}
       end
     end

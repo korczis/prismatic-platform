@@ -205,9 +205,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   @impl true
   def handle_call({:pull_evidence, session_id, opts}, _from, state) do
-    if not state.config.enabled do
-      {:reply, {:error, :disabled}, state}
-    else
+    if state.config.enabled do
       result =
         with {:allow, _} <- check_mcp_guardrails(opts),
              :ok <- validate_evidence_request(opts, state.config),
@@ -249,6 +247,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       updated_state = update_rate_limiter(state, session_id)
 
       {:reply, result, updated_state}
+    else
+      {:reply, {:error, :disabled}, state}
     end
   end
 

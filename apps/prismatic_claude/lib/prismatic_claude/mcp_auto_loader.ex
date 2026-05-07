@@ -410,9 +410,7 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   defp load_single_server(name, server_config, state, force) do
     # Check if already loaded
-    if !force && Map.has_key?(state.loaded_servers, name) do
-      {:ok, Map.get(state.loaded_servers, name)}
-    else
+    if force && Map.has_key?(state.loaded_servers, name) do
       # Validate environment variables
       case validate_env_vars(server_config) do
         :ok ->
@@ -423,6 +421,8 @@ defmodule PrismaticClaude.McpAutoLoader do
           Logger.debug("[McpAutoLoader] Server '#{name}' missing env vars: #{inspect(missing_vars)}")
           {:error, {:missing_env_vars, missing_vars}}
       end
+    else
+      {:ok, Map.get(state.loaded_servers, name)}
     end
   end
 

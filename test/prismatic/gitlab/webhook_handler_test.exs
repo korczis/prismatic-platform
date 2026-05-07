@@ -566,17 +566,17 @@ defmodule Prismatic.GitLab.WebhookHandlerTest do
         # Test IP validation
         ip_valid = WebhookHandler.validate_ip(ip)
 
-        if not ip_valid do
-          # IP should be blocked
-          assert WebhookHandler.handle_security_violation(:invalid_ip, ip) == :rejected,
-            "#{description} - IP not properly blocked"
-        else
+        if ip_valid do
           # For valid IPs, test payload processing
           result = WebhookHandler.process_webhook(:push, payload)
 
           # Should either process successfully or handle malicious content gracefully
           assert result in [:ok, :error, :rejected],
             "#{description} - Unexpected result: #{result}"
+        else
+          # IP should be blocked
+          assert WebhookHandler.handle_security_violation(:invalid_ip, ip) == :rejected,
+            "#{description} - IP not properly blocked"
         end
       end)
 

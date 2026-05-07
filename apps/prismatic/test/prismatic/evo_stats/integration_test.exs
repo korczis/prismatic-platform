@@ -525,10 +525,10 @@ defmodule Prismatic.EvoStats.IntegrationTest do
         Enum.map(rec.agents, & &1.confidence)
       end)
 
-    if not Enum.empty?(confidences) do
-      Enum.sum(confidences) / length(confidences)
-    else
+    if Enum.empty?(confidences) do
       0
+    else
+      Enum.sum(confidences) / length(confidences)
     end
   end
 

@@ -376,16 +376,7 @@ defmodule Prismatic.AIAD.TamperGuard do
       # Check if any are critical
       critical_changes = Enum.filter(staged_files, &critical?/1)
 
-      if !Enum.empty?(critical_changes) do
-        # Record evidence of critical change attempt
-        record_evidence(%{
-          type: :critical_change_attempt,
-          files: critical_changes,
-          action: :staged
-        })
-
-        {:error, {:blocked, critical_changes}}
-      else
+      if Enum.empty?(critical_changes) do
         # Non-critical protected files - allow with audit
         record_evidence(%{
           type: :protected_change,
@@ -394,6 +385,15 @@ defmodule Prismatic.AIAD.TamperGuard do
         })
 
         {:ok, :allowed}
+      else
+        # Record evidence of critical change attempt
+        record_evidence(%{
+          type: :critical_change_attempt,
+          files: critical_changes,
+          action: :staged
+        })
+
+        {:error, {:blocked, critical_changes}}
       end
     end
   end
@@ -550,7 +550,14 @@ defmodule Prismatic.AIAD.TamperGuard do
 
     critical_tampered = Enum.filter(tampered_files, &critical?/1)
 
-    if !Enum.empty?(critical_tampered) do
+    if Enum.empty?(critical_tampered) do
+      Logger.warning("""
+      AIAD TAMPER GUARD: Protected file modification detected
+
+      Files: #{length(tampered_files)}
+      #{Enum.map(tampered_files, &("  - " <> &1)) |> Enum.join("\n")}
+      """)
+    else
       Logger.error("""
       ========================================
       AIAD SIX SIGMA PSYCHO MODE ALERT
@@ -563,13 +570,6 @@ defmodule Prismatic.AIAD.TamperGuard do
       This is a SECURITY INCIDENT.
       Audit trail has been recorded.
       ========================================
-      """)
-    else
-      Logger.warning("""
-      AIAD TAMPER GUARD: Protected file modification detected
-
-      Files: #{length(tampered_files)}
-      #{Enum.map(tampered_files, &("  - " <> &1)) |> Enum.join("\n")}
       """)
     end
 

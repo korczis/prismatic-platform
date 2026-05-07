@@ -465,9 +465,7 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
   defp find_similar_investigations(_type, _identifier, patterns, opts) do
     enabled = Keyword.get(opts, :enabled, true)
 
-    if not enabled do
-      {:ok, []}
-    else
+    if enabled do
       # Extract entity network patterns to find related investigations
       entity_patterns = Map.get(patterns, :entity_network, [])
 
@@ -495,6 +493,8 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
         end
 
       {:ok, correlations}
+    else
+      {:ok, []}
     end
   end
 

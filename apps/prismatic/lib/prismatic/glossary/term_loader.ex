@@ -227,10 +227,10 @@ defmodule Prismatic.Glossary.TermLoader do
     section_name = String.trim_trailing(rest, "]") |> String.trim()
 
     acc =
-      if not Map.has_key?(acc, section_name) do
-        Map.put(acc, section_name, %{})
-      else
+      if Map.has_key?(acc, section_name) do
         acc
+      else
+        Map.put(acc, section_name, %{})
       end
 
     {acc, section_name}

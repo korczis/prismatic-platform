@@ -28,10 +28,10 @@ defmodule Prismatic.Turbo.E2ETest do
     end
 
     def process_list(list) do
-      if not Enum.empty?(list) do
-        Enum.map(list, fn x -> x * 2 end)
-      else
+      if Enum.empty?(list) do
         []
+      else
+        Enum.map(list, fn x -> x * 2 end)
       end
     end
   end

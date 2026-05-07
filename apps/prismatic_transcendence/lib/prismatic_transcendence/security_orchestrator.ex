@@ -166,9 +166,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   def handle_call(:start_orchestration, _from, state) do
     Logger.info("🚀 OMEGA NOVEMBER: Starting comprehensive security orchestration...")
 
-    if !all_systems_ready?(state.coordination_systems) do
-      {:reply, {:error, :systems_not_ready}, state}
-    else
+    if all_systems_ready?(state.coordination_systems) do
       try do
         orchestration_deployment = %{
           deployment_timestamp: DateTime.utc_now(),
@@ -229,6 +227,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
           Logger.error("❌ OMEGA NOVEMBER: Security orchestration startup failed: #{inspect(e)}")
           {:reply, {:error, {:orchestration_startup_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :systems_not_ready}, state}
     end
   end
 
@@ -238,9 +238,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
       "⚡ OMEGA NOVEMBER: Orchestrating coordinated threat response for #{length(threats)} threats..."
     )
 
-    if !state.orchestration_active do
-      {:reply, {:error, :orchestration_not_active}, state}
-    else
+    if state.orchestration_active do
       try do
         response_start = System.monotonic_time(:millisecond)
 
@@ -335,6 +333,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
           Logger.error("❌ OMEGA NOVEMBER: Threat response orchestration failed: #{inspect(e)}")
           {:reply, {:error, {:response_orchestration_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :orchestration_not_active}, state}
     end
   end
 
@@ -342,9 +342,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   def handle_call({:deploy_adaptive_policies, context}, _from, state) do
     Logger.info("📋 OMEGA NOVEMBER: Deploying adaptive security policies...")
 
-    if !state.orchestration_active do
-      {:reply, {:error, :orchestration_not_active}, state}
-    else
+    if state.orchestration_active do
       try do
         # Analyze context and generate adaptive policies
         policy_analysis = analyze_context_for_policies(context)
@@ -435,6 +433,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
           Logger.error("❌ OMEGA NOVEMBER: Adaptive policy deployment failed: #{inspect(e)}")
           {:reply, {:error, {:policy_deployment_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :orchestration_not_active}, state}
     end
   end
 
@@ -442,9 +442,7 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
   def handle_call(:execute_autonomous_hunting, _from, state) do
     Logger.info("🎯 OMEGA NOVEMBER: Executing autonomous threat hunting operations...")
 
-    if !state.orchestration_active do
-      {:reply, {:error, :orchestration_not_active}, state}
-    else
+    if state.orchestration_active do
       try do
         # Execute autonomous threat hunting across multiple vectors
         hunting_tasks = [
@@ -548,6 +546,8 @@ defmodule PrismaticTranscendence.SecurityOrchestrator do
           Logger.error("❌ OMEGA NOVEMBER: Autonomous threat hunting failed: #{inspect(e)}")
           {:reply, {:error, {:autonomous_hunting_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :orchestration_not_active}, state}
     end
   end
 

@@ -561,7 +561,9 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
 
     # Add DNSSEC check
     evidence_items =
-      if not Map.get(dns_data, :dnssec_enabled, false) do
+      if Map.get(dns_data, :dnssec_enabled, false) do
+        evidence_items
+      else
         [
           %{
             source: :dns_analysis,
@@ -572,8 +574,6 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorer do
           }
           | evidence_items
         ]
-      else
-        evidence_items
       end
 
     EvidenceChain.add_evidence_batch(chain, :dns_email_security, evidence_items)

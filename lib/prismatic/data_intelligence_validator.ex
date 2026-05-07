@@ -357,15 +357,15 @@ defmodule Prismatic.DataIntelligenceValidator do
   end
 
   defp calculate_evidence_ratio_internal(validation_results) do
-    if not Enum.empty?(validation_results) do
+    if Enum.empty?(validation_results) do
+      0.0
+    else
       total_evidence =
         validation_results
         |> Enum.map(& &1.evidence_ratio)
         |> Enum.sum()
 
       total_evidence / length(validation_results)
-    else
-      0.0
     end
   end
 

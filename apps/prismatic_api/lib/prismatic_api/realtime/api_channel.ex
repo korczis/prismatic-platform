@@ -265,7 +265,9 @@ defmodule PrismaticApi.Realtime.ApiChannel do
 
       app when is_binary(app) ->
         # Send endpoints for specific app (filter out patterns with ":")
-        if not String.contains?(app, ":") do
+        if String.contains?(app, ":") do
+          :ok
+        else
           endpoints =
             Registry.all_endpoints()
             |> Enum.filter(fn ep -> ep.app_name == app end)
@@ -274,8 +276,6 @@ defmodule PrismaticApi.Realtime.ApiChannel do
             endpoints: format_endpoints(endpoints),
             count: length(endpoints)
           })
-        else
-          :ok
         end
 
       _ ->

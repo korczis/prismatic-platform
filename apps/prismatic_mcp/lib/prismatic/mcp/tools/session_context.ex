@@ -279,10 +279,7 @@ defmodule Prismatic.MCP.Tools.SessionContext do
   # ===========================================================================
 
   defp execute_debrief(args) do
-    if not module_available?(debrief_module()) do
-      {:error,
-       error_response("MODULE_NOT_AVAILABLE", "PrismaticClaude.SessionContext.Debrief not loaded")}
-    else
+    if module_available?(debrief_module()) do
       opts =
         [
           session_id: Map.get(args, "session_id"),
@@ -307,6 +304,9 @@ defmodule Prismatic.MCP.Tools.SessionContext do
           {:error,
            error_response("DEBRIEF_FAILED", "Failed to generate debrief: #{inspect(reason)}")}
       end
+    else
+      {:error,
+       error_response("MODULE_NOT_AVAILABLE", "PrismaticClaude.SessionContext.Debrief not loaded")}
     end
   end
 

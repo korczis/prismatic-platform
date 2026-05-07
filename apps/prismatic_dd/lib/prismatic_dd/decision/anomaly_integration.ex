@@ -113,9 +113,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
   """
   @spec detect(list(map()), keyword()) :: {:ok, anomaly_result()} | {:error, term()}
   def detect(evidence, opts \\ []) do
-    if not is_list(evidence) do
-      {:error, {:invalid_input, "evidence must be a list"}}
-    else
+    if is_list(evidence) do
       threshold = Keyword.get(opts, :threshold, @default_threshold)
       amplification_factor = Keyword.get(opts, :amplification_factor, @default_amplification_factor)
       expected_categories = Keyword.get(opts, :expected_categories, [])
@@ -149,6 +147,8 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
          uncertainty_increase: Float.round(uncertainty_increase, 4),
          summary: summary
        }}
+    else
+      {:error, {:invalid_input, "evidence must be a list"}}
     end
   end
 

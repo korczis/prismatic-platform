@@ -56,7 +56,9 @@ defmodule Integration.CerVetModalFixTest do
       # Create a VET ID that would exist
       existing_vets = VettingResult.list_recent(limit: 1)
 
-      if not Enum.empty?(existing_vets) do
+      if Enum.empty?(existing_vets) do
+        Logger.info("⚠️  No existing VETs to test timeout with")
+      else
         existing_id = hd(existing_vets).id
 
         # Time the retrieval
@@ -69,8 +71,6 @@ defmodule Integration.CerVetModalFixTest do
         assert elapsed < 15_000, "Retrieval took #{elapsed}ms, should be < 15000ms"
 
         Logger.info("✅ VET retrieval completed in #{elapsed}ms (< 15s timeout)")
-      else
-        Logger.info("⚠️  No existing VETs to test timeout with")
       end
     end
   end

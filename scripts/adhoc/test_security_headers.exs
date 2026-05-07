@@ -97,10 +97,10 @@ defmodule SecurityHeadersTest do
       IO.puts("❌ CSP missing HTTPS URLs")
     end
 
-    if not String.contains?(csp_header, "//prismatic-") do
-      IO.puts("✅ CSP does not contain protocol-relative URLs")
-    else
+    if String.contains?(csp_header, "//prismatic-") do
       IO.puts("❌ CSP contains protocol-relative URLs: #{csp_header}")
+    else
+      IO.puts("✅ CSP does not contain protocol-relative URLs")
     end
 
     # Test 2: PHX_HOST environment variable handling

@@ -571,10 +571,10 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
 
     # Check for evidence issues
     tensions =
-      if not AlgorithmicLensThresholds.has_sufficient_evidence?(evidence_score) do
-        [{:evidence, 1.0 - evidence_score} | tensions]
-      else
+      if AlgorithmicLensThresholds.has_sufficient_evidence?(evidence_score) do
         tensions
+      else
+        [{:evidence, 1.0 - evidence_score} | tensions]
       end
 
     # Check for nuance (questions, qualifiers)

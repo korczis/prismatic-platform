@@ -914,9 +914,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     # Detect multi-component patterns (cascading failures)
     # Look for failures that occur within 30 seconds of each other
 
-    if not state.enable_cascade_detection do
-      []
-    else
+    if state.enable_cascade_detection do
       # Group failures by time windows (30 seconds)
       time_windows = group_by_time_window(recent_failures, 30)
 
@@ -930,6 +928,8 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       Enum.flat_map(cascade_windows, fn {window_start, failures} ->
         analyze_cascade_window(failures, window_start, state)
       end)
+    else
+      []
     end
   end
 

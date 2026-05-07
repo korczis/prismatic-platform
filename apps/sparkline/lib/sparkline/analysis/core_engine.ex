@@ -837,10 +837,10 @@ defmodule Sparkline.Analysis.CoreEngine do
             end
 
           cta_opt =
-            if not String.match?(content, ~r/link in bio|swipe up/i) do
-              ["Include clear CTA"]
-            else
+            if String.match?(content, ~r/link in bio|swipe up/i) do
               []
+            else
+              ["Include clear CTA"]
             end
 
           hashtag_opt ++ cta_opt
@@ -854,10 +854,10 @@ defmodule Sparkline.Analysis.CoreEngine do
             end
 
           professional_opt =
-            if not String.match?(content, ~r/professional|business|industry/i) do
-              ["Add professional context"]
-            else
+            if String.match?(content, ~r/professional|business|industry/i) do
               []
+            else
+              ["Add professional context"]
             end
 
           length_opt ++ professional_opt
@@ -883,10 +883,10 @@ defmodule Sparkline.Analysis.CoreEngine do
           hook_opt = ["Front-load with strong hook"]
 
           trend_opt =
-            if not String.match?(content, ~r/trend|challenge|viral/i) do
-              ["Reference trending topics"]
-            else
+            if String.match?(content, ~r/trend|challenge|viral/i) do
               []
+            else
+              ["Reference trending topics"]
             end
 
           hook_opt ++ trend_opt

@@ -589,7 +589,9 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
             Enum.any?(events_seen, &matches_condition?(&1, condition))
           end)
 
-        if not any_matched do
+        if any_matched do
+          {[], %{window_start: now, events_seen: [event]}}
+        else
           # Negation pattern matched (events were absent)
           match = %{
             pattern_id: pattern.id,
@@ -601,8 +603,6 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
           }
 
           {[match], %{window_start: now, events_seen: [event]}}
-        else
-          {[], %{window_start: now, events_seen: [event]}}
         end
       else
         # Still in window, accumulate events

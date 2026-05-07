@@ -854,31 +854,31 @@ defmodule RouteTestingSupreme do
     end
 
     defp calculate_average_response_time(results) do
-      if not Enum.empty?(results) do
+      if Enum.empty?(results) do
+        0.0
+      else
         total_time = Enum.sum(Enum.map(results, & &1.response_time_ms))
         Float.round(total_time / length(results), 2)
-      else
-        0.0
       end
     end
 
     defp find_slowest_route(results) do
-      if not Enum.empty?(results) do
+      if Enum.empty?(results) do
+        nil
+      else
         results
         |> Enum.max_by(& &1.response_time_ms)
         |> Map.take([:route, :response_time_ms])
-      else
-        nil
       end
     end
 
     defp find_fastest_route(results) do
-      if not Enum.empty?(results) do
+      if Enum.empty?(results) do
+        nil
+      else
         results
         |> Enum.min_by(& &1.response_time_ms)
         |> Map.take([:route, :response_time_ms])
-      else
-        nil
       end
     end
 
@@ -1072,7 +1072,9 @@ defmodule RouteTestingSupreme do
     end
 
     defp calculate_security_score(results) do
-      if not Enum.empty?(results) do
+      if Enum.empty?(results) do
+        100.0
+      else
         total_vulns = count_vulnerabilities(results)
         max_possible_vulns = length(results) * 6  # 6 checks per route
 
@@ -1082,8 +1084,6 @@ defmodule RouteTestingSupreme do
         else
           100.0
         end
-      else
-        100.0
       end
     end
 

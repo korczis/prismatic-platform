@@ -328,10 +328,10 @@ defmodule Sparkline.Benchmarks.GoldenContractBenchmark do
     # Check meta.processing_time_ms is number
     mismatches =
       if val = get_in(response, ["meta", "processing_time_ms"]) do
-        if !is_number(val) do
-          ["meta.processing_time_ms" | mismatches]
-        else
+        if is_number(val) do
           mismatches
+        else
+          ["meta.processing_time_ms" | mismatches]
         end
       else
         mismatches
@@ -340,10 +340,10 @@ defmodule Sparkline.Benchmarks.GoldenContractBenchmark do
     # Check virality scores are numbers
     mismatches =
       if scores = get_in(response, ["analysis_traits", "virality_scores"]) do
-        if !is_number(scores["viral_potential"]) && scores["viral_potential"] != nil do
-          ["virality_scores.viral_potential" | mismatches]
-        else
+        if is_number(scores["viral_potential"]) && scores["viral_potential"] != nil do
           mismatches
+        else
+          ["virality_scores.viral_potential" | mismatches]
         end
       else
         mismatches

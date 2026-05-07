@@ -360,7 +360,9 @@ defmodule Sparkline.Analysis.ContractEnforcer do
     }
 
     metadata =
-      if not Enum.empty?(soft_violations) do
+      if Enum.empty?(soft_violations) do
+        metadata
+      else
         Map.put(
           metadata,
           "__contract_soft_violations",
@@ -368,8 +370,6 @@ defmodule Sparkline.Analysis.ContractEnforcer do
             %{"invariant" => to_string(inv), "message" => msg}
           end)
         )
-      else
-        metadata
       end
 
     Map.merge(response, metadata)

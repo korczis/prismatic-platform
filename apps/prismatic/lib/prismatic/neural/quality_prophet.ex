@@ -527,7 +527,9 @@ defmodule Prismatic.Neural.QualityProphet do
       end
 
     factors =
-      if !Enum.empty?(history) do
+      if Enum.empty?(history) do
+        factors
+      else
         recent_count =
           Enum.count(history, fn v ->
             v.type == violation_type and
@@ -539,8 +541,6 @@ defmodule Prismatic.Neural.QualityProphet do
         else
           factors
         end
-      else
-        factors
       end
 
     factors =

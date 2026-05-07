@@ -253,9 +253,7 @@ defmodule PrismaticHealth.AlertChannels do
     bot_token = Map.get(config, :bot_token)
     channel = Map.get(config, :channel, "#alerts")
 
-    if not bot_token do
-      {:error, :missing_bot_token}
-    else
+    if bot_token do
       url = "https://slack.com/api/chat.postMessage"
       headers = [
         {"Authorization", "Bearer #{bot_token}"},
@@ -282,6 +280,8 @@ defmodule PrismaticHealth.AlertChannels do
         {:error, reason} ->
           {:error, {:http_error, reason}}
       end
+    else
+      {:error, :missing_bot_token}
     end
   end
 
@@ -343,9 +343,7 @@ defmodule PrismaticHealth.AlertChannels do
     integration_key = Map.get(config, :integration_key)
     api_url = Map.get(config, :api_url, "https://events.pagerduty.com/v2/enqueue")
 
-    if not integration_key do
-      {:error, :missing_integration_key}
-    else
+    if integration_key do
       event_action = case alert_data.event_type do
         :created -> "trigger"
         :escalated -> "trigger"
@@ -389,6 +387,8 @@ defmodule PrismaticHealth.AlertChannels do
         {:error, reason} ->
           {:error, {:http_error, reason}}
       end
+    else
+      {:error, :missing_integration_key}
     end
   end
 
@@ -544,9 +544,7 @@ defmodule PrismaticHealth.AlertChannels do
     headers = Map.get(config, :headers, [{"Content-Type", "application/json"}])
     auth = Map.get(config, :auth)
 
-    if not url do
-      {:error, :missing_webhook_url}
-    else
+    if url do
       # Add authentication headers if configured
       final_headers = if auth do
         case auth do
@@ -587,6 +585,8 @@ defmodule PrismaticHealth.AlertChannels do
         method ->
           {:error, {:unsupported_method, method}}
       end
+    else
+      {:error, :missing_webhook_url}
     end
   end
 
@@ -597,9 +597,7 @@ defmodule PrismaticHealth.AlertChannels do
   defp send_teams_alert(alert_data, config) do
     webhook_url = Map.get(config, :webhook_url)
 
-    if not webhook_url do
-      {:error, :missing_teams_webhook}
-    else
+    if webhook_url do
       payload = build_teams_payload(alert_data)
 
       case http_post(webhook_url, Jason.encode!(payload), [{"Content-Type", "application/json"}]) do
@@ -607,6 +605,8 @@ defmodule PrismaticHealth.AlertChannels do
         {:ok, %{status: status, body: body}} -> {:error, {:teams_error, status, body}}
         {:error, reason} -> {:error, {:http_error, reason}}
       end
+    else
+      {:error, :missing_teams_webhook}
     end
   end
 
@@ -649,9 +649,7 @@ defmodule PrismaticHealth.AlertChannels do
     webhook_url = Map.get(config, :webhook_url)
     username = Map.get(config, :username, "Prismatic Platform")
 
-    if not webhook_url do
-      {:error, :missing_discord_webhook}
-    else
+    if webhook_url do
       payload = %{
         username: username,
         embeds: [build_discord_embed(alert_data)]
@@ -662,6 +660,8 @@ defmodule PrismaticHealth.AlertChannels do
         {:ok, %{status: status, body: body}} -> {:error, {:discord_error, status, body}}
         {:error, reason} -> {:error, {:http_error, reason}}
       end
+    else
+      {:error, :missing_discord_webhook}
     end
   end
 

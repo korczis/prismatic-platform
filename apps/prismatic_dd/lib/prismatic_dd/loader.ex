@@ -163,7 +163,9 @@ defmodule PrismaticDd.Loader do
       attributes: Map.get(normalized, :attributes, %{})
     }
 
-    if not force do
+    if force do
+      do_upsert_entity(entity_attrs, fetch_record, source_module)
+    else
       case Repo.find_entity_by_source(group_str, normalized.source_id) do
         %{content_hash: ^content_hash} ->
           {:ok, :unchanged}
@@ -171,8 +173,6 @@ defmodule PrismaticDd.Loader do
         _ ->
           do_upsert_entity(entity_attrs, fetch_record, source_module)
       end
-    else
-      do_upsert_entity(entity_attrs, fetch_record, source_module)
     end
   end
 

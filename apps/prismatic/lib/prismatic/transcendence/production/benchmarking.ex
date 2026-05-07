@@ -1628,11 +1628,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       end)
 
     bottlenecks =
-      if not Enum.empty?(slow_components) do
+      if Enum.empty?(slow_components) do
+        bottlenecks
+      else
         slow_component_names = Enum.map(slow_components, & &1.component)
         [%{type: :slow_components, components: slow_component_names} | bottlenecks]
-      else
-        bottlenecks
       end
 
     # Check for memory issues
@@ -1644,13 +1644,13 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       end)
 
     bottlenecks =
-      if not Enum.empty?(memory_issues) do
+      if Enum.empty?(memory_issues) do
+        bottlenecks
+      else
         [
           %{type: :memory_usage, affected_components: Enum.map(memory_issues, & &1.component)}
           | bottlenecks
         ]
-      else
-        bottlenecks
       end
 
     bottlenecks
@@ -1668,13 +1668,13 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       end)
 
     recommendations =
-      if not Enum.empty?(high_latency_components) do
+      if Enum.empty?(high_latency_components) do
+        recommendations
+      else
         latency_rec =
           "Consider optimizing high-latency components: #{Enum.map(high_latency_components, & &1.component) |> Enum.join(", ")}"
 
         [latency_rec | recommendations]
-      else
-        recommendations
       end
 
     # Check for low throughput
@@ -1686,13 +1686,13 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       end)
 
     recommendations =
-      if not Enum.empty?(low_throughput_components) do
+      if Enum.empty?(low_throughput_components) do
+        recommendations
+      else
         throughput_rec =
           "Consider improving throughput for: #{Enum.map(low_throughput_components, & &1.component) |> Enum.join(", ")}"
 
         [throughput_rec | recommendations]
-      else
-        recommendations
       end
 
     if Enum.empty?(recommendations) do

@@ -486,10 +486,10 @@ defmodule Darwinization.Mendel.NeuralMutation do
 
     # Structural mutations (only for non-critical nodes)
     candidates =
-      if not critical_node?(node, ir_case) do
-        [%{type: :node_delete, weight: 0.1} | candidates]
-      else
+      if critical_node?(node, ir_case) do
         candidates
+      else
+        [%{type: :node_delete, weight: 0.1} | candidates]
       end
 
     # Edge rewiring

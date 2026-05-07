@@ -408,10 +408,10 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
   # Utility Functions
 
   defp calculate_health_score(health_checks) do
-    if not Enum.empty?(health_checks) do
-      Enum.sum(health_checks) / length(health_checks)
-    else
+    if Enum.empty?(health_checks) do
       0
+    else
+      Enum.sum(health_checks) / length(health_checks)
     end
   end
 

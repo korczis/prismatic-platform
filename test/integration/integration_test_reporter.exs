@@ -397,10 +397,10 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
       consistency_scores = [Map.get(osint_glossary, :knowledge_consistency_score, 0.9) | consistency_scores]
     end
 
-    if not Enum.empty?(consistency_scores) do
-      Enum.sum(consistency_scores) / length(consistency_scores)
-    else
+    if Enum.empty?(consistency_scores) do
       0.95  # Default assumption
+    else
+      Enum.sum(consistency_scores) / length(consistency_scores)
     end
   end
 
@@ -528,11 +528,11 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
   end
 
   defp calculate_overall_avg_response_time(metrics) do
-    if not Enum.empty?(metrics) do
+    if Enum.empty?(metrics) do
+      0
+    else
       total_response_time = Enum.sum(Enum.map(metrics, & &1.avg_response_time))
       total_response_time / length(metrics)
-    else
-      0
     end
   end
 
@@ -673,10 +673,10 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
 
   defp calculate_matrix_overall_health(matrix_data) do
     health_scores = Enum.map(matrix_data, & &1.integration_health)
-    if not Enum.empty?(health_scores) do
-      Enum.sum(health_scores) / length(health_scores)
-    else
+    if Enum.empty?(health_scores) do
       0.9
+    else
+      Enum.sum(health_scores) / length(health_scores)
     end
   end
 
@@ -767,11 +767,11 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
   defp determine_next_action(test_results) do
     critical_issues = identify_critical_issues(test_results)
 
-    if not Enum.empty?(critical_issues) do
+    if Enum.empty?(critical_issues) do
+      "Continue monitoring system health"
+    else
       issue = List.first(critical_issues)
       "Address #{issue.type}: #{issue.description}"
-    else
-      "Continue monitoring system health"
     end
   end
 
@@ -817,12 +817,12 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
   end
 
   defp format_critical_issues_markdown(issues) do
-    if not Enum.empty?(issues) do
+    if Enum.empty?(issues) do
+      "No critical issues identified."
+    else
       Enum.map_join(issues, "\n", fn issue ->
         "- **#{issue.severity}**: #{issue.description}"
       end)
-    else
-      "No critical issues identified."
     end
   end
 

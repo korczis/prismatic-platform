@@ -186,9 +186,7 @@ defmodule Prismatic.Catch.Processing.OCR do
   """
   @spec supported_languages() :: {:ok, [String.t()]} | {:error, :not_available}
   def supported_languages do
-    if not available?() do
-      {:error, :not_available}
-    else
+    if available?() do
       tesseract_cmd = get_tesseract_cmd()
 
       case System.cmd(tesseract_cmd, ["--list-langs"], stderr_to_stdout: true) do
@@ -206,6 +204,8 @@ defmodule Prismatic.Catch.Processing.OCR do
         _ ->
           {:error, :not_available}
       end
+    else
+      {:error, :not_available}
     end
   end
 

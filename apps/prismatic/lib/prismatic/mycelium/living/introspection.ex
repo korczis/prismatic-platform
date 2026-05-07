@@ -648,10 +648,10 @@ defmodule Prismatic.Mycelium.Living.Introspection do
       end
 
     areas =
-      if !state.cognitive_modeling_enabled do
-        ["Enable cognitive modeling for deeper self-awareness" | areas]
-      else
+      if state.cognitive_modeling_enabled do
         areas
+      else
+        ["Enable cognitive modeling for deeper self-awareness" | areas]
       end
 
     areas

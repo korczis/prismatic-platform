@@ -63,9 +63,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache.L4Persistence do
   """
   @spec lookup(binary()) :: {:hit, term()} | :miss
   def lookup(cache_key) do
-    if not available?() do
-      :miss
-    else
+    if available?() do
       try do
         query = """
         SELECT compressed_value, hit_count FROM #{@table_name}
@@ -98,6 +96,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache.L4Persistence do
           Logger.debug("[TrinityCache.L4] Lookup exception: #{inspect(error)}")
           :miss
       end
+    else
+      :miss
     end
   end
 

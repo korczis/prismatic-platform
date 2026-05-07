@@ -578,10 +578,10 @@ defmodule Prismatic.UniversalAi.ResultStore do
         count / total_usage < 0.1  # Less than 10% usage
       end)
 
-      if not Enum.empty?(underutilized_platforms) do
-        ["Consider increasing utilization of underused platforms: #{inspect(Enum.map(underutilized_platforms, &elem(&1, 0)))}" | recommendations]
-      else
+      if Enum.empty?(underutilized_platforms) do
         recommendations
+      else
+        ["Consider increasing utilization of underused platforms: #{inspect(Enum.map(underutilized_platforms, &elem(&1, 0)))}" | recommendations]
       end
     else
       recommendations

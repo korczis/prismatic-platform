@@ -644,15 +644,15 @@ defmodule PrismaticMycelialNx.DependencyGraph.Analyzer do
       Enum.reduce(analysis.dependencies, dag, fn {dep_module, dep_type}, acc ->
         # Ensure dependency node exists
         acc =
-          if !DAG.has_node?(acc, dep_module) do
+          if DAG.has_node?(acc, dep_module) do
+            acc
+          else
             node = Node.new(dep_module, metadata: %{external: true})
 
             case DAG.add_node(acc, node) do
               {:ok, new_dag} -> new_dag
               _ -> acc
             end
-          else
-            acc
           end
 
         # Add edge from dependency to dependent (dep_module -> module)

@@ -1295,10 +1295,10 @@ defmodule PrismaticTracking.Privacy.Analyzer do
     recommendations = []
 
     recommendations =
-      if not ip_result.vpn_detected do
-        ["Use a trusted VPN service for IP address protection" | recommendations]
-      else
+      if ip_result.vpn_detected do
         recommendations
+      else
+        ["Use a trusted VPN service for IP address protection" | recommendations]
       end
 
     recommendations =
@@ -1321,20 +1321,20 @@ defmodule PrismaticTracking.Privacy.Analyzer do
       end
 
     recommendations =
-      if not dns_result.secure_dns do
-        ["Enable encrypted DNS (DoH/DoT) for DNS privacy" | recommendations]
-      else
+      if dns_result.secure_dns do
         recommendations
+      else
+        ["Enable encrypted DNS (DoH/DoT) for DNS privacy" | recommendations]
       end
 
     recommendations =
-      if not tracking_result.ad_blocker_active do
+      if tracking_result.ad_blocker_active do
+        recommendations
+      else
         [
           "Install a reputable ad/tracker blocker like uBlock Origin"
           | recommendations
         ]
-      else
-        recommendations
       end
 
     recommendations =

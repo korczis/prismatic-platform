@@ -542,13 +542,13 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
     end
 
     # Check type if value is present
-    if not is_nil(value) do
+    if is_nil(value) do
+      errors
+    else
       case validate_type(value, type) do
         :ok -> errors
         :error -> [{field, {:invalid_type, type}} | errors]
       end
-    else
-      errors
     end
   end
 

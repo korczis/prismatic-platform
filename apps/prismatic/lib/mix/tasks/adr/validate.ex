@@ -104,24 +104,24 @@ defmodule Mix.Tasks.Adr.Validate do
   @spec check_required_fields(map(), [String.t()], [String.t()]) :: {[String.t()], [String.t()]}
   defp check_required_fields(adr, errors, warnings) do
     errors =
-      if !adr.title || adr.title == "" do
-        ["Title too short (min 10 characters)" | errors]
-      else
+      if adr.title || adr.title == "" do
         errors
+      else
+        ["Title too short (min 10 characters)" | errors]
       end
 
     warnings =
-      if !adr.summary || String.length(adr.summary) < 50 do
+      if adr.summary || String.length(adr.summary) < 50 do
+        warnings
+      else
         ["Summary missing or too short (recommended: 50+ characters)" | warnings]
-      else
-        warnings
       end
 
     warnings =
-      if !adr.authors || Enum.empty?(adr.authors) do
-        ["No authors specified" | warnings]
-      else
+      if adr.authors || Enum.empty?(adr.authors) do
         warnings
+      else
+        ["No authors specified" | warnings]
       end
 
     {errors, warnings}
@@ -130,17 +130,17 @@ defmodule Mix.Tasks.Adr.Validate do
   @spec check_content_quality(map(), [String.t()], [String.t()]) :: {[String.t()], [String.t()]}
   defp check_content_quality(adr, errors, warnings) do
     warnings =
-      if !adr.content || String.length(adr.content) < 500 do
-        ["Content too short (recommended: 500+ characters for quality documentation)" | warnings]
-      else
+      if adr.content || String.length(adr.content) < 500 do
         warnings
+      else
+        ["Content too short (recommended: 500+ characters for quality documentation)" | warnings]
       end
 
     warnings =
-      if !adr.decision_date && adr.status == :accepted do
-        ["Accepted ADR missing decision date" | warnings]
-      else
+      if adr.decision_date && adr.status == :accepted do
         warnings
+      else
+        ["Accepted ADR missing decision date" | warnings]
       end
 
     {errors, warnings}

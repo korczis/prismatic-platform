@@ -141,7 +141,9 @@ defmodule PrismaticCer.Vetting do
 
     # Check cache first (unless force refresh)
     cached_result =
-      if not force_refresh do
+      if force_refresh do
+        nil
+      else
         case get_cached_result(ico, depth) do
           {:ok, cached} ->
             Logger.debug("Vetting cache hit for ICO: #{ico}")
@@ -153,8 +155,6 @@ defmodule PrismaticCer.Vetting do
           :miss ->
             nil
         end
-      else
-        nil
       end
 
     # Return cached result if found, otherwise continue with vetting

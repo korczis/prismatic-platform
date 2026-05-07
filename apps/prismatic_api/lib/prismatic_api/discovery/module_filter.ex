@@ -69,9 +69,7 @@ defmodule PrismaticApi.Discovery.ModuleFilter do
     # Skip Erlang (non-Elixir) modules - they don't start with "Elixir."
     module_name = Atom.to_string(module)
 
-    if not String.starts_with?(module_name, "Elixir.") do
-      false
-    else
+    if String.starts_with?(module_name, "Elixir.") do
       cond do
         # Check explicit allowlist first (overrides blocklist)
         module in allowlist() ->
@@ -89,6 +87,8 @@ defmodule PrismaticApi.Discovery.ModuleFilter do
         true ->
           has_public_documented_functions?(module)
       end
+    else
+      false
     end
   end
 

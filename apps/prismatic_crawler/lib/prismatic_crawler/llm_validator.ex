@@ -509,10 +509,10 @@ defmodule PrismaticCrawler.LLMValidator do
     anomalies =
       case Map.get(data, :ico) do
         ico when is_binary(ico) ->
-          if !String.match?(ico, ~r/^\d{8}$/) && ico != "" do
-            [%{field: :ico, type: :invalid_format, value: ico} | anomalies]
-          else
+          if String.match?(ico, ~r/^\d{8}$/) && ico != "" do
             anomalies
+          else
+            [%{field: :ico, type: :invalid_format, value: ico} | anomalies]
           end
 
         _ ->

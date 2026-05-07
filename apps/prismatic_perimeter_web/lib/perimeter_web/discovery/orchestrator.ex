@@ -64,9 +64,7 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
     {:error, :phase_disabled}
   def discover(domain, opts \\ []) do
     # Check if Phase 2 (discovery) is enabled
-    if not PhaseGuard.phase_enabled?(2) do
-      {:error, :phase_disabled}
-    else
+    if PhaseGuard.phase_enabled?(2) do
       discovery_id = generate_discovery_id()
       started_at = DateTime.utc_now()
       request_id = Keyword.get(opts, :request_id)
@@ -135,6 +133,8 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
           emit_telemetry(:dependency_failed, discovery_id, domain)
           {:error, :dependency_failed}
       end
+    else
+      {:error, :phase_disabled}
     end
   end
 

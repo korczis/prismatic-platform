@@ -73,16 +73,16 @@ defmodule PrismaticDd.Decision.Strategies.DD do
     modifiers = %{}
 
     modifiers =
-      if not has_financial do
-        Map.put(modifiers, :missing_financial_penalty, 0.15)
-      else
+      if has_financial do
         modifiers
+      else
+        Map.put(modifiers, :missing_financial_penalty, 0.15)
       end
 
-    if not has_legal do
-      Map.put(modifiers, :missing_legal_penalty, 0.10)
-    else
+    if has_legal do
       modifiers
+    else
+      Map.put(modifiers, :missing_legal_penalty, 0.10)
     end
   end
 

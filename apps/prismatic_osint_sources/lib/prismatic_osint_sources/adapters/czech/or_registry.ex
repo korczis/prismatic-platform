@@ -1819,17 +1819,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
       |> Enum.filter(fn {_key, data} -> is_map(data) && Map.has_key?(data, :quality_score) end)
       |> Enum.map(fn {_key, data} -> Map.get(data, :quality_score) end)
 
-    if !Enum.empty?(quality_scores) do
+    if Enum.empty?(quality_scores) do
+      %{
+        avg_quality_score: 0.0,
+        samples: 0
+      }
+    else
       %{
         avg_quality_score: (Enum.sum(quality_scores) / length(quality_scores)) |> Float.round(3),
         min_quality_score: Enum.min(quality_scores),
         max_quality_score: Enum.max(quality_scores),
         samples: length(quality_scores)
-      }
-    else
-      %{
-        avg_quality_score: 0.0,
-        samples: 0
       }
     end
   end

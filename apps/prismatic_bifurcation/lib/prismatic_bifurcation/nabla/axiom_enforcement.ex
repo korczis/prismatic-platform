@@ -306,19 +306,19 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
   def check_axiom(:unknown_valid, detection_result) do
     force_conclusion = Map.get(detection_result, :force_conclusion, false)
 
-    if not force_conclusion do
-      %{
-        axiom: :unknown_valid,
-        compliant: true,
-        violation_reason: nil,
-        remediation: nil
-      }
-    else
+    if force_conclusion do
       %{
         axiom: :unknown_valid,
         compliant: false,
         violation_reason: "force_conclusion is true. Unknown must be allowed as valid state.",
         remediation: "Set force_conclusion to false. Accept :unknown as valid bifurcation type"
+      }
+    else
+      %{
+        axiom: :unknown_valid,
+        compliant: true,
+        violation_reason: nil,
+        remediation: nil
       }
     end
   end

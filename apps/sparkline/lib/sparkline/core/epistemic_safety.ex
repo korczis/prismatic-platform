@@ -325,7 +325,9 @@ defmodule Sparkline.Core.EpistemicSafety do
 
         # Weak signal bonus (if present)
         signal_bonus =
-          if not Enum.empty?(weak_signals) do
+          if Enum.empty?(weak_signals) do
+            0.0
+          else
             signal_count = Enum.count(weak_signals)
 
             avg_confidence =
@@ -335,8 +337,6 @@ defmodule Sparkline.Core.EpistemicSafety do
               |> Kernel./(signal_count)
 
             avg_confidence * 0.2
-          else
-            0.0
           end
 
         min(base_signal + feature_bonus + signal_bonus, 1.0)
@@ -387,10 +387,10 @@ defmodule Sparkline.Core.EpistemicSafety do
       end
 
     missing_components =
-      if not Map.has_key?(features, :platform) do
-        ["platform specification" | missing_components]
-      else
+      if Map.has_key?(features, :platform) do
         missing_components
+      else
+        ["platform specification" | missing_components]
       end
 
     missing_components =

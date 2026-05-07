@@ -652,7 +652,9 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
       end)
 
     recommendations =
-      if !Enum.empty?(high_issue_domains) do
+      if Enum.empty?(high_issue_domains) do
+        recommendations
+      else
         domain_names = Enum.map(high_issue_domains, fn {domain, _} -> domain end)
 
         [
@@ -664,8 +666,6 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
           }
           | recommendations
         ]
-      else
-        recommendations
       end
 
     # Check for evolution needs

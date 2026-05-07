@@ -453,9 +453,7 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
 
   # I14: Immutability Post-Seal
   def check_invariant(:i14, %DecisionEnvelope{sealed: true, published_at: published}) do
-    if not is_nil(published) do
-      :ok
-    else
+    if is_nil(published) do
       {:violation,
        %{
          invariant: :i14,
@@ -464,6 +462,8 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
          severity: :error,
          context: %{sealed: true, published_at: published}
        }}
+    else
+      :ok
     end
   end
 

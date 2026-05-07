@@ -250,9 +250,7 @@ defmodule PrismaticOsintSources.Adapters.Global.GreyNoise do
   defp parse_context_response(data, ip) do
     seen = Map.get(data, "seen", false)
 
-    if not seen do
-      [create_not_seen_finding(ip)]
-    else
+    if seen do
       classification = Map.get(data, "classification", "unknown")
       actor = Map.get(data, "actor", "unknown")
       first_seen = Map.get(data, "first_seen")
@@ -344,6 +342,8 @@ defmodule PrismaticOsintSources.Adapters.Global.GreyNoise do
         end)
 
       [main_finding | cve_findings ++ tag_findings]
+    else
+      [create_not_seen_finding(ip)]
     end
   end
 

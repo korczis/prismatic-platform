@@ -54,10 +54,10 @@ defmodule DoctestIntegrator do
     # Check if file has doctest examples
     content = File.read!(source_file)
 
-    if not has_doctest_examples?(content) do
-      Map.update!(stats, :skipped, &(&1 + 1))
-    else
+    if has_doctest_examples?(content) do
       process_file_with_examples(source_file, content, stats)
+    else
+      Map.update!(stats, :skipped, &(&1 + 1))
     end
   end
 
@@ -68,11 +68,11 @@ defmodule DoctestIntegrator do
     # Extract module name
     module_name = extract_module_name(content)
 
-    if not module_name do
+    if module_name do
+      process_module(source_file, module_name, stats)
+    else
       IO.puts("⚠️  Could not extract module name from #{source_file}")
       Map.update!(stats, :errors, &(&1 + 1))
-    else
-      process_module(source_file, module_name, stats)
     end
   end
 

@@ -798,9 +798,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
     end
 
     # Check tool config function
-    if not function_exported?(module, :get_tool_config, 0) do
-      violations = ["Tool missing get_tool_config/0 function" | violations]
-    else
+    if function_exported?(module, :get_tool_config, 0) do
       # Verify config consistency
       try do
         module_config = module.get_tool_config()
@@ -811,6 +809,8 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
       rescue
         _ -> violations = ["get_tool_config/0 function raises error" | violations]
       end
+    else
+      violations = ["Tool missing get_tool_config/0 function" | violations]
     end
 
     violations

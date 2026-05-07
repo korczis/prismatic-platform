@@ -628,7 +628,9 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
 
     # DNSSEC not enabled - medium risk
     indicators =
-      if not analysis.dnssec_enabled do
+      if analysis.dnssec_enabled do
+        indicators
+      else
         [
           %{
             type: :dnssec_not_enabled,
@@ -638,8 +640,6 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
           }
           | indicators
         ]
-      else
-        indicators
       end
 
     # Check for missing SPF record
@@ -649,7 +649,9 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
       end)
 
     indicators =
-      if not has_spf do
+      if has_spf do
+        indicators
+      else
         [
           %{
             type: :missing_spf,
@@ -659,8 +661,6 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
           }
           | indicators
         ]
-      else
-        indicators
       end
 
     # Check for missing DMARC record
@@ -670,7 +670,9 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
       end)
 
     indicators =
-      if not has_dmarc do
+      if has_dmarc do
+        indicators
+      else
         [
           %{
             type: :missing_dmarc,
@@ -680,8 +682,6 @@ defmodule PrismaticPerimeterWeb.AttackSurface.Monitor do
           }
           | indicators
         ]
-      else
-        indicators
       end
 
     # Check for wildcard DNS - could be legitimate but also risky

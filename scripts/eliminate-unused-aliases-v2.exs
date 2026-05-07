@@ -260,10 +260,7 @@ defmodule UnusedAliasEliminator do
     IO.puts("  🎯 #{warning.file}:#{warning.line} - #{warning.alias_name}")
 
     # Verify file exists
-    if not File.exists?(warning.file) do
-      IO.puts("    ❌ File not found: #{warning.file}")
-      {:error, :file_not_found}
-    else
+    if File.exists?(warning.file) do
       # Read file
       case File.read(warning.file) do
         {:ok, content} ->
@@ -308,6 +305,9 @@ defmodule UnusedAliasEliminator do
           IO.puts("    ❌ Read failed: #{inspect(reason)}")
           {:error, reason}
       end
+    else
+      IO.puts("    ❌ File not found: #{warning.file}")
+      {:error, :file_not_found}
     end
   end
 

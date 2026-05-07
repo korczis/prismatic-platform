@@ -398,7 +398,9 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
     if Map.get(protected_attributes, :disability_status) == "disabled" do
       accommodation_considered = Map.get(decision_data, :reasonable_accommodation_considered, false)
 
-      if not accommodation_considered do
+      if accommodation_considered do
+        violations
+      else
         violation = %{
           type: :reasonable_accommodation_not_considered,
           severity: :high,
@@ -408,8 +410,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
         }
 
         [violation | violations]
-      else
-        violations
       end
     else
       violations
@@ -447,7 +447,9 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
   defp check_gdpr_consent(decision_data, violations) do
     consent_documented = Map.get(decision_data, :gdpr_consent_documented, false)
 
-    if not consent_documented do
+    if consent_documented do
+      violations
+    else
       violation = %{
         type: :missing_consent,
         severity: :high,
@@ -457,8 +459,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
       }
 
       [violation | violations]
-    else
-      violations
     end
   end
 
@@ -504,7 +504,9 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
   defp check_gdpr_explanation_rights(decision_data, violations) do
     explanation_available = Map.get(decision_data, :explanation_available, false)
 
-    if not explanation_available do
+    if explanation_available do
+      violations
+    else
       violation = %{
         type: :explanation_rights_violation,
         severity: :medium,
@@ -514,15 +516,15 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
       }
 
       [violation | violations]
-    else
-      violations
     end
   end
 
   defp check_gdpr_data_retention(decision_data, violations) do
     retention_period_defined = Map.get(decision_data, :data_retention_period_defined, false)
 
-    if not retention_period_defined do
+    if retention_period_defined do
+      violations
+    else
       violation = %{
         type: :data_retention_violation,
         severity: :medium,
@@ -532,8 +534,6 @@ defmodule AiDrift.HrDecisionMonitor.ComplianceChecker do
       }
 
       [violation | violations]
-    else
-      violations
     end
   end
 

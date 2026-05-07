@@ -167,9 +167,7 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   def handle_call(:generate_threat_forecasts, _from, state) do
     Logger.info("🔮 OMEGA NOVEMBER: Generating comprehensive threat forecasts...")
 
-    if !state.intelligence_active do
-      {:reply, {:error, :intelligence_not_active}, state}
-    else
+    if state.intelligence_active do
       try do
         forecast_start = System.monotonic_time(:millisecond)
 
@@ -272,6 +270,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
           Logger.error("❌ OMEGA NOVEMBER: Threat forecasting failed: #{inspect(e)}")
           {:reply, {:error, {:forecasting_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :intelligence_not_active}, state}
     end
   end
 
@@ -279,9 +279,7 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   def handle_call(:predict_apt_activities, _from, state) do
     Logger.info("🎯 OMEGA NOVEMBER: Predicting APT activities with geopolitical context...")
 
-    if !state.intelligence_active do
-      {:reply, {:error, :intelligence_not_active}, state}
-    else
+    if state.intelligence_active do
       try do
         # Execute comprehensive APT prediction analysis
         apt_prediction_tasks = [
@@ -354,6 +352,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
           Logger.error("❌ OMEGA NOVEMBER: APT activity prediction failed: #{inspect(e)}")
           {:reply, {:error, {:apt_prediction_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :intelligence_not_active}, state}
     end
   end
 
@@ -361,9 +361,7 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   def handle_call(:forecast_zero_day_trends, _from, state) do
     Logger.info("🔍 OMEGA NOVEMBER: Forecasting zero-day vulnerability trends...")
 
-    if !state.intelligence_active do
-      {:reply, {:error, :intelligence_not_active}, state}
-    else
+    if state.intelligence_active do
       try do
         # Execute zero-day trend forecasting
         zero_day_tasks = [
@@ -422,6 +420,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
           Logger.error("❌ OMEGA NOVEMBER: Zero-day forecasting failed: #{inspect(e)}")
           {:reply, {:error, {:zero_day_forecasting_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :intelligence_not_active}, state}
     end
   end
 
@@ -523,9 +523,7 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
   def handle_call(:execute_global_intelligence_analysis, _from, state) do
     Logger.info("🌍 OMEGA NOVEMBER: Executing comprehensive global intelligence analysis...")
 
-    if !state.intelligence_active do
-      {:reply, {:error, :intelligence_not_active}, state}
-    else
+    if state.intelligence_active do
       try do
         # Execute comprehensive global analysis
         global_analysis_tasks = [
@@ -594,6 +592,8 @@ defmodule PrismaticTranscendence.PredictiveDefenseIntelligence do
           Logger.error("❌ OMEGA NOVEMBER: Global intelligence analysis failed: #{inspect(e)}")
           {:reply, {:error, {:global_analysis_failed, e}}, state}
       end
+    else
+      {:reply, {:error, :intelligence_not_active}, state}
     end
   end
 

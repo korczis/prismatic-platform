@@ -678,10 +678,10 @@ defmodule Prismatic.Epistemic.StrictTypes do
     """
     @spec validate_counterfactuals([String.t()]) :: :ok | {:error, :missing_counterfactuals}
     def validate_counterfactuals(counterfactuals) when is_list(counterfactuals) do
-      if not Enum.empty?(counterfactuals) do
-        :ok
-      else
+      if Enum.empty?(counterfactuals) do
         {:error, :missing_counterfactuals}
+      else
+        :ok
       end
     end
 

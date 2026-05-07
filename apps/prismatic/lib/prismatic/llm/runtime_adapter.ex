@@ -1381,9 +1381,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
 
   defp calculate_cost(provider, usage) do
     # Default to 0 cost if usage is not a map or is missing
-    if not is_map(usage) do
-      0.0
-    else
+    if is_map(usage) do
       prompt_tokens = Map.get(usage, :prompt_tokens, 0)
       completion_tokens = Map.get(usage, :completion_tokens, 0)
 
@@ -1408,6 +1406,8 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         _ ->
           0.0
       end
+    else
+      0.0
     end
   end
 

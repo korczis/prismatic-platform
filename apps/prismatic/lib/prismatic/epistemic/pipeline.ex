@@ -145,7 +145,9 @@ defmodule Prismatic.Epistemic.Pipeline do
           )
 
         assertions =
-          if !Enum.empty?(a_records) do
+          if Enum.empty?(a_records) do
+            []
+          else
             [
               Assertion.new(
                 :domain_resolves_to_ip,
@@ -156,8 +158,6 @@ defmodule Prismatic.Epistemic.Pipeline do
                 extraction_path: "A record"
               )
             ]
-          else
-            []
           end
 
         {:ok, [artifact], assertions}

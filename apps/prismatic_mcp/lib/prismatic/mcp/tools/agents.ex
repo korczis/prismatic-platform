@@ -317,9 +317,7 @@ defmodule Prismatic.MCP.Tools.Agents do
   # ===========================================================================
 
   defp execute_list(args) do
-    if not module_available?(mcp_bridge_module()) do
-      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-    else
+    if module_available?(mcp_bridge_module()) do
       opts = build_list_opts(args)
 
       case mcp_bridge_module().list_agents(opts) do
@@ -335,6 +333,8 @@ defmodule Prismatic.MCP.Tools.Agents do
         {:error, reason} ->
           {:error, error_response("LIST_FAILED", "Failed to list agents: #{inspect(reason)}")}
       end
+    else
+      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
     end
   end
 
@@ -344,9 +344,7 @@ defmodule Prismatic.MCP.Tools.Agents do
     if capabilities == [] do
       {:error, error_response("INVALID_PARAMS", "capabilities is required and must be non-empty")}
     else
-      if not module_available?(mcp_bridge_module()) do
-        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-      else
+      if module_available?(mcp_bridge_module()) do
         case mcp_bridge_module().discover_agents(capabilities) do
           {:ok, agents} ->
             {:ok,
@@ -360,6 +358,8 @@ defmodule Prismatic.MCP.Tools.Agents do
             {:error,
              error_response("DISCOVERY_FAILED", "Failed to discover agents: #{inspect(reason)}")}
         end
+      else
+        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
       end
     end
   end
@@ -370,9 +370,7 @@ defmodule Prismatic.MCP.Tools.Agents do
     if is_nil(agent_id) do
       {:error, error_response("INVALID_PARAMS", "agent_id is required")}
     else
-      if not module_available?(mcp_bridge_module()) do
-        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-      else
+      if module_available?(mcp_bridge_module()) do
         case mcp_bridge_module().get_agent_capabilities(agent_id) do
           {:ok, capabilities} ->
             {:ok, map_to_string_keys(capabilities)}
@@ -387,6 +385,8 @@ defmodule Prismatic.MCP.Tools.Agents do
                "Failed to get capabilities: #{inspect(reason)}"
              )}
         end
+      else
+        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
       end
     end
   end
@@ -488,9 +488,7 @@ defmodule Prismatic.MCP.Tools.Agents do
     if workflow_spec == [] do
       {:error, error_response("INVALID_PARAMS", "workflow is required and must be non-empty")}
     else
-      if not module_available?(mcp_bridge_module()) do
-        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-      else
+      if module_available?(mcp_bridge_module()) do
         # Convert workflow spec to tuple format
         workflow =
           Enum.map(workflow_spec, fn step ->
@@ -519,6 +517,8 @@ defmodule Prismatic.MCP.Tools.Agents do
                "Workflow coordination failed: #{inspect(reason)}"
              )}
         end
+      else
+        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
       end
     end
   end
@@ -533,9 +533,7 @@ defmodule Prismatic.MCP.Tools.Agents do
     if is_nil(agent_id) do
       {:error, error_response("INVALID_PARAMS", "agent_id is required")}
     else
-      if not module_available?(mcp_bridge_module()) do
-        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-      else
+      if module_available?(mcp_bridge_module()) do
         include_metrics = Map.get(args, "include_metrics", false)
 
         case mcp_bridge_module().get_agent_status(agent_id, include_metrics) do
@@ -548,6 +546,8 @@ defmodule Prismatic.MCP.Tools.Agents do
           {:error, reason} ->
             {:error, error_response("STATUS_FAILED", "Failed to get status: #{inspect(reason)}")}
         end
+      else
+        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
       end
     end
   end
@@ -558,9 +558,7 @@ defmodule Prismatic.MCP.Tools.Agents do
     if is_nil(agent_id) do
       {:error, error_response("INVALID_PARAMS", "agent_id is required")}
     else
-      if not module_available?(mcp_bridge_module()) do
-        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-      else
+      if module_available?(mcp_bridge_module()) do
         case mcp_bridge_module().check_agent_health(agent_id) do
           {:ok, health} ->
             {:ok, map_to_string_keys(health)}
@@ -572,14 +570,14 @@ defmodule Prismatic.MCP.Tools.Agents do
             {:error,
              error_response("HEALTH_CHECK_FAILED", "Health check failed: #{inspect(reason)}")}
         end
+      else
+        {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
       end
     end
   end
 
   defp execute_mycelium_state(_args) do
-    if not module_available?(mcp_bridge_module()) do
-      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-    else
+    if module_available?(mcp_bridge_module()) do
       case mcp_bridge_module().get_mycelium_state() do
         {:ok, state} ->
           {:ok, map_to_string_keys(state)}
@@ -591,13 +589,13 @@ defmodule Prismatic.MCP.Tools.Agents do
              "Failed to get mycelium state: #{inspect(reason)}"
            )}
       end
+    else
+      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
     end
   end
 
   defp execute_system_health(_args) do
-    if not module_available?(mcp_bridge_module()) do
-      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-    else
+    if module_available?(mcp_bridge_module()) do
       case mcp_bridge_module().get_system_health() do
         {:ok, health} ->
           {:ok, map_to_string_keys(health)}
@@ -609,13 +607,13 @@ defmodule Prismatic.MCP.Tools.Agents do
              "Failed to get system health: #{inspect(reason)}"
            )}
       end
+    else
+      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
     end
   end
 
   defp execute_statistics(_args) do
-    if not module_available?(mcp_bridge_module()) do
-      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
-    else
+    if module_available?(mcp_bridge_module()) do
       case mcp_bridge_module().get_statistics() do
         {:ok, stats} ->
           {:ok, map_to_string_keys(stats)}
@@ -624,6 +622,8 @@ defmodule Prismatic.MCP.Tools.Agents do
           {:error,
            error_response("STATISTICS_FAILED", "Failed to get statistics: #{inspect(reason)}")}
       end
+    else
+      {:error, error_response("MODULE_NOT_AVAILABLE", "PrismaticAgents.MCPBridge not loaded")}
     end
   end
 

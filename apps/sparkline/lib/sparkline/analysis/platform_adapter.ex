@@ -90,18 +90,18 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Caption structure
     suggestions =
-      if not String.contains?(content, "\n") do
-        suggestions ++ ["Add line breaks for better readability"]
-      else
+      if String.contains?(content, "\n") do
         suggestions
+      else
+        suggestions ++ ["Add line breaks for better readability"]
       end
 
     # Call-to-action
     suggestions =
-      if not Regex.match?(~r/\b(link|bio|comment|share|save|follow)\b/i, content) do
-        suggestions ++ ["Add a clear call-to-action"]
-      else
+      if Regex.match?(~r/\b(link|bio|comment|share|save|follow)\b/i, content) do
         suggestions
+      else
+        suggestions ++ ["Add a clear call-to-action"]
       end
 
     # Carousel suggestion
@@ -138,10 +138,10 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Professional tone
     suggestions =
-      if not Regex.match?(~r/\b(professional|industry|business|career)\b/i, content) do
-        suggestions ++ ["Add professional context or industry insights"]
-      else
+      if Regex.match?(~r/\b(professional|industry|business|career)\b/i, content) do
         suggestions
+      else
+        suggestions ++ ["Add professional context or industry insights"]
       end
 
     # Format suggestion
@@ -154,10 +154,10 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Engagement prompt
     suggestions =
-      if not String.contains?(content, "?") do
-        suggestions ++ ["End with a question to encourage discussion"]
-      else
+      if String.contains?(content, "?") do
         suggestions
+      else
+        suggestions ++ ["End with a question to encourage discussion"]
       end
 
     suggestions ++ ["Post Tuesday-Thursday for highest B2B engagement"]
@@ -176,10 +176,10 @@ defmodule Sparkline.Analysis.PlatformAdapter do
 
     # Call-to-action
     suggestions =
-      if not Regex.match?(~r/\b(share|comment|like|react)\b/i, content) do
-        suggestions ++ ["Include engagement prompts for Facebook interactions"]
-      else
+      if Regex.match?(~r/\b(share|comment|like|react)\b/i, content) do
         suggestions
+      else
+        suggestions ++ ["Include engagement prompts for Facebook interactions"]
       end
 
     # Optimal length for Facebook

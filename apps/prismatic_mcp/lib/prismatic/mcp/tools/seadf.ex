@@ -1008,13 +1008,7 @@ defmodule Prismatic.MCP.Tools.SEADF do
   def handle_tool_call("level3_reset_circuit_breaker", args) do
     confirm = Map.get(args, "confirm", false)
 
-    if not confirm do
-      {:error,
-       %{
-         type: "confirmation_required",
-         message: "Circuit breaker reset requires confirmation. Set confirm: true to proceed."
-       }}
-    else
+    if confirm do
       case safe_call(Prismatic.SEADF.Level3SelfHealing, :reset_circuit_breaker, []) do
         :ok ->
           Blackboard.put(
@@ -1042,6 +1036,12 @@ defmodule Prismatic.MCP.Tools.SEADF do
              details: reason
            }}
       end
+    else
+      {:error,
+       %{
+         type: "confirmation_required",
+         message: "Circuit breaker reset requires confirmation. Set confirm: true to proceed."
+       }}
     end
   end
 

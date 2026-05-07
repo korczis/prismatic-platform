@@ -63,7 +63,9 @@ defmodule Mix.Tasks.Check.Doctrines.Tach do
     if test_path && File.exists?(test_path) do
       content = Helpers.read_file(test_path)
 
-      if not Regex.match?(~r/\btest\b.*\bdo\b|describe\b.*\bdo\b/, content) do
+      if Regex.match?(~r/\btest\b.*\bdo\b|describe\b.*\bdo\b/, content) do
+        []
+      else
         [
           Helpers.violation(
             file,
@@ -72,8 +74,6 @@ defmodule Mix.Tasks.Check.Doctrines.Tach do
             :tach
           )
         ]
-      else
-        []
       end
     else
       []

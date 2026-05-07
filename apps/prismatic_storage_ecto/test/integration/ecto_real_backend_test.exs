@@ -51,9 +51,7 @@ defmodule PrismaticStorageEcto.Integration.RealBackendTest do
   # Module-level setup for PostgreSQL container
   setup_all do
     # Skip setup if dependencies not available
-    if not @dependencies_available do
-      :ok
-    else
+    if @dependencies_available do
       {:ok, connection_params} = RealBackends.setup_postgres()
 
       # Create test repository
@@ -68,6 +66,8 @@ defmodule PrismaticStorageEcto.Integration.RealBackendTest do
       end)
 
       {:ok, repo: repo, connection_params: connection_params}
+    else
+      :ok
     end
   end
 

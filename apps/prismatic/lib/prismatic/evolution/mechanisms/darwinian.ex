@@ -601,12 +601,12 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
   defp fitness_plateau?(history) do
     recent = Enum.take(history, 10)
 
-    if !Enum.empty?(recent) do
+    if Enum.empty?(recent) do
+      false
+    else
       max_fitness = Enum.max(recent)
       min_fitness = Enum.min(recent)
       max_fitness - min_fitness < 0.01
-    else
-      false
     end
   end
 

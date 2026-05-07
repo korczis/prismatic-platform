@@ -217,7 +217,9 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
     ensure_cache_initialized()
 
     # Check cache unless force refresh
-    if not force_refresh do
+    if force_refresh do
+      execute_and_cache(adapter, query, cache_key, ttl, timeout)
+    else
       case get_cached(cache_key) do
         {:ok, cached_result} ->
           record_cache_hit()
@@ -226,8 +228,6 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
         :miss ->
           execute_and_cache(adapter, query, cache_key, ttl, timeout)
       end
-    else
-      execute_and_cache(adapter, query, cache_key, ttl, timeout)
     end
   end
 
@@ -532,10 +532,10 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
       end
 
     recommendations =
-      if not String.contains?(query, "LIMIT") do
-        ["Add LIMIT clause to prevent large result sets" | recommendations]
-      else
+      if String.contains?(query, "LIMIT") do
         recommendations
+      else
+        ["Add LIMIT clause to prevent large result sets" | recommendations]
       end
 
     recommendations =

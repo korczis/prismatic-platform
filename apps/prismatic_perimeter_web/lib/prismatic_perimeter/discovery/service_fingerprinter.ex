@@ -793,18 +793,18 @@ defmodule PrismaticPerimeterWeb.Discovery.ServiceFingerprinter do
 
     # Check for missing X-Frame-Options
     misconfigs =
-      if not Map.has_key?(headers, "x-frame-options") do
-        ["Missing X-Frame-Options header" | misconfigs]
-      else
+      if Map.has_key?(headers, "x-frame-options") do
         misconfigs
+      else
+        ["Missing X-Frame-Options header" | misconfigs]
       end
 
     # Check for missing CSP
     misconfigs =
-      if not Map.has_key?(headers, "content-security-policy") do
-        ["Missing Content-Security-Policy header" | misconfigs]
-      else
+      if Map.has_key?(headers, "content-security-policy") do
         misconfigs
+      else
+        ["Missing Content-Security-Policy header" | misconfigs]
       end
 
     # Check for outdated TLS

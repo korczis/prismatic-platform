@@ -1666,10 +1666,10 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     incidents = Map.get(state, :safety_incident_log, [])
 
     recommendations =
-      if !Enum.empty?(incidents) do
-        ["Review and address #{Enum.count(incidents)} recent safety incidents" | recommendations]
-      else
+      if Enum.empty?(incidents) do
         recommendations
+      else
+        ["Review and address #{Enum.count(incidents)} recent safety incidents" | recommendations]
       end
 
     if Enum.empty?(recommendations) do

@@ -347,7 +347,9 @@ defmodule PrismaticTooling.Docs.Validator do
 
     # Check for app reference
     issues =
-      if not check_app_reference(content, app_name) do
+      if check_app_reference(content, app_name) do
+        issues
+      else
         [
           %{
             type: :missing_app_reference,
@@ -356,8 +358,6 @@ defmodule PrismaticTooling.Docs.Validator do
           }
           | issues
         ]
-      else
-        issues
       end
 
     # Check for broken links

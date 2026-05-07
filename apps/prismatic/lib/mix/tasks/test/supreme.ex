@@ -647,10 +647,10 @@ defmodule Mix.Tasks.Test.Supreme do
 
     # Add recommendations based on failures
     recommendations =
-      if not execution_result.overall_success do
-        ["- Review failed test results and address violations immediately" | recommendations]
-      else
+      if execution_result.overall_success do
         recommendations
+      else
+        ["- Review failed test results and address violations immediately" | recommendations]
       end
 
     # Add coverage recommendations

@@ -627,10 +627,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
 
     # Check human oversight (MUST be available)
     violations =
-      if not state.human_oversight.available do
-        [{:critical, :human_oversight_unavailable} | violations]
-      else
+      if state.human_oversight.available do
         violations
+      else
+        [{:critical, :human_oversight_unavailable} | violations]
       end
 
     # Check quantum coherence
@@ -735,18 +735,18 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
 
     # Check proposal has required fields
     errors =
-      if not Map.has_key?(proposal, :target_generation) do
-        [:missing_target_generation | errors]
-      else
+      if Map.has_key?(proposal, :target_generation) do
         errors
+      else
+        [:missing_target_generation | errors]
       end
 
     # Check human oversight
     errors =
-      if not state.human_oversight.available do
-        [:human_oversight_required | errors]
-      else
+      if state.human_oversight.available do
         errors
+      else
+        [:human_oversight_required | errors]
       end
 
     if Enum.empty?(errors) do

@@ -635,7 +635,16 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
       {{:ok, result}, new_state}
     else
       # Add to pending issues if not healing
-      if not should_heal do
+      if should_heal do
+        result = %{
+          event_id: event_id,
+          analysis: analysis_result,
+          healing_initiated: false,
+          reason: "Auto-heal disabled"
+        }
+
+        {{:ok, result}, state}
+      else
         issue = %{
           id: event_id,
           event: normalized_event,
@@ -654,15 +663,6 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
         }
 
         {{:ok, result}, new_state}
-      else
-        result = %{
-          event_id: event_id,
-          analysis: analysis_result,
-          healing_initiated: false,
-          reason: "Auto-heal disabled"
-        }
-
-        {{:ok, result}, state}
       end
     end
   end

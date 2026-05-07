@@ -839,11 +839,11 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderSpecsComplete do
   end
 
   defp calculate_avg_quality(providers) do
-    if not Enum.empty?(providers) do
+    if Enum.empty?(providers) do
+      0.0
+    else
       total_quality = providers |> Enum.map(& &1.quality_score) |> Enum.sum()
       total_quality / length(providers)
-    else
-      0.0
     end
   end
 

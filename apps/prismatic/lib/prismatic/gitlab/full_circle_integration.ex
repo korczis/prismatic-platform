@@ -302,9 +302,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
   # ===========================================================================
 
   defp execute_full_circle_sync(opts, state) do
-    if not gitlab_configured?(state) do
-      {:error, :gitlab_not_configured}
-    else
+    if gitlab_configured?(state) do
       try do
         # Phase 1: Issues ← CI/CD Sync
         {issues_processed, pipeline_data} = sync_cicd_to_issues(state)
@@ -358,6 +356,8 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
         e ->
           {:error, Exception.message(e)}
       end
+    else
+      {:error, :gitlab_not_configured}
     end
   end
 

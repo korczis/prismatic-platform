@@ -104,7 +104,9 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
 
     # Add legend
     lines =
-      if not compact do
+      if compact do
+        lines
+      else
         lines ++
           [
             "",
@@ -114,8 +116,6 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
             "  [seq] Job sequence number",
             "  :type Job type"
           ]
-      else
-        lines
       end
 
     Enum.join(lines, "\n")

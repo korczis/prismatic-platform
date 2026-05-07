@@ -412,14 +412,14 @@ defmodule PrismaticBifurcation.Ensemble do
   """
   @spec adaptive_threshold(t(), [map()], keyword()) :: {:ok, t()} | {:error, term()}
   def adaptive_threshold(%__MODULE__{} = config, historical_results, opts \\ []) do
-    if not config.adaptive_threshold do
-      {:ok, config}
-    else
+    if config.adaptive_threshold do
       target_metric = Keyword.get(opts, :target_metric, :accuracy)
       iterations = Keyword.get(opts, :iterations, 100)
 
       tuned_config = run_threshold_optimization(config, historical_results, target_metric, iterations)
       {:ok, tuned_config}
+    else
+      {:ok, config}
     end
   end
 
@@ -503,14 +503,14 @@ defmodule PrismaticBifurcation.Ensemble do
   """
   @spec cross_validate(t(), [map()], [struct()], keyword()) :: {:ok, map()} | {:error, term()}
   def cross_validate(%__MODULE__{} = config, data, detectors, opts \\ []) do
-    if not config.cross_validation do
-      {:error, :cross_validation_disabled}
-    else
+    if config.cross_validation do
       folds = Keyword.get(opts, :folds, 5)
       metric = Keyword.get(opts, :metric, :f1_score)
 
       cv_result = perform_cross_validation(config, data, detectors, folds, metric)
       {:ok, cv_result}
+    else
+      {:error, :cross_validation_disabled}
     end
   end
 

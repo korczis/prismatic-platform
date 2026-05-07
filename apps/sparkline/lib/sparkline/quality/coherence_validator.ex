@@ -313,7 +313,9 @@ defmodule Sparkline.Quality.CoherenceValidator do
           String.contains?(String.downcase(disclaimer), phrase)
         end)
 
-      if not has_warning do
+      if has_warning do
+        contradictions
+      else
         [
           %{
             type: :algorithmic_lens_coherence,
@@ -325,8 +327,6 @@ defmodule Sparkline.Quality.CoherenceValidator do
           }
           | contradictions
         ]
-      else
-        contradictions
       end
     else
       contradictions
@@ -453,7 +453,9 @@ defmodule Sparkline.Quality.CoherenceValidator do
             false
         end
 
-      if not has_threshold_reference do
+      if has_threshold_reference do
+        acc
+      else
         conflict_str = if is_map(conflict), do: inspect(conflict), else: conflict
 
         [
@@ -467,8 +469,6 @@ defmodule Sparkline.Quality.CoherenceValidator do
           }
           | acc
         ]
-      else
-        acc
       end
     end)
   end
