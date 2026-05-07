@@ -142,37 +142,28 @@ defmodule AppAiTransparency.DecisionAudit do
   """
   @spec validate(map()) :: :ok | {:error, term()}
   def validate(spec) do
-    cond do
-      not Map.has_key?(spec, :decision_id) ->
-        {:error, :missing_decision_id}
-
-      not Map.has_key?(spec, :system_id) ->
-        {:error, :missing_system_id}
-
-      not Map.has_key?(spec, :action) ->
-        {:error, :missing_action}
-
-      not Map.has_key?(spec, :reasoning) ->
-        {:error, :missing_reasoning}
-
-      not Map.has_key?(spec, :inputs) ->
-        {:error, :missing_inputs}
-
-      not Map.has_key?(spec, :outputs) ->
-        {:error, :missing_outputs}
-
-      not Map.has_key?(spec, :confidence) ->
-        {:error, :missing_confidence}
-
-      not is_number(spec.confidence) ->
-        {:error, :invalid_confidence}
-
-      spec.confidence < 0.0 or spec.confidence > 1.0 ->
-        {:error, :confidence_out_of_range}
-
-      true ->
-        :ok
+    with :ok <- check_has_key(spec, :decision_id, :missing_decision_id),
+         :ok <- check_has_key(spec, :system_id, :missing_system_id),
+         :ok <- check_has_key(spec, :action, :missing_action),
+         :ok <- check_has_key(spec, :reasoning, :missing_reasoning),
+         :ok <- check_has_key(spec, :inputs, :missing_inputs),
+         :ok <- check_has_key(spec, :outputs, :missing_outputs),
+         :ok <- check_has_key(spec, :confidence, :missing_confidence),
+         :ok <- check_is_number(spec.confidence, :invalid_confidence) do
+      check_in_range(spec.confidence, 0.0, 1.0, :confidence_out_of_range)
     end
+  end
+
+  defp check_has_key(map, key, error) do
+    if Map.has_key?(map, key), do: :ok, else: {:error, error}
+  end
+
+  defp check_is_number(value, error) do
+    if is_number(value), do: :ok, else: {:error, error}
+  end
+
+  defp check_in_range(value, min, max, error) do
+    if value >= min and value <= max, do: :ok, else: {:error, error}
   end
 
   # Private helpers - ETS operations with automatic table recovery

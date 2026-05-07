@@ -226,5 +226,48 @@ defmodule AppAiTransparency.DecisionAuditTest do
     test "rejects missing required fields" do
       assert {:error, :missing_decision_id} = DecisionAudit.validate(%{})
     end
+
+    # Wave 28: pin priority order of `with`-chain after cyclomatic-12 refactor.
+    # Each missing-key error must surface BEFORE later checks consider their
+    # respective fields, so adding a new validation in the wrong position
+    # would shift error atoms and break callers.
+    for {key, error} <- [
+          {:decision_id, :missing_decision_id},
+          {:system_id, :missing_system_id},
+          {:action, :missing_action},
+          {:reasoning, :missing_reasoning},
+          {:inputs, :missing_inputs},
+          {:outputs, :missing_outputs},
+          {:confidence, :missing_confidence}
+        ] do
+      test "rejects spec missing :#{key}" do
+        spec = Map.delete(valid_spec(), unquote(key))
+        assert {:error, unquote(error)} = DecisionAudit.validate(spec)
+      end
+    end
+
+    test "rejects non-numeric confidence (string, nil, atom)" do
+      assert {:error, :invalid_confidence} =
+               DecisionAudit.validate(valid_spec(%{confidence: "high"}))
+
+      assert {:error, :invalid_confidence} =
+               DecisionAudit.validate(valid_spec(%{confidence: nil}))
+
+      assert {:error, :invalid_confidence} =
+               DecisionAudit.validate(valid_spec(%{confidence: :high}))
+    end
+
+    test "rejects confidence outside [0.0, 1.0]" do
+      assert {:error, :confidence_out_of_range} =
+               DecisionAudit.validate(valid_spec(%{confidence: -0.1}))
+
+      assert {:error, :confidence_out_of_range} =
+               DecisionAudit.validate(valid_spec(%{confidence: 1.1}))
+    end
+
+    test "accepts boundary confidence 0.0 and 1.0" do
+      assert :ok = DecisionAudit.validate(valid_spec(%{confidence: 0.0}))
+      assert :ok = DecisionAudit.validate(valid_spec(%{confidence: 1.0}))
+    end
   end
 end
