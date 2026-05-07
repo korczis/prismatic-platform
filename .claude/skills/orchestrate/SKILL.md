@@ -16,7 +16,7 @@ allowed-tools: Agent, Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
 3. **Synthesize** results from all agents into a unified plan
 4. **Execute** implementation (use parallel agents again if tasks are independent)
 5. **Validate** with compilation, tests, and route checks
-6. **Deliver** with commit, push, and deploy as requested
+6. **Report** what changed and stop. **DO NOT auto-commit, push, or deploy.** Per platform doctrine (`feedback_no_auto_commit.md`), Claude Code must never run `git commit` automatically. If the user wants to commit, ask them to invoke `/commit` explicitly — it splits work into atomic conventional-commit chunks. Pushes and deploys are also user-only actions (`/deploy` skill).
 
 ### Agent Selection Matrix
 

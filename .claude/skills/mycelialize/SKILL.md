@@ -35,7 +35,7 @@ After each significant step, verify health:
 # Check: snap.new_patterns == 0 (no new errors introduced)
 ```
 
-### Step 4: Validate and Commit
+### Step 4: Validate
 
 - Compile check: `mix compile`
 - Run relevant tests
@@ -44,7 +44,7 @@ After each significant step, verify health:
   delta = Prismatic.OrchestrationHealth.compare(before, after_snap)
   # delta.regressed? should be false
   ```
-- Commit with comprehensive message
+- **DO NOT commit.** Per platform doctrine (`feedback_no_auto_commit.md`), Claude Code must never run `git commit` automatically. Report what changed; the user invokes `/commit` if they want to commit atomically.
 
 ### Step 5: Context Preservation
 

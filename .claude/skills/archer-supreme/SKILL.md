@@ -33,12 +33,11 @@ NEVER launch agents sequentially when they are independent. This wastes time.
 
 After parallel results arrive, synthesize findings and execute the implementation. Use the Agent tool again for parallel execution if tasks are independent (e.g., fixing multiple files simultaneously).
 
-### Step 4: Validate and commit
+### Step 4: Validate
 
 - Run compilation check (`mix compile --warnings-as-errors`)
 - Run relevant tests
-- Commit with comprehensive message
-- Push if requested
+- **DO NOT commit or push.** Per platform doctrine (`feedback_no_auto_commit.md`), Claude Code must never run `git commit` or `git push` automatically. Report what changed; the user invokes `/commit` (atomic commits) and `/deploy` (push/deploy) explicitly.
 
 ### Step 5: Context Preservation (MANDATORY)
 

@@ -65,9 +65,10 @@ git add path/to/file1.ex path/to/file2.ex
 2. Check conversation context for mentioned issues
 3. If none found, omit the `Refs:` line (the commit-msg hook will warn but not block for `chore`/`refactor` types)
 
-**Format** using HEREDOC:
+**Format** using HEREDOC. **MANDATORY**: every `git commit` invocation MUST be prefixed with the `CLAUDE_COMMIT_SKILL=1` sentinel — the `block-git-commit.sh` PreToolUse hook denies any `git commit` without this prefix (only the `/commit` skill is authorized to commit):
+
 ```bash
-git commit -m "$(cat <<'EOF'
+CLAUDE_COMMIT_SKILL=1 git commit -m "$(cat <<'EOF'
 type(scope): short summary (under 72 chars)
 
 What changed and why. Be specific.
@@ -79,6 +80,8 @@ Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
 EOF
 )"
 ```
+
+The sentinel prefix is the only authorized bypass for the no-auto-commit doctrine. Do NOT add it to git commit calls outside this skill.
 
 **Types**: feat, fix, refactor, docs, test, chore, perf, style
 
