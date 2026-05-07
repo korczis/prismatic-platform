@@ -1930,7 +1930,7 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
   defp schedule_audit_flush do
     # Every hour
-    Process.send_after(self(), :audit_flush, 3600_000)
+    Process.send_after(self(), :audit_flush, 3_600_000)
   end
 
   defp schedule_pattern_analysis do

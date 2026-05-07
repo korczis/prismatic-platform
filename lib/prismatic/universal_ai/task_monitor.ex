@@ -311,7 +311,7 @@ defmodule Prismatic.UniversalAi.TaskMonitor do
     Logger.debug("🧹 Cleaned up old monitoring data: #{length(state.completed_tasks) - length(new_completed_tasks)} records removed")
 
     # Schedule next cleanup
-    Process.send_after(self(), :cleanup_old_data, 3600_000)  # 1 hour
+    Process.send_after(self(), :cleanup_old_data, 3_600_000)  # 1 hour
 
     {:noreply, %{state |
       completed_tasks: new_completed_tasks,

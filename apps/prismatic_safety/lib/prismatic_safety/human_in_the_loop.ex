@@ -133,7 +133,7 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   # Standard review timeouts
   @review_timeouts %{
     # 1 hour (milliseconds)
-    standard: 3600_000,
+    standard: 3_600_000,
     # 15 minutes
     urgent: 900_000,
     # 5 minutes

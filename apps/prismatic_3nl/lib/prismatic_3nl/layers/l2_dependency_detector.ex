@@ -674,6 +674,6 @@ defmodule Prismatic3NL.Layers.L2DependencyDetector do
 
   @spec schedule_periodic_analysis() :: reference()
   defp schedule_periodic_analysis do
-    Process.send_after(self(), :periodic_analysis, 3600_000)  # Every hour
+    Process.send_after(self(), :periodic_analysis, 3_600_000)  # Every hour
   end
 end

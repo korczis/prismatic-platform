@@ -150,7 +150,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPerformanceTest do
           bytes: :rand.uniform(10_000)
         },
         metadata: %{
-          timestamp: System.system_time(:millisecond) - :rand.uniform(3600_000),
+          timestamp: System.system_time(:millisecond) - :rand.uniform(3_600_000),
           type: Enum.random([:normal, :high_load, :error]),
           source: Enum.random([:web, :api, :worker])
         }

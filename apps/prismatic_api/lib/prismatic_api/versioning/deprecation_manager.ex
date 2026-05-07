@@ -381,7 +381,7 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
   end
 
   defp schedule_status_update do
-    Process.send_after(self(), :update_statuses, 3600_000)
+    Process.send_after(self(), :update_statuses, 3_600_000)
   end
 
   defp format_deprecation_list([], _stats), do: "_No deprecations._"

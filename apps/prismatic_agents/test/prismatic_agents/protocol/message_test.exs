@@ -114,9 +114,9 @@ defmodule PrismaticAgents.Protocol.MessageTest do
     end
 
     test "creates heartbeat with uptime and task count" do
-      hb = Message.heartbeat("agent-123", :degraded, %{}, uptime_ms: 3600_000, task_count: 42)
+      hb = Message.heartbeat("agent-123", :degraded, %{}, uptime_ms: 3_600_000, task_count: 42)
 
-      assert hb.payload.uptime_ms == 3600_000
+      assert hb.payload.uptime_ms == 3_600_000
       assert hb.payload.task_count == 42
     end
   end

@@ -1989,7 +1989,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   defp schedule_checkpoint_cleanup do
     # 1 hour
-    Process.send_after(self(), :checkpoint_cleanup, 3600_000)
+    Process.send_after(self(), :checkpoint_cleanup, 3_600_000)
   end
 
   defp schedule_audit_flush do

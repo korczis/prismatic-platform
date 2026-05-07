@@ -120,7 +120,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   # @medium_term_window_hours 168         # 1 week
   # @long_term_window_hours 720           # 30 days
   # 1 hour for periodic checks
-  @observation_window_ms 3600_000
+  @observation_window_ms 3_600_000
 
   # Czech cultural context patterns
   @czech_normalization_indicators [
@@ -235,7 +235,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
               critical_threshold: 0.8,
               monitoring: %{
                 enabled: true,
-                interval_ms: 3600_000,
+                interval_ms: 3_600_000,
                 detailed: true
               },
               cultural_context: %{

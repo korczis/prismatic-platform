@@ -153,7 +153,7 @@ defmodule PrismaticPerimeterWeb.Discovery.DNSDiscovery do
   @impl true
   def handle_call({:monitor_changes, domain, opts}, _from, state) do
     monitor_id = generate_monitor_id()
-    interval = Keyword.get(opts, :interval, 3600_000) # 1 hour default
+    interval = Keyword.get(opts, :interval, 3_600_000) # 1 hour default
 
     # Start monitoring
     Process.send_after(self(), {:check_dns_changes, domain, monitor_id}, interval)

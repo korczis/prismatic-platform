@@ -122,7 +122,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   @human_approval_files_threshold 5
   @human_approval_impact_threshold 0.4
   # 1 hour
-  @approval_timeout_ms 3600_000
+  @approval_timeout_ms 3_600_000
 
   # Rollback configuration
   @max_checkpoints 50
@@ -1824,7 +1824,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   defp schedule_checkpoint_cleanup do
     # Every hour
-    Process.send_after(self(), :checkpoint_cleanup, 3600_000)
+    Process.send_after(self(), :checkpoint_cleanup, 3_600_000)
   end
 
   ## NMND Safety Interface Helper Functions
