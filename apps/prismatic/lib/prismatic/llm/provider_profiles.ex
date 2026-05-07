@@ -308,6 +308,8 @@ defmodule Prismatic.LLM.ProviderProfiles do
   @impl true
   def handle_info(:health_check, state) do
     # Perform health checks in background
+    # credo:disable-for-next-line Credo.Check.Warning.SpawnWithoutLink
+    # Why: LLM provider health probe; fire-and-forget periodic monitoring
     spawn(fn -> check_all_providers(state) end)
 
     # Schedule next health check

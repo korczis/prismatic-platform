@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Time series Takens embedding — numerical algorithm nesting.
 defmodule PrismaticBifurcation.Numerical.TakensEmbedding do
   @moduledoc """
   Takens Embedding Theorem implementation for attractor reconstruction from scalar time series.

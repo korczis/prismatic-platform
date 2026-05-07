@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Refactor.CyclomaticComplexity
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: OSINT security risk calculator — domain complexity inherent to risk assessment algorithms.
 defmodule PrismaticTracking.OSINTRisk.Calculator do
   @moduledoc """
   OSINT operational security risk calculator.

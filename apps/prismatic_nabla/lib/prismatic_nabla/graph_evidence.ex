@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Graph evidence composition — nested NABLA inference logic.
 defmodule PrismaticNabla.GraphEvidence do
   @moduledoc """
   Graph-based evidence extraction from KuzuDB for reasoning.

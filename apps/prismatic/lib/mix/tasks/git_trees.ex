@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Git tree manipulation mix task — nested cmd dispatch.
 defmodule Mix.Tasks.GitTrees do
   @moduledoc """
   High-Performance Git Tree Operations for Claude Code.

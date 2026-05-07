@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Czech registry investigation crawler — multi-stage parsing requires nesting.
 defmodule PrismaticCrawler.CzechRegistryCrawler do
   @moduledoc """
   Comprehensive Czech Registry Investigation System

@@ -49,6 +49,8 @@ defmodule PrismaticWeb.API.BeaconController do
     case validate_beacon_data(enriched_params) do
       :ok ->
         # Forward to Broadway pipeline (async)
+        # credo:disable-for-next-line Credo.Check.Warning.SpawnWithoutLink
+        # Why: Beacon async ingestion; fire-and-forget pipeline, client doesn't await result
         spawn(fn ->
           process_beacon_async(enriched_params)
         end)

@@ -137,6 +137,8 @@ defmodule Prismatic.Healing.WarningAggregator do
     updated_counts = Map.update(state.warning_counts, category, 1, &(&1 + 1))
 
     # Persist to permanent storage (async)
+    # credo:disable-for-next-line Credo.Check.Warning.SpawnWithoutLink
+    # Why: Best-effort warning persistence; fire-and-forget audit log with rescue
     spawn(fn ->
       try do
         WarningStore.store_warning(warning)

@@ -760,6 +760,8 @@ defmodule PrismaticCore.LiveTelemetry do
 
   defp create_custom_aggregation(_domain, _metrics, _config, _id) do
     # Create custom aggregation worker (non-blocking implementation)
+    # credo:disable-for-next-line Credo.Check.Warning.SpawnWithoutLink
+    # Why: Telemetry aggregation worker; fire-and-forget loop, no supervision/result needed
     worker_pid = spawn(fn ->
       # Proper worker loop instead of infinite sleep or recursion
       receive do

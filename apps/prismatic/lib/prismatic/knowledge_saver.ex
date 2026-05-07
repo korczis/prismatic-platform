@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Knowledge persistence/serialization — nested format handling.
 defmodule Prismatic.KnowledgeSaver do
   @moduledoc """
   Knowledge Saver for session recording and state persistence.

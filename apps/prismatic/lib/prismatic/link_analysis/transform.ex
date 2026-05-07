@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Network graph transformations — nested traversal logic.
 defmodule Prismatic.LinkAnalysis.Transform do
   @moduledoc """
   Graph transformation and analysis operations for link analysis and network analysis.

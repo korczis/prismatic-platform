@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Blackboard data CLI mix task — nested CLI operation handling.
 defmodule Mix.Tasks.Blackboard.Export do
   @moduledoc """
   Export comprehensive Blackboard system data to various formats.

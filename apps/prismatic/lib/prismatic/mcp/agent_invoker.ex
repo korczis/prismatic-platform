@@ -72,6 +72,8 @@ defmodule Prismatic.MCP.AgentInvoker do
 
       if async do
         # Async execution - return immediately with invocation_id
+        # credo:disable-for-next-line Credo.Check.Warning.SpawnWithoutLink
+        # Why: Agent async dispatch; fire-and-forget execution, invocation_id tracked separately
         spawn(fn -> execute_agent_task(invocation) end)
         {:ok, %{invocation_id: invocation.invocation_id, status: :queued}}
       else

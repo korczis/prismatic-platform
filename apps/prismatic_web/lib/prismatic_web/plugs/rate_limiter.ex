@@ -169,6 +169,8 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
       cutoff_time = current_time - window_size * 2
 
       # Delete old entries in chunks to avoid blocking
+      # credo:disable-for-next-line Credo.Check.Warning.SpawnWithoutLink
+      # Why: ETS GC maintenance; fire-and-forget cleanup, no supervision/result needed
       spawn(fn ->
         cleanup_old_entries(cutoff_time)
       end)

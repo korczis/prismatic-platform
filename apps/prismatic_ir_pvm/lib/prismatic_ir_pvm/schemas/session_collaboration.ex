@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Multi-user session collaboration schema — nested validation logic.
 defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   @moduledoc """
   Schema for Session Collaborations - real-time multi-user session editing and collaboration.

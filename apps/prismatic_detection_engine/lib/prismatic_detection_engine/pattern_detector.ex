@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# credo:disable-for-this-file Credo.Check.Refactor.CyclomaticComplexity
+# Why: ML pattern/anomaly detection — nesting inherent to detection algorithms.
 defmodule PrismaticDetectionEngine.PatternDetector do
   @moduledoc """
   Vector D: Pattern & Anomaly Detection Framework

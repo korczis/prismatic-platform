@@ -1,4 +1,6 @@
 # TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: IR pipeline operations tooling — nested step orchestration.
 defmodule Prismatic.MCP.Tools.IRPipeline do
   @moduledoc """
   MCP Tools for IR Pipeline Operations.

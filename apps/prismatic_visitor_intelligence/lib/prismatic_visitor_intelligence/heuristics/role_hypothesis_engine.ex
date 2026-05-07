@@ -1246,44 +1246,29 @@ defmodule PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine do
     end
   end
 
+  @role_recommendations %{
+    ceo_president: ["Schedule executive briefing", "Share strategic vision deck", "Connect with senior leadership"],
+    cto_vp_engineering: ["Offer technical deep-dive session", "Share architecture whitepaper", "Connect with solutions architect"],
+    cfo_vp_finance: ["Provide ROI calculator", "Share pricing details", "Offer financial analysis"],
+    product_manager: ["Demo product capabilities", "Share roadmap", "Discuss integration options"],
+    engineering_manager: ["Provide implementation guide", "Offer team training", "Share best practices"],
+    software_engineer: ["Share API documentation", "Provide code examples", "Offer developer support"],
+    sales_representative: ["Share competitive comparison", "Provide sales materials", "Quick qualification call"],
+    procurement_specialist: ["Share vendor requirements", "Provide compliance docs", "Connect with procurement team"]
+  }
+
+  @default_role_recs ["Continue monitoring behavior", "Provide general information"]
+
+  @confidence_recommendations %{
+    "high" => ["Prioritize for immediate outreach", "Trigger sales alert"],
+    "medium" => ["Monitor for additional signals", "Prepare personalized content"],
+    "low" => ["Gather more behavioral data", "Provide self-service resources"]
+  }
+
   defp generate_role_recommendations(primary_role, confidence_level) do
     role_key = Map.get(primary_role, :role_key, :unknown_visitor)
-    base_recs = case role_key do
-      :ceo_president ->
-        ["Schedule executive briefing", "Share strategic vision deck", "Connect with senior leadership"]
-
-      :cto_vp_engineering ->
-        ["Offer technical deep-dive session", "Share architecture whitepaper", "Connect with solutions architect"]
-
-      :cfo_vp_finance ->
-        ["Provide ROI calculator", "Share pricing details", "Offer financial analysis"]
-
-      :product_manager ->
-        ["Demo product capabilities", "Share roadmap", "Discuss integration options"]
-
-      :engineering_manager ->
-        ["Provide implementation guide", "Offer team training", "Share best practices"]
-
-      :software_engineer ->
-        ["Share API documentation", "Provide code examples", "Offer developer support"]
-
-      :sales_representative ->
-        ["Share competitive comparison", "Provide sales materials", "Quick qualification call"]
-
-      :procurement_specialist ->
-        ["Share vendor requirements", "Provide compliance docs", "Connect with procurement team"]
-
-      _ ->
-        ["Continue monitoring behavior", "Provide general information"]
-    end
-
-    # Add confidence-based recommendations
-    confidence_recs = case confidence_level do
-      "high" -> ["Prioritize for immediate outreach", "Trigger sales alert"]
-      "medium" -> ["Monitor for additional signals", "Prepare personalized content"]
-      "low" -> ["Gather more behavioral data", "Provide self-service resources"]
-      _ -> []
-    end
+    base_recs = Map.get(@role_recommendations, role_key, @default_role_recs)
+    confidence_recs = Map.get(@confidence_recommendations, confidence_level, [])
 
     (base_recs ++ confidence_recs) |> Enum.uniq() |> Enum.take(5)
   end

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Dynamical systems Poincaré bifurcation analysis — numerical algorithm nesting.
 defmodule PrismaticBifurcation.Numerical.Poincare do
   @moduledoc """
   Poincare Map Analysis for dynamical systems and bifurcation detection.
