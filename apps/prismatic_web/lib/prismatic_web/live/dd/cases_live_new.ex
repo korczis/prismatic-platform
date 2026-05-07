@@ -26,6 +26,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   import PrismaticWeb.DD.Cases.Components.GraphTab, only: [graph_tab: 1]
   import PrismaticWeb.DD.Cases.Components.InvestigationsTab, only: [investigations_tab: 1]
   import PrismaticWeb.DD.Cases.Components.MarkdownTab, only: [markdown_tab: 1]
+  import PrismaticWeb.DD.Cases.Components.Overview.CaseInfoCard, only: [case_info_card: 1]
   import PrismaticWeb.DD.Cases.Components.Overview.DigitalFootprintPanel, only: [digital_footprint_panel: 1]
 
   import PrismaticWeb.DD.Cases.Components.Overview.EntityBreakdown,
@@ -78,7 +79,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     only: [
       format_date: 1,
       identifier_display_key: 1,
-      relative_time: 1,
       identifier_is_url?: 1
     ]
 
@@ -1292,44 +1292,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       
     <!-- Right Column: Sidebar (sticky) -->
       <div class="space-y-4 sm:space-y-6 lg:sticky lg:top-6 lg:self-start">
-        <!-- Case Info Card -->
-        <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
-          <h3 class="text-sm font-semibold text-white mb-3 sm:mb-4">Case Information</h3>
-          <dl class="space-y-3">
-            <div class="flex items-center justify-between">
-              <dt class="text-xs text-gray-400">Status</dt>
-              <dd>
-                <span class={case_status_badge(@case_data.status)}>{PrismaticDd.Case.status_label(@case_data.status)}</span>
-              </dd>
-            </div>
-            <div class="flex items-center justify-between">
-              <dt class="text-xs text-gray-400">Risk Level</dt>
-              <dd>
-                <span class={case_risk_badge(@case_data.risk_level)}>
-                  {PrismaticDd.Case.risk_label(@case_data.risk_level)} risk
-                </span>
-              </dd>
-            </div>
-            <div class="border-t border-white/5 pt-3">
-              <dt class="text-xs text-gray-400 mb-1">Case ID</dt>
-              <dd class="text-xs font-mono text-gray-300 break-all">{@case_data.id}</dd>
-            </div>
-            <div>
-              <dt class="text-xs text-gray-400 mb-1">Created</dt>
-              <dd class="text-sm text-white" title={format_date(@case_data.created_at)}>
-                {relative_time(@case_data.created_at)}
-                <span class="text-[10px] text-gray-500 ml-1">({format_date(@case_data.created_at)})</span>
-              </dd>
-            </div>
-            <div>
-              <dt class="text-xs text-gray-400 mb-1">Last Updated</dt>
-              <dd class="text-sm text-white" title={format_date(@case_data.updated_at)}>
-                {relative_time(@case_data.updated_at)}
-                <span class="text-[10px] text-gray-500 ml-1">({format_date(@case_data.updated_at)})</span>
-              </dd>
-            </div>
-          </dl>
-        </div>
+        <.case_info_card case_data={@case_data} />
         
         <.tags tags={@case_data.tags} />
 
