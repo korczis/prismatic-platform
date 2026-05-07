@@ -46,8 +46,8 @@ defmodule PrismaticIntelligence.Evaluation.Benchmark do
 
   """
 
-  alias PrismaticIntelligence.Types.{Decision, Hypothesis}
   alias PrismaticIntelligence.Decision.Coordinator
+  alias PrismaticIntelligence.Types.{Decision, Hypothesis}
 
   require Logger
 

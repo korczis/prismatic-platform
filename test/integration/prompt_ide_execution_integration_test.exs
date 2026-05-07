@@ -9,9 +9,9 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
   use PrismaticWeb.ConnCase
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.{PromptIdeLive, Prompts.Renderer, SSEConsumer}
-  alias PrismaticWeb.Prompts.{ExecutionSupervisor, Executor}
   alias PrismaticWeb.LLM.Orchestrator
+  alias PrismaticWeb.Prompts.{ExecutionSupervisor, Executor}
+  alias PrismaticWeb.{PromptIdeLive, Prompts.Renderer, SSEConsumer}
 
   @moduletag :integration
   @moduletag :prompt_ide

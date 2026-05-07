@@ -56,8 +56,8 @@ defmodule IR.Serializer do
   detailed error messages for debugging.
   """
 
-  alias IR.{Case, Edge, Node}
   alias IR.TypeGuards
+  alias IR.{Case, Edge, Node}
 
   require Logger
 

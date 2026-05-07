@@ -3,8 +3,8 @@ defmodule SparklineWeb.Api.V1.WorkspaceJSON do
   JSON rendering for workspace endpoints.
   """
 
-  alias Sparkline.Workspace.{Membership, Workspace}
   alias Sparkline.Auth.User
+  alias Sparkline.Workspace.{Membership, Workspace}
 
   @doc """
   Renders list of workspaces.

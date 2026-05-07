@@ -9,8 +9,8 @@ defmodule PVM.SchedulerTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{Instruction, Runtime, Scheduler}
   alias PVM.Scheduler.{FairScheduler, PriorityQueue, SchedulerStats}
+  alias PVM.{Instruction, Runtime, Scheduler}
 
   require Logger
 

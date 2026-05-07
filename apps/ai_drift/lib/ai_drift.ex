@@ -41,8 +41,8 @@ defmodule AiDrift do
       decision.threshold    # => 0.5 (derived from cost model)
   """
 
-  alias AiDrift.{Calibrator, CostModel, GoldenDataset, InvariantGates, Pipeline, Policy}
   alias AiDrift.Calibrator.Params
+  alias AiDrift.{Calibrator, CostModel, GoldenDataset, InvariantGates, Pipeline, Policy}
 
   @doc """
   Detect drift using the full 5-layer pipeline.

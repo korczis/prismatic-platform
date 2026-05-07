@@ -1,8 +1,8 @@
 defmodule Sparkline.Quality.CoherenceValidatorTest do
   use ExUnit.Case, async: true
 
-  alias Sparkline.Quality.CoherenceValidator
   alias Sparkline.Analysis.{Analysis, Analyzer}
+  alias Sparkline.Quality.CoherenceValidator
 
   describe "Coherence Validation" do
     test "detects platform score/reasoning contradictions" do

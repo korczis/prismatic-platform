@@ -44,9 +44,9 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
 
   import Ecto.Query, warn: false
 
+  alias Sparkline.Billing.{Invoice, PaymentMethod, Subscription}
   alias Sparkline.Repo
   alias Sparkline.Workspace.Workspace
-  alias Sparkline.Billing.{Invoice, PaymentMethod, Subscription}
 
   require Logger
 

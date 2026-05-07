@@ -66,13 +66,13 @@ defmodule PrismaticVisitorIntelligence.Osint.SourceCoordinator do
   alias PrismaticOsintSources.Adapters.Czech.{
     Ares, CommercialRegister, CourtCases, Isir, DatoveSchranky
   }
-  alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
-  alias PrismaticOsintSources.Adapters.Universal.{
-    EmailIntelligence, EmailIntelligenceRateLimited
-  }
   alias PrismaticOsintSources.Adapters.EU.EBR
   alias PrismaticOsintSources.Adapters.Global.{
     OpenCorporates, BeneficialOwnershipRegistry
+  }
+  alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
+  alias PrismaticOsintSources.Adapters.Universal.{
+    EmailIntelligence, EmailIntelligenceRateLimited
   }
 
   # Circuit breaker configuration - reserved for future implementation

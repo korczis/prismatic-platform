@@ -11,8 +11,8 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
   """
   use ExUnit.Case, async: false
 
-  alias Prismatic.AutoCrawler.{Orchestrator, Parser}
   alias Prismatic.AutoCrawler.ML.{PageClassifier, RelevanceScorer, TemplateClustering}
+  alias Prismatic.AutoCrawler.{Orchestrator, Parser}
 
   require Logger
 

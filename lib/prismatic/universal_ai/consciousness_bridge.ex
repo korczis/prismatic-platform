@@ -50,8 +50,8 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   use GenServer
   require Logger
 
-  alias Prismatic.UniversalAi.{Result, Task}
   alias Prismatic.Telemetry
+  alias Prismatic.UniversalAi.{Result, Task}
 
   # ═══════════════════════════════════════════════════════════════════════════
   # Public API - Consciousness Coordination

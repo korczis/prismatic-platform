@@ -40,10 +40,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.Investigations
-  alias Prismatic.Investigations.{MCPContextManager, PhaseExecutor, Storage}
-  alias Prismatic.Investigations.MCPClient.CircuitBreaker
   alias Phoenix.PubSub
+  alias Prismatic.Investigations
+  alias Prismatic.Investigations.MCPClient.CircuitBreaker
+  alias Prismatic.Investigations.{MCPContextManager, PhaseExecutor, Storage}
 
   # Version for hot-swap support
   @vsn "1.0.0"

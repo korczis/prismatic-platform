@@ -2,8 +2,8 @@ defmodule Prismatic.Pipeline.DetectionPipelineTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Pipeline.DetectionPipeline
-  alias Prismatic.{Detection.Signal, SessionContext}
   alias Prismatic.SessionContext.DetectionBridge
+  alias Prismatic.{Detection.Signal, SessionContext}
 
   describe "execute/2 - complete pipeline" do
     setup do

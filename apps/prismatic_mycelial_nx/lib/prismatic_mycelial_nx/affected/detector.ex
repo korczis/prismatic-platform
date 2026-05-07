@@ -46,8 +46,8 @@ defmodule PrismaticMycelialNx.Affected.Detector do
   | 10,000 | 100 | ~10ms |
   """
 
-  alias PrismaticMycelialNx.Graph.DAG
   alias PrismaticMycelialNx.Core.Protocols.{Affectable, Graphable}
+  alias PrismaticMycelialNx.Graph.DAG
 
   @type node_id :: term()
   @type change_type :: :added | :modified | :deleted

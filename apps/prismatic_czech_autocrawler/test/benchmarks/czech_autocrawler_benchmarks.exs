@@ -15,10 +15,10 @@ defmodule PrismaticCzechAutocrawler.Benchmarks do
     QualityAssessor
   }
 
+  alias PrismaticCzechAutocrawler
   alias PrismaticCzechAutocrawler.L2Synthesis.{EntityResolver, RelationshipMapper}
   alias PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
   alias PrismaticCzechAutocrawler.{MeilisearchIndexer, PipelineIntegration}
-  alias PrismaticCzechAutocrawler
 
   # Sample data for benchmarking
   @sample_entity %{

@@ -51,14 +51,14 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   require Logger
 
   alias Broadway.Message
-  alias PrismaticVisitorIntelligence.{Cache, Compliance.DecisionEngine, FeatureExtractor}
   alias PrismaticVisitorIntelligence.Pipeline.DatabaseStorage
+  alias PrismaticVisitorIntelligence.{Cache, Compliance.DecisionEngine, FeatureExtractor}
   # Reserved for direct IP enrichment integration
   # alias PrismaticVisitorIntelligence.Enrichment.IPIntelligence
-  alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
-  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
-  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
   alias Phoenix.PubSub
+  alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
+  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
 
   @default_concurrency 10
   @default_batch_size 50

@@ -11,8 +11,8 @@ defmodule Prismatic.Prompts.PromptQueue do
   import Ecto.Query, warn: false
   require Logger
 
-  alias Prismatic.Repo
   alias Prismatic.Prompts.{QueueItem, QueueRun, Scorer}
+  alias Prismatic.Repo
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   @table :prompt_queue_cache

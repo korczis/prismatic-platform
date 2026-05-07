@@ -34,8 +34,8 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
   }
 
   alias Prismatic.IR
-  alias Prismatic.PVM.{Engine, ProgramGenerator}
   alias Prismatic.Mycelium.Commander
+  alias Prismatic.PVM.{Engine, ProgramGenerator}
 
   @moduletag :live_validation
   @moduletag :archer_supreme

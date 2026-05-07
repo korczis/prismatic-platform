@@ -18,9 +18,9 @@ defmodule PrismaticPlatform.Security.ComprehensiveSecurityTest do
   import Plug.Conn
   import Phoenix.ConnTest
 
-  alias PrismaticWeb.Security.{IncidentResponse, InputValidation, SecurityMonitoring}
-  alias PrismaticCore.Auth.RBAC
   alias PrismaticApi.Security.ApiHardening
+  alias PrismaticCore.Auth.RBAC
+  alias PrismaticWeb.Security.{IncidentResponse, InputValidation, SecurityMonitoring}
 
   @endpoint PrismaticWebWeb.Endpoint
 

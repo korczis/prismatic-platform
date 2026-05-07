@@ -178,8 +178,8 @@ defmodule PrismaticCore do
       end
 
       # In your modules
-      alias PrismaticCore.Utils.{UUID, Logging, Telemetry}
       alias PrismaticCore.Schema.LLM.Agent
+      alias PrismaticCore.Utils.{UUID, Logging, Telemetry}
 
   ### Advanced Usage - Adaptive Supervision
 

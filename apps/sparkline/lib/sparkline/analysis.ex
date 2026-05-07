@@ -5,8 +5,8 @@ defmodule Sparkline.Analysis do
   """
 
   import Ecto.Query
-  alias Sparkline.Repo
   alias Sparkline.Analysis.{Analysis, Analyzer, DualComparison}
+  alias Sparkline.Repo
 
   @doc """
   Creates and executes an analysis with HARD retention.

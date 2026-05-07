@@ -6,9 +6,9 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticApi.Discovery.Registry
   alias PrismaticApi.Realtime.ApiChannel
   alias PrismaticApi.Realtime.{EventBroadcaster, SubscriptionManager}
-  alias PrismaticApi.Discovery.Registry
 
   setup do
     # Ensure required GenServers are running

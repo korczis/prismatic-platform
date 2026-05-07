@@ -28,8 +28,8 @@ defmodule Prismatic.MCP.Claude46IntegrationGuide do
 
   """
 
-  alias Prismatic.MCP.{Claude46Capabilities, SemanticRouter, StreamSupervisor}
   alias Prismatic.MCP.CollaborationStream
+  alias Prismatic.MCP.{Claude46Capabilities, SemanticRouter, StreamSupervisor}
   alias PrismaticMcp.Cooperation
 
   @doc """

@@ -10,8 +10,8 @@ defmodule PrismaticCompliance.IntegrationTest do
   import Mox
 
   alias PrismaticCompliance
-  alias PrismaticCompliance.{TestFixtures, TestTelemetryHelper}
   alias PrismaticCompliance.Errors.{IRContextError, InvalidTargetError, UnknownFrameworkError}
+  alias PrismaticCompliance.{TestFixtures, TestTelemetryHelper}
 
   setup :verify_on_exit!
 

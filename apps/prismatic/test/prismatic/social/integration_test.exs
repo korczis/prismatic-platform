@@ -9,8 +9,8 @@ defmodule Prismatic.Social.IntegrationTest do
     TraitsRegistry
   }
 
-  alias Prismatic.Social.Loaders.{ModalitiesLoader, TraitsLoader}
   alias Prismatic.Repo
+  alias Prismatic.Social.Loaders.{ModalitiesLoader, TraitsLoader}
 
   import ExUnit.CaptureLog
 

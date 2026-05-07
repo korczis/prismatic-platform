@@ -6,8 +6,8 @@ defmodule Sparkline.Billing.Provider do
   consistent billing operations across different payment systems.
   """
 
-  alias Sparkline.Workspace.Workspace
   alias Sparkline.Billing.{PaymentMethod, Subscription}
+  alias Sparkline.Workspace.Workspace
 
   @type error :: {:error, term()}
 

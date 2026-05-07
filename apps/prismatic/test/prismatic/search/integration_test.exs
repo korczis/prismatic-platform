@@ -1,8 +1,8 @@
 defmodule Prismatic.Search.IntegrationTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Search.{EventHandler, Events, RAG, Service, VectorAdapter}
   alias Prismatic.Embeddings.{Batch, Client}
+  alias Prismatic.Search.{EventHandler, Events, RAG, Service, VectorAdapter}
   alias Prismatic.Storage.Meilisearch.Adapter, as: MeiliAdapter
 
   @moduletag :integration

@@ -52,11 +52,11 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
 
   require Logger
 
-  alias Prismatic.Repo
-  alias Prismatic.Investigations
-  alias Prismatic.Investigations.{EpistemicReport, EpistemicRun, IRResult}
-  alias Prismatic.Investigations.Storage.IRResultStorage
   alias Phoenix.PubSub
+  alias Prismatic.Investigations
+  alias Prismatic.Investigations.Storage.IRResultStorage
+  alias Prismatic.Investigations.{EpistemicReport, EpistemicRun, IRResult}
+  alias Prismatic.Repo
 
   # Types
   @type run_id :: Ecto.UUID.t()

@@ -68,8 +68,8 @@ defmodule Prismatic3NL do
   - French (FR) - Full support
   """
 
-  alias Prismatic3NL.{Coordinator, FusionEngine, PerformanceMonitor, Pipeline}
   alias Prismatic3NL.Layers.{L1Logic, L2Neural, L3Linguistic}
+  alias Prismatic3NL.{Coordinator, FusionEngine, PerformanceMonitor, Pipeline}
 
   @type query :: String.t() | map()
   @type context :: map()

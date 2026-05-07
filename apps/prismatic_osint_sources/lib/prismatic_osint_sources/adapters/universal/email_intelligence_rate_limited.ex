@@ -63,8 +63,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     tags: ["universal", "email", "intelligence", "rate-limited"]
   })
 
-  alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
   alias PrismaticOsintCore.RateLimiter.{TestMode}
+  alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
   # alias PrismaticOsintCore.RateLimiter.{GenStageCoordinator}
   # alias PrismaticOsintCore.RateLimiter.Broadway, as: RateLimiterBroadway
 

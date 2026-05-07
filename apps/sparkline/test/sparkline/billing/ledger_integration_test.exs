@@ -11,10 +11,10 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
   """
   use Sparkline.DataCase
 
-  alias Sparkline.Billing.{CreditLedgerRepository, LedgerIntegration}
   alias Sparkline.Auth.User
-  alias Sparkline.Workspace.Workspace
+  alias Sparkline.Billing.{CreditLedgerRepository, LedgerIntegration}
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   setup do
     # Create and insert a test user first (unique email per test)

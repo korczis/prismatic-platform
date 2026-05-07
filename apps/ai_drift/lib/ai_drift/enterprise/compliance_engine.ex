@@ -31,8 +31,8 @@ defmodule AiDrift.Enterprise.ComplianceEngine do
       {:ok, report} = ComplianceEngine.generate_report(engine_id, :nis2, date_range)
   """
 
-  alias AiDrift.{Decision, Policy}
   alias AiDrift.Enterprise.{AuditTrail, RegulatoryConstraints}
+  alias AiDrift.{Decision, Policy}
 
   require Logger
 

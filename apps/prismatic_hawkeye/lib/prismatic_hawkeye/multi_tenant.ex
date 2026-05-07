@@ -68,8 +68,8 @@ defmodule PrismaticHawkeye.MultiTenant do
 
   require Logger
 
-  alias PrismaticHawkeye.{Repo}
   alias PrismaticHawkeye.MultiTenant.{Context, SchemaManager, Tenant}
+  alias PrismaticHawkeye.{Repo}
 
   @type tenant_id :: String.t()
   @type tenant :: %Tenant{}

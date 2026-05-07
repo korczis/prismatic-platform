@@ -5,10 +5,10 @@ defmodule PrismaticDeduction.Benchmarks.IntegrationBenchmark do
   Run with: mix run test/benchmarks/integration_benchmark.exs
   """
 
-  alias PrismaticDeduction.{Claim, Findings, Graph, Relation, Rules}
+  alias PrismaticDeduction.DIL.Adapter
   alias PrismaticDeduction.Lean4.TheoremGenerator
   alias PrismaticDeduction.Prolog.Exporter
-  alias PrismaticDeduction.DIL.Adapter
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation, Rules}
 
   def run do
     IO.puts("\n=== PrismaticDeduction Integration Benchmarks ===\n")

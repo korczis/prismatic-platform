@@ -16,17 +16,17 @@ defmodule PrismaticVisitorIntelligence.Context do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.{Cache, Telemetry}
-  alias PrismaticVisitorIntelligence.Schemas.{
-    CompanyProfile,
-    VisitorSession
-  }
-  alias PrismaticVisitorIntelligence.Scoring.{EngagementScorer, IntentAnalyzer}
   alias PrismaticVisitorIntelligence.Enrichment.{
     CompanyLookup,
     GeoIntelligence,
     IPIntelligence
   }
+  alias PrismaticVisitorIntelligence.Schemas.{
+    CompanyProfile,
+    VisitorSession
+  }
+  alias PrismaticVisitorIntelligence.Scoring.{EngagementScorer, IntentAnalyzer}
+  alias PrismaticVisitorIntelligence.{Cache, Telemetry}
 
   @cache_table :visitor_sessions
   @company_cache :visitor_company_profiles

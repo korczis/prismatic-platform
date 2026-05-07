@@ -90,8 +90,8 @@ defmodule Mix.Tasks.Trinity.Delta do
 
   use Mix.Task
 
-  alias Prismatic.TrinityBridge.{DeltaValidator, ValidationCache}
   alias Prismatic.CLI.UI
+  alias Prismatic.TrinityBridge.{DeltaValidator, ValidationCache}
 
   @requirements ["app.config"]
 

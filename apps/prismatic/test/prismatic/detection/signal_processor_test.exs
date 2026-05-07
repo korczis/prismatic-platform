@@ -2,9 +2,9 @@ defmodule Prismatic.Detection.SignalProcessorTest do
   # async: false for Ecto.Sandbox
   use ExUnit.Case, async: false
 
-  alias Prismatic.{Detection.Signal, Detection.SignalProcessor, Repo, SessionContext}
-  alias Prismatic.SignalBlackboard
   alias Ecto.Adapters.SQL.Sandbox
+  alias Prismatic.SignalBlackboard
+  alias Prismatic.{Detection.Signal, Detection.SignalProcessor, Repo, SessionContext}
 
   setup do
     # Setup database sandbox

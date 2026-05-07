@@ -9,8 +9,8 @@ defmodule Prismatic.CzechCrawler.ExtractionJobTest do
   use Oban.Testing, repo: Prismatic.Repo
   use Prismatic.DataCase
 
-  alias Prismatic.CzechCrawler.{ExtractionJob, ProcessingJob, RateLimiter}
   alias Prismatic.Catch.{Evidence, Jobs.IngestEvidenceJob}
+  alias Prismatic.CzechCrawler.{ExtractionJob, ProcessingJob, RateLimiter}
 
   describe "perform/1" do
     test "successfully processes extraction job" do

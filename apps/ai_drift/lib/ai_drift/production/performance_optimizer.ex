@@ -28,8 +28,8 @@ defmodule AiDrift.Production.PerformanceOptimizer do
   """
 
   require Logger
-  alias AiDrift.{Decision, Pipeline, Policy}
   alias AiDrift.Calibrator.Params
+  alias AiDrift.{Decision, Pipeline, Policy}
 
   @optimization_config %{
     enable_gpu: true,

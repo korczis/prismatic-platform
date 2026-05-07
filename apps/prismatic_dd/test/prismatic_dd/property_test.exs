@@ -6,8 +6,8 @@ defmodule PrismaticDd.PropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticDd.{Case, Entity}
   alias PrismaticDd.Graph.Relationship
+  alias PrismaticDd.{Case, Entity}
 
   @moduletag :property
 

@@ -3,8 +3,8 @@ defmodule Sparkline.Billing.Providers.StripeTest do
   import Sparkline.Factory
 
   alias Sparkline.Billing.Providers.Stripe
-  alias Sparkline.Workspace.Workspace
   alias Sparkline.Billing.{PaymentMethod, Subscription}
+  alias Sparkline.Workspace.Workspace
 
   setup do
     workspace =

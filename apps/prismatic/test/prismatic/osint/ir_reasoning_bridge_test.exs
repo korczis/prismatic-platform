@@ -1,8 +1,8 @@
 defmodule Prismatic.OSINT.IRReasoningBridgeTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.{FeedbackLoopControls, IRReasoningBridge}
   alias Prismatic.Detection.Signal
+  alias Prismatic.OSINT.{FeedbackLoopControls, IRReasoningBridge}
 
   setup do
     # Initialize ETS tables

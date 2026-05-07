@@ -28,8 +28,8 @@ defmodule PrismaticCer.Monitoring.Jobs.RiskAssessmentJob do
 
   require Logger
 
-  alias PrismaticCer.{Cache, Risk, Telemetry, Vetting}
   alias PrismaticCer.Monitoring.AlertAggregator
+  alias PrismaticCer.{Cache, Risk, Telemetry, Vetting}
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: args}) do

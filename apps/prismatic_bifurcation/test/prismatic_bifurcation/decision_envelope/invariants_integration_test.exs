@@ -11,9 +11,9 @@ defmodule PrismaticBifurcation.DecisionEnvelope.InvariantsIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.{Decision, Detection, Epistemic, State}
   alias PrismaticBifurcation.DecisionEnvelope
   alias PrismaticBifurcation.DecisionEnvelope.Invariants
+  alias PrismaticBifurcation.{Decision, Detection, Epistemic, State}
 
   describe "Detection.analyze/3 integration" do
     test "detection produces invariant-compliant envelopes" do

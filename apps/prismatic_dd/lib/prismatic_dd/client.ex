@@ -23,8 +23,8 @@ defmodule PrismaticDd.Client do
 
   require Logger
 
-  alias PrismaticDd.{Repo, SourceRegistry}
   alias PrismaticDd.Schemas.{FetchRecord, LoadRun}
+  alias PrismaticDd.{Repo, SourceRegistry}
 
   @doc """
   Fetches raw data for a source group and stores in dd_fetch_records.

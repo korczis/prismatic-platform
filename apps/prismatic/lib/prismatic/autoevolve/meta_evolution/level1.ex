@@ -61,11 +61,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   use GenServer
   require Logger
 
-  alias Prismatic.AutoEvolve.MetaEvolution.{Genetics, Mycelial}
   alias Prismatic.Agents
+  alias Prismatic.AutoEvolve.MetaEvolution.{Genetics, Mycelial}
   alias Prismatic.Commands
-  alias Prismatic.Workflows
   alias Prismatic.Patterns
+  alias Prismatic.Workflows
 
   @default_config %{
     max_iterations: 100,

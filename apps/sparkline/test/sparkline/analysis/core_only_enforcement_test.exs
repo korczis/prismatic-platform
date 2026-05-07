@@ -11,10 +11,10 @@ defmodule Sparkline.Analysis.CoreOnlyEnforcementTest do
   use ExUnit.Case, async: true
   use SparklineWeb.ConnCase, async: true
 
+  alias Ecto.UUID
   alias Sparkline.Analysis.{Analysis, Analyzer}
   alias Sparkline.Core.Orchestrator
   alias SparklineWeb.Presenters.AnalysisResultPresenter
-  alias Ecto.UUID
 
   describe "Request Layer - Analysis Creation (CORE-ONLY)" do
     test "DevSparklineConsoleController always creates core analysis_type" do

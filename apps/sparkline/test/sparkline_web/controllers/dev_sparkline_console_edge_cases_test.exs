@@ -8,8 +8,8 @@ defmodule SparklineWeb.DevSparklineConsoleEdgeCasesTest do
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
 
-  alias Sparkline.{Accounts, Auth, Workspaces}
   alias Sparkline.Auth.ApiKey
+  alias Sparkline.{Accounts, Auth, Workspaces}
 
   describe "Edge Cases - Nil and malformed data handling" do
     test "handles nil warnings gracefully", %{conn: conn} do

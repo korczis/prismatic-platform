@@ -9,7 +9,9 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
   use PrismaticWeb.ConnCase
   import Phoenix.LiveViewTest
 
+  alias Prismatic.Blackboard
   alias Prismatic.Kernel.AiPlatform.SocietyCoordinator
+  alias PrismaticWeb.LLM.Orchestrator
   alias PrismaticWeb.Schemas.{
     LlmAgents,
     LlmSocieties,
@@ -18,8 +20,6 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
     SocietyTask,
     SocietyWorkflow
   }
-  alias Prismatic.Blackboard
-  alias PrismaticWeb.LLM.Orchestrator
 
   @moduletag :integration
   @moduletag :society_coordinator

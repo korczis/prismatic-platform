@@ -9,10 +9,10 @@ defmodule Sparkline.QATeamComprehensiveTest do
   """
 
   use Sparkline.DataCase, async: true
-  alias Sparkline.Perimeter.{Evidence, Monitoring, RiskAssessment}
-  alias Sparkline.Perimeter.Risk.UnifiedScorer
   alias Sparkline.Perimeter.Evidence.Serializer
   alias Sparkline.Perimeter.Monitoring.{AlertingEngine, ChangeDetector, ContinuousMonitor}
+  alias Sparkline.Perimeter.Risk.UnifiedScorer
+  alias Sparkline.Perimeter.{Evidence, Monitoring, RiskAssessment}
 
   describe "Feature 6: Risk Scorecard Tests" do
     test "UnifiedScorer calculates risk correctly" do

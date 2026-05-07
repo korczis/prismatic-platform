@@ -27,8 +27,8 @@ defmodule PrismaticAcademy.AIContentGenerator do
   Cache keys combine target type, slug, user level, and format.
   """
 
-  alias PrismaticAcademy.LearnTarget
   alias PrismaticAcademy.AIContentGenerator.{ContentCache, TemplateEngine, TypeStrategy}
+  alias PrismaticAcademy.LearnTarget
 
   @type user_level :: :beginner | :intermediate | :advanced
   @type content_format :: :tutorial | :reference | :interactive | :quick_start

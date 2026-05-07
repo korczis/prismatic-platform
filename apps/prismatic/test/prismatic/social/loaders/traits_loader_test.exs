@@ -3,9 +3,9 @@ defmodule Prismatic.Social.Loaders.TraitsLoaderTest do
 
   use Prismatic.DataCase, async: false
 
+  alias Prismatic.Repo
   alias Prismatic.Social.Loaders.TraitsLoader
   alias Prismatic.Social.{Trait, TraitsRegistry}
-  alias Prismatic.Repo
 
   import ExUnit.CaptureLog
 

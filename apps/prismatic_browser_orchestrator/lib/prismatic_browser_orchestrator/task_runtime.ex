@@ -25,10 +25,10 @@ defmodule PrismaticBrowserOrchestrator.TaskRuntime do
 
   require Logger
 
-  alias PrismaticBrowser.{Adapter, ArtifactStore}
   alias PrismaticBrowser.Types.{Action, Snapshot, Step}
-  alias PrismaticBrowserOrchestrator.{ApprovalGate, Planner, PolicyGuard}
+  alias PrismaticBrowser.{Adapter, ArtifactStore}
   alias PrismaticBrowserOrchestrator.Types.TaskState
+  alias PrismaticBrowserOrchestrator.{ApprovalGate, Planner, PolicyGuard}
 
   @registry PrismaticBrowserOrchestrator.TaskRegistry
   @supervisor PrismaticBrowserOrchestrator.TaskSupervisor

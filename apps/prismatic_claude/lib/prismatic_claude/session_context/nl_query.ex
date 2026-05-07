@@ -61,8 +61,8 @@ defmodule PrismaticClaude.SessionContext.NLQuery do
   require Logger
   import Ecto.Query
   alias Prismatic.LLM.Client, as: LLMClient
-  alias PrismaticIrPvm.Schemas.{SessionAnalysis, SessionMetadata}
   alias PrismaticIrPvm.Repo
+  alias PrismaticIrPvm.Schemas.{SessionAnalysis, SessionMetadata}
 
   @default_model "claude-3-5-sonnet-20241022"
   @max_results 50

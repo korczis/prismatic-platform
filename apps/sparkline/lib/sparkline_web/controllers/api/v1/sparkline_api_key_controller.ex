@@ -8,8 +8,8 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias Sparkline.{Auth, Repo}
   alias Sparkline.Auth.{ApiKey, Guardian}
+  alias Sparkline.{Auth, Repo}
 
   import Ecto.Query
   require Logger

@@ -80,8 +80,8 @@ defmodule PrismaticNabla.PrologBridge do
 
   require Logger
 
-  alias PrismaticNabla.Types.{Belief, EpistemicState}
   alias PrismaticNabla.BayesianFeedbackLoop, as: BFL
+  alias PrismaticNabla.Types.{Belief, EpistemicState}
 
   # ===========================================================================
   # Types

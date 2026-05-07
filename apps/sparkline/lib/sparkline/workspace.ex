@@ -4,9 +4,9 @@ defmodule Sparkline.Workspace do
   """
 
   import Ecto.Query, warn: false
+  alias Sparkline.Auth.User
   alias Sparkline.Repo
   alias Sparkline.Workspace.{Membership, Workspace}
-  alias Sparkline.Auth.User
 
   @doc """
   Returns the list of workspaces for a user.

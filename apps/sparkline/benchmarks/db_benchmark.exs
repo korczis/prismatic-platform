@@ -9,10 +9,10 @@ defmodule Sparkline.Benchmarks.DbBenchmark do
   import Ecto.Query
   import Sparkline.Factory
 
-  alias Sparkline.{Analysis, Auth, Billing, Repo, Workspaces}
   alias Sparkline.Analysis.Document
   alias Sparkline.Auth.User
   alias Sparkline.Workspaces.Workspace
+  alias Sparkline.{Analysis, Auth, Billing, Repo, Workspaces}
 
   def run do
     # Seed test data

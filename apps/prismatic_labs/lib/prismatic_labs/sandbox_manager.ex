@@ -12,8 +12,8 @@ defmodule PrismaticLabs.SandboxManager do
   use GenServer
   require Logger
 
-  alias PrismaticLabs.{ResourceMonitor, Telemetry}
   alias PrismaticLabs.Schemas.{LabExecution, LabSession}
+  alias PrismaticLabs.{ResourceMonitor, Telemetry}
 
   # Client API
 

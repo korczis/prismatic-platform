@@ -26,8 +26,8 @@ defmodule PrismaticDd.Loader do
 
   require Logger
 
-  alias PrismaticDd.{Repo, SourceRegistry}
   alias PrismaticDd.Schemas.{EntityRecord, LoadRun, RelationshipRecord}
+  alias PrismaticDd.{Repo, SourceRegistry}
 
   @doc "Loads pending fetch records for a group into entities and relationships."
   @spec load_group(atom(), keyword()) :: {:ok, LoadRun.t()} | {:error, term()}

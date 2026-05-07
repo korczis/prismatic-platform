@@ -66,8 +66,8 @@ defmodule PrismaticOsintCore.RealTimeExecutorIntegration do
         progress_interval: 500  # milliseconds
   """
 
-  alias PrismaticOsintCore.{RealTimeSync, ToolRunStore}
   alias Phoenix.PubSub
+  alias PrismaticOsintCore.{RealTimeSync, ToolRunStore}
   require Logger
 
   @pubsub PrismaticWeb.PubSub

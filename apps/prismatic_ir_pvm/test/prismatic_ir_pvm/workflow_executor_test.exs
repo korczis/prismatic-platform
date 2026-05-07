@@ -1,9 +1,9 @@
 defmodule PrismaticIrPvm.WorkflowExecutorTest do
   use PrismaticIrPvm.DataCase, async: true
 
-  alias PrismaticIrPvm.WorkflowExecutor
-  alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore, ProgramStore}
   alias PrismaticIrPvm.Schemas.{Tenant, User}
+  alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore, ProgramStore}
+  alias PrismaticIrPvm.WorkflowExecutor
 
   describe "execute_workflow/4" do
     setup do

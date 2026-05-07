@@ -5,9 +5,9 @@ defmodule PrismaticCer.Monitoring.MonitoringSystemTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticCer.Cache
   alias PrismaticCer.Monitoring
   alias PrismaticCer.Monitoring.{AlertAggregator, Health, RegistryPoller, WebhookDelivery}
-  alias PrismaticCer.Cache
 
   setup do
     # Ensure cache tables exist

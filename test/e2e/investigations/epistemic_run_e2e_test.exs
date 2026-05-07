@@ -31,8 +31,8 @@ defmodule PrismaticPlatform.E2E.Investigations.EpistemicRunTest do
 
   use PrismaticPlatform.E2ECase, async: false
 
-  alias PrismaticPlatform.{FixtureLoader, MockServices}
   alias PrismaticPlatform.MockServices.{LLMMocks, MCPMocks, OSINTMocks}
+  alias PrismaticPlatform.{FixtureLoader, MockServices}
 
   @moduletag :e2e
   @moduletag :investigations

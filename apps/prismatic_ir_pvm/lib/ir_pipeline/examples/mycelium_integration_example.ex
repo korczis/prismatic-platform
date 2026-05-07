@@ -32,8 +32,8 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
 
   require Logger
 
-  alias PVM.{Instruction, Mycelium, Program}
   alias IRPipeline
+  alias PVM.{Instruction, Mycelium, Program}
 
   @doc """
   Runs all mycelium integration examples in sequence.

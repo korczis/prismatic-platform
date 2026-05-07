@@ -1,8 +1,8 @@
 defmodule AiDrift.PipelineTest do
   use ExUnit.Case, async: true
 
-  alias AiDrift.{Pipeline, Policy}
   alias AiDrift.Test.GoldenData
+  alias AiDrift.{Pipeline, Policy}
 
   defp make_policy(overrides \\ %{}) do
     attrs = Map.merge(GoldenData.default_policy_attrs(), overrides)

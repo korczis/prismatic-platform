@@ -37,8 +37,8 @@ defmodule PrismaticLabs do
       :ok = PrismaticLabs.terminate_session(session.id)
   """
 
-  alias PrismaticLabs.SessionManager
   alias PrismaticLabs.Schemas.{LabExecution, LabSession}
+  alias PrismaticLabs.SessionManager
 
   @doc """
   Creates a new lab session with sandbox isolation.

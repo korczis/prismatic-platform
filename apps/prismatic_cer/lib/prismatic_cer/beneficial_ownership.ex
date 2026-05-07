@@ -80,9 +80,9 @@ defmodule PrismaticCer.BeneficialOwnership do
   """
 
   require Logger
+  alias Isir, as: ISIR
   alias PrismaticCer.{Cache, NomineeRisk, TaxAuthority}
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir, Justice, RejstrikFirem}
-  alias Isir, as: ISIR
   alias PrismaticOsintSources.Adapters.EU.EBR
 
   @cache_table :cer_ownership

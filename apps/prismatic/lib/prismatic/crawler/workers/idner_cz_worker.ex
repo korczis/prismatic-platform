@@ -62,10 +62,10 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
 
   import Ecto.Query
 
+  alias Phoenix.PubSub
   alias Prismatic.Crawler.Idner.{Article, CrawlJob}
   alias Prismatic.Crawler.IdnerClient
   alias Prismatic.Repo
-  alias Phoenix.PubSub
 
   require Logger
 

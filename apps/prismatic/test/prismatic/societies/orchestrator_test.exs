@@ -2,9 +2,9 @@ defmodule Prismatic.Societies.OrchestratorTest do
   use ExUnit.Case, async: true
   use Prismatic.DataCase
 
+  alias Prismatic.Repo
   alias Prismatic.Societies.Orchestrator
   alias Prismatic.Societies.Schema.{Society, SocietyTask}
-  alias Prismatic.Repo
 
   @moduledoc """
   Comprehensive test suite for Prismatic.Societies.Orchestrator module.

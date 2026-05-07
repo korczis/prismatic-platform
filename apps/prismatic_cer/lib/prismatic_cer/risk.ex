@@ -25,8 +25,8 @@ defmodule PrismaticCer.Risk do
 
   require Logger
 
-  alias PrismaticCer.{Cache, Screening, Telemetry, Vetting}
   alias PrismaticCer.Risk.Calculator
+  alias PrismaticCer.{Cache, Screening, Telemetry, Vetting}
 
   @type entity_id :: String.t()
   @type entity_type :: :employee | :supplier

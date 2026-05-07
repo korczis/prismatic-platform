@@ -1,8 +1,8 @@
 defmodule Prismatic.SessionContext.DetectionBridgeTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.{Detection.Signal, SessionContext}
   alias Prismatic.SessionContext.DetectionBridge
+  alias Prismatic.{Detection.Signal, SessionContext}
 
   # Create a mock SessionContext for testing (no DB required)
   defp mock_session_context(detection_state \\ %{}) do

@@ -13,9 +13,9 @@ defmodule PrismaticWeb.AiIntegrationTestHelpers do
   import ExUnit.Assertions
   import Phoenix.LiveViewTest
 
+  alias Prismatic.Blackboard
   alias Prismatic.Kernel.AiPlatform
   alias PrismaticWeb.Schemas.{LlmAgents, LlmConversations, LlmSocieties}
-  alias Prismatic.Blackboard
 
   @doc """
   Sets up a complete test society with agents for integration testing.

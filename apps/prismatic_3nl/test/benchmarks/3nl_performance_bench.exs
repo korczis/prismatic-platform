@@ -8,8 +8,8 @@ defmodule Prismatic3NL.PerformanceBench do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic3NL.Layers.{L1AuthorityGuard, L2DependencyDetector, L3NormativeFilter}
   alias Prismatic3NL.Integration.NI12CircuitBreaker
+  alias Prismatic3NL.Layers.{L1AuthorityGuard, L2DependencyDetector, L3NormativeFilter}
 
   @moduletag timeout: 30_000
 

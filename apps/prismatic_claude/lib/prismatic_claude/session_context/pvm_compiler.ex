@@ -48,8 +48,8 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   - **Register Coalescing**: Minimize register usage
   """
 
-  alias PrismaticClaude.SessionContext.PVMCompiler.Instructions
   alias PVM.{Compiler, Instruction, Program}
+  alias PrismaticClaude.SessionContext.PVMCompiler.Instructions
 
   require Logger
 

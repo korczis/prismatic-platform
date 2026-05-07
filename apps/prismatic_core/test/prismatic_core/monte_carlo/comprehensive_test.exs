@@ -17,10 +17,10 @@ defmodule PrismaticCore.MonteCarlo.ComprehensiveTest do
   import PrismaticCore.MonteCarlo.TestFactories
 
   alias PrismaticCore.MonteCarlo
-  alias PrismaticCore.MonteCarlo.{AIADIntegration, MendelIntegration, MycelialIntegration, SocietiesIntegration}
-  alias PrismaticCore.MonteCarlo.{Flow, Streaming}
   alias PrismaticCore.MonteCarlo.GenStage, as: MCStage
   alias PrismaticCore.MonteCarlo.TestSuite
+  alias PrismaticCore.MonteCarlo.{AIADIntegration, MendelIntegration, MycelialIntegration, SocietiesIntegration}
+  alias PrismaticCore.MonteCarlo.{Flow, Streaming}
 
   # ============================================================================
   # Test Suite Orchestration Tests

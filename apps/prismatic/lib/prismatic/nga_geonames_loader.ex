@@ -48,8 +48,8 @@ defmodule Prismatic.NGAGeonamesLoader do
   """
 
   require Logger
-  alias Prismatic.{NGAGeoname, Repo}
   alias Flow
+  alias Prismatic.{NGAGeoname, Repo}
 
   @type load_result :: %{
           loaded: non_neg_integer(),

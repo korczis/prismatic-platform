@@ -39,10 +39,10 @@ defmodule PrismaticKernel.Core.Kernel do
   use GenServer
   require Logger
 
-  alias PrismaticKernel.Core.{DecisionEngine, ModeManager, SafetyController}
-  alias PrismaticKernel.Operations.Manager
-  alias PrismaticKernel.Implementation.{CodeModifier, FixGenerator}
   alias PrismaticKernel.ADR.Manager, as: ADRManager
+  alias PrismaticKernel.Core.{DecisionEngine, ModeManager, SafetyController}
+  alias PrismaticKernel.Implementation.{CodeModifier, FixGenerator}
+  alias PrismaticKernel.Operations.Manager
 
   @type kernel_state :: :idle | :detecting | :analyzing | :generating_fix | :waiting_approval |
                        :waiting_input | :generating_options | :waiting_selection | :applying_fix |

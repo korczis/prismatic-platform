@@ -55,10 +55,10 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
   use GenServer
   require Logger
 
+  alias Prismatic.Blackboard
   alias Prismatic.LLM.Provider
   alias Prismatic.LLM.ProviderRegistry
   alias Prismatic.Modalities.{AgentModality, Engine}
-  alias Prismatic.Blackboard
 
   @type agent_id :: String.t()
   @type task :: map()

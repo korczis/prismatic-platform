@@ -7,8 +7,8 @@ defmodule Prismatic.ADR do
   """
 
   import Ecto.Query, warn: false
-  alias Prismatic.Repo
   alias Prismatic.ADR.{ADR, DecisionImpact}
+  alias Prismatic.Repo
 
   require Logger
 

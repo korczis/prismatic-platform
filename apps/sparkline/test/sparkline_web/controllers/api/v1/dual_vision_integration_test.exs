@@ -1,8 +1,8 @@
 defmodule SparklineWeb.Api.V1.DualVisionIntegrationTest do
   use SparklineWeb.ConnCase, async: true
 
-  alias Sparkline.Test.Helpers.{JWTHelper, WorkspaceHelper}
   alias Sparkline.Billing.LedgerIntegration
+  alias Sparkline.Test.Helpers.{JWTHelper, WorkspaceHelper}
 
   setup do
     # Create user and workspace

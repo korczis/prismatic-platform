@@ -10,8 +10,8 @@ defmodule SparklineWeb.Api.V1.CanonicalOutputTest do
   use SparklineWeb.ConnCase
   import Sparkline.Factory
   alias Sparkline.Analysis
-  alias Sparkline.Auth
   alias Sparkline.Analysis.{Analyzer, Input, ResponseFormatter}
+  alias Sparkline.Auth
 
   describe "canonical output preservation" do
     setup %{conn: conn} do

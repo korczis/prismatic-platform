@@ -1,8 +1,8 @@
 defmodule AiDrift.Enterprise.ComplianceEngineTest do
   use ExUnit.Case, async: true
 
-  alias AiDrift.{Decision, Policy}
   alias AiDrift.Enterprise.ComplianceEngine
+  alias AiDrift.{Decision, Policy}
 
   @moduletag :compliance
 

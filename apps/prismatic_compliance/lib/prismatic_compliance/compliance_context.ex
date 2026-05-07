@@ -22,8 +22,8 @@ defmodule PrismaticCompliance.ComplianceContext do
   }
 
   # Import required schemas for assessment
-  alias PrismaticCompliance.Schema.Framework
   alias PrismaticCompliance.Mapping.{ControlMatcher, EvidenceExtractor}
+  alias PrismaticCompliance.Schema.Framework
 
   @type assessment_id :: String.t()
   @type finding_id :: String.t()

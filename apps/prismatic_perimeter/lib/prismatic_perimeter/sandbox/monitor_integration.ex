@@ -45,9 +45,9 @@ defmodule PrismaticPerimeter.Sandbox.MonitorIntegration do
 
   require Logger
 
+  alias PrismaticPerimeter.AttackSurface.Monitor
   alias PrismaticPerimeter.Sandbox
   alias PrismaticPerimeter.Sandbox.{NetworkIsolation, ResourceMonitor}
-  alias PrismaticPerimeter.AttackSurface.Monitor
 
   @type discovery_depth :: :shallow | :standard | :deep | :comprehensive
   @type discovery_result :: {:ok, map()} | {:error, term()}

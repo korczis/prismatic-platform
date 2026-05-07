@@ -13,8 +13,8 @@ defmodule Sparkline.Billing.SubscriptionRepository do
   """
 
   import Ecto.Query
-  alias Sparkline.Repo
   alias Sparkline.Billing.{Invoice, Subscription, UsageEvent}
+  alias Sparkline.Repo
 
   @doc """
   Gets a subscription by ID.

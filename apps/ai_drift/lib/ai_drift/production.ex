@@ -51,13 +51,13 @@ defmodule AiDrift.Production do
   use GenServer
   require Logger
 
-  alias AiDrift.{Decision, Policy}
   alias AiDrift.Production.{
     ABTestingFramework,
     ConfigurationManager,
     MonitoringDashboard,
     PerformanceOptimizer
   }
+  alias AiDrift.{Decision, Policy}
 
   @enforce_keys [:config, :state]
   defstruct [

@@ -48,8 +48,8 @@ defmodule Prismatic.Analysis.PatternDetector do
 
   require Logger
 
-  alias PrismaticStorageKuzudb, as: KuzuAdapter
   alias Prismatic.Graph.{EntityGraph, RelationshipAnalyzer}
+  alias PrismaticStorageKuzudb, as: KuzuAdapter
 
   @type entity_id :: String.t()
   @type risk_level :: :low | :medium | :high | :critical

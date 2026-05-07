@@ -10,9 +10,9 @@
 
 Application.ensure_all_started(:prismatic_api)
 
+alias PrismaticApi.Cache.{CacheManager, ResponseCache}
 alias PrismaticApi.Discovery.Registry
 alias PrismaticApi.Plugs.{ParamCoercion, Serializer}
-alias PrismaticApi.Cache.{CacheManager, ResponseCache}
 
 IO.puts("\n=== PrismaticApi Dispatch Benchmarks ===\n")
 

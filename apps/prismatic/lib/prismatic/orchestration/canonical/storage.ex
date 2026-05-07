@@ -24,9 +24,9 @@ defmodule Prismatic.Orchestration.Canonical.Storage do
 
   require Logger
 
-  alias Prismatic.Orchestration.{Artifact, Session}
-  alias Prismatic.Orchestration.Canonical.{IRCase, PVMPlan}
   alias Prismatic.Orchestration.Canonical.Artifact, as: CanonicalArtifact
+  alias Prismatic.Orchestration.Canonical.{IRCase, PVMPlan}
+  alias Prismatic.Orchestration.{Artifact, Session}
 
   @doc """
   Persist artifacts with intelligent routing.

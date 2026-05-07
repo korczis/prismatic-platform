@@ -12,11 +12,11 @@ defmodule PrismaticVisitorIntelligence.GDPR.API do
 
   require Logger
 
+  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.GDPR.{
     DataDeletionService,
     DataExportService
   }
-  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
 
   @type deletion_result :: %{
     visitor_id: String.t(),

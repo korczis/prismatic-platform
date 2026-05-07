@@ -19,8 +19,8 @@ defmodule Mix.Tasks.Infodeska.Test do
   use Mix.Task
   require Logger
 
-  alias PrismaticCrawler.{InfodeskaJusticeCrawler, InfodeskaJusticeCrawlerV2}
   alias PrismaticCrawler.HttpClient
+  alias PrismaticCrawler.{InfodeskaJusticeCrawler, InfodeskaJusticeCrawlerV2}
 
   @shortdoc "Test InfodeskaJustice crawler functionality"
 

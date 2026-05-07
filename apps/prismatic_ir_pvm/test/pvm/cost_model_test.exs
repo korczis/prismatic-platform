@@ -12,8 +12,8 @@ defmodule PVM.CostModelTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{CostModel, Instruction, Program}
   alias PVM.CostModel.Estimate
+  alias PVM.{CostModel, Instruction, Program}
 
   describe "estimate_instruction/1" do
     test "estimates read_data instruction" do

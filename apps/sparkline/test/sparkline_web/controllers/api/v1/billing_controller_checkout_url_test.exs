@@ -7,8 +7,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
   """
   use SparklineWeb.ConnCase, async: true
 
-  alias Sparkline.{AuthFixtures, WorkspaceFixtures}
   alias Sparkline.Billing.Providers.Dodo.ProductMapping
+  alias Sparkline.{AuthFixtures, WorkspaceFixtures}
 
   setup do
     user = AuthFixtures.user_fixture()

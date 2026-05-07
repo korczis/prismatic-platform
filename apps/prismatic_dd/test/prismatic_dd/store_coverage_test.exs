@@ -5,10 +5,10 @@ defmodule PrismaticDd.StoreCoverageTest do
   """
   use ExUnit.Case
 
-  alias PrismaticDd.{Case, Entity}
   alias PrismaticDd.Case.Store, as: CaseStore
   alias PrismaticDd.Entity.Store, as: EntityStore
   alias PrismaticDd.Graph.{Relationship, Store}
+  alias PrismaticDd.{Case, Entity}
 
   setup do
     Enum.each(PrismaticDd.list_relationships(), fn r -> PrismaticDd.delete_relationship(r.id) end)

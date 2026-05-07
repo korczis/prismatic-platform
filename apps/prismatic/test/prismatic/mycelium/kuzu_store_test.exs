@@ -4,8 +4,8 @@ defmodule Prismatic.Mycelium.KuzuStoreTest do
   # aren't meant to be executed (they reference undefined variables)
   # doctest Prismatic.Mycelium.KuzuStore
 
-  alias Prismatic.Mycelium.KuzuStore
   alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
+  alias Prismatic.Mycelium.KuzuStore
 
   @moduletag :integration
   @moduletag timeout: 120_000

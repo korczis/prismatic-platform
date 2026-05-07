@@ -7,8 +7,8 @@ defmodule PrismaticCzechAutocrawler.Integration.FullPipelineIntegrationTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticCzechAutocrawler.{CommandInterface, MeilisearchIndexer, PipelineIntegration}
   alias PrismaticCzechAutocrawler
+  alias PrismaticCzechAutocrawler.{CommandInterface, MeilisearchIndexer, PipelineIntegration}
 
   # Real Czech company data for testing (publicly available)
   @real_company_data [

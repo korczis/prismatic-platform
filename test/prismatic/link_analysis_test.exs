@@ -8,9 +8,9 @@ defmodule Prismatic.LinkAnalysisTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.LinkAnalysis.{ImportExport, Transform, Types}
-  alias Prismatic.LinkAnalysis.Source.DevImpl
   alias Prismatic.LinkAnalysis.CaseStore.DevImpl, as: CaseDevImpl
+  alias Prismatic.LinkAnalysis.Source.DevImpl
+  alias Prismatic.LinkAnalysis.{ImportExport, Transform, Types}
 
   describe "Types module" do
     test "creates valid nodes" do

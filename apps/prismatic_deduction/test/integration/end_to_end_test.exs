@@ -5,11 +5,11 @@ defmodule PrismaticDeduction.Integration.EndToEndTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction
-  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
-  alias PrismaticDeduction.Lean4.TheoremGenerator
-  alias PrismaticDeduction.Prolog.Exporter
   alias PrismaticDeduction.DIL.Adapter
+  alias PrismaticDeduction.Lean4.TheoremGenerator
   alias PrismaticDeduction.Logic.Modal
+  alias PrismaticDeduction.Prolog.Exporter
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   describe "complete deduction workflow" do
     test "builds graph, runs rules, and exports to all formats" do

@@ -19,8 +19,8 @@ defmodule PrismaticOsintBusinessFinancial.Domain do
   - **Corporate Networks**: Relationship mapping
   """
 
-  alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
   alias PrismaticOsintSources.Adapters.Sanctions.{EUSanctions, OfacSdn, UNSanctions}
+  alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
 
   alias PrismaticOsintBusinessFinancial.{
     OwnershipAnalyzer,

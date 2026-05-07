@@ -8,8 +8,8 @@ defmodule Prismatic.OSINT.DDFinding do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias Prismatic.Repo
   alias Prismatic.OSINT.{DDFinding, DDInvestigation}
+  alias Prismatic.Repo
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id

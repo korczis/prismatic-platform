@@ -65,8 +65,8 @@ defmodule PrismaticTooling.Quality do
       }
   """
 
-  alias PrismaticTooling.Quality.{Check, Score}
   alias PrismaticTooling.Docs
+  alias PrismaticTooling.Quality.{Check, Score}
 
   # Critical violation patterns
   @memory_safety_pattern ~r/String\.to_atom\(/

@@ -3,9 +3,9 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoaderTest do
 
   use Prismatic.DataCase, async: false
 
+  alias Prismatic.Repo
   alias Prismatic.Social.Loaders.ModalitiesLoader
   alias Prismatic.Social.{ModalitiesRegistry, Modality}
-  alias Prismatic.Repo
 
   import ExUnit.CaptureLog
 

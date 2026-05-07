@@ -1,9 +1,9 @@
 defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
   use ExUnit.Case, async: true
 
+  alias PVM.{Instruction, Program}
   alias PrismaticClaude.SessionContext.PVMCompiler
   alias PrismaticClaude.SessionContext.PVMCompiler.Instructions
-  alias PVM.{Instruction, Program}
 
   describe "compile/2" do
     test "compiles simple session IR to PVM program" do

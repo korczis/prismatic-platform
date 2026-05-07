@@ -35,8 +35,8 @@ defmodule PrismaticOsintCore.Trinity.Gate do
   """
 
   alias PrismaticOsintCore.Hypothesis
-  alias PrismaticOsintCore.Hypothesis.{Conflict, Evidence, GateResult}
   alias PrismaticOsintCore.Hypothesis.Types
+  alias PrismaticOsintCore.Hypothesis.{Conflict, Evidence, GateResult}
 
   @behaviour PrismaticOsintCore.Trinity.LayerBehaviour
 

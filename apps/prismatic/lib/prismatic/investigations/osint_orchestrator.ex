@@ -49,10 +49,10 @@ defmodule Prismatic.Investigations.OSINTOrchestrator do
 
   require Logger
 
+  alias Phoenix.PubSub
   alias Prismatic.Investigations
   alias Prismatic.Investigations.{IRResult, OsintCollector}
   alias Prismatic.OSINT.SourceRegistry
-  alias Phoenix.PubSub
 
   @type run :: Investigations.EpistemicRun.t()
   @type case_struct :: Investigations.Case.t()

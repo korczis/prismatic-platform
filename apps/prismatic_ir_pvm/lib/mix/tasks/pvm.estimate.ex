@@ -69,8 +69,8 @@ defmodule Mix.Tasks.Pvm.Estimate do
 
   use Mix.Task
 
-  alias PVM.{Compiler, CostModel}
   alias PVM.CostModel.Estimate
+  alias PVM.{Compiler, CostModel}
 
   @switches [
     max_cost: :float,

@@ -11,8 +11,8 @@ defmodule Prismatic.DataSources.ConnectorsIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.DataSources.Registry, as: SourceRegistry
   alias Prismatic.DataSources.Connectors.{CzechAres, CzechJustice, CzechMedia, EmailValidator}
+  alias Prismatic.DataSources.Registry, as: SourceRegistry
 
   describe "Connector implementations" do
     test "CzechAres implements Connector behaviour" do

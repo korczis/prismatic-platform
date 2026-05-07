@@ -2,9 +2,9 @@ defmodule Prismatic.Social.SearchPropertyTest do
   use Prismatic.DataCase, async: true
   use ExUnitProperties
 
+  alias Prismatic.Repo
   alias Prismatic.Social.Search
   alias Prismatic.Social.{Modality, Trait}
-  alias Prismatic.Repo
 
   # Setup: Load test data before each test
   setup do

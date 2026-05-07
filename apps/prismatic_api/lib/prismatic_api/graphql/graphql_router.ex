@@ -99,8 +99,8 @@ defmodule PrismaticApi.GraphQL.Controller do
 
   use Phoenix.Controller, formats: [:json, :html]
 
-  alias PrismaticApi.GraphQL.{ResolverBuilder, SchemaGenerator}
   alias PrismaticApi.Discovery.Registry
+  alias PrismaticApi.GraphQL.{ResolverBuilder, SchemaGenerator}
 
   require Logger
 

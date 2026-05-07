@@ -7,9 +7,9 @@ defmodule PrismaticPerimeterWeb.SecurityRatingController do
   use OpenApiSpex.ControllerSpecs
 
   alias Prismatic.Perimeter.SecurityRatingService
-  alias PrismaticPerimeterWeb.{MemoryStore, PhaseGuard}
   alias PrismaticPerimeterWeb.Schemas.{Common, SecurityRatingApi}
   alias PrismaticPerimeterWeb.SecurityRating.Calculator
+  alias PrismaticPerimeterWeb.{MemoryStore, PhaseGuard}
 
   require Logger
 

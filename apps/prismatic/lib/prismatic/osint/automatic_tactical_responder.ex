@@ -55,8 +55,8 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   use GenServer
   require Logger
 
-  alias Prismatic.Investigations
   alias Prismatic.Agents.Osint.{CzechBusiness, OsintEngines}
+  alias Prismatic.Investigations
 
   @type intelligence_request :: %{
           identifier: String.t(),

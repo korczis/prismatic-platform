@@ -50,8 +50,8 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   use GenServer
 
-  alias PrismaticClaude.SessionContext.{IRGenerator, PVMCompiler, PVMStorage}
   alias PVM.Instruction
+  alias PrismaticClaude.SessionContext.{IRGenerator, PVMCompiler, PVMStorage}
 
   require Logger
 

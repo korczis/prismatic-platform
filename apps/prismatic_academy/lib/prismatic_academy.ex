@@ -32,8 +32,8 @@ defmodule PrismaticAcademy do
   endpoints at `/api/v1/prismatic_academy/:function_name`.
   """
 
-  alias PrismaticAcademy.{Badges, Case, Progress, Session}
   alias PrismaticAcademy.Exercises.{Catalog, Exercise}
+  alias PrismaticAcademy.{Badges, Case, Progress, Session}
 
   @type case_summary :: %{
           slug: String.t(),

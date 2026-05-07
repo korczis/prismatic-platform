@@ -1,8 +1,8 @@
 defmodule AiDrift.ArtifactTest do
   use ExUnit.Case, async: true
 
-  alias AiDrift.{Artifact, Policy}
   alias AiDrift.Test.GoldenData
+  alias AiDrift.{Artifact, Policy}
 
   defp make_policy do
     {:ok, policy} = Policy.new(GoldenData.default_policy_attrs())

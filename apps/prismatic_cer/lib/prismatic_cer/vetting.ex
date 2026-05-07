@@ -34,13 +34,13 @@ defmodule PrismaticCer.Vetting do
 
   require Logger
 
-  alias PrismaticCer.{BeneficialOwnership, Cache, Sanctions, TaxAuthority, Telemetry}
   alias PrismaticCer.Risk.Calculator
   alias PrismaticCer.Schema.VettingResult
+  alias PrismaticCer.{BeneficialOwnership, Cache, Sanctions, TaxAuthority, Telemetry}
 
   # Czech OSINT sources
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
   alias Isir, as: ISIR
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Isir}
 
   # TACTICAL: CER Vetting Simplification - Always use comprehensive depth
   # Strategic decision: Remove standard/comprehensive distinction

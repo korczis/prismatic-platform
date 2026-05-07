@@ -114,10 +114,10 @@ defmodule Prismatic.MCP.UniversalCoordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.{MCPBridge, MCPStorage}
-  alias Prismatic.Investigations.MCPContextManager
   alias Prismatic.Agents.Eliminator.MCPCoordinator
   alias Prismatic.Evolution.MycelialNetwork
+  alias Prismatic.Investigations.MCPContextManager
+  alias Prismatic.Mycelium.{MCPBridge, MCPStorage}
 
   @type domain :: :mycelium | :investigations | :agents | :core | :cluster
   @type operation :: atom()

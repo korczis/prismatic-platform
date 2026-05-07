@@ -13,8 +13,8 @@ defmodule PrismaticPlatform.LLMAgentsTestHelpers do
   import Wallaby.Browser
   import Wallaby.Query
 
-  alias PrismaticPlatform.MockServices.{LLMMocks, MCPMocks}
   alias PrismaticAgents
+  alias PrismaticPlatform.MockServices.{LLMMocks, MCPMocks}
 
   @doc """
   Starts a test agent with the given configuration.

@@ -35,8 +35,8 @@ defmodule PrismaticIrPvm.Workflows do
       {:ok, updated} = Workflows.update_workflow(workflow, attrs)
   """
 
-  alias PrismaticIrPvm.{Cache, Stores.CaseStore, Stores.ExecutionStore}
   alias PrismaticIrPvm.Schemas.IRCase
+  alias PrismaticIrPvm.{Cache, Stores.CaseStore, Stores.ExecutionStore}
 
   @cache_ttl_list :timer.minutes(5)
   @cache_ttl_detail :timer.minutes(5)

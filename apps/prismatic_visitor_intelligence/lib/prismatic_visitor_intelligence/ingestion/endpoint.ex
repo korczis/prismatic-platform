@@ -57,10 +57,10 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
   alias PrismaticVisitorIntelligence.Cache
   alias PrismaticVisitorIntelligence.Compliance.{ConsentManager, DecisionEngine}
   alias PrismaticVisitorIntelligence.GDPR.SuppressionList
+  alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
 
   @max_batch_size 1000
   @rate_limit_window_ms 60_000

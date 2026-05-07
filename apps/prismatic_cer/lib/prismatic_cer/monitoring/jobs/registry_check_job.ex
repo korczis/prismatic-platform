@@ -42,9 +42,9 @@ defmodule PrismaticCer.Monitoring.Jobs.RegistryCheckJob do
 
   require Logger
 
-  alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticCer.Monitoring.{AlertAggregator, RegistryPoller}
   alias PrismaticCer.Risk
+  alias PrismaticCer.{Cache, Telemetry}
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: args, attempt: attempt}) do

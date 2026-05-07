@@ -15,8 +15,8 @@ defmodule Integration.ApplicationRegistryTest do
   use ExUnit.Case, async: false
   import ExUnit.CaptureLog
 
-  alias Prismatic.{ApplicationRegistry, HealthMonitor, RegisteredApplication}
   alias Prismatic.Kernel.Blackboard, as: KernelBlackboard
+  alias Prismatic.{ApplicationRegistry, HealthMonitor, RegisteredApplication}
 
   # Complete application example
   defmodule WebApp do

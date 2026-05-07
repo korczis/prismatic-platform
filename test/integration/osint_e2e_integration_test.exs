@@ -926,8 +926,8 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
     end
 
     test "sanctions adapters return consistent screening result format" do
-      alias PrismaticOsintSources.Adapters.Sanctions.{EUSanctions, OfacSdn}
       alias PrismaticOsintSources.Adapters.Sanctions.UNSanctions
+      alias PrismaticOsintSources.Adapters.Sanctions.{EUSanctions, OfacSdn}
 
       sanctions_adapters = [
         {OfacSdn, "OFAC"},

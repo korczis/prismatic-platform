@@ -13,9 +13,9 @@ defmodule PrismaticBifurcation.Integration.Lean4PrologIntegrationTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticBifurcation.Detectors.{Hopf, Pitchfork, SaddleNode}
   alias PrismaticBifurcation.Lean4.VerificationBridge
   alias PrismaticBifurcation.Prolog.BifurcationRules
-  alias PrismaticBifurcation.Detectors.{Hopf, Pitchfork, SaddleNode}
   alias PrismaticBifurcation.Supreme.UnifiedEngine
 
   @moduletag :integration

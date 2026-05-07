@@ -1,8 +1,8 @@
 defmodule PrismaticClaude.SessionContext.QueryEngineTest do
   use PrismaticClaude.DataCase, async: true
 
-  alias PrismaticClaude.SessionContext.{Metadata, QueryEngine}
   alias PrismaticClaude.SessionContext.QueryEngine.Query
+  alias PrismaticClaude.SessionContext.{Metadata, QueryEngine}
 
   setup do
     # Create test sessions

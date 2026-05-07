@@ -15,12 +15,12 @@ defmodule PrismaticPerimeterWeb.E2E.ProductionValidationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPerimeterWeb.Security.{Authentication, InputValidator, RateLimiter}
-  alias PrismaticPerimeterWeb.Monitoring.{HealthCheck, MetricsCollector}
   alias PrismaticPerimeterWeb.AttackSurface.Monitor
   alias PrismaticPerimeterWeb.Compliance.Assessor
-  alias PrismaticPerimeterWeb.Risk.UnifiedScorer
+  alias PrismaticPerimeterWeb.Monitoring.{HealthCheck, MetricsCollector}
   alias PrismaticPerimeterWeb.Reporting.SecurityRating
+  alias PrismaticPerimeterWeb.Risk.UnifiedScorer
+  alias PrismaticPerimeterWeb.Security.{Authentication, InputValidator, RateLimiter}
 
   @moduletag :e2e
   @moduletag :production_validation

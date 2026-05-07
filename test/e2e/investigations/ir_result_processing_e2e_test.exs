@@ -25,8 +25,8 @@ defmodule PrismaticPlatform.E2E.Investigations.IRResultProcessingTest do
 
   use PrismaticPlatform.E2ECase, async: false
 
-  alias PrismaticPlatform.{FixtureLoader, MockServices}
   alias PrismaticPlatform.MockServices.OSINTMocks
+  alias PrismaticPlatform.{FixtureLoader, MockServices}
 
   @moduletag :e2e
   @moduletag :investigations

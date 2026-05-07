@@ -36,9 +36,9 @@ end
 
 BenchHelper.init_tables()
 
+alias PrismaticVisitorIntelligence.Cache
 alias PrismaticVisitorIntelligence.Compliance.ConsentManager
 alias PrismaticVisitorIntelligence.GDPR.{DataExportService, SuppressionList}
-alias PrismaticVisitorIntelligence.Cache
 
 IO.puts("\n🔬 GDPR Services Benchmark Suite")
 IO.puts("================================\n")

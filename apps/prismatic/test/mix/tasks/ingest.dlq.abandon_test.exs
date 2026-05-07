@@ -11,9 +11,9 @@ defmodule Mix.Tasks.Ingest.Dlq.AbandonTest do
 
   import ExUnit.CaptureIO
 
-  alias PrismaticCore.Ingest.{Dlq, Envelope, Outbox}
   alias PrismaticCore.Ingest.Dlq.Record
   alias PrismaticCore.Ingest.Outbox.Row
+  alias PrismaticCore.Ingest.{Dlq, Envelope, Outbox}
 
   setup do
     Mix.Task.clear()

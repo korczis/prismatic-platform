@@ -41,9 +41,9 @@ defmodule PVM.Scheduler.Adaptive do
 
   use GenServer
 
-  alias PVM.{CostModel, Instruction, Scheduler}
   alias PVM.CostModel.Estimate
   alias PVM.Scheduler.{CostBudget, StrategySelector}
+  alias PVM.{CostModel, Instruction, Scheduler}
 
   require Logger
 

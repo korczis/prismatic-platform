@@ -19,9 +19,9 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   use GenServer
   require Logger
 
+  alias Prismatic.Repo
   alias PrismaticWeb.PromptLibrary
   alias PrismaticWeb.Schemas.{LlmExecutions, LlmPrompts}
-  alias Prismatic.Repo
 
   # Client API
 

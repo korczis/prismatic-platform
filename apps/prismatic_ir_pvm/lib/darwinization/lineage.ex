@@ -46,8 +46,8 @@ defmodule Darwinization.Lineage do
       {:ok, validated} = Lineage.validate(lineage)
   """
 
-  alias __MODULE__
   alias IR.{Linter, TypeGuards}
+  alias __MODULE__
 
   @enforce_keys [:id, :name, :version, :task_type, :ir_case_ref, :status]
   defstruct [

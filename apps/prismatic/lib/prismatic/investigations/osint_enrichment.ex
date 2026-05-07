@@ -23,10 +23,10 @@ defmodule Prismatic.Investigations.OsintEnrichment do
 
   require Logger
 
-  alias Prismatic.Repo
   alias Prismatic.Investigations
   alias Prismatic.Investigations.{CompanyEntity, OsintRawSource}
   alias Prismatic.Registries.AresClient
+  alias Prismatic.Repo
   alias PrismaticStorage
 
   import Ecto.Query, only: [from: 2]

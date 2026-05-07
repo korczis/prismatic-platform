@@ -102,16 +102,16 @@ defmodule PrismaticCer.Screening do
 
   require Logger
 
-  alias PrismaticCer.{Cache, Telemetry}
-  alias PrismaticCer.Risk.Calculator
-  alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, SupplierRisk, TechnicalSecurity}
   alias PrismaticCer.Intelligence.EpistemicEngine
+  alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, SupplierRisk, TechnicalSecurity}
+  alias PrismaticCer.Risk.Calculator
   alias PrismaticCer.Schema.ScreeningResult
+  alias PrismaticCer.{Cache, Telemetry}
 
   # Czech OSINT sources — real module is `Isir` (Elixir module-case convention);
   # keep an `ISIR` alias because downstream code still uses the acronym form.
-  alias PrismaticOsintSources.Adapters.Czech.{CommercialRegister, CourtCases, Executors, Isir}
   alias Isir, as: ISIR
+  alias PrismaticOsintSources.Adapters.Czech.{CommercialRegister, CourtCases, Executors, Isir}
 
   @type screening_params :: %{
           name: String.t(),

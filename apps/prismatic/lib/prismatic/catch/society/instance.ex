@@ -97,9 +97,9 @@ defmodule Prismatic.Catch.Society.Instance do
   require Logger
   import Ecto.Query
 
-  alias Prismatic.Repo
   alias Prismatic.Catch.Society.{Agent, ChatMessage, Snapshot, Society}
   alias Prismatic.LLM.IR.V2, as: IR
+  alias Prismatic.Repo
 
   @type society_id :: String.t()
   @type agent_id :: String.t()

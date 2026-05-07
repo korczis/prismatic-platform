@@ -42,10 +42,10 @@ defmodule Sparkline.Vision.Analyzer do
 
   require Logger
 
-  alias Sparkline.Vision.{AnalysisResult, ImageFetcher, ImagePreflight, Limits, Perception}
-  alias Sparkline.Vision.Safety.{HallucinationGuard, TruthLaundering}
-  alias Sparkline.Vision.Integration.ConfidenceFusion
   alias Sparkline.Vision.Algorithmic.Lens, as: AlgorithmicLens
+  alias Sparkline.Vision.Integration.ConfidenceFusion
+  alias Sparkline.Vision.Safety.{HallucinationGuard, TruthLaundering}
+  alias Sparkline.Vision.{AnalysisResult, ImageFetcher, ImagePreflight, Limits, Perception}
 
   # Budget ceiling enforcement - using Decimal for precision
   @max_cost_per_analysis Decimal.new("0.30")

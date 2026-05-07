@@ -12,8 +12,8 @@ defmodule PrismaticCrawler.InfodeskaJusticePipeline do
   use Broadway
   require Logger
 
-  alias PrismaticCrawler.{HttpClient, InfodeskaJusticeProducer}
   alias Flow
+  alias PrismaticCrawler.{HttpClient, InfodeskaJusticeProducer}
 
   @producer_module InfodeskaJusticeProducer
   @base_url "https://infodeska.justice.cz"

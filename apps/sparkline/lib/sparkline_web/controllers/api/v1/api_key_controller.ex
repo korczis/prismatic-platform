@@ -4,8 +4,8 @@ defmodule SparklineWeb.Api.V1.ApiKeyController do
   """
   use SparklineWeb, :controller
 
-  alias Sparkline.{Auth, Workspace}
   alias Sparkline.Auth.Guardian
+  alias Sparkline.{Auth, Workspace}
 
   action_fallback SparklineWeb.FallbackController
 

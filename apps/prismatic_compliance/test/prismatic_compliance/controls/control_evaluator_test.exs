@@ -1,7 +1,7 @@
 defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticCompliance.Engine.ControlEvaluator
+  alias PrismaticCompliance.Behaviours.IRContext.Mock
   alias PrismaticCompliance.Controls.{
     AssetInventory,
     ContinuousMonitoring,
@@ -9,7 +9,7 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
     LogManagement,
     NetworkSecurity
   }
-  alias PrismaticCompliance.Behaviours.IRContext.Mock
+  alias PrismaticCompliance.Engine.ControlEvaluator
   alias PrismaticCompliance.Schema.Evidence
 
   describe "ControlEvaluator.evaluate/3" do

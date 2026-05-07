@@ -19,8 +19,8 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   """
 
   require Logger
-  alias Prismatic.Audit.{ExecutionContext, UnifiedCommandExecutionAuditTrail}
   alias Phoenix.PubSub
+  alias Prismatic.Audit.{ExecutionContext, UnifiedCommandExecutionAuditTrail}
 
   @type execution_result :: {:ok, term()} | {:error, term()}
   @type hook_result :: :ok | {:error, term()}

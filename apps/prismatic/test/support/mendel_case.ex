@@ -60,8 +60,8 @@ defmodule Prismatic.MendelCase do
       import Prismatic.MendelCase.Assertions
 
       alias Prismatic.Mendel
-      alias Prismatic.Mendel.{Assignment, Health, Planner, Telemetry}
       alias Prismatic.Mendel.MCP.{Dispatcher, Registry}
+      alias Prismatic.Mendel.{Assignment, Health, Planner, Telemetry}
 
       # Test helpers
       require Logger

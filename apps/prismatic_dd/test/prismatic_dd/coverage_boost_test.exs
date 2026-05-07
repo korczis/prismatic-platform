@@ -6,9 +6,9 @@ defmodule PrismaticDd.CoverageBoostTest do
   """
   use ExUnit.Case
 
-  alias PrismaticDd.{Case, Entity}
   alias PrismaticDd.Entity.Store, as: EntityStore
   alias PrismaticDd.Graph.{Relationship, Store}
+  alias PrismaticDd.{Case, Entity}
 
   setup do
     Enum.each(PrismaticDd.list_relationships(), fn r -> PrismaticDd.delete_relationship(r.id) end)

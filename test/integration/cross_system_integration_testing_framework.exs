@@ -40,11 +40,11 @@ defmodule PrismaticPlatform.CrossSystemIntegrationTestingFramework do
   use ExUnit.Case, async: false
 
   alias PrismaticAcademy.{LabsBridge, SessionManager, TopicRegistry}
+  alias PrismaticApi.{Dispatcher, Registry}
+  alias PrismaticDd.{Client, Loader, SourceRegistry}
   alias PrismaticLabs.{ExecutionEngine, SessionManager}
   alias PrismaticOsintSources.{ExecutionCoordinator, ToolRegistry}
   alias PrismaticWeb.Types.{ApiResponseTypes, GlossaryTypes}
-  alias PrismaticDd.{Client, Loader, SourceRegistry}
-  alias PrismaticApi.{Dispatcher, Registry}
 
   import ExUnit.CaptureLog
 

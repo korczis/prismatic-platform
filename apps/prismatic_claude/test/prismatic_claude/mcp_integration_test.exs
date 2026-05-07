@@ -14,8 +14,8 @@ defmodule PrismaticClaude.MCPIntegrationTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticClaude.{MCP, TaskContext}
   alias PrismaticClaude.Bridges.MCPBridge
+  alias PrismaticClaude.{MCP, TaskContext}
   import ExUnit.CaptureLog
 
   setup do

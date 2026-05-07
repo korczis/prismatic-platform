@@ -1,9 +1,9 @@
 defmodule PrismaticBrowserOrchestrator.PolicyGuardTest do
   use ExUnit.Case, async: true
 
+  alias PrismaticBrowser.Types.{Action, Snapshot, Target}
   alias PrismaticBrowserOrchestrator.PolicyGuard
   alias PrismaticBrowserOrchestrator.Types.TaskState
-  alias PrismaticBrowser.Types.{Action, Snapshot, Target}
 
   setup do
     {:ok, state} =

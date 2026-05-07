@@ -50,8 +50,8 @@ defmodule Prismatic.UniversalAi do
   - Consciousness-level reasoning documentation
   """
 
-  alias Prismatic.UniversalAi.{ConsciousnessBridge, Coordinator, Result, Task}
   alias Prismatic.Quality.Guardian
+  alias Prismatic.UniversalAi.{ConsciousnessBridge, Coordinator, Result, Task}
 
   @behaviour Prismatic.Service
 

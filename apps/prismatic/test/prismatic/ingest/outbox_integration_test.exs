@@ -43,8 +43,8 @@ defmodule Prismatic.Ingest.OutboxIntegrationTest do
   use Prismatic.DataCase, async: false
 
   alias Ecto.Multi
-  alias PrismaticCore.Ingest.{Envelope, Hydrate, Outbox}
   alias PrismaticCore.Ingest.Outbox.Row
+  alias PrismaticCore.Ingest.{Envelope, Hydrate, Outbox}
 
   # Atoms referenced below get loaded transitively via `Envelope.new!` and
   # the `Outbox` module chain — no explicit preload list needed.

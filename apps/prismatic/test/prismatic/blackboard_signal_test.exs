@@ -8,8 +8,8 @@ defmodule Prismatic.SignalBlackboardTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.{SessionContext, SignalBlackboard}
   alias Prismatic.Detection.Signal
+  alias Prismatic.{SessionContext, SignalBlackboard}
 
   setup do
     # Ensure SignalBlackboard is running

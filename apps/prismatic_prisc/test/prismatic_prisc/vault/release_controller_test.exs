@@ -10,8 +10,8 @@ defmodule PrismaticPrisc.Vault.ReleaseControllerTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticPrisc.Vault.{ReleaseController, SecretStorage}
   alias PrismaticPrisc.Audit.EventStore
+  alias PrismaticPrisc.Vault.{ReleaseController, SecretStorage}
 
   setup do
     start_supervised!(PrismaticPrisc.Vault)

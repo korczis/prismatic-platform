@@ -35,8 +35,8 @@ defmodule PrismaticClaude.SessionContext.Debrief do
 
   require Logger
 
-  alias PrismaticClaude.SessionContext.TransparentLoader
   alias PrismaticClaude.SessionContext.Compressor.{Extractor, Parser}
+  alias PrismaticClaude.SessionContext.TransparentLoader
 
   @type debrief :: %{
           session_id: String.t(),

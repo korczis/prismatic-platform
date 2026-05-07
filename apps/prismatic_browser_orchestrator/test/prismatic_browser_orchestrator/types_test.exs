@@ -1,8 +1,8 @@
 defmodule PrismaticBrowserOrchestrator.TypesTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticBrowserOrchestrator.Types.{ApprovalRequest, PolicyDecision, TaskState}
   alias PrismaticBrowser.Types.Action
+  alias PrismaticBrowserOrchestrator.Types.{ApprovalRequest, PolicyDecision, TaskState}
 
   describe "TaskState.new/1" do
     test "creates valid task state" do

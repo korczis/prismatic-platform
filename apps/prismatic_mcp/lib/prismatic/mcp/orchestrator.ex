@@ -25,8 +25,8 @@ defmodule Prismatic.MCP.Orchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias Prismatic.MCP.{Capability, Context, PubSub}
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   # 10 seconds
   @heartbeat_interval 10_000

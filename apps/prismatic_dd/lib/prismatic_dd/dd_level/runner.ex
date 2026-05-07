@@ -19,8 +19,8 @@ defmodule PrismaticDd.DDLevel.Runner do
   Pokud tier nemá známý source module, Runner ho vynechá s varováním.
   """
 
-  alias PrismaticDd.{DDLevel, Investigation}
   alias PrismaticDd.DDLevel.Gate
+  alias PrismaticDd.{DDLevel, Investigation}
 
   @type run_result :: %{
           level: DDLevel.level(),

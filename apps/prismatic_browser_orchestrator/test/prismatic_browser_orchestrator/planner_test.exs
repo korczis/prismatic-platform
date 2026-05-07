@@ -1,9 +1,9 @@
 defmodule PrismaticBrowserOrchestrator.PlannerTest do
   use ExUnit.Case, async: true
 
+  alias PrismaticBrowser.Types.{Action, Snapshot}
   alias PrismaticBrowserOrchestrator.Planner
   alias PrismaticBrowserOrchestrator.Types.TaskState
-  alias PrismaticBrowser.Types.{Action, Snapshot}
 
   describe "build_context/1" do
     test "builds context from task state" do

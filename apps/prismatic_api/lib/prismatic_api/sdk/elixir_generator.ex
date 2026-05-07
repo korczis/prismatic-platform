@@ -220,10 +220,10 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
 
       alias #{module_prefix}.Config
       alias #{module_prefix}.Error
-      alias #{module_prefix}.Response
       alias #{module_prefix}.Middleware.Auth
-      alias #{module_prefix}.Middleware.Telemetry, as: TelemetryMiddleware
       alias #{module_prefix}.Middleware.Retry
+      alias #{module_prefix}.Middleware.Telemetry, as: TelemetryMiddleware
+      alias #{module_prefix}.Response
 
       @type request_opts :: [
               params: map(),

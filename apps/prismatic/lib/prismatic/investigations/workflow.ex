@@ -71,9 +71,9 @@ defmodule Prismatic.Investigations.Workflow do
 
   require Logger
 
+  alias Prismatic.ArtifactStorage
   alias Prismatic.Investigations
   alias Prismatic.Investigations.{EpistemicRun, IRResult}
-  alias Prismatic.ArtifactStorage
   alias Prismatic.Repo
 
   @type investigation_context :: %{

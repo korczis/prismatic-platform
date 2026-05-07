@@ -79,9 +79,9 @@ defmodule PrismaticNabla do
       {:ok, result} = PrismaticNabla.evaluate(hypothesis)
   """
 
-  alias PrismaticNabla.{Axioms, Hypothesis, Identity, Output, TrinityGate}
   alias PrismaticNabla.Core.{ConsciousnessDetection, LevelCoordinator}
   alias PrismaticNabla.Types.EpistemicState
+  alias PrismaticNabla.{Axioms, Hypothesis, Identity, Output, TrinityGate}
 
   @type evaluation_result :: {:ok, Output.t()} | {:error, term()}
   @type infinity_result :: {:ok, map()} | {:error, term()}

@@ -62,8 +62,8 @@ defmodule PVM.Mycelium.Orchestrator do
   - **Signal Network**: Event propagation and coordination
   """
 
-  alias PrismaticIrPvm.MyceliumIntegration
   alias PVM.{Blackboard, Instruction, MCPBridge, Program}
+  alias PrismaticIrPvm.MyceliumIntegration
 
   require Logger
 

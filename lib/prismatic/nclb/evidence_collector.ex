@@ -15,7 +15,6 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   use GenServer
   require Logger
 
-  alias Prismatic.NCLB.{ClaimRegistry, PlatformMetrics}
   alias Prismatic.NCLB.MetricCollectors.{
     AgentCollector,
     CommandCollector,
@@ -23,6 +22,7 @@ defmodule Prismatic.NCLB.EvidenceCollector do
     PerformanceCollector,
     PlatformCollector
   }
+  alias Prismatic.NCLB.{ClaimRegistry, PlatformMetrics}
 
   @evidence_collection_interval_ms 60_000  # 1 minute
   @evidence_sources [

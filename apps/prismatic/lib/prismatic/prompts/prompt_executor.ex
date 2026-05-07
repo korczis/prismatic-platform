@@ -9,9 +9,9 @@ defmodule Prismatic.Prompts.PromptExecutor do
   use GenServer
   require Logger
 
-  alias Prismatic.Prompts.{PromptQueue, PromptRun}
-  alias Prismatic.LLM.Client
   alias Prismatic.Blackboard
+  alias Prismatic.LLM.Client
+  alias Prismatic.Prompts.{PromptQueue, PromptRun}
   alias Prismatic.Repo
 
   @poll_interval :timer.seconds(1)

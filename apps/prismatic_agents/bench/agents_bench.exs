@@ -28,10 +28,10 @@ defmodule PrismaticAgents.Benchmark do
   Follows 3NL approach for systematic coverage and pattern recognition.
   """
 
-  alias PrismaticAgents.{Coordination, Health, Registry, Runtime, Telemetry}
+  alias PrismaticAgents.Capability
   alias PrismaticAgents.Coordination.{LoadBalancer, TaskRouter}
   alias PrismaticAgents.Telemetry.MetricsCollector
-  alias PrismaticAgents.Capability
+  alias PrismaticAgents.{Coordination, Health, Registry, Runtime, Telemetry}
 
   # ==========================================================================
   # Test Data Generators

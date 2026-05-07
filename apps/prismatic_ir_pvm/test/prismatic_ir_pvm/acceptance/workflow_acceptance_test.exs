@@ -14,8 +14,8 @@ defmodule PrismaticIrPvm.Acceptance.WorkflowAcceptanceTest do
 
   use PrismaticIrPvm.DataCase, async: true
 
-  alias PrismaticIrPvm.{WorkflowExecutor, Workflows}
   alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore}
+  alias PrismaticIrPvm.{WorkflowExecutor, Workflows}
 
   describe "UAT: Create and execute a data processing workflow" do
     setup do

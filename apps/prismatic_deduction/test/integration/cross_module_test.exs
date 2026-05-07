@@ -4,11 +4,11 @@ defmodule PrismaticDeduction.Integration.CrossModuleTest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticDeduction.{Adapter, Claim, Findings, Graph, Relation, Rules}
-  alias PrismaticDeduction.Lean4.TheoremGenerator
-  alias PrismaticDeduction.Prolog.Exporter
   alias PrismaticDeduction.DIL.Adapter, as: DILAdapter
+  alias PrismaticDeduction.Lean4.TheoremGenerator
   alias PrismaticDeduction.Logic.Modal
+  alias PrismaticDeduction.Prolog.Exporter
+  alias PrismaticDeduction.{Adapter, Claim, Findings, Graph, Relation, Rules}
 
   describe "Lean4 <-> Rules integration" do
     test "generates theorems for all rule types" do

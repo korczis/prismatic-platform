@@ -7,8 +7,8 @@ defmodule PrismaticApi.ExtraMile2.GraphQLTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.GraphQL.{ResolverBuilder, SchemaGenerator, TypeTranslator}
   alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.GraphQL.{ResolverBuilder, SchemaGenerator, TypeTranslator}
 
   describe "TypeTranslator.elixir_to_graphql/1" do
     test "maps primitive types correctly" do

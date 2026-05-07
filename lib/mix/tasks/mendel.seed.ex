@@ -65,8 +65,8 @@ defmodule Mix.Tasks.Mendel.Seed do
   use Mix.Task
 
   alias Prismatic.Mendel
-  alias Prismatic.Mendel.{Health, Telemetry}
   alias Prismatic.Mendel.MCP.{Dispatcher, Registry}
+  alias Prismatic.Mendel.{Health, Telemetry}
 
   require Logger
 

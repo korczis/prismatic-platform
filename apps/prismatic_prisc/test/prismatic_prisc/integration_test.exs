@@ -7,10 +7,10 @@ defmodule PrismaticPrisc.IntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPrisc.StateMachine
-  alias PrismaticPrisc.Guardian.Council
-  alias PrismaticPrisc.Vault.{ReleaseController, SecretStorage}
   alias PrismaticPrisc.Audit.EventStore
+  alias PrismaticPrisc.Guardian.Council
+  alias PrismaticPrisc.StateMachine
+  alias PrismaticPrisc.Vault.{ReleaseController, SecretStorage}
 
   setup do
     # Start all services

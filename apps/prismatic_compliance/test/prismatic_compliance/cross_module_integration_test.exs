@@ -17,8 +17,8 @@ defmodule PrismaticCompliance.CrossModuleIntegrationTest do
   use ExUnit.Case, async: true
   require Logger
 
-  alias PrismaticCompliance.{ComplianceContext, IncidentContext, RiskContext}
   alias PrismaticCompliance.SharedTypes.RegulatoryContext
+  alias PrismaticCompliance.{ComplianceContext, IncidentContext, RiskContext}
 
   @moduletag :integration
 

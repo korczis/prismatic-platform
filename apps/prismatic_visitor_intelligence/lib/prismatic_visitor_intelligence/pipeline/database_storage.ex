@@ -8,8 +8,8 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
 
   require Logger
   alias Prismatic.Repo
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorEvent, VisitorSession}
   alias PrismaticVisitorIntelligence.Enrichment.{CompanyEnricher, PeopleDataFetcher}
+  alias PrismaticVisitorIntelligence.Schemas.{VisitorEvent, VisitorSession}
 
   @doc """
   Stores a batch of events and sessions in the database.

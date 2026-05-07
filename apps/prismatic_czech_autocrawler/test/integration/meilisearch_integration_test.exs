@@ -7,8 +7,8 @@ defmodule PrismaticCzechAutocrawler.Integration.MeilisearchIntegrationTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticCzechAutocrawler.{MeilisearchIndexer, PipelineIntegration}
   alias PrismaticCzechAutocrawler
+  alias PrismaticCzechAutocrawler.{MeilisearchIndexer, PipelineIntegration}
 
   @test_entities [
     %{

@@ -33,8 +33,8 @@ defmodule PrismaticDeduction.Bridges.Lean4Bridge do
 
   require Logger
 
-  alias PrismaticDeduction.{Findings, Graph}
   alias PrismaticDeduction.Lean4.TheoremGenerator
+  alias PrismaticDeduction.{Findings, Graph}
 
   @type verification_result :: %{
           verified: boolean(),
