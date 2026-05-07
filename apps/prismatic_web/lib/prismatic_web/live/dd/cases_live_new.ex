@@ -27,6 +27,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   import PrismaticWeb.DD.Cases.Components.InvestigationsTab, only: [investigations_tab: 1]
   import PrismaticWeb.DD.Cases.Components.MarkdownTab, only: [markdown_tab: 1]
   import PrismaticWeb.DD.Cases.Components.Overview.DigitalFootprintPanel, only: [digital_footprint_panel: 1]
+
+  import PrismaticWeb.DD.Cases.Components.Overview.EntityBreakdown,
+    only: [entity_breakdown: 1]
+
   import PrismaticWeb.DD.Cases.Components.Overview.FootprintCards, only: [footprint_cards: 1]
 
   import PrismaticWeb.DD.Cases.Components.Overview.InvestigationIntelligence,
@@ -1267,96 +1271,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
       <!-- Left Column: Main Content -->
       <div class="lg:col-span-2 space-y-4 sm:space-y-6">
-        <!-- Entity Breakdown -->
-        <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
-          <h3 class="text-sm font-semibold text-white mb-4">Entity Breakdown</h3>
-          <%= if @entities != [] do %>
-            <div class="space-y-3">
-              <%= if @persons > 0 do %>
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded bg-purple-500/10 text-sm">&#128100;</span>
-                    <span class="text-sm text-gray-300">Persons</span>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
-                      <div
-                        class="bg-purple-500 h-2 rounded-full"
-                        style={"width: #{if @entities != [], do: round(@persons / length(@entities) * 100), else: 0}%"}
-                      >
-                      </div>
-                    </div>
-                    <span class="text-sm font-medium text-white w-8 text-right">{@persons}</span>
-                  </div>
-                </div>
-              <% end %>
-              <%= if @companies > 0 do %>
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded bg-blue-500/10 text-sm">&#127970;</span>
-                    <span class="text-sm text-gray-300">Companies</span>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
-                      <div
-                        class="bg-blue-500 h-2 rounded-full"
-                        style={"width: #{if @entities != [], do: round(@companies / length(@entities) * 100), else: 0}%"}
-                      >
-                      </div>
-                    </div>
-                    <span class="text-sm font-medium text-white w-8 text-right">{@companies}</span>
-                  </div>
-                </div>
-              <% end %>
-              <%= if @domains > 0 do %>
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded bg-green-500/10 text-sm">&#127760;</span>
-                    <span class="text-sm text-gray-300">Domains</span>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
-                      <div
-                        class="bg-green-500 h-2 rounded-full"
-                        style={"width: #{if @entities != [], do: round(@domains / length(@entities) * 100), else: 0}%"}
-                      >
-                      </div>
-                    </div>
-                    <span class="text-sm font-medium text-white w-8 text-right">{@domains}</span>
-                  </div>
-                </div>
-              <% end %>
-              <%= if @assets > 0 do %>
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded bg-yellow-500/10 text-sm">&#128176;</span>
-                    <span class="text-sm text-gray-300">Assets</span>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="w-16 sm:w-32 bg-white/10 rounded-full h-2">
-                      <div
-                        class="bg-yellow-500 h-2 rounded-full"
-                        style={"width: #{if @entities != [], do: round(@assets / length(@entities) * 100), else: 0}%"}
-                      >
-                      </div>
-                    </div>
-                    <span class="text-sm font-medium text-white w-8 text-right">{@assets}</span>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-          <% else %>
-            <div class="text-center py-6">
-              <p class="text-sm text-gray-500">No entities in this case yet.</p>
-              <.link
-                navigate={~p"/hub/dd/entities"}
-                class="mt-2 inline-block text-sm text-blue-400 hover:underline"
-              >
-                Add entities to get started
-              </.link>
-            </div>
-          <% end %>
-        </div>
+        <.entity_breakdown
+          entity_count={length(@entities)}
+          persons={@persons}
+          companies={@companies}
+          domains={@domains}
+          assets={@assets}
+        />
 
         <.top_entities_preview entities={@entities} />
 
