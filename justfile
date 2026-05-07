@@ -1152,6 +1152,12 @@ gitl-audit N="50":
     done < <(git log --oneline -{{N}})
     echo "  Commits: $TOTAL | Linked: $LINKED | Rate: $((LINKED * 100 / TOTAL))%"
 
+# Create a properly structured GitLab issue (rich body, labels, milestone)
+# Forwards all args to scripts/gitl-create-issue.sh — see --help for full options.
+[group('doctrine')]
+gitl-create-issue *ARGS:
+    @scripts/gitl-create-issue.sh {{ARGS}}
+
 # === KNOW (Knowledge Network Omnipresent Wiki) ===
 [group('doctrine')]
 validate-know:
