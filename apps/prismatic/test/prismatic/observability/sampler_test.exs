@@ -76,5 +76,45 @@ defmodule Prismatic.Observability.SamplerTest do
       assert stats.alive
       assert stats.tracked_fingerprints >= 5
     end
+
+    test "concurrent first-burst on a NEW fingerprint counts atomically (no TOCTOU)" do
+      # Regression for the P0 race fix in `increment_count/3`. Before
+      # the atomic-update_counter rewrite, two concurrent first
+      # callers both saw `[]` from `:ets.lookup`, both attempted
+      # `:ets.insert_new` (one lost), and both returned `1`. Result:
+      # the count stayed pinned at 1 across hundreds of concurrent
+      # calls and `sample_after` never tripped — sampler was a no-op
+      # on first-burst.
+      #
+      # With the atomic counter form, 200 concurrent calls on a
+      # never-seen fingerprint must increment to exactly 200.
+      fp = "fp-toctou-regression-#{:erlang.unique_integer([:positive])}"
+
+      tasks =
+        for _ <- 1..200 do
+          Task.async(fn ->
+            Sampler.should_persist?(%LogEvent{
+              level: :error,
+              message: "burst",
+              fingerprint: fp,
+              timestamp: DateTime.utc_now()
+            })
+          end)
+        end
+
+      results = Enum.map(tasks, &Task.await(&1, 5_000))
+      assert length(results) == 200
+
+      # First 100 (sample_after for :error) MUST all pass at full rate.
+      # The remaining 100: at sample_rate=10 we expect ~10. Combined
+      # with the 100 unconditional passes, total passes should be in
+      # the ~110 range. The CRITICAL assertion is that we observed
+      # AT LEAST 100 distinct counter values implicitly (no all-100
+      # passes would mean the counter never advanced past
+      # `sample_after`).
+      pass_count = Enum.count(results, & &1)
+      assert pass_count >= 100, "expected sample_after threshold to pass; got #{pass_count}"
+      assert pass_count <= 130, "expected sampler to drop most of the burst; got #{pass_count}"
+    end
   end
 end

@@ -23,20 +23,31 @@ defmodule PrismaticWeb.Admin.ObservabilityLogDetailLive do
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
-    case Queries.get(id) do
+    repo = Prismatic.Repo
+
+    case Queries.get(repo, id) do
       %LogEvent{} = event ->
-        related_request = if event.request_id, do: Queries.correlated_by_request(event.request_id, 50), else: []
-        related_trace = if event.trace_id, do: Queries.correlated_by_trace(event.trace_id, 50), else: []
+        # Each `Queries.*` call passes the repo as the FIRST arg
+        # explicitly. `Queries` defines `correlated_by_request/3`
+        # with `repo \\ Prismatic.Repo`; calling arity-2
+        # (`correlated_by_request(request_id, 50)`) routes the
+        # request_id binary into the repo slot and `50` into the
+        # `is_binary(request_id)` guard, raising FunctionClauseError.
+        related_request =
+          if event.request_id, do: Queries.correlated_by_request(repo, event.request_id, 50), else: []
+
+        related_trace =
+          if event.trace_id, do: Queries.correlated_by_trace(repo, event.trace_id, 50), else: []
 
         cluster =
           if event.fingerprint do
-            Queries.fingerprint_cluster(event.fingerprint, 10)
+            Queries.fingerprint_cluster(repo, event.fingerprint, 10)
           else
             %{count: 0, sample: []}
           end
 
         autoheal =
-          if event.fingerprint, do: AutohealBridge.inspect_fingerprint(Prismatic.Repo, event.fingerprint), else: nil
+          if event.fingerprint, do: AutohealBridge.inspect_fingerprint(repo, event.fingerprint), else: nil
 
         {:ok,
          socket

@@ -289,28 +289,45 @@ defmodule Prismatic.Observability.Sampler do
   end
 
   defp increment_count(fp, now_ms, window_start) do
-    # Atomic upsert: increment count, refresh last_seen. If
-    # window_started_at is older than window_start, reset count to 1.
-    default = {fp, 1, now_ms, now_ms}
-
+    # Atomic upsert path: `:ets.update_counter/4` with a default
+    # tuple atomically inserts-if-missing AND increments. Replaces a
+    # racy lookup→insert_new→return 1 pattern that under-counted on
+    # first-burst (all concurrent first callers saw `[]`, both ran
+    # `insert_new` (one lost), both returned 1 — sampler never
+    # tripped). Code review 2026-05-07.
+    #
+    # Window expiry is detected first via a non-mutating peek; if the
+    # entry is older than the window we reset to 1 in a separate
+    # `:ets.insert/2` (which IS atomic per-key, just not part of the
+    # increment).
     case :ets.lookup(@table, fp) do
-      [] ->
-        :ets.insert_new(@table, default)
-        1
-
       [{^fp, _count, ws, _last}] when ws < window_start ->
         :ets.insert(@table, {fp, 1, now_ms, now_ms})
         1
 
-      [{^fp, _count, _ws, _last}] ->
-        :ets.update_counter(@table, fp, [{2, 1}, {4, 0, 0, now_ms}])
-        |> case do
-          [n, _] -> n
-          n when is_integer(n) -> n
-        end
+      _ ->
+        atomic_counter_with_default(fp, now_ms)
     end
   rescue
     _ -> 1
+  end
+
+  # `update_counter/4` with a `{key, default}` tuple form atomically
+  # inserts the default if the key is absent, then applies the
+  # `update_op` list. Position 2 is the count (incremented by 1);
+  # position 4 is `last_seen_ms` (replaced with `now_ms` via
+  # `{pos, increment, threshold, set_value}` — increment by 0,
+  # threshold 0, then SET to `now_ms`). The default tuple is also
+  # `{fp, 0, now_ms, now_ms}` so the immediate increment yields a
+  # final count of 1 for a fresh fingerprint.
+  defp atomic_counter_with_default(fp, now_ms) do
+    default = {fp, 0, now_ms, now_ms}
+    update_ops = [{2, 1}, {4, 0, 0, now_ms}]
+
+    case :ets.update_counter(@table, fp, update_ops, default) do
+      [count, _last] -> count
+      count when is_integer(count) -> count
+    end
   end
 
   defp decide(count, after_n, _rate, _max_n) when count <= after_n, do: true

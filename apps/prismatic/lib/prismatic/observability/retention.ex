@@ -258,6 +258,12 @@ defmodule Prismatic.Observability.Retention do
 
       {:ok, min(n || 0, chunk)}
     else
+      # Subquery on `id` (the indexed UUID PK) instead of `ctid`. Was
+      # using `ctid IN (SELECT ctid FROM ... LIMIT N)` originally, but
+      # `ctid` is the PG physical row locator — non-stable across
+      # VACUUM and not portable. The `id` btree index handles the
+      # `IN` lookup efficiently and survives concurrent writers /
+      # autovacuum cleanly.
       query =
         from(e in "observability_events",
           where:
@@ -265,7 +271,7 @@ defmodule Prismatic.Observability.Retention do
               e.timestamp < ^cutoff and
               e.autoheal_candidate == false and
               fragment(
-                "ctid IN (SELECT ctid FROM observability_events WHERE level = ? AND timestamp < ? AND autoheal_candidate = FALSE LIMIT ?)",
+                "id IN (SELECT id FROM observability_events WHERE level = ? AND timestamp < ? AND autoheal_candidate = FALSE LIMIT ?)",
                 ^level_str,
                 ^cutoff,
                 ^chunk

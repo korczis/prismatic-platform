@@ -23,6 +23,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.JS
   alias Prismatic.Observability.LogEvent
   alias Prismatic.Observability.Queries
   alias Prismatic.Observability.Writer
@@ -100,14 +101,20 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
     Map.merge(default_filters(), params)
   end
 
+  # `Queries.list/3` and `count/2` accept the repo as their FIRST
+  # positional arg (with a default). Callers MUST pass it explicitly
+  # — passing only the filter list silently hits the default-arg
+  # cascade and routes the filter list into the repo slot, yielding
+  # an empty result through the `rescue _ -> []` guard. Code review
+  # 2026-05-07 caught this regression before push.
   defp fetch_events(filters, limit) do
-    Queries.list(to_query_filters(filters), limit: limit)
+    Queries.list(Prismatic.Repo, to_query_filters(filters), limit: limit)
   rescue
     _ -> []
   end
 
   defp count_events(filters) do
-    Queries.count(to_query_filters(filters))
+    Queries.count(Prismatic.Repo, to_query_filters(filters))
   rescue
     _ -> 0
   end
@@ -275,7 +282,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
               <%= for event <- @events do %>
                 <tr class={"border-t border-gray-800 hover:bg-gray-800/40 cursor-pointer " <>
                            if(event.autoheal_candidate, do: "bg-amber-950/30", else: "")}
-                    onclick={"window.location='/admin/observability/logs/#{event.id}'"}>
+                    phx-click={JS.navigate("/admin/observability/logs/#{event.id}")}>
                   <td class="px-2 py-1 text-gray-400 whitespace-nowrap"><%= format_ts(event.timestamp) %></td>
                   <td class="px-2 py-1">
                     <span class={"inline-block px-1.5 rounded text-[10px] uppercase " <> level_class(event.level)}>

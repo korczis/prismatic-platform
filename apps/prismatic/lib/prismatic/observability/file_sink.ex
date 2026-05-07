@@ -423,6 +423,14 @@ defmodule Prismatic.Observability.FileSink do
       [reason]
     )
 
+    # Close the underlying file handle BEFORE dropping the reference
+    # so we don't leak an fd for the lifetime of the GenServer
+    # (which is `:permanent` under the supervisor). Best-effort close
+    # — if it errors we already logged the upstream issue.
+    if state.io do
+      _ = :file.close(state.io)
+    end
+
     %{state | mode: :degraded, warned: true, io: nil}
   end
 
