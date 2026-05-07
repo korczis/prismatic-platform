@@ -1124,31 +1124,64 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
     ~H"""
     <.link
       navigate={@href}
+      data-test="module-card"
+      data-test-number={@number}
       class={[
-        "block bg-gray-950 p-8 sm:p-12 border-l-2 hover:bg-white/[0.02] transition-colors group",
+        "block bg-gray-950 p-6 sm:p-10 lg:p-12 border-l-2 hover:bg-white/[0.02] transition-colors group",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
         if(@accent, do: "border-red-600", else: "border-white/20 hover:border-white/40")
       ]}
     >
-      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
-        <div class="flex-1">
-          <span class="text-xs uppercase tracking-widest text-gray-500">{@number}</span>
-          <h3 class="mt-2 text-xl font-bold group-hover:text-white transition-colors">{@title}</h3>
-          <p class="mt-3 text-gray-400 max-w-xl">{render_slot(@blurb)}</p>
-          <ul class="mt-4 space-y-2 text-sm text-gray-500" role="list">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 lg:gap-10">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-3">
+            <span
+              class={[
+                "inline-flex items-center justify-center w-9 h-9 text-xs font-mono font-bold tracking-tight border transition-colors",
+                if(@accent,
+                  do: "border-red-600/60 text-red-600 bg-red-600/[0.04] group-hover:bg-red-600/[0.08]",
+                  else: "border-white/20 text-gray-400 group-hover:border-white/40 group-hover:text-white"
+                )
+              ]}
+              aria-hidden="true"
+            >
+              {@number}
+            </span>
+            <span class="sr-only">Module {@number}:</span>
+            <h3 class="text-xl sm:text-2xl font-bold group-hover:text-white transition-colors">
+              {@title}
+            </h3>
+          </div>
+          <p class="mt-4 text-gray-400 max-w-2xl leading-relaxed">{render_slot(@blurb)}</p>
+          <ul class="mt-5 space-y-2.5 text-sm" role="list" data-test="module-card-capabilities">
             <%= for b <- @bullet do %>
-              <li class="flex items-start gap-2">
-                <span class="text-red-600 mt-0.5" aria-hidden="true">_</span>
-                {render_slot(b)}
+              <li class="flex items-start gap-3">
+                <svg
+                  class="w-4 h-4 mt-0.5 text-red-600 flex-shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-gray-400 leading-relaxed">{render_slot(b)}</span>
               </li>
             <% end %>
           </ul>
           <%= if @related != [] do %>
-            <div class="mt-5 flex flex-wrap gap-2 text-xs">
+            <div class="mt-6 flex flex-wrap items-center gap-2 text-xs" data-test="module-card-related">
               <span class="text-gray-600 uppercase tracking-widest">Related:</span>
               <%= for r <- @related do %>
                 <.link
                   navigate={r.href}
-                  class="border border-white/10 px-2 py-0.5 text-gray-400 hover:text-white hover:border-white/40 transition-colors"
+                  class="inline-flex items-center border border-white/10 rounded-sm px-2.5 py-1 text-gray-400 hover:text-white hover:border-white/40 hover:bg-white/[0.02] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50"
                 >
                   {r.label}
                 </.link>
@@ -1156,9 +1189,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
             </div>
           <% end %>
         </div>
-        <div class="sm:text-right sm:max-w-xs">
+        <div
+          class="lg:text-right lg:max-w-xs lg:flex-shrink-0 lg:border-l lg:border-white/[0.06] lg:pl-8 pt-4 lg:pt-0 border-t lg:border-t-0 border-white/[0.06]"
+          data-test="module-card-outcome"
+        >
           <span class="text-xs uppercase tracking-widest text-gray-600">Outcome</span>
-          <p class="mt-1 text-sm text-gray-300">{@outcome}</p>
+          <p class="mt-2 text-sm text-gray-300 leading-relaxed">{@outcome}</p>
         </div>
       </div>
     </.link>

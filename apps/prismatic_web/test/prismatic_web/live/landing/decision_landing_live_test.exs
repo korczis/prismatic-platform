@@ -11,6 +11,14 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
   import Phoenix.LiveViewTest
 
   describe "hero section" do
+    test "does not render hub sidebar shell on the public landing route", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      refute html =~ ~s(id="sidebar-navigation")
+      refute html =~ "INVESTIGATE"
+      assert html =~ "Decisions under uncertainty"
+    end
+
     test "renders headline and tagline", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ "Decisions under uncertainty"
@@ -84,6 +92,83 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ ~s|href="/hub/dd/cases"|
       assert html =~ ~s|href="/hub/osint/tools"|
+    end
+  end
+
+  describe "modules section rendering (visual regression)" do
+    test "uses semantic data-test markers", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      assert has_element?(view, ~s|[data-test="modules-section"]|)
+      assert has_element?(view, ~s|[data-test="modules-list"]|)
+    end
+
+    test "renders all four module cards as data-test elements", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      for n <- ["01", "02", "03", "04"] do
+        assert has_element?(view, ~s|[data-test="module-card"][data-test-number="#{n}"]|),
+               "expected module card with number #{n}"
+      end
+    end
+
+    test "bullets render with SVG checkmark, not raw underscore", %{conn: conn} do
+      {:ok, view, html} = live(conn, "/")
+
+      # Extract just the modules section to scope assertions correctly.
+      modules_html = extract_modules_section(html)
+
+      # No raw "_" used as a bullet marker. Note: we look only for the
+      # exact broken pattern that was shipping (a span containing only "_"),
+      # not for any underscore in the section (URLs / hashes legitimately
+      # contain underscores).
+      refute modules_html =~ ~r|<span[^>]*>_</span>|,
+             "modules section must not render literal '_' as a bullet marker"
+
+      # Each card has at least one capability list with proper SVG check icon.
+      assert has_element?(view, ~s|[data-test="module-card-capabilities"]|)
+      assert modules_html =~ ~s|d="M5 13l4 4L19 7"|
+    end
+
+    test "renders related-link chip groups", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      assert has_element?(view, ~s|[data-test="module-card-related"]|)
+    end
+
+    test "renders outcome blocks for every card", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      assert has_element?(view, ~s|[data-test="module-card-outcome"]|)
+    end
+
+    test "section heading is reachable via aria-labelledby", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      modules_html = extract_modules_section(html)
+      assert modules_html =~ ~s|aria-labelledby="modules-heading"|
+      assert modules_html =~ ~s|id="modules-heading"|
+      assert modules_html =~ "Four systems."
+      assert modules_html =~ "One decision authority."
+    end
+
+    test "card SVG checkmarks are aria-hidden (decorative)", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      modules_html = extract_modules_section(html)
+      # The check-path SVG must carry aria-hidden so screen readers don't
+      # announce it before the actual capability text.
+      assert modules_html =~ ~r|<svg[^>]*aria-hidden="true"[^>]*>\s*<path[^>]*d="M5 13l4 4L19 7"|s
+    end
+  end
+
+  # Slice the rendered HTML to just the <section id="modules"> ... </section>
+  # block so visual-regression assertions don't false-match other parts of
+  # the landing page (which legitimately contain underscores in URLs etc.).
+  defp extract_modules_section(html) do
+    case Regex.run(~r|<section[^>]*id="modules".*?</section>|s, html) do
+      [match] -> match
+      _ -> ""
     end
   end
 
