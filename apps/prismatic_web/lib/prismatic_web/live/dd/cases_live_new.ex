@@ -33,6 +33,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     only: [investigation_intelligence: 1]
 
   import PrismaticWeb.DD.Cases.Components.Overview.QuickActions, only: [quick_actions: 1]
+
+  import PrismaticWeb.DD.Cases.Components.Overview.RelationshipTypes,
+    only: [relationship_types: 1]
+
   import PrismaticWeb.DD.Cases.Components.Overview.StatsGrid, only: [stats_grid: 1]
 
   import PrismaticWeb.DD.Cases.Components.Overview.TopEntitiesPreview,
@@ -1355,30 +1359,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
 
         <.top_entities_preview entities={@entities} />
-        
-    <!-- Relationship Types -->
-        <%= if @rel_types != [] do %>
-          <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
-            <div class="flex items-center justify-between mb-3 sm:mb-4">
-              <h3 class="text-sm font-semibold text-white">Relationship Types</h3>
-              <button
-                phx-click="switch_tab"
-                phx-value-tab="graph"
-                class="text-xs text-blue-400 hover:underline"
-              >
-                View graph
-              </button>
-            </div>
-            <div class="flex flex-wrap gap-1.5 sm:gap-2">
-              <%= for {label, count} <- @rel_types do %>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-500/10 text-blue-300 rounded-lg border border-blue-500/20">
-                  {label}
-                  <span class="px-1.5 py-0.5 text-xs font-medium bg-blue-500/10 rounded">{count}</span>
-                </span>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
+
+        <.relationship_types rel_types={@rel_types} />
         
     <!-- Notes -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
