@@ -11,18 +11,14 @@
     <%!-- Brand typography (Inter + JetBrains Mono) — promo-aligned --%>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <%!-- Plain synchronous stylesheet — `media=print onload=...` lazy trick
+         was removed because Chrome reports the inline `onload` as a CSP
+         violation in DevTools even when `'unsafe-inline'` is in script-src.
+         `display=swap` already prevents FOIT, so the sync cost is acceptable. --%>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      />
-    </noscript>
     <.live_title default="Prismatic — Decision Infrastructure under Uncertainty">
       {assigns[:page_title]}
     </.live_title>
@@ -90,7 +86,7 @@
     <link rel="canonical" href={assigns[:og_url] || PrismaticWeb.Endpoint.url()} />
     
 <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
+    <script type="application/ld+json" nonce={assigns[:csp_nonce]}>
       <%= raw(Jason.encode!(%{
         "@context" => "https://schema.org",
         "@type" => "SoftwareApplication",
@@ -106,9 +102,13 @@
     </script>
     
 <!-- Preload critical assets -->
+    <link rel="preload" href={~p"/assets/app.tailwind.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
 
+    <%!-- Tailwind utilities first (base layer), esbuild's monaco CSS second
+         (scoped to .monaco-editor selectors, no conflict). --%>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.tailwind.css"} />
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static src={~p"/assets/app.js"}>
     </script>
@@ -119,6 +119,7 @@
       <.main_navbar
         current_page={Map.get(assigns, :current_page)}
         current_user={Map.get(assigns, :current_user)}
+        live_session={Map.get(assigns, :live_session)}
         show_hamburger={false}
       />
       <div class="h-16"></div>

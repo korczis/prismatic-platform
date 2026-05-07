@@ -21,11 +21,11 @@
 
         <p class="max-w-lg mb-10 text-lg text-gray-400 leading-relaxed">
           Enterprise intelligence operations.
-          <.link navigate={~p"/hub/dd/cases"} class="text-white hover:text-gray-300 transition-colors">
+          <.link href={~p"/hub/dd/cases"} class="text-white hover:text-gray-300 transition-colors">
             Due diligence
           </.link>
           and
-          <.link navigate={~p"/hub/osint/reports"} class="text-white hover:text-gray-300 transition-colors">
+          <.link href={~p"/hub/osint/reports"} class="text-white hover:text-gray-300 transition-colors">
             OSINT
           </.link>
           with 550+ autonomous agents. Real-time analytics, unified storage, production-grade.
@@ -33,7 +33,7 @@
 
         <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3">
           <.link
-            navigate={~p"/hub/dd/cases"}
+            href={~p"/hub/dd/cases"}
             class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-950 rounded-lg bg-white hover:bg-gray-100 transition-all duration-200"
           >
             Start Investigation
@@ -42,7 +42,7 @@
             </svg>
           </.link>
           <.link
-            navigate={~p"/hub/dashboard"}
+            href={~p"/hub/dashboard"}
             class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-300 border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200"
           >
             Dashboard
@@ -62,7 +62,7 @@
             </div>
             <div class="space-y-3">
               <.link
-                navigate={~p"/hub/agents"}
+                href={~p"/hub/agents"}
                 class="flex items-center justify-between p-3.5 bg-white/5 rounded-xl hover:bg-white/10 transition-colors border border-transparent hover:border-white/10"
               >
                 <div class="flex items-center gap-3">
@@ -76,7 +76,7 @@
                 <span class="text-xl font-bold text-white tabular-nums">550+</span>
               </.link>
               <.link
-                navigate={~p"/hub/dashboard"}
+                href={~p"/hub/dashboard"}
                 class="flex items-center justify-between p-3.5 bg-white/5 rounded-xl hover:bg-white/10 transition-colors border border-transparent hover:border-white/10"
               >
                 <div class="flex items-center gap-3">
@@ -136,7 +136,7 @@
       <div class="grid gap-4 lg:grid-cols-2 lg:grid-cols-3">
         <!-- Due Diligence -->
         <.link
-          navigate={~p"/hub/dd/cases"}
+          href={~p"/hub/dd/cases"}
           class="group p-6 bg-white/5 rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -165,7 +165,7 @@
         
 <!-- OSINT Reports -->
         <.link
-          navigate={~p"/hub/osint/reports"}
+          href={~p"/hub/osint/reports"}
           class="group p-6 bg-white/5 rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -194,7 +194,7 @@
         
 <!-- Analytics -->
         <.link
-          navigate={~p"/hub/analytics/dashboard"}
+          href={~p"/hub/analytics/dashboard"}
           class="group p-6 bg-white/5 rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -223,7 +223,7 @@
         
 <!-- Operations -->
         <.link
-          navigate={~p"/hub/ops/center"}
+          href={~p"/hub/ops/center"}
           class="group p-6 bg-white/5 rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -258,7 +258,7 @@
         
 <!-- Health Monitor -->
         <.link
-          navigate={~p"/hub/health-dashboard"}
+          href={~p"/hub/health-dashboard"}
           class="group p-6 bg-white/5 rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -287,7 +287,7 @@
         
 <!-- Kernel -->
         <.link
-          navigate={~p"/hub/kernel"}
+          href={~p"/hub/kernel"}
           class="group p-6 bg-white/5 rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all duration-200"
         >
           <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
@@ -315,7 +315,7 @@
 
       <div class="text-center mt-12">
         <.link
-          navigate={~p"/hub/dashboard"}
+          href={~p"/hub/dashboard"}
           class="inline-flex items-center text-sm text-gray-400 hover:text-white font-medium transition-colors"
         >
           View all applications
@@ -388,7 +388,7 @@
               Labs
             </.link>
             <.link
-              navigate={~p"/hub/academy"}
+              href={~p"/hub/academy"}
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/5 hover:bg-white/5 hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -402,7 +402,7 @@
               Academy
             </.link>
             <.link
-              navigate={~p"/hub/api"}
+              href={~p"/hub/api"}
               class="inline-flex items-center justify-center px-4 py-2 text-xs text-gray-400 bg-white/5 hover:bg-white/5 hover:text-white border border-white/5 rounded-lg transition-colors"
             >
               <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -474,7 +474,7 @@
 
           <div class="mt-6">
             <.link
-              navigate={~p"/hub/osint"}
+              href={~p"/hub/osint"}
               class="inline-flex items-center text-xs text-gray-500 hover:text-white font-medium transition-colors"
             >
               View all activity
@@ -535,7 +535,7 @@
         
 <!-- Academy -->
         <.link
-          navigate={~p"/hub/academy"}
+          href={~p"/hub/academy"}
           class="group relative p-8 bg-white/5 rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300"
         >
           <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
@@ -567,7 +567,7 @@
         
 <!-- API -->
         <.link
-          navigate={~p"/hub/api"}
+          href={~p"/hub/api"}
           class="group relative p-8 bg-white/5 rounded-2xl border border-white/5 hover:border-white/15 transition-all duration-300"
         >
           <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mb-6">
@@ -608,18 +608,18 @@
           <h4 class="text-sm font-semibold text-white mb-4">Platform</h4>
           <ul class="space-y-2 text-sm text-gray-500">
             <li>
-              <.link navigate={~p"/hub/dd/cases"} class="hover:text-gray-300 transition-colors">Due Diligence</.link>
+              <.link href={~p"/hub/dd/cases"} class="hover:text-gray-300 transition-colors">Due Diligence</.link>
             </li>
             <li>
-              <.link navigate={~p"/hub/osint/reports"} class="hover:text-gray-300 transition-colors">
+              <.link href={~p"/hub/osint/reports"} class="hover:text-gray-300 transition-colors">
                 OSINT Reports
               </.link>
             </li>
             <li>
-              <.link navigate={~p"/hub/ops/center"} class="hover:text-gray-300 transition-colors">Operations</.link>
+              <.link href={~p"/hub/ops/center"} class="hover:text-gray-300 transition-colors">Operations</.link>
             </li>
             <li>
-              <.link navigate={~p"/hub/analytics/dashboard"} class="hover:text-gray-300 transition-colors">
+              <.link href={~p"/hub/analytics/dashboard"} class="hover:text-gray-300 transition-colors">
                 Analytics
               </.link>
             </li>
@@ -629,21 +629,21 @@
           <h4 class="text-sm font-semibold text-white mb-4">Ecosystem</h4>
           <ul class="space-y-2 text-sm text-gray-500">
             <li><.link navigate={~p"/labs"} class="hover:text-gray-300 transition-colors">Labs</.link></li>
-            <li><.link navigate={~p"/hub/academy"} class="hover:text-gray-300 transition-colors">Academy</.link></li>
-            <li><.link navigate={~p"/hub/api"} class="hover:text-gray-300 transition-colors">API</.link></li>
+            <li><.link href={~p"/hub/academy"} class="hover:text-gray-300 transition-colors">Academy</.link></li>
+            <li><.link href={~p"/hub/api"} class="hover:text-gray-300 transition-colors">API</.link></li>
             <li><.link navigate={~p"/glossary"} class="hover:text-gray-300 transition-colors">Glossary</.link></li>
           </ul>
         </div>
         <div>
           <h4 class="text-sm font-semibold text-white mb-4">System</h4>
           <ul class="space-y-2 text-sm text-gray-500">
-            <li><.link navigate={~p"/hub/kernel"} class="hover:text-gray-300 transition-colors">Kernel</.link></li>
-            <li><.link navigate={~p"/hub/agents"} class="hover:text-gray-300 transition-colors">Agents</.link></li>
+            <li><.link href={~p"/hub/kernel"} class="hover:text-gray-300 transition-colors">Kernel</.link></li>
+            <li><.link href={~p"/hub/agents"} class="hover:text-gray-300 transition-colors">Agents</.link></li>
             <li>
-              <.link navigate={~p"/hub/health-dashboard"} class="hover:text-gray-300 transition-colors">Health</.link>
+              <.link href={~p"/hub/health-dashboard"} class="hover:text-gray-300 transition-colors">Health</.link>
             </li>
             <li>
-              <.link navigate={~p"/hub/blackboard"} class="hover:text-gray-300 transition-colors">Blackboard</.link>
+              <.link href={~p"/hub/blackboard"} class="hover:text-gray-300 transition-colors">Blackboard</.link>
             </li>
           </ul>
         </div>
@@ -652,14 +652,14 @@
           <ul class="space-y-2 text-sm text-gray-500">
             <li><.link navigate={~p"/dev/docs"} class="hover:text-gray-300 transition-colors">Documentation</.link></li>
             <li>
-              <.link navigate={~p"/hub/dashboard"} class="hover:text-gray-300 transition-colors">Applications</.link>
+              <.link href={~p"/hub/dashboard"} class="hover:text-gray-300 transition-colors">Applications</.link>
             </li>
             <li>
-              <.link navigate={~p"/hub/kernel/routes"} class="hover:text-gray-300 transition-colors">
+              <.link href={~p"/hub/kernel/routes"} class="hover:text-gray-300 transition-colors">
                 Architecture
               </.link>
             </li>
-            <li><.link navigate={~p"/hub/mcp"} class="hover:text-gray-300 transition-colors">MCP</.link></li>
+            <li><.link href={~p"/hub/mcp"} class="hover:text-gray-300 transition-colors">MCP</.link></li>
           </ul>
         </div>
       </div>

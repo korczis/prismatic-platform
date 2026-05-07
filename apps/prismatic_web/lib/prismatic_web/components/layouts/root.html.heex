@@ -44,11 +44,12 @@
 
     <%!-- Alpine.js x-cloak: inline critical CSS to prevent dropdown FUOC --%>
     <%!-- # FLLM:CSS_OK - x-cloak requires inline style for FUOC prevention, cannot be Tailwind class --%>
-    <style>
+    <style nonce={assigns[:csp_nonce]}>
       [x-cloak] { display: none !important; }
     </style>
     
 <!-- Performance optimizations -->
+    <link rel="preload" href={~p"/assets/app.tailwind.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
     <%!--
@@ -60,21 +61,19 @@
     --%>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <%!-- Plain synchronous stylesheet — `media=print onload=...` lazy trick
+         was removed because Chrome reports the inline `onload` as a CSP
+         violation in DevTools even when `'unsafe-inline'` is in script-src.
+         `display=swap` already prevents FOIT, so the sync cost is acceptable. --%>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      />
-    </noscript>
     <link rel="preconnect" href="//api.prismatic.io" crossorigin />
     
-<!-- Critical CSS loaded immediately -->
+<!-- Critical CSS loaded immediately. Tailwind utilities first (base layer),
+         esbuild-extracted monaco styles second (scoped to .monaco-editor). -->
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.tailwind.css"} />
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     
 <!-- JavaScript deferred for better performance -->
@@ -82,7 +81,7 @@
     </script>
     
 <!-- Performance monitoring -->
-    <script>
+    <script nonce={assigns[:csp_nonce]}>
       // Mark navigation start for performance monitoring
       if ('performance' in window) {
         window.__navigationStart = performance.now();
@@ -93,6 +92,7 @@
     <.main_navbar
       current_page={Map.get(assigns, :current_page)}
       current_user={Map.get(assigns, :current_user)}
+      live_session={Map.get(assigns, :live_session)}
       show_hamburger={Map.get(assigns, :hide_sidebar_hamburger) != true}
       locale={Map.get(assigns, :locale, "en")}
     />
@@ -106,7 +106,7 @@
     </main>
 
     <%!-- Footer rendered by inner layout (app.html.heex) inside sm:ml-64 for sidebar alignment --%>
-    <script>
+    <script nonce={assigns[:csp_nonce]}>
       (function() {
         // Hide root-level footer when sidebar layout is present (sidebar layout
         // ships its own footer aligned with the sm:ml-64 main column).

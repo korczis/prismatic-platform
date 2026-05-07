@@ -804,7 +804,9 @@ export class AdvancedTableSystem {
   }
 
   handleGlobalClick(e) {
-    // Close dropdowns when clicking outside
+    // Document-level capture can deliver Text nodes whose proto chain has no
+    // `closest` — guard before calling it.
+    if (!(e.target instanceof Element)) return;
     if (!e.target.closest('.export-dropdown')) {
       this.elements.exportMenu.classList.add('hidden');
     }

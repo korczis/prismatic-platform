@@ -32,7 +32,22 @@ export const LandingDecisionFlow = {
     loadP5()
       .then((p5) => {
         if (this.destroyed_) return;
-        this.sketch = new p5((p) => this.defineSketch(p), this.el);
+        // p5 unconditionally calls `window.addEventListener('deviceorientation' | 'devicemotion', ...)`
+        // in its constructor. Without a Permissions-Policy that allows sensors,
+        // the browser logs a noisy "Permissions policy violation" for every
+        // sketch instance. This visualization is purely 2D — no motion needed.
+        // Stub addEventListener for those 3 events while p5 boots, then restore.
+        const origAdd = window.addEventListener.bind(window);
+        const sensorEvents = new Set(['deviceorientation', 'devicemotion', 'deviceorientationabsolute']);
+        window.addEventListener = function (type, listener, options) {
+          if (sensorEvents.has(type)) return;
+          return origAdd(type, listener, options);
+        };
+        try {
+          this.sketch = new p5((p) => this.defineSketch(p), this.el);
+        } finally {
+          window.addEventListener = origAdd;
+        }
       })
       .catch(() => {
         this.el.setAttribute('data-p5', 'unavailable');

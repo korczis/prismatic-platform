@@ -26,6 +26,30 @@ Sjednotit 565 live routes pod jeden pattern:
 9. **Doctrine** — 19 pilířů (banned: inline `style=`, `<style>`, bare rescue, dynamic atom, hardcoded counts, broken links, `.DS_Store`)
 10. **Test** — `Phoenix.LiveViewTest` mount + render + 1 user-event coverage
 
+## CRITICAL ARCHITECTURAL FINDING (iter-5, 2026-05-05)
+
+**SocialMetaHook overrides mount-level SEO assigns** on every major
+`live_session` (`:landing`, `:hub`, `:platform_pages`, `:cer_public`,
+`:public_tools`, `:osint_public`, `:monitoring`). The hook attaches in
+`:handle_params` and reads from `PrismaticWeb.SocialMeta.for_route/1`
+which has a centralized `@simple_routes` map.
+
+**Implication**: mount-level `UnifiedTable.unified_seo/1` calls are
+no-ops on hooked sessions. The canonical migration path is to update
+the `SocialMeta.@simple_routes` map.
+
+**Recommended pattern**:
+- Static per-route SEO: add entry to `SocialMeta.@simple_routes`
+- Dynamic per-data SEO (e.g., DD case detail with case name): use
+  `unified_seo/1` in `apply_action/3` AFTER the SocialMetaHook fired,
+  OR detach hook for that specific live_session
+- Routes WITHOUT SocialMetaHook (`:demo`, `:cfo_demo`, `:dev_tools`):
+  mount-level `unified_seo/1` works as-is
+
+The mount-level `unified_seo/1` calls in 8 LiveViews committed in
+`b1c0669320` are kept as defensive fallback + self-documenting SEO
+intent at the LV level. Hook still wins at runtime.
+
 ## Per-route Definition of Done (10 položek)
 
 ```markdown
@@ -173,17 +197,71 @@ end
 
 > **Status**: žádný revert. Pokud uživatel vidí starý styling, je to browser cache (hard refresh: Cmd+Shift+R).
 
+## Iteration 5 (ARCHER SUPREME parallel sweep, 2026-05-05)
+
+Foundation extended + P1 sweep landed:
+
+- Commit `264d8dbc4f` — apply unified_seo to /agents (AgentRegistryLive, 12 lines, clean atomic, AI review PASSED)
+- Commit `b1c0669320` — P1 SEO sweep: SocialMeta map +8 entries + 8 LV mount fallbacks (176+/-22, 9 files, AI review timed out — CLI failure, commit accepted)
+
+**SocialMeta @simple_routes added** (8 hub routes that previously rendered the @default_meta fallback):
+
+| Route | title | description (truncated) |
+|-------|-------|------------------------|
+| `/agents` | Agent Registry - 552 Specialized AI Agents | Browse 552 specialized AI agents… |
+| `/blackboard` | Blackboard - Real-time Knowledge Frame Monitoring | Live monitoring of the Prismatic Blackboard system… |
+| `/dd/cases` | Due Diligence Cases - M&A Investigation Hub | Manage due-diligence investigation cases… |
+| `/dd/entities` | DD Entities - Person/Company/Domain Management | Entity management for due-diligence work… |
+| `/dd/pipeline` | DD Pipeline - Source Groups & Scheduler | Real-time Client/Loader pipeline status… |
+| `/mycelial/living` | Living Intelligence - Consciousness Monitor | Real-time consciousness level, fitness score… |
+| `/osint` | OSINT Investigations - Enterprise Intelligence Hub | Investigation management with real-time updates… |
+| `/osint/breach` | Breach Intelligence - Data Breach Monitoring | Continuous data-breach monitoring across 12 active databases… |
+
+**LV mount fallbacks** (defensive, hook still wins):
+- `/` decision_landing_live.ex (incl. verified `:public_live_view` macro)
+- `/investigate` golden_path_investigation_live.ex
+- `/blackboard` blackboard_live.ex
+- `/academy` academy/dashboard_live.ex
+- `/mycelial/living` living_intelligence_live.ex
+- `/dd/entities` dd/entities_live.ex
+- `/dd/pipeline` dd/pipeline_live.ex
+- `/osint` osint_investigate_live.ex
+
+**Compile**: 8 LV beams updated 20:49, SocialMeta beam updated 20:53. Phoenix LiveReload silent recompile, no errors.
+
+**Deferred to next iter**:
+- `/osint-dossier`, `/corporate-dd`, `/hr-screening` — large dirty diffs (487-537 lines), defer LV mount edits; SocialMeta entries already exist
+- `/dd/cases`, `/dd/graph` — 73-82 dirty diff lines, mount edits in working tree, commit later
+- `/osint/toolbox` — has custom `assign_seo_metadata`, defer refactor
+- `/dashboard`, `/perimeter` — mount edits applied earlier (NESKOMITOVÁNO due to mixed prior session work)
+- 5 P0 LiveView original mount edits — same NESKOMITOVÁNO situation
+
 ## Status tracker
 
-- [x] Foundation: Density helper module
-- [x] Foundation: PageHeader breadcrumb support
-- [x] Foundation: unified_seo dual-emit (root + landing)
-- [x] Per-route plan document (this file)
-- [ ] P0/1: /dashboard
-- [ ] P0/2: /dd/cases
-- [ ] P0/3: /agents
-- [ ] P0/4: /perimeter
-- [ ] P0/5: /osint/breach (refactor)
-- [ ] Compile + smoke test
-- [ ] Atomic commit batch
-- [ ] P1 sweep planning
+- [x] Foundation: Density helper module — committed (ecbba0e, Refs #1626)
+- [x] Foundation: PageHeader breadcrumb support — committed (ecbba0e)
+- [x] Foundation: unified_seo dual-emit (root + landing) — committed (ecbba0e)
+- [x] Per-route plan document (this file) — committed (ecbba0e)
+- [x] P0/1: /dashboard mount unified_seo — applied, NESKOMITOVÁNO (mixed with prior session refactor)
+- [x] P0/2: /dd/cases mount unified_seo — applied, NESKOMITOVÁNO (same reason)
+- [x] P0/3: /agents mount unified_seo + current_page — applied, NESKOMITOVÁNO
+- [x] P0/4: /perimeter assign_page_metadata unified_seo — applied, NESKOMITOVÁNO
+- [x] P0/5: /osint/breach URL fix (`/hub/osint/breach` → `/osint/breach`) — applied, NESKOMITOVÁNO. Refactor to UnifiedTable already done in prior session.
+- [x] Compile: all 8 affected beams updated by Phoenix LiveReload (timestamps 20:28-20:33), no compile errors
+- [x] Foundation atomic commit landed (ecbba0e, AI review PASSED, 6 P2 findings non-blocking)
+- [ ] LiveView mount commits (5 files) — deferred; user review needed because files contain unrelated prior-session refactoring
+- [ ] P1 sweep planning — see "P1 — Top-tier user-facing" table above
+
+## Open follow-ups (next session)
+
+1. **Commit LiveView mount changes** — review the dirty diff in `dashboard_live.ex` / `cases_live_new.ex` / `agent_registry_live.ex` / `perimeter/dashboard_live.ex` / `osint_live.ex` and split: my mount-level unified_seo additions vs prior-session error-handling refactors. Land in 1-2 atomic commits with separate Refs.
+2. **AI review P2 findings (from ecbba0e)**:
+   - Move `unified_seo/1` from `Components.UnifiedTable` to dedicated `Components.SEO` module (better single-responsibility).
+   - Add `apps/prismatic_web/test/prismatic_web/components/density_test.exs` — test all 3 levels return non-empty class strings + KeyError on `:invalid`.
+   - Add `apps/prismatic_web/test/prismatic_web/components/page_header_test.exs` — test breadcrumb_items=[] (default, no breadcrumb rendered) + non-empty list (full chain rendered).
+   - Add `apps/prismatic_web/test/prismatic_web/live/route_unified_test.exs` — Phoenix.LiveViewTest mount asserts page_title + h1 + canonical link for top 5 P0 routes.
+3. **P1 batch sweep** (~30 routes in 4 logical batches):
+   - Batch A: marketing landings — `/`, `/investigate`, `/hr-screening`, `/osint-dossier`, `/corporate-dd`, `/m-and-a-due-diligence` (6)
+   - Batch B: hub primary — `/blackboard`, `/academy`, `/dd/entities`, `/dd/graph`, `/dd/pipeline`, `/glossary` (verify), `/osint`, `/osint/toolbox`, `/osint/analyze`, `/mycelial/living` (10)
+   - Batch C: ops + intelligence — `/intelligence/{quality,debt,healing,fusion,integration}`, `/queue/dashboard`, `/orchestrator/dashboard`, `/observability` (8)
+   - Batch D: system + analytics — `/system/{cpu,memory,storage}`, `/analytics/{operations,latency,golden-path}`, `/perimeter/{assets,compliance,easm,rating}` (10)

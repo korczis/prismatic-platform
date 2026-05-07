@@ -18,9 +18,12 @@
     <meta property="og:site_name" content="Prismatic Platform" />
     <meta name="theme-color" content="#030712" />
 
+    <link rel="preload" href={~p"/assets/app.tailwind.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
 
+    <%!-- Tailwind utilities first (base layer), esbuild's monaco CSS second. --%>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.tailwind.css"} />
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static src={~p"/assets/app.js"}>
     </script>

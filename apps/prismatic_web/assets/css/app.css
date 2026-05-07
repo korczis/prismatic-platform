@@ -1,11 +1,14 @@
 /* 🚀 PRISMATIC PLATFORM - PERFECT FLOWBITE STYLING ARCHITECTURE - ACTIVATED */
+/* CSS spec: all @import rules MUST appear before any style declaration
+   (except @charset and @layer). Inline `[x-cloak]` rule was previously at
+   line 8, causing browsers to silently IGNORE all subsequent @imports
+   (link-analysis.css, landing-animations.css, prismatic-code-themes.css,
+   alpine_components.css, glossary_hover.css, advanced_table.css,
+   living-intelligence.css, swagger_ui.css, promo-ui-components.css). */
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 @import 'flowbite/dist/flowbite.min.css';
-
-/* Alpine.js x-cloak: prevent dropdown flash on page load */
-[x-cloak] { display: none !important; }
 @import './link-analysis.css';
 @import './landing-animations.css';
 @import './prismatic-code-themes.css';
@@ -19,6 +22,10 @@
    render identically to the promo site. FLLM:CUSTOM_CSS_OK marker preserved
    inside the source file. */
 @import './promo-ui-components.css';
+
+/* Alpine.js x-cloak: prevent dropdown flash on page load.
+   Must come AFTER all @import rules per CSS spec. */
+[x-cloak] { display: none !important; }
 
 /* Animations for HAWKEYE expandable panels */
 @keyframes slideDown {
